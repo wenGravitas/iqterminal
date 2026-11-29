@@ -1,3 +1,5 @@
+import {retainedUnprotectedEntry} from './unprotected-entry.ts';
+import type {UnprotectedEntryAuthorization} from './domain';
 import Decimal from 'decimal.js';
 import { accountScope, type AccountAllocation, type ExecutionAccount, type ExecutionQuote, type ExecutionSnapshot, type InstrumentSpec, type RiskReservation, type TradePlan } from './domain.ts';
 
@@ -16,6 +18,16 @@ export function validateInstrumentOrder(size: string, price: string, spec: Instr
     || spec.significantFigures !== null && !p.isInteger() && p.sd() > spec.significantFigures) throw Error('Order does not match current venue size/price precision');
   if (s.lt(spec.minSize) || s.mul(p).lt(spec.minNotional)) throw Error('Order is below the venue minimum size or notional');
 }
+function validateEntryContext(account:ExecutionAccount,snapshot:ExecutionSnapshot,spec:InstrumentSpec,quote:ExecutionQuote,plan:Pick<TradePlan,'base'|'maxDelayMs'|'createdAt'>,now:number){
+    if (snapshot.accountId !== account.id || snapshot.scope !== accountScope(account) || snapshot.environment !== account.environment
+      || snapshot.venue !== account.identity.venue || spec.venue !== account.identity.venue || quote.venue !== account.identity.venue
+      || spec.environment !== account.environment || quote.environment !== account.environment || spec.base !== plan.base || quote.base !== plan.base) throw Error('Account, instrument, quote or environment mismatch');
+    if (!Number.isFinite(snapshot.asOf) || now < snapshot.asOf || now - snapshot.asOf > 15_000
+      || !Number.isFinite(quote.asOf) || now < quote.asOf || now - quote.asOf > 5_000) throw Error('Refresh account and execution-venue quote before previewing new risk');
+    if (!snapshot.ordersComplete) throw Error('Working orders are not fully known; authenticated account reconciliation is required');
+    if (!Number.isSafeInteger(plan.maxDelayMs) || plan.maxDelayMs < 1 || plan.maxDelayMs > 60_000
+      || !Number.isFinite(plan.createdAt) || now - plan.createdAt > plan.maxDelayMs || now < plan.createdAt) throw Error('Plan entry window expired; review a new plan');
+}
 export function previewAllocation(account: ExecutionAccount, snapshot: ExecutionSnapshot, spec: InstrumentSpec, quote: ExecutionQuote,
   plan: TradePlan, reservations: RiskReservation[] = [], now = Date.now(), fixedSize?: string): AccountAllocation {
   const result: AccountAllocation = { accountId: account.id, scope: accountScope(account), planId: plan.id, base: plan.base,
@@ -23,14 +35,7 @@ export function previewAllocation(account: ExecutionAccount, snapshot: Execution
     entry: plan.entry, stop: plan.stop, notional: '0', margin: '0', estimatedFees: '0', stopCoveragePercent: plan.stopPercent,
     targets: plan.targets, status: 'blocked', reasons: [] };
   try {
-    if (snapshot.accountId !== account.id || snapshot.scope !== result.scope || snapshot.environment !== account.environment
-      || snapshot.venue !== account.identity.venue || spec.venue !== result.venue || quote.venue !== result.venue
-      || spec.environment !== account.environment || quote.environment !== account.environment || spec.base !== plan.base || quote.base !== plan.base) throw Error('Account, instrument, quote or environment mismatch');
-    if (!Number.isFinite(snapshot.asOf) || now < snapshot.asOf || now - snapshot.asOf > 15_000
-      || !Number.isFinite(quote.asOf) || now < quote.asOf || now - quote.asOf > 5_000) throw Error('Refresh account and execution-venue quote before previewing new risk');
-    if (!snapshot.ordersComplete) throw Error('Working orders are not fully known; authenticated account reconciliation is required');
-    if (!Number.isSafeInteger(plan.maxDelayMs) || plan.maxDelayMs < 1 || plan.maxDelayMs > 60_000
-      || !Number.isFinite(plan.createdAt) || now - plan.createdAt > plan.maxDelayMs || now < plan.createdAt) throw Error('Plan entry window expired; review a new plan');
+    validateEntryContext(account,snapshot,spec,quote,plan,now);
     if (!['BTC', 'ETH'].includes(plan.base) || !['buy', 'sell'].includes(plan.side)
       || !['absolute', 'relative-distance'].includes(plan.stopMode) || !['fixed-cash', 'equity-percent'].includes(plan.risk.mode)) throw Error('Unsupported plan contract');
     const equity = amount(snapshot.equity), available = amount(snapshot.availableMargin, true);
@@ -137,4 +142,24 @@ export function slippageLimitPrice(side:'buy'|'sell',referencePrice:string,slipp
 export function validateProtectedIocPrice(price: string, side: 'buy'|'sell', slippageBps: string, spec: InstrumentSpec, quote: ExecutionQuote, now=Date.now()) {
   const bound=new Decimal(protectedIocPrice(side,slippageBps,spec,quote,now)),value=amount(price),reference=amount(side==='buy'?quote.ask:quote.bid);
   if(side==='buy'?value.lt(reference)||value.gt(bound):value.gt(reference)||value.lt(bound))throw Error('Reviewed IOC price is outside the fresh execution slippage bound');
+}
+
+/** Unknown loss is explicit; this is account exclusivity, never a cash-risk estimate. */
+export function allocateUnprotectedEntry(account:ExecutionAccount,snapshot:ExecutionSnapshot,spec:InstrumentSpec,quote:ExecutionQuote,value:UnprotectedEntryAuthorization,reservations:ReadonlyArray<{scope:string}>,allow:boolean,now=Date.now()){
+ const plan=retainedUnprotectedEntry(value);
+ if(!allow||account.environment!=='testnet'||account.identity.venue!=='lighter'||snapshot.permission!=='testnet-authorized')throw Error('Explicit authenticated testnet unprotected policy required');
+ validateEntryContext(account,snapshot,spec,quote,plan,now);
+ if(spec.payoff!=='linear'||spec.quote!=='USDC')throw Error('Unprotected allocation requires a linear USDC instrument');
+ if(reservations.some(r=>r.scope===accountScope(account))||snapshot.positions.some(p=>!new Decimal(p.size).isZero())||snapshot.orders.some(o=>!o.reduceOnly)||!amount(snapshot.grossNotional,true).isZero())throw Error('Unprotected entry requires exclusive flat account ownership');
+ const bid=amount(quote.bid),ask=amount(quote.ask);if(bid.gt(ask))throw Error('Execution bid/ask is crossed');
+ const entry=amount(plan.entry),size=amount(plan.size),reference=plan.side==='buy'?ask:bid;
+ if(reference.minus(entry).abs().div(entry).mul(10000).gt(plan.maxDriftBps))throw Error('Destination execution price exceeds the plan price bound');
+ validateInstrumentOrder(size.toFixed(),entry.toFixed(),spec);
+ for(const target of plan.targets)validateInstrumentOrder(size.toFixed(),target.price,spec);
+ const notional=size.mul(Decimal.max(entry,ask));
+ const leverage=Decimal.min(amount(account.policy.maxLeverage),amount(spec.maxLeverage),amount(snapshot.leverageByInstrument?.[plan.base]??'1'));
+ const margin=notional.div(leverage),entryFees=notional.mul(amount(spec.takerFeeBps,true)).div(10000);
+ if(notional.gt(account.policy.maxGrossNotional))throw Error('Aggregate gross account exposure exceeds its limit');
+ if(margin.plus(entryFees).gt(amount(snapshot.availableMargin,true)))throw Error('Insufficient available margin including entry fees');
+ return {reservationKind:'unprotected-exclusive' as const,estimatedLoss:null,size:size.toFixed(),entry:entry.toFixed(),notional:notional.toFixed(),margin:margin.toFixed(),estimatedEntryFees:entryFees.toFixed(),authorization:plan};
 }

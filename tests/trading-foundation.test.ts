@@ -203,3 +203,17 @@ it('does not under-reserve a short IOC notional or margin from its lower price f
   for(const patch of [{risk:{mode:'fixed-cash',value:'0'}},{stop:'59000'},{acknowledgedUnknownLoss:false},{size:'0'},{size:'1e3'},{slippageBps:'1001'},{maxDelayMs:60001},{targets:[{price:'59000',percent:'100'}]},{targets:[{price:'61000',percent:'50'}]}])expect(()=>retainedUnprotectedEntry({...authorization,...patch})).toThrow();
  });
  });
+
+it('allocates unknown-loss exposure only with explicit exclusive authenticated testnet authority',async()=>{
+ const {allocateUnprotectedEntry}=await import('../src/trading/foundation/risk');
+ const a={...accounts[2],mode:'read-only' as const},snapshot={...simulatedSnapshot(a,now),permission:'testnet-authorized' as const};
+ const p={authorizationKind:'unprotected-exclusive' as const,acknowledgedUnknownLoss:true as const,id:'ticket-u',version:0,base:'BTC' as const,side:'buy' as const,entry:'100000',size:'0.001',targets:[],slippageBps:'10',maxDriftBps:'50',maxDelayMs:30000,createdAt:now};
+ const allocate=(s=snapshot,r: {scope:string}[]=[],allow=true)=>allocateUnprotectedEntry(a,s,spec(a),quote(a),p,r,allow,now);
+ expect(allocate()).toMatchObject({estimatedLoss:null,reservationKind:'unprotected-exclusive',notional:'100',margin:'100'});
+ expect(()=>allocate(snapshot,[],false)).toThrow(/policy/);
+ expect(()=>allocate(snapshot,[{scope:accountScope(a)}])).toThrow(/exclusive/);
+ expect(()=>allocate({...snapshot,grossNotional:'1'})).toThrow(/exclusive/);
+ expect(()=>allocate({...snapshot,availableMargin:'1'})).toThrow(/margin/);
+ expect(()=>allocate({...snapshot,ordersComplete:false})).toThrow(/reconciliation/);
+ expect(()=>allocate({...snapshot,asOf:now-16000})).toThrow(/Refresh/);
+});
