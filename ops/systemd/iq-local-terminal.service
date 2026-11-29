@@ -1,0 +1,23 @@
+[Unit]
+Description=IQ Terminal local production frontend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/iqterminal/local-terminal.env
+WorkingDirectory=/home/daz/workarea/iqterminal
+Environment=IQ_TARGET_PRESET=pi
+Environment=IQ_BIND_HOST=127.0.0.1
+Environment=IQ_PORT=4173
+ExecStart=/bin/sh -c 'exec "$IQ_NODE" scripts/staging-static-server.mjs'
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+TimeoutStopSec=120
+Restart=no
+
+[Install]
+WantedBy=default.target
