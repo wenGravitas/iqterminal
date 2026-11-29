@@ -194,3 +194,11 @@ it('retains an exclusive dispatch with lost acknowledgment and blocks another in
  expect((await client.submitTestnet(command)).risk).toBeNull();expect(client.activeIntent(a,'ETH')).toMatchObject({reservationKind:'unprotected-exclusive'});
  await expect(client.submitTestnet({...command,idempotencyKey:'second'})).rejects.toThrow(/exists/);expect(posts).toBe(1);client.disconnect();
 });
+
+it('cancels a pending event wait without leaking a token or invoking an obsolete callback',async()=>{
+ let eventSignal:AbortSignal|undefined;let notifications=0;
+ const fetcher=vi.fn(async(url:any,options:any)=>{if(String(url).includes('account-events')){eventSignal=options.signal;return await new Promise<Response>((_resolve,reject)=>options.signal.addEventListener('abort',()=>reject(Error('aborted')),{once:true}));}return new Response(JSON.stringify(response()));});
+ const client=new LocalReadClient(fetcher as any);await client.connect(token);const release=client.watchInvalidations(()=>notifications++);
+ expect(eventSignal?.aborted).toBe(false);client.disconnect();await Promise.resolve();expect(eventSignal?.aborted).toBe(true);expect(notifications).toBe(0);release();
+ expect(String(fetcher.mock.calls.at(-1)?.[0])).toMatch(/^http:\/\/127.0.0.1:8790\/v1\/account-events\?cursor=/);
+});

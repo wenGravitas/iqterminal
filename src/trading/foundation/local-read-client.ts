@@ -65,6 +65,22 @@ export class LocalReadClient {
  orderAttempt(account:ExecutionAccount,orderId:string){return [...this.intents.values()].find(r=>r.scope===accountScope(account)&&r.operation==='cancel'&&r.orderId===orderId&&r.status!=='rejected');}
  entryControl(account:ExecutionAccount,marketId:number){const records=[...this.intents.values()].filter(r=>r.scope===accountScope(account)&&r.accountId===account.id&&r.nativeMarketId===marketId&&r.entryControl&&r.risk!==null&&r.status!=='rejected'&&!r.reconciledFlat);return records.length===1?structuredClone(records[0].entryControl):undefined;}
  private mergeIntents(rows:LocalIntent[]){for(const r of rows){const old=this.intents.get(r.intentId);if(old&&(old.reservationKind!==r.reservationKind||old.entryAuthorization&&JSON.stringify(old.entryAuthorization)!==JSON.stringify(r.entryAuthorization)||old.scope!==r.scope||old.accountId!==r.accountId||old.base!==r.base||old.nativeMarketId!==undefined&&old.nativeMarketId!==r.nativeMarketId||old.operation!==undefined&&old.operation!==r.operation||old.orderId!=null&&old.orderId!==r.orderId||old.entryControl&&r.entryControl&&JSON.stringify(old.entryControl)!==JSON.stringify(r.entryControl)))throw Error('Local intent identity changed');}if(new Set([...this.intents.keys(),...rows.map(r=>r.intentId)]).size>10000)throw Error('Local intent capacity reached');for(let r of rows){const old=this.intents.get(r.intentId);r={...r,entryControl:r.entryControl??old?.entryControl};this.intents.set(r.intentId,old?.orderTerminal?{...r,orderTerminal:true,message:'Native order is terminal; check fills and position.'}:old?.modificationObserved?{...r,modificationObserved:true,message:'Reviewed modification was observed; refresh current order state.'}:r);}}
+ private eventRelease?:()=>void;
+ watchInvalidations(listener:()=>void){
+  this.eventRelease?.();if(!this.token)throw Error('Local account session is disconnected');
+  const abort=new AbortController(),generation=this.generation,profile=this.profileValue,token=this.token;
+  let dead=false,timer:ReturnType<typeof setTimeout>|undefined,wake:(()=>void)|undefined;
+  const delay=(ms:number)=>new Promise<void>(resolve=>{wake=resolve;timer=setTimeout(()=>{wake=undefined;resolve();},ms);});
+  const release=()=>{if(dead)return;dead=true;abort.abort();clearTimeout(timer);wake?.();wake=undefined;if(this.eventRelease===release)this.eventRelease=undefined;};
+  this.eventRelease=release;
+  void (async()=>{let cursor='',failures=0;while(!dead&&generation===this.generation){const started=Date.now();try{
+   const response=await this.fetcher.call(globalThis,`http://127.0.0.1:${profile==='testnet'?8789:8790}/v1/account-events?cursor=${encodeURIComponent(cursor)}`,{headers:{Authorization:`Bearer ${token}`},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(25000)])});
+   const {payload}=await readHistoryJson(response,abort.signal,1024,value=>{const v=value as any;if(!v||typeof v.cursor!=='string'||v.cursor.length>100||typeof v.changed!=='boolean')throw Error('Invalid account event cursor');return {cursor:v.cursor,changed:v.changed};});
+   if(dead||generation!==this.generation)break;const initial=!cursor;cursor=payload.cursor;failures=0;
+   if(payload.changed&&!initial){await delay(6000);if(!dead&&generation===this.generation)listener();}else await delay(Math.max(0,1000-(Date.now()-started)));
+  }catch{if(dead||generation!==this.generation)break;failures=Math.min(failures+1,6);await delay(Math.min(30000,1000*2**(failures-1)));}}})().finally(release);
+  return release;
+ }
  constructor(private readonly fetcher:typeof fetch=fetch){}
  get connected(){return Boolean(this.token);}
  get accounts(){return this.entries.map(entry=>structuredClone(entry));}
@@ -137,5 +153,5 @@ export class LocalReadClient {
   }catch{return {...fallback};}finally{this.commandPending=false;}
  }
  find(account:ExecutionAccount){return this.entries.find(entry=>entry.account.id===account.id&&accountScope(entry.account)===accountScope(account)&&credentialScope(entry.account)===credentialScope(account)&&entry.account.identity.venue==='lighter'&&account.identity.venue==='lighter'&&entry.account.identity.owner===account.identity.owner.toLowerCase());}
- disconnect(){this.generation++;this.abort.abort();this.abort=new AbortController();this.pending=null;this.token='';this.entries=[];this.unprotectedPolicy=false;}
+ disconnect(){this.eventRelease?.();this.generation++;this.abort.abort();this.abort=new AbortController();this.pending=null;this.token='';this.entries=[];this.unprotectedPolicy=false;}
 }
