@@ -1,0 +1,24 @@
+[Unit]
+Description=IQ Terminal testnet execution service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Install a private environment file with absolute paths and mode 0600.
+EnvironmentFile=%h/.config/iqterminal/trading-testnet.env
+WorkingDirectory=/home/daz/workarea/iqterminal
+# IQ_NODE and IQ_TSX must identify the qualified Node 22 and installed tsx CLI.
+ExecStart=/bin/sh -c 'exec "$IQ_NODE" "$IQ_TSX" scripts/trading/testnet-service.mjs'
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/state/iqterminal
+TimeoutStopSec=120
+# Ownership/credential failures require investigation; never restart automatically.
+Restart=no
+
+[Install]
+WantedBy=default.target
