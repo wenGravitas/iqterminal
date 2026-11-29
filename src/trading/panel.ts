@@ -1,3 +1,4 @@
+import {executionIdentityDescription} from './foundation/confirmation';
 import {TicketDraftControls} from './draft-controls';
 import Decimal from 'decimal.js';
 import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
@@ -56,6 +57,7 @@ export class TradingPanel implements IContentRenderer {
   private readonly abort = new AbortController();
   private legacyTitle='';
   private renderedExecutionGeneration=-1;
+  private localReconcile?:HTMLButtonElement;
   private draftControls?:TicketDraftControls;
   private releaseDraft?:()=>void;
   private releaseTicket?:()=>void;
@@ -115,6 +117,7 @@ export class TradingPanel implements IContentRenderer {
   private readonly confirmDialog = document.createElement('dialog');
   private readonly confirmTitle = document.createElement('h2');
   private readonly confirmText = document.createElement('p');
+  private confirmationWord='';
   private readonly confirmGuard = input('Type MAINNET to confirm a mainnet action');
   private readonly confirmLabel = document.createElement('label');
   private readonly confirmAccept = button('Confirm action');
@@ -324,8 +327,9 @@ export class TradingPanel implements IContentRenderer {
       this.orderMetrics.querySelectorAll('.hl-metric strong')[0]?.replaceWith(this.orderValue);
       this.orderMetrics.querySelectorAll('.hl-metric strong')[1]?.replaceWith(this.orderMark);
       order = this.section('ORDER ENTRY', orderForm);
+      this.localReconcile=button('Reconcile attempt');this.localReconcile.hidden=true;this.localReconcile.addEventListener('click',()=>{void this.controller.reconcileExecutionAttempt().then(result=>this.setMessage(result.message),error=>this.setMessage(error instanceof Error?error.message:'Reconciliation failed'));},{signal:this.abort.signal});
       this.draftControls=new TicketDraftControls(this.controller);
-      orderForm.append(this.draftControls.element,contextControls, this.orderTabs, sideGroup, accountContext, this.priceField, this.marketReference, sizeField, this.slippageField, this.proFields, orderControls, this.proNote, this.draftControls.protections,this.connectButton, submit, this.orderMetrics);
+      orderForm.append(this.draftControls.element,contextControls, this.orderTabs, sideGroup, accountContext, this.priceField, this.marketReference, sizeField, this.slippageField, this.proFields, orderControls, this.proNote, this.draftControls.protections,this.connectButton, submit, this.localReconcile, this.orderMetrics);
       orderForm.id = orderPanelId; orderForm.setAttribute('role', 'tabpanel'); this.orderPanel = orderForm;
 
       orderNav = document.createElement('nav');orderNav.hidden=true; orderNav.className = 'hl-widget-links'; orderNav.setAttribute('aria-label', 'Trading activity');
@@ -546,7 +550,7 @@ export class TradingPanel implements IContentRenderer {
     const generation=this.controller.draft.state.generation;
     if(this.renderedExecutionGeneration!==generation){this.renderedExecutionGeneration=generation;if(this.confirmDialog.open)this.confirmDialog.close('cancel');if(this.settingsDialog?.open)this.settingsDialog.close();if(this.leverageDialog?.open)this.leverageDialog.close();}
     this.status.dataset.state=selected.error?'failed':selected.loading?'loading':'live';
-    this.status.textContent=`${account.environment.toUpperCase()} · ${account.name} · ${selected.authenticated?'AUTHENTICATED READ-ONLY':'PUBLIC READ-ONLY'}${selected.loading?' · Refreshing…':''}${selected.error?` · ${selected.error}`:''}`;
+    this.status.textContent=`${account.environment.toUpperCase()} · ${account.name} · ${selected.authenticated?(account.environment==='testnet'?'TESTNET SERVICE CONNECTED':'AUTHENTICATED READ-ONLY'):'PUBLIC READ-ONLY'}${selected.loading?' · Refreshing…':''}${selected.error?` · ${selected.error}`:''}`;
     const snapshot=data?.snapshot;
     if(this.view==='trade'){
       const draft=this.controller.draft.state,p=this.controller.draft.preview;
@@ -561,6 +565,8 @@ export class TradingPanel implements IContentRenderer {
       if(document.activeElement!==this.slippage)this.slippage.value=draft.slippageBps;
       this.price.placeholder='Live midpoint';this.price.required=false;
       this.price.setAttribute('aria-label',`${base} order limit price`);this.size.setAttribute('aria-label',`${base} order size`);
+      const priceCaption=this.priceField.querySelector('span');if(priceCaption)priceCaption.textContent='Price · USDC';
+      const collateralCaption=this.withdrawableValue.previousElementSibling;if(collateralCaption)collateralCaption.textContent='Available collateral · USDC';
       this.marketPrice.textContent=format(p.entry);this.orderMark.textContent=format(data?.quote.mark??null);
       this.orderValue.textContent=format(p.notional);this.withdrawableValue.textContent=format(snapshot?.availableMargin??null);
       const position=snapshot?.positions.find(p=>p.symbol===base&&(account.identity.venue!=='lighter'||p.nativeMarketId===data?.spec.marketId&&p.productKind==='perp'));this.positionValue.textContent=position?`${position.size} ${base}`:snapshot?'FLAT':'—';
@@ -569,9 +575,10 @@ export class TradingPanel implements IContentRenderer {
       const markCaption=this.orderMark.previousElementSibling;if(markCaption)markCaption.textContent=`${base} mark · USDC`;
       const notionalCaption=this.orderValue.previousElementSibling;if(notionalCaption)notionalCaption.textContent='Estimated notional · USDC';
       for(const b of this.orderTabButtons)b.hidden=b.dataset.orderKind==='takeProfit';
-      this.element.querySelector<HTMLButtonElement>('.hl-submit')!.disabled=true;
-      this.element.querySelector<HTMLButtonElement>('.hl-submit')!.textContent='Execution locked';
-      this.message.textContent=selected.authenticated?'Authenticated account reads connected. Execution remains locked pending trading acceptance.':'Native order submission awaits local service connection and acceptance. Draft lines do not place orders.';
+      const execution=state.localExecution,submit=this.element.querySelector<HTMLButtonElement>('.hl-submit')!;
+      submit.disabled=execution.reason!==null;submit.textContent=account.environment==='testnet'&&!state.executionDisabled?(execution.submitting?'Submitting…':'Review testnet order'):'Execution locked';
+      if(this.localReconcile){this.localReconcile.hidden=!execution.attempt;this.localReconcile.disabled=execution.submitting||state.executionDisabled||!selected.authenticated;}
+      this.message.textContent=execution.attempt?.message??execution.reason??'Review the exact testnet entry and attached protection before submitting.';
     }else if(this.view==='account'){
       this.accountValues.replaceChildren(this.balanceRow('Equity',snapshot?.equity??null),this.balanceRow('Available collateral',snapshot?.availableMargin??null));
     }else if(this.view==='positions'){
@@ -605,7 +612,7 @@ export class TradingPanel implements IContentRenderer {
         this.price.value='';this.size.value='';this.price.placeholder='';this.price.setAttribute('aria-label','BTC order limit price');this.size.setAttribute('aria-label','BTC order size');
         this.leverageReadout.disabled=false;this.marginReadout.disabled=false;this.networkReadout.disabled=false;
         for(const tab of this.orderTabButtons)tab.hidden=false;
-        this.element.querySelector<HTMLButtonElement>('.hl-submit')!.textContent='Review order';
+        this.element.querySelector<HTMLButtonElement>('.hl-submit')!.textContent='Review order';if(this.localReconcile)this.localReconcile.hidden=true;
         this.setOrderKind('limit');this.setOrderSide('buy');this.message.textContent='';this.element.querySelector<HTMLElement>('.hl-order-controls')!.hidden=false;
       }
     }
@@ -896,8 +903,17 @@ export class TradingPanel implements IContentRenderer {
     await this.perform(() => this.controller.setConfig(this.network.value as 'testnet' | 'mainnet', principal), 'Connected to public account data');
   }
 
+  private async reviewLocalOrder(){
+    if(this.confirmDialog.open)return;
+    try{
+      const review=this.controller.prepareExecutionReview(),account=this.controller.draft.state.account!,c=review.command;
+      const summary=`${executionIdentityDescription(account)} · Lighter ${c.plan.base} perpetual #${c.nativeMarketId} · ${c.plan.side.toUpperCase()} ${c.size} · IOC price limit ${c.plan.entry} USDC · SL ${c.protection.stop.triggerPrice} (limit ${c.protection.stop.price})${c.protection.target?` · TP ${c.protection.target.triggerPrice} (limit ${c.protection.target.price})`:''} · Estimated risk with costs ${review.estimatedRisk} USDC · Margin ${review.margin} USDC. Native attached exits can remain unfilled beyond their price limits. Transaction acknowledgment does not confirm protection.`;
+      if(!await this.confirm('Submit Lighter TESTNET order',summary,false,'TESTNET'))return;
+      const result=await this.controller.submitExecutionReview(c.idempotencyKey);this.setMessage(result.message);
+    }catch(error){this.setMessage(error instanceof Error?error.message:'Testnet order could not be reviewed');}
+  }
   private async reviewOrder() {
-    if(this.state.execution){this.setMessage('Order preview only. Connect and qualify the local execution service before submitting.');return;}
+    if(this.state.execution){await this.reviewLocalOrder();return;}
     const identity = this.actionIdentity();
     const snapshot = this.state.snapshot, kind = this.orderKind;
     const size = this.size.value.trim(), price = this.price.value.trim(), triggerPrice = this.triggerPrice.value.trim();
@@ -1032,19 +1048,22 @@ export class TradingPanel implements IContentRenderer {
     catch (error) { this.setMessage(error instanceof Error ? error.message : 'Unable to update agent inactivity timeout'); }
   }
 
-  private async confirm(title: string, summary: string, requiresSigning = true) {
+  private async confirm(title: string, summary: string, requiresSigning = true, word?:'TESTNET'|'MAINNET') {
     if (requiresSigning && this.state.executionDisabled) { this.setMessage('Real signing and exchange actions are disabled while diagnostic fixture mode is selected'); return false; }
     if (requiresSigning && (!this.state.vault.unlocked || !this.state.owner.owned || !this.state.snapshot.agentAuthorized)) { this.setMessage('Unlock an agent that is authorized by the selected principal before signing'); return false; }
-    this.confirmTitle.textContent = title; this.confirmText.textContent = summary;
-    const mainnet = requiresSigning && this.state.config.network === 'mainnet'; this.confirmLabel.hidden = !mainnet; this.confirmGuard.value = '';
-    this.confirmGuard.required = mainnet; this.syncConfirm(); this.confirmDialog.showModal();
+    this.confirmTitle.textContent = title; this.confirmText.textContent = summary;this.confirmDialog.setAttribute('aria-label',title);
+    this.confirmationWord=word??(requiresSigning&&this.state.config.network==='mainnet'?'MAINNET':'');
+    this.confirmLabel.hidden=!this.confirmationWord;this.confirmGuard.value='';this.confirmGuard.placeholder=this.confirmationWord;
+    this.confirmGuard.setAttribute('aria-label',`Type ${this.confirmationWord||'confirmation'} to confirm${this.confirmationWord==='MAINNET'?' a mainnet action':''}`);
+    this.confirmLabel.firstChild!.textContent=`Type ${this.confirmationWord} to approve this action`;
+    this.confirmGuard.required=Boolean(this.confirmationWord); this.syncConfirm(); this.confirmDialog.showModal();
     return new Promise<boolean>(resolve => {
       const settled = () => resolve(this.confirmDialog.returnValue === 'accept');
       this.confirmDialog.addEventListener('close', settled, { once: true });
     });
   }
 
-  private confirmAllowed() { return this.state.config.network !== 'mainnet' || this.confirmGuard.value.trim() === 'MAINNET'; }
+  private confirmAllowed() { return !this.confirmationWord||this.confirmGuard.value.trim()===this.confirmationWord; }
   private syncConfirm() { this.confirmAccept.disabled = !this.confirmAllowed(); }
   private async perform<T>(operation: () => Promise<T>, success: string) {
     this.setMessage('Contacting Hyperliquid…');

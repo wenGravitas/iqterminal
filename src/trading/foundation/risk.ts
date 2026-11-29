@@ -71,7 +71,9 @@ export function previewAllocation(account: ExecutionAccount, snapshot: Execution
     validateInstrumentOrder(size.toFixed(), localStop.toFixed(), spec);
     // Missing configured leverage uses a conservative 1x margin estimate, never the venue maximum.
     const leverage = Decimal.min(amount(account.policy.maxLeverage), amount(spec.maxLeverage), amount(snapshot.leverageByInstrument?.[plan.base] ?? '1'));
-    const notional = size.mul(localEntry), margin = notional.div(leverage);
+    // A sell IOC floor bounds loss but can be below the current executable price.
+    // Do not under-reserve notional or margin using that lower floor.
+    const notional = size.mul(Decimal.max(localEntry, amount(quote.ask))), margin = notional.div(leverage);
     const fees = size.mul(localEntry.plus(localStop)).mul(feeRate), risk = size.mul(lossPerUnit);
     if (margin.plus(reservedMargin).gt(available)) throw Error('Insufficient available margin after existing reservations');
     if (amount(snapshot.grossNotional, true).plus(Decimal.sum(0, ...scoped.map(r => r.notional))).plus(notional).gt(account.policy.maxGrossNotional)) throw Error('Aggregate gross account exposure exceeds its limit');
@@ -118,9 +120,15 @@ export class ReservationBook {
 export function protectedIocPrice(side: 'buy'|'sell', slippageBps: string, spec: InstrumentSpec, quote: ExecutionQuote, now=Date.now()) {
   if (!['buy','sell'].includes(side) || quote.venue!==spec.venue || quote.environment!==spec.environment || quote.base!==spec.base) throw Error('IOC execution quote identity mismatch');
   if (!Number.isFinite(quote.asOf) || now<quote.asOf || now-quote.asOf>5000) throw Error('Fresh execution bid/ask required for protected IOC');
-  const bid=amount(quote.bid),ask=amount(quote.ask),slippage=amount(slippageBps,true);
-  if (bid.gt(ask) || slippage.gt(1000)) throw Error('Invalid execution spread or IOC slippage bound');
-  const reference=side==='buy'?ask:bid, rounding=side==='buy'?Decimal.ROUND_DOWN:Decimal.ROUND_UP;
+  const bid=amount(quote.bid),ask=amount(quote.ask);
+  if(bid.gt(ask))throw Error('Invalid execution spread');
+  return slippageLimitPrice(side,(side==='buy'?ask:bid).toFixed(),slippageBps,spec);
+}
+/** Price-only calculation for a future conditional trigger; it is not a live quote. */
+export function slippageLimitPrice(side:'buy'|'sell',referencePrice:string,slippageBps:string,spec:InstrumentSpec){
+  const reference=amount(referencePrice),slippage=amount(slippageBps,true);
+  if(!['buy','sell'].includes(side)||slippage.gt(1000))throw Error('Invalid IOC slippage bound');
+  const rounding=side==='buy'?Decimal.ROUND_DOWN:Decimal.ROUND_UP;
   let bound=reference.mul(new Decimal(1).plus(slippage.div(10000).mul(side==='buy'?1:-1))).toDecimalPlaces(spec.priceDecimals,rounding);
   if(spec.significantFigures!==null&&!bound.isInteger())bound=bound.toSignificantDigits(spec.significantFigures,rounding);
   if(bound.lte(0)||(side==='buy'?bound.lt(reference):bound.gt(reference)))throw Error('Slippage bound cannot reach the quote at native precision');

@@ -71,7 +71,7 @@ The service binds only `127.0.0.1:8789`; exact Host, exact allowed loopback Orig
 | Route | Behavior |
 | --- | --- |
 | `GET /v1/accounts` | Authenticated account snapshots and public intent outcomes; no credentials or native auth tokens. |
-| `POST /v1/commands` | `operation: place / modify / cancel`, allowlisted `accountId`, unique `idempotencyKey`, `confirmation: TESTNET`, and the shared plan for placement/modification. |
+| `POST /v1/commands` | `operation: place / modify / cancel`, allowlisted `accountId`, unique `idempotencyKey`, `confirmation: TESTNET`, and the shared plan for placement/modification. Lighter also requires the reviewed `scope` (`lighter:testnet:<accountIndex>`) and `credentialScope` (`<scope>:key:<apiKeyIndex>`); placement/modification require `nativeMarketId` and `productKind: perp`. |
 | `POST /v1/reconcile` | `accountId` and `intentId`; queries terminal native order status first and then a fresh complete account snapshot. |
 
 Placement supports native limit/post-only entries. Adapter contracts also implement protected IOC reduction, conditional reduce-only exits, native modification and known-order cancellation for the external acceptance harness. Lighter modification preserves native client ID and rejects changes to order kind, TIF, account, product or direction. Cancellation resolves a known authoritative order in the correct account and native instrument without requiring a healthy chart/quote. A bounded emergency read allowance remains after ordinary reads exhaust their budget. If account/venue access is unavailable, use the official venue interface; the service cannot truthfully report cancellation or flat.

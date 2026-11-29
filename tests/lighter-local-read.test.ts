@@ -3,7 +3,7 @@ import {LocalReadClient,validateLocalAccounts} from '../src/trading/foundation/l
 import {rehearsalAccounts,simulatedSnapshot} from '../src/trading/foundation/simulator';
 const account={...rehearsalAccounts()[2],environment:'mainnet' as const,mode:'read-only' as const};
 const token='fixture-session-token-without-any-signing-key';
-function response(){return {environment:'mainnet',executionEnabled:false,accounts:[{account,snapshot:{...simulatedSnapshot(account,Date.now()),permission:'read-only',orders:[],fills:[],ordersComplete:true,fillsComplete:false},verification:{accountIndex:1,apiKeyIndex:2,verifiedAt:Date.now(),validUntil:0,marketIds:[0,1],series:[],allowedIps:[]}}]};}
+function response(){return {intents:[],environment:'mainnet',executionEnabled:false,accounts:[{account,snapshot:{...simulatedSnapshot(account,Date.now()),permission:'read-only',orders:[],fills:[],ordersComplete:true,fillsComplete:false},verification:{accountIndex:1,apiKeyIndex:2,verifiedAt:Date.now(),validUntil:0,marketIds:[0,1],series:[],allowedIps:[]}}]};}
 afterEach(()=>vi.useRealTimers());
 describe('local authenticated read session',()=>{
  it('validates exact identity and refuses enabled execution, stale snapshots and forged orders',()=>{
@@ -54,4 +54,43 @@ it('fences a late mainnet response when replacing it with a testnet session',asy
  pending[0](new Response(JSON.stringify(response())));await expect(old).rejects.toThrow();
  pending[1](new Response(JSON.stringify(testnetResponse())));await current;
  expect(client.profile).toBe('testnet');expect(client.accounts[0].account.environment).toBe('testnet');client.disconnect();
+});
+
+function command(id='ticket-once'){return {operation:'place',confirmation:'TESTNET',accountId:account.id,idempotencyKey:id,nativeMarketId:1,productKind:'perp',kind:'ioc',size:'0.01',plan:{base:'BTC'},protection:{stop:{price:'99',triggerPrice:'100'}}} as any;}
+function intentResult(status='acknowledged'){return {intentId:'ticket-once',accountId:account.id,scope:'lighter:testnet:1',base:'BTC',nativeMarketId:1,environment:'testnet',status,risk:'10'};}
+it('submits one testnet attempt, restores its ownership from the service and never retries an uncertain transport',async()=>{
+ let commands=0;const fetcher=vi.fn(async(_url:any,init:any)=>{if(init?.method==='POST'){commands++;throw Error('ACK lost');}return new Response(JSON.stringify(testnetResponse()));});const client=new LocalReadClient(fetcher as typeof fetch);
+ await client.connect(token,'testnet');expect((await client.submitTestnet(command())).status).toBe('unknown');await expect(client.submitTestnet(command('ticket-other'))).rejects.toThrow(/exists/);expect(commands).toBe(1);
+ client.disconnect();await client.connect(token,'testnet');expect(client.activeIntent(client.accounts[0].account,'BTC')?.status).toBe('unknown');
+ const restored=testnetResponse();(restored.intents as any[]).push(intentResult());const other=new LocalReadClient(async()=>new Response(JSON.stringify(restored)));await other.connect(token,'testnet');await expect(other.submitTestnet(command('ticket-new'))).rejects.toThrow(/exists/);
+ client.disconnect();other.disconnect();
+});
+it('accepts only a scoped proof of non-admission as a correctable rejection',async()=>{
+ for(const proven of [true,false]){
+  const client=new LocalReadClient(async(_url:any,init:any)=>init?.method==='POST'?new Response(JSON.stringify(proven?{admission:'not-recorded',intentId:'ticket-once',accountId:account.id}:{error:'Bad request'}),{status:400}):new Response(JSON.stringify(testnetResponse())));
+  await client.connect(token,'testnet');expect((await client.submitTestnet(command())).status).toBe(proven?'rejected':'unknown');expect(Boolean(client.activeIntent(client.accounts[0].account,'BTC'))).toBe(!proven);client.disconnect();
+ }
+});
+it('mainnet session cannot reach the command transport',async()=>{
+ const fetcher=vi.fn(async()=>new Response(JSON.stringify(response()))),client=new LocalReadClient(fetcher as typeof fetch);await client.connect(token);
+ await expect(client.submitTestnet(command())).rejects.toThrow(/unavailable/);expect(fetcher).toHaveBeenCalledTimes(1);client.disconnect();
+});
+
+it('explicit authoritative flat proof releases a previously unknown local attempt',async()=>{
+ let posts=0;const client=new LocalReadClient(async(url:any,init:any)=>{
+  if(init?.method!=='POST')return new Response(JSON.stringify(testnetResponse()));
+  posts++;if(String(url).endsWith('/v1/commands'))throw Error('ACK lost');
+  return new Response(JSON.stringify({...intentResult('unknown'),risk:null,reconciledFlat:true}));
+ });
+ await client.connect(token,'testnet');await client.submitTestnet(command());const a=client.accounts[0].account,attempt=client.activeIntent(a,'BTC')!;
+ expect((await client.reconcileTestnet(attempt)).reconciledFlat).toBe(true);expect(client.activeIntent(a,'BTC')).toBeUndefined();expect(posts).toBe(2);client.disconnect();
+});
+
+it('bounds concurrent commands and retains unknown ownership after a session changes during submission',async()=>{
+ let finish!:(r:Response)=>void,posts=0;const client=new LocalReadClient(async(_url:any,init:any)=>{
+  if(init?.method==='POST'){posts++;return new Promise<Response>(resolve=>finish=resolve);}return new Response(JSON.stringify(testnetResponse()));
+ });
+ await client.connect(token,'testnet');const pending=client.submitTestnet(command());await expect(client.submitTestnet(command('ticket-two'))).rejects.toThrow(/busy/);
+ client.disconnect();await client.connect(token+'-replacement','testnet');finish(new Response(JSON.stringify(intentResult())));expect((await pending).status).toBe('unknown');
+ expect(client.activeIntent(client.accounts[0].account,'BTC')?.status).toBe('unknown');expect(posts).toBe(1);client.disconnect();
 });

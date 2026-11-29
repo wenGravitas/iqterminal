@@ -143,8 +143,9 @@ async function createExecutionService({ profile, configuration, token, origin = 
       || typeof idempotencyKey !== 'string' || !/^[\w:-]{1,100}$/.test(idempotencyKey)) throw Error('A scoped testnet command, confirmation and unique idempotency key are required');
     const account = configuration.accounts.find(a => a.id === accountId), adapter = adapters.get(accountId);
     if (!account || !adapter) throw Error('Account is not in the testnet service allowlist');
+    if(account.identity.venue==='lighter'&&(body.scope!==accountScope(account)||body.credentialScope!==credentialScope(account)))throw Error('Reviewed native account or API-key identity does not match the configured signer');
     if (operation !== 'cancel' && (!plan || typeof plan.id !== 'string' || !/^[\w:-]{1,100}$/.test(plan.id) || !['BTC', 'ETH'].includes(plan.base))) throw Error('A valid native instrument plan is required');
-    const signature = createHash('sha256').update(JSON.stringify({ operation, accountId, plan, orderId, nativeMarketId: body.nativeMarketId, productKind: body.productKind, protection: body.protection, kind: body.kind, reduceOnly: body.reduceOnly, size: body.size, triggerPrice: body.triggerPrice, slippageBps: body.slippageBps })).digest('hex');
+    const signature = createHash('sha256').update(JSON.stringify({ operation, accountId, scope:body.scope,credentialScope:body.credentialScope,plan, orderId, nativeMarketId: body.nativeMarketId, productKind: body.productKind, protection: body.protection, kind: body.kind, reduceOnly: body.reduceOnly, size: body.size, triggerPrice: body.triggerPrice, slippageBps: body.slippageBps })).digest('hex');
     const prior = ledger.intents[idempotencyKey];
     if (prior) { if (prior.signature !== signature) throw Error('Idempotency key reused with a different command'); return prior; }
     if (Object.keys(ledger.intents).length >= 10_000) throw Error('Intent ledger limit reached; review/archive reconciled testnet history before accepting more commands');
@@ -267,7 +268,15 @@ async function createExecutionService({ profile, configuration, token, origin = 
       if(closing)throw Error('Execution service is closing; command not admitted');
       const body = JSON.parse(data);
       const next = commandLane.catch(() => {}).then(() => request.url === '/v1/reconcile' ? reconcile(body) : command(body)); commandLane = next;
-      response.end(JSON.stringify(await next));
+      try { response.end(JSON.stringify(await next)); }
+      catch(error){
+        // Every mutation is durably recorded before dispatch and records are never deleted here.
+        // Absence under the command owner proves this new entry was not admitted.
+        if(request.url==='/v1/commands'&&body.operation==='place'&&typeof body.idempotencyKey==='string'&&!Object.hasOwn(ledger.intents,body.idempotencyKey)){
+          response.writeHead(400);response.end(JSON.stringify({admission:'not-recorded',intentId:body.idempotencyKey,accountId:body.accountId,error:String(error.message??'Entry rejected before dispatch').slice(0,300)}));return;
+        }
+        throw error;
+      }
     } catch (error) { response.writeHead(400); response.end(JSON.stringify({ error: String(error.message ?? 'Command rejected').slice(0, 300) })); }
   });
   try { await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve); }); }

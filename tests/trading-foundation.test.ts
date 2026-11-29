@@ -186,3 +186,8 @@ describe('protected IOC price bounds',()=>{
   expect(()=>protectedIocPrice('buy','0',{...spec(),priceDecimals:0},{...quote(),ask:'100000.1'},now)).toThrow(/precision/);
  });
 });
+
+it('does not under-reserve a short IOC notional or margin from its lower price floor',()=>{
+ const a=accounts[0],result=previewAllocation(a,simulatedSnapshot(a,now),spec(a),{...quote(a),ask:'100001'},plan({side:'sell',entry:'99000',stop:'101000',targets:[],maxDriftBps:'1000'}),[],now,'0.001');
+ expect(result.status).toBe('ready');expect(result.notional).toBe('100.001');expect(result.margin).toBe('100.001');
+});

@@ -1,3 +1,4 @@
+import {accountScope,credentialScope} from '../../src/trading/foundation/domain.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, rm, access } from 'node:fs/promises';
@@ -208,7 +209,7 @@ test('Lighter reduction uses exact native position identity rather than a matchi
  const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',ordersComplete:true,positions:[{symbol:'BTC',nativeMarketId:marketId,productKind:'perp',size:'0.01'}]}),readMarket:async()=>({spec:{marketId:1,venue:'lighter',environment:'testnet',base:'BTC',priceDecimals:1,significantFigures:null},quote:{venue:'lighter',environment:'testnet',base:'BTC',bid:'100000',ask:'100001',asOf:Date.now()}}),submit:async intent=>{mutations++;return {intentId:intent.id,status:'acknowledged',orderId:'1',transactionId:null,message:'Fixture'};},dispose(){}};
  try{
   const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath:join(directory,'ledger.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
-  const request=(id,scope={nativeMarketId:1,productKind:'perp'})=>fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'place',accountId:a.id,idempotencyKey:id,confirmation:'TESTNET',...scope,reduceOnly:true,size:'0.005',plan:{...testPlan(),side:'sell'}})});
+  const request=(id,scope={nativeMarketId:1,productKind:'perp'})=>fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'place',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),idempotencyKey:id,confirmation:'TESTNET',...scope,reduceOnly:true,size:'0.005',plan:{...testPlan(),side:'sell'}})});
   const wrong=await request('wrong-market');assert.equal(wrong.status,400);assert.equal(mutations,0);
   marketId=1;
   for(const scope of [{},{nativeMarketId:99,productKind:'perp'},{nativeMarketId:1,productKind:'spot'}])assert.equal((await request('invalid-review',scope)).status,400);
@@ -263,7 +264,8 @@ test('attached Lighter IOC persists every native child and requires their termin
  try{
   const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
   const request=(path,body)=>fetch(`http://127.0.0.1:${selectedPort}${path}`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const body={operation:'place',accountId:a.id,idempotencyKey:'attached',confirmation:'TESTNET',nativeMarketId:1,productKind:'perp',kind:'ioc',size:'0.001',plan:{...testPlan(),entry:'100010',slippageBps:'50',targets:[{price:'102000',percent:'100'}]},protection:{stop:{triggerPrice:'99000',price:'98505'},target:{triggerPrice:'102000',price:'101490'}}};
+  const body={operation:'place',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),idempotencyKey:'attached',confirmation:'TESTNET',nativeMarketId:1,productKind:'perp',kind:'ioc',size:'0.001',plan:{...testPlan(),entry:'100010',slippageBps:'50',targets:[{price:'102000',percent:'100'}]},protection:{stop:{triggerPrice:'99000',price:'98505'},target:{triggerPrice:'102000',price:'101490'}}};
+  for(const wrong of [{scope:'lighter:testnet:999'},{credentialScope:'lighter:testnet:1:key:3'}]){const rejected=await request('/v1/commands',{...body,...wrong});assert.equal(rejected.status,400);assert.equal((await rejected.json()).admission,'not-recorded');assert.equal(sent,undefined);}
   const response=await request('/v1/commands',body);assert.equal(response.status,200);assert.equal((await response.json()).status,'acknowledged');
   const ids=[sent.clientOrderId,sent.protection.stop.clientOrderId,sent.protection.target.clientOrderId];assert.equal(new Set(ids).size,3);
   const unresolved=await (await request('/v1/reconcile',{accountId:a.id,intentId:'attached'})).json();assert.equal(unresolved.reconciliation,'unknown');assert.ok(unresolved.risk);

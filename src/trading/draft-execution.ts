@@ -1,0 +1,29 @@
+import {projectDraft,type OrderDraft,type DraftData} from './order-draft';
+import {previewAllocation,protectedIocPrice,slippageLimitPrice} from './foundation/risk';
+import {accountScope,credentialScope,type TradePlan} from './foundation/domain';
+export interface TestnetEntryCommand {
+ operation:'place';confirmation:'TESTNET';accountId:string;scope:string;credentialScope:string;idempotencyKey:string;nativeMarketId:number;productKind:'perp';
+ kind:'ioc';size:string;plan:TradePlan;protection:{stop:{triggerPrice:string;price:string};target?:{triggerPrice:string;price:string}};
+}
+export interface DraftExecutionReview {generation:number;revision:number;command:TestnetEntryCommand;notional:string;margin:string;estimatedRisk:string}
+/** Resolve the shared draft once for review. No caller may reprice this command at submission. */
+export function prepareDraftExecution(draft:OrderDraft,data:DraftData|null,id:string,now=Date.now()):DraftExecutionReview{
+ if(!draft.account||draft.account.environment!=='testnet'||draft.account.identity.venue!=='lighter'||!data||data.snapshot.permission!=='testnet-authorized')throw Error('Connect an authenticated Lighter testnet account');
+ if(draft.kind!=='market'||draft.postOnly)throw Error('Attached testnet entries currently require Market; resting-order protection is not qualified');
+ if(!draft.stop.enabled)throw Error('This testnet entry policy requires a native stop; unprotected entry policy is not qualified');
+ if(!/^ticket-[\w-]{1,90}$/.test(id))throw Error('Invalid ticket attempt identity');
+ const indicative=projectDraft(draft,data,now);if(indicative.errors.length)throw Error(indicative.errors.join('; '));
+ const entry=protectedIocPrice(draft.side,draft.slippageBps,data.spec,data.quote,now);
+ const preview=projectDraft({...draft,kind:'limit',price:entry},data,now);
+ if(preview.errors.length||!preview.size||!preview.stop)throw Error(preview.errors.join('; ')||'Entry and stop are required');
+ const riskBased=draft.sizing==='fixed-cash'||draft.sizing==='equity-percent';
+ const plan:TradePlan={id,version:draft.revision,base:draft.base,side:draft.side,entry,stop:preview.stop,
+  risk:riskBased?{mode:draft.sizing as 'fixed-cash'|'equity-percent',value:draft.size}:{mode:'fixed-cash',value:draft.account.policy.maxRiskCash},
+  stopMode:'absolute',targets:preview.target?[{price:preview.target,percent:'100'}]:[],stopPercent:'100',slippageBps:draft.slippageBps,maxDriftBps:'1000',createdAt:now,maxDelayMs:30_000};
+ const allocation=previewAllocation(draft.account,data.snapshot,data.spec,data.quote,plan,[],now,preview.size);
+ if(allocation.status!=='ready')throw Error(allocation.reasons.join('; '));
+ const exitSide=draft.side==='buy'?'sell':'buy';
+ const protection:TestnetEntryCommand['protection']={stop:{triggerPrice:preview.stop,price:slippageLimitPrice(exitSide,preview.stop,draft.slippageBps,data.spec)}};
+ if(preview.target)protection.target={triggerPrice:preview.target,price:slippageLimitPrice(exitSide,preview.target,draft.slippageBps,data.spec)};
+ return {generation:draft.generation,revision:draft.revision,command:{operation:'place',confirmation:'TESTNET',accountId:draft.account.id,scope:accountScope(draft.account),credentialScope:credentialScope(draft.account),idempotencyKey:id,nativeMarketId:data.spec.marketId,productKind:'perp',kind:'ioc',size:allocation.size,plan,protection},notional:allocation.notional,margin:allocation.margin,estimatedRisk:allocation.executableRisk};
+}

@@ -1,3 +1,4 @@
+import {prepareDraftExecution} from '../src/trading/draft-execution';
 import {describe,it,expect} from 'vitest';
 import {OrderDraftStore,projectDraft,type DraftData} from '../src/trading/order-draft';
 import {accountScope,type ExecutionAccount} from '../src/trading/foundation/domain';
@@ -52,4 +53,15 @@ describe('shared execution draft',()=>{
   store.select({...account,id:'other',identity:{...account.identity,accountIndex:124} as ExecutionAccount['identity']},'ETH');
   expect(store.updateData(generation,data)).toBe(false);expect(store.preview.entry).toBeNull();expect(store.state.size).toBe('');
  });
+});
+
+function executable(){const {store,data}=setup();const a={...account,environment:'testnet' as const};const generation=store.select(a);const d={...data,snapshot:{...data.snapshot,scope:accountScope(a),environment:'testnet' as const,permission:'testnet-authorized' as const},spec:{...data.spec,environment:'testnet' as const},quote:{...data.quote,environment:'testnet' as const}};store.updateData(generation,d);store.edit({kind:'market',size:'2',slippageBps:'50',stop:{enabled:true,unit:'price',value:'95'},target:{enabled:true,unit:'price',value:'110'}});return {store,d};}
+it('freezes the shared draft into a native testnet IOC review without changing its inputs',()=>{
+ const {store,d}=executable(),before=store.state,review=prepareDraftExecution(before,d,'ticket-one');
+ expect(review.command).toMatchObject({kind:'ioc',size:'2',nativeMarketId:1,confirmation:'TESTNET',plan:{entry:'101.5',stop:'95'},protection:{stop:{triggerPrice:'95',price:'94.6'},target:{triggerPrice:'110',price:'109.5'}}});
+ expect(store.state).toEqual(before);store.edit({size:'3'});expect(review.command.size).toBe('2');expect(review.revision).not.toBe(store.state.revision);
+});
+it('refuses mainnet, unprotected, resting, stale and unsupported-native reviews',()=>{
+ const {store,d}=executable();for(const patch of [{kind:'limit' as const},{stop:{enabled:false,unit:'price' as const,value:'95'}},{account:{...account}},{instrument:{...store.state.instrument!,marketId:99}}])expect(()=>prepareDraftExecution({...store.state,...patch},d,'ticket-reject')).toThrow();
+ expect(()=>prepareDraftExecution(store.state,{...d,quote:{...d.quote,asOf:Date.now()-6000}},'ticket-stale')).toThrow();
 });

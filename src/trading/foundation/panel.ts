@@ -3,7 +3,7 @@ import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import './style.css';
 import Decimal from 'decimal.js';
 import { ACCOUNT_REGISTRY_KEY, groupAccounts, restoreRegistry, validateRegistry } from './accounts.ts';
-import { accountScope, type AccountAllocation, type AccountRegistry, type BaseAsset, type ExecutionAccount, type TradePlan } from './domain.ts';
+import { accountScope, credentialScope, type AccountAllocation, type AccountRegistry, type BaseAsset, type ExecutionAccount, type TradePlan } from './domain.ts';
 import { FoundationAccountClient, type AccountRead } from './client.ts';
 import { previewAllocation } from './risk.ts';
 import { executionIdentityDescription } from './confirmation.ts';
@@ -125,7 +125,7 @@ export class TradingFoundationPanel implements IContentRenderer {
         }
         this.registry=validateRegistry({...this.registry,accounts,selectedId:this.registry.selectedId??entries[0]?.account.id??null});this.persist();
         for(const entry of entries){const existing=this.data.get(entry.account.id);if(existing)this.data.set(entry.account.id,{...existing,snapshot:entry.snapshot});}
-        this.render();status.textContent=`Authenticated Lighter ${controller.state.localReadService.profile==='testnet'?'testnet':'mainnet'} reads connected · ticket execution remains locked`;
+        this.render();status.textContent=controller.state.localReadService.profile==='testnet'?'Authenticated Lighter testnet reads connected · review testnet orders in Trading':'Authenticated Lighter mainnet reads connected · ticket execution remains locked';
       }catch(error){if(connected)controller.disconnectLocalRead();if(!this.dead)status.textContent=error instanceof Error?error.message:'Local service unavailable';}
       finally{if(!this.dead)connect.disabled=false;}
     })();},this.abort.signal);
@@ -236,7 +236,7 @@ export class TradingFoundationPanel implements IContentRenderer {
     for(const a of this.registry.accounts){
       const authenticated=this.options.controller?.localReadAccounts.find(entry=>entry.account.id===a.id&&accountScope(entry.account)===accountScope(a));
       const snapshot=authenticated?.snapshot??this.data.get(a.id)?.snapshot,row=body.insertRow();row.title=accountScope(a);if(authenticated){const v=authenticated.verification;row.title+=` · Key ${v.apiKeyIndex} verified · ${v.marketIds.length||v.series.length?`${v.marketIds.length} native markets / ${v.series.length} series permitted`:'No market whitelist'} · ${v.validUntil?`Expires ${new Date(v.validUntil*1000).toISOString()}`:'No key expiry'} · Trading locked`;}
-      for(const text of [a.name,a.identity.venue,a.environment.toUpperCase(),a.mode==='simulated'?'Practice':'Read only',snapshot?.equity??'—',snapshot?.availableMargin??'—',this.errors.get(a.id)??(authenticated?(Date.now()-authenticated.snapshot.asOf>15000?'Authenticated snapshot stale':'Authenticated read-only'):snapshot?'Public read-only':'Not connected')])row.insertCell().textContent=text;
+      for(const text of [a.name,a.identity.venue,a.environment.toUpperCase(),a.mode==='simulated'?'Practice':authenticated&&a.environment==='testnet'?'Testnet service':'Read only',snapshot?.equity??'—',snapshot?.availableMargin??'—',this.errors.get(a.id)??(authenticated?(Date.now()-authenticated.snapshot.asOf>15000?'Authenticated snapshot stale':a.environment==='testnet'?'Authenticated testnet':'Authenticated read-only'):snapshot?'Public read-only':'Not connected')])row.insertCell().textContent=text;
     }
     if(!this.registry.accounts.length){const cell=body.insertRow().insertCell();cell.colSpan=7;cell.textContent='No accounts added. Add a wallet address to connect read-only.';}
     this.accountRows.append(table);
@@ -321,7 +321,7 @@ export class TradingFoundationPanel implements IContentRenderer {
   private async sendTestnet(account: ExecutionAccount, plan: TradePlan, nativeMarketId: number) {
     this.busy = true; this.renderAllocations();
     try {
-      const result = await this.serviceRequest('/v1/commands', { operation: 'place', accountId: account.id, idempotencyKey: `entry-${crypto.randomUUID()}`, confirmation: 'TESTNET', plan, nativeMarketId, productKind: 'perp' });
+      const result = await this.serviceRequest('/v1/commands', { operation: 'place', accountId: account.id, idempotencyKey: `entry-${crypto.randomUUID()}`, confirmation: 'TESTNET', scope:accountScope(account),credentialScope:credentialScope(account),plan, nativeMarketId, productKind: 'perp' });
       this.serviceIntents.push(result); this.status.textContent = `${account.name} · ${result.status}: ${result.message}`;
     } catch { this.status.textContent = 'Testnet command outcome uncertain. Inspect service ledger and authoritative venue orders; do not retry.'; }
     this.busy = false; this.preview = []; this.renderAllocations();
