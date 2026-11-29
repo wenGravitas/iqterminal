@@ -164,11 +164,11 @@ export class FeedClient {
     };
   }
   private chartStatusActions=new Map<string,Map<string,()=>void>>();
-  reportChartStatus(id:string,source:string,message:string,state:string,lastUpdate:number,actions:Array<{label:string;run:()=>void}>=[]){
+  reportChartStatus(id:string,source:string,message:string,state:string,lastUpdate:number,actions:Array<{label:string;run:()=>void}>=[],label='Chart history & indicators'){
     const key=`chart:${id}`;
     if(!message){this.clearChartStatus(id);return;}
     this.chartStatusActions.set(key,new Map(actions.map((action,index)=>[String(index),action.run])));
-    this.setObservedFeed({key,kind:'chart',source,label:'Chart history & indicators',mode:this.feedMode('candles',source),message,state,lastUpdate,observed:true,
+    this.setObservedFeed({key,kind:'chart',source,label,mode:this.feedMode('candles',source),message,state,lastUpdate,observed:true,
       actions:actions.map((action,index)=>({id:String(index),label:action.label}))});
   }
   runStatusAction(key:string,id:string){this.chartStatusActions.get(key)?.get(id)?.();}

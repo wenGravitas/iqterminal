@@ -61,7 +61,7 @@ const tradingStatusButton = document.querySelector<HTMLButtonElement>('#trading-
 const currencySettings = new CurrencyDisplaySettings(document.querySelector<HTMLButtonElement>('#global-settings')!);
 const appearance = new ThemeController(document.querySelector<HTMLSelectElement>('#theme')!);
 const marketPulse = new MarketPulseController();
-const connectionStatus = new ConnectionStatusController(feed, fixture, () => marketPulse.dismissForOtherPopup());
+const connectionStatus = new ConnectionStatusController(feed, fixture, () => marketPulse.dismissForOtherPopup(), (title,text)=>notifications.deliver({eventId:crypto.randomUUID(),ruleId:'feed-error:'+title,owner:'feed-status',timeMs:Date.now(),fresh:true,title,text,sound:'silent',volume:0,toast:true}));
 marketPulse.setExternalPopoverDismiss(() => connectionStatus.dismissForOtherPopup());
 let dock: DockviewApi;
 let editor: LazyScriptEditorPanel | undefined;

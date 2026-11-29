@@ -155,3 +155,13 @@ The Position tools menu includes a two-anchor Fixed Range Volume Profile. Muted 
 ### Delta flip emphasis
 
 Qualifying Footprint Totals delta cells (or the selected whole-column target) retain their solid confirmed or dashed live outline. Both receive a slow 3.2-second pulse of inset directional light; numbers and fill colours stay steady. The accent stays within the cell, without blur or spill into neighbours. Reduced motion uses a steady accent. Only visible expanded panes schedule overlay animation; hidden, collapsed and removed panes stop it.
+
+### Monitored feeds
+
+The footer popup presents each active feed as a compact name and status, with
+recovery actions only when available. Reader diagnostics, transport modes and
+heartbeat ages stay out of the default list. Recent activity retains at most 20
+short connection, availability and recovery messages; repeated diagnostics and
+subscription cleanup do not create activity. Liquidation Map failures and missing
+mark coverage publish their own indicator status and a silent toast through the
+shared notification policy, retaining any already loaded map.

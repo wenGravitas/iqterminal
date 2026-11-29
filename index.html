@@ -87,12 +87,11 @@
           <div><strong>Monitored feeds</strong></div>
           <button type="button" data-connection-close aria-label="Close connection status" title="Close">×</button>
         </header>
-        <p class="connection-status-scope">Active feeds, chart history, indicator notices and recovery actions.</p>
         <div class="connection-status-summary" data-connection-summary data-state="idle" role="status" aria-live="polite"></div>
         <div class="connection-feed-list" data-connection-feeds role="list" aria-label="Current monitored feed statuses"></div>
         <details class="connection-activity" open>
-          <summary><span>Recent activity</span><span data-connection-activity-count>0 / 100</span></summary>
-          <p>Observed in this browser session. Times in <span data-connection-timezone></span>. Historical server logs are not available here.</p>
+          <summary><span>Recent activity</span><span data-connection-activity-count>0</span></summary>
+          <p>This session · <span data-connection-timezone></span></p>
           <div class="connection-activity-list" data-connection-activity role="list" aria-label="Current-run connection activity"></div>
           <button type="button" class="connection-clear-activity" data-connection-clear>Clear activity</button>
         </details>

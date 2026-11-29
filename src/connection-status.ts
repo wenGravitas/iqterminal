@@ -9,7 +9,7 @@ const el = <T extends HTMLElement>(tag: string, className?: string) => {
   return node;
 };
 
-const stateText = (state: string) => state === 'ready' ? 'Live' : state.slice(0, 1).toUpperCase() + state.slice(1);
+const stateText = (state: string) => ['ready','live'].includes(state) ? 'Connected' : state === 'empty' ? 'No data' : state === 'failed' ? 'Unavailable' : state.slice(0, 1).toUpperCase() + state.slice(1);
 
 function ageText(lastUpdate: number, now: number) {
   if (!lastUpdate) return 'No data update yet';
@@ -52,7 +52,7 @@ export class ConnectionStatusController {
   private readonly activityRows = new Map<string, ActivityRowView>();
   private activityEmpty?: HTMLElement;
 
-  constructor(private readonly feed: FeedClient, private readonly fixtureMode: boolean, private readonly dismissOtherPopup: () => void) {
+  constructor(private readonly feed: FeedClient, private readonly fixtureMode: boolean, private readonly dismissOtherPopup: () => void, private readonly notify: (title:string,text:string)=>void = () => {}) {
     this.trigger = document.querySelector<HTMLButtonElement>('#connection-status-trigger')!;
     this.popover = document.querySelector<HTMLElement>('#connection-status-popover')!;
     this.summaryNode = this.popover.querySelector<HTMLElement>('[data-connection-summary]')!;
@@ -91,7 +91,8 @@ export class ConnectionStatusController {
     }, options);
     this.releaseStatuses = this.feed.subscribeFeedStatuses(statuses => {
       this.statuses = statuses;
-      this.activity.update(statuses, this.online);
+      const changes=this.activity.update(statuses, this.online);
+      for(const change of changes)if(change.to==='Failed'||change.to==='Empty')this.notify(change.label,change.detail);
       if (!document.hidden) {
         this.renderTrigger();
         if (this.isOpen()) this.render();
@@ -171,14 +172,14 @@ export class ConnectionStatusController {
   }
 
   private renderFeeds(){
-    const rows=[...this.statuses].sort((a,b)=>a.source.localeCompare(b.source)||a.label.localeCompare(b.label));
+    const rows=[...this.statuses].filter(status=>status.kind!=='chart'||!['live','ready','loading'].includes(status.state)||status.actions?.length).sort((a,b)=>a.source.localeCompare(b.source)||a.label.localeCompare(b.label));
     const active=new Set(rows.map(status=>status.key));
     for(const [key,view]of this.feedRows)if(!active.has(key)){view.row.remove();this.feedRows.delete(key);}
     if(!rows.length){
       for(const view of this.feedRows.values())view.row.remove();
       this.feedRows.clear();
       this.feedEmpty??=el<HTMLParagraphElement>('p','connection-status-empty');
-      if(this.feedEmpty.textContent!=='No candle, CVD, ticker or comparison feed is currently subscribed.')this.feedEmpty.textContent='No candle, CVD, ticker or comparison feed is currently subscribed.';
+      if(this.feedEmpty.textContent!=='No active feeds.')this.feedEmpty.textContent='No active feeds.';
       if(this.feedList.firstElementChild!==this.feedEmpty)this.feedList.insertBefore(this.feedEmpty,this.feedList.firstChild);
       return;
     }
@@ -200,13 +201,13 @@ export class ConnectionStatusController {
     const label = el<HTMLElement>('strong', 'connection-feed-label');
     const source = el<HTMLElement>('span', 'connection-feed-source');
     const mode = el<HTMLElement>('span', 'connection-feed-mode');
-    identity.append(label, source, mode);
+    identity.append(label);
     const detail = el<HTMLDivElement>('div', 'connection-feed-detail');
     const state = el<HTMLElement>('span', 'connection-feed-state');
     const age = el<HTMLTimeElement>('time', 'connection-feed-age');
     const message = el<HTMLElement>('span', 'connection-feed-message');
     const actions=el<HTMLDivElement>('div','connection-feed-actions');
-    detail.append(state, age, message,actions);
+    detail.append(state, actions);
     row.append(identity, detail);
     return {row,label,source,mode,state,age,message,actions};
   }
@@ -214,7 +215,9 @@ export class ConnectionStatusController {
   private updateFeedRow(view:FeedRowView,status:MonitoredFeedStatus,now=Date.now()){
     if(view.row.dataset.kind!==status.kind)view.row.dataset.kind=status.kind;
     if(view.row.dataset.state!==status.state)view.row.dataset.state=status.state;
-    if(view.label.textContent!==status.label)view.label.textContent=status.label;
+    const label=status.kind==='chart'?status.label:`${status.source} · ${status.label}`;
+    if(view.label.textContent!==label)view.label.textContent=label;
+    view.row.title=status.mode==='fixture'?'Diagnostic fixture':status.source;
     if(view.source.textContent!==status.source)view.source.textContent=status.source;
     if(view.mode.textContent!==status.mode)view.mode.textContent=status.mode;
     view.mode.hidden=!status.mode;
@@ -239,7 +242,7 @@ export class ConnectionStatusController {
 
   private renderActivity() {
     const rows = this.activity.snapshot();
-    const count=`${rows.length} / 100`;if(this.activityCount.textContent!==count)this.activityCount.textContent=count;
+    const count=String(rows.length);if(this.activityCount.textContent!==count)this.activityCount.textContent=count;
     const occurrences=new Map<string,number>(),keyed=rows.map(activity=>{
       const base=JSON.stringify([activity.at,activity.source,activity.label,activity.from,activity.to,activity.detail]);
       const occurrence=occurrences.get(base)??0;occurrences.set(base,occurrence+1);return {activity,key:`${base}:${occurrence}`};
@@ -250,7 +253,7 @@ export class ConnectionStatusController {
       for(const view of this.activityRows.values())view.row.remove();
       this.activityRows.clear();
       this.activityEmpty??=el<HTMLParagraphElement>('p','connection-activity-empty');
-      if(this.activityEmpty.textContent!=='No observed state changes in this run.')this.activityEmpty.textContent='No observed state changes in this run.';
+      if(this.activityEmpty.textContent!=='No recent issues.')this.activityEmpty.textContent='No recent issues.';
       if(this.activityList.firstElementChild!==this.activityEmpty)this.activityList.insertBefore(this.activityEmpty,this.activityList.firstChild);
       return;
     }
@@ -278,7 +281,7 @@ export class ConnectionStatusController {
   private updateActivityRow(view:ActivityRowView,activity:ConnectionActivity){
     const iso=new Date(activity.at).toISOString();if(view.time.dateTime!==iso)view.time.dateTime=iso;
     const time=timeText(activity.at,this.timeZone);if(view.time.textContent!==time)view.time.textContent=time;
-    const heading=`${activity.label} · ${activity.from} → ${activity.to}`;
+    const heading=activity.label;
     if(view.heading.textContent!==heading)view.heading.textContent=heading;
     if(view.detail.textContent!==activity.detail)view.detail.textContent=activity.detail;
   }

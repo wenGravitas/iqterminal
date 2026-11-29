@@ -1,3 +1,4 @@
+import { activityMessage } from '../connection-status-model';
 import type { Chart } from 'openalgo-charts';
 import type { FeedClient } from '../feed/client';
 import type { Series } from '../feed/protocol';
@@ -55,11 +56,15 @@ export class LiquidationMapView {
         this.subscription = undefined;
         this.primitive.columns = [];this.primitive.profile=undefined;
         this.payload = undefined;
+        this.report('unavailable','Liquidation Map requires BTC perpetuals');
         this.status.textContent = 'Liquidation Map requires BTC perpetuals'; this.status.hidden = !this.shown;
         this.primitive.update();
         return;
     } this.settings = mapSettings(value); if (!this.settings.profileCrosshair)
         this.primitive.profileTime = null; this.primitive.settings = { ...this.settings, priceWidth: this.payload?.priceWidth ?? this.settings.priceWidth, resolution: this.payload?.resolution ?? this.settings.resolution }; this.primitive.quote = instrumentOf(series).quote; this.viewport(); this.primitive.update(); }
+    private report(state:string,message:string) {
+        if(this.shown&&!this.dead)this.feed.reportChartStatus('liquidation-map:'+this.owner,`${this.series.venue} · ${instrumentOf(this.series).native}`,message,state,Date.now(),[],'Liquidation Map');
+    }
     private placeStatus() {
         const plot=this.chart.plotRect(this.chart.primaryPaneIndex());if(!plot)return;
         this.status.style.left=`${plot.left+6}px`;this.status.style.top=`${plot.top+Math.max(0,plot.height-18)}px`;
@@ -75,7 +80,8 @@ export class LiquidationMapView {
                 return;
             const info = instrumentOf(this.series);
             if (info.base !== 'BTC' || this.series.market === 'spot') {
-                this.status.textContent = 'Liquidation Map requires BTC perpetuals'; this.status.hidden = !this.shown;
+                this.report('unavailable','Liquidation Map requires BTC perpetuals');
+        this.status.textContent = 'Liquidation Map requires BTC perpetuals'; this.status.hidden = !this.shown;
                 return;
             }
             const range=this.chart.getVisibleLogicalRange(),now=Date.now();
@@ -85,34 +91,37 @@ export class LiquidationMapView {
             if(!this.chart.dataLayer.length||!Number.isFinite(start)||!Number.isFinite(end)||start>=end){
                 this.subscription?.dispose();this.subscription=undefined;
                 this.primitive.columns=[];this.primitive.profile=undefined;this.payload=undefined;this.primitive.update();
+                this.report(this.chart.dataLayer.length?'empty':'loading',this.chart.dataLayer.length?'No data available for this view.':'Waiting for chart candles');
                 this.status.textContent=this.chart.dataLayer.length?'No recorded Liquidation Map history in this viewport':'Waiting for chart candles before loading Liquidation Map…';
                 this.status.hidden=!this.shown;
                 return;
             }
             if (!this.subscription){
+                this.report('loading','Loading Liquidation Map history');
                 this.status.textContent='Loading Liquidation Map history…'; this.status.hidden = !this.shown;
                 this.subscription = this.feed.subscribeLiquidationMap(this.owner, start, end, this.settings, batch => { if (this.dead)
                     return; if (batch.error) {
-                    this.status.hidden = !this.shown; this.status.textContent = batch.error + (this.primitive.columns.length?' · keeping loaded map':' · no map loaded; retrying');
+                    this.report('failed',batch.error);
+                    this.status.hidden = !this.shown; this.status.textContent = activityMessage('failed',batch.error) + (this.primitive.columns.length?' Keeping the loaded map.':'');
                     return;
                 } if (!batch.payload)
                     return; const generationChanged = this.payload && (this.payload.generation??0)!==(batch.payload.generation??0); const gridChanged = this.payload && (this.payload.priceWidth !== batch.payload.priceWidth); this.payload = batch.payload;this.primitive.profile=batch.payload.profile; this.primitive.settings = { ...this.settings, priceWidth: batch.payload.priceWidth, resolution: batch.payload.resolution }; const retained = new Map((gridChanged || generationChanged ? [] : this.primitive.columns).map(c => [c.availableAt, c])); for (const c of batch.payload.columns) {
                     const old = retained.get(c.availableAt);
                     if (!old || c.revision >= old.revision)
                         retained.set(c.availableAt, {...c,resolution:batch.payload.resolution});
-                } this.primitive.columns = [...retained.values()].sort((a, b) => a.availableAt - b.availableAt).slice(-2048); this.controls.sources = batch.payload.sources; this.status.textContent = ''; this.status.hidden = true; this.primitive.update(); });
+                } this.primitive.columns = [...retained.values()].sort((a, b) => a.availableAt - b.availableAt).slice(-2048); this.controls.sources = batch.payload.sources; const empty=!this.primitive.columns.some(column=>column.cells.length)&&!batch.payload.profile?.cells.length; const sources=batch.payload.sources.filter(source=>this.settings.venues.includes(source.venue));const missingMarks=sources.length>0&&sources.every(source=>source.state==='mark-unavailable'||source.state==='paused');const message=missingMarks?'Live prices unavailable. Liquidation Map cannot update.':empty?'No data available for this view.':'Connected';this.report(missingMarks?'unavailable':empty?'empty':'live',message);this.status.textContent=missingMarks?message:empty?'No Liquidation Map data available in this view':''; this.status.hidden = !(empty||missingMarks)||!this.shown; this.primitive.update(); });
             } else
                 this.subscription.update(start, end, this.settings);
         }, 150);
     }
     setVisible(value: boolean) { if (this.shown === value)
         return; this.shown = value; this.primitive.visible = value; this.status.hidden = !value || !this.status.textContent; if (!value) {
-        this.tooltip.hidden = true;
+        this.tooltip.hidden = true;this.feed.clearChartStatus('liquidation-map:'+this.owner);
     }
     else
         this.viewport(); this.primitive.update(); }
     openSettings() { this.controls.open(this.settings); }
     diagnostics() { return { ...this.primitive.metrics, columns: this.primitive.columns.length, sources: this.payload?.sources, acquisition:this.payload?.acquisition }; }
-    dispose() { this.dead = true; clearTimeout(this.timer); this.subscription?.dispose(); for (const release of this.releases)
+    dispose() { this.dead = true;this.feed.clearChartStatus('liquidation-map:'+this.owner); clearTimeout(this.timer); this.subscription?.dispose(); for (const release of this.releases)
         release(); this.chart.removePrimitive(this.primitive); this.controls.dispose(); this.status.remove(); this.tooltip.remove(); }
 }

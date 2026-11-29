@@ -26,12 +26,12 @@ describe('monitored feed status', () => {
     expect(log.snapshot()).toEqual([]);
     log.update([feed({ lastUpdate: 1_000 })], true, 20);
     log.update([feed({ lastUpdate: 2_000 })], true, 30);
-    expect(log.snapshot()).toMatchObject([{ from: 'Starting', to: 'Live', detail: 'Native candle stream', at: 20 }]);
+    expect(log.snapshot()).toMatchObject([{ from: 'Starting', to: 'Live', detail: 'Connected', at: 20 }]);
     log.update([feed({ state: 'stale', message: 'No valid candle update for 15s', lastUpdate: 2_000 })], true, 40);
     expect(log.snapshot()).toHaveLength(2);
     expect(log.snapshot()[0]).toMatchObject({ from: 'Live', to: 'Stale', at: 40 });
     log.update([], true, 50);
-    expect(log.snapshot()[0]).toMatchObject({ from: 'Stale', to: 'Idle', detail: 'No active subscription', at: 50 });
+    expect(log.snapshot()).toHaveLength(2);
     log.update([], false, 60);
     expect(log.snapshot()[0]).toMatchObject({ source: 'browser', from: 'Online', to: 'Offline' });
   });
@@ -41,13 +41,25 @@ describe('monitored feed status', () => {
     log.update([feed()], true, 1);
     for (let index = 0; index < MAX_CONNECTION_ACTIVITY + 5; index++) {
       const state = index % 2 ? 'live' : 'stale';
-      log.update([feed({ state, message: `Observed ${index}` })], true, index + 2);
+      log.update([feed({ state, message: `Observed ${index}` })], true, (index + 2) * 60001);
     }
     const rows = log.snapshot();
     expect(rows).toHaveLength(MAX_CONNECTION_ACTIVITY);
-    expect(rows[0]).toMatchObject({ detail: `Observed ${MAX_CONNECTION_ACTIVITY + 4}`, at: MAX_CONNECTION_ACTIVITY + 6 });
+    expect(rows[0]).toMatchObject({ detail: 'Updates delayed. Reconnecting…', at: (MAX_CONNECTION_ACTIVITY + 6) * 60001 });
     expect(rows.at(-1)?.at).toBeGreaterThan(1);
     log.clear();
     expect(log.snapshot()).toEqual([]);
   });
+});
+
+it('suppresses changing diagnostics and repeated failure/recovery flapping', () => {
+ const log=new ConnectionActivityLog();
+ log.update([feed()],true,1);
+ for(let n=0;n<50;n++)log.update([feed({message:`Rows ${n} / bytes ${n*100}`})],true,n+2);
+ expect(log.snapshot()).toHaveLength(1);
+ const changes=log.update([feed({state:'failed',message:'HTTP 503 quota exhausted: internal diagnostics'})],true,100);
+ expect(changes).toMatchObject([{to:'Failed',detail:'Data service is at capacity. Try again shortly.'}]);
+ log.update([feed()],true,200);
+ expect(log.update([feed({state:'failed',message:'HTTP 503 quota exhausted: more bytes'})],true,300)).toEqual([]);
+ expect(log.snapshot().filter(r=>r.to==='Failed')).toHaveLength(1);
 });

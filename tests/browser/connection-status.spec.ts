@@ -21,11 +21,10 @@ test('shows explicit fixture feed state, preserves popup interaction, and fits d
   await trigger.click();
   await expect(connectionPopover).toBeVisible();
   await expect(connectionPopover.getByText('Monitored feeds', { exact: true })).toBeVisible();
-  await expect(connectionPopover).toContainText('Active feeds, chart history, indicator notices and recovery actions.');
-  await expect(connectionPopover).toContainText('Historical server logs are not available here.');
+  await expect(connectionPopover).toContainText('Recent activity');
   await expect(connectionPopover.locator('[data-connection-summary]')).toContainText('Diagnostic fixtures');
   await expect(connectionPopover.locator('.connection-feed-row[data-kind=candles]')).toHaveCount(1);
-  await expect(connectionPopover.locator('.connection-feed-row[data-kind=candles] .connection-feed-mode')).toHaveText('fixture');
+  await expect(connectionPopover.locator('.connection-feed-row[data-kind=candles] .connection-feed-mode')).toHaveCount(0);
   await expect(connectionPopover.locator('[data-connection-timezone]')).not.toBeEmpty();
 
   await page.keyboard.press('Alt+1');
@@ -105,7 +104,7 @@ test('keeps monitored-feed and activity rows stable on timestamp-only status upd
     const send=(lastUpdate:number)=>feed.worker.onmessage({data:{type:'status',key:listener.key,ids:[token],status:{state:current.state,message:current.message,lastUpdate}}});
     send(at);send(at+1000);
   });
-  await expect.poll(()=>popover.locator('.connection-feed-row[data-kind=candles] .connection-feed-age').getAttribute('datetime')).not.toBeNull();
+  await expect(popover.locator('.connection-feed-age')).toHaveCount(0);
   const outcome=await page.evaluate(()=>{
     const refs=(window as any).__connectionStableRefs,terminal=(window as any).__terminal,panel=[...terminal.panels.values()][0],feed=terminal.feed;
     const current=feed.feedStatusSnapshot().find((status:any)=>status.key===refs.statusKey),range=panel.engine.chart.timeScale.visibleRange();
@@ -119,7 +118,7 @@ test('keeps monitored-feed and activity rows stable on timestamp-only status upd
   expect(outcome.sameChart).toBe(true);
   expect(outcome.sameViewport).toBe(true);
   expect(outcome.lastUpdateAdvanced).toBe(true);
-  expect(outcome.latestTimestamp).not.toBeNull();
+  expect(outcome.latestTimestamp).toBeUndefined();
 });
 
 
@@ -137,8 +136,9 @@ test('chart footer details and recovery actions appear in Monitored feeds withou
   await page.locator('#connection-status-trigger').click();
   const popup=page.locator('#connection-status-popover');
   const row=popup.locator('.connection-feed-row').filter({hasText:'Chart history & indicators'});
-  await expect(row).toContainText('Native viewport request HTTP 400');
-  await expect(row).toContainText('Live data unavailable');
+  await expect(row).toContainText('Unavailable');
+  await expect(row).not.toContainText('HTTP 400');
+  await expect(popup.locator('.connection-activity-row').filter({hasText:'Chart history & indicators'})).toContainText('Could not load data');
   await row.getByRole('button',{name:'Retry',exact:true}).click();
   expect(await page.evaluate(()=>(window as any).__chartRetries)).toBe(1);
   await expect(popup).toBeVisible();
@@ -146,4 +146,25 @@ test('chart footer details and recovery actions appear in Monitored feeds withou
   await page.setViewportSize({width:720,height:860});
   await expect(row).toBeVisible();
   await page.screenshot({path:'/tmp/chart-status-popup-narrow.png'});
+});
+
+test('reports liquidation map failures once as a toast and concise activity, then releases status', async ({page})=>{
+ await page.goto('/?fixture=1&fixtureTime=now');
+ await page.waitForFunction(()=>(window as any).__terminal?.panels.size>0);
+ await page.evaluate(()=>{(window as any).__mapCallback=undefined;(window as any).__terminal.feed.subscribeLiquidationMap=(_id:any,_from:any,_to:any,_settings:any,callback:any)=>{(window as any).__mapCallback=callback;return {update(){},dispose(){(window as any).__mapCallback=undefined;}};};});
+ const panel=page.locator('.candle-panel').first();
+ await panel.getByRole('button',{name:'Indicators',exact:true}).click();
+ await panel.getByRole('button',{name:'Add Liquidation Map',exact:true}).click();
+ await panel.locator('.indicator-picker').getByRole('button',{name:'Done',exact:true}).click();
+ await page.waitForFunction(()=>Boolean((window as any).__mapCallback));
+ await page.evaluate(()=>{for(let i=0;i<5;i++)(window as any).__mapCallback({type:'liquidation-map-batch',ids:[],error:'HTTP 503 quota exhausted; internal diagnostic rows=1234'});});
+ await expect(page.locator('.notification-toast').filter({hasText:'Liquidation Map'})).toHaveCount(1);
+ await expect(page.locator('.notification-toast')).toContainText('Data service is at capacity');
+ await page.locator('#connection-status-trigger').click();
+ const activity=page.locator('.connection-activity-row').filter({hasText:'Liquidation Map'});
+ await expect(activity).toHaveCount(1);await expect(activity).not.toContainText('1234');
+ await page.screenshot({path:'/tmp/iqterminal-feed-map-error.png'});
+ await page.keyboard.press('Escape');
+ await panel.getByRole('button',{name:'Remove Liquidation Map',exact:true}).click();
+ expect(await page.evaluate(()=>(window as any).__terminal.feed.feedStatusSnapshot().some((s:any)=>s.label==='Liquidation Map'))).toBe(false);
 });
