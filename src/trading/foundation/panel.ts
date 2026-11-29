@@ -304,18 +304,21 @@ export class TradingFoundationPanel implements IContentRenderer {
   private reviewTestnet() {
     if (this.submit.disabled || !this.plan) return;
     const account = groupAccounts(this.registry)[0], plan = structuredClone(this.plan), allocation = this.preview[0];
+    const spec = this.data.get(account.id)?.spec;
+    if (!spec || spec.base !== plan.base || spec.venue !== account.identity.venue || spec.environment !== account.environment) { this.status.textContent = 'Refresh the execution instrument before review.'; return; }
+    const nativeMarketId = spec.marketId;
     const heading = el('h3', `TESTNET · ${account.name} · ${account.identity.venue}`), identity = el('p', executionIdentityDescription(account));
     heading.id = `tf-confirm-${crypto.randomUUID()}`; identity.id = `${heading.id}-identity`;
-    const description = el('p', `${plan.side.toUpperCase()} ${allocation.size} ${plan.base} limit @ ${allocation.entry}. This sends a native entry only; no automatic protection manager is armed.`); description.id = `${heading.id}-description`;
+    const description = el('p', `${plan.side.toUpperCase()} ${allocation.size} ${plan.base} perpetual (market ${nativeMarketId}) limit @ ${allocation.entry}. This sends a native entry only; no automatic protection manager is armed.`); description.id = `${heading.id}-description`;
     this.confirm.setAttribute('aria-labelledby', heading.id); this.confirm.setAttribute('aria-describedby', `${identity.id} ${description.id}`);
     this.confirm.replaceChildren(heading, identity, description);
-    const guard = input('Type TESTNET to confirm'), accept = button('Send testnet limit', () => { if (guard.value !== 'TESTNET') return; this.confirm.close(); void this.sendTestnet(account, plan); }, this.abort.signal);
+    const guard = input('Type TESTNET to confirm'), accept = button('Send testnet limit', () => { if (guard.value !== 'TESTNET') return; this.confirm.close(); void this.sendTestnet(account, plan, nativeMarketId); }, this.abort.signal);
     this.confirm.append(field('Type TESTNET', guard), button('Cancel', () => this.confirm.close(), this.abort.signal), accept); this.confirm.showModal(); guard.focus();
   }
-  private async sendTestnet(account: ExecutionAccount, plan: TradePlan) {
+  private async sendTestnet(account: ExecutionAccount, plan: TradePlan, nativeMarketId: number) {
     this.busy = true; this.renderAllocations();
     try {
-      const result = await this.serviceRequest('/v1/commands', { operation: 'place', accountId: account.id, idempotencyKey: `entry-${crypto.randomUUID()}`, confirmation: 'TESTNET', plan });
+      const result = await this.serviceRequest('/v1/commands', { operation: 'place', accountId: account.id, idempotencyKey: `entry-${crypto.randomUUID()}`, confirmation: 'TESTNET', plan, nativeMarketId, productKind: 'perp' });
       this.serviceIntents.push(result); this.status.textContent = `${account.name} · ${result.status}: ${result.message}`;
     } catch { this.status.textContent = 'Testnet command outcome uncertain. Inspect service ledger and authoritative venue orders; do not retry.'; }
     this.busy = false; this.preview = []; this.renderAllocations();

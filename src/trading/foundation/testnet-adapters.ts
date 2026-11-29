@@ -29,6 +29,7 @@ export function validateTestnetIntent(account: ExecutionAccount, intent: OrderIn
   assertIntentScope(account, intent);
   if (account.environment !== 'testnet' || account.mode !== 'read-only') throw Error('Signed adapters support explicitly configured real testnet accounts only');
   assertIntentDeadline(intent);
+  if (account.identity.venue === 'lighter' && (!Number.isSafeInteger(intent.nativeMarketId) || intent.nativeMarketId !== spec.marketId || intent.productKind !== 'perp')) throw Error('Intent native instrument does not match signing metadata');
   if (spec.environment !== 'testnet' || spec.venue !== account.identity.venue || spec.base !== intent.base) throw Error('Signing metadata scope mismatch');
   if (!/^[\w:-]{1,160}$/.test(intent.id) || !/^[\w:-]{1,100}$/.test(intent.planId)) throw Error('Invalid intent identifier');
   if (!['limit', 'ioc', 'post-only', 'stop-loss', 'take-profit'].includes(intent.kind) || !['buy', 'sell'].includes(intent.side) || typeof intent.reduceOnly !== 'boolean') throw Error('Unsupported order command');
@@ -206,11 +207,15 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
     if (!market) throw Error('Native cancel market mapping unavailable');
     return this.result(intentId, await this.signed({ operation: 'cancel', ...this.scope(), marketId: market.market_id, orderIndex: order.orderId }, true), order.orderId);
   }
-  async reconcile(clientOrderId: string, base?: string) {
+  async reconcile(clientOrderId: string, base?: string, nativeMarketId?: number, productKind?: string) {
+    // Legacy symbol-only intents remain unresolved rather than being rebound to today's catalogue.
+    if (!Number.isSafeInteger(nativeMarketId) || productKind !== 'perp') return 'unknown';
     const result = await this.signed({ operation: 'history', ...this.scope() }, true);
-    if (result.code !== 200 || !Array.isArray(result.orders)) return 'unknown';
+    if (result.code !== 200 || !Array.isArray(result.orders) || result.orders.length > 100) return 'unknown';
     const i = this.account.identity;
-    const order = result.orders.find((o: any) => String(o.client_order_index) === clientOrderId && i.venue === 'lighter' && o.owner_account_index === i.accountIndex && o.market_kind === 'perps' && o.market_symbol === base) as Record<string, unknown> | undefined;
-    return order && /cancel|filled|reject/i.test(String(order.status)) ? 'terminal' : 'unknown';
+    const matches = result.orders.filter((o: any) => String(o.client_order_index) === clientOrderId && i.venue === 'lighter' && o.owner_account_index === i.accountIndex && o.market_kind === 'perps' && o.market_index === nativeMarketId && o.market_symbol === base);
+    const terminalStatuses = new Set(['filled','canceled','canceled-post-only','canceled-reduce-only','canceled-position-not-allowed','canceled-margin-not-allowed','canceled-too-much-slippage','canceled-not-enough-liquidity','canceled-self-trade','canceled-expired','canceled-oco','canceled-child','canceled-liquidation','canceled-invalid-balance']);
+    const status = (matches[0] as Record<string, unknown> | undefined)?.status;
+    return matches.length === 1 && typeof status === 'string' && terminalStatuses.has(status) ? 'terminal' : 'unknown';
   }
 }

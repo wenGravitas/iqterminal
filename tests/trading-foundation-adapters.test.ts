@@ -27,7 +27,7 @@ function market(account: ExecutionAccount) {
     minSize: '0.00001', minNotional: '10', maxLeverage: '5', makerFeeBps: '0', takerFeeBps: '0', capabilities: { limit: true, protectedIoc: true, postOnly: true, modify: true, reduceOnly: true, conditionalExits: true, nativeTwap: false, signing: 'testnet-service' } };
   return { spec, quote: { venue: account.identity.venue, environment: account.environment, base: 'BTC' as const, bid: '100000', ask: '100001', mark: '100000', triggerSource: 'Fixture mark', asOf: Date.now() } };
 }
-function intent(account: ExecutionAccount): OrderIntent { return { id: 'native-entry', planId: 'plan', accountId: account.id, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue, base: 'BTC', side: 'buy', size: '0.01234', price: '100000.1', kind: 'limit', reduceOnly: false, clientOrderId: account.identity.venue === 'hyperliquid' ? `0x${'4'.repeat(32)}` : '123456789', expiresAt: Date.now() + 30_000 }; }
+function intent(account: ExecutionAccount): OrderIntent { return { id: 'native-entry', nativeMarketId: 1, productKind: 'perp', planId: 'plan', accountId: account.id, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue, base: 'BTC', side: 'buy', size: '0.01234', price: '100000.1', kind: 'limit', reduceOnly: false, clientOrderId: account.identity.venue === 'hyperliquid' ? `0x${'4'.repeat(32)}` : '123456789', expiresAt: Date.now() + 30_000 }; }
 function known(account: ExecutionAccount): VenueOrder { return { accountId: account.id, symbol: 'BTC', orderId: '12', clientOrderId: intent(account).clientOrderId, nativeMarketId: 1, productKind: 'perp', nativeType: 'limit', nativeTimeInForce: 'good-till-time', side: 'buy', size: '0.01234', price: '100000.1', reduceOnly: false, status: 'open' }; }
 function lighterFetch(account: ExecutionAccount): typeof fetch { return async url => new Response(JSON.stringify(String(url).includes('orderBooks')
   ? { code: 200, order_books: [{ market_id: 1, symbol: 'BTC', market_type: 'perp' }, { market_id: 0, symbol: 'ETH', market_type: 'perp' }] }
@@ -144,4 +144,28 @@ describe('authenticated Lighter read-only boundary',()=>{
   const account=real(2),adapter=new LighterAuthenticatedReadAdapter(account,async()=>({code:200,orders:[],nextCursor:'more',verification:{accountIndex:99,apiKeyIndex:2,verifiedAt:Date.now(),validUntil:0,marketIds:[],series:[],allowedIps:[]}}),lighterFetch(account),new ReadBudget());
   await expect(adapter.readAccount()).rejects.toThrow('reconciliation failed');await expect(adapter.verifyCredential()).rejects.toThrow('key scope');
  });
+});
+
+
+describe('Lighter intent native identity', () => {
+ it('rejects a changed or missing native market before signer dispatch', async () => {
+  const account=real(2), signed=vi.fn(), adapter=new LighterTestnetAdapter(account,signed,lighterFetch(account));
+  vi.spyOn(adapter,'readMarket').mockResolvedValue(market(account));
+  for(const scope of [{nativeMarketId:99,productKind:'perp'},{nativeMarketId:1,productKind:'spot'},{}]) {
+   await expect(adapter.submit({...intent(account),nativeMarketId:undefined,productKind:undefined,...scope} as OrderIntent)).rejects.toThrow(/native instrument/i);
+  }
+  expect(signed).not.toHaveBeenCalled();adapter.dispose();
+ });
+});
+
+it('Lighter reconciliation requires unique exact native proof and an SDK terminal status', async () => {
+ const account=real(2), row={client_order_index:'123',owner_account_index:(account.identity as any).accountIndex,market_kind:'perps',market_symbol:'BTC',market_index:1,status:'filled'};
+ const signed=vi.fn().mockResolvedValue({code:200,orders:[row]}), adapter=new LighterTestnetAdapter(account,signed,lighterFetch(account));
+ expect(await adapter.reconcile('123','BTC')).toBe('unknown');expect(signed).not.toHaveBeenCalled();
+ expect(await adapter.reconcile('123','BTC',99,'perp')).toBe('unknown');
+ expect(await adapter.reconcile('123','BTC',1,'perp')).toBe('terminal');
+ for(const status of ['partially-filled','pending-cancel','rejected','open']) {
+  signed.mockResolvedValue({code:200,orders:[{...row,status}]});expect(await adapter.reconcile('123','BTC',1,'perp')).toBe('unknown');
+ }
+ signed.mockResolvedValue({code:200,orders:[row,row]});expect(await adapter.reconcile('123','BTC',1,'perp')).toBe('unknown');adapter.dispose();
 });

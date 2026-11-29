@@ -53,11 +53,12 @@ export function validateLedger(ledger, accounts) {
       || !['BTC', 'ETH'].includes(record.base) || !Number.isFinite(record.createdAt) || record.createdAt < 0
       || record.planId !== null && (typeof record.planId !== 'string' || !identifier.test(record.planId))
       || record.clientOrderId !== null && !(record.scope.startsWith('hyperliquid:') ? /^0x[\da-f]{32}$/.test(record.clientOrderId) : /^\d{1,15}$/.test(record.clientOrderId) && BigInt(record.clientOrderId) <= 281474976710655n)) throw Error('Invalid durable intent record');
+    if ((record.nativeMarketId !== undefined || record.productKind !== undefined) && (!Number.isSafeInteger(record.nativeMarketId) || record.nativeMarketId < 0 || record.productKind !== 'perp')) throw Error('Invalid durable native instrument identity');
     for (const name of ['risk', 'margin', 'notional', 'authorizedRisk']) if (record[name] !== null && (typeof record[name] !== 'string' || record[name].length > 64 || !decimal.test(record[name]) || !new Decimal(record[name]).isFinite())) throw Error('Invalid durable risk reservation');
     if (['risk', 'margin', 'notional'].some(name => record[name] === null) && !['risk', 'margin', 'notional'].every(name => record[name] === null)) throw Error('Incomplete durable risk reservation');
     if (record.reservationRootId !== null) {
       const root = ledger.intents[record.reservationRootId];
-      if (!root || root.intentId === id || root.scope !== record.scope || root.base !== record.base || root.reservationRootId !== null) throw Error('Invalid durable replacement reservation');
+      if (!root || root.intentId === id || root.scope !== record.scope || root.base !== record.base || root.reservationRootId !== null || record.scope.startsWith('lighter:') && (root.nativeMarketId !== record.nativeMarketId || root.productKind !== record.productKind)) throw Error('Invalid durable replacement reservation');
     }
     const current = accounts.find(a => a.id === record.accountId);
     if (current && accountScope(current) !== record.scope) throw Error('Stored account ID cannot be repointed to another execution identity');
@@ -129,7 +130,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     const account = configuration.accounts.find(a => a.id === accountId), adapter = adapters.get(accountId);
     if (!account || !adapter) throw Error('Account is not in the testnet service allowlist');
     if (operation !== 'cancel' && (!plan || typeof plan.id !== 'string' || !/^[\w:-]{1,100}$/.test(plan.id) || !['BTC', 'ETH'].includes(plan.base))) throw Error('A valid native instrument plan is required');
-    const signature = createHash('sha256').update(JSON.stringify({ operation, accountId, plan, orderId, kind: body.kind, reduceOnly: body.reduceOnly, size: body.size, triggerPrice: body.triggerPrice, slippageBps: body.slippageBps })).digest('hex');
+    const signature = createHash('sha256').update(JSON.stringify({ operation, accountId, plan, orderId, nativeMarketId: body.nativeMarketId, productKind: body.productKind, kind: body.kind, reduceOnly: body.reduceOnly, size: body.size, triggerPrice: body.triggerPrice, slippageBps: body.slippageBps })).digest('hex');
     const prior = ledger.intents[idempotencyKey];
     if (prior) { if (prior.signature !== signature) throw Error('Idempotency key reused with a different command'); return prior; }
     if (Object.keys(ledger.intents).length >= 10_000) throw Error('Intent ledger limit reached; review/archive reconciled testnet history before accepting more commands');
@@ -138,6 +139,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if (account.identity.venue === 'lighter' && operation !== 'cancel' && body.reduceOnly !== true && !/^standard$/i.test(snapshot.tier)) throw Error('Foundation Lighter signing requires verified Standard tier; other fee tiers await account-specific fee certification');
     const known = snapshot.orders.find(o => o.orderId === String(orderId));
     if (operation !== 'place' && !known) throw Error('Only an authoritative known order in this account can be changed or canceled');
+    if (known && account.identity.venue === 'lighter' && (!Number.isSafeInteger(known.nativeMarketId) || known.nativeMarketId < 0 || known.productKind !== 'perp')) throw Error('Known order has no certified native instrument identity');
     if (known && !['BTC', 'ETH'].includes(known.symbol)) throw Error('Only certified BTC/ETH perpetual orders can be changed');
     if (operation === 'place' && body.reduceOnly !== true && Object.values(ledger.intents).some(x => x.scope === scope && x.base === plan?.base && x.risk && x.status !== 'rejected')) throw Error('This account/instrument has an unresolved entry reservation; reconcile it before creating another intent');
     let intent, allocation, reservationRoot;
@@ -149,11 +151,13 @@ async function createExecutionService({ profile, configuration, token, origin = 
     }
     if (operation !== 'cancel') {
       const market = await adapter.readMarket(plan?.base);
+      if (account.identity.venue === 'lighter' && (!Number.isSafeInteger(body.nativeMarketId) || body.nativeMarketId < 0 || body.nativeMarketId !== market.spec.marketId || body.productKind !== 'perp')) throw Error('Reviewed native instrument does not match current market metadata');
+      if (account.identity.venue === 'lighter' && reservationRoot && (reservationRoot.nativeMarketId !== body.nativeMarketId || reservationRoot.productKind !== 'perp')) throw Error('Original reservation lacks matching native instrument identity');
       if (body.reduceOnly === true) {
         const position = snapshot.positions.find(p => p.symbol === plan.base && (account.identity.venue !== 'lighter' || p.nativeMarketId === market.spec.marketId && p.productKind === 'perp')), amount = new Decimal(body.size ?? '0');
         if (!position || !amount.gt(0) || amount.gt(new Decimal(position.size).abs()) || (new Decimal(position.size).gt(0) ? plan.side !== 'sell' : plan.side !== 'buy')) throw Error('Reduce-only command exceeds confirmed position or uses wrong side');
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
-          base: plan.base, side: plan.side, size: amount.toFixed(), price: plan.entry, kind: body.kind ?? 'ioc', reduceOnly: true, triggerPrice: body.triggerPrice, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
+          base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', side: plan.side, size: amount.toFixed(), price: plan.entry, kind: body.kind ?? 'ioc', reduceOnly: true, triggerPrice: body.triggerPrice, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
       } else {
         if (operation === 'modify') snapshot.orders = snapshot.orders.filter(o => o.orderId !== known.orderId);
         // Reserve against all unresolved intents, including timeout/crash before acknowledgment.
@@ -163,11 +167,11 @@ async function createExecutionService({ profile, configuration, token, origin = 
         if (reservationRoot && new Decimal(allocation.requestedRisk).gt(reservationRoot.authorizedRisk ?? reservationRoot.risk)) throw Error('Modification exceeds the original authorized risk budget; material increases require a new reviewed plan after reconciliation');
         if (!['limit', 'post-only'].includes(body.kind ?? 'limit')) throw Error('Foundation testnet entries are limit/post-only only; rehearsals do not arm a managed copier');
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
-          base: plan.base, side: plan.side, size: allocation.size, price: allocation.entry, kind: body.kind ?? 'limit', reduceOnly: false, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
+          base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', side: plan.side, size: allocation.size, price: allocation.entry, kind: body.kind ?? 'limit', reduceOnly: false, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
       }
     }
     const record = { intentId: idempotencyKey, accountId, signature, operation, scope: accountScope(account), environment: 'testnet',
-      planId: plan?.id ?? null, base: plan?.base ?? known?.symbol, clientOrderId: intent?.clientOrderId ?? known.clientOrderId,
+      planId: plan?.id ?? null, base: plan?.base ?? known?.symbol, nativeMarketId: intent?.nativeMarketId ?? known?.nativeMarketId, productKind: intent?.productKind ?? known?.productKind, clientOrderId: intent?.clientOrderId ?? known.clientOrderId,
       status: 'unknown', message: 'Persisted before signing; reconcile after crash/timeout', orderId: known?.orderId ?? null,
       risk: reservationRoot ? null : allocation?.executableRisk ?? null, margin: reservationRoot ? null : allocation?.margin ?? null, notional: reservationRoot ? null : allocation?.notional ?? null,
       authorizedRisk: allocation?.requestedRisk ?? null, reservationRootId: reservationRoot?.intentId ?? null, createdAt: Date.now() };
@@ -187,7 +191,8 @@ async function createExecutionService({ profile, configuration, token, origin = 
     const account = configuration.accounts.find(a => a.id === body.accountId);
     if (!record || !account || record.scope !== accountScope(account)) throw Error('Reconciliation intent/account mismatch');
     const adapter = adapters.get(account.id);
-    const terminal = await adapter.reconcile(record.clientOrderId, record.base);
+    if (account.identity.venue === 'lighter' && (!Number.isSafeInteger(record.nativeMarketId) || record.productKind !== 'perp')) return { ...record, reconciliation: 'unknown', accountFlat: false, message: 'Legacy intent has no native instrument proof; reservation retained for manual review' };
+    const terminal = await adapter.reconcile(record.clientOrderId, record.base, record.nativeMarketId, record.productKind);
     // Observe terminal state first, then obtain a fresh full snapshot; a pre-terminal flat read may predate a racing fill.
     const snapshot = await adapter.readAccount();
     if (snapshot.scope !== record.scope) throw Error('Reconciliation account identity changed');

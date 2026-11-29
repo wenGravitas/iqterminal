@@ -208,8 +208,21 @@ test('Lighter reduction uses exact native position identity rather than a matchi
  const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',ordersComplete:true,positions:[{symbol:'BTC',nativeMarketId:marketId,productKind:'perp',size:'0.01'}]}),readMarket:async()=>({spec:{marketId:1},quote:{}}),submit:async intent=>{mutations++;return {intentId:intent.id,status:'acknowledged',orderId:'1',transactionId:null,message:'Fixture'};},dispose(){}};
  try{
   const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath:join(directory,'ledger.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
-  const request=id=>fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'place',accountId:a.id,idempotencyKey:id,confirmation:'TESTNET',reduceOnly:true,size:'0.005',plan:{...testPlan(),side:'sell'}})});
+  const request=(id,scope={nativeMarketId:1,productKind:'perp'})=>fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'place',accountId:a.id,idempotencyKey:id,confirmation:'TESTNET',...scope,reduceOnly:true,size:'0.005',plan:{...testPlan(),side:'sell'}})});
   const wrong=await request('wrong-market');assert.equal(wrong.status,400);assert.equal(mutations,0);
-  marketId=1;assert.equal((await request('correct-market')).status,200);assert.equal(mutations,1);
+  marketId=1;
+  for(const scope of [{},{nativeMarketId:99,productKind:'perp'},{nativeMarketId:1,productKind:'spot'}])assert.equal((await request('invalid-review',scope)).status,400);
+  assert.equal(mutations,0);assert.equal((await request('correct-market')).status,200);assert.equal(mutations,1);
+  assert.equal((await request('correct-market',{nativeMarketId:99,productKind:'perp'})).status,400);assert.equal(mutations,1);
+  const ledger=JSON.parse(await readFile(join(directory,'ledger.json'),'utf8'));assert.equal(ledger.intents['correct-market'].nativeMarketId,1);assert.equal(ledger.intents['correct-market'].productKind,'perp');
+  validateLedger(ledger,[a]);delete ledger.intents['correct-market'].nativeMarketId;delete ledger.intents['correct-market'].productKind;validateLedger(ledger,[a]);
+  ledger.intents['correct-market'].nativeMarketId=99;assert.throws(()=>validateLedger(ledger,[a]),/native instrument/);
+  delete ledger.intents['correct-market'].nativeMarketId;
+  for(const field of ['risk','margin','notional'])ledger.intents['correct-market'][field]='1';
+  await service.close();await writeFile(join(directory,'ledger.json'),JSON.stringify(ledger));
+  service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath:join(directory,'ledger.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
+  const recovered=await (await fetch(`http://127.0.0.1:${selectedPort}/v1/reconcile`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({accountId:a.id,intentId:'correct-market'})})).json();
+  assert.equal(recovered.reconciliation,'unknown');assert.equal(recovered.accountFlat,false);assert.equal(recovered.risk,'1');assert.equal(mutations,1);
+
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
