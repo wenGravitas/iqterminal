@@ -131,7 +131,7 @@ export class TradingController {
     this.disconnectLocalRead();
     const generation=++this.localReadGeneration;this.localReadLoading=true;this.localReadError=null;this.publish();
     try{const accounts=await this.localRead.connect(token,profile);if(this.dead||generation!==this.localReadGeneration)throw Error('Local account connection changed');if(this.executionValue)await this.refreshExecution();if(generation!==this.localReadGeneration)throw Error('Local account connection changed');return accounts;}
-    catch(error){this.localReadError=error instanceof Error?error.message:'Local service unavailable';throw error;}
+    catch(error){if(!this.dead&&generation===this.localReadGeneration)this.localReadError=error instanceof Error?error.message:'Local service unavailable';throw error;}
     finally{this.localReadLoading=false;this.publish();}
   }
   disconnectLocalRead(){this.localReadGeneration++;this.localRead.disconnect();this.localReadError=null;const selected=this.executionValue;if(selected?.authenticated&&selected.data){selected.authenticated=false;selected.error='Local authenticated reads disconnected; showing last observed state';selected.data={...selected.data,snapshot:{...selected.data.snapshot,ordersComplete:false}};this.draft.updateData(this.draft.state.generation,selected.data);}this.publish();}

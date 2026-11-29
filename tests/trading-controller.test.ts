@@ -258,3 +258,17 @@ describe('native modification review ownership',()=>{
   const {controller,send}=prepared();const first=controller.submitModification('modify-review');await expect(controller.submitModification('modify-review')).rejects.toThrow(/changed/);await first;expect(send).toHaveBeenCalledTimes(1);
  });
 });
+
+it('does not restore an obsolete local connection error after explicit disconnect', async () => {
+  const {controller}=createController();
+  let reject!: (error:Error)=>void;
+  const pending=new Promise<never>((_,fail)=>{reject=fail;});
+  (controller as any).localRead.connect=()=>pending;
+  const connection=controller.connectLocalRead('fixture-session-token-with-at-least-32-characters');
+  const failure=expect(connection).rejects.toThrow('late obsolete connection failure');
+  controller.disconnectLocalRead();
+  reject(new Error('late obsolete connection failure'));
+  await failure;
+  expect(controller.state.localReadService.error).toBeNull();
+  expect(controller.state.localReadService.connected).toBe(false);
+});
