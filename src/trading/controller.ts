@@ -231,7 +231,7 @@ export class TradingController {
     const reason=this.modificationReason(order);if(reason)throw Error(reason);
     if(review.command.plan.createdAt+review.command.plan.maxDelayMs<=Date.now())throw Error('Edit review expired');
     const position=this.executionValue!.data!.snapshot.positions.find(p=>p.nativeMarketId===order.nativeMarketId&&p.productKind==='perp');
-    if(position?.size!==review.command.reviewedPositionSize)throw Error('Position changed; review again');
+    if((position?.size??'0')!==review.command.reviewedPositionSize)throw Error('Position changed; review again');
     const request=this.localRead.modifyTestnet(review.command);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
   }
   async reconcileModification(order:VenueOrder){
@@ -306,9 +306,11 @@ export class TradingController {
     this.executionRead=true;selected.loading=true;this.publish();
     try{
       const useLocal=this.localRead.connected&&Boolean(this.localRead.find(selected.account));
-      const [data]=await Promise.all([this.executionClient.read(selected.account,selected.base),useLocal?this.localRead.refresh():Promise.resolve()]);
+      const [read]=await Promise.all([this.executionClient.read(selected.account,selected.base),useLocal?this.localRead.refresh():Promise.resolve()]);
+      const data:DraftData=read;
       if(useLocal){const entry=this.localRead.find(selected.account);if(!entry)throw Error('Selected account is no longer verified by the local service');data.snapshot=structuredClone(entry.snapshot);if(data.snapshot.historyCoverage?.error&&selected.data){data.snapshot.fills=selected.data.snapshot.fills;data.snapshot.orderHistory=selected.data.snapshot.orderHistory;}}
       else if(selected.data){data.snapshot.orders=selected.data.snapshot.orders;data.snapshot.fills=selected.data.snapshot.fills;data.snapshot.orderHistory=selected.data.snapshot.orderHistory;data.snapshot.historyCoverage={fillsMore:true,ordersMore:true,asOf:selected.data.snapshot.historyCoverage?.asOf??0,error:'Authenticated history is disconnected; showing last observed rows'};}
+      data.entryControl=useLocal?this.localRead.entryControl(selected.account,data.spec.marketId):undefined;
       selected.authenticated=useLocal;
       if(this.dead||this.executionValue!==selected)return;
       // Once streaming owns BBO, an older REST read cannot refresh or overwrite it.

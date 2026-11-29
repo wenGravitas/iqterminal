@@ -153,3 +153,15 @@ it('fences native edit submissions, keeps a lost ACK across reconnect and blocks
  await expect(client.modifyTestnet({...command,idempotencyKey:'modify-two'})).rejects.toThrow(/exists/);expect(posts).toBe(1);client.disconnect();
  await expect(client.modifyTestnet(command)).rejects.toThrow(/authenticated/);expect(posts).toBe(1);
 });
+
+it('imports one exact durable entry control and refuses changed or ambiguous original plans',async()=>{
+ const state=testnetResponse(),a=state.accounts[0].account;
+ const plan={id:'ticket-entry',version:1,base:'BTC',side:'buy',entry:'100000',stop:'99000',risk:{mode:'fixed-cash',value:'100'},stopMode:'absolute',targets:[],stopPercent:'100',slippageBps:'50',maxDriftBps:'1000',maxDelayMs:30000,createdAt:Date.now()};
+ const record:any={intentId:'ticket-entry',accountId:a.id,scope:'lighter:testnet:1',environment:'testnet',base:'BTC',nativeMarketId:1,productKind:'perp',operation:'place',status:'acknowledged',risk:'10',authorizedRisk:'100',clientOrderId:'111',planId:plan.id,entryPlan:plan,execution:{reduceOnly:false,kind:'limit',side:'buy',price:plan.entry,slippageBps:'50',protection:{stop:{clientOrderId:'222',triggerPrice:'99000',price:'98505'}}}};
+ state.intents=[record] as any;const client=new LocalReadClient(async()=>new Response(JSON.stringify(state)));
+ await client.connect(token,'testnet');expect(client.entryControl(a,1)).toMatchObject({clientOrderId:'111',plan:{stop:'99000'},authorizedRisk:'100'});expect(client.entryControl(a,0)).toBeUndefined();
+ const copy=client.entryControl(a,1)!;copy.plan.stop='99900';expect(client.entryControl(a,1)?.plan.stop).toBe('99000');
+ state.intents=[{...record,entryPlan:{...plan,slippageBps:'25'},execution:{...record.execution,slippageBps:'25'}}] as any;await expect(client.refresh()).rejects.toThrow();expect(client.entryControl(a,1)?.plan.slippageBps).toBe('50');
+ state.intents=[record,{...record,intentId:'duplicate'}] as any;await client.refresh();expect(client.entryControl(a,1)).toBeUndefined();client.disconnect();
+ const forged=new LocalReadClient(async()=>new Response(JSON.stringify({...state,intents:[{...record,entryPlan:{...plan,stop:'99900'}}]})));await expect(forged.connect(token,'testnet')).rejects.toThrow();
+});

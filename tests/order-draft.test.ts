@@ -152,3 +152,24 @@ it('does not retire a draft for stale, incomplete, unrelated or reduce-only obse
  store.updateData(generation,data);expect(store.state.entryMode).toBe('manage');
  store.select(account);expect(store.state.entryMode).toBe('draft');
 });
+
+it('reviews unfilled native entry edits using the original plan and observed attached children',()=>{
+ const {store,d}=executable(),account=store.state.account!;
+ const entry:any={accountId:account.id,symbol:'BTC',nativeMarketId:1,productKind:'perp',orderId:'55',clientOrderId:'111',side:'buy',size:'1',initialSize:'1',filledSize:'0',nativeVersion:8,price:'100',reduceOnly:false,status:'open',nativeType:'limit',nativeTimeInForce:'good-till-time'};
+ const child:any={...entry,orderId:'56',clientOrderId:'222',side:'sell',size:'0',initialSize:'0',price:'94.6',triggerPrice:'95',reduceOnly:true,status:'pending',nativeType:'stop-loss-limit',triggerStatus:'parent-order'};
+ const plan=prepareDraftExecution({...store.state,kind:'limit',price:'100'},d,'ticket-original').command.plan;
+ d.entryControl={accountId:account.id,scope:accountScope(account),nativeMarketId:1,clientOrderId:'111',kind:'limit',plan,authorizedRisk:'100',protection:{stop:{clientOrderId:'222',triggerPrice:'95',price:'94.6'}}};d.snapshot.orders=[entry,child];
+ const command=prepareOrderModification(account,d,entry,{size:'1',price:'101'},'modify-entry');
+ expect(command).toMatchObject({reduceOnly:false,reviewedPositionSize:'0',plan:{id:plan.id,entry:'101',stop:'95'},size:'1',orderId:'55'});
+ expect(command.plan.targets).toEqual(plan.targets);expect(d.entryControl.plan.entry).toBe('100');
+ store.updateData(store.state.generation,d);expect(store.dragOrder(entry,101)).toBe(true);expect(store.state.orderEdit?.values.price).toBe('101');
+ for(const change of [{filledSize:'0.1',size:'0.9'},{clientOrderId:'333'},{nativeTimeInForce:'post-only'}]){
+  const changed={...entry,...change};expect(()=>prepareOrderModification(account,{...d,snapshot:{...d.snapshot,orders:[changed,child]}},changed,{size:'1',price:'101'},'modify-entry')).toThrow();
+ }
+ expect(()=>prepareOrderModification(account,{...d,entryControl:undefined},entry,{size:'1',price:'101'},'modify-entry')).toThrow(/original/);
+ expect(()=>prepareOrderModification(account,{...d,snapshot:{...d.snapshot,orders:[entry]}},entry,{size:'1',price:'101'},'modify-entry')).toThrow(/protection/);
+ for(const change of [{triggerStatus:'mark-price'},{price:'94.5'},{triggerPrice:'94'},{reduceOnly:false},{size:'1'},{nativeMarketId:2}])expect(()=>prepareOrderModification(account,{...d,snapshot:{...d.snapshot,orders:[entry,{...child,...change}]}},entry,{size:'1',price:'101'},'modify-entry')).toThrow(/protection/);
+ expect(()=>prepareOrderModification(account,{...d,snapshot:{...d.snapshot,orders:[entry,child,{...child,orderId:'57'}]}},entry,{size:'1',price:'101'},'modify-entry')).toThrow(/protection/);
+ const lines=(new TradingDraftPrimitive(store,()=>true) as any).lines();expect(lines.filter((l:any)=>l.id==='order:55')).toMatchObject([{price:100,draft:false,editable:false},{price:101,draft:true,editable:true}]);
+ expect(()=>prepareOrderModification(account,d,entry,{size:'100',price:'101'},'modify-entry')).toThrow();
+});

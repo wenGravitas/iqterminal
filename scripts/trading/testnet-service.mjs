@@ -1,5 +1,5 @@
-import {retainedEntryPlan,assertOriginalEntryPlan} from '../../src/trading/foundation/entry-plan.ts';
-import {matchesReviewedOrder,observesModification} from '../../src/trading/order-modification.ts';
+import {retainedEntryPlan,assertOriginalEntryPlan,retainedEntryControl} from '../../src/trading/foundation/entry-plan.ts';
+import {matchesReviewedOrder,observesModification,validateEntryEditControl} from '../../src/trading/order-modification.ts';
 import {acquireExecutionOwnership} from './execution-ownership.mjs';
 /** Local acceptance service only. No production endpoint, custody API or background copier. */
 import { createServer } from 'node:http';
@@ -188,6 +188,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     }
     if (operation !== 'cancel') {
       const market = await adapter.readMarket(plan?.base);
+      if(reservationRoot&&account.identity.venue==='lighter')validateEntryEditControl(account,{snapshot,...market,entryControl:retainedEntryControl(reservationRoot)},known);
       if (account.identity.venue === 'lighter' && (!Number.isSafeInteger(body.nativeMarketId) || body.nativeMarketId < 0 || body.nativeMarketId !== market.spec.marketId || body.productKind !== 'perp')) throw Error('Reviewed native instrument does not match current market metadata');
       if (account.identity.venue === 'lighter' && reservationRoot && (reservationRoot.nativeMarketId !== body.nativeMarketId || reservationRoot.productKind !== 'perp')) throw Error('Original reservation lacks matching native instrument identity');
       if ((body.kind ?? (body.reduceOnly === true ? 'ioc' : 'limit')) === 'ioc') {

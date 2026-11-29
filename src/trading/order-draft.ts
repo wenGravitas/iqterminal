@@ -1,3 +1,4 @@
+import type {EntryControl} from './foundation/entry-plan';
 import {validateOrderEditSource,type OrderEdit} from './order-modification';
 import type {VenueOrder} from './foundation/domain';
 import Decimal from 'decimal.js';
@@ -13,7 +14,7 @@ export interface OrderDraft {
   sizing:'base'|'notional'|'fixed-cash'|'equity-percent';slippageBps:string;postOnly:boolean;
   stop:DraftProtection;target:DraftProtection;
 }
-export interface DraftData {snapshot:ExecutionSnapshot;spec:InstrumentSpec;quote:ExecutionQuote}
+export interface DraftData {entryControl?:EntryControl;snapshot:ExecutionSnapshot;spec:InstrumentSpec;quote:ExecutionQuote}
 export interface DraftPreview {
   entry:string|null;size:string|null;stop:string|null;target:string|null;
   notional:string|null;margin:string|null;loss:string|null;reward:string|null;fees:string|null;
