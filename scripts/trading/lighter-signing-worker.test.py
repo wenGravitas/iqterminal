@@ -90,6 +90,21 @@ class BridgeConformance(unittest.TestCase):
         self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
         self.assertEqual(result["code"], 403)
 
+    def test_grouped_children_share_one_explicit_expiry_even_when_clock_advances(self):
+        signer = SimpleNamespace(ORDER_TYPE_LIMIT=0, ORDER_TIME_IN_FORCE_IMMEDIATE_OR_CANCEL=0,
+            ORDER_TIME_IN_FORCE_GOOD_TILL_TIME=1, ORDER_TYPE_TAKE_PROFIT_LIMIT=5,
+            ORDER_TYPE_STOP_LOSS_LIMIT=3, GROUPING_TYPE_ONE_TRIGGERS_A_ONE_CANCELS_THE_OTHER=3,
+            GROUPING_TYPE_ONE_TRIGGERS_THE_OTHER=1)
+        protection = {"stop": {"clientOrderIndex": "22", "triggerPrice": "990000", "price": "980000"},
+                      "target": {"clientOrderIndex": "23", "triggerPrice": "1100000", "price": "1090000"}}
+        for children in (protection, {"stop": protection["stop"]}):
+            with self.subTest(children=list(children)), patch.object(bridge.time, "time", side_effect=[1000, 1001, 1002]) as clock:
+                _, orders = bridge.grouped_entry(self.command(kind="ioc", protection=children), signer, SimpleNamespace)
+                self.assertEqual(orders[0].OrderExpiry, 0)
+                for child in orders[1:]:
+                    self.assertEqual(child.OrderExpiry, 1_000_000 + 28 * 24 * 60 * 60 * 1000)
+                self.assertEqual(clock.call_count, 1)
+
     def test_malformed_or_ambiguous_attached_entry_never_falls_back_to_unprotected_entry(self):
         stop = {"clientOrderIndex": "22", "triggerPrice": "990000", "price": "980000"}
         for changes in ({"kind": "limit"}, {"reduceOnly": True}, {"protection": {}},

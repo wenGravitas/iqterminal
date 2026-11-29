@@ -92,6 +92,9 @@ def grouped_entry(command, signer, order_type):
         BaseAmount=integer(command.get("baseAmount"), 9223372036854775807), Price=price,
         IsAsk=int(command["isAsk"]), Type=signer.ORDER_TYPE_LIMIT,
         TimeInForce=signer.ORDER_TIME_IN_FORCE_IMMEDIATE_OR_CANCEL, ReduceOnly=0, TriggerPrice=0, OrderExpiry=0)]
+    # The native signer resolves -1 separately for each order. OTOCO requires
+    # identical child expiries, so capture one explicit Unix-millisecond value.
+    protection_expiry = int(time.time() * 1000) + 28 * 24 * 60 * 60 * 1000
     ids = {parent_id}
     # Official attached-order example orders the target before the stop.
     for name in ("target", "stop"):
@@ -113,7 +116,7 @@ def grouped_entry(command, signer, order_type):
             raise ValueError("Grouped child direction mismatch")
         orders.append(order_type(**common, ClientOrderIndex=child_id, BaseAmount=0, Price=limit,
             IsAsk=int(not short), Type=signer.ORDER_TYPE_TAKE_PROFIT_LIMIT if name == "target" else signer.ORDER_TYPE_STOP_LOSS_LIMIT,
-            TimeInForce=signer.ORDER_TIME_IN_FORCE_GOOD_TILL_TIME, ReduceOnly=1, TriggerPrice=trigger, OrderExpiry=-1))
+            TimeInForce=signer.ORDER_TIME_IN_FORCE_GOOD_TILL_TIME, ReduceOnly=1, TriggerPrice=trigger, OrderExpiry=protection_expiry))
     grouping = signer.GROUPING_TYPE_ONE_TRIGGERS_A_ONE_CANCELS_THE_OTHER if len(orders) == 3 else signer.GROUPING_TYPE_ONE_TRIGGERS_THE_OTHER
     return grouping, orders
 
