@@ -53,7 +53,7 @@ export class TicketDraftControls {
     for(const key of ['stop','target'] as const){const controls=this[key],p=state[key];controls.root.hidden=managing;controls.enabled.checked=p.enabled;controls.value.disabled=!p.enabled;controls.unit.disabled=!p.enabled;controls.unit.value=p.unit;if(document.activeElement!==controls.value)controls.value.value=p.value;}
     this.postOnly.checked=state.postOnly;this.postOnly.disabled=state.kind!=='limit';
     const p=this.controller.draft.preview;
-    this.summary.textContent=[p.margin?`Est. margin ${p.margin} USDC`:null,p.loss?`Price loss ${p.loss} USDC`:null,p.reward?`Price reward ${p.reward} USDC`:null,...p.errors].filter(Boolean).join(' · ');
+    this.summary.textContent=[!state.stop.enabled?'No draft stop · loss risk is unbounded by this plan':null,p.margin?`Est. margin ${p.margin} USDC`:null,p.loss?`Price loss ${p.loss} USDC`:null,p.reward?`Price reward ${p.reward} USDC`:null,...p.errors].filter(Boolean).join(' · ');
   }
   dispose(){this.abort.abort();this.release();this.element.remove();this.protections.remove();}
 }

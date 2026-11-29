@@ -39,7 +39,9 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83500');
  await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.trading.draft.preview.quoteFresh)).toBe(true);
  await ticket.getByLabel('BTC order size',{exact:true}).fill('0.01');
+ await expect(ticket).toContainText('No draft stop · loss risk is unbounded by this plan');
  await ticket.getByLabel('Stop loss enabled').check();
+ await expect(ticket).not.toContainText('No draft stop · loss risk is unbounded by this plan');
  await ticket.getByLabel('Stop loss value',{exact:true}).fill('83000');
  await ticket.getByLabel('Take profit enabled').check();
  await ticket.getByLabel('Take profit value',{exact:true}).fill('84000');
