@@ -13,6 +13,7 @@ const compiled=process.env.IQ_READ_BROWSER_COMPILED==='1';
 await writeFile(join(directory,'release.json'),JSON.stringify({fixture:true,source:'local-candidate-check'}));
 const web=compiled?createStagingStaticServer({staticRoot:'dist',releaseFile:join(directory,'release.json'),routes:[],upstreams:stagingUpstreams('pi')}):createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Isolated service boundary check</title>');});
 let service,browser,mutations=0;
+const timings={},cpuStart=process.cpuUsage(),probeStart=performance.now();
 try{
  await new Promise(resolve=>web.listen(compiled?4173:0,'127.0.0.1',resolve));
  const origin=`http://127.0.0.1:${web.address().port}`;
@@ -26,8 +27,10 @@ try{
   await page.locator('button#trading-accounts').click();
   await page.getByText('Lighter authenticated account reads',{exact:true}).click();
   await page.getByLabel('Lighter read-only service token',{exact:true}).fill(token);
+  timings.connectStart=performance.now();
   await page.getByRole('button',{name:'Connect Lighter account reads',exact:true}).click();
   await page.getByText('Authenticated Lighter mainnet reads connected · ticket execution remains locked',{exact:true}).waitFor({timeout:10000}).catch(async error=>{console.error(await page.locator('.tf-service').allTextContents());throw error;});
+ timings.initialConnectMs=performance.now()-timings.connectStart;delete timings.connectStart;
  }
  const result=await page.evaluate(async({endpoint,token})=>{
   const request=(path,method='GET',auth=token)=>fetch(endpoint+path,{method,headers:{Authorization:`Bearer ${auth}`,'Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})});
@@ -47,11 +50,17 @@ try{
   const input=page.getByLabel('Lighter read-only service token',{exact:true});
   assert.equal(await input.inputValue(),'','Reload must not restore an authenticated token');
   await input.fill(token);
+  const reconnectStart=performance.now();
   await page.getByRole('button',{name:'Connect Lighter account reads',exact:true}).click();
   await page.getByText('Authenticated Lighter mainnet reads connected · ticket execution remains locked',{exact:true}).waitFor();
+  timings.reconnectMs=performance.now()-reconnectStart;
+  const disconnectStart=performance.now();
   await page.getByRole('button',{name:'Disconnect Lighter account reads',exact:true}).click();
   await page.getByText('Local authenticated reads disconnected. Existing venue orders are unchanged.',{exact:true}).waitFor();
-  assert.equal(await input.inputValue(),'');
+  assert.equal(await input.inputValue(),'');timings.disconnectMs=performance.now()-disconnectStart;
  }
- assert.equal(mutations,0);console.log(JSON.stringify({fixture:true,compiledUI:compiled,browser:browser.version(),...result,wrongOriginBlocked:true,mutations}));
+ assert.equal(mutations,0);
+ const evidence={fixture:true,compiledUI:compiled,platform:'Pi ARM64 headless Chromium; fixture adapter; no venue latency',browser:browser.version(),...result,wrongOriginBlocked:true,mutations,timings,totalMs:performance.now()-probeStart,hostProcessCpuMicros:process.cpuUsage(cpuStart),hostProcessMemory:process.memoryUsage()};
+ if(process.env.IQ_READ_BROWSER_EVIDENCE)await writeFile(process.env.IQ_READ_BROWSER_EVIDENCE,JSON.stringify(evidence,null,2)+'\n');
+ console.log(JSON.stringify(evidence));
 }finally{await browser?.close();await service?.close();await new Promise(resolve=>web.close(resolve));await rm(directory,{recursive:true,force:true});}

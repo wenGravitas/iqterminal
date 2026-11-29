@@ -1,0 +1,31 @@
+{
+  "fixture": true,
+  "compiledUI": true,
+  "platform": "Pi ARM64 headless Chromium; fixture adapter; no venue latency",
+  "browser": "156.0.8078.79",
+  "status": 200,
+  "environment": "mainnet",
+  "enabled": false,
+  "permission": "read-only",
+  "unauthorized": 403,
+  "mutation": 403,
+  "wrongOriginBlocked": true,
+  "mutations": 0,
+  "timings": {
+    "initialConnectMs": 368.8983870000002,
+    "reconnectMs": 164.0603769999998,
+    "disconnectMs": 118.39300600000024
+  },
+  "totalMs": 5281.506839,
+  "hostProcessCpuMicros": {
+    "user": 711881,
+    "system": 77190
+  },
+  "hostProcessMemory": {
+    "rss": 195239936,
+    "heapTotal": 101257216,
+    "heapUsed": 63955272,
+    "external": 10915483,
+    "arrayBuffers": 98896
+  }
+}
