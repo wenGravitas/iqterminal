@@ -1,0 +1,35 @@
+{
+  "realServices": true,
+  "diagnostics": false,
+  "platform": "Pi 5 headless Chromium software rendering",
+  "checks": [
+    {
+      "name": "BTC history rendered",
+      "label": "Financial chart, 1000 bars, latest price 58,766.2"
+    },
+    {
+      "name": "Selected history and subsequent rendered live update",
+      "venue": "binance",
+      "product": "perpetual",
+      "native": "ETHUSDT",
+      "before": "Financial chart, 1000 bars, latest price 1,627.94",
+      "after": "Financial chart, 1001 bars, latest price 1,627.94",
+      "header": "Binance · ETH/USDT · Perp"
+    },
+    {
+      "name": "Selected history and subsequent rendered live update",
+      "venue": "coinbase",
+      "product": "spot",
+      "native": "ETH-USD",
+      "before": "Financial chart, 299 bars, latest price 1,627.12",
+      "after": "Financial chart, 300 bars, latest price 1,626.63",
+      "header": "Coinbase Exchange · ETH-USD · Spot"
+    },
+    {
+      "name": "Keyboard selection, favourites persistence, workspace reload and narrow layout",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

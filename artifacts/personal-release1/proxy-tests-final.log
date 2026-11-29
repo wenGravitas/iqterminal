@@ -1,0 +1,61 @@
+
+> terminal-t0@0.1.0 test:staging:static-server /home/daz/workarea/iqterminal
+> node --test scripts/staging-static-server.test.mjs
+
+TAP version 13
+# Subtest: static output serves SPA routes, immutable compressed assets, revalidation, and release metadata
+ok 1 - static output serves SPA routes, immutable compressed assets, revalidation, and release metadata
+  ---
+  duration_ms: 109.299151
+  type: 'test'
+  ...
+# {"type":"market-data-proxy","route":"/market-data/v1/health","upstream":"current","method":"GET","status":429,"elapsedMs":11,"responseBytes":60,"complete":true}
+# {"type":"market-data-proxy","route":"/market-data/v2/history/walls","upstream":"wallHistory","method":"GET","status":200,"elapsedMs":25,"responseBytes":11,"complete":true}
+# Subtest: same-origin API proxy rewrites only the prefix, preserves retry status, and streams wall history
+ok 2 - same-origin API proxy rewrites only the prefix, preserves retry status, and streams wall history
+  ---
+  duration_ms: 63.328651
+  type: 'test'
+  ...
+# Subtest: proxy rejects request bodies above the configured request limit before forwarding
+ok 3 - proxy rejects request bodies above the configured request limit before forwarding
+  ---
+  duration_ms: 25.523687
+  type: 'test'
+  ...
+# {"type":"market-data-proxy","route":"/market-data/v1/stream","upstream":"current","method":"UPGRADE","status":101,"elapsedMs":4,"complete":true}
+# Subtest: WebSocket upgrade is proxied to its specific live route
+ok 4 - WebSocket upgrade is proxied to its specific live route
+  ---
+  duration_ms: 19.598624
+  type: 'test'
+  ...
+# {"type":"market-data-proxy","route":"/market-data/v1/health","upstream":"current","method":"GET","status":429,"elapsedMs":5,"responseBytes":49,"complete":true}
+# {"type":"market-data-proxy","route":"/market-data/v1/stream","upstream":"current","method":"UPGRADE","status":101,"elapsedMs":3,"complete":true}
+# Subtest: private HTTPS origin is checked before REST and WebSocket loopback forwarding
+ok 5 - private HTTPS origin is checked before REST and WebSocket loopback forwarding
+  ---
+  duration_ms: 30.439449
+  type: 'test'
+  ...
+# Subtest: server and Pi route presets stay loopback-only and retain separate live/history targets
+ok 6 - server and Pi route presets stay loopback-only and retain separate live/history targets
+  ---
+  duration_ms: 1.686822
+  type: 'test'
+  ...
+# Subtest: production manifest routes current, wall, history, liquidations, and watch requests to their intended lanes
+ok 7 - production manifest routes current, wall, history, liquidations, and watch requests to their intended lanes
+  ---
+  duration_ms: 0.539558
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1357.331433

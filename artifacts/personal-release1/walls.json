@@ -1,0 +1,64 @@
+{
+  "realServices": true,
+  "errors": [],
+  "responses": [
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/preparation",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/projection-batch",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/source",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/preparation",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    },
+    {
+      "path": "/market-data/v2/history/walls/discover",
+      "status": 200
+    }
+  ],
+  "before": "1\nBTCUSDT\nP\nBinance · BTCUSDT USD-M Perp\n1m\n5m\n15m\n1h\n4h\nIndicators\nUSDT quote · BTC volume · USDT settlement · UTC\nWatch level\nFinancial chart, 1000 bars, latest price 58,750.1\nIndicators (1)\nOrder Walls\nBASIS\nMain Workspace\n▾\n+ Add ▾\nAccounts\nHL · disconnected\nNotifications\n2 monitored feeds live\n15:35:43\nUTC+03\n2 OPEN",
+  "after": "1\nBTCUSDT\nP\nBinance · BTCUSDT USD-M Perp\n1m\n5m\n15m\n1h\n4h\nIndicators\nUSDT quote · BTC volume · USDT settlement · UTC\nWatch level\nFinancial chart, 1000 bars, latest price 58,750.1\nIndicators (1)\nOrder Walls\nBASIS\nMain Workspace\n▾\n+ Add ▾\nAccounts\nHL · disconnected\nNotifications\n2 monitored feeds live\n15:35:47\nUTC+03\n2 OPEN"
+}

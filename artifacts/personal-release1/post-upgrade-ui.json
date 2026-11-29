@@ -1,0 +1,8 @@
+{
+  "before": "Financial chart, 1000 bars, latest price 58,916.7",
+  "after": "Financial chart, 1000 bars, latest price 58,918.2",
+  "errors": [],
+  "frontend": "9c2086322f367cc89892b35b40bdbffed90a1f7c",
+  "backend": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+  "diagnostics": false
+}

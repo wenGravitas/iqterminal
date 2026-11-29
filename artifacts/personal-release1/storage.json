@@ -1,0 +1,45 @@
+{
+  "kind": "iq-real-history-candidate-verification-v1",
+  "phase": "cache",
+  "from": 1795737600000,
+  "to": 1795824000000,
+  "synthetic": false,
+  "nativeFinancialAcceptance": false,
+  "retentionChanged": false,
+  "checks": [
+    {
+      "name": "initial native read",
+      "bars": 720,
+      "objectRequests": 1,
+      "elapsedMs": 279.97656299999994
+    },
+    {
+      "name": "full-day archived OI equals retained read-only SQL observations including decimals, clocks and gaps",
+      "observations": 2879
+    },
+    {
+      "name": "cached native/CVD reads under injected object-origin failure",
+      "objectRequests": 0
+    },
+    {
+      "name": "fresh cohort reopen uses persisted real bytes with object origin failed",
+      "objectRequests": 0
+    },
+    {
+      "name": "uncached object-origin failure refuses data"
+    },
+    {
+      "name": "object-origin recovery reads real 5m bars",
+      "bars": 288
+    },
+    {
+      "name": "witness failure refuses even cached reads"
+    },
+    {
+      "name": "witness recovery restores guarded access"
+    }
+  ],
+  "cacheRoot": "/home/daz/.local/share/iq-history-candidate/cache-check-release1-drained",
+  "faultScope": "Explicit transport errors around real S3 stores and the production snapshot/cache; not a provider outage or HTTP fault test",
+  "passed": true
+}

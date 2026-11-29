@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: public gateway uses fixed origins and forbids unrelated, credentialed and unbounded routes
+ok 1 - public gateway uses fixed origins and forbids unrelated, credentialed and unbounded routes
+  ---
+  duration_ms: 5.279744
+  type: 'test'
+  ...
+# Subtest: on-demand metadata cache deduplicates calls; no collector is needed
+ok 2 - on-demand metadata cache deduplicates calls; no collector is needed
+  ---
+  duration_ms: 90.196922
+  type: 'test'
+  ...
+# Subtest: metadata is compressed for the public proxy and Binance permission sets can be excluded
+ok 3 - metadata is compressed for the public proxy and Binance permission sets can be excluded
+  ---
+  duration_ms: 42.611914
+  type: 'test'
+  ...
+# Subtest: shutdown drains initialization with worker started=false
+ok 4 - shutdown drains initialization with worker started=false
+  ---
+  duration_ms: 3.266791
+  type: 'test'
+  ...
+# Subtest: shutdown drains initialization with worker started=true
+ok 5 - shutdown drains initialization with worker started=true
+  ---
+  duration_ms: 0.477632
+  type: 'test'
+  ...
+# Subtest: initialization failure racing shutdown has one cleanup
+ok 6 - initialization failure racing shutdown has one cleanup
+  ---
+  duration_ms: 0.454039
+  type: 'test'
+  ...
+# Subtest: normal startup and close-before-open are one shot
+ok 7 - normal startup and close-before-open are one shot
+  ---
+  duration_ms: 0.680169
+  type: 'test'
+  ...
+# Subtest: production archive shutdown at archive barrier
+ok 8 - production archive shutdown at archive barrier
+  ---
+  duration_ms: 242.714062
+  type: 'test'
+  ...
+# Subtest: production archive shutdown at backup barrier
+ok 9 - production archive shutdown at backup barrier
+  ---
+  duration_ms: 177.033683
+  type: 'test'
+  ...
+# Subtest: production archive shutdown at failure barrier
+ok 10 - production archive shutdown at failure barrier
+  ---
+  duration_ms: 167.724146
+  type: 'test'
+  ...
+# Subtest: disabled production runtime never reads config or constructs resources
+ok 11 - disabled production runtime never reads config or constructs resources
+  ---
+  duration_ms: 126.34794
+  type: 'test'
+  ...
+# Subtest: shutdown leaves no worker started after an awaited archive open
+ok 12 - shutdown leaves no worker started after an awaited archive open
+  ---
+  duration_ms: 167.328941
+  type: 'test'
+  ...
+# Subtest: out-of-order and duplicate delivery reconcile to one contiguous sequence
+ok 13 - out-of-order and duplicate delivery reconcile to one contiguous sequence
+  ---
+  duration_ms: 4.860594
+  type: 'test'
+  ...
+# Subtest: missing IDs and regressing timestamps never publish a contiguous cursor
+ok 14 - missing IDs and regressing timestamps never publish a contiguous cursor
+  ---
+  duration_ms: 0.7843
+  type: 'test'
+  ...
+# Subtest: overflow is explicit and durable replay can repair discarded volatile records
+ok 15 - overflow is explicit and durable replay can repair discarded volatile records
+  ---
+  duration_ms: 0.929448
+  type: 'test'
+  ...
+# Subtest: WebSocket publication timestamps and actual notional are preserved
+ok 16 - WebSocket publication timestamps and actual notional are preserved
+  ---
+  duration_ms: 2.422769
+  type: 'test'
+  ...
+# Subtest: identity conflicts cannot overwrite a buffered execution
+ok 17 - identity conflicts cannot overwrite a buffered execution
+  ---
+  duration_ms: 0.832577
+  type: 'test'
+  ...
+# Subtest: timer before subscribe never delivers a frame
+ok 18 - timer before subscribe never delivers a frame
+  ---
+  duration_ms: 2.319769
+  type: 'test'
+  ...
+# Subtest: normal exact ACK advances one bounded delivery; timer cannot overwrite pending
+ok 19 - normal exact ACK advances one bounded delivery; timer cannot overwrite pending
+  ---
+  duration_ms: 0.894189
+  type: 'test'
+  ...
+# Subtest: repeated subscribe is explicit protocol error and preserves outstanding cursor
+ok 20 - repeated subscribe is explicit protocol error and preserves outstanding cursor
+  ---
+  duration_ms: 0.359761
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack"}
+ok 21 - rejects malformed/stale/future ACK {"type":"ack"}
+  ---
+  duration_ms: 0.418909
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":"7"}
+ok 22 - rejects malformed/stale/future ACK {"type":"ack","cursor":"7"}
+  ---
+  duration_ms: 0.245224
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":6}
+ok 23 - rejects malformed/stale/future ACK {"type":"ack","cursor":6}
+  ---
+  duration_ms: 0.20539
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":8}
+ok 24 - rejects malformed/stale/future ACK {"type":"ack","cursor":8}
+  ---
+  duration_ms: 0.359779
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":-1}
+ok 25 - rejects malformed/stale/future ACK {"type":"ack","cursor":-1}
+  ---
+  duration_ms: 0.207075
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":7,"extra":true}
+ok 26 - rejects malformed/stale/future ACK {"type":"ack","cursor":7,"extra":true}
+  ---
+  duration_ms: 0.832485
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK null
+ok 27 - rejects malformed/stale/future ACK null
+  ---
+  duration_ms: 1.207801
+  type: 'test'
+  ...
+# Subtest: unsolicited and duplicate ACKs cannot advance
+ok 28 - unsolicited and duplicate ACKs cannot advance
+  ---
+  duration_ms: 0.599113
+  type: 'test'
+  ...
+# Subtest: isolated real WebSocket protocol: pre-subscribe tick, state/ACK, then next frame
+ok 29 - isolated real WebSocket protocol: pre-subscribe tick, state/ACK, then next frame
+  ---
+  duration_ms: 100.038407
+  type: 'test'
+  ...
+# Subtest: ACK expiry, slow consumer, close/disposal retain existing bounds
+ok 30 - ACK expiry, slow consumer, close/disposal retain existing bounds
+  ---
+  duration_ms: 1.254709
+  type: 'test'
+  ...
+# Subtest: missing ACK cursor before first frame is invalid
+ok 31 - missing ACK cursor before first frame is invalid
+  ---
+  duration_ms: 0.232242
+  type: 'test'
+  ...
+# Subtest: idle unsubscribed sockets expire without state delivery
+ok 32 - idle unsubscribed sockets expire without state delivery
+  ---
+  duration_ms: 0.261594
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2301.689253

@@ -1,0 +1,46 @@
+
+> terminal-t0@0.1.0 build:staging:production /home/daz/workarea/iqterminal
+> node scripts/build-staging-release.mjs -- --backend-sha 8a13e9da93b895f8f6dc94cb8cd44d09485d2b73
+
+vite v8.3.4 building client environment for staging...
+transforming...
+✓ 235 modules transformed.
+
+(!) outDir /tmp/iqterminal-staging-build-v9DuGD/dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/index.html                      13.10 kB │ gzip:   3.95 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/worker-CmmwKOaF.js       42.26 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/worker-BKSmN_Bs.js      319.80 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/worker-DaWyXJKB.js      362.17 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/worker-DsSceBLJ.js      690.28 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/main-BYwO0PZ4.css       297.30 kB │ gzip:  39.22 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/protocol-Bj21yWSn.js      3.91 kB │ gzip:   1.61 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/editor-CNpMqGoI.js       16.16 kB │ gzip:   4.66 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/index-CKcBz1hB.js        57.63 kB │ gzip:  17.19 kB
+../../../../tmp/iqterminal-staging-build-v9DuGD/dist/assets/main-DQSkaAtS.js      2,521.69 kB │ gzip: 693.11 kB
+
+✓ built in 1.73s
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+{
+  "releaseDir": "/home/daz/.local/share/iqterminal-staging/releases/9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+  "releaseId": "9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+  "frontendSha": "9c2086322f367cc89892b35b40bdbffed90a1f7c",
+  "backendSha": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+  "diagnostics": false,
+  "build": {
+    "viteMode": "staging",
+    "viteProduction": true,
+    "node": "v22.22.0",
+    "platform": "linux",
+    "arch": "arm64"
+  },
+  "assets": 28,
+  "precompressed": 22
+}

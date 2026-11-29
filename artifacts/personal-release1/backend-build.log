@@ -1,0 +1,508 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 449B done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:22.22.0-bookworm-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 237B done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [build 1/8] FROM docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#5 resolve docker.io/library/node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.1s done
+#5 DONE 0.2s
+
+#4 [internal] load build context
+#4 transferring context: 1.07MB 0.0s done
+#4 DONE 0.1s
+
+#6 [build 2/8] WORKDIR /app
+#6 CACHED
+
+#7 [build 3/8] COPY package*.json ./
+#7 CACHED
+
+#8 [build 4/8] RUN npm ci
+#8 CACHED
+
+#9 [stage-1 4/6] RUN npm ci --omit=dev && npm cache clean --force
+#9 CACHED
+
+#10 [build 5/8] COPY src src
+#10 CACHED
+
+#11 [build 6/8] COPY ops ops
+#11 DONE 0.6s
+
+#12 [build 7/8] COPY tsconfig.json ./
+#12 DONE 0.3s
+
+#13 [build 8/8] RUN npm run build
+#13 0.686
+#13 0.686 > iqterminal-server@0.1.0 build
+#13 0.686 > esbuild src/server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.mjs && esbuild src/depth-worker.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/depth-worker.mjs && esbuild src/watch-server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/watch-server.mjs && esbuild src/history-gateway.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/history-gateway.mjs && esbuild src/history-materializer.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/history-materializer.mjs && esbuild src/effort-server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/effort-server.mjs && esbuild src/liquidation-server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/liquidation-server.mjs && esbuild src/footprint-materializer.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-materializer.mjs && esbuild src/sql-proxy-main.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/sql-proxy-main.mjs && esbuild ops/run-wall-preparations.mjs --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-preparations.mjs && esbuild src/liquidity-map-server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/liquidity-map-server.mjs && esbuild ops/storage-cli.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/storage-cli.mjs && esbuild ops/storage-recover.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/storage-recover.mjs && esbuild ops/footprint-handoff-init.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-handoff-init.mjs && esbuild src/storage/catalogue-index-worker.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/catalogue-worker.mjs && esbuild src/storage/catalogue-index-client.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/catalogue-index-client.mjs && esbuild ops/checkpoint-ops.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/checkpoint-ops.mjs && esbuild src/storage/checkpoint-graph.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/checkpoint-graph.mjs && esbuild src/storage/checkpoint-restore.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/checkpoint-restore.mjs && esbuild src/native-checkpoint-channel.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/native-checkpoint-channel.mjs && esbuild src/native-mutation-journal.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/native-mutation-journal.mjs && esbuild src/storage/footprint-admission.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-admission.mjs && esbuild src/storage/footprint-append.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-append.mjs && esbuild src/storage/footprint-source-observation.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-source-observation.mjs && esbuild src/storage/footprint-frontier.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-frontier.mjs && esbuild src/storage/footprint-snapshot-observation.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-snapshot-observation.mjs && esbuild src/storage/footprint-canonical-observation.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-canonical-observation.mjs && esbuild src/storage/footprint-intents.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-intents.mjs && esbuild src/storage/footprint-input-closure.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-input-closure.mjs && esbuild src/storage/footprint-input-worker.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-input-worker.mjs && esbuild src/storage/footprint-input-client.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-input-client.mjs && esbuild src/storage/footprint-input-service-main.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-input-service.mjs && esbuild src/storage/footprint-input-socket.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-input-socket.mjs && esbuild ops/storage-input-placement-benchmark.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/storage-input-placement-benchmark.mjs && esbuild ops/storage-real-sql-lab.ts --bundle --platform=node --format=esm --banner:js="import {createRequire} from 'node:module'; const require=createRequire(import.meta.url);" --outfile=dist/storage-real-sql-lab.mjs && esbuild src/storage/cold-bundle.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-bundle.mjs && esbuild src/storage/cold-export.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-export.mjs && esbuild src/storage/cold-restic.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-restic.mjs && esbuild ops/storage-cold-restic-driver-lab.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/storage-cold-restic-driver-lab.mjs && esbuild src/storage/cold-inventory.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-inventory.mjs && esbuild src/storage/cold-cache.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-cache.mjs && esbuild src/storage/cold-read-main.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-read-worker.mjs && esbuild src/storage/cold-read-client.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-read-client.mjs && esbuild src/storage/cold-history-read.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-history-read.mjs && esbuild src/storage/cold-query-runtime.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cold-query-runtime.mjs && esbuild src/wall-authority-wire.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-authority-wire.mjs && esbuild src/wall-authority-service.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-authority-service.mjs && esbuild src/wall-authority-client.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-authority-client.mjs && esbuild src/storage/wall-authority-read.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-authority-reader.mjs && esbuild src/wall-replacement.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-replacement.mjs && esbuild src/storage/wall-replacement-ledger.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-replacement-ledger.mjs && esbuild src/storage/wall-replacement-native.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-replacement-native.mjs && esbuild src/storage/wall-replacement-verifier.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-replacement-verifier.mjs && esbuild src/storage/wall-native-equivalence.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-native-equivalence.mjs && esbuild src/storage/wall-equivalence-rpc.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-equivalence-rpc.mjs && esbuild src/storage/wall-equivalence-client.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-equivalence-client.mjs && esbuild src/storage/wall-equivalence-main.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-equivalence-process.mjs && esbuild src/storage/wall-source-inputs.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-source-inputs.mjs && esbuild src/wall-input-attestation.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-input-attestation.mjs && esbuild src/wall-input-source.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-input-source.mjs && esbuild src/storage/wall-input-digest.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-input-digest.mjs && esbuild src/storage/wall-attested-inputs.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-attested-inputs.mjs && esbuild src/storage/wall-source-canonical.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-source-canonical.mjs && esbuild src/storage/wall-source-canonical-rpc.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-source-canonical-rpc.mjs && esbuild src/storage/wall-input-capture.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-input-capture.mjs && esbuild src/storage/wall-input-spool.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/wall-input-spool.mjs && esbuild src/ingestion-guard-observation.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/ingestion-guard-observation.mjs && esbuild src/storage/ingestion-guard.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/ingestion-guard.mjs && esbuild ops/storage-wall-sql-lab.ts --bundle --platform=node --format=esm --banner:js="import {createRequire as iqWallSqlRequire} from 'node:module'; const require=iqWallSqlRequire(import.meta.url);" --outfile=dist/storage-wall-sql-lab.mjs && esbuild src/storage/raw-open-interest.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/archived-raw-open-interest.mjs && esbuild src/recorded-minute-history.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/recorded-minute-history.mjs && esbuild src/storage/recorded-trade-bars.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/recorded-trade-bars.mjs && esbuild src/storage/observed-open-interest.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/observed-open-interest.mjs && esbuild src/storage/oi-history-runtime.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/oi-history-runtime.mjs && esbuild ops/storage-oi-sql-lab.ts --bundle --platform=node --format=esm --banner:js="import {createRequire as iqOiSqlRequire} from 'node:module'; const require=iqOiSqlRequire(import.meta.url);" --outfile=dist/storage-oi-sql-lab.mjs && esbuild src/storage/catalogue-checkpoint.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/catalogue-checkpoint.mjs && esbuild src/storage/snapshot-wall-projection.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/snapshot-wall-projection.mjs && esbuild src/storage/snapshot-sources.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/snapshot-sources.mjs && esbuild src/storage/archive-snapshot.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/archive-snapshot.mjs && esbuild src/storage/archive-snapshot-restore.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/archive-snapshot-restore.mjs && esbuild src/storage/archive-snapshot-publish.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/archive-snapshot-publish.mjs && esbuild src/storage/archive-snapshot-view.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/archive-snapshot-view.mjs && esbuild src/storage/snapshot-object-cache.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/snapshot-object-cache.mjs && esbuild src/storage/snapshot-view-cohort.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/snapshot-view-cohort.mjs && esbuild src/storage/archive-snapshot-spool.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/archive-snapshot-spool.mjs && esbuild ops/execution-journal-init.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/execution-journal-init.mjs && esbuild src/execution-source-cut.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/execution-source-cut.mjs && esbuild src/execution-cut-channel.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/execution-cut-channel.mjs && esbuild src/storage/collector-footprint-input.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/collector-footprint-input.mjs && esbuild src/storage/footprint-accepted-index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-accepted-index.mjs && esbuild src/storage/footprint-membership.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-membership.mjs && esbuild src/footprint-intake.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-intake.mjs && esbuild src/storage/footprint-target-kernel.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-target-kernel.mjs && esbuild src/storage/footprint-target.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-target.mjs && esbuild src/footprint-target-window.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-target-window.mjs && esbuild src/storage/footprint-intake-index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-intake-index.mjs && esbuild src/storage/footprint-decision-intake.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/footprint-decision-intake.mjs && esbuild src/cvd-exact.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cvd-exact.mjs && esbuild ops/storage-cvd-sql-lab.ts --bundle --platform=node --format=esm --banner:js="import {createRequire as iqCvdSqlRequire} from 'node:module'; const require=iqCvdSqlRequire(import.meta.url);" --outfile=dist/storage-cvd-sql-lab.mjs && esbuild src/native-kline-observations.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/native-kline-observations.mjs && esbuild src/storage/native-klines.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/archived-native-klines.mjs && esbuild src/storage/native-kline-capture.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/native-kline-capture.mjs && esbuild src/storage/depth-observations.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/depth-observations.mjs && esbuild src/storage/depth-replay.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/depth-replay.mjs && esbuild src/storage/archive.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/archive.mjs && esbuild ops/storage-provider-probe.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/storage-provider-probe.mjs && esbuild ops/storage-history-candidate.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/storage-history-candidate.mjs && esbuild ops/verify-history-candidate.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/verify-history-candidate.mjs && esbuild src/public-markets-server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/public-markets-server.mjs
+#13 0.686
+#13 0.712
+#13 0.712   dist/server.mjs  796.0kb
+#13 0.712
+#13 0.712 ⚡ Done in 23ms
+#13 0.717
+#13 0.717   dist/depth-worker.mjs  9.8kb
+#13 0.717
+#13 0.717 ⚡ Done in 1ms
+#13 0.722
+#13 0.722   dist/watch-server.mjs  47.2kb
+#13 0.722
+#13 0.722 ⚡ Done in 3ms
+#13 0.768
+#13 0.768   dist/history-gateway.mjs  856.0kb
+#13 0.768
+#13 0.768 ⚡ Done in 44ms
+#13 0.828
+#13 0.828   dist/history-materializer.mjs  709.3kb
+#13 0.828
+#13 0.828 ⚡ Done in 54ms
+#13 0.845
+#13 0.845   dist/effort-server.mjs  41.9kb
+#13 0.845
+#13 0.845 ⚡ Done in 9ms
+#13 0.856
+#13 0.856   dist/liquidation-server.mjs  36.5kb
+#13 0.856
+#13 0.856 ⚡ Done in 8ms
+#13 0.908
+#13 0.908   dist/footprint-materializer.mjs  731.7kb
+#13 0.908
+#13 0.908 ⚡ Done in 48ms
+#13 0.915
+#13 0.915   dist/sql-proxy-main.mjs  41.7kb
+#13 0.915
+#13 0.915 ⚡ Done in 4ms
+#13 0.937
+#13 0.937   dist/wall-preparations.mjs  813.0kb
+#13 0.937
+#13 0.937 ⚡ Done in 20ms
+#13 0.945
+#13 0.945   dist/liquidity-map-server.mjs  95.1kb
+#13 0.945
+#13 0.945 ⚡ Done in 4ms
+#13 0.969
+#13 0.969   dist/storage-cli.mjs  543.0kb
+#13 0.969
+#13 0.969 ⚡ Done in 23ms
+#13 1.000
+#13 1.000   dist/storage-recover.mjs  541.4kb
+#13 1.000
+#13 1.000 ⚡ Done in 28ms
+#13 1.041
+#13 1.041   dist/footprint-handoff-init.mjs  565.1kb
+#13 1.041
+#13 1.041 ⚡ Done in 36ms
+#13 1.086
+#13 1.086   dist/catalogue-worker.mjs  572.9kb
+#13 1.086
+#13 1.086 ⚡ Done in 38ms
+#13 1.105
+#13 1.105   dist/catalogue-index-client.mjs  538.1kb
+#13 1.105
+#13 1.105 ⚡ Done in 15ms
+#13 1.126
+#13 1.126   dist/checkpoint-ops.mjs  623.1kb
+#13 1.126
+#13 1.126 ⚡ Done in 18ms
+#13 1.148
+#13 1.148   dist/checkpoint-graph.mjs  538.2kb
+#13 1.148
+#13 1.148 ⚡ Done in 18ms
+#13 1.181
+#13 1.181   dist/checkpoint-restore.mjs  580.1kb
+#13 1.181
+#13 1.181 ⚡ Done in 29ms
+#13 1.206
+#13 1.206   dist/native-checkpoint-channel.mjs  552.7kb
+#13 1.206
+#13 1.206 ⚡ Done in 20ms
+#13 1.227
+#13 1.227   dist/native-mutation-journal.mjs  557.2kb
+#13 1.227
+#13 1.227 ⚡ Done in 18ms
+#13 1.248
+#13 1.248   dist/footprint-admission.mjs  558.4kb
+#13 1.248
+#13 1.248 ⚡ Done in 18ms
+#13 1.265
+#13 1.265   dist/footprint-append.mjs  544.7kb
+#13 1.265
+#13 1.265 ⚡ Done in 13ms
+#13 1.291
+#13 1.291   dist/footprint-source-observation.mjs  552.2kb
+#13 1.291
+#13 1.291 ⚡ Done in 23ms
+#13 1.313
+#13 1.313   dist/footprint-frontier.mjs  551.3kb
+#13 1.313
+#13 1.313 ⚡ Done in 18ms
+#13 1.333
+#13 1.333   dist/footprint-snapshot-observation.mjs  560.9kb
+#13 1.333
+#13 1.333 ⚡ Done in 17ms
+#13 1.362
+#13 1.362   dist/footprint-canonical-observation.mjs  552.8kb
+#13 1.362
+#13 1.362 ⚡ Done in 25ms
+#13 1.397
+#13 1.397   dist/footprint-intents.mjs  564.0kb
+#13 1.397
+#13 1.397 ⚡ Done in 31ms
+#13 1.427
+#13 1.427   dist/footprint-input-closure.mjs  599.2kb
+#13 1.427
+#13 1.427 ⚡ Done in 27ms
+#13 1.466
+#13 1.466   dist/footprint-input-worker.mjs  598.7kb
+#13 1.466
+#13 1.466 ⚡ Done in 34ms
+#13 1.513
+#13 1.513   dist/footprint-input-client.mjs  571.5kb
+#13 1.513
+#13 1.513 ⚡ Done in 42ms
+#13 1.565
+#13 1.565   dist/footprint-input-service.mjs  590.2kb
+#13 1.565
+#13 1.565 ⚡ Done in 46ms
+#13 1.585
+#13 1.585   dist/footprint-input-socket.mjs  576.8kb
+#13 1.585
+#13 1.585 ⚡ Done in 16ms
+#13 1.604
+#13 1.604   dist/storage-input-placement-benchmark.mjs  620.0kb
+#13 1.604
+#13 1.604 ⚡ Done in 15ms
+#13 1.691
+#13 1.691   dist/storage-real-sql-lab.mjs  2.2mb ⚠️
+#13 1.691
+#13 1.691 ⚡ Done in 84ms
+#13 1.721
+#13 1.721   dist/cold-bundle.mjs  546.6kb
+#13 1.721
+#13 1.721 ⚡ Done in 24ms
+#13 1.773
+#13 1.773   dist/cold-export.mjs  556.0kb
+#13 1.773
+#13 1.773 ⚡ Done in 48ms
+#13 1.796
+#13 1.796   dist/cold-restic.mjs  558.0kb
+#13 1.796
+#13 1.796 ⚡ Done in 20ms
+#13 1.818
+#13 1.818   dist/storage-cold-restic-driver-lab.mjs  632.6kb
+#13 1.818
+#13 1.818 ⚡ Done in 17ms
+#13 1.839
+#13 1.839   dist/cold-inventory.mjs  555.2kb
+#13 1.839
+#13 1.839 ⚡ Done in 17ms
+#13 1.857
+#13 1.857   dist/cold-cache.mjs  553.9kb
+#13 1.857
+#13 1.857 ⚡ Done in 15ms
+#13 1.878
+#13 1.878   dist/cold-read-worker.mjs  581.5kb
+#13 1.878
+#13 1.878 ⚡ Done in 17ms
+#13 1.903
+#13 1.903   dist/cold-read-client.mjs  538.1kb
+#13 1.903
+#13 1.903 ⚡ Done in 22ms
+#13 1.926
+#13 1.926   dist/cold-history-read.mjs  538.1kb
+#13 1.926
+#13 1.926 ⚡ Done in 19ms
+#13 1.947
+#13 1.947   dist/cold-query-runtime.mjs  538.1kb
+#13 1.947
+#13 1.947 ⚡ Done in 18ms
+#13 1.985
+#13 1.985   dist/wall-authority-wire.mjs  558.8kb
+#13 1.985
+#13 1.985 ⚡ Done in 34ms
+#13 2.020
+#13 2.020   dist/wall-authority-service.mjs  568.9kb
+#13 2.020
+#13 2.020 ⚡ Done in 30ms
+#13 2.040
+#13 2.040   dist/wall-authority-client.mjs  566.5kb
+#13 2.040
+#13 2.040 ⚡ Done in 16ms
+#13 2.062
+#13 2.062   dist/wall-authority-reader.mjs  546.3kb
+#13 2.062
+#13 2.062 ⚡ Done in 19ms
+#13 2.081
+#13 2.081   dist/wall-replacement.mjs  546.0kb
+#13 2.081
+#13 2.081 ⚡ Done in 16ms
+#13 2.100
+#13 2.100   dist/wall-replacement-ledger.mjs  559.8kb
+#13 2.100
+#13 2.100 ⚡ Done in 16ms
+#13 2.133
+#13 2.133   dist/wall-replacement-native.mjs  543.1kb
+#13 2.133
+#13 2.133 ⚡ Done in 29ms
+#13 2.153
+#13 2.153   dist/wall-replacement-verifier.mjs  574.1kb
+#13 2.153
+#13 2.153 ⚡ Done in 16ms
+#13 2.173
+#13 2.173   dist/wall-native-equivalence.mjs  598.3kb
+#13 2.173
+#13 2.173 ⚡ Done in 16ms
+#13 2.204
+#13 2.204   dist/wall-equivalence-rpc.mjs  540.3kb
+#13 2.204
+#13 2.204 ⚡ Done in 28ms
+#13 2.243
+#13 2.243   dist/wall-equivalence-client.mjs  580.8kb
+#13 2.243
+#13 2.243 ⚡ Done in 36ms
+#13 2.262
+#13 2.262   dist/wall-equivalence-process.mjs  667.8kb
+#13 2.262
+#13 2.262 ⚡ Done in 16ms
+#13 2.292
+#13 2.292   dist/wall-source-inputs.mjs  555.6kb
+#13 2.292
+#13 2.292 ⚡ Done in 25ms
+#13 2.308
+#13 2.308   dist/wall-input-attestation.mjs  542.9kb
+#13 2.308
+#13 2.308 ⚡ Done in 13ms
+#13 2.327
+#13 2.327   dist/wall-input-source.mjs  555.6kb
+#13 2.327
+#13 2.327 ⚡ Done in 15ms
+#13 2.348
+#13 2.348   dist/wall-input-digest.mjs  548.8kb
+#13 2.348
+#13 2.348 ⚡ Done in 17ms
+#13 2.369
+#13 2.369   dist/wall-attested-inputs.mjs  557.3kb
+#13 2.369
+#13 2.369 ⚡ Done in 18ms
+#13 2.398
+#13 2.398   dist/wall-source-canonical.mjs  567.9kb
+#13 2.398
+#13 2.398 ⚡ Done in 24ms
+#13 2.442
+#13 2.442   dist/wall-source-canonical-rpc.mjs  550.7kb
+#13 2.442
+#13 2.442 ⚡ Done in 38ms
+#13 2.462
+#13 2.462   dist/wall-input-capture.mjs  575.9kb
+#13 2.462
+#13 2.462 ⚡ Done in 17ms
+#13 2.490
+#13 2.490   dist/wall-input-spool.mjs  589.2kb
+#13 2.490
+#13 2.490 ⚡ Done in 24ms
+#13 2.497
+#13 2.497   dist/ingestion-guard-observation.mjs  2.4kb
+#13 2.497
+#13 2.497 ⚡ Done in 2ms
+#13 2.502
+#13 2.502   dist/ingestion-guard.mjs  8.8kb
+#13 2.502
+#13 2.502 ⚡ Done in 3ms
+#13 2.586
+#13 2.586   dist/storage-wall-sql-lab.mjs  2.1mb ⚠️
+#13 2.586
+#13 2.586 ⚡ Done in 82ms
+#13 2.608
+#13 2.608   dist/archived-raw-open-interest.mjs  559.6kb
+#13 2.608
+#13 2.608 ⚡ Done in 15ms
+#13 2.632
+#13 2.632   dist/recorded-minute-history.mjs  644.4kb
+#13 2.632
+#13 2.632 ⚡ Done in 20ms
+#13 2.662
+#13 2.662   dist/recorded-trade-bars.mjs  559.1kb
+#13 2.662
+#13 2.662 ⚡ Done in 26ms
+#13 2.688
+#13 2.688   dist/observed-open-interest.mjs  547.4kb
+#13 2.688
+#13 2.688 ⚡ Done in 22ms
+#13 2.725
+#13 2.725   dist/oi-history-runtime.mjs  642.3kb
+#13 2.725
+#13 2.725 ⚡ Done in 29ms
+#13 2.792
+#13 2.792   dist/storage-oi-sql-lab.mjs  2.0mb ⚠️
+#13 2.792
+#13 2.792 ⚡ Done in 63ms
+#13 2.815
+#13 2.815   dist/catalogue-checkpoint.mjs  538.3kb
+#13 2.815
+#13 2.815 ⚡ Done in 18ms
+#13 2.835
+#13 2.835   dist/snapshot-wall-projection.mjs  543.3kb
+#13 2.835
+#13 2.835 ⚡ Done in 17ms
+#13 2.864
+#13 2.864   dist/snapshot-sources.mjs  540.7kb
+#13 2.864
+#13 2.864 ⚡ Done in 25ms
+#13 2.898
+#13 2.898   dist/archive-snapshot.mjs  563.1kb
+#13 2.898
+#13 2.898 ⚡ Done in 30ms
+#13 2.942
+#13 2.942   dist/archive-snapshot-restore.mjs  654.6kb
+#13 2.942
+#13 2.942 ⚡ Done in 41ms
+#13 2.976
+#13 2.976   dist/archive-snapshot-publish.mjs  664.7kb
+#13 2.976
+#13 2.976 ⚡ Done in 29ms
+#13 3.017
+#13 3.017   dist/archive-snapshot-view.mjs  545.5kb
+#13 3.017
+#13 3.017 ⚡ Done in 37ms
+#13 3.041
+#13 3.041   dist/snapshot-object-cache.mjs  552.4kb
+#13 3.041
+#13 3.041 ⚡ Done in 17ms
+#13 3.065
+#13 3.065   dist/snapshot-view-cohort.mjs  624.5kb
+#13 3.065
+#13 3.065 ⚡ Done in 21ms
+#13 3.085
+#13 3.085   dist/archive-snapshot-spool.mjs  556.1kb
+#13 3.085
+#13 3.085 ⚡ Done in 17ms
+#13 3.108
+#13 3.108   dist/execution-journal-init.mjs  583.8kb
+#13 3.108
+#13 3.108 ⚡ Done in 20ms
+#13 3.132
+#13 3.132   dist/execution-source-cut.mjs  550.4kb
+#13 3.132
+#13 3.132 ⚡ Done in 20ms
+#13 3.150
+#13 3.150   dist/execution-cut-channel.mjs  567.2kb
+#13 3.150
+#13 3.150 ⚡ Done in 15ms
+#13 3.169
+#13 3.169   dist/collector-footprint-input.mjs  558.5kb
+#13 3.169
+#13 3.169 ⚡ Done in 16ms
+#13 3.198
+#13 3.198   dist/footprint-accepted-index.mjs  555.7kb
+#13 3.198
+#13 3.198 ⚡ Done in 26ms
+#13 3.232
+#13 3.232   dist/footprint-membership.mjs  562.8kb
+#13 3.232
+#13 3.232 ⚡ Done in 30ms
+#13 3.267
+#13 3.267   dist/footprint-intake.mjs  572.2kb
+#13 3.267
+#13 3.267 ⚡ Done in 31ms
+#13 3.314
+#13 3.314   dist/footprint-target-kernel.mjs  558.6kb
+#13 3.314
+#13 3.314 ⚡ Done in 42ms
+#13 3.368
+#13 3.368   dist/footprint-target.mjs  552.4kb
+#13 3.368
+#13 3.368 ⚡ Done in 46ms
+#13 3.387
+#13 3.387   dist/footprint-target-window.mjs  543.1kb
+#13 3.387
+#13 3.387 ⚡ Done in 16ms
+#13 3.408
+#13 3.408   dist/footprint-intake-index.mjs  555.4kb
+#13 3.408
+#13 3.408 ⚡ Done in 16ms
+#13 3.434
+#13 3.434   dist/footprint-decision-intake.mjs  576.6kb
+#13 3.434
+#13 3.434 ⚡ Done in 22ms
+#13 3.440
+#13 3.440   dist/cvd-exact.mjs  20.4kb
+#13 3.440
+#13 3.440 ⚡ Done in 3ms
+#13 3.508
+#13 3.508   dist/storage-cvd-sql-lab.mjs  2.0mb ⚠️
+#13 3.508
+#13 3.508 ⚡ Done in 66ms
+#13 3.517
+#13 3.517   dist/native-kline-observations.mjs  9.7kb
+#13 3.517
+#13 3.517 ⚡ Done in 2ms
+#13 3.533
+#13 3.533   dist/archived-native-klines.mjs  543.8kb
+#13 3.533
+#13 3.533 ⚡ Done in 14ms
+#13 3.551
+#13 3.551   dist/native-kline-capture.mjs  538.2kb
+#13 3.551
+#13 3.551 ⚡ Done in 15ms
+#13 3.574
+#13 3.574   dist/depth-observations.mjs  545.4kb
+#13 3.574
+#13 3.574 ⚡ Done in 19ms
+#13 3.599
+#13 3.599   dist/depth-replay.mjs  566.6kb
+#13 3.599
+#13 3.599 ⚡ Done in 22ms
+#13 3.634
+#13 3.634   dist/archive.mjs  538.1kb
+#13 3.634
+#13 3.634 ⚡ Done in 32ms
+#13 3.671
+#13 3.671   dist/storage-provider-probe.mjs  548.5kb
+#13 3.671
+#13 3.671 ⚡ Done in 33ms
+#13 3.717
+#13 3.717   dist/storage-history-candidate.mjs  700.2kb
+#13 3.717
+#13 3.717 ⚡ Done in 41ms
+#13 3.737
+#13 3.737   dist/verify-history-candidate.mjs  646.6kb
+#13 3.737
+#13 3.737 ⚡ Done in 17ms
+#13 3.743
+#13 3.743   dist/public-markets-server.mjs  8.1kb
+#13 3.743
+#13 3.743 ⚡ Done in 1ms
+#13 DONE 4.0s
+
+#14 [stage-1 5/6] COPY --from=build /app/dist dist
+#14 DONE 0.5s
+
+#15 [stage-1 6/6] RUN printf '%s\n' '[]' > /app/wall-preparation-requests.json
+#15 DONE 0.6s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 2.3s done
+#16 exporting manifest sha256:a200293ac26032ca127cbfeb55bab5835667a682fd9177aff1ba24a676c2792a 0.1s done
+#16 exporting config sha256:3716a4bed15aadb672c4d254ab96145048390e447a57eb113ae756e0456c114a
+#16 exporting config sha256:3716a4bed15aadb672c4d254ab96145048390e447a57eb113ae756e0456c114a 0.1s done
+#16 exporting attestation manifest sha256:e70436f09f5c092273ed3d781c66f1f55186af205bc5329207868617e6984fe3
+#16 exporting attestation manifest sha256:e70436f09f5c092273ed3d781c66f1f55186af205bc5329207868617e6984fe3 0.3s done
+#16 exporting manifest list sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f 0.1s done
+#16 naming to docker.io/library/iqterminal-personal:release1
+#16 naming to docker.io/library/iqterminal-personal:release1 0.0s done
+#16 unpacking to docker.io/library/iqterminal-personal:release1
+#16 unpacking to docker.io/library/iqterminal-personal:release1 0.9s done
+#16 DONE 3.9s

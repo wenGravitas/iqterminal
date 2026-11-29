@@ -1,0 +1,610 @@
+{
+  "kind": "iq-real-history-candidate-verification-v1",
+  "phase": "http",
+  "from": 1795737600000,
+  "to": 1795824000000,
+  "synthetic": false,
+  "nativeFinancialAcceptance": false,
+  "retentionChanged": false,
+  "checks": [
+    {
+      "name": "full-day cvd HTTP read",
+      "bars": 1440,
+      "independentRawMinutes": 3,
+      "elapsedMs": 941.791836,
+      "coverage": {
+        "version": 1,
+        "tier": "warm",
+        "state": "partial",
+        "requested": {
+          "from": 1795737600000,
+          "to": 1795824000000
+        },
+        "partitions": [
+          {
+            "id": "6a8e27f4bf4ac790f2dfdc2b89729a7288f3003cf3bd45871c6b04355c034825",
+            "from": 1795737600000,
+            "to": 1795741200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "c909b246e3e28778a86613a1fd0c0ec574b88b298c8197a8f1febd7a857e9881",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "b1e562d6b9a46bde0f3579aebdada186d78dd1d1b8ed2b9bb2093c8da2058452",
+            "from": 1795741200000,
+            "to": 1795744800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "9d3ae84a73ac69de88d5eb438ffaee8b53ec290320dc7e761023c76164617f67",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "af20b33bc01327bf3b608e964e347518b27891cf46ba8a11e8df76bc38b27dfe",
+            "from": 1795744800000,
+            "to": 1795748400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "1576731f4bdc3db00c4d39723b97778e005cd6e665949934dfc2a30c8e7deacf",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "154dddd776de3a50f4294c7be783a056c555c19f7bddbb7d19dd9a1058a0f23d",
+            "from": 1795748400000,
+            "to": 1795752000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "29dfdf7b5aa755aef9590455c4d8b2bb7b30517ea2b57f195c13185f23bd1b59",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "6d6154e519abb9f990b9604f039ebfe2756fba6fda125fea560367306ae25a1b",
+            "from": 1795752000000,
+            "to": 1795755600000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "c4faf357585ce7206ac02e2160147e43d636fde69f232324832ce4f6e11bac2b",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "f0f8e63afe4ef7596fd09b9ba648c65006a55d345a66e8af6f17a69fb092a8b5",
+            "from": 1795755600000,
+            "to": 1795759200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "d73311f388def4e4178daf69288d6da37ded7998e2cbfa60b2bb9c1c8fa109c9",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "841569da7e4130fd5239a74afd32ef8bca54e5d9fa0e3d914eeba81407314be1",
+            "from": 1795759200000,
+            "to": 1795762800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "4b543e0d728bf120155fae644d0404ec164f015b9948d3bf67fe977d7ebcc106",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "e246bbe479b22b83b392d443e0cf54c8e6107fb63386393adb5986980f4b50b4",
+            "from": 1795762800000,
+            "to": 1795766400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "8c0e1a0e5e602ee909254c8f325cedcb865701d537922101e231416b9fc92e95",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "09de6096fd5ec6f8506d839c5b1921d7f71afbce7da44994ec9c85e1a8b59ca0",
+            "from": 1795766400000,
+            "to": 1795770000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "a12e7c9eb87186e162cfe2a6efed9d0f21633dc177fee7b218b8c1ed442128ca",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "dce0b7ce1efb80da015f8471c77ee1893b9dea9ebae54deb8578438e88e38148",
+            "from": 1795770000000,
+            "to": 1795773600000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "f3268057fdfec54a635a819c3d96947bb46789ea48ea669b3ca46f5c4e8726fa",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "cbff0725eded60f4ec657fafa254d268ce174a1986f9f12cfb2df385da36adc7",
+            "from": 1795773600000,
+            "to": 1795777200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "184ae23387b4ac1787f7c7cd74fb38ec6370673e1253c432458f57b24906ebba",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "e5039bd1fb9da98046e0c14dbc9677bb8bb084ccbd404ec718cd824328061b36",
+            "from": 1795777200000,
+            "to": 1795780800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "af756f236a44661c4ab1dffd52d23b454dd915dbb3731e622bd04262a4c8df49",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "71690188bc4283b52c71c37181bf6b7bdb94dcb41c9ac2d3ccd6c2ae3fab0d08",
+            "from": 1795780800000,
+            "to": 1795784400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "d0420e213ecb1a0250beb60a1a1830abdaaafbf7640b5770c8ec22473101aa63",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "81deac4a12f2d9bb00b4c31de227acd4ad365c9c78c6574f75a05d0b83e9e932",
+            "from": 1795784400000,
+            "to": 1795788000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "aee1f49db9f9b399cf696b58e5997079f58da28df0289d4292d2362aa8a44027",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "6a25cf9feee5c71a7f65aa852317dc356f4db5c6f79692c2404a4e3343062d34",
+            "from": 1795788000000,
+            "to": 1795791600000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "9c8f8ea7b1509573901ded717974a58ae49083f8040b71fbfc374020974cee60",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "332a46d69dfa8ce0ca8f7235d80b432c3e9b8620058cdc40b7fb9ad0de6ac6de",
+            "from": 1795791600000,
+            "to": 1795795200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "4527bcc7367b7f0e8b3fc591d103c7274c2a1e4c996609e41e0ed64ca65d2433",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "52cfb1c763f2625537d44f3a6b2f32130f01b2d71d27d3d68b82fac0280c4494",
+            "from": 1795795200000,
+            "to": 1795798800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "b9e98db85dc696139b2512a05f0d96185fdc960c088f196155a35b4e4f4890bb",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "39eda416f50a3969dd0b6d8febdc78aa8d9f7d88e9c45a36d798ca681f333352",
+            "from": 1795798800000,
+            "to": 1795802400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "f62e02fd54f18553ffed8fd3e676cc1bfbd895524fce4dae69a299128eaae7d2",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "4b9f850f4ffb9710fe80fc4d1994fe9d2d7fb3e4cd973be71b4de0c20aa7a793",
+            "from": 1795802400000,
+            "to": 1795806000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "9e588dfa8cdbe3a913604cbe7c68fafb8432a83531f5c5cf4e5dde096cc5cc9f",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "8179f01b5618b35fd1ddca4b0b616cd7cacba09e46d73c0c4884e341a41b6f0f",
+            "from": 1795806000000,
+            "to": 1795809600000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "a1ab8b3226dd36c85726d4245151500f0313683b96dba16f758370eb4f09eba8",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "139a1bd432f8116f22ffadcd14489916dc4f236c10049c1aad739fca34f1184a",
+            "from": 1795809600000,
+            "to": 1795813200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "7b8660b3400b152746d9dbe87c4caa22dd70380240f590fec81a4795a2359b33",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "02592cff3866bc5cff45a00c0931dcae7cab43bdd3f0d784b7e1e52d140a6044",
+            "from": 1795813200000,
+            "to": 1795816800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "24a1120a59876d4838fb1b1c2318280b938980d8b79c59d4b4215644472a222d",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "614737e2aba0a5ff4935c131bc311012c0e12ede7ad3efb9d5e1df1189ed822e",
+            "from": 1795816800000,
+            "to": 1795820400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "e3e35cfe47a8b49c7cfa7d2eb0bc3963afc75711c1334970bab43cda0c1c46d9",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "e5a32ab555edc1e52e9a89251fa74ac6b71390d4b31a55fa705c11c68f699b0c",
+            "from": 1795820400000,
+            "to": 1795824000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "875f7f1295c0d2d2a9b6f0ddacd99982c901e6211871410a11483d670beff2e8",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "name": "full-day candles HTTP read",
+      "bars": 1440,
+      "independentRawMinutes": 3,
+      "elapsedMs": 156.5518800000002,
+      "coverage": {
+        "version": 1,
+        "tier": "warm",
+        "state": "partial",
+        "requested": {
+          "from": 1795737600000,
+          "to": 1795824000000
+        },
+        "partitions": [
+          {
+            "id": "8071ecb8a7cde3248dcc05efc8150ab38b0d48eb5a9573b7bf22128dbf1d5716",
+            "from": 1795737600000,
+            "to": 1795741200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "c909b246e3e28778a86613a1fd0c0ec574b88b298c8197a8f1febd7a857e9881",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "c6dd8ef80ab71b6885fe0e14ae357f2ad1e44780880fd74fa7d4ae601b688046",
+            "from": 1795741200000,
+            "to": 1795744800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "9d3ae84a73ac69de88d5eb438ffaee8b53ec290320dc7e761023c76164617f67",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "12607f27f9e429ae8d04198535cdfc4be6ffbb14f569c9a31191eefc4425216d",
+            "from": 1795744800000,
+            "to": 1795748400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "1576731f4bdc3db00c4d39723b97778e005cd6e665949934dfc2a30c8e7deacf",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "438decdf87b0962b26543cd3b185144025d0e1a5c448a21b5e40486b28845dc9",
+            "from": 1795748400000,
+            "to": 1795752000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "29dfdf7b5aa755aef9590455c4d8b2bb7b30517ea2b57f195c13185f23bd1b59",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "c5fdae8094fa84f07fc2e65ec81b5322b9f7fc8e90bc6201147e7d32e60ab224",
+            "from": 1795752000000,
+            "to": 1795755600000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "c4faf357585ce7206ac02e2160147e43d636fde69f232324832ce4f6e11bac2b",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "9a7c5075a27654a4ecdefa4ed75b501ed3eb367c6583cbcd77ca6dc03fee9ddf",
+            "from": 1795755600000,
+            "to": 1795759200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "d73311f388def4e4178daf69288d6da37ded7998e2cbfa60b2bb9c1c8fa109c9",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "6df436e9d1ac020d4aa0513feb064a883222d0de1f905b930017ee4b21b02b7e",
+            "from": 1795759200000,
+            "to": 1795762800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "4b543e0d728bf120155fae644d0404ec164f015b9948d3bf67fe977d7ebcc106",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "884e7267ae46779950a8edd8e74903d12b661d8b060ba6a19c5b548e077a1383",
+            "from": 1795762800000,
+            "to": 1795766400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "8c0e1a0e5e602ee909254c8f325cedcb865701d537922101e231416b9fc92e95",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "239d9c96118cb041b4a1ecdc47a05f13e3293a97baa28a091bd610ab9dbb911e",
+            "from": 1795766400000,
+            "to": 1795770000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "a12e7c9eb87186e162cfe2a6efed9d0f21633dc177fee7b218b8c1ed442128ca",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "eccc6c4fedff4ecd8f06db3b749704869b6a0ce560668df36d433ec40831dbee",
+            "from": 1795770000000,
+            "to": 1795773600000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "f3268057fdfec54a635a819c3d96947bb46789ea48ea669b3ca46f5c4e8726fa",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "92724c9c4f1c5fdfbd84010837a45a2beea302ca2db8bd75115208a26415163a",
+            "from": 1795773600000,
+            "to": 1795777200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "184ae23387b4ac1787f7c7cd74fb38ec6370673e1253c432458f57b24906ebba",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "eed80edb36344c9f0a3dbdf2acb03e09ea5e95b0ec27cce13a3839a0a8bebd51",
+            "from": 1795777200000,
+            "to": 1795780800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "af756f236a44661c4ab1dffd52d23b454dd915dbb3731e622bd04262a4c8df49",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "d2b6e1caddad101b5a22053ad6f3535da11bf12f16b1c785253cc5b00b506102",
+            "from": 1795780800000,
+            "to": 1795784400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "d0420e213ecb1a0250beb60a1a1830abdaaafbf7640b5770c8ec22473101aa63",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "0629c990196b29662253c618e58a3f8596cd9d16106e860efff0d3af7f724818",
+            "from": 1795784400000,
+            "to": 1795788000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "aee1f49db9f9b399cf696b58e5997079f58da28df0289d4292d2362aa8a44027",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "b545592cae767390b45b01941a025da13bb95ceafe630c263d10e9dc8a7f6fcc",
+            "from": 1795788000000,
+            "to": 1795791600000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "9c8f8ea7b1509573901ded717974a58ae49083f8040b71fbfc374020974cee60",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "7de6634fe63ac48137c937035d434fb14c3b96dd4acbabf34ee8cc3b5e96c09d",
+            "from": 1795791600000,
+            "to": 1795795200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "4527bcc7367b7f0e8b3fc591d103c7274c2a1e4c996609e41e0ed64ca65d2433",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "10ea7bac80572f14592f674c6ff3391223d38609c0bbee2667fbd1e11fbc05a8",
+            "from": 1795795200000,
+            "to": 1795798800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "b9e98db85dc696139b2512a05f0d96185fdc960c088f196155a35b4e4f4890bb",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "5058b57cb3f0d6597f9b662f7cb6a8d5850173dda3c3cb0edfe9e13dc50cfa38",
+            "from": 1795798800000,
+            "to": 1795802400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "f62e02fd54f18553ffed8fd3e676cc1bfbd895524fce4dae69a299128eaae7d2",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "9844cbd2cdbb90316b5891e31f65862b7783d72bd535badce772152dcd8bc74b",
+            "from": 1795802400000,
+            "to": 1795806000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "9e588dfa8cdbe3a913604cbe7c68fafb8432a83531f5c5cf4e5dde096cc5cc9f",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "d8751aa5fc8d0116609d20ed29e2d1af8d88b5f7f634765d8bbeb701a710d2fb",
+            "from": 1795806000000,
+            "to": 1795809600000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "a1ab8b3226dd36c85726d4245151500f0313683b96dba16f758370eb4f09eba8",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "aea7fdb0a8ece4a759a46674fc8a7657469b6f26c9f885c4ad4a183e0481fe67",
+            "from": 1795809600000,
+            "to": 1795813200000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "7b8660b3400b152746d9dbe87c4caa22dd70380240f590fec81a4795a2359b33",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "f456c2cbacf752386faa709bf79a78c8a349fb20e7a5ecb1c2ff3c105c9666b1",
+            "from": 1795813200000,
+            "to": 1795816800000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "24a1120a59876d4838fb1b1c2318280b938980d8b79c59d4b4215644472a222d",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "ec598be7af6025096fcebfbe8a8094570d1cec19a0a6a5ffd50d6d499353835c",
+            "from": 1795816800000,
+            "to": 1795820400000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "e3e35cfe47a8b49c7cfa7d2eb0bc3963afc75711c1334970bab43cda0c1c46d9",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          },
+          {
+            "id": "9f269e2fe878249467a4b271f882a8f0ec2fd64456491fce77b41824556780ec",
+            "from": 1795820400000,
+            "to": 1795824000000,
+            "format": "iq-sql-row-pages-v1",
+            "sourceRevision": "875f7f1295c0d2d2a9b6f0ddacd99982c901e6211871410a11483d670beff2e8",
+            "coverage": {
+              "state": "partial",
+              "gaps": []
+            }
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "name": "native 1m HTTP full-day coverage",
+      "bars": 1440
+    },
+    {
+      "name": "native 5m HTTP full-day coverage",
+      "bars": 288
+    },
+    {
+      "name": "native 15m HTTP full-day coverage",
+      "bars": 96
+    },
+    {
+      "name": "native 1h HTTP full-day coverage",
+      "bars": 24
+    },
+    {
+      "name": "native 4h HTTP full-day coverage",
+      "bars": 6
+    },
+    {
+      "name": "OI HTTP full-day bounded windows",
+      "observations": 2879
+    },
+    {
+      "name": "current exact CVD from incumbent checkpoint/SQL",
+      "buckets": 3,
+      "watermark": "3556531265",
+      "asOf": 1795955479441
+    },
+    {
+      "name": "cached CVD HTTP read",
+      "elapsedMs": 64.28726200000028
+    }
+  ],
+  "passed": true
+}

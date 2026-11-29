@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "bytes": 1048576,
+  "sha256": "0a4e4bb2fc62f85c38a34c11d225f252c731019cf4d158940db41abd4c105523",
+  "snapshotId": "aaed3d2715cc6f784c9a7af5020d1dcc602d85cd2b2bad3207dccd3af48b7ea0",
+  "generatedCanary": true,
+  "newBackup": false,
+  "sourceDeletion": false
+}

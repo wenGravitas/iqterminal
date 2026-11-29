@@ -1,0 +1,82 @@
+
+> terminal-t0@0.1.0 deploy:staging:release /home/daz/workarea/iqterminal
+> bash scripts/deploy-staging-release.sh -- /home/daz/.local/share/iqterminal-staging/releases/9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73
+
+Uploading immutable IQTerminal release 9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73 to staging:/opt/iqterminal-frontend/releases/9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73
+2026-11-29T13:34:09+01:00 deploy begin release=9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73
+Backend runtime base image=iqterminal-staging:9b8cc2cafb349d6ecd29a0022e7246ec95ebc3aa imageId=sha256:29d8ac001398f7920862981886a45c8a0ca28803cdbdc7220308fb3df4d5a89d node=v22.22.0
+ Image iqterminal-staging-web:9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73 Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 888B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 363B done
+#2 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE_IMAGE} results in empty or invalid base image name (line 2)
+#2 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/iqterminal-staging:9b8cc2cafb349d6ecd29a0022e7246ec95ebc3aa
+#3 DONE 0.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 91B done
+#4 DONE 0.2s
+
+#5 [1/3] FROM docker.io/library/iqterminal-staging:9b8cc2cafb349d6ecd29a0022e7246ec95ebc3aa@sha256:29d8ac001398f7920862981886a45c8a0ca28803cdbdc7220308fb3df4d5a89d
+#5 resolve docker.io/library/iqterminal-staging:9b8cc2cafb349d6ecd29a0022e7246ec95ebc3aa@sha256:29d8ac001398f7920862981886a45c8a0ca28803cdbdc7220308fb3df4d5a89d 0.1s done
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 20.88kB done
+#6 DONE 0.2s
+
+#5 [1/3] FROM docker.io/library/iqterminal-staging:9b8cc2cafb349d6ecd29a0022e7246ec95ebc3aa@sha256:29d8ac001398f7920862981886a45c8a0ca28803cdbdc7220308fb3df4d5a89d
+#5 CACHED
+
+#7 [2/3] COPY --chown=1000:1000 runtime/staging-static-server.mjs /opt/iqterminal-web/staging-static-server.mjs
+#7 DONE 0.3s
+
+#8 [3/3] COPY --chown=1000:1000 runtime/staging-proxy-routes.json /opt/iqterminal-web/staging-proxy-routes.json
+#8 DONE 0.4s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 1.0s done
+#9 exporting manifest sha256:6e77fffdc2863824218e8f2bf654c10c058c6b7f8550f46566993cc0b89573e1 0.1s done
+#9 exporting config sha256:7f04aa6fc501c651dbc88dbddfcfa31c0ec8e93d63fd06327eaf82e05538403e
+#9 exporting config sha256:7f04aa6fc501c651dbc88dbddfcfa31c0ec8e93d63fd06327eaf82e05538403e 0.1s done
+#9 exporting attestation manifest sha256:69119151b89112c4087a595d61f21000918abc3221033041e542bb2a3c2b0d0e
+#9 exporting attestation manifest sha256:69119151b89112c4087a595d61f21000918abc3221033041e542bb2a3c2b0d0e 0.3s done
+#9 exporting manifest list sha256:d766548fa290e3f2a46385fe36eaa6ab9576fe545b68cf7ce88b94aae01f07d2
+#9 exporting manifest list sha256:d766548fa290e3f2a46385fe36eaa6ab9576fe545b68cf7ce88b94aae01f07d2 0.1s done
+#9 naming to docker.io/library/iqterminal-staging-web:9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73
+#9 naming to docker.io/library/iqterminal-staging-web:9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73 0.0s done
+#9 unpacking to docker.io/library/iqterminal-staging-web:9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73
+#9 unpacking to docker.io/library/iqterminal-staging-web:9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73 0.2s done
+#9 DONE 2.1s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ Image iqterminal-staging-web:9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73 Built
+ Container iqterminal-web-9c2086322f36-4180 Creating
+ Container iqterminal-web-9c2086322f36-4180 Created
+ Container iqterminal-web-9c2086322f36-4180 Starting
+ Container iqterminal-web-9c2086322f36-4180 Started
+Built frontend image=iqterminal-staging-web:9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73 imageId=sha256:d766548fa290e3f2a46385fe36eaa6ab9576fe545b68cf7ce88b94aae01f07d2
+Available within your tailnet:
+
+https://sd-fn-01.tailc14e8b.ts.net:8443/
+|-- proxy http://127.0.0.1:4180
+
+Serve started and running in the background.
+To disable the proxy, run: tailscale serve --https=8443 off
+2026-11-29T13:34:22+01:00 deploy success release=9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73 url=https://sd-fn-01.tailc14e8b.ts.net:8443/ port=4180 image=iqterminal-staging-web:9c2086322f367cc89892b35b40bdbffed90a1f7c-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73 imageId=sha256:d766548fa290e3f2a46385fe36eaa6ab9576fe545b68cf7ce88b94aae01f07d2
+https://sd-fn-01.tailc14e8b.ts.net:8443 (tailnet only)
+|-- / proxy http://127.0.0.1:4180
+
+https://sd-fn-01.tailc14e8b.ts.net:8444 (tailnet only)
+|-- / proxy http://127.0.0.1:4184
+
+Published https://sd-fn-01.tailc14e8b.ts.net:8443/

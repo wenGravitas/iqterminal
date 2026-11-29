@@ -2,6 +2,139 @@
 
 This runbook deploys a production Vite bundle as an immutable static release. A small Node server serves files and proxies the existing staging market-data services. It does not replace the Vite workflow used for development.
 
+## Personal Release 1
+
+The reviewed frontend `6c2083f1ac47480649fad367da8fee0891b4bb24` and backend
+`ecaf3ad484587f353ebe077af695f746fadf9372` were integrated by fast-forward.
+Frontend `dev` started at `1cbf77b`; frontend/backend `main` started at
+`0b2122b` / `7e09296`. The candidates were respectively 49 / 158 commits ahead
+of main, with none behind. No unrelated branch was merged: all local frontend
+branches were already ancestors; three backend archive/proof branches remain
+unmerged. The older draft raw-OI PR remains untouched; its endpoint is already
+present in the integrated implementation. The unrelated local
+`artifacts/net-positioning-range-browser-results.json` edit was restored unchanged.
+
+Deployed frontend code: **`9c2086322f367cc89892b35b40bdbffed90a1f7c`**.
+Built backend code: **`8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`**.
+Later handoff/evidence commits do not change these deployed artifacts.
+The private URL is <https://sd-fn-01.tailc14e8b.ts.net:8443/>.
+The release is production-minified, precompressed and diagnostics-off, built
+with Node **22.22.0**, pnpm **10.18.1**, npm **10.9.4** on the Pi.
+
+Two release blockers were fixed: the backend Docker context omitted required
+operational build entry points (the original image build failed at
+`ops/storage-wall-sql-lab.ts`), and the production market proxy needed the
+collector-free gateway. The corrected x64 Docker image builds every normal
+bundle and resolves production `ws` **8.21.3**. No emulator enters production.
+The final route preset uses the reviewed history gateway on **18911**, public
+markets on **18910**, and the existing prepared walls service on **18892**.
+The Pi development preset is unchanged. New gateways are loopback-only,
+read-only containers with no added collectors: public markets has 192 MiB /
+0.5 CPU and no state mount; history has 512 MiB / 1 CPU and the incumbent
+read-only state mount. Both retain bounded logs, process limits and restart
+policies. No new infrastructure was purchased.
+
+The existing Spot collector, perpetual collector and incumbent history API were
+then upgraded sequentially to the same backend image after 56 focused recovery
+checks. Both collectors recovered advancing durable cursors; their retained execution
+gap lists were unchanged, depth was live with its existing explicit outer-region
+limitations, and disk admission was not paused. All three Docker
+health checks passed with `ws` 8.21.3. The operation retained their exact mounts,
+CPU/memory caps and environment selections, changing only the image and source
+SHA. Checkpoints were copied after graceful stop, not overwritten. The original
+image and per-service rollback overrides remain under
+`~/.local/share/iq-personal-release1` on staging. The first upgrade preflight
+refused a Spot health request without `market=spot` before any service mutation;
+the corrected route was used thereafter. Shared Compose files were not edited.
+Materializers, prepared-wall services, ClickHouse, Squawkdeck and other workloads
+were not restarted. No automatic rollback was needed.
+
+To retain the backend rollout in a future Compose reconciliation, include the
+three retained `spot-collector-image.yaml`, `collector-image.yaml` and
+`app-image.yaml` overrides after the incumbent Compose files. Roll back one
+service using its corresponding `*-rollback.yaml` with `up -d --no-deps --no-build`
+and verify advancing watermarks. Never restore a checkpoint over newer history.
+
+### Release evidence
+
+[Evidence and screenshots](../artifacts/personal-release1/) distinguish genuine
+service observations from the earlier [deterministic integration checks](storage/history-integration-candidate.md).
+
+- Frontend focused rerun: **63 pass**; production static-proxy tests: **7 pass**.
+- Backend protocol/lifecycle/public-market rerun: **32 pass**; collector
+  persistence/reconciliation/journal/depth/checkpoint checks: **56 pass**.
+- Backend typecheck, corrected production Docker build on x64, frontend normal
+  production release build/typecheck on ARM64: **pass**. The existing large
+  frontend chunk advisory remains. The prior candidate's selected-feature
+  build and 198 frontend / 61 backend regressions remain the reviewed baseline,
+  not newly rerun results.
+- Actual Hetzner reads with the new backend image: 720 native minute candles;
+  2,879 OI observations exactly equal to retained SQL; cached reads, reopen,
+  uncached-error refusal and witness-error refusal/recovery all pass. Faults
+  were injected around real transports, not actual provider outages. Initial
+  simultaneous view opening correctly refused an existing owner. The isolated
+  candidate API was stopped for the check and restored afterward; it remains
+  on its separately recorded `87260c5` source. No ownership check was bypassed.
+- Existing candidate HTTP reads: full-day native counts 1,440 / 288 / 96 / 24 /
+  6; 1,440 recorded CVD and candle bars with three independent raw-minute
+  comparisons; 2,879 OI observations. Recorded history still reports partial
+  source coverage. This does not confer financial acceptance or retirement.
+- Storage Box: the existing generated 1 MiB canary was restored again and its
+  length/SHA256 matched. No new backup, prune, forget or source deletion.
+- Deployed diagnostics-off UI: 1,000 BTC candles; Binance ETHUSDT perpetual and
+  Coinbase ETH-USD spot history followed by visible live updates; keyboard
+  selection, favourites, reload and a 390px viewport. BTC Order Walls rendered
+  through successful discovery/preparation/projection/source responses and
+  remained visible after navigation. No page JavaScript errors were observed.
+  The first browser probe used an incorrect accessible-label selector; the
+  corrected probe reads OpenAlgo's existing live region. An intermediate
+  keyboard probe selected ETH-USDT on Coinbase; the final probe asserts the
+  exact ETH-USD header.
+
+Browser evidence is isolated headless Chromium on the Pi with software
+rendering, not foreground FPS acceptance. `/proc/self/timens_offsets` was
+present with zero offsets. No host clock or proof identity was changed.
+Resident-navigation regression evidence proves reduced reconciliation work;
+it is not a new frame-rate measurement.
+
+The release-specific commands were:
+
+```sh
+# PATH begins with the verified Node 22.22.0 ARM64 bin directory.
+pnpm exec vitest run tests/archived-wall-ranges.test.ts tests/native-candle-history.test.ts tests/history-recovery-controls.test.ts --maxWorkers=2 --testTimeout=30000
+pnpm test:staging:static-server
+pnpm build:staging:production -- --backend-sha 8a13e9da93b895f8f6dc94cb8cd44d09485d2b73
+pnpm deploy:staging:release -- <immutable-release-directory>
+# Backend, Node 22.22.0:
+npm run typecheck
+NODE_ENV=test node --import tsx --test --test-concurrency=2 tests/storage-runtime-shutdown.test.ts tests/storage-runtime-lifecycle.test.ts tests/stream.test.ts tests/watch-stream.test.ts tests/public-markets.test.ts
+NODE_ENV=test node --import tsx --test --test-concurrency=2 tests/execution-persistence.test.ts tests/execution-reconciliation.test.ts tests/execution-commit-journal.test.ts tests/spot-depth.test.ts tests/depth.test.ts tests/native-checkpoint-channel.test.ts
+# x64 staging, isolated build context from the tested commit:
+docker build -t iqterminal-personal:release1 .
+```
+
+The existing `dist/verify-history-candidate.mjs` performed bounded `cache` and
+`http` phases using private reader configuration, fresh `cache-check-release1-drained`
+and new verification reports; its source guards and limits were unchanged. The
+new cache check ran in the corrected image with one CPU, 512 MiB, read-only root,
+64 processes, and a 180-second outer deadline. The retained browser scripts use
+an isolated context and public deployed routes; no fixture interception.
+
+### Operating boundaries
+
+History tiles and normal live data are enabled. Optional archive wall ranges,
+native archive reads, tiered CVD and archived OI remain default-off in the daily
+client. The provisioned one-day archive remains independently usable and was
+qualified above; this release does not promise continuous archiving or complete
+multi-market historical coverage. Authority prototypes, source retirement,
+retention/TTL and disk guards are unchanged. Trading signing remains testnet-only;
+no order was submitted by release validation.
+
+Frontend rollback remains `pnpm rollback:staging:release`; it switches to the
+retained prior frontend without rebuilding or changing backend state. The
+previous route is recorded in `/opt/iqterminal-frontend/previous`. Keep the
+loopback gateways running while a retained frontend references them.
+
 ## Current staging topology
 
 The staging host is `sd-fn-01`; the Raspberry Pi is the build, browser, and performance-measurement host. Verify these facts before a deployment because hostnames, ports, and images can change.
@@ -30,7 +163,7 @@ WebSocket routes preserve the upgrade handshake and stream frames in both direct
 
 The private frontend proxy checks that any browser `Origin` matches its incoming `Host` before forwarding REST or WebSocket requests. It then supplies the loopback upstream origin required by collectors and level watches. Cross-site and opaque origins receive 403 before reaching a collector; clients without an Origin header retain the backend's existing non-browser policy. Validate received WebSocket frames as well as status 101: the collector can upgrade and subsequently close an unacceptable origin with code 1008.
 
-The manifest intentionally keeps current-book requests and historical walls on different gateways. Do not route wall history through the live pool. Raw open interest is not an accepted route: the endpoint remains in draft backend PR #1 and was not deployed as part of this release.
+The manifest intentionally keeps current-book requests and historical walls on different gateways. Do not route wall history through the live pool. The raw open interest handler is included in the integrated backend. Archived OI remains an explicitly selected capability; the open historical draft PR is not evidence of a deployed archive flag.
 
 ## Build
 

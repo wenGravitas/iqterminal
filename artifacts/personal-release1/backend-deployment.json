@@ -1,0 +1,78 @@
+{
+  "source": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+  "image": "iqterminal-personal:8a13e9d",
+  "services": [
+    {
+      "name": "iqterminal-spot-server",
+      "oldImage": "sha256:29d8ac001398f7920862981886a45c8a0ca28803cdbdc7220308fb3df4d5a89d",
+      "beforeWatermark": {
+        "id": 4135773668,
+        "timeMs": 1795955875577
+      },
+      "oldStartedAt": "2026-11-18T13:22:02.582306621Z",
+      "passed": true,
+      "afterWatermark": {
+        "id": 4135773685,
+        "timeMs": 1795955884157
+      },
+      "collector": {
+        "state": "live",
+        "message": "Durable WebSocket aggregate executions",
+        "lastUpdate": 1795955884756,
+        "retries": 0
+      },
+      "ws": "8.21.3",
+      "memory": 1073741824,
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f"
+    },
+    {
+      "name": "iqterminal-server",
+      "oldImage": "sha256:29d8ac001398f7920862981886a45c8a0ca28803cdbdc7220308fb3df4d5a89d",
+      "beforeWatermark": {
+        "id": 3556540372,
+        "timeMs": 1795955883516
+      },
+      "oldStartedAt": "2026-11-18T13:21:22.024872375Z",
+      "passed": true,
+      "afterWatermark": {
+        "id": 3556540406,
+        "timeMs": 1795955891962
+      },
+      "collector": {
+        "state": "live",
+        "message": "Durable WebSocket aggregate executions",
+        "lastUpdate": 1795955892721,
+        "retries": 0
+      },
+      "ws": "8.21.3",
+      "memory": 1073741824,
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f"
+    },
+    {
+      "name": "iqterminal-history-api",
+      "oldImage": "sha256:29d8ac001398f7920862981886a45c8a0ca28803cdbdc7220308fb3df4d5a89d",
+      "beforeWatermark": {
+        "id": 3556540406,
+        "timeMs": 1795955891962
+      },
+      "oldStartedAt": "2026-11-20T04:41:36.361123028Z",
+      "passed": true,
+      "afterWatermark": {
+        "id": 3556540416,
+        "timeMs": 1795955894961
+      },
+      "collector": {
+        "state": "live",
+        "message": "Durable WebSocket aggregate executions",
+        "lastUpdate": 1795955895831,
+        "retries": 0
+      },
+      "ws": "8.21.3",
+      "memory": 536870912,
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f"
+    }
+  ],
+  "retentionChanged": false,
+  "prototypeFlagsEnabled": false,
+  "passed": true
+}

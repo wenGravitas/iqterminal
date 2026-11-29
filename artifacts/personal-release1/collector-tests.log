@@ -1,0 +1,376 @@
+TAP version 13
+# Subtest: snapshot bridging, absolute replacements, outside levels, quiet known levels and removal
+ok 1 - snapshot bridging, absolute replacements, outside levels, quiet known levels and removal
+  ---
+  duration_ms: 3.965166
+  type: 'test'
+  ...
+# Subtest: checkpoint replay preserves outer known-zero metadata without implying unknown zeros
+ok 2 - checkpoint replay preserves outer known-zero metadata without implying unknown zeros
+  ---
+  duration_ms: 7.664369
+  type: 'test'
+  ...
+# Subtest: simultaneous price sums, weighted time, true peak and quote price notionals
+ok 3 - simultaneous price sums, weighted time, true peak and quote price notionals
+  ---
+  duration_ms: 6.19264
+  type: 'test'
+  ...
+# Subtest: history/live duplicates do not create artificial walls; gaps invalidate outer state
+ok 4 - history/live duplicates do not create artificial walls; gaps invalidate outer state
+  ---
+  duration_ms: 1.92312
+  type: 'test'
+  ...
+# Subtest: replay from reconstruction checkpoint equals original stream over retained interval
+ok 5 - replay from reconstruction checkpoint equals original stream over retained interval
+  ---
+  duration_ms: 3.069736
+  type: 'test'
+  ...
+# Subtest: retention keeps entire checkpoint dependency epochs including current epoch
+ok 6 - retention keeps entire checkpoint dependency epochs including current epoch
+  ---
+  duration_ms: 0.330705
+  type: 'test'
+  ...
+# Subtest: same-millisecond observed simultaneous peaks are not lost
+ok 7 - same-millisecond observed simultaneous peaks are not lost
+  ---
+  duration_ms: 0.986412
+  type: 'test'
+  ...
+# Subtest: seed plus continuous deltas matches replay with redundant intermediate checkpoints
+ok 8 - seed plus continuous deltas matches replay with redundant intermediate checkpoints
+  ---
+  duration_ms: 6.028157
+  type: 'test'
+  ...
+# Subtest: empty-only explicit genesis refuses legacy checkpoints and nonempty SQL
+ok 9 - empty-only explicit genesis refuses legacy checkpoints and nonempty SQL
+  ---
+  duration_ms: 67.315346
+  type: 'test'
+  ...
+# Subtest: two successive native commits persist pending rows before SQL and clear only journal payloads
+ok 10 - two successive native commits persist pending rows before SQL and clear only journal payloads
+  ---
+  duration_ms: 231.630081
+  type: 'test'
+  ...
+# Subtest: lost SQL acknowledgement faults the live owner; restart reconciles without another INSERT
+ok 11 - lost SQL acknowledgement faults the live owner; restart reconciles without another INSERT
+  ---
+  duration_ms: 136.924461
+  type: 'test'
+  ...
+# Subtest: absent pending SQL refuses recovery and preserves exact evidence
+ok 12 - absent pending SQL refuses recovery and preserves exact evidence
+  ---
+  duration_ms: 69.902025
+  type: 'test'
+  ...
+# Subtest: conflicting pending SQL refuses recovery and preserves exact evidence
+ok 13 - conflicting pending SQL refuses recovery and preserves exact evidence
+  ---
+  duration_ms: 84.172146
+  type: 'test'
+  ...
+# Subtest: checkpoint before-write interruption reconciles acknowledged SQL
+ok 14 - checkpoint before-write interruption reconciles acknowledged SQL
+  ---
+  duration_ms: 74.347785
+  type: 'test'
+  ...
+# Subtest: checkpoint after-write interruption reconciles acknowledged SQL
+ok 15 - checkpoint after-write interruption reconciles acknowledged SQL
+  ---
+  duration_ms: 151.641029
+  type: 'test'
+  ...
+# Subtest: retention checkpoint interruption recovers without SQL and does not change OI
+ok 16 - retention checkpoint interruption recovers without SQL and does not change OI
+  ---
+  duration_ms: 115.800753
+  type: 'test'
+  ...
+# Subtest: raw work owns serialization until settled; retention queues and close drains actual work
+ok 17 - raw work owns serialization until settled; retention queues and close drains actual work
+  ---
+  duration_ms: 153.473964
+  type: 'test'
+  ...
+# Subtest: queued guard cannot be undone by a batch prepared before the guard
+ok 18 - queued guard cannot be undone by a batch prepared before the guard
+  ---
+  duration_ms: 79.891663
+  type: 'test'
+  ...
+# Subtest: second owner and checkpoint rollback are refused
+ok 19 - second owner and checkpoint rollback are refused
+  ---
+  duration_ms: 76.71363
+  type: 'test'
+  ...
+# Subtest: replaced root is refused without deleting the replacement
+ok 20 - replaced root is refused without deleting the replacement
+  ---
+  duration_ms: 34.387418
+  type: 'test'
+  ...
+# Subtest: conservative disk reserve refuses initialization without creating storage pressure
+ok 21 - conservative disk reserve refuses initialization without creating storage pressure
+  ---
+  duration_ms: 17.949823
+  type: 'test'
+  ...
+# Subtest: head checksum corruption remains unavailable and preserved
+ok 22 - head checksum corruption remains unavailable and preserved
+  ---
+  duration_ms: 22.678678
+  type: 'test'
+  ...
+# Subtest: runtime opens only with both explicit selections and an established namespace
+ok 23 - runtime opens only with both explicit selections and an established namespace
+  ---
+  duration_ms: 50.063933
+  type: 'test'
+  ...
+# Subtest: managed namespace refuses disabled or missing selection; absent defaults perform no SQL
+ok 24 - managed namespace refuses disabled or missing selection; absent defaults perform no SQL
+  ---
+  duration_ms: 29.291153
+  type: 'test'
+  ...
+# Subtest: close during recovery drains the actual SQL probe before releasing the owner
+ok 25 - close during recovery drains the actual SQL probe before releasing the owner
+  ---
+  duration_ms: 67.248772
+  type: 'test'
+  ...
+# Subtest: actual process kill preserves pending rows and requires observed stopped-owner recovery
+ok 26 - actual process kill preserves pending rows and requires observed stopped-owner recovery
+  ---
+  duration_ms: 1061.221203
+  type: 'test'
+  ...
+# Subtest: spot execution persistence awaits the complete SQL acknowledgement
+ok 27 - spot execution persistence awaits the complete SQL acknowledgement
+  ---
+  duration_ms: 18.879568
+  type: 'test'
+  ...
+# Subtest: perpetual execution persistence awaits the complete SQL acknowledgement
+ok 28 - perpetual execution persistence awaits the complete SQL acknowledgement
+  ---
+  duration_ms: 3.203145
+  type: 'test'
+  ...
+# Subtest: execution persistence propagates http failure without retrying
+ok 29 - execution persistence propagates http failure without retrying
+  ---
+  duration_ms: 4.7713
+  type: 'test'
+  ...
+# Subtest: execution persistence propagates exception-header failure without retrying
+ok 30 - execution persistence propagates exception-header failure without retrying
+  ---
+  duration_ms: 2.703382
+  type: 'test'
+  ...
+# Subtest: execution persistence propagates transport failure without retrying
+ok 31 - execution persistence propagates transport failure without retrying
+  ---
+  duration_ms: 0.810022
+  type: 'test'
+  ...
+# Subtest: execution persistence propagates body failure without retrying
+ok 32 - execution persistence propagates body failure without retrying
+  ---
+  duration_ms: 2.139454
+  type: 'test'
+  ...
+# Subtest: execution persistence propagates late-body failure without retrying
+ok 33 - execution persistence propagates late-body failure without retrying
+  ---
+  duration_ms: 4.291798
+  type: 'test'
+  ...
+# Subtest: an empty execution batch submits no SQL
+ok 34 - an empty execution batch submits no SQL
+  ---
+  duration_ms: 1.207191
+  type: 'test'
+  ...
+# Subtest: spot exact recovery uses one bounded FINAL query and native decimal strings
+ok 35 - spot exact recovery uses one bounded FINAL query and native decimal strings
+  ---
+  duration_ms: 2.724531
+  type: 'test'
+  ...
+# Subtest: perpetual exact recovery uses one bounded FINAL query and native decimal strings
+ok 36 - perpetual exact recovery uses one bounded FINAL query and native decimal strings
+  ---
+  duration_ms: 0.685429
+  type: 'test'
+  ...
+# Subtest: missing, duplicate, financially changed and metadata-changed SQL rows cannot reconcile
+ok 37 - missing, duplicate, financially changed and metadata-changed SQL rows cannot reconcile
+  ---
+  duration_ms: 1.948842
+  type: 'test'
+  ...
+# Subtest: pending input rejects SQL injection, unsafe integers, wrong source, precision loss and oversized batches before querying
+ok 38 - pending input rejects SQL injection, unsafe integers, wrong source, precision loss and oversized batches before querying
+  ---
+  duration_ms: 1.265506
+  type: 'test'
+  ...
+# Subtest: empty-source probe is source scoped, bounded and never inserts
+ok 39 - empty-source probe is source scoped, bounded and never inserts
+  ---
+  duration_ms: 0.604799
+  type: 'test'
+  ...
+# Subtest: native checkpoint capture defaults off and refuses unbounded or flat-mode selection
+ok 40 - native checkpoint capture defaults off and refuses unbounded or flat-mode selection
+  ---
+  duration_ms: 4.612799
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authenticated native-owner capture returns exact immutable metadata and remains recoverable after publication advances
+ok 41 - authenticated native-owner capture returns exact immutable metadata and remains recoverable after publication advances
+  ---
+  duration_ms: 1085.361499
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: unauthorized, foreign and malformed requests cannot create a native cut
+ok 42 - unauthorized, foreign and malformed requests cannot create a native cut
+  ---
+  duration_ms: 862.958924
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: caller cancellation keeps the publication barrier until the admitted source capture settles
+ok 43 - caller cancellation keeps the publication barrier until the admitted source capture settles
+  ---
+  duration_ms: 802.342367
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: lost transport acknowledgement waits for expiry and a late queued cut is refused by its native-owner clock guard
+ok 44 - lost transport acknowledgement waits for expiry and a late queued cut is refused by its native-owner clock guard
+  ---
+  duration_ms: 1081.686002
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: restart honours a durable intent before admitting new publication, even with capture disabled
+ok 45 - restart honours a durable intent before admitting new publication, even with capture disabled
+  ---
+  duration_ms: 1338.051015
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a foreign-boot pending intent is preserved for explicit stopped-participant review
+ok 46 - a foreign-boot pending intent is preserved for explicit stopped-participant review
+  ---
+  duration_ms: 1511.964074
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a pending intent cannot be cleared against a forked catalogue prefix
+ok 47 - a pending intent cannot be cleared against a forked catalogue prefix
+  ---
+  duration_ms: 1673.575778
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: close during startup retains ownership until the interrupted capture window is settled
+ok 48 - close during startup retains ownership until the interrupted capture window is settled
+  ---
+  duration_ms: 2150.727365
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a real separate materializer process captures the matching frozen gateway prefix
+ok 49 - a real separate materializer process captures the matching frozen gateway prefix
+  ---
+  duration_ms: 1957.503182
+  type: 'test'
+  ...
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:212840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: gateway death after POST leaves a durable barrier for the replacement owner
+ok 50 - gateway death after POST leaves a durable barrier for the replacement owner
+  ---
+  duration_ms: 6329.243424
+  type: 'test'
+  ...
+# Subtest: buffers Spot events, discards updates through the snapshot id, then bridges at id plus one
+ok 51 - buffers Spot events, discards updates through the snapshot id, then bridges at id plus one
+  ---
+  duration_ms: 3.28533
+  type: 'test'
+  ...
+# Subtest: uses absolute replacement quantities and shared-book zero tombstones
+ok 52 - uses absolute replacement quantities and shared-book zero tombstones
+  ---
+  duration_ms: 0.788448
+  type: 'test'
+  ...
+# Subtest: rejects an initial bridge that skips snapshot lastUpdateId plus one
+ok 53 - rejects an initial bridge that skips snapshot lastUpdateId plus one
+  ---
+  duration_ms: 0.899763
+  type: 'test'
+  ...
+# Subtest: detects a post-bridge gap from U greater than local update id plus one
+ok 54 - detects a post-bridge gap from U greater than local update id plus one
+  ---
+  duration_ms: 0.753244
+  type: 'test'
+  ...
+# Subtest: a gap invalidates its epoch and reconnect requires a fresh snapshot bridge
+ok 55 - a gap invalidates its epoch and reconnect requires a fresh snapshot bridge
+  ---
+  duration_ms: 0.562317
+  type: 'test'
+  ...
+# Subtest: accepts a 5,000-level snapshot and reports only its observed outer bounds
+ok 56 - accepts a 5,000-level snapshot and reports only its observed outer bounds
+  ---
+  duration_ms: 27.973536
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22705.385724

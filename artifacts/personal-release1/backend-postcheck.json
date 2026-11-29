@@ -1,0 +1,58 @@
+{
+  "services": [
+    {
+      "market": "spot",
+      "watermarkBefore": {
+        "id": 4135774332,
+        "timeMs": 1795955957019
+      },
+      "watermarkAfter": {
+        "id": 4135774341,
+        "timeMs": 1795955959064
+      },
+      "gapsUnchanged": true,
+      "ingestionLagMs": 731,
+      "depthStatus": {
+        "state": "live",
+        "message": "Durable Binance Spot diff-depth \u00b7 snapshot-bounded interior; outer levels partial",
+        "epoch": 1795955879179,
+        "lastUpdate": 1795955959752,
+        "bidFloor": 57513.75,
+        "askCeiling": 60300.18,
+        "sequence": 103911220098
+      },
+      "diskPaused": false,
+      "executionJournal": {
+        "enabled": false
+      }
+    },
+    {
+      "market": "perpetual",
+      "watermarkBefore": {
+        "id": 3556541297,
+        "timeMs": 1795955959065
+      },
+      "watermarkAfter": {
+        "id": 3556541387,
+        "timeMs": 1795955960793
+      },
+      "gapsUnchanged": true,
+      "ingestionLagMs": 1006,
+      "depthStatus": {
+        "state": "live",
+        "message": "Durable standard diff-depth \u00b7 RPI excluded \u00b7 partial outer regions",
+        "epoch": 1795955887179,
+        "lastUpdate": 1795955961775,
+        "bidFloor": 58592.6,
+        "askCeiling": 58848.6,
+        "sequence": 12274126526988
+      },
+      "diskPaused": false,
+      "executionJournal": {
+        "enabled": false
+      }
+    }
+  ],
+  "observedAt": 1795955957.788558,
+  "passed": true
+}
