@@ -35,11 +35,11 @@ export interface MatrixRow {
 export interface DepthMatrixColumn {
   source: DepthMatrixSource; label: string; state: MatrixState | 'unavailable'; message: string;
   rows: MatrixRow[]; bestBid: string | null; bestAsk: string | null; mid: string | null;
-  quantityUnit: 'BTC'|'ETH'; notionalUnit: 'USDT'|'USDC'; lastAt: number; ageMs: number | null; cursor: number; epoch: number | string | null;
+  quantityUnit: 'BTC'|'ETH'; notionalUnit: 'USDT'|'USDC'|'USD'; lastAt: number; ageMs: number | null; cursor: number; epoch: number | string | null;
   cumulative?: MatrixCumulative;
 }
 export interface DepthMatrixSourceDefinition {
-  label: string; venue: string; instrument: string; base?:'BTC'|'ETH'; quote?:'USDT'|'USDC'; market?: 'spot' | 'perpetual';
+  label: string; venue: string; instrument: string; base?:'BTC'|'ETH'; quote?:'USDT'|'USDC'|'USD'; market?: 'spot' | 'perpetual';
   /** Raw resting quantity multiplied by this factor is the common BTC quantity. */
   quantityToBtc: number; supported: boolean;
 }

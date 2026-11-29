@@ -588,3 +588,28 @@ USD perpetual price quote from USDC settlement before that activation is enabled
 Validation: Node 22.22.0, `pnpm exec vitest run tests/catalogue-identity.test.ts
 --maxWorkers=2` (2 passed); `pnpm typecheck` passed. No deployment or authenticated
 venue qualification is implied by this increment.
+
+### Native depth subscription owner (development increment)
+
+`LighterDepthService` adapts the existing worker-side native book stream into
+instrument-scoped matrix columns. It bounds consumers to 32, retains the stream's
+eight-market bound, shares native subscriptions, releases consumers independently,
+and marks retained rows stale after five seconds. Discovery revalidation revokes
+changed/unavailable identities without presenting retained rows as live. Final
+unsubscribe/disposal releases timers and socket ownership. It performs no history
+or collector admission. This adapter is not yet routed into the normal widget.
+
+Perpetual depth now accepts the actual catalogue contract (USD quote, USDC
+settlement) and reports USD notionals. Spot reports its native USDC quote. Neither
+is silently converted into USDT or combined with an incompatible incumbent book.
+The prior adapter fixture incorrectly used USDC as the perpetual price quote;
+it now follows discovery metadata and rejects that substitution.
+
+Node 22.22.0 verification: `pnpm exec vitest run
+tests/lighter-depth-service.test.ts tests/lighter-depth-column.test.ts
+tests/lighter-quote-stream.test.ts tests/order-book.test.ts
+tests/depth-matrix.test.ts tests/catalogue-identity.test.ts --maxWorkers=2`
+passed 37 tests. `pnpm build` passed (including typecheck; existing chunk-size
+warning). An initial typecheck caught an overly broad fake socket readyState type;
+the fixture now uses the browser's exact readyState union. No real-service or
+foreground-performance evidence is claimed for these deterministic checks.

@@ -69,7 +69,7 @@ test('inactive workspaces and imported/duplicated layouts migrate once without d
 
 test('mismatched base or quote identities never enter incumbent order book sums',()=>{
  const btc=column(),other=column('binance-perpetual');
- for(const patch of [{quantityUnit:'ETH' as const},{notionalUnit:'USDC' as const}]){
+ for(const patch of [{quantityUnit:'ETH' as const},{notionalUnit:'USDC' as const},{notionalUnit:'USD' as const}]){
   const bad={...other,...patch};const view=projectOrderBook([btc,bad],[btc.source,bad.source],'1',anchor,1100);
   expect(view.liveSources).toEqual([btc.source]);expect(view.rows.find(r=>r.index==='100')?.bid.quantity).toBe(2);expect(view.rows.find(r=>r.index==='100')?.bid.coverage).toBe('lower-bound');
  }
