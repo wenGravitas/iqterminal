@@ -12,7 +12,7 @@ import Decimal from 'decimal.js';
 import { validateRegistry } from '../../src/trading/foundation/accounts.ts';
 import { accountScope, credentialScope } from '../../src/trading/foundation/domain.ts';
 import { HyperliquidTestnetAdapter, LighterTestnetAdapter, LighterAuthenticatedReadAdapter, PreDispatchRejectedError } from '../../src/trading/foundation/testnet-adapters.ts';
-import { previewAllocation } from '../../src/trading/foundation/risk.ts';
+import { previewAllocation, validateProtectedIocPrice } from '../../src/trading/foundation/risk.ts';
 
 export function validateConfiguration(configuration){return validateServiceConfiguration(configuration,'testnet');}
 function validateServiceConfiguration(configuration,profile) {
@@ -53,6 +53,12 @@ export function validateLedger(ledger, accounts) {
       || !['BTC', 'ETH'].includes(record.base) || !Number.isFinite(record.createdAt) || record.createdAt < 0
       || record.planId !== null && (typeof record.planId !== 'string' || !identifier.test(record.planId))
       || record.clientOrderId !== null && !(record.scope.startsWith('hyperliquid:') ? /^0x[\da-f]{32}$/.test(record.clientOrderId) : /^\d{1,15}$/.test(record.clientOrderId) && BigInt(record.clientOrderId) <= 281474976710655n)) throw Error('Invalid durable intent record');
+    if (record.execution !== undefined) {
+      const e=record.execution;
+      if (!e || !['buy','sell'].includes(e.side) || !['limit','post-only','ioc','stop-loss','take-profit'].includes(e.kind) || typeof e.reduceOnly !== 'boolean' || !Number.isFinite(e.expiresAt)) throw Error('Invalid persisted execution terms');
+      for(const name of ['size','price',...(e.triggerPrice===undefined?[]:['triggerPrice']),...(e.slippageBps===undefined?[]:['slippageBps'])])if(typeof e[name]!=='string'||e[name].length>64||!decimal.test(e[name])||!new Decimal(e[name]).isFinite()||(name==='slippageBps'?new Decimal(e[name]).gt(1000):new Decimal(e[name]).lte(0)))throw Error('Invalid persisted execution amount');
+      if(e.kind==='ioc'&&e.slippageBps===undefined)throw Error('Persisted IOC lacks its slippage bound');
+    }
     if ((record.nativeMarketId !== undefined || record.productKind !== undefined) && (!Number.isSafeInteger(record.nativeMarketId) || record.nativeMarketId < 0 || record.productKind !== 'perp')) throw Error('Invalid durable native instrument identity');
     for (const name of ['risk', 'margin', 'notional', 'authorizedRisk']) if (record[name] !== null && (typeof record[name] !== 'string' || record[name].length > 64 || !decimal.test(record[name]) || !new Decimal(record[name]).isFinite())) throw Error('Invalid durable risk reservation');
     if (['risk', 'margin', 'notional'].some(name => record[name] === null) && !['risk', 'margin', 'notional'].every(name => record[name] === null)) throw Error('Incomplete durable risk reservation');
@@ -135,7 +141,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if (prior) { if (prior.signature !== signature) throw Error('Idempotency key reused with a different command'); return prior; }
     if (Object.keys(ledger.intents).length >= 10_000) throw Error('Intent ledger limit reached; review/archive reconciled testnet history before accepting more commands');
     const scope = accountScope(account), snapshot = await adapter.readAccount(undefined, operation === 'cancel' || body.reduceOnly === true);
-    if (snapshot.scope !== scope || !snapshot.ordersComplete) throw Error('Fresh complete account snapshot does not match the configured execution identity');
+    if (snapshot.scope !== scope || !snapshot.ordersComplete || !Number.isFinite(snapshot.asOf) || Date.now() < snapshot.asOf || Date.now() - snapshot.asOf > 15_000) throw Error('Fresh complete account snapshot does not match the configured execution identity');
     if (account.identity.venue === 'lighter' && operation !== 'cancel' && body.reduceOnly !== true && !/^standard$/i.test(snapshot.tier)) throw Error('Foundation Lighter signing requires verified Standard tier; other fee tiers await account-specific fee certification');
     const known = snapshot.orders.find(o => o.orderId === String(orderId));
     if (operation !== 'place' && !known) throw Error('Only an authoritative known order in this account can be changed or canceled');
@@ -153,28 +159,35 @@ async function createExecutionService({ profile, configuration, token, origin = 
       const market = await adapter.readMarket(plan?.base);
       if (account.identity.venue === 'lighter' && (!Number.isSafeInteger(body.nativeMarketId) || body.nativeMarketId < 0 || body.nativeMarketId !== market.spec.marketId || body.productKind !== 'perp')) throw Error('Reviewed native instrument does not match current market metadata');
       if (account.identity.venue === 'lighter' && reservationRoot && (reservationRoot.nativeMarketId !== body.nativeMarketId || reservationRoot.productKind !== 'perp')) throw Error('Original reservation lacks matching native instrument identity');
+      if ((body.kind ?? (body.reduceOnly === true ? 'ioc' : 'limit')) === 'ioc') {
+        if (plan.stopMode !== 'absolute') throw Error('Protected IOC requires a fixed reviewed price and absolute stop plan');
+        validateProtectedIocPrice(plan.entry, plan.side, plan.slippageBps, market.spec, market.quote);
+      }
       if (body.reduceOnly === true) {
         const position = snapshot.positions.find(p => p.symbol === plan.base && (account.identity.venue !== 'lighter' || p.nativeMarketId === market.spec.marketId && p.productKind === 'perp')), amount = new Decimal(body.size ?? '0');
         if (!position || !amount.gt(0) || amount.gt(new Decimal(position.size).abs()) || (new Decimal(position.size).gt(0) ? plan.side !== 'sell' : plan.side !== 'buy')) throw Error('Reduce-only command exceeds confirmed position or uses wrong side');
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
-          base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', side: plan.side, size: amount.toFixed(), price: plan.entry, kind: body.kind ?? 'ioc', reduceOnly: true, triggerPrice: body.triggerPrice, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
+          base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', slippageBps: plan.slippageBps, side: plan.side, size: amount.toFixed(), price: plan.entry, kind: body.kind ?? 'ioc', reduceOnly: true, triggerPrice: body.triggerPrice, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
       } else {
         if (operation === 'modify') snapshot.orders = snapshot.orders.filter(o => o.orderId !== known.orderId);
         // Reserve against all unresolved intents, including timeout/crash before acknowledgment.
         const reservations = Object.values(ledger.intents).filter(x => x.scope === scope && x.risk && x.status !== 'rejected' && x !== reservationRoot).map(x => ({ id: x.intentId, accountId: x.accountId, scope: x.scope, base: x.base, planId: x.planId, risk: x.risk, margin: x.margin, notional: x.notional, phase: 'unknown' }));
-        allocation = previewAllocation(account, snapshot, market.spec, market.quote, plan, reservations);
+        allocation = previewAllocation(account, snapshot, market.spec, market.quote, plan, reservations, Date.now(), body.size);
         if (allocation.status !== 'ready') throw Error(allocation.reasons.join('; '));
         if (reservationRoot && new Decimal(allocation.requestedRisk).gt(reservationRoot.authorizedRisk ?? reservationRoot.risk)) throw Error('Modification exceeds the original authorized risk budget; material increases require a new reviewed plan after reconciliation');
-        if (!['limit', 'post-only'].includes(body.kind ?? 'limit')) throw Error('Foundation testnet entries are limit/post-only only; rehearsals do not arm a managed copier');
+        if (!['limit', 'post-only', 'ioc'].includes(body.kind ?? 'limit')) throw Error('Testnet entries support limit, post-only or protected IOC only');
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
-          base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', side: plan.side, size: allocation.size, price: allocation.entry, kind: body.kind ?? 'limit', reduceOnly: false, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
+          base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', slippageBps: plan.slippageBps, side: plan.side, size: allocation.size, price: allocation.entry, kind: body.kind ?? 'limit', reduceOnly: false, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
       }
     }
     const record = { intentId: idempotencyKey, accountId, signature, operation, scope: accountScope(account), environment: 'testnet',
       planId: plan?.id ?? null, base: plan?.base ?? known?.symbol, nativeMarketId: intent?.nativeMarketId ?? known?.nativeMarketId, productKind: intent?.productKind ?? known?.productKind, clientOrderId: intent?.clientOrderId ?? known.clientOrderId,
+      execution: intent ? {side:intent.side,size:intent.size,price:intent.price,kind:intent.kind,reduceOnly:intent.reduceOnly,triggerPrice:intent.triggerPrice,slippageBps:intent.slippageBps,expiresAt:intent.expiresAt} : undefined,
       status: 'unknown', message: 'Persisted before signing; reconcile after crash/timeout', orderId: known?.orderId ?? null,
       risk: reservationRoot ? null : allocation?.executableRisk ?? null, margin: reservationRoot ? null : allocation?.margin ?? null, notional: reservationRoot ? null : allocation?.notional ?? null,
       authorizedRisk: allocation?.requestedRisk ?? null, reservationRootId: reservationRoot?.intentId ?? null, createdAt: Date.now() };
+    // Reject malformed command terms before changing either the ledger or its controlling reservation.
+    validateLedger({ ...ledger, intents: { ...ledger.intents, [idempotencyKey]: record } }, configuration.accounts);
     if (reservationRoot) {
       // Replacement and original cannot both consume the full budget, yet either can still be effective until reconciled.
       reservationRoot.risk = Decimal.max(reservationRoot.risk, allocation.executableRisk).toFixed();
@@ -183,7 +196,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     }
     ledger.intents[idempotencyKey] = record; await persist();
     try { Object.assign(record, operation === 'cancel' ? await adapter.cancel(known, idempotencyKey) : operation === 'modify' ? await adapter.modify(intent, known) : await adapter.submit(intent)); }
-    catch (error) { record.status = error instanceof PreDispatchRejectedError ? 'rejected' : 'unknown'; record.message = error instanceof PreDispatchRejectedError ? 'Plan expired before dispatch; no new order was sent' : 'Submission outcome unknown; inspect authoritative orders/fills and the venue interface. Do not retry.'; }
+    catch (error) { record.status = error instanceof PreDispatchRejectedError ? 'rejected' : 'unknown'; record.message = error instanceof PreDispatchRejectedError ? 'Local execution validation rejected the command before dispatch; no order was sent' : 'Submission outcome unknown; inspect authoritative orders/fills and the venue interface. Do not retry.'; }
     await persist(); return record;
   }
   async function reconcile(body) {

@@ -20,7 +20,7 @@ async function harness(options = {}) {
   const adapter = {
     readAccount: async () => ({ ...snapshot, asOf: Date.now() }),
     readMarket: async () => ({ spec: { venue: 'hyperliquid', environment: 'testnet', base: 'BTC', quote: 'USDC', payoff: 'linear', marketId: 0, sizeDecimals: 5, priceDecimals: 1, significantFigures: null, minSize: '0.00001', minNotional: '10', maxLeverage: '5', makerFeeBps: '0', takerFeeBps: '0' }, quote: { venue: 'hyperliquid', environment: 'testnet', base: 'BTC', bid: '100000', ask: '100000', mark: '100000', triggerSource: 'Fixture', asOf: Date.now() } }),
-    submit: async intent => { submitted++; if (options.uncertain) throw Error('Accepted at venue, ACK lost'); return { intentId: intent.id, status: 'acknowledged', orderId: '123', transactionId: null, message: 'Fixture acknowledgment' }; },
+    submit: async intent => { options.onSubmit?.(intent); submitted++; if (options.uncertain) throw Error('Accepted at venue, ACK lost'); return { intentId: intent.id, status: 'acknowledged', orderId: '123', transactionId: null, message: 'Fixture acknowledgment' }; },
     cancel: async (_order, id) => { canceled++; return { intentId: id, status: 'acknowledged', orderId: '123', transactionId: null, message: 'Fixture cancel acknowledgment' }; },
     modify: async (intent, order) => { modified++; lastModified = intent; return { intentId: intent.id, status: 'acknowledged', orderId: order.orderId, transactionId: null, message: 'Fixture native modify' }; },
     reconcile: async () => { options.onTerminal?.(snapshot); return options.terminal ? 'terminal' : 'unknown'; }, dispose() {},
@@ -205,7 +205,7 @@ test('mainnet read-only service verifies credentials and exposes no mutation rou
 test('Lighter reduction uses exact native position identity rather than a matching display symbol',async()=>{
  const directory=await mkdtemp(join(tmpdir(),'iq-native-reduce-')),a={...rehearsalAccounts()[2],mode:'read-only'};
  let service,marketId=99,mutations=0;
- const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',ordersComplete:true,positions:[{symbol:'BTC',nativeMarketId:marketId,productKind:'perp',size:'0.01'}]}),readMarket:async()=>({spec:{marketId:1},quote:{}}),submit:async intent=>{mutations++;return {intentId:intent.id,status:'acknowledged',orderId:'1',transactionId:null,message:'Fixture'};},dispose(){}};
+ const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',ordersComplete:true,positions:[{symbol:'BTC',nativeMarketId:marketId,productKind:'perp',size:'0.01'}]}),readMarket:async()=>({spec:{marketId:1,venue:'lighter',environment:'testnet',base:'BTC',priceDecimals:1,significantFigures:null},quote:{venue:'lighter',environment:'testnet',base:'BTC',bid:'100000',ask:'100001',asOf:Date.now()}}),submit:async intent=>{mutations++;return {intentId:intent.id,status:'acknowledged',orderId:'1',transactionId:null,message:'Fixture'};},dispose(){}};
  try{
   const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath:join(directory,'ledger.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
   const request=(id,scope={nativeMarketId:1,productKind:'perp'})=>fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'place',accountId:a.id,idempotencyKey:id,confirmation:'TESTNET',...scope,reduceOnly:true,size:'0.005',plan:{...testPlan(),side:'sell'}})});
@@ -225,4 +225,28 @@ test('Lighter reduction uses exact native position identity rather than a matchi
   assert.equal(recovered.reconciliation,'unknown');assert.equal(recovered.accountFlat,false);assert.equal(recovered.risk,'1');assert.equal(mutations,1);
 
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
+});
+
+
+test('fixed-size protected IOC entry keeps its reviewed price and size through persistence and dispatch',async()=>{
+ let sent;const h=await harness({onSubmit:intent=>sent=intent});
+ try{
+  const body={operation:'place',accountId:account.id,confirmation:'TESTNET',idempotencyKey:'fixed-ioc',kind:'ioc',size:'0.001',plan:{...testPlan(),entry:'100010',slippageBps:'10'}};
+  const result=await h.request('/v1/commands',body);assert.equal(result.status,200);assert.equal((await result.json()).status,'acknowledged');
+  assert.equal(sent.size,'0.001');assert.equal(sent.price,'100010');assert.equal(sent.kind,'ioc');assert.equal(sent.slippageBps,'10');
+  const ledger=JSON.parse(await readFile(h.ledgerPath,'utf8'));assert.deepEqual(ledger.intents['fixed-ioc'].execution,{side:'buy',size:'0.001',price:'100010',kind:'ioc',reduceOnly:false,slippageBps:'10',expiresAt:body.plan.createdAt+body.plan.maxDelayMs});validateLedger(ledger,[account]);
+  await h.restart();
+  assert.equal((await h.request('/v1/commands',body)).status,200);assert.equal(h.submitted(),1);
+ }finally{await h.close();}
+});
+test('protected IOC rejects unbounded or unreachable prices before mutation',async()=>{
+ const h=await harness();
+ try{
+  for(const entry of ['99999','100101','999999999']){
+   const response=await h.request('/v1/commands',{operation:'place',accountId:account.id,confirmation:'TESTNET',idempotencyKey:'bad-ioc',kind:'ioc',size:'0.001',plan:{...testPlan(),entry,slippageBps:'10'}});
+   assert.equal(response.status,400);assert.match((await response.json()).error,/slippage bound/);
+  }
+  assert.equal(h.submitted(),0);
+  const relative=await h.request('/v1/commands',{operation:'place',accountId:account.id,confirmation:'TESTNET',idempotencyKey:'relative-ioc',kind:'ioc',plan:{...testPlan(),stopMode:'relative-distance'}});assert.equal(relative.status,400);assert.match((await relative.json()).error,/fixed reviewed price/);
+ }finally{await h.close();}
 });

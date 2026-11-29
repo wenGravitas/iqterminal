@@ -17,7 +17,7 @@ export function validateInstrumentOrder(size: string, price: string, spec: Instr
   if (s.lt(spec.minSize) || s.mul(p).lt(spec.minNotional)) throw Error('Order is below the venue minimum size or notional');
 }
 export function previewAllocation(account: ExecutionAccount, snapshot: ExecutionSnapshot, spec: InstrumentSpec, quote: ExecutionQuote,
-  plan: TradePlan, reservations: RiskReservation[] = [], now = Date.now()): AccountAllocation {
+  plan: TradePlan, reservations: RiskReservation[] = [], now = Date.now(), fixedSize?: string): AccountAllocation {
   const result: AccountAllocation = { accountId: account.id, scope: accountScope(account), planId: plan.id, base: plan.base,
     venue: account.identity.venue, environment: account.environment, requestedRisk: '0', executableRisk: '0', size: '0',
     entry: plan.entry, stop: plan.stop, notional: '0', margin: '0', estimatedFees: '0', stopCoveragePercent: plan.stopPercent,
@@ -65,7 +65,8 @@ export function previewAllocation(account: ExecutionAccount, snapshot: Execution
     // Linear USDC contracts only. Fees and adverse entry/exit provision reduce quantity.
     const feeRate = amount(spec.takerFeeBps, true).div(10_000), slipRate = slippage.div(10_000);
     const lossPerUnit = localEntry.minus(localStop).abs().plus(localEntry.plus(localStop).mul(feeRate.plus(slipRate)));
-    const size = requested.div(lossPerUnit).toDecimalPlaces(spec.sizeDecimals, Decimal.ROUND_DOWN);
+    const size = fixedSize === undefined ? requested.div(lossPerUnit).toDecimalPlaces(spec.sizeDecimals, Decimal.ROUND_DOWN) : new Decimal(quantizeSize(fixedSize, spec));
+    if (size.mul(lossPerUnit).gt(requested)) throw Error('Requested size exceeds the authorized risk budget');
     validateInstrumentOrder(size.toFixed(), localEntry.toFixed(), spec);
     validateInstrumentOrder(size.toFixed(), localStop.toFixed(), spec);
     // Missing configured leverage uses a conservative 1x margin estimate, never the venue maximum.
@@ -110,4 +111,22 @@ export class ReservationBook {
     if (!authoritativeTerminal) throw Error('Uncertain execution retains its risk reservation until authoritative reconciliation');
     this.values.delete(id);
   }
+}
+
+
+/** The native IOC price is a fixed maximum (buy) or minimum (sell), never an unbounded market sentinel. */
+export function protectedIocPrice(side: 'buy'|'sell', slippageBps: string, spec: InstrumentSpec, quote: ExecutionQuote, now=Date.now()) {
+  if (!['buy','sell'].includes(side) || quote.venue!==spec.venue || quote.environment!==spec.environment || quote.base!==spec.base) throw Error('IOC execution quote identity mismatch');
+  if (!Number.isFinite(quote.asOf) || now<quote.asOf || now-quote.asOf>5000) throw Error('Fresh execution bid/ask required for protected IOC');
+  const bid=amount(quote.bid),ask=amount(quote.ask),slippage=amount(slippageBps,true);
+  if (bid.gt(ask) || slippage.gt(1000)) throw Error('Invalid execution spread or IOC slippage bound');
+  const reference=side==='buy'?ask:bid, rounding=side==='buy'?Decimal.ROUND_DOWN:Decimal.ROUND_UP;
+  let bound=reference.mul(new Decimal(1).plus(slippage.div(10000).mul(side==='buy'?1:-1))).toDecimalPlaces(spec.priceDecimals,rounding);
+  if(spec.significantFigures!==null&&!bound.isInteger())bound=bound.toSignificantDigits(spec.significantFigures,rounding);
+  if(bound.lte(0)||(side==='buy'?bound.lt(reference):bound.gt(reference)))throw Error('Slippage bound cannot reach the quote at native precision');
+  return bound.toFixed();
+}
+export function validateProtectedIocPrice(price: string, side: 'buy'|'sell', slippageBps: string, spec: InstrumentSpec, quote: ExecutionQuote, now=Date.now()) {
+  const bound=new Decimal(protectedIocPrice(side,slippageBps,spec,quote,now)),value=amount(price),reference=amount(side==='buy'?quote.ask:quote.bid);
+  if(side==='buy'?value.lt(reference)||value.gt(bound):value.gt(reference)||value.lt(bound))throw Error('Reviewed IOC price is outside the fresh execution slippage bound');
 }

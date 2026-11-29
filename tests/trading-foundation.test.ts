@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { accountScope, assertIntentScope, type ExecutionAccount, type InstrumentSpec, type OrderIntent, type TradePlan } from '../src/trading/foundation/domain';
 import { restoreRegistry, validateRegistry } from '../src/trading/foundation/accounts';
-import { previewAllocation, ReservationBook } from '../src/trading/foundation/risk';
+import { previewAllocation, ReservationBook, protectedIocPrice, validateProtectedIocPrice } from '../src/trading/foundation/risk';
 import { GroupSimulator, rehearsalAccounts, simulatedSnapshot } from '../src/trading/foundation/simulator';
 import { lighterInteger, validateTestnetIntent } from '../src/trading/foundation/testnet-adapters';
 import { PublicTradingAdapter, ReadBudget } from '../src/trading/foundation/public-adapters';
@@ -157,4 +157,32 @@ describe('real-adapter input boundaries', () => {
     const adapter = new PublicTradingAdapter(a, async () => new Response(JSON.stringify({ code: 200, accounts: [{ account_index: 1, l1_address: `0x${'9'.repeat(40)}` }] })));
     await expect(adapter.readAccount()).rejects.toThrow(/does not belong/); adapter.dispose();
   });
+});
+
+
+describe('explicit size within an independently validated risk plan',()=>{
+ it('preserves a requested smaller size instead of spending the whole risk budget',()=>{
+  const a=accounts[0],result=previewAllocation(a,simulatedSnapshot(a,now),spec(a),quote(a),plan(),[],now,'0.001');
+  expect(result.status).toBe('ready');expect(result.size).toBe('0.001');
+ });
+ it('rejects a requested size above the risk budget rather than silently shrinking it',()=>{
+  const a=accounts[0],result=previewAllocation(a,simulatedSnapshot(a,now),spec(a),quote(a),plan(),[],now,'1');
+  expect(result.status).toBe('blocked');expect(result.reasons.join()).toMatch(/risk budget/i);
+ });
+});
+
+
+describe('protected IOC price bounds',()=>{
+ it('uses executable bid/ask and rounds inward without widening the authorized bound',()=>{
+  const q={...quote(),bid:'99.93',ask:'100.03'},s={...spec(),priceDecimals:1};
+  expect(protectedIocPrice('buy','10',s,q,now)).toBe('100.1');
+  expect(protectedIocPrice('sell','10',s,q,now)).toBe('99.9');
+  expect(()=>validateProtectedIocPrice('100.2','buy','10',s,q,now)).toThrow(/slippage bound/);
+  expect(()=>validateProtectedIocPrice('99.8','sell','10',s,q,now)).toThrow(/slippage bound/);
+ });
+ it('rejects stale, future, crossed, missing or wrong-venue quotes and oversized slippage',()=>{
+  for(const q of [{...quote(),asOf:now-5001},{...quote(),asOf:now+1},{...quote(),bid:'100001'},{...quote(),ask:'0'},{...quote(),venue:'lighter' as const}])expect(()=>protectedIocPrice('buy','50',spec(),q,now)).toThrow();
+  expect(()=>protectedIocPrice('buy','1001',spec(),quote(),now)).toThrow();
+  expect(()=>protectedIocPrice('buy','0',{...spec(),priceDecimals:0},{...quote(),ask:'100000.1'},now)).toThrow(/precision/);
+ });
 });

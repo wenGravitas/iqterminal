@@ -3,9 +3,9 @@ import Decimal from 'decimal.js';
 import { ExchangeClient, HttpTransport, InfoClient } from '@nktkas/hyperliquid';
 import type { AbstractWallet } from '@nktkas/hyperliquid/signing';
 import type { LocalAccount } from 'viem/accounts';
-import { accountScope, assertIntentScope, assertOrderScope, type ExecutionAccount, type ExecutionSnapshot, type InstrumentSpec, type MutationResult, type OrderIntent, type VenueOrder } from './domain.ts';
+import { accountScope, assertIntentScope, assertOrderScope, type ExecutionAccount, type ExecutionSnapshot, type ExecutionQuote, type InstrumentSpec, type MutationResult, type OrderIntent, type VenueOrder } from './domain.ts';
 import { PublicTradingAdapter, ReadBudget, VENUE_ENDPOINTS } from './public-adapters.ts';
-import { validateInstrumentOrder } from './risk.ts';
+import { validateInstrumentOrder, validateProtectedIocPrice } from './risk.ts';
 
 export interface LighterSignerCommand {
   operation: 'place' | 'modify' | 'cancel' | 'orders' | 'history' | 'verify' | 'activity'; accountIndex: number; apiKeyIndex: number;
@@ -17,6 +17,11 @@ export interface LighterKeyVerification {accountIndex:number;apiKeyIndex:number;
 export interface LighterSignerResponse { verification?:LighterKeyVerification; nextCursor?:string|null;trades?:unknown[];fillsCursor?:string|null; code: number; transactionId?: string; orders?: unknown[]; message?: string; limits?: { user_tier_name: string; current_maker_fee_tick: number; current_taker_fee_tick: number } }
 export type LighterSignerTransport = (command: LighterSignerCommand) => Promise<LighterSignerResponse>;
 export class PreDispatchRejectedError extends Error {}
+function assertIoc(intent: OrderIntent, spec: InstrumentSpec, quote: ExecutionQuote) {
+  if (intent.kind !== 'ioc') return;
+  try { validateProtectedIocPrice(intent.price,intent.side,intent.slippageBps!,spec,quote); }
+  catch { throw new PreDispatchRejectedError('Execution quote or IOC price bound changed before dispatch; no order was sent'); }
+}
 export function assertIntentDeadline(intent: Pick<OrderIntent, 'expiresAt'>) {
   if (!Number.isFinite(intent.expiresAt) || intent.expiresAt <= Date.now()) throw new PreDispatchRejectedError('Plan expired before signing; review a fresh plan');
 }
@@ -80,8 +85,10 @@ export class HyperliquidTestnetAdapter extends PublicTradingAdapter {
         : { limit: { tif: intent.kind === 'ioc' ? 'Ioc' as const : intent.kind === 'post-only' ? 'Alo' as const : 'Gtc' as const } }, c: intent.clientOrderId as `0x${string}` };
   }
   override async submit(intent: OrderIntent): Promise<MutationResult> {
-    const { spec } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec); await this.authorize();
+    const { spec, quote } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec);
+    assertIoc(intent,spec,quote); await this.authorize();
     assertIntentDeadline(intent);
+    assertIoc(intent,spec,quote);
     const response = await this.exchange.order({ orders: [this.order(intent, spec)], grouping: 'na' }, { expiresAfter: Math.min(intent.expiresAt, Date.now() + 15_000) });
     const status = response.response.data.statuses[0];
     const rejected = typeof status === 'object' && 'error' in status;
@@ -89,9 +96,12 @@ export class HyperliquidTestnetAdapter extends PublicTradingAdapter {
     return { intentId: intent.id, status: rejected ? 'rejected' : 'acknowledged', orderId: id === null ? null : String(id), transactionId: null, message: rejected ? 'Hyperliquid rejected the order' : 'Venue acknowledgment received; reconcile orders/fills before claiming protection or flat' };
   }
   override async modify(intent: OrderIntent, order: VenueOrder): Promise<MutationResult> {
-    assertOrderScope(this.account, order); const { spec } = await this.readMarket(intent.base);
-    validateTestnetIntent(this.account, intent, spec); if (order.symbol !== intent.base || order.reduceOnly !== intent.reduceOnly || order.side !== intent.side) throw Error('Modification cannot change account, market, direction or reduction scope'); await this.authorize();
+    assertOrderScope(this.account, order); const { spec, quote } = await this.readMarket(intent.base);
+    validateTestnetIntent(this.account, intent, spec);
+    assertIoc(intent,spec,quote);
+    if (order.symbol !== intent.base || order.reduceOnly !== intent.reduceOnly || order.side !== intent.side) throw Error('Modification cannot change account, market, direction or reduction scope'); await this.authorize();
     assertIntentDeadline(intent);
+    assertIoc(intent,spec,quote);
     await this.exchange.modify({ oid: Number(order.orderId), order: this.order(intent, spec) }, { expiresAfter: Math.min(intent.expiresAt, Date.now() + 15_000) });
     return { intentId: intent.id, status: 'acknowledged', orderId: order.orderId, transactionId: null, message: 'Modification acknowledged; reconcile replacement identity' };
   }
@@ -183,20 +193,24 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
       message: response.code === 200 ? 'Lighter transaction accepted; not a confirmed fill' : 'Lighter rejected transaction' };
   }
   override async submit(intent: OrderIntent) {
-    const { spec } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec);
+    const { spec, quote } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec);
+    assertIoc(intent,spec,quote);
     await this.readPublicAccount(); // Owner/index check immediately before every mutation.
     assertIntentDeadline(intent);
+    assertIoc(intent,spec,quote);
     return this.result(intent.id, await this.signed(this.command(intent, spec)));
   }
   override async modify(intent: OrderIntent, order: VenueOrder) {
     assertOrderScope(this.account, order);this.assertOrderIndex(order);
-    const { spec } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec);
+    const { spec, quote } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec);
+    assertIoc(intent,spec,quote);
     if (order.symbol !== intent.base || order.productKind !== 'perp' || order.nativeMarketId !== spec.marketId || order.reduceOnly !== intent.reduceOnly || order.side !== intent.side) throw Error('Modification cannot change account, native product, market, direction or reduction scope');
     const nativeKind = order.nativeType === 'limit' ? order.nativeTimeInForce === 'post-only' ? 'post-only' : order.nativeTimeInForce === 'immediate-or-cancel' ? 'ioc' : order.nativeTimeInForce === 'good-till-time' ? 'limit' : null
       : order.nativeType === 'market' ? 'ioc' : order.nativeType === 'stop-loss' ? 'stop-loss' : order.nativeType === 'take-profit' ? 'take-profit' : null;
     if (nativeKind !== intent.kind) throw Error('Lighter native modification cannot change order kind or time in force');
     await this.readPublicAccount();
     assertIntentDeadline(intent);
+    assertIoc(intent,spec,quote);
     return this.result(intent.id, await this.signed({ ...this.command(intent, spec), operation: 'modify', orderIndex: order.orderId }), order.orderId);
   }
   override async cancel(order: VenueOrder, intentId: string) {

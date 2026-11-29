@@ -102,8 +102,8 @@ describe('Lighter native signing representation and identity', () => {
   it.each(['limit', 'post-only', 'ioc', 'stop-loss', 'take-profit'] as const)('constructs real %s command using authoritative integer scales', async kind => {
     const account = real(2), sent: any[] = [], adapter = new LighterTestnetAdapter(account, async command => { sent.push(command); return { code: 200, transactionId: 'tx-hash' }; }, lighterFetch(account), new ReadBudget());
     vi.spyOn(adapter, 'readMarket').mockResolvedValue(market(account));
-    const result = await adapter.submit({ ...intent(account), kind, ...(kind === 'stop-loss' || kind === 'take-profit' ? { reduceOnly: true, triggerPrice: '99000.1' } : {}) });
-    expect(sent[0]).toMatchObject({ accountIndex: 1, apiKeyIndex: 2, marketId: 1, baseAmount: '1234', price: '1000001', clientOrderIndex: '123456789', kind });
+    const result = await adapter.submit({ ...intent(account), kind, ...(kind === 'ioc' ? {price:'100001',slippageBps:'50'} : {}), ...(kind === 'stop-loss' || kind === 'take-profit' ? { reduceOnly: true, triggerPrice: '99000.1' } : {}) });
+    expect(sent[0]).toMatchObject({ accountIndex: 1, apiKeyIndex: 2, marketId: 1, baseAmount: '1234', price: kind === 'ioc' ? '1000010' : '1000001', clientOrderIndex: '123456789', kind });
     expect(result).toMatchObject({ status: 'acknowledged', transactionId: 'tx-hash', orderId: null }); expect(result.message).toContain('not a confirmed fill');
   });
   it('scopes authenticated orders and modification to configured account/key indices', async () => {
@@ -168,4 +168,12 @@ it('Lighter reconciliation requires unique exact native proof and an SDK termina
   signed.mockResolvedValue({code:200,orders:[{...row,status}]});expect(await adapter.reconcile('123','BTC',1,'perp')).toBe('unknown');
  }
  signed.mockResolvedValue({code:200,orders:[row,row]});expect(await adapter.reconcile('123','BTC',1,'perp')).toBe('unknown');adapter.dispose();
+});
+
+it('rechecks IOC quote freshness after owner authorization without sending or widening the price',async()=>{
+ const account=real(2),sent=vi.fn(),data=market(account),adapter=new LighterTestnetAdapter(account,sent,lighterFetch(account));
+ vi.spyOn(adapter,'readMarket').mockResolvedValue(data);
+ vi.spyOn(adapter as any,'readPublicAccount').mockImplementation(async()=>{data.quote.asOf=Date.now()-5001;return {};});
+ await expect(adapter.submit({...intent(account),kind:'ioc',price:'100010',slippageBps:'10'})).rejects.toMatchObject({message:expect.stringContaining('before dispatch')});
+ expect(sent).not.toHaveBeenCalled();adapter.dispose();
 });

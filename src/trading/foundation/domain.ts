@@ -75,7 +75,7 @@ export interface OrderIntent {
   venue: Venue; base: BaseAsset; side: Side; size: string; price: string;
   kind: 'limit' | 'ioc' | 'post-only' | 'stop-loss' | 'take-profit';
   reduceOnly: boolean; triggerPrice?: string; clientOrderId: string;
-  nativeMarketId?: number; productKind?: 'perp';
+  nativeMarketId?: number; productKind?: 'perp'; slippageBps?: string;
   expiresAt: number;
 }
 export interface MutationResult {
