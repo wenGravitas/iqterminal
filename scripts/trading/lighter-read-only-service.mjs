@@ -1,7 +1,7 @@
+import {readPrivateConfiguration} from './private-configuration.mjs';
 /** Explicit mainnet authenticated reads. No order or account-setting mutation route. */
-import {readFile} from 'node:fs/promises';
 import {createLighterReadOnlyService} from './testnet-service.mjs';
-const configuration=JSON.parse(await readFile(process.env.IQ_TRADING_LIGHTER_READ_ONLY_CONFIG,'utf8'));
+const configuration=await readPrivateConfiguration(process.env.IQ_TRADING_LIGHTER_READ_ONLY_CONFIG);
 const service=await createLighterReadOnlyService({configuration,
  token:process.env.IQ_TRADING_LIGHTER_READ_ONLY_TOKEN,
  origin:process.env.IQ_TRADING_LIGHTER_READ_ONLY_ORIGIN,

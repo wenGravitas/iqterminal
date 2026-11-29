@@ -1,3 +1,4 @@
+import {readPrivateConfiguration} from './private-configuration.mjs';
 import {retainedEntryPlan,assertOriginalEntryPlan,retainedEntryControl} from '../../src/trading/foundation/entry-plan.ts';
 import {matchesReviewedOrder,observesModification,validateEntryEditControl} from '../../src/trading/order-modification.ts';
 import {acquireExecutionOwnership} from './execution-ownership.mjs';
@@ -318,7 +319,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const configuration = JSON.parse(await readFile(process.env.IQ_TRADING_TESTNET_CONFIG, 'utf8'));
+  const configuration = await readPrivateConfiguration(process.env.IQ_TRADING_TESTNET_CONFIG);
   const service = await createTestnetService({ configuration, token: process.env.IQ_TRADING_TESTNET_TOKEN,
     origin: process.env.IQ_TRADING_TESTNET_ORIGIN, port: Number(process.env.IQ_TRADING_TESTNET_PORT ?? 8789), ledgerPath: process.env.IQ_TRADING_TESTNET_LEDGER });
   process.stdout.write('Testnet signing service listening on loopback. Credentials and bearer token are not logged.\n');
