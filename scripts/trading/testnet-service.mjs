@@ -1,3 +1,4 @@
+import {hasEntryReservation,hasExclusiveReservation} from './reservation-state.mjs';
 import {readPrivateConfiguration} from './private-configuration.mjs';
 import {retainedEntryPlan,assertOriginalEntryPlan,retainedEntryControl} from '../../src/trading/foundation/entry-plan.ts';
 import {matchesReviewedOrder,observesModification,validateEntryEditControl} from '../../src/trading/order-modification.ts';
@@ -175,14 +176,15 @@ async function createExecutionService({ profile, configuration, token, origin = 
       if(Object.values(ledger.intents).some(r=>r.scope===scope&&r.nativeMarketId===known.nativeMarketId&&r.orderId===known.orderId&&r.operation==='modify'&&r.status!=='rejected'&&!r.modificationObserved&&!r.orderTerminal&&!r.reconciledFlat))throw Error('Prior modification is unresolved; reconcile instead of resending');
     }
     if (known && !['BTC', 'ETH'].includes(known.symbol)) throw Error('Only certified BTC/ETH perpetual orders can be changed');
-    if (operation === 'place' && body.reduceOnly !== true && Object.values(ledger.intents).some(x => x.scope === scope && x.base === plan?.base && x.risk && x.status !== 'rejected')) throw Error('This account/instrument has an unresolved entry reservation; reconcile it before creating another intent');
+    if (operation === 'place' && body.reduceOnly !== true && Object.values(ledger.intents).some(x => x.scope === scope && (x.base === plan?.base||hasExclusiveReservation(x)) && hasEntryReservation(x))) throw Error('This account/instrument has an unresolved entry reservation; reconcile it before creating another intent');
     if(account.identity.venue==='lighter'&&operation==='place'&&Object.values(ledger.intents).some(r=>r.scope===scope&&r.nativeMarketId===body.nativeMarketId&&r.execution?.reduceOnly&&r.execution?.kind==='ioc'&&r.status!=='rejected'&&!r.orderTerminal&&!r.reconciledFlat))throw Error('Prior position close is unresolved; reconcile before another order');
     let intent, allocation, reservationRoot;
     if (operation === 'modify' && body.reduceOnly !== true) {
-      reservationRoot = Object.values(ledger.intents).find(x => x.scope === scope && x.risk && !x.reservationRootId
+      reservationRoot = Object.values(ledger.intents).find(x => x.scope === scope && hasEntryReservation(x) && !x.reservationRootId
         && x.base === known.symbol && x.clientOrderId === known.clientOrderId);
       if (!reservationRoot || reservationRoot.planId !== plan?.id) throw Error('Modify requires the original controlling plan and its persisted reservation');
       if(account.identity.venue==='lighter'){
+        if(hasExclusiveReservation(reservationRoot))throw Error('Unprotected entry editing is not qualified');
         assertOriginalEntryPlan(reservationRoot.entryPlan,plan);
         if(!reservationRoot.execution||known.side!==reservationRoot.execution.side||(body.kind??'limit')!==reservationRoot.execution.kind)throw Error('Entry edit must preserve original native side and kind');
         if(known.filledSize===undefined||!new Decimal(known.filledSize).isZero())throw Error('Partially filled entry editing is not yet qualified; manage remaining exposure at the venue');
@@ -207,7 +209,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
       } else {
         if (operation === 'modify') snapshot.orders = snapshot.orders.filter(o => o.orderId !== known.orderId);
         // Reserve against all unresolved intents, including timeout/crash before acknowledgment.
-        const reservations = Object.values(ledger.intents).filter(x => x.scope === scope && x.risk && x.status !== 'rejected' && x !== reservationRoot).map(x => ({ id: x.intentId, accountId: x.accountId, scope: x.scope, base: x.base, planId: x.planId, risk: x.risk, margin: x.margin, notional: x.notional, phase: 'unknown' }));
+        const reservations = Object.values(ledger.intents).filter(x => x.scope === scope && hasEntryReservation(x) && x !== reservationRoot).map(x => ({ id: x.intentId, accountId: x.accountId, scope: x.scope, base: x.base, planId: x.planId, risk: x.risk, margin: x.margin, notional: x.notional, phase: 'unknown' }));
         allocation = previewAllocation(account, snapshot, market.spec, market.quote, plan, reservations, Date.now(), body.size);
         if (allocation.status !== 'ready') throw Error(allocation.reasons.join('; '));
         if (reservationRoot && new Decimal(allocation.requestedRisk).gt(reservationRoot.authorizedRisk ?? reservationRoot.risk)) throw Error('Modification exceeds the original authorized risk budget; material increases require a new reviewed plan after reconciliation');
@@ -274,7 +276,8 @@ async function createExecutionService({ profile, configuration, token, origin = 
       else if(observesModification(record,snapshot)){record.modificationObserved=true;record.message='Reviewed modification observed in authenticated native order state';await persist();}
     }
     if(record.execution?.reduceOnly&&record.execution?.kind==='ioc'&&terminal==='terminal'&&snapshot.ordersComplete){record.orderTerminal=true;record.message='Reduction order is terminal; inspect remaining position and protection';await persist();}
-    const baseFlat = snapshot.ordersComplete && !snapshot.positions.some(p => p.symbol === record.base && !new Decimal(p.size).isZero()) && !snapshot.orders.some(o => o.symbol === record.base);
+    const exclusive=hasExclusiveReservation(ledger.intents[record.reservationRootId??record.intentId]);
+    const baseFlat = snapshot.ordersComplete && (!exclusive||!snapshot.positions.some(p=>!new Decimal(p.size).isZero())&&!snapshot.orders.length) && !snapshot.positions.some(p => p.symbol === record.base && !new Decimal(p.size).isZero()) && !snapshot.orders.some(o => o.symbol === record.base);
     if (terminal === 'terminal' && baseFlat && snapshot.ordersComplete) {
       const rootId = record.reservationRootId ?? record.intentId;
       for (const related of Object.values(ledger.intents).filter(x => x.scope === record.scope && (x.intentId === rootId || x.reservationRootId === rootId))) {
