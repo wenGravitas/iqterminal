@@ -346,3 +346,36 @@ test('Lighter modification persists total-size and version terms before dispatch
   terminal=true;const ended=await reconcile('modify-two');assert.equal(ended.orderTerminal,true);assert.equal(ended.accountFlat,false);assert.notEqual(ended.reconciledFlat,true);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
+
+test('Lighter entry edits cannot replace the original stop risk plan across restart',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-entry-plan-')),a={...rehearsalAccounts()[2],mode:'read-only'},ledgerPath=join(directory,'ledger.json'),selectedPort=port++;
+ let service,entry,order,modified=0;
+ const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',ordersComplete:true,tier:'Standard',orders:order?[order]:[]}),
+  readMarket:async()=>({spec:{venue:'lighter',environment:'testnet',base:'BTC',quote:'USDC',payoff:'linear',marketId:1,sizeDecimals:5,priceDecimals:1,significantFigures:null,minSize:'0.00001',minNotional:'10',maxLeverage:'5',makerFeeBps:'0',takerFeeBps:'0'},quote:{venue:'lighter',environment:'testnet',base:'BTC',bid:'100000',ask:'100001',mark:'100000',asOf:Date.now()}}),
+  submit:async intent=>{entry=intent;return {intentId:intent.id,status:'acknowledged',orderId:'55',transactionId:'fixture-entry',message:'Submitted'};},
+  modify:async intent=>{modified++;return {intentId:intent.id,status:'acknowledged',orderId:'55',transactionId:'fixture-edit',message:'Submitted'};},dispose(){}};
+ const options={configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter};
+ const request=body=>fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ try{
+  service=await createTestnetService(options);const plan={...testPlan(),slippageBps:'50'};
+  const body={operation:'place',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),confirmation:'TESTNET',idempotencyKey:'entry',nativeMarketId:1,productKind:'perp',kind:'limit',size:'0.001',plan,protection:{stop:{triggerPrice:'99000',price:'98505'}}};
+  assert.equal((await request(body)).status,200);
+  order={accountId:a.id,symbol:'BTC',nativeMarketId:1,productKind:'perp',orderId:'55',clientOrderId:entry.clientOrderId,side:'buy',size:'0.001',initialSize:'0.001',filledSize:'0',nativeVersion:1,price:'100000',reduceOnly:false,status:'open',nativeType:'limit',nativeTimeInForce:'good-till-time'};
+  await service.close();service=await createTestnetService(options);
+  const modify={...body,operation:'modify',protection:undefined,orderId:'55',reviewedOrder:reviewedOrderTerms(order),idempotencyKey:'edit',plan:{...plan,entry:'100010',createdAt:Date.now()}};
+  const rejected=await request({...modify,plan:{...modify.plan,stop:'99900'}});assert.equal(rejected.status,400);assert.equal(modified,0);
+  assert.match((await rejected.json()).error,/original.*plan/i);
+  for(const change of [{side:'sell'},{stopPercent:'50'},{slippageBps:'25'},{risk:{mode:'fixed-cash',value:'1'}},{targets:[{price:'102000',percent:'100'}]}]){
+    assert.equal((await request({...modify,plan:{...modify.plan,...change}})).status,400);assert.equal(modified,0);
+  }
+  const saved=JSON.parse(await readFile(ledgerPath,'utf8'));assert.deepEqual(saved.intents.entry.entryPlan,plan);
+  for(const change of [{stop:'NaN'},{stop:'99900'},{stopPercent:'50'},{base:'ETH'},{side:'sell'},{entry:'100001'}]){
+    const broken=structuredClone(saved);Object.assign(broken.intents.entry.entryPlan,change);assert.throws(()=>validateLedger(broken,[a]));
+  }
+  const legacy=structuredClone(saved);delete legacy.intents.entry.entryPlan;assert.doesNotThrow(()=>validateLedger(legacy,[a]));
+  await service.close();await writeFile(ledgerPath,JSON.stringify(legacy));service=await createTestnetService(options);
+  const legacyEdit=await request(modify);assert.equal(legacyEdit.status,400);assert.match((await legacyEdit.json()).error,/original.*plan/i);assert.equal(modified,0);
+  await service.close();await writeFile(ledgerPath,JSON.stringify(saved));service=await createTestnetService(options);
+  assert.equal((await request(modify)).status,200);assert.equal(modified,1);
+ }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
+});

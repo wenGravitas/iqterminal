@@ -1,3 +1,4 @@
+import {retainedEntryPlan,assertOriginalEntryPlan} from '../../src/trading/foundation/entry-plan.ts';
 import {matchesReviewedOrder,observesModification} from '../../src/trading/order-modification.ts';
 import {acquireExecutionOwnership} from './execution-ownership.mjs';
 /** Local acceptance service only. No production endpoint, custody API or background copier. */
@@ -54,6 +55,11 @@ export function validateLedger(ledger, accounts) {
       || !['BTC', 'ETH'].includes(record.base) || !Number.isFinite(record.createdAt) || record.createdAt < 0
       || record.planId !== null && (typeof record.planId !== 'string' || !identifier.test(record.planId))
       || record.clientOrderId !== null && !(record.scope.startsWith('hyperliquid:') ? /^0x[\da-f]{32}$/.test(record.clientOrderId) : /^\d{1,15}$/.test(record.clientOrderId) && BigInt(record.clientOrderId) <= 281474976710655n)) throw Error('Invalid durable intent record');
+    if(record.entryPlan!==undefined){
+      const p=retainedEntryPlan(record.entryPlan),e=record.execution;
+      if(record.operation!=='place'||!record.scope.startsWith('lighter:')||e?.reduceOnly!==false||p.id!==record.planId||p.base!==record.base||p.side!==e.side||p.entry!==e.price||p.slippageBps!==e.slippageBps)throw Error('Original entry plan identity does not match durable execution');
+      if(e.protection?.stop&&(e.protection.stop.triggerPrice!==p.stop||p.stopPercent!=='100')||e.protection?.target&&(p.targets.length!==1||p.targets[0].price!==e.protection.target.triggerPrice||p.targets[0].percent!=='100'))throw Error('Original entry plan does not match durable attached protection');
+    }
     if(record.orderTerminal!==undefined&&(typeof record.orderTerminal!=='boolean'||!['cancel','modify'].includes(record.operation)&&!(record.execution?.reduceOnly===true&&record.execution?.kind==='ioc')))throw Error('Invalid durable terminal observation');
     if(record.modificationObserved!==undefined&&(typeof record.modificationObserved!=='boolean'||record.operation!=='modify'))throw Error('Invalid durable modification observation');
     if (record.execution !== undefined) {
@@ -173,6 +179,11 @@ async function createExecutionService({ profile, configuration, token, origin = 
       reservationRoot = Object.values(ledger.intents).find(x => x.scope === scope && x.risk && !x.reservationRootId
         && x.base === known.symbol && x.clientOrderId === known.clientOrderId);
       if (!reservationRoot || reservationRoot.planId !== plan?.id) throw Error('Modify requires the original controlling plan and its persisted reservation');
+      if(account.identity.venue==='lighter'){
+        assertOriginalEntryPlan(reservationRoot.entryPlan,plan);
+        if(!reservationRoot.execution||known.side!==reservationRoot.execution.side||(body.kind??'limit')!==reservationRoot.execution.kind)throw Error('Entry edit must preserve original native side and kind');
+        if(known.filledSize===undefined||!new Decimal(known.filledSize).isZero())throw Error('Partially filled entry editing is not yet qualified; manage remaining exposure at the venue');
+      }
       if (Object.values(ledger.intents).some(x => x.reservationRootId === reservationRoot.intentId && x.status === 'unknown'&&!x.modificationObserved&&!x.orderTerminal&&!x.reconciledFlat)) throw Error('Prior modification outcome remains unknown; reconcile before another modification');
     }
     if (operation !== 'cancel') {
@@ -201,6 +212,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
           base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', slippageBps: plan.slippageBps, side: plan.side, size: allocation.size, price: allocation.entry, kind: body.kind ?? 'limit', reduceOnly: false, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
       }
       if(operation==='modify'&&account.identity.venue==='lighter')intent.nativeModification=lighterModificationTerms(known,intent,market.spec);
+      if(reservationRoot?.execution?.protection)validateNativeProtection({...intent,protection:reservationRoot.execution.protection},market.spec);
       if (body.protection !== undefined) {
         if (operation !== 'place' || account.identity.venue !== 'lighter' || !['ioc','limit','post-only'].includes(intent.kind) || intent.reduceOnly || !body.protection || typeof body.protection !== 'object' || !Object.keys(body.protection).length || Object.keys(body.protection).some(k=>!['stop','target'].includes(k))) throw Error('Attached protection requires a new Lighter limit, post-only or IOC entry');
         intent.protection={};
@@ -221,6 +233,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     }
     const record = { intentId: idempotencyKey, accountId, signature, operation, scope: accountScope(account), environment: 'testnet',
       planId: plan?.id ?? null, base: plan?.base ?? known?.symbol, nativeMarketId: intent?.nativeMarketId ?? known?.nativeMarketId, productKind: intent?.productKind ?? known?.productKind, clientOrderId: intent?.clientOrderId ?? known.clientOrderId,
+      entryPlan: operation==='place'&&account.identity.venue==='lighter'&&intent&&!intent.reduceOnly?retainedEntryPlan({...plan,entry:intent.price,stop:allocation.stop}):undefined,
       execution: intent ? {side:intent.side,size:intent.size,price:intent.price,kind:intent.kind,reduceOnly:intent.reduceOnly,triggerPrice:intent.triggerPrice,slippageBps:intent.slippageBps,protection:intent.protection,nativeModification:intent.nativeModification,expiresAt:intent.expiresAt} : undefined,
       status: 'unknown', message: 'Persisted before signing; reconcile after crash/timeout', orderId: known?.orderId ?? null,
       risk: reservationRoot ? null : allocation?.executableRisk ?? null, margin: reservationRoot ? null : allocation?.margin ?? null, notional: reservationRoot ? null : allocation?.notional ?? null,
