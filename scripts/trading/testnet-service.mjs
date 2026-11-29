@@ -11,12 +11,14 @@ import { privateKeyToAccount } from 'viem/accounts';
 import Decimal from 'decimal.js';
 import { validateRegistry } from '../../src/trading/foundation/accounts.ts';
 import { accountScope, credentialScope } from '../../src/trading/foundation/domain.ts';
-import { HyperliquidTestnetAdapter, LighterTestnetAdapter, PreDispatchRejectedError } from '../../src/trading/foundation/testnet-adapters.ts';
+import { HyperliquidTestnetAdapter, LighterTestnetAdapter, LighterAuthenticatedReadAdapter, PreDispatchRejectedError } from '../../src/trading/foundation/testnet-adapters.ts';
 import { previewAllocation } from '../../src/trading/foundation/risk.ts';
 
-export function validateConfiguration(configuration) {
+export function validateConfiguration(configuration){return validateServiceConfiguration(configuration,'testnet');}
+function validateServiceConfiguration(configuration,profile) {
   const registry = validateRegistry({ version: 1, accounts: configuration.accounts, groups: [], selectedId: null });
-  if (!registry.accounts.length || registry.accounts.some(a => a.environment !== 'testnet' || a.mode !== 'read-only')) throw Error('Only explicitly allowlisted real testnet accounts are accepted');
+  const readOnly=profile==='mainnet-read-only';
+  if (!registry.accounts.length || registry.accounts.some(a => a.environment !== (readOnly?'mainnet':'testnet') || a.mode !== 'read-only'||readOnly&&a.identity.venue!=='lighter')) throw Error(readOnly?'Only explicitly allowlisted real mainnet Lighter read-only accounts are accepted':'Only explicitly allowlisted real testnet accounts are accepted');
   const identities=new Set();
   for(const account of registry.accounts)for(const identity of [`account:${accountScope(account)}`,`credential:${credentialScope(account)}`]){if(identities.has(identity))throw Error('Duplicate native execution account or credential ownership');identities.add(identity);}
   for (const account of registry.accounts) if (!/^[A-Z][A-Z0-9_]{0,100}$/.test(configuration.credentialEnvs?.[account.id] ?? '')) throw Error('Each testnet account requires a credential environment variable name');
@@ -66,7 +68,7 @@ export function lighterChildEnvironment(account, key, source = process.env) {
   const i = account.identity;
   // Only platform configuration is inherited; credential environment names are user-defined.
   const env = Object.fromEntries(['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'SSL_CERT_FILE', 'SSL_CERT_DIR'].filter(name => typeof source[name] === 'string').map(name => [name, source[name]]));
-  Object.assign(env, { IQ_LIGHTER_ACCOUNT_INDEX: String(i.accountIndex), IQ_LIGHTER_API_KEY_INDEX: String(i.apiKeyIndex), IQ_LIGHTER_API_PRIVATE_KEY: key });
+  Object.assign(env, { IQ_LIGHTER_PROFILE: account.environment==='mainnet'?'mainnet-read-only':'testnet', IQ_LIGHTER_ACCOUNT_INDEX: String(i.accountIndex), IQ_LIGHTER_API_KEY_INDEX: String(i.apiKeyIndex), IQ_LIGHTER_API_PRIVATE_KEY: key });
   return env;
 }
 function lighterBridge(account, key, python) {
@@ -81,15 +83,18 @@ function lighterBridge(account, key, python) {
   const send = command => {
     const next = lane.catch(() => {}).then(() => new Promise((resolve, reject) => {
       if (dead) { reject(Error('Signer unavailable')); return; }
-      if (command.operation !== 'orders' && command.operation !== 'history' && command.operation !== 'cancel' && (!Number.isFinite(command.expiresAt) || command.expiresAt <= Date.now())) { reject(new PreDispatchRejectedError('Plan expired in signer queue')); return; }
+      if (command.operation !== 'verify' && command.operation !== 'orders' && command.operation !== 'history' && command.operation !== 'cancel' && (!Number.isFinite(command.expiresAt) || command.expiresAt <= Date.now())) { reject(new PreDispatchRejectedError('Plan expired in signer queue')); return; }
       const timer = setTimeout(() => { pending = null; child.kill(); dead = true; reject(Error('Signer timed out; outcome unknown')); }, 20_000);
       pending = { resolve, reject, timer }; child.stdin.write(`${JSON.stringify(command)}\n`);
     })); lane = next; return next;
   };
   return { send, close: async () => { lines.close(); child.stdin.end(); child.kill(); await closed; } };
 }
-export async function createTestnetService({ configuration, token, origin = 'http://127.0.0.1:4173', port = 8789, ledgerPath, adapterFactory, ownershipDirectory, python = process.env.IQ_LIGHTER_PYTHON ?? 'python3' }) {
-  configuration = validateConfiguration(configuration);
+export function createTestnetService(options){return createExecutionService({...options,profile:'testnet'});}
+export function createLighterReadOnlyService(options){return createExecutionService({...options,profile:'mainnet-read-only'});}
+async function createExecutionService({ profile, configuration, token, origin = 'http://127.0.0.1:4173', port = 8789, ledgerPath, adapterFactory, ownershipDirectory, python = process.env.IQ_LIGHTER_PYTHON ?? 'python3' }) {
+  configuration = validateServiceConfiguration(configuration,profile);
+  const readOnly=profile==='mainnet-read-only';
   if (typeof token !== 'string' || token.length < 32 || token.length > 512) throw Error('Use a random service token of at least 32 characters');
   const originURL = new URL(origin);
   if (originURL.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(originURL.hostname) || originURL.origin !== origin) throw Error('Testnet service origin must be one exact loopback HTTP origin');
@@ -101,7 +106,7 @@ export async function createTestnetService({ configuration, token, origin = 'htt
   const lock = await open(`${ledgerPath}.lock`, 'wx', 0o600); await lock.writeFile(String(process.pid));
   let ledger;
   try { ledger = JSON.parse(await readFile(ledgerPath, 'utf8')); } catch (error) { if (error.code === 'ENOENT') ledger = { version: 1, intents: {} }; else { await lock.close(); await unlink(`${ledgerPath}.lock`); throw error; } }
-  try { validateLedger(ledger, configuration.accounts); }
+  try { if(readOnly&&Object.keys(ledger?.intents??{}).length)throw Error('Read-only mainnet service cannot load execution intents');validateLedger(ledger, configuration.accounts); }
   catch (error) { await lock.close(); await unlink(`${ledgerPath}.lock`); throw error; }
   let releaseOwnership;
   try{releaseOwnership=await acquireExecutionOwnership(configuration.accounts,ledgerPath,ownershipDirectory);}catch(error){await lock.close();await unlink(`${ledgerPath}.lock`);throw error;}
@@ -113,7 +118,7 @@ export async function createTestnetService({ configuration, token, origin = 'htt
     const key = process.env[configuration.credentialEnvs[account.id]];
     if (!key) throw Error(`Missing configured testnet credential for ${account.name}`);
     if (account.identity.venue === 'hyperliquid') adapters.set(account.id, new HyperliquidTestnetAdapter(account, privateKeyToAccount(key)));
-    else { const bridge = lighterBridge(account, key, python); bridges.push(bridge); adapters.set(account.id, new LighterTestnetAdapter(account, bridge.send)); }
+    else { const bridge = lighterBridge(account, key, python); bridges.push(bridge); adapters.set(account.id, readOnly?new LighterAuthenticatedReadAdapter(account,bridge.send):new LighterTestnetAdapter(account, bridge.send)); }
   } } catch (error) { for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); throw error; }
   let commandLane = Promise.resolve();
   const host = `127.0.0.1:${port}`;
@@ -196,7 +201,7 @@ export async function createTestnetService({ configuration, token, origin = 'htt
     }
     return { ...record, reconciliation: terminal, accountFlat: baseFlat };
   }
-  let closing=false,closePromise;
+  let closing=false,closePromise,accountRead;
   const server = createServer(async (request, response) => {
     if(closing){response.writeHead(503);response.end(JSON.stringify({error:'Execution service is closing'}));return;}
     const cors = request.headers.origin === origin && request.headers.host === host;
@@ -206,9 +211,11 @@ export async function createTestnetService({ configuration, token, origin = 'htt
     if (!authorizeRequest(request, token, origin, host)) { response.writeHead(403); response.end(JSON.stringify({ error: 'Loopback host, allowed origin and service authentication required' })); return; }
     try {
       if (request.method === 'GET' && request.url === '/v1/accounts') {
-        const state = await Promise.all(configuration.accounts.map(async account => ({ account, snapshot: await adapters.get(account.id).readAccount() })));
-        response.end(JSON.stringify({ environment: 'testnet', accounts: state, intents: Object.values(ledger.intents) })); return;
+        if(!accountRead)accountRead=Promise.all(configuration.accounts.map(async account => {const adapter=adapters.get(account.id);const verification=readOnly?await adapter.verifyCredential():undefined;return {account,verification,snapshot:await adapter.readAccount()};})).finally(()=>{accountRead=undefined;});
+        const state=await accountRead;
+        response.end(JSON.stringify({ environment: readOnly?'mainnet':'testnet', executionEnabled:!readOnly, accounts: state, intents: Object.values(ledger.intents) })); return;
       }
+      if(readOnly){response.writeHead(403);response.end(JSON.stringify({error:'Mainnet service permits authenticated account reads only'}));return;}
       if (request.method !== 'POST' || !['/v1/commands', '/v1/reconcile'].includes(request.url) || !request.headers['content-type']?.startsWith('application/json')) throw Error('Unsupported testnet service route');
       let data = ''; for await (const chunk of request) { data += chunk; if (data.length > 32_000) throw Error('Command too large'); }
       if(closing)throw Error('Execution service is closing; command not admitted');
@@ -219,7 +226,7 @@ export async function createTestnetService({ configuration, token, origin = 'htt
   });
   try { await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve); }); }
   catch (error) { for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); throw error; }
-  return { server, close: () => {closing=true;return closePromise??=(async()=>{ await new Promise(resolve => server.close(resolve)); await commandLane.catch(() => {}); for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); })();} };
+  return { server, close: () => {closing=true;return closePromise??=(async()=>{ await new Promise(resolve => server.close(resolve)); await commandLane.catch(() => {});await accountRead?.catch(()=>{}); for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); })();} };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -20,7 +20,7 @@ eth_abi==6.0.0
 frozenlist==1.8.0
 hexbytes==2.0.0
 idna==3.20
-lighter-sdk @ git+https://github.com/elliottech/lighter-python.git@71dc79cd3cd499825f88b01adede2fe8aa183955
+lighter-sdk @ git+https://github.com/elliottech/lighter-python.git@daf237b7e181b600c2a5fc2743c3a14731b5f2d9
 multidict==7.2.1
 parsimonious==0.10.0
 propcache==0.5.4

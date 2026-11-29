@@ -24,7 +24,7 @@ The browser simulator is a deterministic command-owner harness, not a production
 
 ## Restricted testnet signing service
 
-Lighter's official signer uses native libraries. It is not substituted with viem or an unverified browser signing implementation. The local service holds dedicated testnet credentials outside the browser and uses the official Python SDK/native signer pinned at [`71dc79cd3cd499825f88b01adede2fe8aa183955`](https://github.com/elliottech/lighter-python/tree/71dc79cd3cd499825f88b01adede2fe8aa183955). The installed SDK identifies itself as 1.1.9. Endpoint `https://api.testnet.lighter.xyz` and chain ID **300** are explicit and inseparable. The install receipt proves Linux aarch64 native loading only; it is not an authenticated order test.
+Lighter's official signer uses native libraries. It is not substituted with viem or an unverified browser signing implementation. The local service holds dedicated testnet credentials outside the browser and uses the official Python SDK/native signer pinned at [`daf237b7e181b600c2a5fc2743c3a14731b5f2d9`](https://github.com/elliottech/lighter-python/tree/daf237b7e181b600c2a5fc2743c3a14731b5f2d9). The installed SDK identifies itself as 1.2.0. Endpoint `https://api.testnet.lighter.xyz` and chain ID **300** are explicit and inseparable. The install receipt proves Linux aarch64 native loading only; it is not an authenticated order test.
 
 Create a dedicated virtual environment and install the pinned dependency set:
 
@@ -113,3 +113,5 @@ External acceptance requires separately funded testnet principal/subaccounts and
 For **each** certified account and BTC/ETH market, record: environment and endpoint; actual execution identity; tier/fees/delays; metadata and min-size rounding; place/ACK/native order identity; modification with unchanged intended kind; cancel and terminal reconciliation; tiny IOC entry and reduce-only partial/full close; stop/target acceptance and separately observed trigger/partial-fill/race behavior; key revocation/rotation; lost acknowledgment/restart recovery. Then certify same-venue and both cross-venue workflows in compatible environments. Testnet prices/liquidity/reset state may differ materially; production copying requires its own separately bounded pilot and managed execution service.
 
 The supplied plan's full public-release acceptance list is not marked complete by these local tests. No mainnet order was submitted, no production pilot was run, and no merge or deployment is part of this feature branch.
+
+The Lighter R1 candidate also provides an explicitly separate mainnet authenticated **read-only** launcher, `scripts/trading/lighter-read-only-service.mjs`. Its profile binds mainnet endpoint/chain 304 and refuses all mutation commands in both HTTP and Python layers. See `docs/lighter-trading-r1.md` for current qualification and configuration; this does not enable mainnet trading.

@@ -14,7 +14,7 @@ spec.loader.exec_module(bridge)
 
 
 class BridgeConformance(unittest.TestCase):
-    def execute(self, command, response_code=200, sdk_error=None, missing_response=False):
+    def execute(self, command, response_code=200, sdk_error=None, missing_response=False, profile="testnet"):
         calls = []
 
         class Signer:
@@ -41,7 +41,7 @@ class BridgeConformance(unittest.TestCase):
         output = io.StringIO()
         with patch.object(bridge, "verify_install"), patch.object(bridge.time, "time", return_value=1_000), \
              patch.dict("sys.modules", {"lighter": SimpleNamespace(SignerClient=Signer)}), \
-             patch.dict(bridge.os.environ, {"IQ_LIGHTER_ACCOUNT_INDEX": "123", "IQ_LIGHTER_API_KEY_INDEX": "2", "IQ_LIGHTER_API_PRIVATE_KEY": "fixture-only-credential"}, clear=True), \
+             patch.dict(bridge.os.environ, {"IQ_LIGHTER_ACCOUNT_INDEX": "123", "IQ_LIGHTER_API_KEY_INDEX": "2", "IQ_LIGHTER_API_PRIVATE_KEY": "fixture-only-credential", "IQ_LIGHTER_PROFILE": profile}, clear=True), \
              patch.object(bridge.sys, "stdin", io.StringIO(json.dumps(command) + "\n")), \
              patch.object(bridge.sys, "stdout", output), patch.object(bridge.sys, "argv", ["bridge"]):
             asyncio.run(bridge.run())
@@ -81,6 +81,52 @@ class BridgeConformance(unittest.TestCase):
             calls, result = self.execute(self.command(**changes))
             self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
             self.assertTrue(result["unknown"])
+
+    def test_mainnet_read_only_profile_cannot_dispatch_mutations(self):
+        for operation in ("place", "modify", "cancel", "withdraw", "set_api_key_restrictions"):
+            calls, result = self.execute(self.command(operation=operation), profile="mainnet-read-only")
+            self.assertEqual(calls[0][1], {"url": "https://mainnet.zklighter.elliot.ai", "account_index": 123, "chain_id": 304})
+            self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
+            self.assertEqual(result["code"], 403)
+
+    def test_unknown_profile_is_not_inferred_as_testnet_or_mainnet(self):
+        with self.assertRaisesRegex(RuntimeError, "Unknown execution profile"):
+            self.execute(self.command(), profile="mainnet")
+
+
+class KeyVerification(unittest.IsolatedAsyncioTestCase):
+    async def check(self, **changes):
+        restrictions = {"market_ids": [0, 1], "series": [], "allowed_ips": [], "valid_until": 0}
+        restrictions.update(changes.pop("restrictions", {}))
+        key = SimpleNamespace(account_index=123, api_key_index=2, restrictions=SimpleNamespace(to_dict=lambda: restrictions))
+        for name, value in changes.items():
+            setattr(key, name, value)
+        calls = []
+        class Api:
+            async def apikeys(self, **values):
+                calls.append(values)
+                return SimpleNamespace(code=200, api_keys=[key])
+        signer = SimpleNamespace(check_client=lambda: None, create_auth_token_with_expiry=lambda *args, **kwargs: ("private-auth-token", None))
+        with patch.object(bridge.time, "time", return_value=1_000):
+            result = await bridge.verify_key(signer, Api(), 123, 2)
+        self.assertNotIn("private-auth-token", json.dumps(result))
+        self.assertEqual(calls[0]["account_index"], 123)
+        self.assertEqual(calls[0]["api_key_index"], 2)
+        self.assertEqual(calls[0]["authorization"], "private-auth-token")
+        return result
+
+    async def test_verifies_exact_slot_and_returns_only_public_restrictions(self):
+        result = await self.check()
+        self.assertEqual(result["marketIds"], [0, 1])
+        self.assertEqual(result["verifiedAt"], 1_000_000)
+        self.assertEqual(result["validUntil"], 0)
+
+    async def test_rejects_wrong_slot_missing_auth_restrictions_and_expiry(self):
+        for changes in ({"account_index": 124}, {"api_key_index": 3}, {"restrictions": {"valid_until": 999}}, {"restrictions": {"market_ids": [-1]}}):
+            with self.assertRaises(RuntimeError):
+                await self.check(**changes)
+        with self.assertRaises(RuntimeError):
+            await bridge.verify_key(SimpleNamespace(check_client=lambda: "mismatch"), None, 123, 2)
 
 
 if __name__ == "__main__":

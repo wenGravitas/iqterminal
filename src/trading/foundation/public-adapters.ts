@@ -7,7 +7,7 @@ export const VENUE_ENDPOINTS = Object.freeze({
   lighter: { testnet: 'https://api.testnet.lighter.xyz', mainnet: 'https://mainnet.zklighter.elliot.ai' },
 });
 export const LIGHTER_TESTNET_CHAIN_ID = 300;
-export const LIGHTER_SIGNER_COMMIT = '71dc79cd3cd499825f88b01adede2fe8aa183955';
+export const LIGHTER_SIGNER_COMMIT = 'daf237b7e181b600c2a5fc2743c3a14731b5f2d9';
 type Row = Record<string, any>;
 const row = (v: unknown): Row => v && typeof v === 'object' && !Array.isArray(v) ? v as Row : {};
 const rows = (v: unknown): Row[] => Array.isArray(v) ? v.map(row) : [];
@@ -85,7 +85,7 @@ export class PublicTradingAdapter implements TradingAdapter {
       grossNotional: Decimal.sum(0, ...rows(a.positions).map(p => new Decimal(decimal(p.position_value, 'position value')).abs())).toFixed(),
       positions: rows(a.positions).filter(p => !new Decimal(decimal(p.position, 'position')).isZero()).map(p => ({ symbol: String(p.symbol),
         size: new Decimal(decimal(p.position, 'size')).mul(p.sign === -1 ? -1 : 1).toFixed(), entryPrice: decimal(p.avg_entry_price, 'entry'), notional: decimal(p.position_value, 'notional'), unrealizedPnl: decimal(p.unrealized_pnl, 'PnL') })),
-      orders: [], fills: [], ordersComplete: a.pending_order_count === 0,
+      orders: [], fills: [], ordersComplete: false, fillsComplete: false,
       tier: 'unverified (no automatic tier change)', marginMode: a.account_trading_mode === 1 ? 'unified' : a.account_trading_mode === 0 ? 'cross' : 'unknown', imposedDelayMs: null };
   }
   async readMarket(base: BaseAsset, signal?: AbortSignal): Promise<{ spec: InstrumentSpec; quote: ExecutionQuote }> {

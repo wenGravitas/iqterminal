@@ -28,7 +28,7 @@ Public catalogue/candle paths already include native Lighter IDs. The existing t
 
 - [Documentation index](https://docs.lighter.xyz/llms.txt)
 - [Official Python SDK](https://github.com/elliottech/lighter-python)
-- Existing SDK pin: `71dc79cd3cd499825f88b01adede2fe8aa183955`; remote HEAD observed `daf237b7e181b600c2a5fc2743c3a14731b5f2d9`. No upgrade selected yet.
+- Existing SDK pin: `71dc79cd3cd499825f88b01adede2fe8aa183955`; remote HEAD observed `daf237b7e181b600c2a5fc2743c3a14731b5f2d9`. Upgraded in the authenticated-read increment below.
 
 ## Account discovery increment
 
@@ -89,3 +89,33 @@ Validation on Node 22.22.0:
 - `pnpm typecheck` and `pnpm build`: passed; existing bundle-size advisory remains. No UI change required a new browser run in this increment.
 
 Authenticated read integration and mainnet policy remain unfinished. The service still rejects mainnet configuration; no live service was started or real order sent. Native child-exit waiting is implemented but real signer shutdown during an authenticated order remains part of external acceptance.
+
+## Authenticated read-only service and SDK
+
+Upgraded only the official SDK pin to `daf237b7e181b600c2a5fc2743c3a14731b5f2d9` (1.2.0), rechecked against current upstream HEAD. Other Python dependency pins are unchanged. Upstream native signer binaries are unchanged from the old pin. The installed private virtualenv passes `lighter-signing-worker.py --check-install` on Linux aarch64. This proves library loading, not credentials or execution.
+
+The official SDK's `AccountApi.apikeys` now returns restrictions only for authenticated account reads. The bridge verifies the configured private key against the exact native account/key slot with `check_client`, uses a 60-second auth token, and rejects missing, wrong-slot, malformed or expired restrictions. Only public restriction fields leave the bridge; tokens and signing material do not. Authoritative sources at the new pin: `docs/ApiKey.md`, `docs/ApiKeyRestrictions.md`, `docs/ApiKeySeries.md`, `lighter/api/account_api.py` and `lighter/signer_client.py`. These fields do not establish withdrawal-disabled permission, and no such claim is made.
+
+The existing service core now has two explicit factory profiles. `createTestnetService` retains testnet mutation gates; `createLighterReadOnlyService` accepts only mainnet Lighter read-only accounts. The latter verifies credential scope before account reads, coalesces concurrent reads, reuses native order normalization and exposes no mutation route. Its Python profile independently refuses placement, modification, cancellation, transfer and key-management operations. Mainnet and testnet retain separate endpoints, chains, account identities, ledgers and ownership scopes. An active-orders response with a continuation cursor is rejected as incomplete; the current active-orders API does not expose a cursor request parameter. Fills remain explicitly incomplete. Public pending-order count zero no longer claims authenticated order completeness.
+
+Local launcher (not started with real credentials in this work):
+
+- `IQ_TRADING_LIGHTER_READ_ONLY_CONFIG`: absolute path to a private configuration file using the existing accounts/credentialEnvs schema, with `environment: mainnet`, `mode: read-only` and venue Lighter.
+- Each configured credential environment name holds only its dedicated API private key. Do not use an L1 wallet private key.
+- `IQ_TRADING_LIGHTER_READ_ONLY_TOKEN`: independent random session bearer token (32+ characters).
+- `IQ_TRADING_LIGHTER_READ_ONLY_LEDGER`: separate private durable ledger path; do not reuse testnet.
+- Optional `IQ_TRADING_LIGHTER_READ_ONLY_ORIGIN` defaults to exact `http://127.0.0.1:4173`; port defaults to loopback 8790. Hosted-frontend connectivity is not yet qualified.
+- `IQ_LIGHTER_PYTHON` points to the locked virtualenv Python. With these variables set privately, run supported Node with `--experimental-strip-types --experimental-transform-types scripts/trading/lighter-read-only-service.mjs`.
+
+The normal account/ticket UI is not yet connected to this authenticated service; that integration remains required. No real configuration, keys, account response or token was read or recorded. Mainnet mutations remain unavailable.
+
+Validation:
+
+- Python bridge: 9 tests passed, including profile separation, mutation rejection, exact key slot and expiry.
+- Service/ownership tests: 23 passed with fixture adapters, including verified read-only account response and denied mutation routes.
+- Foundation/adapters/draft tests: 64 passed. An intermediate extraction accidentally sent mutation ownership checks through authenticated orders; the existing tests caught it, and the original public owner-check path was restored without changing assertions.
+- Typecheck, production build and isolated ticket browser workflow passed. Browser evidence remains fixture-only, with the existing ResizeObserver warning; bundle-size advisory unchanged.
+
+Remaining external checks: actual dedicated-key ownership/restrictions/tier/fees, authenticated reads, testnet order lifecycle and production-browser connectivity. No real-money operations, deployment or execution activation occurred.
+
+The updated `pnpm test:trading:foundation` gate includes the new draft, quote, discovery and ownership regressions with bounded concurrency: 76 TypeScript tests, 23 Node service tests and 9 Python bridge tests passed.

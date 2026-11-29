@@ -42,7 +42,7 @@ export interface Fill {
 export interface ExecutionSnapshot {
   accountId: string; scope: string; environment: Environment; venue: Venue; asOf: number;
   equity: string; availableMargin: string; grossNotional: string; positions: Exposure[];
-  orders: VenueOrder[]; fills: Fill[]; ordersComplete: boolean;
+  orders: VenueOrder[]; fills: Fill[]; ordersComplete: boolean; fillsComplete?:boolean;
   tier: string; marginMode: 'cross' | 'unified' | 'unknown'; imposedDelayMs: number | null;
   permission: 'read-only' | 'testnet-authorized' | 'simulated';
   leverageByInstrument?: Partial<Record<BaseAsset, string>>;

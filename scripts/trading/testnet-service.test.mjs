@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createTestnetService, authorizeRequest, clientOrderId, validateConfiguration, lighterChildEnvironment, atomicWriteLedger, validateLedger } from './testnet-service.mjs';
+import { createTestnetService, createLighterReadOnlyService, authorizeRequest, clientOrderId, validateConfiguration, lighterChildEnvironment, atomicWriteLedger, validateLedger } from './testnet-service.mjs';
 import { rehearsalAccounts, simulatedSnapshot } from '../../src/trading/foundation/simulator.ts';
 
 const account = { ...rehearsalAccounts()[0], mode: 'read-only' };
@@ -185,4 +185,19 @@ test('ownership remains held until an admitted uncertain command drains during c
   releaseSubmit();assert.equal((await (await request).json()).status,'unknown');await closing;assert.equal(disposed,true);
   const ledger=JSON.parse(await readFile(ledgerPath,'utf8'));assert.equal(ledger.intents.drain.status,'unknown');assert.ok(ledger.intents.drain.risk);
  }finally{releaseSubmit?.();await closing;await service?.close();await rm(directory,{recursive:true,force:true});}
+});
+
+
+test('mainnet read-only service verifies credentials and exposes no mutation routes',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-read-only-')),a={...rehearsalAccounts()[2],mode:'read-only',environment:'mainnet'};
+ let service;let verified=0,read=0,mutations=0;
+ const adapter={verifyCredential:async()=>{verified++;return {accountIndex:a.identity.accountIndex,apiKeyIndex:a.identity.apiKeyIndex,verifiedAt:Date.now(),validUntil:0,marketIds:[0,1],series:[],allowedIps:[]};},readAccount:async()=>{read++;return {...simulatedSnapshot(a,Date.now()),permission:'read-only',fillsComplete:false};},submit:async()=>{mutations++;},dispose(){}};
+ try{
+  const selectedPort=port++;service=await createLighterReadOnlyService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath:join(directory,'mainnet.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
+  const request=(path,method='GET')=>fetch(`http://127.0.0.1:${selectedPort}${path}`,{method,headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})});
+  const result=await (await request('/v1/accounts')).json();assert.equal(result.environment,'mainnet');assert.equal(result.executionEnabled,false);assert.equal(result.accounts[0].verification.accountIndex,a.identity.accountIndex);assert.equal(result.accounts[0].snapshot.permission,'read-only');assert.equal(verified,1);assert.equal(read,1);
+  for(const path of ['/v1/commands','/v1/reconcile','/withdraw','/transfer','/keys'])assert.equal((await request(path,'POST')).status,403);
+  assert.equal(mutations,0);
+  adapter.verifyCredential=async()=>{throw Error('Key restrictions unavailable');};assert.equal((await request('/v1/accounts')).status,400);assert.equal(read,1);
+ }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });

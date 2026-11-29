@@ -3,7 +3,7 @@ import type { LocalAccount } from 'viem/accounts';
 import { accountScope, type ExecutionAccount, type InstrumentSpec, type OrderIntent, type VenueOrder } from '../src/trading/foundation/domain';
 import { rehearsalAccounts } from '../src/trading/foundation/simulator';
 import { PublicTradingAdapter, ReadBudget } from '../src/trading/foundation/public-adapters';
-import { HyperliquidTestnetAdapter, LighterTestnetAdapter } from '../src/trading/foundation/testnet-adapters';
+import { HyperliquidTestnetAdapter, LighterTestnetAdapter, LighterAuthenticatedReadAdapter } from '../src/trading/foundation/testnet-adapters';
 
 const state = vi.hoisted(() => ({ configs: [] as any[], orders: [] as any[], changes: [] as any[], cancels: [] as any[], subaccount: `0x${'2'.repeat(40)}`, agent: `0x${'3'.repeat(40)}`, authorized: true }));
 vi.mock('@nktkas/hyperliquid', () => ({
@@ -118,4 +118,25 @@ describe('Lighter native signing representation and identity', () => {
     await expect(adapter.submit({ ...intent(account), size: '0.000001' })).rejects.toThrow(/precision/);
     await expect(adapter.submit(intent(real(3)))).rejects.toThrow(/identity/); expect(transport).not.toHaveBeenCalled();
   });
+});
+
+
+describe('authenticated Lighter read-only boundary',()=>{
+ it('allows verified mainnet reads but inherits no mutation capability',async()=>{
+  const account={...real(2),environment:'mainnet' as const},sent:any[]=[];
+  const adapter=new LighterAuthenticatedReadAdapter(account,async command=>{sent.push(command);return command.operation==='verify'?{code:200,verification:{accountIndex:1,apiKeyIndex:2,verifiedAt:Date.now(),validUntil:0,marketIds:[0,1],series:[],allowedIps:[]}}:{code:200,orders:[]};},lighterFetch(account),new ReadBudget());
+  expect((await adapter.verifyCredential()).marketIds).toEqual([0,1]);
+  expect(await adapter.readAccount()).toMatchObject({environment:'mainnet',permission:'read-only',ordersComplete:true,fillsComplete:false});
+  await expect(adapter.submit({...intent(account),environment:'mainnet'})).rejects.toThrow();
+  await expect(adapter.cancel(known(account),'cancel')).rejects.toThrow();
+  expect(sent.map(c=>c.operation)).toEqual(['verify','orders']);
+ });
+ it('never claims public pending-count zero proves authenticated order coverage',async()=>{
+  const account=real(2),adapter=new PublicTradingAdapter(account,lighterFetch(account),new ReadBudget());
+  expect(await adapter.readAccount()).toMatchObject({ordersComplete:false,fillsComplete:false});
+ });
+ it('refuses truncated active-order responses and invalid key scope',async()=>{
+  const account=real(2),adapter=new LighterAuthenticatedReadAdapter(account,async()=>({code:200,orders:[],nextCursor:'more',verification:{accountIndex:99,apiKeyIndex:2,verifiedAt:Date.now(),validUntil:0,marketIds:[],series:[],allowedIps:[]}}),lighterFetch(account),new ReadBudget());
+  await expect(adapter.readAccount()).rejects.toThrow('reconciliation failed');await expect(adapter.verifyCredential()).rejects.toThrow('key scope');
+ });
 });

@@ -8,8 +8,9 @@ import platform
 import sys
 import time
 
-PIN = "71dc79cd3cd499825f88b01adede2fe8aa183955"
-ENDPOINT = "https://api.testnet.lighter.xyz"
+PIN = "daf237b7e181b600c2a5fc2743c3a14731b5f2d9"
+PROFILES = {"testnet": ("https://api.testnet.lighter.xyz", 300, False),
+            "mainnet-read-only": ("https://mainnet.zklighter.elliot.ai", 304, True)}
 logging.disable(logging.CRITICAL)
 
 
@@ -22,19 +23,56 @@ def verify_install():
     get_signer()  # Prove native library/platform compatibility before any key is loaded.
 
 
+async def verify_key(signer, api, account, key_index):
+    # Native CheckClient compares the configured private key's public key with
+    # the exact venue account/key slot. Never return an auth token or key.
+    if signer.check_client() is not None:
+        raise RuntimeError("Dedicated key does not match venue account")
+    token, error = signer.create_auth_token_with_expiry(60, api_key_index=key_index)
+    if error or not token:
+        raise RuntimeError("Read authorization failed")
+    response = await api.apikeys(account_index=account, api_key_index=key_index,
+                                authorization=token, _request_timeout=10.0)
+    keys = response.api_keys
+    if response.code != 200 or not isinstance(keys, list) or len(keys) != 1:
+        raise RuntimeError("Exact authenticated key identity unavailable")
+    key = keys[0]
+    if key.account_index != account or key.api_key_index != key_index or key.restrictions is None:
+        raise RuntimeError("Authenticated key restrictions unavailable")
+    restrictions = key.restrictions.to_dict()
+    markets, series, ips, expiry = (restrictions.get(name) for name in ("market_ids", "series", "allowed_ips", "valid_until"))
+    if (not isinstance(markets, list) or len(markets) > 4096
+            or any(type(value) is not int or value < 0 for value in markets)
+            or not isinstance(series, list) or len(series) > 256
+            or not isinstance(ips, list) or len(ips) > 256
+            or any(not isinstance(value, str) or len(value) > 128 for value in ips)
+            or type(expiry) is not int or expiry < 0 or expiry and expiry <= int(time.time())):
+        raise RuntimeError("Invalid or expired dedicated key restrictions")
+    for item in series:
+        if (not isinstance(item, dict) or type(item.get("creator_account_index")) is not int
+                or item["creator_account_index"] < 0 or not isinstance(item.get("tag"), str) or len(item["tag"]) > 128):
+            raise RuntimeError("Invalid market series restriction")
+    return {"accountIndex": account, "apiKeyIndex": key_index, "verifiedAt": int(time.time() * 1000),
+            "marketIds": markets, "series": series, "allowedIps": ips, "validUntil": expiry}
+
+
 async def run():
     verify_install()
     if "--check-install" in sys.argv:
         print(json.dumps({"sdk_commit": PIN, "platform": platform.system(), "architecture": platform.machine(), "native_signer_loaded": True}))
         return
     import lighter
+    profile = os.environ.get("IQ_LIGHTER_PROFILE", "testnet")
+    if profile not in PROFILES:
+        raise RuntimeError("Unknown execution profile")
+    endpoint, chain_id, read_only = PROFILES[profile]
     account = int(os.environ["IQ_LIGHTER_ACCOUNT_INDEX"])
     key_index = int(os.environ["IQ_LIGHTER_API_KEY_INDEX"])
     if account < 0 or key_index < 2 or key_index > 254:
         raise RuntimeError("Invalid dedicated testnet key scope")
     # The endpoint and chain ID are deliberately inseparable; do not infer from hostname.
-    signer = lighter.SignerClient(url=ENDPOINT, account_index=account,
-                                  api_private_keys={key_index: os.environ["IQ_LIGHTER_API_PRIVATE_KEY"]}, chain_id=300)
+    signer = lighter.SignerClient(url=endpoint, account_index=account,
+                                  api_private_keys={key_index: os.environ["IQ_LIGHTER_API_PRIVATE_KEY"]}, chain_id=chain_id)
     os.environ.pop("IQ_LIGHTER_API_PRIVATE_KEY", None)
     try:
         while True:
@@ -46,13 +84,20 @@ async def run():
                 if command.get("accountIndex") != account or command.get("apiKeyIndex") != key_index:
                     raise ValueError("Signer account scope mismatch")
                 operation = command.get("operation")
+                if read_only and operation not in ("verify", "orders", "history"):
+                    print(json.dumps({"code": 403, "message": "Mainnet profile permits authenticated reads only"}), flush=True)
+                    continue
+                if operation == "verify":
+                    result = await verify_key(signer, lighter.AccountApi(signer.api_client), account, key_index)
+                    print(json.dumps({"code": 200, "verification": result}), flush=True)
+                    continue
                 if operation in ("orders", "history"):
                     token, error = signer.create_auth_token_with_expiry(60, api_key_index=key_index)
                     if error:
                         raise RuntimeError("Read authorization failed")
                     result = await signer.order_api.account_active_orders(authorization=token, account_index=account) if operation == "orders" else await signer.order_api.account_inactive_orders(authorization=token, account_index=account, limit=100)
                     limits = await lighter.AccountApi(signer.api_client).account_limits(authorization=token, account_index=account) if operation == "orders" else None
-                    print(json.dumps({"code": result.code, "orders": [order.to_dict() for order in result.orders], "limits": {"user_tier_name": limits.user_tier_name,
+                    print(json.dumps({"code": result.code, "nextCursor": getattr(result, "next_cursor", None), "orders": [order.to_dict() for order in result.orders], "limits": {"user_tier_name": limits.user_tier_name,
                         "current_maker_fee_tick": limits.current_maker_fee_tick, "current_taker_fee_tick": limits.current_taker_fee_tick} if limits else None}), flush=True)
                     continue
                 if operation not in ("place", "modify", "cancel"):
