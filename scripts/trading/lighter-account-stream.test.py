@@ -25,6 +25,25 @@ class StreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(events, ['connected','changed'])
         self.assertEqual(socket.sent, [{'type':'subscribe','channel':'account_all/123'},{'type':'pong'}])
 
+    async def test_order_channel_uses_private_subscription_auth_and_only_invalidates(self):
+        class Socket:
+            sent = []
+            messages = [{'type':'connected'}, {'type':'update/account_all_orders','channel':'account_all_orders:123','orders':{'1':[{'private':'order'}]}}]
+            async def recv(self):
+                if not self.messages: raise asyncio.CancelledError()
+                return json.dumps(self.messages.pop(0))
+            async def send(self, value): self.sent.append(json.loads(value))
+        socket = Socket()
+        events = []
+        with self.assertRaises(asyncio.CancelledError):
+            await stream.consume_account(socket,123,events.append,auth_token='private-token')
+        self.assertEqual(socket.sent[-1], {'type':'subscribe','channel':'account_all_orders/123','auth':'private-token'})
+        self.assertEqual(events,['changed'])
+        class Wrong:
+            async def recv(self): return json.dumps({'type':'update/account_all_orders','channel':'account_all_orders:999'})
+        with self.assertRaises(ValueError):
+            await stream.consume_account(Wrong(),123,events.append,auth_token='private-token')
+
     async def test_update_without_snapshot_or_wrong_scope_is_rejected(self):
         for channel in ('account_all:123','account_all:999'):
             class Socket:

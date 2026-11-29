@@ -4,7 +4,7 @@ import json
 import time
 
 
-async def consume_account(socket, account, emit, now=time.monotonic):
+async def consume_account(socket, account, emit, now=time.monotonic, auth_token=None):
     subscribed = False
     dirty = False
     last = float('-inf')
@@ -20,10 +20,16 @@ async def consume_account(socket, account, emit, now=time.monotonic):
             kind = message.get('type')
             if kind == 'connected':
                 await socket.send(json.dumps({'type': 'subscribe', 'channel': f'account_all/{account}'}))
+                if auth_token:
+                    await socket.send(json.dumps({'type':'subscribe','channel':f'account_all_orders/{account}','auth':auth_token}))
             elif kind == 'ping':
                 await socket.send(json.dumps({'type': 'pong'}))
             elif kind in ('error', 'shutdown'):
                 raise ValueError('Account stream requires reconnect')
+            elif kind in ('subscribed/account_all_orders','update/account_all_orders'):
+                if not auth_token or message.get('channel') != f'account_all_orders:{account}':
+                    raise ValueError('Private order stream identity mismatch')
+                dirty = True
             elif kind in ('subscribed/account_all', 'update/account_all'):
                 if message.get('channel') != f'account_all:{account}':
                     raise ValueError('Account stream identity mismatch')
@@ -53,7 +59,7 @@ async def watch_account(signer, endpoint, account, key_index, emit, connect=None
                 raise ValueError('Private stream authorization unavailable')
             async with connect(url, additional_headers={'Authorization': token}, max_size=2*1024*1024,
                                max_queue=16, open_timeout=10, close_timeout=5, ping_interval=20, ping_timeout=20) as socket:
-                await consume_account(socket, account, emit)
+                await consume_account(socket, account, emit, auth_token=token)
         except asyncio.CancelledError:
             raise
         except Exception:
