@@ -381,3 +381,9 @@ test('Lighter entry edits cannot replace the original stop risk plan across rest
   assert.equal((await request(modify)).status,200);assert.equal(modified,1);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
+
+ test('unprotected entry policy is explicit and defaults off',()=>{
+ assert.equal(validateConfiguration(configuration).allowUnprotectedEntries,false);
+ assert.equal(validateConfiguration({...configuration,allowUnprotectedEntries:true}).allowUnprotectedEntries,true);
+ for(const value of ['true',1,null,{},[]])assert.throws(()=>validateConfiguration({...configuration,allowUnprotectedEntries:value}),/explicit boolean/);
+ });
