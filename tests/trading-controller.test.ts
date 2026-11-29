@@ -272,3 +272,26 @@ it('does not restore an obsolete local connection error after explicit disconnec
   expect(controller.state.localReadService.error).toBeNull();
   expect(controller.state.localReadService.connected).toBe(false);
 });
+
+it('fences invalidation refresh after selection changes and ignores older snapshots',async()=>{
+ const {controller}=createController();const internal=controller as any,local=internal.localRead;
+ vi.spyOn(local,'connected','get').mockReturnValue(true);
+ let finish!:()=>void;vi.spyOn(local,'refresh').mockImplementation(()=>new Promise<void>(resolve=>{finish=resolve;}));
+ const original={account:{identity:{venue:'lighter'},environment:'mainnet'},data:{snapshot:{asOf:200},spec:{marketId:1},quote:{bid:'100'}}};
+ internal.executionValue=original;const pending=internal.refreshLocalInvalidation(internal.localReadGeneration);
+ const replacement={...original,data:{...original.data,snapshot:{asOf:300}}};internal.executionValue=replacement;finish();await pending;expect(replacement.data.snapshot.asOf).toBe(300);expect(original.data.snapshot.asOf).toBe(200);
+ vi.spyOn(local,'find').mockReturnValue({snapshot:{asOf:100}});
+ const update=vi.spyOn(controller.draft,'updateData');const older=internal.refreshLocalInvalidation(internal.localReadGeneration);finish();await older;expect(update).not.toHaveBeenCalled();
+ local.find.mockReturnValue({snapshot:{asOf:400}});const staleSession=internal.refreshLocalInvalidation(internal.localReadGeneration);internal.localReadGeneration++;finish();await staleSession;expect(update).not.toHaveBeenCalled();
+});
+
+it('targeted invalidation refresh keeps quote/spec and admitted history during partial history failure',async()=>{
+ const {controller}=createController();const internal=controller as any,local=internal.localRead;
+ vi.spyOn(local,'connected','get').mockReturnValue(true);vi.spyOn(local,'refresh').mockResolvedValue([]);
+ const fills=[{id:'retained-fill'}],orders=[{orderId:'retained-history'}],quote={bid:'100'},spec={marketId:1};
+ const selected:any={account:{identity:{venue:'lighter'},environment:'mainnet'},authenticated:true,data:{snapshot:{asOf:200,fills,orderHistory:orders},quote,spec}};internal.executionValue=selected;
+ vi.spyOn(local,'find').mockReturnValue({snapshot:{asOf:300,fills:[],orderHistory:[],ordersComplete:true,historyCoverage:{error:'history unavailable'}}});
+ vi.spyOn(local,'entryControl').mockReturnValue(undefined);vi.spyOn(controller.draft,'updateData').mockReturnValue(true);
+ await internal.refreshLocalInvalidation(internal.localReadGeneration);
+ expect(selected.data.quote).toBe(quote);expect(selected.data.spec).toBe(spec);expect(selected.data.snapshot.fills).toBe(fills);expect(selected.data.snapshot.orderHistory).toBe(orders);expect(selected.data.snapshot.asOf).toBe(300);expect(selected.authenticated).toBe(true);expect(selected.data.snapshot.ordersComplete).toBe(true);
+});
