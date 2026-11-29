@@ -26,7 +26,7 @@ function assertLoopbackOrigin(value, label) {
 export function stagingUpstreams(preset = 'server', env = process.env) {
   if (preset !== 'server' && preset !== 'pi') throw new Error('IQ_TARGET_PRESET must be server or pi');
   const defaults = preset === 'server'
-    ? { publicMarkets:'18910', liquidationMap:'18894', current: '18780', history: '18780', wallHistory: '18892', wallControl: '18892', nativeHistory: '18780', liquidations: '18780', liquidationStream: '18780', watch: '18780' }
+    ? { publicMarkets:'18910', liquidationMap:'18894', current: '18911', history: '18911', wallHistory: '18892', wallControl: '18892', nativeHistory: '18911', liquidations: '18911', liquidationStream: '18911', watch: '18911' }
     : { publicMarkets:'18780', liquidationMap:'18894', current: '18781', history: '18780', wallHistory: '18882', wallControl: '18883', nativeHistory: '18780', liquidations: '18780', liquidationStream: '18781', watch: '18781' };
   const result = {};
   for (const key of Object.keys(defaults)) {
