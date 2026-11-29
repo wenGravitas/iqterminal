@@ -1,3 +1,4 @@
+import {drainSignerChild} from './signer-shutdown.mjs';
 import {AccountInvalidations} from './account-invalidations.mjs';
 import {routeSignerMessage} from './signer-messages.mjs';
 import {retainedUnprotectedEntry} from '../../src/trading/foundation/unprotected-entry.ts';
@@ -130,7 +131,7 @@ function lighterBridge(account, key, python, onInvalidation=()=>{}) {
       pending = { resolve, reject, timer }; child.stdin.write(`${JSON.stringify(command)}\n`);
     })); lane = next; return next;
   };
-  return { send, get accountRevision(){return accountRevision;},get accountStreamStatus(){return accountStreamStatus;},close: async () => { lines.close(); child.stdin.end(); child.kill(); await closed; } };
+  return { send, get accountRevision(){return accountRevision;},get accountStreamStatus(){return accountStreamStatus;},close: async () => { await drainSignerChild(child,closed);lines.close(); } };
 }
 export function createTestnetService(options){return createExecutionService({...options,profile:'testnet'});}
 export function createLighterReadOnlyService(options){return createExecutionService({...options,profile:'mainnet-read-only'});}
