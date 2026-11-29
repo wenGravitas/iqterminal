@@ -430,10 +430,14 @@ export class TradingPanel implements IContentRenderer {
     },{signal});
     this.orders.addEventListener('click', event => {
       const local=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-local-order-action]');
-      if(local){const order=this.state.execution?.data?.snapshot.orders.find(o=>o.orderId===local.dataset.orderId);if(order){const action=local.dataset.localOrderAction;if(action==='modify'||action==='check-edit')void this.localModificationAction(order,local.closest('tr')!,action==='check-edit');else void this.localOrderAction(order,action==='reconcile');}return;}
+      if(local){const order=this.state.execution?.data?.snapshot.orders.find(o=>o.orderId===local.dataset.orderId);if(order){const action=local.dataset.localOrderAction;if(action==='discard-edit'){this.controller.draft.discardOrderEdit();return;}if(action==='modify'||action==='check-edit')void this.localModificationAction(order,local.closest('tr')!,action==='check-edit');else void this.localOrderAction(order,action==='reconcile');}return;}
       const target=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-order-action]');if(target)void this.orderAction(target);
     },{signal});
-    this.orders.addEventListener('input', () => this.controller.activity(), { signal });
+    this.orders.addEventListener('input', event => {
+      this.controller.activity();const control=(event.target as HTMLElement).closest<HTMLInputElement>('[data-edit-field]');if(!control)return;
+      const id=control.closest<HTMLTableRowElement>('tr')?.dataset.nativeOrderEdit,order=this.state.execution?.data?.snapshot.orders.find(o=>o.orderId===id);if(!order)return;
+      try{this.controller.draft.editOrder(order,{[control.dataset.editField!]:control.value});}catch(error){this.setMessage(error instanceof Error?error.message:'Edit unavailable');}
+    }, { signal });
     this.attempts.addEventListener('click', event => { const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-attempt]'); if (target) { const attempt = this.state.attempts.find(item => item.cloid === target.dataset.attempt); if (attempt) void this.perform(() => this.controller.reconcileAttempt(attempt), 'Order status checked'); } }, { signal });
     this.confirmDialog.addEventListener('click', event => { const action = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-confirm]')?.dataset.confirm; if (action === 'cancel') this.confirmDialog.close('cancel'); else if (action === 'accept' && this.confirmAllowed()) this.confirmDialog.close('accept'); }, { signal });
     this.confirmGuard.addEventListener('input', () => this.syncConfirm(), { signal });
@@ -441,7 +445,7 @@ export class TradingPanel implements IContentRenderer {
     this.element.addEventListener('keydown', () => this.controller.activity(), { signal });
     if(this.view==='trade'){this.setOrderKind('limit');this.setOrderSide('buy');this.releaseTicket=this.controller.retainTicket();}
     else if(this.view==='positions')this.releaseTicket=this.controller.retainExecutionQuotes();
-    if(this.view==='trade'||this.view==='positions')this.releaseDraft=this.controller.draft.subscribe(()=>{if(this.state?.execution)this.render(this.controller.state);});
+    if(this.view==='trade'||this.view==='positions'||this.view==='open-orders')this.releaseDraft=this.controller.draft.subscribe(()=>{if(this.state?.execution)this.render(this.controller.state);});
   }
 
   init(params: IDockviewPanelProps) {
@@ -647,7 +651,7 @@ export class TradingPanel implements IContentRenderer {
         const attempt=this.controller.cancellationAttempt(order),editAttempt=this.controller.modificationAttempt(order);
         [`${order.symbol} · ${order.productKind} · ${order.side} ${order.size} · ${order.nativeType??'order'} ${order.triggerPrice?`trigger ${order.triggerPrice} · limit ${order.price}`:`@ ${order.price}`} · #${order.orderId}`,order.status,editAttempt?.message??attempt?.message??(snapshot?.ordersComplete?'Verified':'Last observed · unverified')].forEach((text,i)=>row!.children[i].textContent=text);
         const actions=row.children[3] as HTMLElement;
-        if(account.environment==='testnet'&&account.identity.venue==='lighter'){
+        if(account.identity.venue==='lighter'){
           if(!actions.querySelector('[data-local-order-action]')){
             actions.replaceChildren();actions.className='hl-native-order-actions';
             const cancel=button('Cancel order');cancel.dataset.localOrderAction='cancel';cancel.dataset.orderId=key;
@@ -658,7 +662,7 @@ export class TradingPanel implements IContentRenderer {
               const wrapper=document.createElement('label');wrapper.textContent=label;
               const control=input(`${label} for order ${key}`);control.inputMode='decimal';control.maxLength=64;control.value=value;control.dataset.editField=field;wrapper.append(control);fields.append(wrapper);
             }
-            const review=button('Review edit');review.dataset.localOrderAction='modify';review.dataset.orderId=key;fields.append(review);details.append(fields);actions.append(cancel,check,document.createElement('small'));
+            const review=button('Review edit');review.dataset.localOrderAction='modify';review.dataset.orderId=key;const discard=button('Discard edit');discard.dataset.localOrderAction='discard-edit';discard.dataset.orderId=key;fields.append(review,discard);details.append(fields);actions.append(cancel,check,document.createElement('small'));
             const editRow=document.createElement('tr');editRow.dataset.nativeOrderEdit=key;const cell=document.createElement('td');cell.colSpan=4;cell.append(details);editRow.append(cell);row.after(editRow);
           }
           const cancel=actions.querySelector<HTMLButtonElement>('[data-local-order-action="cancel"],[data-local-order-action="reconcile"]')!;
@@ -667,11 +671,13 @@ export class TradingPanel implements IContentRenderer {
           cancel.disabled=Boolean(reason);cancel.title=reason??`Lighter ${order.symbol} perpetual #${order.nativeMarketId} · order ${key}`;
           const editReason=this.controller.modificationReason(order),details=row.nextElementSibling!.querySelector('details')!,check=actions.querySelector<HTMLButtonElement>('[data-local-order-action="check-edit"]')!;
           check.hidden=!editAttempt;check.disabled=state.executionDisabled||state.localExecution.submitting||!selected.authenticated;
-          for(const control of details.querySelectorAll<HTMLInputElement|HTMLButtonElement>('input,button')){control.disabled=Boolean(editReason);control.title=editReason??'Review before submitting';}
+          const previewReason=this.controller.orderEditReason(order);
+          for(const control of details.querySelectorAll<HTMLInputElement|HTMLButtonElement>('input,button')){const reason=control.dataset.localOrderAction==='discard-edit'?null:control.tagName==='INPUT'?previewReason:editReason;control.disabled=Boolean(reason);control.title=reason??'Draft only; review before submitting';}
           const trigger=details.querySelector<HTMLInputElement>('[data-edit-field="triggerPrice"]')!;trigger.parentElement!.hidden=order.triggerPrice===undefined;
           // Quotes/account refreshes must not replace text being edited. Reopen to start from current terms.
-          if(!details.open)for(const control of details.querySelectorAll<HTMLInputElement>('[data-edit-field]'))control.value=String(order[control.dataset.editField as 'price'|'size'|'triggerPrice']??'');
-          actions.querySelector('small')!.textContent=editReason??'Changes require review; the current order stays active.';
+          const activeEdit=this.controller.draft.state.orderEdit,values=activeEdit?.order.orderId===key&&activeEdit.order.nativeMarketId===order.nativeMarketId?activeEdit.values:null;if(values)details.open=true;
+          for(const control of details.querySelectorAll<HTMLInputElement>('[data-edit-field]')){const value=String((values??order)[control.dataset.editField as 'price'|'size'|'triggerPrice']??'');if(control.value!==value)control.value=value;}
+          actions.querySelector('small')!.textContent=previewReason??editReason??'Changes require review; the current order stays active.';
         }else actions.textContent='Read-only';
       }
       for(const row of this.orders.querySelectorAll('tr'))if(!live.has(row.dataset.nativeOrder??row.dataset.nativeOrderEdit??''))row.remove();

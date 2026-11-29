@@ -1,3 +1,4 @@
+import {TradingDraftPrimitive} from '../src/trading/draft-overlay';
 import {preparePositionReduction} from '../src/trading/position-close';
 import {prepareDraftExecution} from '../src/trading/draft-execution';
 import {describe,it,expect} from 'vitest';
@@ -87,10 +88,24 @@ it('rejects changed positions, stale prices, wrong native identity and oversized
 
 import {prepareOrderModification} from '../src/trading/order-modification';
 describe('reviewed native exit edits',()=>{
- function editable(){const {data}=setup(),a={...account,environment:'testnet' as const};Object.assign(data.snapshot,{accountId:a.id,scope:accountScope(a),environment:'testnet',permission:'testnet-authorized'});data.spec.environment='testnet';const order={accountId:a.id,orderId:'789',clientOrderId:'1',symbol:'BTC',nativeMarketId:1,productKind:'perp' as const,side:'sell' as const,reduceOnly:true,nativeType:'stop-loss-limit',nativeVersion:8,size:'2',initialSize:'3',filledSize:'1',price:'89',triggerPrice:'90',triggerStatus:'mark-price',status:'pending'};data.snapshot.orders=[order];data.snapshot.positions=[{symbol:'BTC',nativeMarketId:1,productKind:'perp',size:'2',entryPrice:'100',notional:'200',unrealizedPnl:'0'}];return {a,data,order};}
+ function editable(){const {data}=setup(),a={...account,environment:'testnet' as const};Object.assign(data.snapshot,{accountId:a.id,scope:accountScope(a),environment:'testnet',permission:'testnet-authorized'});data.spec.environment='testnet';data.quote.environment='testnet';const order={accountId:a.id,orderId:'789',clientOrderId:'1',symbol:'BTC',nativeMarketId:1,productKind:'perp' as const,side:'sell' as const,reduceOnly:true,nativeType:'stop-loss-limit',nativeVersion:8,size:'2',initialSize:'3',filledSize:'1',price:'89',triggerPrice:'90',triggerStatus:'mark-price',status:'pending'};data.snapshot.orders=[order];data.snapshot.positions=[{symbol:'BTC',nativeMarketId:1,productKind:'perp',size:'2',entryPrice:'100',notional:'200',unrealizedPnl:'0'}];return {a,data,order};}
  it('reviews remaining quantity and preserves native kind, position and original order terms',()=>{
   const {a,data,order}=editable(),command=prepareOrderModification(a,data,order,{size:'1.5',price:'88',triggerPrice:'89'},'modify-test');
   expect(command).toMatchObject({operation:'modify',reduceOnly:true,kind:'stop-loss',size:'1.5',triggerPrice:'89',reviewedPositionSize:'2',reviewedOrder:{nativeVersion:8,initialSize:'3',filledSize:'1',size:'2'},plan:{entry:'88',risk:{value:'0'}}});expect(order.price).toBe('89');
+ });
+ it('shares live exit proposals, preserves original terms and fences cancellation against later input',()=>{
+  const {a,data,order}=editable(),store=new OrderDraftStore(),generation=store.select(a,'BTC');store.updateData(generation,data);
+  store.editOrder(order,{price:'88'});const previous=store.state.orderEdit;
+  expect(store.dragOrder(order,91.26)).toBe(true);expect(store.state.orderEdit).toMatchObject({order:{price:'89',triggerPrice:'90'},values:{price:'88',triggerPrice:'91.3'}});expect(store.data!.snapshot.orders[0].triggerPrice).toBe('90');
+  const revision=store.state.revision;expect(store.restoreOrderEdit(previous,generation,revision)).toBe(true);expect(store.state.orderEdit!.values.triggerPrice).toBe('90');
+  store.editOrder(order,{size:'1'});expect(store.restoreOrderEdit(previous,generation,revision)).toBe(false);expect(store.state.orderEdit!.values.size).toBe('1');
+  const changed=structuredClone(data);changed.snapshot.orders[0].nativeVersion=9;store.updateData(generation,changed);expect(store.dragOrder(order,92)).toBe(false);expect(()=>store.editOrder(order,{price:'87'})).toThrow(/changed/);expect(store.state.orderEdit!.values.price).toBe('88');
+  store.select({...a,id:'different'},'BTC');expect(store.state.orderEdit).toBeNull();expect(store.restoreOrderEdit(previous,generation,store.state.revision)).toBe(false);
+ });
+ it('shows solid authoritative and separate proposed lines without replacing native prices',()=>{
+  const {a,data,order}=editable(),store=new OrderDraftStore(),generation=store.select(a,'BTC');store.updateData(generation,data);store.dragOrder(order,92);
+  const primitive=new TradingDraftPrimitive(store,()=>true),lines=(primitive as any).lines();expect(lines.filter((line:any)=>line.id==='order:789')).toMatchObject([{price:90,draft:false,editable:false},{price:92,draft:true,editable:true}]);
+  const rc:any={plotWidth:500,plotHeight:200,priceScale:{priceToY:(p:number)=>p}};expect(primitive.hitTest(50,92,rc)?.externalId).toBe('execution-order:789');store.discardOrderEdit();expect((primitive as any).lines().filter((line:any)=>line.id==='order:789')).toHaveLength(1);
  });
  it('rejects stale or changed identity, incomplete proofs, activation and unsupported entry edits',()=>{
   for(const patch of [{reduceOnly:false},{nativeVersion:undefined},{filledSize:'2'},{status:'filled'},{triggerStatus:'parent-order'},{productKind:'spot' as const},{nativeMarketId:0}]){const {a,data,order}=editable();Object.assign(order,patch);expect(()=>prepareOrderModification(a,data,order,{size:'1',price:'88',triggerPrice:'89'},'modify-test')).toThrow();}

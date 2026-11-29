@@ -245,12 +245,12 @@ describe('native modification review ownership',()=>{
   const order={accountId:account.id,orderId:'789',nativeMarketId:1,productKind:'perp',symbol:'BTC',size:'0.04',price:'81900',side:'sell',reduceOnly:true,status:'pending'},position={nativeMarketId:1,productKind:'perp',size:'0.04'};
   c.executionValue={account,base:'BTC',authenticated:true,data:{snapshot:{orders:[order],positions:[position]}}};
   const command={idempotencyKey:'modify-review',orderId:'789',nativeMarketId:1,reviewedOrder:reviewedOrderTerms(order as any),reviewedPositionSize:'0.04',plan:{createdAt:Date.now(),maxDelayMs:30000}};
-  c.modificationReview={command,generation:controller.draft.state.generation,session:c.localReadGeneration};
+  c.modificationReview={command,generation:controller.draft.state.generation,session:c.localReadGeneration,revision:controller.draft.state.revision};
   vi.spyOn(controller,'modificationReason').mockReturnValue(null);vi.spyOn(c,'publish').mockImplementation(()=>{});vi.spyOn(controller,'refreshExecution').mockResolvedValue(undefined);
   const send=vi.spyOn(c.localRead,'modifyTestnet').mockResolvedValue({status:'unknown'});return {controller,c,account,order,position,command,send};
  }
  it('rejects account/session changes, expiry and changed order or position before dispatch',async()=>{
-  for(const change of [(v:ReturnType<typeof prepared>)=>v.controller.draft.select({...v.account,id:'different'},'BTC'),(v:ReturnType<typeof prepared>)=>v.c.localReadGeneration++,(v:ReturnType<typeof prepared>)=>v.command.plan.createdAt-=30001,(v:ReturnType<typeof prepared>)=>v.order.size='0.03',(v:ReturnType<typeof prepared>)=>v.position.size='0.03']){
+  for(const change of [(v:ReturnType<typeof prepared>)=>v.controller.draft.select({...v.account,id:'different'},'BTC'),(v:ReturnType<typeof prepared>)=>v.controller.draft.edit({size:'2'}),(v:ReturnType<typeof prepared>)=>v.c.localReadGeneration++,(v:ReturnType<typeof prepared>)=>v.command.plan.createdAt-=30001,(v:ReturnType<typeof prepared>)=>v.order.size='0.03',(v:ReturnType<typeof prepared>)=>v.position.size='0.03']){
    const v=prepared();change(v);await expect(v.controller.submitModification('modify-review')).rejects.toThrow();expect(v.send).not.toHaveBeenCalled();
   }
  });

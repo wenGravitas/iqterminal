@@ -29,16 +29,16 @@ export interface OrderModificationCommand {
  orderId:string;nativeMarketId:number;productKind:'perp';kind:OrderIntent['kind'];reduceOnly:true;size:string;triggerPrice?:string;
  reviewedOrder:ReturnType<typeof reviewedOrderTerms>;reviewedPositionSize:string;plan:TradePlan;
 }
-/** Existing exits retain their native kind. Entry edits need their controlling risk plan. */
-export function prepareOrderModification(account:ExecutionAccount,data:DraftData,order:VenueOrder,edit:OrderEdit,id:string,now=Date.now()):OrderModificationCommand{
+/** Validate a preview source without granting mutation authority. */
+export function validateOrderEditSource(account:ExecutionAccount,data:DraftData,order:VenueOrder,now=Date.now()){
  const {snapshot,spec}=data;
- if(account.environment!=='testnet'||account.identity.venue!=='lighter'||snapshot.permission!=='testnet-authorized'||snapshot.accountId!==account.id||snapshot.scope!==accountScope(account)||snapshot.environment!=='testnet'||snapshot.venue!=='lighter'||!snapshot.ordersComplete||!Number.isFinite(snapshot.asOf)||now<snapshot.asOf||now-snapshot.asOf>15000)throw Error('Fresh authenticated Lighter testnet orders required');
- if(spec.venue!=='lighter'||spec.environment!=='testnet'||!['BTC','ETH'].includes(spec.base)||order.productKind!=='perp'||order.nativeMarketId!==spec.marketId||order.symbol!==spec.base||order.accountId!==account.id)throw Error('Select this exact native perpetual in the trading panel');
+ if(account.identity.venue!=='lighter'||!['read-only','testnet-authorized'].includes(snapshot.permission)||snapshot.accountId!==account.id||snapshot.scope!==accountScope(account)||snapshot.environment!==account.environment||snapshot.venue!=='lighter'||!snapshot.ordersComplete||!Number.isFinite(snapshot.asOf)||now<snapshot.asOf||now-snapshot.asOf>15000)throw Error('Fresh authenticated Lighter orders required');
+ if(spec.venue!=='lighter'||spec.environment!==account.environment||!['BTC','ETH'].includes(spec.base)||order.productKind!=='perp'||order.nativeMarketId!==spec.marketId||order.symbol!==spec.base||order.accountId!==account.id)throw Error('Select this exact native perpetual in the trading panel');
  const current=snapshot.orders.find(o=>o.orderId===order.orderId&&o.nativeMarketId===order.nativeMarketId);
  if(!current||!matchesReviewedOrder(reviewedOrderTerms(order),current))throw Error('Order changed; refresh and review again');
  if(!order.reduceOnly)throw Error('Entry edits require their original controlling risk plan; use the venue to manage this order');
- if(!/^modify-[\w-]{1,90}$/.test(id)||!/^\d{1,19}$/.test(order.orderId)||BigInt(order.orderId)>9223372036854775807n)throw Error('Invalid modification identity');
- if(!['open','pending'].includes(order.status)||order.nativeExpirySeconds!==undefined&&order.nativeExpirySeconds>0&&order.nativeExpirySeconds*1000<=now)throw Error('Order is no longer working');
+ if(!/^\d{1,19}$/.test(order.orderId)||BigInt(order.orderId)>9223372036854775807n)throw Error('Invalid modification identity');
+ if(!['open','pending'].includes(order.status)||order.nativeExpirySeconds!==undefined&&order.nativeExpirySeconds>=0&&order.nativeExpirySeconds*1000<=now)throw Error('Order is no longer working');
  const kind=nativeModificationKind(order);
  if(!kind||kind==='ioc')throw Error('This native order kind cannot be edited here');
  const conditional=kind==='stop-loss'||kind==='take-profit';
@@ -46,6 +46,14 @@ export function prepareOrderModification(account:ExecutionAccount,data:DraftData
  const ordinary=(v:unknown)=>typeof v==='string'&&v.length<=64&&/^\d+(?:\.\d+)?$/.test(v);
  if(!ordinary(order.initialSize)||!ordinary(order.filledSize)||!ordinary(order.size)||!Number.isSafeInteger(order.nativeVersion)||order.nativeVersion!<0||order.nativeVersion!>=281474976710655)throw Error('Native fill quantities and order version are required');
  if(!new Decimal(order.initialSize!).eq(new Decimal(order.filledSize!).plus(order.size)))throw Error('Native fill quantities disagree; refresh the order');
+ return {kind,conditional};
+}
+
+/** Existing exits retain their native kind. Entry edits need their controlling risk plan. */
+export function prepareOrderModification(account:ExecutionAccount,data:DraftData,order:VenueOrder,edit:OrderEdit,id:string,now=Date.now()):OrderModificationCommand{
+ if(account.environment!=='testnet'||data.snapshot.permission!=='testnet-authorized')throw Error('Fresh authenticated Lighter testnet orders required');
+ const {kind,conditional}=validateOrderEditSource(account,data,order,now),{snapshot,spec}=data;
+ if(!/^modify-[\w-]{1,90}$/.test(id))throw Error('Invalid modification identity');
  validateInstrumentOrder(edit.size,edit.price,spec);
  if(conditional){if(!edit.triggerPrice)throw Error('A trigger price is required');validateInstrumentOrder(edit.size,edit.triggerPrice,spec);}
  else if(edit.triggerPrice!==undefined)throw Error('A limit order cannot acquire a trigger');

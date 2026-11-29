@@ -1,3 +1,5 @@
+import {validateOrderEditSource,type OrderEdit} from './order-modification';
+import type {VenueOrder} from './foundation/domain';
 import Decimal from 'decimal.js';
 import {accountScope, type BaseAsset, type ExecutionAccount, type ExecutionQuote, type ExecutionSnapshot, type InstrumentSpec, type TradePlan} from './foundation/domain';
 import {previewAllocation, quantizeSize, validateInstrumentOrder} from './foundation/risk';
@@ -6,7 +8,7 @@ export type ProtectionUnit='price'|'cash'|'percent';
 export interface DraftProtection {enabled:boolean;unit:ProtectionUnit;value:string}
 export type DraftInstrument=Pick<InstrumentSpec,'venue'|'environment'|'base'|'quote'|'payoff'|'marketId'> & {product:'perpetual'};
 export interface OrderDraft {
-  generation:number;revision:number;account:ExecutionAccount|null;base:BaseAsset;instrument:DraftInstrument|null;
+  orderEdit:{order:VenueOrder;values:OrderEdit}|null;generation:number;revision:number;account:ExecutionAccount|null;base:BaseAsset;instrument:DraftInstrument|null;
   side:'buy'|'sell';kind:'limit'|'market';price:string;size:string;
   sizing:'base'|'notional'|'fixed-cash'|'equity-percent';slippageBps:string;postOnly:boolean;
   stop:DraftProtection;target:DraftProtection;
@@ -17,7 +19,7 @@ export interface DraftPreview {
   notional:string|null;margin:string|null;loss:string|null;reward:string|null;fees:string|null;
   quoteFresh:boolean;errors:string[];
 }
-const blank=():Omit<OrderDraft,'generation'|'revision'|'account'|'base'|'instrument'>=>({side:'buy',kind:'limit',price:'',size:'',sizing:'base',slippageBps:'50',postOnly:false,stop:{enabled:false,unit:'price',value:''},target:{enabled:false,unit:'price',value:''}});
+const blank=():Omit<OrderDraft,'generation'|'revision'|'account'|'base'|'instrument'>=>({orderEdit:null,side:'buy',kind:'limit',price:'',size:'',sizing:'base',slippageBps:'50',postOnly:false,stop:{enabled:false,unit:'price',value:''},target:{enabled:false,unit:'price',value:''}});
 function positive(value:string){if(!/^(?:\d+\.?\d*|\.\d+)$/.test(value)||value.length>64)throw Error('Enter an ordinary positive decimal amount');const d=new Decimal(value);if(!d.isFinite()||d.lte(0))throw Error('Enter a positive amount');return d;}
 export function draftPrice(value:Decimal.Value,spec:InstrumentSpec){
   let p=new Decimal(value).toDecimalPlaces(spec.priceDecimals,Decimal.ROUND_HALF_UP);
@@ -109,6 +111,16 @@ export class OrderDraftStore {
     this.dataValue={...this.dataValue,quote:{...quote}};this.emit();return true;
   }
   edit(patch:Partial<Pick<OrderDraft,'side'|'kind'|'price'|'size'|'sizing'|'slippageBps'|'postOnly'|'stop'|'target'>>){this.value={...this.value,...structuredClone(patch),revision:this.value.revision+1};this.emit();}
+  editOrder(order:VenueOrder,patch:Partial<OrderEdit>){
+    if(!this.value.account||!this.dataValue)throw Error('Select an execution account first');
+    const existing=this.value.orderEdit,original=existing?.order.orderId===order.orderId&&existing.order.nativeMarketId===order.nativeMarketId?existing.order:order;
+    validateOrderEditSource(this.value.account,this.dataValue,original);
+    const values={...(existing?.order===original?existing.values:{size:order.size,price:order.price,...(order.triggerPrice===undefined?{}:{triggerPrice:order.triggerPrice})}),...patch};
+    this.value={...this.value,orderEdit:{order:structuredClone(original),values},revision:this.value.revision+1};this.emit();
+  }
+  discardOrderEdit(){if(this.value.orderEdit){this.value={...this.value,orderEdit:null,revision:this.value.revision+1};this.emit();}}
+  restoreOrderEdit(value:OrderDraft['orderEdit'],generation:number,revision:number){if(this.value.generation!==generation||this.value.revision!==revision)return false;this.value={...this.value,orderEdit:structuredClone(value),revision:this.value.revision+1};this.emit();return true;}
+  dragOrder(order:VenueOrder,price:number){if(!this.dataValue||!Number.isFinite(price)||price<=0)return false;try{this.editOrder(order,{[order.triggerPrice===undefined?'price':'triggerPrice']:draftPrice(price,this.dataValue.spec)});return true;}catch{return false;}}
   drag(level:'entry'|'stop'|'target',price:number){
     const data=this.dataValue,preview=this.preview;if(!data||!preview.entry||!Number.isFinite(price)||price<=0)return false;
     if(level==='entry'){if(this.value.kind!=='limit')return false;this.edit({price:draftPrice(price,data.spec)});return true;}

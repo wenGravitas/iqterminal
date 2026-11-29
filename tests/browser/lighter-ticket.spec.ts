@@ -45,6 +45,7 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await ticket.getByLabel('Take profit value',{exact:true}).fill('84000');
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview)).toMatchObject({entry:'83500',size:'0.01',stop:'83000',target:'84000'});
  expect(await page.evaluate(()=>[...(window as any).__terminal.panels.values()].every((p:any)=>p.tradingChartOverlay.sharedAttached))).toBe(true);
+ for(const panel of await page.locator('.candle-panel').all()){const close=panel.locator('.chart-objects-panel').getByRole('button',{name:'Close Object Tree',exact:true});if(await close.isVisible())await close.click();}
  const chartPanel=page.locator('.candle-panel').first();
  const point=await chartPanel.evaluate(panel=>{
   const p=(window as any).__terminal.panels.get((panel as HTMLElement).dataset.panelId!);const chart=p.engine.chart,rect=panel.querySelector('.chart-stage')!.getBoundingClientRect(),plot=chart.plotRect(0),y=chart.priceToCoordinate(83500,0);
@@ -69,11 +70,12 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await ticket.getByRole('radio',{name:'Sell / Short',exact:true}).click();
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83509');
  await expect(ticket.getByRole('button',{name:'Execution locked',exact:true})).toBeDisabled();
- const localToken='fixture-local-read-token-never-saved-to-storage';let localRequests=0;
+ const localToken='fixture-local-read-token-never-saved-to-storage';let localRequests=0,mutations=0;
+ await context.route('http://127.0.0.1:8790/**',async route=>{if(route.request().method()==='POST'){mutations++;await route.fulfill({status:403,body:'Read-only'});}else await route.fallback();});
  await context.route('http://127.0.0.1:8790/v1/accounts',async route=>{
   localRequests++;expect(route.request().headers().authorization).toBe(`Bearer ${localToken}`);
   const account=await page.evaluate(()=>JSON.parse(localStorage.getItem('iq.trading.accounts.v1')!).accounts[0]);const now=Date.now();
-  await route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{environment:'mainnet',executionEnabled:false,accounts:[{account,verification:{accountIndex:123,apiKeyIndex:2,verifiedAt:now,validUntil:0,marketIds:[1],series:[],allowedIps:[]},snapshot:{accountId:account.id,scope:'lighter:mainnet:123',environment:'mainnet',venue:'lighter',asOf:now,equity:'12000',availableMargin:'11000',grossNotional:'0',positions:[],orders:[{accountId:account.id,symbol:'BTC',orderId:'456',clientOrderId:'1234',nativeMarketId:1,productKind:'perp',size:'0.01',price:'83000',side:'buy',reduceOnly:false,status:'open'}],fills:[{accountId:account.id,id:'18446744073709551615:buy',orderId:'456',symbol:'BTC',nativeMarketId:1,productKind:'perp',side:'buy',size:'0.01',price:'83000',fee:null,time:now}],orderHistory:[{accountId:account.id,orderId:'18446744073709551615',symbol:'BTC',nativeMarketId:1,productKind:'perp',side:'buy',size:'0',initialSize:'0.01',filledSize:'0.01',price:'83000',status:'filled',updatedAt:now}],historyCoverage:{fillsMore:true,ordersMore:true,asOf:now},ordersComplete:true,fillsComplete:false,tier:'standard',marginMode:'cross',imposedDelayMs:300,permission:'read-only'}}]}});
+  await route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{environment:'mainnet',executionEnabled:false,accounts:[{account,verification:{accountIndex:123,apiKeyIndex:2,verifiedAt:now,validUntil:0,marketIds:[1],series:[],allowedIps:[]},snapshot:{accountId:account.id,scope:'lighter:mainnet:123',environment:'mainnet',venue:'lighter',asOf:now,equity:'12000',availableMargin:'11000',grossNotional:'3340',positions:[{symbol:'BTC',nativeMarketId:1,productKind:'perp',size:'0.04',entryPrice:'83000',notional:'3340',unrealizedPnl:'20'}],orders:[{accountId:account.id,symbol:'BTC',orderId:'456',clientOrderId:'1234',nativeMarketId:1,productKind:'perp',size:'0.04',initialSize:'0.04',filledSize:'0',nativeVersion:8,price:'83490',triggerPrice:'83500',nativeType:'stop-loss-limit',triggerStatus:'mark-price',side:'sell',reduceOnly:true,status:'pending'}],fills:[{accountId:account.id,id:'18446744073709551615:buy',orderId:'456',symbol:'BTC',nativeMarketId:1,productKind:'perp',side:'buy',size:'0.01',price:'83000',fee:null,time:now}],orderHistory:[{accountId:account.id,orderId:'18446744073709551615',symbol:'BTC',nativeMarketId:1,productKind:'perp',side:'buy',size:'0',initialSize:'0.01',filledSize:'0.01',price:'83000',status:'filled',updatedAt:now}],historyCoverage:{fillsMore:true,ordersMore:true,asOf:now},ordersComplete:true,fillsComplete:false,tier:'standard',marginMode:'cross',imposedDelayMs:300,permission:'read-only'}}]}});
  });
  await page.locator('#trading-accounts').click();const accountsPanel=page.locator('.trading-foundation');
  await accountsPanel.getByText('Lighter authenticated account reads',{exact:true}).click();
@@ -85,6 +87,19 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.equity)).toBe('12000');
  const ordersTab=page.locator('.dv-tab').filter({hasText:'Open orders · Lighter BTC'});await ordersTab.click();
  await expect(page.locator('.hyperliquid-trading[data-view="open-orders"]')).toContainText('#456');
+ const orders=page.locator('.hyperliquid-trading[data-view="open-orders"]');
+ const livePoint=await chartPanel.evaluate(panel=>{const p=(window as any).__terminal.panels.get((panel as HTMLElement).dataset.panelId!),chart=p.engine.chart,rect=panel.querySelector('.chart-stage')!.getBoundingClientRect(),plot=chart.plotRect(0),y=chart.priceToCoordinate(83500,0);if(y===null||y<plot.top||y>plot.top+plot.height)throw Error('Native stop outside view');return {x:rect.left+plot.left+plot.width*.3,y:rect.top+y};});
+ await page.mouse.move(livePoint.x,livePoint.y);await page.mouse.down();await page.mouse.move(livePoint.x,livePoint.y-8,{steps:3});await page.keyboard.press('Escape');await page.mouse.up();expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.orderEdit)).toBeNull();
+ await page.mouse.move(livePoint.x,livePoint.y);await page.mouse.down();await page.mouse.move(livePoint.x,livePoint.y-10,{steps:4});await page.mouse.up();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.trading.draft.state.orderEdit?.values.triggerPrice)).not.toBe('83500');
+ const proposal=await page.evaluate(()=>(window as any).__terminal.trading.draft.state.orderEdit);expect(proposal.order.triggerPrice).toBe('83500');expect(proposal.values.price).toBe('83490');
+ await expect(orders.getByLabel('Trigger price for order 456',{exact:true})).toHaveValue(proposal.values.triggerPrice);
+ await expect(orders.getByRole('button',{name:'Review edit',exact:true})).toBeDisabled();
+ await orders.getByLabel('Trigger price for order 456',{exact:true}).fill('83490');expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.orderEdit.values.triggerPrice)).toBe('83490');
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.orders[0].triggerPrice)).toBe('83500');
+ await page.screenshot({path:'artifacts/lighter-trading/order-drag.png'});
+ await orders.getByRole('button',{name:'Discard edit',exact:true}).click();expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.orderEdit)).toBeNull();expect(mutations).toBe(0);
+
  await page.locator('.dv-tab').filter({hasText:'Trade history · Lighter BTC'}).click();
  await expect(page.locator('.hyperliquid-trading[data-view="trade-history"]')).toContainText('fee unavailable');
  await expect(page.locator('.hyperliquid-trading[data-view="trade-history"]')).toContainText('older history exists');

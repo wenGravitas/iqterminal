@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js';
-import {prepareOrderModification,matchesReviewedOrder,type OrderEdit,type OrderModificationCommand} from './order-modification';
+import {prepareOrderModification,matchesReviewedOrder,validateOrderEditSource,type OrderEdit,type OrderModificationCommand} from './order-modification';
 import {preparePositionReduction,type CloseAmount,type PositionCloseCommand} from './position-close';
 import {prepareDraftExecution,type DraftExecutionReview} from './draft-execution';
 import {LocalReadClient,type LocalServiceProfile,type LocalIntent} from './foundation/local-read-client';
@@ -202,8 +202,15 @@ export class TradingController {
     const attempt=this.reductionAttempt(position);if(!attempt)throw Error('No unresolved close attempt');
     const request=this.localRead.reconcileTestnet(attempt);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
   }
-  private modificationReview?:{command:OrderModificationCommand;generation:number;session:number};
+  private modificationReview?:{command:OrderModificationCommand;generation:number;session:number;revision:number};
   modificationAttempt(order:VenueOrder){return this.executionValue?this.localRead.modificationAttempt(this.executionValue.account,order.orderId):undefined;}
+  orderEditReason(order:VenueOrder):string|null {
+    const selected=this.executionValue;
+    if(!selected?.authenticated||!selected.data)return 'Connect authenticated working-order reads to preview edits';
+    if(this.localRead.submitting||this.modificationAttempt(order)||this.cancellationAttempt(order))return 'An order action is unresolved; check its status';
+    const draft=this.draft.state.orderEdit,original=draft?.order.orderId===order.orderId&&draft.order.nativeMarketId===order.nativeMarketId?draft.order:order;
+    try{validateOrderEditSource(selected.account,selected.data,original);return null;}catch(error){return error instanceof Error?error.message:'Edit preview unavailable';}
+  }
   modificationReason(order:VenueOrder):string|null {
     const reason=this.cancellationReason(order);if(reason)return reason;
     if(this.modificationAttempt(order))return 'An edit is unresolved; check its status';
@@ -213,12 +220,13 @@ export class TradingController {
   }
   prepareModification(order:VenueOrder,edit:OrderEdit){
     const reason=this.modificationReason(order);if(reason)throw Error(reason);
-    const command=prepareOrderModification(this.executionValue!.account,this.executionValue!.data!,order,edit,`modify-${crypto.randomUUID()}`);
-    this.modificationReview={command:structuredClone(command),generation:this.draft.state.generation,session:this.localReadGeneration};return structuredClone(command);
+    const draft=this.draft.state.orderEdit,original=draft?.order.orderId===order.orderId&&draft.order.nativeMarketId===order.nativeMarketId?draft.order:order;
+    const command=prepareOrderModification(this.executionValue!.account,this.executionValue!.data!,original,edit,`modify-${crypto.randomUUID()}`);
+    this.modificationReview={command:structuredClone(command),generation:this.draft.state.generation,session:this.localReadGeneration,revision:this.draft.state.revision};return structuredClone(command);
   }
   async submitModification(id:string){
     const review=this.modificationReview;this.modificationReview=undefined;
-    if(!review||review.command.idempotencyKey!==id||review.generation!==this.draft.state.generation||review.session!==this.localReadGeneration)throw Error('Execution account or session changed; review again');
+    if(!review||review.command.idempotencyKey!==id||review.generation!==this.draft.state.generation||review.session!==this.localReadGeneration||review.revision!==this.draft.state.revision)throw Error('Execution account, edit or session changed; review again');
     const order=this.executionValue?.data?.snapshot.orders.find(o=>o.orderId===review.command.orderId&&o.nativeMarketId===review.command.nativeMarketId);
     if(!order||!matchesReviewedOrder(review.command.reviewedOrder,order))throw Error('Order changed; review again');
     const reason=this.modificationReason(order);if(reason)throw Error(reason);
@@ -230,7 +238,7 @@ export class TradingController {
   async reconcileModification(order:VenueOrder){
     if(this.fixtureMode)throw Error('Diagnostic execution is disabled');
     const attempt=this.modificationAttempt(order);if(!attempt)throw Error('No unresolved edit');
-    const request=this.localRead.reconcileTestnet(attempt);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
+    const generation=this.draft.state.generation,request=this.localRead.reconcileTestnet(attempt);this.publish();try{const result=await request;const edit=this.draft.state.orderEdit;if((result.modificationObserved||result.orderTerminal)&&generation===this.draft.state.generation&&edit?.order.orderId===order.orderId&&edit.order.nativeMarketId===order.nativeMarketId)this.draft.discardOrderEdit();return result;}finally{this.publish();void this.refreshExecution();}
   }
   cancellationReason(order:VenueOrder):string|null {
     const selected=this.executionValue;

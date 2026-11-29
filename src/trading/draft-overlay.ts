@@ -1,10 +1,11 @@
+import type {VenueOrder} from './foundation/domain';
 import type {IPrimitive, PrimitiveHost, PrimitiveHit, PrimitiveRenderContext} from 'openalgo-charts';
 import type {OrderDraftStore} from './order-draft';
 interface Line {id:string;price:number;text:string;color:string;draft:boolean;editable:boolean}
 /** Uses the same controller-owned draft as the existing ticket. No transport or mutations. */
 export class TradingDraftPrimitive implements IPrimitive {
   private host?:PrimitiveHost;
-  constructor(private store:OrderDraftStore){}
+  constructor(private store:OrderDraftStore,private orderEditable:(order:VenueOrder)=>boolean=()=>false){}
   zOrder(){return 'top' as const;}
   attached(host:PrimitiveHost){this.host=host;}
   detached(){this.host=undefined;}
@@ -16,7 +17,9 @@ export class TradingDraftPrimitive implements IPrimitive {
     const position=data.snapshot.positions.find(p=>p.symbol===state.base&&Number(p.size)!==0&&(data.spec.venue!=='lighter'||p.nativeMarketId===data.spec.marketId&&p.productKind==='perp'));
     const orders=data.snapshot.orders.filter(o=>o.symbol===state.base&&o.nativeMarketId===data.spec.marketId&&o.productKind==='perp');
     if(position&&Number(position.entryPrice)>0)lines.push({id:'position',price:Number(position.entryPrice),text:`${scope} position ${position.size} · P/L ${position.unrealizedPnl}${Date.now()-data.snapshot.asOf>15_000?' · stale account':''}`,color:'#70b5cd',draft:false,editable:false});
-    for(const o of orders.slice(0,128))lines.push({id:`order:${o.orderId}`,price:Number(o.triggerPrice??o.price),text:`${scope} ${o.nativeType?.startsWith('stop-loss')?'stop':o.nativeType?.startsWith('take-profit')?'target':o.reduceOnly?'reduce':'order'} ${o.size} · ${o.status}${!data.snapshot.ordersComplete?' · last observed / unverified':''}`,color:o.nativeType?.startsWith('stop-loss')?'#df6d72':o.nativeType?.startsWith('take-profit')?'#59b986':'#92c5cc',draft:false,editable:false});
+    for(const o of orders.slice(0,128)){const proposal=state.orderEdit?.order.orderId===o.orderId&&state.orderEdit.order.nativeMarketId===o.nativeMarketId?state.orderEdit.values:null;const editable=this.orderEditable(o);lines.push({id:`order:${o.orderId}`,price:Number(o.triggerPrice??o.price),text:`${scope} ${o.nativeType?.startsWith('stop-loss')?'stop':o.nativeType?.startsWith('take-profit')?'target':o.reduceOnly?'reduce':'order'} ${o.size} #${o.orderId} · ${o.status}${!data.snapshot.ordersComplete?' · last observed / unverified':''}`,color:o.nativeType?.startsWith('stop-loss')?'#df6d72':o.nativeType?.startsWith('take-profit')?'#59b986':'#92c5cc',draft:false,editable:editable&&!proposal});
+      if(proposal){const price=Number(proposal.triggerPrice??proposal.price);if(Number.isFinite(price)&&price>0)lines.push({id:`order:${o.orderId}`,price,text:`${scope} proposed edit #${o.orderId} · ${proposal.size} · not confirmed`,color:'#db9b55',draft:true,editable});}
+    }
     for(const [key,color] of [['entry','#70b5cd'],['stop','#df6d72'],['target','#59b986']] as const){
       if(key==='entry'&&(position||orders.some(o=>!o.reduceOnly)))continue;
       const price=p[key];if(!price||!Number.isFinite(Number(price)))continue;
@@ -28,7 +31,7 @@ export class TradingDraftPrimitive implements IPrimitive {
   hitTest(_x:number,y:number,rc:PrimitiveRenderContext):PrimitiveHit|null{
     const scale=rc.readoutPriceScale??rc.priceScale;
     const hit=this.lines().filter(l=>l.editable).map(l=>({l,d:Math.abs(scale.priceToY(l.price)-y)})).filter(h=>h.d<=7).sort((a,b)=>a.d-b.d)[0];
-    return hit?{externalId:`execution-draft:${hit.l.id}`,hoverKey:hit.l.id,zOrder:'top',distance:hit.d,cursor:'ns-resize',draggable:true,cancelOnEscape:true,priceScale:scale}:null;
+    return hit?{externalId:hit.l.id.startsWith('order:')?`execution-${hit.l.id}`:`execution-draft:${hit.l.id}`,hoverKey:hit.l.id,zOrder:'top',distance:hit.d,cursor:'ns-resize',draggable:true,cancelOnEscape:true,priceScale:scale}:null;
   }
   draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext){
     const scale=rc.readoutPriceScale??rc.priceScale,dpr=rc.dpr;ctx.save();ctx.beginPath();ctx.rect(0,0,rc.plotWidth*dpr,rc.plotHeight*dpr);ctx.clip();ctx.font=`${9*dpr}px ui-monospace, monospace`;ctx.textBaseline='middle';
