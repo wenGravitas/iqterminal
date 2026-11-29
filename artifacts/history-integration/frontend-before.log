@@ -1,0 +1,169 @@
+
+ RUN  v5.0.3 /home/daz/workarea/iqterminal-history-review
+
+ ❯ tests/archived-wall-ranges.test.ts (13 tests | 3 failed) 2446ms
+   × resident navigation emits status only without reconciliation or history work 70ms
+   × metadata deadline cancels stalled headers and permits retry 30ms
+   × metadata deadline cancels stalled body and permits retry 15ms
+ ❯ tests/native-candle-history.test.ts (40 tests | 1 failed) 6040ms
+   × native response completes while archive is stalled and late archive cannot replace native slots 255ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/archived-wall-ranges.test.ts > resident navigation emits status only without reconciliation or history work
+AssertionError: expected [ [], [], [], [], [], [], [], …(33) ] to deeply equal [ [ false ], [ false ], …(18) ]
+
+- Expected
++ Received
+
+  [
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
+-   [
+-     false,
+-   ],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
++   [],
+  ]
+
+ ❯ tests/archived-wall-ranges.test.ts:38:108
+     36|  const session=new ArchivedWallRangeSession(s.request,s.request,base(f…
+     37|  try{session.navigate(s.request);await settled(session);changed.mockCl…
+     38|  expect(fetcher).toHaveBeenCalledTimes(1);expect(load).toHaveBeenCalle…
+       |                                                                                                            ^
+     39| });
+     40| for(const body of [false,true])test(`metadata deadline cancels stalled…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/archived-wall-ranges.test.ts > metadata deadline cancels stalled headers and permits retry
+ FAIL  tests/archived-wall-ranges.test.ts > metadata deadline cancels stalled body and permits retry
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/archived-wall-ranges.test.ts:46:112
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/native-candle-history.test.ts > native response completes while archive is stalled and late archive cannot replace native slots
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout tests/native-candle-history.test.ts:244:83
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 49 passed (53)
+   Start at  13:19:44
+   Duration  8.55s (tests 61%, transform 34%, import 5%)
+
+  Transform  transforming modules took 4.68s · 34% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns

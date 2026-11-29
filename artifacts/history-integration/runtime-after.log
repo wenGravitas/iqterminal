@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: production archive shutdown at archive barrier
+ok 1 - production archive shutdown at archive barrier
+  ---
+  duration_ms: 565.126303
+  type: 'test'
+  ...
+# Subtest: production archive shutdown at backup barrier
+ok 2 - production archive shutdown at backup barrier
+  ---
+  duration_ms: 371.064111
+  type: 'test'
+  ...
+# Subtest: production archive shutdown at failure barrier
+ok 3 - production archive shutdown at failure barrier
+  ---
+  duration_ms: 357.288694
+  type: 'test'
+  ...
+# Subtest: disabled production runtime never reads config or constructs resources
+ok 4 - disabled production runtime never reads config or constructs resources
+  ---
+  duration_ms: 307.877819
+  type: 'test'
+  ...
+# Subtest: shutdown leaves no worker started after an awaited archive open
+ok 5 - shutdown leaves no worker started after an awaited archive open
+  ---
+  duration_ms: 322.876653
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2858.44146

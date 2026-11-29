@@ -1,0 +1,396 @@
+TAP version 13
+# Subtest: real HTTP/WebSocket transport captures catch-up head and enforces ACK backpressure
+ok 1 - real HTTP/WebSocket transport captures catch-up head and enforces ACK backpressure
+  ---
+  duration_ms: 235.029183
+  type: 'test'
+  ...
+# Subtest: configured gateway cold reads are lazy, GET-only and refresh new placements without clearing cached bytes
+ok 2 - configured gateway cold reads are lazy, GET-only and refresh new placements without clearing cached bytes
+  ---
+  duration_ms: 3126.961284
+  type: 'test'
+  ...
+# Subtest: missing cold credentials use bounded initialization backoff and do not block warm source selection
+ok 3 - missing cold credentials use bounded initialization backoff and do not block warm source selection
+  ---
+  duration_ms: 420.289393
+  type: 'test'
+  ...
+# Subtest: runtime selection is off before config IO; private configuration and deadline bounds are enforced
+ok 4 - runtime selection is off before config IO; private configuration and deadline bounds are enforced
+  ---
+  duration_ms: 412.617327
+  type: 'test'
+  ...
+# Subtest: S3 body cancellation after headers closes a stalled losing transfer
+ok 5 - S3 body cancellation after headers closes a stalled losing transfer
+  ---
+  duration_ms: 63.91494
+  type: 'test'
+  ...
+# Subtest: parallel misses join the same extending view refresh instead of returning stale absence
+ok 6 - parallel misses join the same extending view refresh instead of returning stale absence
+  ---
+  duration_ms: 1383.082694
+  type: 'test'
+  ...
+# Subtest: central native registry is bounded, unique, explicit and defaults empty/off
+ok 7 - central native registry is bounded, unique, explicit and defaults empty/off
+  ---
+  duration_ms: 27.781575
+  type: 'test'
+  ...
+# Subtest: only verified day publication advances durable cursor, across scheduler/archive reopen
+ok 8 - only verified day publication advances durable cursor, across scheduler/archive reopen
+  ---
+  duration_ms: 865.923635
+  type: 'test'
+  ...
+# Subtest: failed sources back off without blocking a second source, and retry state survives restart
+ok 9 - failed sources back off without blocking a second source, and retry state survives restart
+  ---
+  duration_ms: 230.898503
+  type: 'test'
+  ...
+# Subtest: empty days halt explicitly without advancing, while caught-up sources issue no requests
+ok 10 - empty days halt explicitly without advancing, while caught-up sources issue no requests
+  ---
+  duration_ms: 121.802905
+  type: 'test'
+  ...
+# Subtest: a recorded retry wait reports backoff rather than caught-up coverage
+ok 11 - a recorded retry wait reports backoff rather than caught-up coverage
+  ---
+  duration_ms: 94.618878
+  type: 'test'
+  ...
+# Subtest: finite initial window and checksum/start changes refuse before venue IO
+ok 12 - finite initial window and checksum/start changes refuse before venue IO
+  ---
+  duration_ms: 135.098088
+  type: 'test'
+  ...
+# Subtest: shutdown aborts and drains the outstanding source request without advancing
+ok 13 - shutdown aborts and drains the outstanding source request without advancing
+  ---
+  duration_ms: 72.165749
+  type: 'test'
+  ...
+# Subtest: incumbent producer timer ownership can select native capture with SQL explicitly suppressed
+ok 14 - incumbent producer timer ownership can select native capture with SQL explicitly suppressed
+  ---
+  duration_ms: 164.328096
+  type: 'test'
+  ...
+# Subtest: checkpoint pressure stops new requests and recovers with a bounded metadata-only retry
+ok 15 - checkpoint pressure stops new requests and recovers with a bounded metadata-only retry
+  ---
+  duration_ms: 126.721708
+  type: 'test'
+  ...
+# Subtest: mixed producer turns continue SQL work while native source failures back off
+ok 16 - mixed producer turns continue SQL work while native source failures back off
+  ---
+  duration_ms: 173.838705
+  type: 'test'
+  ...
+# Subtest: the actual incumbent timer cancels and drains native work on producer stop
+ok 17 - the actual incumbent timer cancels and drains native work on producer stop
+  ---
+  duration_ms: 649.020337
+  type: 'test'
+  ...
+# Subtest: shutdown during checkpoint persistence never starts a later venue request
+ok 18 - shutdown during checkpoint persistence never starts a later venue request
+  ---
+  duration_ms: 140.915814
+  type: 'test'
+  ...
+# Subtest: a checkpoint failure during shutdown drains without preventing archive resource cleanup
+ok 19 - a checkpoint failure during shutdown drains without preventing archive resource cleanup
+  ---
+  duration_ms: 164.573489
+  type: 'test'
+  ...
+# Subtest: runtime native preflight refuses incomplete dual selection before SDK/owner creation
+ok 20 - runtime native preflight refuses incomplete dual selection before SDK/owner creation
+  ---
+  duration_ms: 1736.293999
+  type: 'test'
+  ...
+# Subtest: startup diagnostics withhold arbitrary parser/configuration contents
+ok 21 - startup diagnostics withhold arbitrary parser/configuration contents
+  ---
+  duration_ms: 1852.556573
+  type: 'test'
+  ...
+# Subtest: actual gateway selects native startup before any chart request and remains live on archive preflight failure
+ok 22 - actual gateway selects native startup before any chart request and remains live on archive preflight failure
+  ---
+  duration_ms: 3829.278322
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: producer barrier is explicit and constructor refuses unrelated archive/job ownership
+ok 23 - producer barrier is explicit and constructor refuses unrelated archive/job ownership
+  ---
+  duration_ms: 2471.977971
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: producer barrier drains a directly accepted native turn without starting another request
+ok 24 - producer barrier drains a directly accepted native turn without starting another request
+  ---
+  duration_ms: 2626.45148
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: stop drains a directly invoked producer-owned cleanup turn
+ok 25 - stop drains a directly invoked producer-owned cleanup turn
+  ---
+  duration_ms: 2518.289497
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: coordinator pins original local bytes inside one shared native/catalogue boundary
+ok 26 - coordinator pins original local bytes inside one shared native/catalogue boundary
+  ---
+  duration_ms: 3174.070944
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: producer refuses inverted job/catalogue scopes and callback failure releases all admission
+ok 27 - producer refuses inverted job/catalogue scopes and callback failure releases all admission
+  ---
+  duration_ms: 2815.689464
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: native local preparation failure or metadata mutation does not return a cut
+ok 28 - native local preparation failure or metadata mutation does not return a cut
+  ---
+  duration_ms: 2790.681452
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: callback receives an isolated cut and cannot mutate the returned proof
+ok 29 - callback receives an isolated cut and cannot mutate the returned proof
+  ---
+  duration_ms: 1673.897177
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual read-only recovery context refuses producer initialization before state writes
+ok 30 - actual read-only recovery context refuses producer initialization before state writes
+  ---
+  duration_ms: 2096.144917
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: shutdown signals local preparation and drains it before releasing native ownership
+ok 31 - shutdown signals local preparation and drains it before releasing native ownership
+  ---
+  duration_ms: 1901.69817
+  type: 'test'
+  ...
+# (node:162433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a rejected competing producer cannot overwrite progress or stop the active native owner
+ok 32 - a rejected competing producer cannot overwrite progress or stop the active native owner
+  ---
+  duration_ms: 1585.61304
+  type: 'test'
+  ...
+# Subtest: shutdown drains initialization with worker started=false
+ok 33 - shutdown drains initialization with worker started=false
+  ---
+  duration_ms: 12.449252
+  type: 'test'
+  ...
+# Subtest: shutdown drains initialization with worker started=true
+ok 34 - shutdown drains initialization with worker started=true
+  ---
+  duration_ms: 0.625679
+  type: 'test'
+  ...
+# Subtest: initialization failure racing shutdown has one cleanup
+ok 35 - initialization failure racing shutdown has one cleanup
+  ---
+  duration_ms: 0.751419
+  type: 'test'
+  ...
+# Subtest: normal startup and close-before-open are one shot
+ok 36 - normal startup and close-before-open are one shot
+  ---
+  duration_ms: 4.465531
+  type: 'test'
+  ...
+# Subtest: production archive shutdown at archive barrier
+ok 37 - production archive shutdown at archive barrier
+  ---
+  duration_ms: 797.522722
+  type: 'test'
+  ...
+# Subtest: production archive shutdown at backup barrier
+ok 38 - production archive shutdown at backup barrier
+  ---
+  duration_ms: 405.020481
+  type: 'test'
+  ...
+# Subtest: production archive shutdown at failure barrier
+ok 39 - production archive shutdown at failure barrier
+  ---
+  duration_ms: 491.578261
+  type: 'test'
+  ...
+# Subtest: disabled production runtime never reads config or constructs resources
+ok 40 - disabled production runtime never reads config or constructs resources
+  ---
+  duration_ms: 495.86603
+  type: 'test'
+  ...
+# Subtest: shutdown leaves no worker started after an awaited archive open
+ok 41 - shutdown leaves no worker started after an awaited archive open
+  ---
+  duration_ms: 402.149544
+  type: 'test'
+  ...
+# Subtest: out-of-order and duplicate delivery reconcile to one contiguous sequence
+ok 42 - out-of-order and duplicate delivery reconcile to one contiguous sequence
+  ---
+  duration_ms: 3.042064
+  type: 'test'
+  ...
+# Subtest: missing IDs and regressing timestamps never publish a contiguous cursor
+ok 43 - missing IDs and regressing timestamps never publish a contiguous cursor
+  ---
+  duration_ms: 0.64405
+  type: 'test'
+  ...
+# Subtest: overflow is explicit and durable replay can repair discarded volatile records
+ok 44 - overflow is explicit and durable replay can repair discarded volatile records
+  ---
+  duration_ms: 1.293507
+  type: 'test'
+  ...
+# Subtest: WebSocket publication timestamps and actual notional are preserved
+ok 45 - WebSocket publication timestamps and actual notional are preserved
+  ---
+  duration_ms: 2.022444
+  type: 'test'
+  ...
+# Subtest: identity conflicts cannot overwrite a buffered execution
+ok 46 - identity conflicts cannot overwrite a buffered execution
+  ---
+  duration_ms: 0.84164
+  type: 'test'
+  ...
+# Subtest: timer before subscribe never delivers a frame
+ok 47 - timer before subscribe never delivers a frame
+  ---
+  duration_ms: 8.841826
+  type: 'test'
+  ...
+# Subtest: normal exact ACK advances one bounded delivery; timer cannot overwrite pending
+ok 48 - normal exact ACK advances one bounded delivery; timer cannot overwrite pending
+  ---
+  duration_ms: 2.143202
+  type: 'test'
+  ...
+# Subtest: repeated subscribe is explicit protocol error and preserves outstanding cursor
+ok 49 - repeated subscribe is explicit protocol error and preserves outstanding cursor
+  ---
+  duration_ms: 0.846436
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack"}
+ok 50 - rejects malformed/stale/future ACK {"type":"ack"}
+  ---
+  duration_ms: 0.714845
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":"7"}
+ok 51 - rejects malformed/stale/future ACK {"type":"ack","cursor":"7"}
+  ---
+  duration_ms: 10.870177
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":6}
+ok 52 - rejects malformed/stale/future ACK {"type":"ack","cursor":6}
+  ---
+  duration_ms: 0.743123
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":8}
+ok 53 - rejects malformed/stale/future ACK {"type":"ack","cursor":8}
+  ---
+  duration_ms: 4.813141
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":-1}
+ok 54 - rejects malformed/stale/future ACK {"type":"ack","cursor":-1}
+  ---
+  duration_ms: 0.595754
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK {"type":"ack","cursor":7,"extra":true}
+ok 55 - rejects malformed/stale/future ACK {"type":"ack","cursor":7,"extra":true}
+  ---
+  duration_ms: 1.348173
+  type: 'test'
+  ...
+# Subtest: rejects malformed/stale/future ACK null
+ok 56 - rejects malformed/stale/future ACK null
+  ---
+  duration_ms: 8.443274
+  type: 'test'
+  ...
+# Subtest: unsolicited and duplicate ACKs cannot advance
+ok 57 - unsolicited and duplicate ACKs cannot advance
+  ---
+  duration_ms: 5.929889
+  type: 'test'
+  ...
+# Subtest: isolated real WebSocket protocol: pre-subscribe tick, state/ACK, then next frame
+ok 58 - isolated real WebSocket protocol: pre-subscribe tick, state/ACK, then next frame
+  ---
+  duration_ms: 335.295766
+  type: 'test'
+  ...
+# Subtest: ACK expiry, slow consumer, close/disposal retain existing bounds
+ok 59 - ACK expiry, slow consumer, close/disposal retain existing bounds
+  ---
+  duration_ms: 20.650754
+  type: 'test'
+  ...
+# Subtest: missing ACK cursor before first frame is invalid
+ok 60 - missing ACK cursor before first frame is invalid
+  ---
+  duration_ms: 8.868029
+  type: 'test'
+  ...
+# Subtest: idle unsubscribed sockets expire without state delivery
+ok 61 - idle unsubscribed sockets expire without state delivery
+  ---
+  duration_ms: 0.739586
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34099.612625

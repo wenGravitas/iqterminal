@@ -1,0 +1,30 @@
+
+> terminal-t0@0.1.0 build /home/daz/workarea/iqterminal-history-review
+> tsc --noEmit && vite build --mode staging
+
+vite v8.3.4 building client environment for staging...
+transforming...
+✓ 235 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                      13.10 kB │ gzip:   3.95 kB
+dist/assets/worker-CmmwKOaF.js       42.26 kB
+dist/assets/worker-BKSmN_Bs.js      319.80 kB
+dist/assets/worker-DaWyXJKB.js      362.17 kB
+dist/assets/worker-DngbkqKY.js      694.34 kB
+dist/assets/main-BYwO0PZ4.css       297.30 kB │ gzip:  39.22 kB
+dist/assets/protocol-Bj21yWSn.js      3.91 kB │ gzip:   1.61 kB
+dist/assets/editor-W3PIFril.js       16.16 kB │ gzip:   4.66 kB
+dist/assets/index-BY-6XnFE.js        57.94 kB │ gzip:  17.27 kB
+dist/assets/main-B_mw0Oa3.js      2,522.84 kB │ gzip: 693.59 kB
+
+✓ built in 6.60s
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 3.9s of this 6.5s build (60%).
+1 callback is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+  - plugin vite:worker-import-meta-url transform (4 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
