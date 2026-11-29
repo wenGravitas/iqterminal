@@ -1,17 +1,17 @@
 # Lighter trading R1 integration
 
-Work in progress; no real execution qualification or candidate deployment is claimed.
+Market-data/read-only release deployed; real authenticated execution qualification remains incomplete.
 
 ## Current qualification boundary
 
-- Candidate product head: `12abe4f` (protected-plan bypass fix); normal optional-protection ticket integration: `a3678f4`. Later documentation commits are not separate product builds.
+- Deployed product: `62963c291ecca318922cf2ce1e1d4cfd0038ee3b` (includes `12abe4f` protected-plan bypass fix and `a3678f4` optional-protection ticket). Later evidence/documentation commits do not change this artifact.
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
 - Latest full frontend run at `5b1d512`: 1,929 passed, one expected failure, four existing skipped tests; 196 passed/four skipped files. Final CLI-only admission fix passed the complete foundation gate. Protected IOC/limit/post-only and plain/TP-only browser workflows passed. Production typecheck/build passed for the matching frontend source.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
-- Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units are templates, not installed services.
+- Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit is installed/running on port 4173, not enabled at login.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
-- Promotion still pending. Existing deployed frontend remains `9c2086322f367cc89892b35b40bdbffed90a1f7c`, backend `8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`. Goal permits safe market-data/read-only promotion while real trading remains locked. Do not enable mainnet execution from fixture results.
+- Dev/main product promotion and private deployment completed at `62963c2`, with unchanged backend `8a13e9d`. Previous frontend `9c20863` remains the rollback artifact. Do not enable mainnet execution from fixture results.
 
 ## Inputs and release boundary
 
@@ -486,3 +486,19 @@ Frontend dev/main were fast-forwarded and atomically pushed to `62963c291ecca318
 Diagnostics-off isolated Chromium verification used normal market picker to select ETH perpetual native `0`, verified its venue-logo tab and Accounts visibility, and recorded zero page errors. Actual deployed-client public responses loaded 500 candles, then a subsequent native poll changed last close 1654.24 → 1654.02 and volume 26.9374 → 27.6398 at the same timestamp. Evidence/screenshots: `artifacts/lighter-production-release/`. This proves deployed public data/UI, not authenticated execution or foreground performance. Diagnostic global was absent. The temporary probe accessed no private account or mutation route.
 
 Local unrelated artifact edit and generated untracked outputs were restored on dev from named stash `6034c54b4c9cbdb9f0b828f94baa4d4df4a98b53`; the stash remains as backup. This evidence commit is later than the immutable deployed product SHA and does not imply a rebuilt/redeployed artifact. Remaining real-account and foreground acceptance gates still apply.
+
+
+### Installed local frontend and next account acceptance
+
+The local compiled frontend unit is installed and running at **http://127.0.0.1:4173**; it is deliberately not enabled at login. Stable runtime `/home/daz/.local/share/iqterminal/runtime/node-v22.22.0-linux-arm64/bin/node` is byte-identical to the qualified build runtime, with its distribution/license files retained. Private mode-0600 `~/.config/iqterminal/local-terminal.env` points to immutable release `62963c2-8a13e9d`. The installed unit keeps the sandbox and exact loopback binding. Initial immediate curl raced startup; authoritative unit status and subsequent health succeeded. Ports 8789/8790 remain unbound: no signer/read-only credential service was installed or started.
+
+1. Keep existing staging tunnels running (`pnpm tunnel:staging` from the checkout). Start the installed frontend with `systemctl --user start iq-local-terminal.service`; open http://127.0.0.1:4173. Stop it with `systemctl --user stop iq-local-terminal.service`. If this shell inherits the stale session bus, prefix commands with `XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`.
+2. Use Accounts → Add Account → Lighter to discover the public owner/account index and name the account. Public reads alone cannot authorize execution or prove complete working orders.
+3. Configure a dedicated API key outside the repository using the existing private service configuration/credential environment flow documented above. Use separate mainnet-read-only and funded-testnet identities, files and ledgers. Never enter an L1 private key/seed in IQ. Configure exact owner, native account index and API-key index; obtain real restriction/tier/fee verification before execution acceptance. The service configuration JSON must be an owned private regular file (0600).
+4. Install/start the appropriate credential-service template only once that private configuration exists. For mainnet reads use port 8790 and exact origin http://127.0.0.1:4173; in Accounts select Mainnet read-only, enter its session token, and Connect Lighter account reads. Tokens are not persisted. Mainnet execution remains unavailable.
+5. Select Lighter BTC perpetual native `1` in the chart picker. Select the named account independently in Trading. Mainnet permits viewing/preparing drafts; it cannot submit. Complete genuine funded-testnet entry/modify/cancel/protection/partial-close/restart acceptance before any production-execution activation work.
+6. First real-money order remains a separately deliberate user-supervised action after all gates: independently confirm account/environment/native instrument, direction/size/entry, actual tier/fees, SL/TP semantics and native working/fill state, then reconcile a partial/full close and remaining protection. No current flag or unit command enables mainnet submission. Disconnect account reads and stop the credential service when finished; this does not cancel venue orders.
+
+Foreground measurement is externally blocked by `scripts/test-browser-i3-setup.mjs`: headed browser creation is explicitly refused because desktop isolation is unverified. DISPLAY and host-clock offsets exist, but are not isolation proof. This guard was preserved; no headless timing is substituted for foreground Pi qualification.
+
+The installed local frontend's normal Chromium workflow also passed: matching immutable SHA, Lighter ETH selection/logo, Accounts visibility, 500 history candles and subsequent changed native OHLCV, diagnostic global absent, zero page errors. Evidence: `artifacts/lighter-production-release/local-candles.json`. This verifies genuine local proxy/public-data delivery, without credential access or venue mutation.
