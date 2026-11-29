@@ -14,7 +14,7 @@ spec.loader.exec_module(bridge)
 
 
 class BridgeConformance(unittest.TestCase):
-    def execute(self, command):
+    def execute(self, command, response_code=200, sdk_error=None, missing_response=False):
         calls = []
 
         class Signer:
@@ -33,7 +33,7 @@ class BridgeConformance(unittest.TestCase):
 
             async def create_order(self, **values):
                 calls.append(("create", values))
-                return None, SimpleNamespace(code=200, tx_hash="fixture-transaction"), None
+                return None, None if missing_response else SimpleNamespace(code=response_code, tx_hash="fixture-transaction"), sdk_error
 
             async def close(self):
                 calls.append(("close", {}))
@@ -59,6 +59,17 @@ class BridgeConformance(unittest.TestCase):
         self.assertEqual(calls[1][1]["base_amount"], 1000)
         self.assertEqual(calls[1][1]["price"], 1000000)
         self.assertEqual(result["code"], 200)
+
+    def test_ambiguous_sdk_results_remain_unknown(self):
+        for options in ({"missing_response": True}, {"sdk_error": "unclassified SDK failure"}, {"response_code": 503}):
+            _, result = self.execute(self.command(), **options)
+            self.assertTrue(result.get("unknown"), result)
+            self.assertNotIn("transactionId", result)
+
+    def test_explicit_venue_rejection(self):
+        _, result = self.execute(self.command(), response_code=400)
+        self.assertEqual(result["code"], 400)
+        self.assertNotIn("transactionId", result)
 
     def test_expired_plan_never_calls_signer(self):
         calls, result = self.execute(self.command(expiresAt=999_999))

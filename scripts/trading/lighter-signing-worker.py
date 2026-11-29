@@ -76,9 +76,20 @@ async def run():
                         order_type=types[kind], time_in_force=tif, reduce_only=command["reduceOnly"], trigger_price=int(command.get("triggerPrice", "0")),
                         order_expiry=signer.DEFAULT_IOC_EXPIRY if kind == "ioc" else signer.DEFAULT_28_DAY_ORDER_EXPIRY)
                 # The SDK serializes nonces under the sole configured key. Never retry here.
-                print(json.dumps({"code": response.code if response is not None else 400,
-                                  "transactionId": getattr(response, "tx_hash", None),
-                                  "message": "Venue rejected transaction" if error else "Transaction submitted"}), flush=True)
+                # Missing/contradictory SDK results and server failures do not prove
+                # rejection. Keep the durable reservation until reconciliation.
+                code = getattr(response, "code", None)
+                if error or not isinstance(code, int) or code >= 500 or code < 200:
+                    print(json.dumps({"unknown": True, "message": "Signer outcome uncertain; reconcile before another entry"}), flush=True)
+                elif code == 200:
+                    transaction_id = getattr(response, "tx_hash", None)
+                    if not isinstance(transaction_id, str) or not transaction_id:
+                        print(json.dumps({"unknown": True, "message": "Submission acknowledgment missing; reconcile before another entry"}), flush=True)
+                    else:
+                        print(json.dumps({"code": code, "transactionId": transaction_id,
+                                          "message": "Transaction submitted; execution not confirmed"}), flush=True)
+                else:
+                    print(json.dumps({"code": code, "message": "Venue rejected transaction"}), flush=True)
             except Exception:
                 # A transport failure may follow venue acceptance. The caller persists unknown.
                 print(json.dumps({"unknown": True, "message": "Signer operation uncertain; reconcile before any further entry"}), flush=True)
