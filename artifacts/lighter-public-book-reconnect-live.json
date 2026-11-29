@@ -1,0 +1,87 @@
+{
+  "controlledReconnect": true,
+  "rounds": [
+    {
+      "observedAt": "2026-11-29T16:58:49.243Z",
+      "environment": "mainnet",
+      "publicOnly": true,
+      "node": "v22.22.0",
+      "durationMs": 2103,
+      "markets": [
+        {
+          "nativeMarketId": 0,
+          "first": {
+            "bid": "1664.04",
+            "ask": "1664.19",
+            "nonce": 29288484639
+          },
+          "firstAt": 1795971528859,
+          "updates": 3,
+          "last": {
+            "bid": "1663.91",
+            "ask": "1664.02",
+            "nonce": 29288484926
+          },
+          "lastAt": 1795971529235
+        },
+        {
+          "nativeMarketId": 1,
+          "first": {
+            "bid": "60087.4",
+            "ask": "60089.8",
+            "nonce": 29288484692
+          },
+          "firstAt": 1795971529185,
+          "updates": 3,
+          "last": {
+            "bid": "60086",
+            "ask": "60087.2",
+            "nonce": 29288484926
+          },
+          "lastAt": 1795971529243
+        }
+      ]
+    },
+    {
+      "observedAt": "2026-11-29T16:58:56.976Z",
+      "environment": "mainnet",
+      "publicOnly": true,
+      "node": "v22.22.0",
+      "durationMs": 6916,
+      "markets": [
+        {
+          "nativeMarketId": 0,
+          "first": {
+            "bid": "1663.71",
+            "ask": "1663.78",
+            "nonce": 29288495321
+          },
+          "firstAt": 1795971536601,
+          "updates": 4,
+          "last": {
+            "bid": "1663.73",
+            "ask": "1663.78",
+            "nonce": 29288495575
+          },
+          "lastAt": 1795971536976
+        },
+        {
+          "nativeMarketId": 1,
+          "first": {
+            "bid": "60074.9",
+            "ask": "60076.7",
+            "nonce": 29288495323
+          },
+          "firstAt": 1795971536940,
+          "updates": 3,
+          "last": {
+            "bid": "60074.9",
+            "ask": "60076.8",
+            "nonce": 29288495526
+          },
+          "lastAt": 1795971536973
+        }
+      ]
+    }
+  ]
+}
