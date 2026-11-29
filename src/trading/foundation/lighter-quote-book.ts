@@ -5,6 +5,13 @@ export class LighterQuoteBook {
   private bids=new Map<string,string>();private asks=new Map<string,string>();private nonce:number|null=null;
   constructor(readonly marketId:number,private readonly limit=8192){}
   clear(){this.bids.clear();this.asks.clear();this.nonce=null;}
+  /** Bounded exact native depth; truncation never implies complete exchange coverage. */
+  depth(rows=100){
+    if(!Number.isSafeInteger(rows)||rows<1||rows>250)throw Error('Lighter depth projection row bound');
+    if(this.nonce===null)return null;
+    const side=(levels:Map<string,string>,descending:boolean)=>[...levels].sort((a,b)=>new Decimal(a[0]).cmp(b[0])*(descending?-1:1)).slice(0,rows).map(([price,size])=>({price,size}));
+    return {nativeMarketId:this.marketId,nonce:this.nonce,bids:side(this.bids,true),asks:side(this.asks,false),bidTruncated:this.bids.size>rows,askTruncated:this.asks.size>rows,complete:false as const};
+  }
   apply(message:unknown):LighterBbo|null {
     if(!message||typeof message!=='object')throw Error('Malformed Lighter order book message');
     const m=message as Record<string,any>;

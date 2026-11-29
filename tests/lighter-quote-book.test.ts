@@ -24,3 +24,13 @@ describe('Lighter execution quote book',()=>{
   book.clear();expect(()=>book.apply(message(2,1,[],[]))).toThrow('snapshot');
  });
 });
+
+it('projects exact native depth with explicit bounds, immutable ownership and no false completeness',()=>{
+ const book=new LighterQuoteBook(1);expect(book.depth()).toBeNull();
+ book.apply(message(10,0,[level('98','2.000000001'),level('99')],[level('102'),level('101','3')],true));
+ const view=book.depth(1)!;expect(view).toMatchObject({nativeMarketId:1,nonce:10,bids:[{price:'99',size:'1'}],asks:[{price:'101',size:'3'}],bidTruncated:true,askTruncated:true,complete:false});
+ view.bids[0].size='999';expect(book.depth(2)?.bids[0].size).toBe('1');expect(book.depth(2)?.bids[1].size).toBe('2.000000001');
+ expect(()=>book.depth(251)).toThrow(/bound/);expect(()=>book.depth(0)).toThrow(/bound/);
+ expect(()=>book.apply(message(20,18,[],[]))).toThrow(/gap/);expect(book.depth()?.nonce).toBe(10);
+ book.clear();expect(book.depth()).toBeNull();
+});
