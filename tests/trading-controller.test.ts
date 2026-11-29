@@ -228,3 +228,11 @@ describe('Hyperliquid trading controller lifecycle', () => {
     expect(previousJournal).toEqual([expect.objectContaining({ cloid: CLOID, network: 'testnet', principal: oldPrincipal })]);
   });
 });
+
+it('keeps shared execution quotes alive for Positions without keeping the ticket overlay active',()=>{
+ const {controller}=createController(),releaseQuote=vi.fn();
+ (controller as any).executionQuoteRelease=releaseQuote;
+ const ticket=controller.retainTicket(),positions=controller.retainExecutionQuotes();
+ expect(controller.ticketActive).toBe(true);ticket();expect(controller.ticketActive).toBe(false);expect(releaseQuote).not.toHaveBeenCalled();
+ ticket();expect(releaseQuote).not.toHaveBeenCalled();positions();expect(releaseQuote).toHaveBeenCalledTimes(1);positions();expect(releaseQuote).toHaveBeenCalledTimes(1);
+});

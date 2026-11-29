@@ -1,3 +1,4 @@
+import {preparePositionReduction} from '../src/trading/position-close';
 import {prepareDraftExecution} from '../src/trading/draft-execution';
 import {describe,it,expect} from 'vitest';
 import {OrderDraftStore,projectDraft,type DraftData} from '../src/trading/order-draft';
@@ -64,4 +65,22 @@ it('freezes the shared draft into a native testnet IOC review without changing i
 it('refuses mainnet, unprotected, resting, stale and unsupported-native reviews',()=>{
  const {store,d}=executable();for(const patch of [{kind:'limit' as const},{stop:{enabled:false,unit:'price' as const,value:'95'}},{account:{...account}},{instrument:{...store.state.instrument!,marketId:99}}])expect(()=>prepareDraftExecution({...store.state,...patch},d,'ticket-reject')).toThrow();
  expect(()=>prepareDraftExecution(store.state,{...d,quote:{...d.quote,asOf:Date.now()-6000}},'ticket-stale')).toThrow();
+});
+
+it('prepares exact native percentage and custom reductions without inventing protection',()=>{
+ const {store,d}=executable(),a=store.state.account!;
+ const position={symbol:'BTC',nativeMarketId:1,productKind:'perp' as const,size:'2.013',entryPrice:'100',notional:'201.3',unrealizedPnl:'0'};d.snapshot.positions=[position];
+ for(const [percent,size] of [[25,'0.503'],[50,'1.006'],[75,'1.509'],[100,'2.013']] as const){
+  expect(preparePositionReduction(a,d,position,{percent},'50','close-one')).toMatchObject({reduceOnly:true,kind:'ioc',size,reviewedPositionSize:'2.013',nativeMarketId:1,plan:{side:'sell',entry:'98.6',stop:'0',stopPercent:'0'}});
+ }
+ expect(preparePositionReduction(a,d,position,{size:'0.1239'},'50','close-custom').size).toBe('0.123');
+ position.size='-2.013';expect(preparePositionReduction(a,d,position,{percent:75},'50','close-short').plan).toMatchObject({side:'buy',entry:'101.5'});
+});
+it('rejects changed positions, stale prices, wrong native identity and oversized custom reductions',()=>{
+ const {store,d}=executable(),a=store.state.account!,p={symbol:'BTC',nativeMarketId:1,productKind:'perp' as const,size:'2',entryPrice:'100',notional:'200',unrealizedPnl:'0'};d.snapshot.positions=[p];
+ for(const size of ['0','2.00001','1e2','-1'])expect(()=>preparePositionReduction(a,d,p,{size},'50','close-bad')).toThrow();
+ expect(()=>preparePositionReduction(a,d,{...p,size:'3'},{percent:25},'50','close-bad')).toThrow(/changed/);
+ expect(()=>preparePositionReduction(a,d,{...p,nativeMarketId:0},{percent:25},'50','close-bad')).toThrow(/native/);
+ expect(()=>preparePositionReduction(a,{...d,quote:{...d.quote,asOf:Date.now()-6000}},p,{percent:25},'50','close-bad')).toThrow();
+ expect(()=>preparePositionReduction({...a,environment:'mainnet'},d,p,{percent:25},'50','close-bad')).toThrow();
 });

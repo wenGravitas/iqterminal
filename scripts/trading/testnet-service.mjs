@@ -53,7 +53,7 @@ export function validateLedger(ledger, accounts) {
       || !['BTC', 'ETH'].includes(record.base) || !Number.isFinite(record.createdAt) || record.createdAt < 0
       || record.planId !== null && (typeof record.planId !== 'string' || !identifier.test(record.planId))
       || record.clientOrderId !== null && !(record.scope.startsWith('hyperliquid:') ? /^0x[\da-f]{32}$/.test(record.clientOrderId) : /^\d{1,15}$/.test(record.clientOrderId) && BigInt(record.clientOrderId) <= 281474976710655n)) throw Error('Invalid durable intent record');
-    if(record.orderTerminal!==undefined&&(typeof record.orderTerminal!=='boolean'||record.operation!=='cancel'))throw Error('Invalid durable cancellation observation');
+    if(record.orderTerminal!==undefined&&(typeof record.orderTerminal!=='boolean'||record.operation!=='cancel'&&!(record.execution?.reduceOnly===true&&record.execution?.kind==='ioc')))throw Error('Invalid durable terminal observation');
     if (record.execution !== undefined) {
       const e=record.execution;
       if (!e || !['buy','sell'].includes(e.side) || !['limit','post-only','ioc','stop-loss','take-profit'].includes(e.kind) || typeof e.reduceOnly !== 'boolean' || !Number.isFinite(e.expiresAt)) throw Error('Invalid persisted execution terms');
@@ -146,7 +146,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if (!account || !adapter) throw Error('Account is not in the testnet service allowlist');
     if(account.identity.venue==='lighter'&&(body.scope!==accountScope(account)||body.credentialScope!==credentialScope(account)))throw Error('Reviewed native account or API-key identity does not match the configured signer');
     if (operation !== 'cancel' && (!plan || typeof plan.id !== 'string' || !/^[\w:-]{1,100}$/.test(plan.id) || !['BTC', 'ETH'].includes(plan.base))) throw Error('A valid native instrument plan is required');
-    const signature = createHash('sha256').update(JSON.stringify({ operation, accountId, scope:body.scope,credentialScope:body.credentialScope,plan, orderId, nativeMarketId: body.nativeMarketId, productKind: body.productKind, protection: body.protection, kind: body.kind, reduceOnly: body.reduceOnly, size: body.size, triggerPrice: body.triggerPrice, slippageBps: body.slippageBps })).digest('hex');
+    const signature = createHash('sha256').update(JSON.stringify({ operation, accountId, scope:body.scope,credentialScope:body.credentialScope,plan, orderId, nativeMarketId: body.nativeMarketId, productKind: body.productKind, protection: body.protection, kind: body.kind, reduceOnly: body.reduceOnly, size: body.size, reviewedPositionSize:body.reviewedPositionSize, triggerPrice: body.triggerPrice, slippageBps: body.slippageBps })).digest('hex');
     const prior = ledger.intents[idempotencyKey];
     if (prior) { if (prior.signature !== signature) throw Error('Idempotency key reused with a different command'); return prior; }
     if (Object.keys(ledger.intents).length >= 10_000) throw Error('Intent ledger limit reached; review/archive reconciled testnet history before accepting more commands');
@@ -160,6 +160,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if(operation==='cancel'&&account.identity.venue==='lighter'&&(body.nativeMarketId!==known.nativeMarketId||body.productKind!==known.productKind))throw Error('Reviewed cancellation native instrument changed');
     if (known && !['BTC', 'ETH'].includes(known.symbol)) throw Error('Only certified BTC/ETH perpetual orders can be changed');
     if (operation === 'place' && body.reduceOnly !== true && Object.values(ledger.intents).some(x => x.scope === scope && x.base === plan?.base && x.risk && x.status !== 'rejected')) throw Error('This account/instrument has an unresolved entry reservation; reconcile it before creating another intent');
+    if(account.identity.venue==='lighter'&&operation==='place'&&Object.values(ledger.intents).some(r=>r.scope===scope&&r.nativeMarketId===body.nativeMarketId&&r.execution?.reduceOnly&&r.execution?.kind==='ioc'&&r.status!=='rejected'&&!r.orderTerminal&&!r.reconciledFlat))throw Error('Prior position close is unresolved; reconcile before another order');
     let intent, allocation, reservationRoot;
     if (operation === 'modify' && body.reduceOnly !== true) {
       reservationRoot = Object.values(ledger.intents).find(x => x.scope === scope && x.risk && !x.reservationRootId
@@ -178,6 +179,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
       if (body.reduceOnly === true) {
         const position = snapshot.positions.find(p => p.symbol === plan.base && (account.identity.venue !== 'lighter' || p.nativeMarketId === market.spec.marketId && p.productKind === 'perp')), amount = new Decimal(body.size ?? '0');
         if (!position || !amount.gt(0) || amount.gt(new Decimal(position.size).abs()) || (new Decimal(position.size).gt(0) ? plan.side !== 'sell' : plan.side !== 'buy')) throw Error('Reduce-only command exceeds confirmed position or uses wrong side');
+        if(body.reviewedPositionSize!==undefined&&(typeof body.reviewedPositionSize!=='string'||position.size!==body.reviewedPositionSize))throw Error('Position changed since review');
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
           base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', slippageBps: plan.slippageBps, side: plan.side, size: amount.toFixed(), price: plan.entry, kind: body.kind ?? 'ioc', reduceOnly: true, triggerPrice: body.triggerPrice, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
       } else {
@@ -242,6 +244,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     // Observe terminal state first, then obtain a fresh full snapshot; a pre-terminal flat read may predate a racing fill.
     const snapshot = await adapter.readAccount();
     if (snapshot.scope !== record.scope || snapshot.accountId !== account.id || snapshot.venue !== account.identity.venue || snapshot.environment !== account.environment || !Number.isFinite(snapshot.asOf) || snapshot.asOf > Date.now() || Date.now()-snapshot.asOf>15000) throw Error('Reconciliation account identity or freshness changed');
+    if(record.execution?.reduceOnly&&record.execution?.kind==='ioc'&&terminal==='terminal'&&snapshot.ordersComplete){record.orderTerminal=true;record.message='Reduction order is terminal; inspect remaining position and protection';await persist();}
     const baseFlat = snapshot.ordersComplete && !snapshot.positions.some(p => p.symbol === record.base && !new Decimal(p.size).isZero()) && !snapshot.orders.some(o => o.symbol === record.base);
     if (terminal === 'terminal' && baseFlat && snapshot.ordersComplete) {
       const rootId = record.reservationRootId ?? record.intentId;

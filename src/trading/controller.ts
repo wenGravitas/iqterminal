@@ -1,9 +1,10 @@
+import {preparePositionReduction,type CloseAmount,type PositionCloseCommand} from './position-close';
 import {prepareDraftExecution,type DraftExecutionReview} from './draft-execution';
 import {LocalReadClient,type LocalServiceProfile,type LocalIntent} from './foundation/local-read-client';
 import {validateAccount} from './foundation/accounts';
 import {OrderDraftStore, type DraftData} from './order-draft';
 import {FoundationAccountClient} from './foundation/client';
-import type {ExecutionAccount, BaseAsset, VenueOrder} from './foundation/domain';
+import type {ExecutionAccount, BaseAsset, VenueOrder, Exposure} from './foundation/domain';
 import {
   isEvmAddress, normalizeAddress, TRADING_DEFAULTS, TRADING_SNAPSHOT_KEY,
   type OrderAttempt, type OrderIntent, type TradingNetwork, type TradingSnapshot,
@@ -167,6 +168,38 @@ export class TradingController {
     const attempt=this.localRead.activeIntent(selected.account,selected.base);if(!attempt)throw Error('No unresolved entry attempt');
     const request=this.localRead.reconcileTestnet(attempt);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
   }
+  private closeReview?:{command:PositionCloseCommand;generation:number;session:number};
+  reductionAttempt(position:Exposure){return this.executionValue&&position.nativeMarketId!==undefined?this.localRead.reductionAttempt(this.executionValue.account,position.nativeMarketId):undefined;}
+  reductionReason(position:Exposure):string|null {
+    const selected=this.executionValue,entry=selected&&this.localRead.find(selected.account),now=Date.now();
+    if(this.fixtureMode)return 'Signing is disabled in diagnostic fixture mode';
+    if(!selected?.authenticated||selected.account.environment!=='testnet'||this.localRead.profile!=='testnet'||!entry)return 'Connect this Lighter testnet account';
+    if(this.localRead.submitting)return 'An execution request is in progress';
+    if(now<entry.verification.verifiedAt||now-entry.verification.verifiedAt>30000||entry.verification.validUntil!==0&&entry.verification.validUntil*1000<=now)return 'Refresh authenticated key verification';
+    if(position.nativeMarketId!==selected.data?.spec.marketId||position.symbol!==selected.base)return 'Select this native perpetual in the trading panel';
+    if((entry.verification.marketIds.length||entry.verification.series.length)&&!entry.verification.marketIds.includes(position.nativeMarketId!))return 'Native market permission is not verified';
+    if(this.reductionAttempt(position))return 'A close attempt exists; check its status';
+    try{preparePositionReduction(selected.account,this.draft.data!,position,{percent:100},this.draft.state.slippageBps,'close-preview');return null;}catch(error){return error instanceof Error?error.message:'Close unavailable';}
+  }
+  prepareReduction(position:Exposure,amount:CloseAmount){
+    const reason=this.reductionReason(position);if(reason)throw Error(reason);
+    const command=preparePositionReduction(this.executionValue!.account,this.draft.data!,position,amount,this.draft.state.slippageBps,`close-${crypto.randomUUID()}`);
+    this.closeReview={command:structuredClone(command),generation:this.draft.state.generation,session:this.localReadGeneration};return structuredClone(command);
+  }
+  async submitReduction(id:string){
+    const review=this.closeReview;this.closeReview=undefined;
+    if(!review||review.command.idempotencyKey!==id||review.generation!==this.draft.state.generation||review.session!==this.localReadGeneration)throw Error('Execution account or session changed; review again');
+    const position=this.draft.data?.snapshot.positions.find(p=>p.nativeMarketId===review.command.nativeMarketId&&p.productKind==='perp');
+    if(!position||position.size!==review.command.reviewedPositionSize)throw Error('Position changed; review again');
+    const reason=this.reductionReason(position);if(reason)throw Error(reason);
+    if(review.command.plan.createdAt+review.command.plan.maxDelayMs<=Date.now())throw Error('Close review expired');
+    const request=this.localRead.closeTestnet(review.command);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
+  }
+  async reconcileReduction(position:Exposure){
+    if(this.fixtureMode)throw Error('Diagnostic execution is disabled');
+    const attempt=this.reductionAttempt(position);if(!attempt)throw Error('No unresolved close attempt');
+    const request=this.localRead.reconcileTestnet(attempt);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
+  }
   cancellationReason(order:VenueOrder):string|null {
     const selected=this.executionValue;
     if(this.fixtureMode)return 'Signing is disabled in diagnostic fixture mode';
@@ -202,11 +235,16 @@ export class TradingController {
   private executionQuoteRelease:(()=>void)|undefined;
   private ticketConsumers = 0;
   get ticketActive(){return this.ticketConsumers > 0;}
+  private quoteConsumers=0;
+  retainExecutionQuotes(){
+    this.quoteConsumers++;if(this.executionValue)void this.refreshExecution();let released=false;
+    return()=>{if(released)return;released=true;this.quoteConsumers=Math.max(0,this.quoteConsumers-1);
+      if(!this.quoteConsumers){this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;const data=this.draft.data;if(data)this.draft.updateQuote(this.draft.state.generation,data.spec.marketId,{...data.quote,asOf:0});}
+    };
+  }
   retainTicket(){
-    this.ticketConsumers++;this.publish();if(this.executionValue)void this.refreshExecution();let released=false;
-    return()=>{if(released)return;released=true;this.ticketConsumers=Math.max(0,this.ticketConsumers-1);
-      if(!this.ticketConsumers){this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;const data=this.draft.data;if(data)this.draft.updateQuote(this.draft.state.generation,data.spec.marketId,{...data.quote,asOf:0});}
-      this.publish();};
+    this.ticketConsumers++;const release=this.retainExecutionQuotes();this.publish();let released=false;
+    return()=>{if(released)return;released=true;this.ticketConsumers=Math.max(0,this.ticketConsumers-1);release();this.publish();};
   }
   async selectExecution(account:ExecutionAccount|null,base:BaseAsset='BTC'){
     if(!['BTC','ETH'].includes(base))throw Error('Select a supported execution perpetual');
@@ -238,7 +276,7 @@ export class TradingController {
       if(this.executionQuoteRelease&&this.draft.data)data.quote=this.draft.data.quote;
       if(!this.draft.updateData(generation,data))return;
       selected.data=data;selected.error=null;
-      if(selected.account.identity.venue==='lighter'&&this.ticketActive&&!this.executionQuoteRelease){
+      if(selected.account.identity.venue==='lighter'&&this.quoteConsumers>0&&!this.executionQuoteRelease){
         this.draft.updateQuote(generation,data.spec.marketId,{...data.quote,asOf:0});
         this.executionQuoteRelease=this.executionClient.watchLighterQuote(selected.account.environment,data.spec.marketId,update=>{
           if(this.dead||this.executionValue!==selected||!this.draft.data)return;

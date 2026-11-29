@@ -109,3 +109,23 @@ it('observing a terminal cancellation does not claim the position is flat or rel
  await client.connect(token,'testnet');const a=client.accounts[0].account;await client.cancelTestnet(a,cancelOrder(),'cancel-one');
  const result=await client.reconcileTestnet(client.orderAttempt(a,'456')!);expect(result.orderTerminal).toBe(true);expect(result.reconciledFlat).toBeUndefined();expect(client.activeIntent(a,'BTC')?.intentId).toBe('entry-open');client.disconnect();
 });
+it('retains unknown reductions across reconnect and permits another only after terminal observation',async()=>{
+ const state=testnetResponse(),position={symbol:'BTC',nativeMarketId:1,productKind:'perp',size:'0.04',entryPrice:'100000',notional:'4000',unrealizedPnl:'0'};state.accounts[0].snapshot.positions=[position] as any;
+ let posts=0,record:any;
+ const command:any={operation:'place',confirmation:'TESTNET',accountId:account.id,scope:'lighter:testnet:1',credentialScope:'lighter:testnet:1:key:2',idempotencyKey:'close-one',nativeMarketId:1,productKind:'perp',kind:'ioc',reduceOnly:true,size:'0.01',reviewedPositionSize:'0.04',plan:{base:'BTC'}};
+ const client=new LocalReadClient(async(url:any,init:any)=>{
+  if(init?.method==='POST'){posts++;if(String(url).endsWith('/v1/reconcile')){record={...record,orderTerminal:true};return new Response(JSON.stringify(record));}
+   record={...intentResult('unknown'),intentId:'close-one',operation:'place',risk:null,execution:{reduceOnly:true,kind:'ioc'}};(state.intents as any[]).push(record);throw Error('ACK lost');}
+  return new Response(JSON.stringify(state));
+ });
+ await client.connect(token,'testnet');const a=client.accounts[0].account;
+ expect((await client.closeTestnet(command)).status).toBe('unknown');client.disconnect();await client.connect(token,'testnet');
+ await expect(client.closeTestnet({...command,idempotencyKey:'close-two'})).rejects.toThrow(/exists/);expect(posts).toBe(1);
+ const result=await client.reconcileTestnet(client.reductionAttempt(a,1)!);expect(result.orderTerminal).toBe(true);expect(client.reductionAttempt(a,1)).toBeUndefined();expect(result.reconciledFlat).toBeUndefined();client.disconnect();
+});
+
+it('an acknowledged reduction still blocks a new entry until native terminal proof',async()=>{
+ const state=testnetResponse();(state.intents as any[]).push({...intentResult('acknowledged'),intentId:'close-pending',operation:'place',execution:{reduceOnly:true,kind:'ioc'},risk:null});
+ const client=new LocalReadClient(async()=>new Response(JSON.stringify(state)));await client.connect(token,'testnet');
+ expect(client.activeIntent(client.accounts[0].account,'BTC')?.intentId).toBe('close-pending');await expect(client.submitTestnet(command())).rejects.toThrow(/already exists/);client.disconnect();
+});

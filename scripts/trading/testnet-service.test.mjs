@@ -299,3 +299,21 @@ test('native Lighter cancellation uses no quote and terminal observation does no
   const liveRead=adapter.readAccount;adapter.readAccount=async()=>({...await liveRead(),asOf:Date.now()-15001});assert.equal((await request('/v1/reconcile',{accountId:a.id,intentId:'cancel-one'})).status,400);assert.equal(JSON.parse(await readFile(ledgerPath,'utf8')).intents['cancel-one'].reconciledFlat,undefined);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
+
+test('Lighter reductions retain single-flight ownership through restart and release only terminal close proof',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-native-reduction-')),a={...rehearsalAccounts()[2],mode:'read-only'},ledgerPath=join(directory,'ledger.json');let service,submissions=0,terminal=false,positionSize='0.04';
+ const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),ordersComplete:true,orders:[],positions:[{symbol:'BTC',nativeMarketId:1,productKind:'perp',size:positionSize}]}),readMarket:async()=>({spec:{venue:'lighter',environment:'testnet',base:'BTC',quote:'USDC',payoff:'linear',marketId:1,sizeDecimals:5,priceDecimals:1,significantFigures:null,minSize:'0.00001',minNotional:'10',maxLeverage:'5',makerFeeBps:'0',takerFeeBps:'0'},quote:{venue:'lighter',environment:'testnet',base:'BTC',bid:'100000',ask:'100001',asOf:Date.now()}}),submit:async intent=>{submissions++;assert.equal(intent.reduceOnly,true);assert.equal(intent.size,'0.01');throw Error('ACK lost');},reconcile:async()=>terminal?'terminal':'unknown',dispose(){}};
+ const selectedPort=port++,start=()=>createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
+ try{
+  service=await start();const request=(path,body)=>fetch(`http://127.0.0.1:${selectedPort}${path}`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const body={operation:'place',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),confirmation:'TESTNET',idempotencyKey:'close-one',nativeMarketId:1,productKind:'perp',kind:'ioc',reduceOnly:true,size:'0.01',reviewedPositionSize:'0.04',plan:{...testPlan(),side:'sell'}};
+  assert.equal((await request('/v1/commands',{...body,reviewedPositionSize:'0.05'})).status,400);assert.equal(submissions,0);
+  assert.equal((await (await request('/v1/commands',body)).json()).status,'unknown');await service.close();service=await start();
+  assert.equal((await request('/v1/commands',{...body,idempotencyKey:'close-two'})).status,400);assert.equal(submissions,1);
+  assert.equal((await request('/v1/commands',{...body,idempotencyKey:'entry-during-close',reduceOnly:false})).status,400);assert.equal(submissions,1);
+  let result=await (await request('/v1/reconcile',{accountId:a.id,intentId:'close-one'})).json();assert.equal(result.orderTerminal,undefined);
+  terminal=true;positionSize='0.03';result=await (await request('/v1/reconcile',{accountId:a.id,intentId:'close-one'})).json();assert.equal(result.orderTerminal,true);assert.equal(result.accountFlat,false);assert.equal(result.reconciledFlat,undefined);
+  assert.equal((await request('/v1/commands',{...body,idempotencyKey:'close-two'})).status,400);assert.equal(submissions,1);
+  assert.equal((await request('/v1/commands',{...body,idempotencyKey:'close-two',reviewedPositionSize:'0.03'})).status,200);assert.equal(submissions,2);
+ }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
+});

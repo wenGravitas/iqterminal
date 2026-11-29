@@ -349,7 +349,7 @@ export class TradingPanel implements IContentRenderer {
       leverageForm = document.createElement('div'); leverageForm.className = 'hl-leverage-form';
       leverageForm.append(field('Leverage', this.leverage), field('Margin mode', this.leverageMode), setLeverage);
       this.slippage.inputMode = 'numeric'; this.slippage.value = '50'; this.slippage.maxLength = 3;
-      if(this.view==='positions')leverageForm.append(field('Close slippage · bps', this.slippage));
+      if(this.view==='positions'){this.slippage.setAttribute('aria-label','Close slippage · bps');leverageForm.append(field('Close slippage · bps', this.slippage));}
       if(this.view==='trade'){
         const dialog=document.createElement('dialog');dialog.className='hl-settings hl-leverage-dialog';dialog.setAttribute('aria-label','BTC margin and leverage');
         const heading=document.createElement('h2');heading.textContent='BTC margin & leverage';
@@ -392,12 +392,12 @@ export class TradingPanel implements IContentRenderer {
 
     const signal = this.abort.signal;
     refresh.addEventListener('click', () => void this.perform(() => this.controller.refresh(), 'Account refresh requested'), { signal });
+    if(this.view==='trade'||this.view==='positions')this.slippage.addEventListener('input',()=>{if(this.state?.execution)this.controller.draft.edit({slippageBps:this.slippage.value});},{signal});
     if (this.view === 'trade') {
       identity!.querySelector<HTMLButtonElement>('[data-action="configure"]')!.addEventListener('click', () => void this.applyIdentity(), { signal });
       identity!.querySelector<HTMLButtonElement>('[data-action="disconnect"]')!.addEventListener('click', () => void this.perform(() => this.controller.disconnect(), 'Disconnected · account, attempt history and encrypted agent remain on this device'), { signal });
       this.inactivityMinutes.addEventListener('change', () => void this.changeInactivityTimeout(), { signal });
       orderForm!.addEventListener('submit', event => { event.preventDefault(); void this.reviewOrder(); }, { signal });
-      this.slippage.addEventListener('input',()=>{if(this.state?.execution)this.controller.draft.edit({slippageBps:this.slippage.value});},{signal});
       this.reduceOnly.addEventListener('change', () => { if (!this.triggerMode) this.nonTriggerReduceOnly = this.reduceOnly.checked; }, { signal });
       for (const control of [this.size, this.price]) control.addEventListener('input', () => {if(this.state.execution)this.controller.draft.edit({size:this.size.value,price:this.price.value});this.updateOrderReadouts(this.state);}, { signal });
       agent!.addEventListener('click', event => { const action = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-action]')?.dataset.action; if (action) void this.vaultAction(action); }, { signal });
@@ -411,6 +411,13 @@ export class TradingPanel implements IContentRenderer {
       }, { signal });
     }
     if (this.view === 'positions' || this.view === 'trade') leverageForm!.querySelector<HTMLButtonElement>('[data-action="leverage"]')!.addEventListener('click', () => void this.reviewLeverage(), { signal });
+    this.positions.addEventListener('click',event=>{
+      const action=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-local-close]');if(!action)return;
+      const position=this.state.execution?.data?.snapshot.positions.find(p=>String(p.nativeMarketId)===action.dataset.market);if(!position)return;
+      const value=action.dataset.localClose!;
+      const size=action.closest('tr')?.querySelector<HTMLInputElement>('[data-close-size]')?.value??'';
+      void this.localPositionAction(position,value==='check'?'check':value==='custom'?{size}:{percent:Number(value) as 25|50|75|100});
+    },{signal});
     this.orders.addEventListener('click', event => {
       const local=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-local-order-action]');
       if(local){const order=this.state.execution?.data?.snapshot.orders.find(o=>o.orderId===local.dataset.orderId);if(order)void this.localOrderAction(order,local.dataset.localOrderAction==='reconcile');return;}
@@ -422,7 +429,9 @@ export class TradingPanel implements IContentRenderer {
     this.confirmGuard.addEventListener('input', () => this.syncConfirm(), { signal });
     this.element.addEventListener('pointerdown', () => this.controller.activity(), { signal });
     this.element.addEventListener('keydown', () => this.controller.activity(), { signal });
-    if (this.view === 'trade') { this.setOrderKind('limit'); this.setOrderSide('buy');this.releaseTicket=this.controller.retainTicket();this.releaseDraft=this.controller.draft.subscribe(()=>{if(this.state?.execution)this.render(this.controller.state);}); }
+    if(this.view==='trade'){this.setOrderKind('limit');this.setOrderSide('buy');this.releaseTicket=this.controller.retainTicket();}
+    else if(this.view==='positions')this.releaseTicket=this.controller.retainExecutionQuotes();
+    if(this.view==='trade'||this.view==='positions')this.releaseDraft=this.controller.draft.subscribe(()=>{if(this.state?.execution)this.render(this.controller.state);});
   }
 
   init(params: IDockviewPanelProps) {
@@ -586,7 +595,28 @@ export class TradingPanel implements IContentRenderer {
     }else if(this.view==='account'){
       this.accountValues.replaceChildren(this.balanceRow('Equity',snapshot?.equity??null),this.balanceRow('Available collateral',snapshot?.availableMargin??null));
     }else if(this.view==='positions'){
-      this.positions.replaceChildren();for(const p of snapshot?.positions??[]){const row=document.createElement('tr');for(const v of [p.symbol,p.size,p.entryPrice,'—','—',p.unrealizedPnl,'Read-only']){const cell=document.createElement('td');cell.textContent=v;row.append(cell);}this.positions.append(row);}
+      if(document.activeElement!==this.slippage)this.slippage.value=this.controller.draft.state.slippageBps;
+      const scope=JSON.stringify([account.id,account.environment,account.identity]);
+      if(this.positions.dataset.executionScope!==scope){this.positions.replaceChildren();this.positions.dataset.executionScope=scope;}
+      const liveRows=new Set<string>();
+      for(const p of snapshot?.positions??[]){
+        const key=String(p.nativeMarketId);liveRows.add(key);
+        let row=this.positions.querySelector<HTMLTableRowElement>(`tr[data-native-market="${key}"]`);
+        if(!row){row=document.createElement('tr');row.dataset.nativeMarket=key;for(let i=0;i<7;i++)row.append(document.createElement('td'));this.positions.append(row);}
+        [p.symbol,p.size,p.entryPrice,'—','—',p.unrealizedPnl].forEach((v,i)=>row!.children[i].textContent=v);
+        const actions=row.children[6] as HTMLElement;actions.className='hl-native-position-actions';
+        if(account.environment==='testnet'&&account.identity.venue==='lighter'){
+          if(!actions.querySelector('[data-local-close]')){
+            actions.replaceChildren();const controls=document.createElement('div');controls.className='hl-position-close-actions';
+            for(const preset of ['25','50','75','100','custom','check']){const b=button(preset==='custom'?'Close size':preset==='check'?'Check close':`Close ${preset}%`);b.dataset.localClose=preset;b.dataset.market=key;controls.append(b);}
+            const input=document.createElement('input');input.inputMode='decimal';input.maxLength=64;input.placeholder=`Size · ${p.symbol}`;input.setAttribute('aria-label',`${p.symbol} custom close size`);input.dataset.closeSize='';input.style.width='90px';controls.insertBefore(input,controls.querySelector('[data-local-close="custom"]'));actions.append(controls,document.createElement('small'));
+          }
+          const attempt=this.controller.reductionAttempt(p),reason=this.controller.reductionReason(p);
+          for(const b of actions.querySelectorAll<HTMLButtonElement>('[data-local-close]')){const check=b.dataset.localClose==='check';b.hidden=check&&!attempt;b.disabled=check?state.executionDisabled||state.localExecution.submitting||!selected.authenticated:Boolean(reason);b.title=check?'Check the existing close without resending':reason??'Review a reduce-only IOC close';}
+          actions.querySelector('small')!.textContent=attempt?.message??'IQ does not change protective orders. Verify remaining coverage after closing.';
+        }else actions.textContent='Read-only';
+      }
+      for(const row of this.positions.querySelectorAll('tr'))if(!liveRows.has((row as HTMLElement).dataset.nativeMarket??''))row.remove();
       this.message.textContent=snapshot?(snapshot.positions.length?(selected.authenticated?'Positions from authenticated account state':'Last observed positions'):'No open positions'):'Waiting for account state';
     }else if(this.view==='open-orders'){
       this.orders.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
@@ -916,6 +946,15 @@ export class TradingPanel implements IContentRenderer {
     await this.perform(() => this.controller.setConfig(this.network.value as 'testnet' | 'mainnet', principal), 'Connected to public account data');
   }
 
+  private async localPositionAction(position:import('./foundation/domain').Exposure,amount:import('./position-close').CloseAmount|'check'){
+    if(this.confirmDialog.open)return;
+    try{
+      if(amount==='check'){const result=await this.controller.reconcileReduction(position);this.setMessage(result.message);return;}
+      const command=this.controller.prepareReduction(position,amount),account=this.state.execution!.account;
+      if(!await this.confirm('Close Lighter TESTNET position',`${executionIdentityDescription(account)} · ${position.symbol} perpetual #${command.nativeMarketId} · current signed position ${command.reviewedPositionSize} · reduce-only ${command.plan.side.toUpperCase()} ${command.size} ${position.symbol} · fixed IOC price bound ${command.plan.entry} USDC · slippage ${command.plan.slippageBps} bps. The order can fill partially or not at all. IQ does not change protective orders; native group rules may affect them. Inspect remaining position and protection after reconciliation.`,false,'TESTNET'))return;
+      const result=await this.controller.submitReduction(command.idempotencyKey);this.setMessage(result.message);
+    }catch(error){this.setMessage(error instanceof Error?error.message:'Position close unavailable');}
+  }
   private async localOrderAction(order:import('./foundation/domain').VenueOrder,reconcile:boolean){
     if(this.confirmDialog.open)return;
     try{
