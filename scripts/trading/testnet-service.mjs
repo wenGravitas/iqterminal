@@ -83,7 +83,7 @@ function lighterBridge(account, key, python) {
   const send = command => {
     const next = lane.catch(() => {}).then(() => new Promise((resolve, reject) => {
       if (dead) { reject(Error('Signer unavailable')); return; }
-      if (command.operation !== 'verify' && command.operation !== 'orders' && command.operation !== 'history' && command.operation !== 'cancel' && (!Number.isFinite(command.expiresAt) || command.expiresAt <= Date.now())) { reject(new PreDispatchRejectedError('Plan expired in signer queue')); return; }
+      if (command.operation !== 'activity' && command.operation !== 'verify' && command.operation !== 'orders' && command.operation !== 'history' && command.operation !== 'cancel' && (!Number.isFinite(command.expiresAt) || command.expiresAt <= Date.now())) { reject(new PreDispatchRejectedError('Plan expired in signer queue')); return; }
       const timer = setTimeout(() => { pending = null; child.kill(); dead = true; reject(Error('Signer timed out; outcome unknown')); }, 20_000);
       pending = { resolve, reject, timer }; child.stdin.write(`${JSON.stringify(command)}\n`);
     })); lane = next; return next;
@@ -150,7 +150,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if (operation !== 'cancel') {
       const market = await adapter.readMarket(plan?.base);
       if (body.reduceOnly === true) {
-        const position = snapshot.positions.find(p => p.symbol === plan.base), amount = new Decimal(body.size ?? '0');
+        const position = snapshot.positions.find(p => p.symbol === plan.base && (account.identity.venue !== 'lighter' || p.nativeMarketId === market.spec.marketId && p.productKind === 'perp')), amount = new Decimal(body.size ?? '0');
         if (!position || !amount.gt(0) || amount.gt(new Decimal(position.size).abs()) || (new Decimal(position.size).gt(0) ? plan.side !== 'sell' : plan.side !== 'buy')) throw Error('Reduce-only command exceeds confirmed position or uses wrong side');
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
           base: plan.base, side: plan.side, size: amount.toFixed(), price: plan.entry, kind: body.kind ?? 'ioc', reduceOnly: true, triggerPrice: body.triggerPrice, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
@@ -211,7 +211,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if (!authorizeRequest(request, token, origin, host)) { response.writeHead(403); response.end(JSON.stringify({ error: 'Loopback host, allowed origin and service authentication required' })); return; }
     try {
       if (request.method === 'GET' && request.url === '/v1/accounts') {
-        if(!accountRead)accountRead=Promise.all(configuration.accounts.map(async account => {const adapter=adapters.get(account.id);const verification=readOnly?await adapter.verifyCredential():undefined;return {account,verification,snapshot:await adapter.readAccount()};})).finally(()=>{accountRead=undefined;});
+        if(!accountRead)accountRead=Promise.all(configuration.accounts.map(async account => {const adapter=adapters.get(account.id);const verification=readOnly?await adapter.verifyCredential():undefined;const snapshot=await adapter.readAccount();if(readOnly){try{const activity=await adapter.readRecentActivity();snapshot.fills=activity.fills;snapshot.orderHistory=activity.orders;snapshot.historyCoverage=activity.coverage;}catch{snapshot.historyCoverage={fillsMore:true,ordersMore:true,asOf:0,error:'Recent activity unavailable; account and working orders remain separate'};}}return {account,verification,snapshot};})).finally(()=>{accountRead=undefined;});
         const state=await accountRead;
         response.end(JSON.stringify({ environment: readOnly?'mainnet':'testnet', executionEnabled:!readOnly, accounts: state, intents: Object.values(ledger.intents) })); return;
       }

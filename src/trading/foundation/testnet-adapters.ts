@@ -1,3 +1,4 @@
+import {normalizeLighterOrders,normalizeLighterFills} from './lighter-normalization.ts';
 import Decimal from 'decimal.js';
 import { ExchangeClient, HttpTransport, InfoClient } from '@nktkas/hyperliquid';
 import type { AbstractWallet } from '@nktkas/hyperliquid/signing';
@@ -7,13 +8,13 @@ import { PublicTradingAdapter, ReadBudget, VENUE_ENDPOINTS } from './public-adap
 import { validateInstrumentOrder } from './risk.ts';
 
 export interface LighterSignerCommand {
-  operation: 'place' | 'modify' | 'cancel' | 'orders' | 'history' | 'verify'; accountIndex: number; apiKeyIndex: number;
+  operation: 'place' | 'modify' | 'cancel' | 'orders' | 'history' | 'verify' | 'activity'; accountIndex: number; apiKeyIndex: number;
   marketId?: number; clientOrderIndex?: string; orderIndex?: string;
   baseAmount?: string; price?: string; isAsk?: boolean; kind?: OrderIntent['kind']; reduceOnly?: boolean; triggerPrice?: string;
   expiresAt?: number;
 }
 export interface LighterKeyVerification {accountIndex:number;apiKeyIndex:number;verifiedAt:number;marketIds:number[];series:{creator_account_index:number;tag:string}[];allowedIps:string[];validUntil:number}
-export interface LighterSignerResponse { verification?:LighterKeyVerification; nextCursor?:string|null; code: number; transactionId?: string; orders?: unknown[]; message?: string; limits?: { user_tier_name: string; current_maker_fee_tick: number; current_taker_fee_tick: number } }
+export interface LighterSignerResponse { verification?:LighterKeyVerification; nextCursor?:string|null;trades?:unknown[];fillsCursor?:string|null; code: number; transactionId?: string; orders?: unknown[]; message?: string; limits?: { user_tier_name: string; current_maker_fee_tick: number; current_taker_fee_tick: number } }
 export type LighterSignerTransport = (command: LighterSignerCommand) => Promise<LighterSignerResponse>;
 export class PreDispatchRejectedError extends Error {}
 export function assertIntentDeadline(intent: Pick<OrderIntent, 'expiresAt'>) {
@@ -131,23 +132,23 @@ export class LighterAuthenticatedReadAdapter extends PublicTradingAdapter {
     const snapshot = await super.readAccount(signal, emergency);
     const result = await this.signed({ operation: 'orders', ...this.scope() }, emergency);
     if (result.code !== 200 || !Array.isArray(result.orders) || result.orders.length > 512 || result.nextCursor) throw Error('Authenticated Lighter open-order reconciliation failed');
-    const metadata = result.orders.length ? await this.request('/api/v1/orderBooks', undefined, signal, emergency) as Record<string, any> : { order_books: [] };
-    snapshot.orders = result.orders.map((value: any) => {
-      const identity = this.account.identity;
-      const kind = value.market_kind === 'perps' ? 'perp' : value.market_kind === 'spot' ? 'spot' : null;
-      const markets = metadata.order_books?.filter((m: any) => m.market_id === value.market_index && m.market_type === kind && m.symbol === value.market_symbol);
-      if (identity.venue !== 'lighter' || value.owner_account_index !== identity.accountIndex || !kind || markets?.length !== 1
-        || !Number.isSafeInteger(value.order_index) || !Number.isSafeInteger(value.client_order_index)
-        || typeof value.is_ask !== 'boolean' || typeof value.reduce_only !== 'boolean'
-        || !new Decimal(value.remaining_base_amount).isFinite() || !new Decimal(value.price).gt(0)) throw Error('Authenticated Lighter order account or native market identity is unverified');
-      return { accountId: this.account.id, symbol: value.market_symbol, orderId: String(value.order_index), clientOrderId: String(value.client_order_index),
-        nativeMarketId: value.market_index, productKind: kind, nativeType: value.type, nativeTimeInForce: value.time_in_force,
-        size: String(value.remaining_base_amount), price: String(value.price), side: value.is_ask ? 'sell' as const : 'buy' as const, reduceOnly: value.reduce_only, status: String(value.status) };
-    });
+    snapshot.orders=normalizeLighterOrders(this.account,result.orders,result.orders.length?await this.lighterMarkets(signal,emergency):[]);
     snapshot.ordersComplete = true;snapshot.fillsComplete=false; snapshot.permission = 'read-only';
     snapshot.tier = result.limits?.user_tier_name ?? 'unverified';
     snapshot.imposedDelayMs = /^standard$/i.test(snapshot.tier) ? 300 : null;
     return snapshot;
+  }
+  private activityAttemptAt:number|null=null;
+  private activity?:{at:number;fills:ExecutionSnapshot['fills'];orders:VenueOrder[];coverage:NonNullable<ExecutionSnapshot['historyCoverage']>};
+  async readRecentActivity(signal?:AbortSignal){
+    if(this.activity&&Date.now()-this.activity.at<60_000)return this.activity;
+    if(this.activityAttemptAt!==null&&Date.now()-this.activityAttemptAt<60_000)throw Error('Recent activity retry is bounded to once per minute');
+    this.activityAttemptAt=Date.now();
+    const result=await this.signed({operation:'activity',...this.scope()});
+    if(result.code!==200||!Array.isArray(result.orders)||result.orders.length>100||!Array.isArray(result.trades)||result.trades.length>100)throw Error('Lighter recent activity unavailable');
+    for(const cursor of [result.nextCursor,result.fillsCursor])if(cursor!=null&&(typeof cursor!=='string'||cursor.length>4096))throw Error('Invalid Lighter history cursor');
+    const markets=result.orders.length||result.trades.length?await this.lighterMarkets(signal):[];
+    const at=Date.now();this.activity={at,fills:normalizeLighterFills(this.account,result.trades,markets),orders:normalizeLighterOrders(this.account,result.orders,markets,true),coverage:{fillsMore:Boolean(result.fillsCursor),ordersMore:Boolean(result.nextCursor),asOf:at}};return this.activity;
   }
   async verifyCredential():Promise<LighterKeyVerification>{
     const result=await this.signed({operation:'verify',...this.scope()}),v=result.verification,i=this.account.identity;
@@ -168,6 +169,7 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
     if(account.environment!=='testnet')throw Error('Lighter signer is testnet-only');
   }
   override async readAccount(signal?:AbortSignal,emergency=false){const snapshot=await super.readAccount(signal,emergency);snapshot.permission='testnet-authorized';return snapshot;}
+  private assertOrderIndex(order:VenueOrder){if(!/^\d{1,19}$/.test(order.orderId)||BigInt(order.orderId)>9223372036854775807n)throw new PreDispatchRejectedError('Native order ID exceeds verified signer range');}
   private command(intent: OrderIntent, spec: InstrumentSpec): LighterSignerCommand {
     if (!/^\d{1,15}$/.test(intent.clientOrderId) || new Decimal(intent.clientOrderId).gt('281474976710655')) throw Error('Lighter client index must fit 48 bits');
     return { operation: 'place', ...this.scope(), marketId: spec.marketId, clientOrderIndex: intent.clientOrderId,
@@ -186,7 +188,7 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
     return this.result(intent.id, await this.signed(this.command(intent, spec)));
   }
   override async modify(intent: OrderIntent, order: VenueOrder) {
-    assertOrderScope(this.account, order);
+    assertOrderScope(this.account, order);this.assertOrderIndex(order);
     const { spec } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec);
     if (order.symbol !== intent.base || order.productKind !== 'perp' || order.nativeMarketId !== spec.marketId || order.reduceOnly !== intent.reduceOnly || order.side !== intent.side) throw Error('Modification cannot change account, native product, market, direction or reduction scope');
     const nativeKind = order.nativeType === 'limit' ? order.nativeTimeInForce === 'post-only' ? 'post-only' : order.nativeTimeInForce === 'immediate-or-cancel' ? 'ioc' : order.nativeTimeInForce === 'good-till-time' ? 'limit' : null
@@ -197,10 +199,10 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
     return this.result(intent.id, await this.signed({ ...this.command(intent, spec), operation: 'modify', orderIndex: order.orderId }), order.orderId);
   }
   override async cancel(order: VenueOrder, intentId: string) {
-    assertOrderScope(this.account, order); await this.readPublicAccount(undefined, true);
+    assertOrderScope(this.account, order);this.assertOrderIndex(order); await this.readPublicAccount(undefined, true);
     if (!['BTC', 'ETH'].includes(order.symbol) || order.productKind !== 'perp' || !Number.isSafeInteger(order.nativeMarketId)) throw Error('Uncertified cancellation instrument');
     // Do not require healthy quotes to cancel a known native market order.
-    const data = await this.request('/api/v1/orderBooks', undefined, undefined, true) as Record<string, any>, market = data.order_books?.find((x: any) => x.symbol === order.symbol && x.market_type === 'perp' && x.market_id === order.nativeMarketId);
+    const markets=await this.lighterMarkets(undefined,true), market = markets.find((x: any) => x.symbol === order.symbol && x.market_type === 'perp' && x.market_id === order.nativeMarketId);
     if (!market) throw Error('Native cancel market mapping unavailable');
     return this.result(intentId, await this.signed({ operation: 'cancel', ...this.scope(), marketId: market.market_id, orderIndex: order.orderId }, true), order.orderId);
   }

@@ -82,6 +82,19 @@ class BridgeConformance(unittest.TestCase):
             self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
             self.assertTrue(result["unknown"])
 
+    def test_json_preserves_exact_native_uint64_identifiers(self):
+        result = bridge.exact_ids({"order_index": 18446744073709551615, "client_order_index": 123}, ("order_index", "client_order_index"))
+        self.assertEqual(result["order_index"], "18446744073709551615")
+        self.assertEqual(result["client_order_index"], "123")
+        with self.assertRaises(RuntimeError):
+            bridge.exact_ids({"order_index": 1.5}, ("order_index",))
+
+    def test_unsupported_order_index_never_reaches_signed_native_integer(self):
+        for operation in ("modify", "cancel"):
+            calls, result = self.execute(self.command(operation=operation, orderIndex="18446744073709551615"))
+            self.assertEqual(result["code"], 400)
+            self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
+
     def test_mainnet_read_only_profile_cannot_dispatch_mutations(self):
         for operation in ("place", "modify", "cancel", "withdraw", "set_api_key_restrictions"):
             calls, result = self.execute(self.command(operation=operation), profile="mainnet-read-only")

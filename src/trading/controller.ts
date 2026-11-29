@@ -166,8 +166,8 @@ export class TradingController {
     try{
       const useLocal=this.localRead.connected&&Boolean(this.localRead.find(selected.account));
       const [data]=await Promise.all([this.executionClient.read(selected.account,selected.base),useLocal?this.localRead.refresh():Promise.resolve()]);
-      if(useLocal){const entry=this.localRead.find(selected.account);if(!entry)throw Error('Selected account is no longer verified by the local service');data.snapshot=structuredClone(entry.snapshot);}
-      else if(selected.data?.snapshot.orders.length)data.snapshot.orders=selected.data.snapshot.orders;
+      if(useLocal){const entry=this.localRead.find(selected.account);if(!entry)throw Error('Selected account is no longer verified by the local service');data.snapshot=structuredClone(entry.snapshot);if(data.snapshot.historyCoverage?.error&&selected.data){data.snapshot.fills=selected.data.snapshot.fills;data.snapshot.orderHistory=selected.data.snapshot.orderHistory;}}
+      else if(selected.data){data.snapshot.orders=selected.data.snapshot.orders;data.snapshot.fills=selected.data.snapshot.fills;data.snapshot.orderHistory=selected.data.snapshot.orderHistory;data.snapshot.historyCoverage={fillsMore:true,ordersMore:true,asOf:selected.data.snapshot.historyCoverage?.asOf??0,error:'Authenticated history is disconnected; showing last observed rows'};}
       selected.authenticated=useLocal;
       if(this.dead||this.executionValue!==selected)return;
       // Once streaming owns BBO, an older REST read cannot refresh or overwrite it.

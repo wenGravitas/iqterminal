@@ -136,3 +136,21 @@ Verification on Node 22.22.0 / Pi:
 - Narrow screenshot inspected; the account section and ticket retain the native compact theme. This is a fixture workflow, not real credential acceptance or a foreground performance measurement.
 
 No real service credentials were supplied or loaded, no deployment occurred, and no mutation was sent. Remaining work includes fills/history, native position identity review, execution/protection lifecycle, production connectivity and release qualification.
+
+## Native positions and bounded recent activity
+
+Lighter positions now carry their native market ID and perpetual product, validated against venue metadata with sign and duplicate checks. Metadata is retained for 60 seconds per existing adapter. The chart and selected position readout match the native execution market; the testnet reduce-only service also requires that exact identity. A regression reproduced the previous same-symbol/wrong-native-market reduction being accepted and now passes.
+
+The local read-only service adds the latest 100 inactive orders and 100 trade rows through the pinned SDK. Requests are authenticated, bounded by native endpoint limits and explicit timeouts, and activity refresh/retry is limited to once per minute. Continuation flags remain visible; neither an empty page nor absence of a continuation is presented as a complete historical ledger. Activity failure does not invalidate a successful current-account/working-order read; the UI retains prior activity rows with an unavailable status. Self-matches retain separate buy/sell identities.
+
+Python serializes native order/trade IDs as decimal strings before JSON, preserving uint64 values. Read IDs beyond the SDK's signed-int64 mutation range remain displayable, but cancel/modify rejects them before native signing. This range follows the pinned SDK `ctypes.c_longlong` cancel/modify arguments. Current trigger prices are retained independently of execution-limit prices for stop-loss/take-profit market and limit variants; chart lines use the trigger price and the incumbent stop/target colors. A focused trigger regression failed before this correction.
+
+Recent fills and order history now appear in the existing bottom tabs. Fill fee amounts are explicitly unavailable: the SDK exposes fee integers without sufficient unit documentation to qualify a conversion here. No zero fee is invented. The official `AccountPosition`, `Trade`, `Orders`, `Trades` and order API schemas at the pinned SDK revision are the contract sources. A genuine public mainnet `trades` request verified native BTC market 1, string IDs, millisecond timestamps and a continuation cursor. It was not an authenticated account query.
+
+Validation on Node 22.22.0:
+
+- `pnpm test:trading:foundation`: 92 TypeScript, 24 service/ownership and 11 Python tests passed. Covers native position/product mismatches, wrong-account and duplicate fills, uint64 preservation, signer range rejection, bounded activity retry, conditional trigger prices and native reduce-only scope.
+- `pnpm typecheck` and `pnpm build`: passed; existing bundle-size advisory remains.
+- Isolated ticket browser workflow passed, including recent-fill fee-unavailable labeling, partial-history status and exact display of order ID `18446744073709551615` in the existing order-history tab. Existing ResizeObserver warning remains. Account activity responses are fixtures, not authenticated venue acceptance.
+
+No real account history, fees or protection lifecycle has been qualified; no deployment or mutation occurred. Mainnet execution, full account recovery qualification, performance measurements and release work remain unfinished.

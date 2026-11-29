@@ -113,6 +113,11 @@ describe('Lighter native signing representation and identity', () => {
     expect(sent[0]).toMatchObject({ operation: 'orders', accountIndex: 2, apiKeyIndex: 2 }); expect(sent[1]).toMatchObject({ operation: 'modify', orderIndex: '12', accountIndex: 2 });
     await expect(adapter.modify(intent(account), known(real(2)))).rejects.toThrow(/another account/);
   });
+  it('never wraps uint64 read identities into the native signed order index',async()=>{
+    const account=real(2),transport=vi.fn(),adapter=new LighterTestnetAdapter(account,transport,lighterFetch(account),new ReadBudget());
+    await expect(adapter.cancel({...known(account),orderId:'18446744073709551615'},'cancel')).rejects.toThrow('verified signer range');
+    await expect(adapter.modify(intent(account),{...known(account),orderId:'18446744073709551615'})).rejects.toThrow('verified signer range');expect(transport).not.toHaveBeenCalled();
+  });
   it('rejects over-precision and master-account index substitution before signing', async () => {
     const account = real(2), transport = vi.fn(async () => ({ code: 200 })), adapter = new LighterTestnetAdapter(account, transport, lighterFetch(account), new ReadBudget()); vi.spyOn(adapter, 'readMarket').mockResolvedValue(market(account));
     await expect(adapter.submit({ ...intent(account), size: '0.000001' })).rejects.toThrow(/precision/);

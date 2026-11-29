@@ -563,7 +563,7 @@ export class TradingPanel implements IContentRenderer {
       this.price.setAttribute('aria-label',`${base} order limit price`);this.size.setAttribute('aria-label',`${base} order size`);
       this.marketPrice.textContent=format(p.entry);this.orderMark.textContent=format(data?.quote.mark??null);
       this.orderValue.textContent=format(p.notional);this.withdrawableValue.textContent=format(snapshot?.availableMargin??null);
-      const position=snapshot?.positions.find(p=>p.symbol===base);this.positionValue.textContent=position?`${position.size} ${base}`:snapshot?'FLAT':'—';
+      const position=snapshot?.positions.find(p=>p.symbol===base&&(account.identity.venue!=='lighter'||p.nativeMarketId===data?.spec.marketId&&p.productKind==='perp'));this.positionValue.textContent=position?`${position.size} ${base}`:snapshot?'FLAT':'—';
       this.leverageReadout.disabled=true;this.marginReadout.disabled=true;this.leverageReadout.textContent=snapshot?.leverageByInstrument?.[base]?`${snapshot.leverageByInstrument[base]}x leverage`:'Leverage unavailable';this.marginReadout.textContent=snapshot?.marginMode==='cross'?'Cross':snapshot?.marginMode==='unified'?'Unified':'Margin unavailable';this.networkReadout.textContent=account.environment.toUpperCase();
       this.connectButton!.hidden=true;this.size.placeholder='Amount';this.element.querySelector<HTMLElement>('.hl-order-controls')!.hidden=true;
       const markCaption=this.orderMark.previousElementSibling;if(markCaption)markCaption.textContent=`${base} mark · USDC`;
@@ -579,11 +579,15 @@ export class TradingPanel implements IContentRenderer {
       this.message.textContent=snapshot?(snapshot.positions.length?(selected.authenticated?'Positions from authenticated account state':'Last observed positions'):'No open positions'):'Waiting for account state';
     }else if(this.view==='open-orders'){
       this.orders.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
-      for(const order of snapshot?.orders??[]){const row=document.createElement('tr');for(const value of [`${order.symbol} · ${order.productKind} · ${order.side} ${order.size} @ ${order.price} · #${order.orderId}`,order.status,snapshot?.ordersComplete?'Verified':'Last observed · unverified','Read-only']){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}this.orders.append(row);}
+      for(const order of snapshot?.orders??[]){const row=document.createElement('tr');for(const value of [`${order.symbol} · ${order.productKind} · ${order.side} ${order.size} · ${order.nativeType??'order'} ${order.triggerPrice?`trigger ${order.triggerPrice}`:`@ ${order.price}`} · #${order.orderId}`,order.status,snapshot?.ordersComplete?'Verified':'Last observed · unverified','Read-only']){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}this.orders.append(row);}
       this.message.textContent=snapshot?.ordersComplete?(snapshot.orders.length?'Authenticated working orders · trading locked':'No working orders in the authenticated snapshot'):'Authenticated working-order coverage unavailable; retained rows are last observed';
     }else{
-      this.message.textContent=selected.authenticated?'Fill and order history are not yet provided by this authenticated service. Working orders are available in Open orders.':'Authenticated orders and fills require the local service. An empty public response does not establish a complete order history.';
+      const coverage=snapshot?.historyCoverage;
       this.orders.replaceChildren();this.fills.replaceChildren();this.attempts.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
+      if(this.view==='trade-history')for(const fill of snapshot?.fills??[]){const row=document.createElement('tr');for(const text of [`${fill.symbol} · ${fill.productKind} · ${fill.side}`,`${fill.size} @ ${fill.price} · fee ${fill.fee??'unavailable'} · #${fill.orderId}`,new Date(fill.time).toLocaleString()]){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}this.fills.append(row);}
+      else for(const order of snapshot?.orderHistory??[]){const row=document.createElement('tr');for(const text of [`${order.symbol} · ${order.productKind} · ${order.side} · #${order.orderId} · filled ${order.filledSize} / ${order.initialSize} @ ${order.price}`,`${order.status} · Read-only`]){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}this.attempts.append(row);}
+      this.message.textContent=coverage?.error??(coverage?`Recent ${this.view==='trade-history'?'fills':'orders'} · up to 100 venue rows · ${(this.view==='trade-history'?coverage.fillsMore:coverage.ordersMore)?'older history exists':'no continuation returned'} · refreshed ${new Date(coverage.asOf).toLocaleTimeString()}. This is not a complete historical ledger.`:'Authenticated recent history is unavailable; connect the local service.');
+
     }
   }
 

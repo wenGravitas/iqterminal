@@ -28,21 +28,21 @@ export interface InstrumentSpec {
   minSize: string; minNotional: string; maxLeverage: string;
   makerFeeBps: string; takerFeeBps: string; capabilities: VenueCapabilities;
 }
-export interface Exposure { symbol: string; size: string; entryPrice: string; notional: string; unrealizedPnl: string }
+export interface Exposure { nativeMarketId?:number;productKind?:'perp'|'spot';symbol: string; size: string; entryPrice: string; notional: string; unrealizedPnl: string }
 export interface VenueOrder {
   accountId: string; symbol: string; orderId: string; clientOrderId: string | null;
   size: string; price: string; side: Side; reduceOnly: boolean; status: string;
   nativeMarketId?: number; productKind?: 'perp' | 'spot';
-  nativeType?: string; nativeTimeInForce?: string;
+  nativeType?: string; nativeTimeInForce?: string;triggerPrice?:string;initialSize?:string;filledSize?:string;updatedAt?:number;
 }
 export interface Fill {
   accountId: string; id: string; orderId: string; symbol: string; side: Side;
-  size: string; price: string; fee: string; time: number;
+  size: string; price: string; fee: string|null; time: number;nativeMarketId?:number;productKind?:'perp'|'spot';
 }
 export interface ExecutionSnapshot {
   accountId: string; scope: string; environment: Environment; venue: Venue; asOf: number;
   equity: string; availableMargin: string; grossNotional: string; positions: Exposure[];
-  orders: VenueOrder[]; fills: Fill[]; ordersComplete: boolean; fillsComplete?:boolean;
+  orders: VenueOrder[]; fills: Fill[]; ordersComplete: boolean; fillsComplete?:boolean;orderHistory?:VenueOrder[];historyCoverage?:{fillsMore:boolean;ordersMore:boolean;asOf:number;error?:string};
   tier: string; marginMode: 'cross' | 'unified' | 'unknown'; imposedDelayMs: number | null;
   permission: 'read-only' | 'testnet-authorized' | 'simulated';
   leverageByInstrument?: Partial<Record<BaseAsset, string>>;

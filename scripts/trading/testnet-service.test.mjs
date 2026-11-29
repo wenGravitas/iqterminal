@@ -201,3 +201,15 @@ test('mainnet read-only service verifies credentials and exposes no mutation rou
   adapter.verifyCredential=async()=>{throw Error('Key restrictions unavailable');};assert.equal((await request('/v1/accounts')).status,400);assert.equal(read,1);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
+
+test('Lighter reduction uses exact native position identity rather than a matching display symbol',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-native-reduce-')),a={...rehearsalAccounts()[2],mode:'read-only'};
+ let service,marketId=99,mutations=0;
+ const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',ordersComplete:true,positions:[{symbol:'BTC',nativeMarketId:marketId,productKind:'perp',size:'0.01'}]}),readMarket:async()=>({spec:{marketId:1},quote:{}}),submit:async intent=>{mutations++;return {intentId:intent.id,status:'acknowledged',orderId:'1',transactionId:null,message:'Fixture'};},dispose(){}};
+ try{
+  const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath:join(directory,'ledger.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
+  const request=id=>fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'place',accountId:a.id,idempotencyKey:id,confirmation:'TESTNET',reduceOnly:true,size:'0.005',plan:{...testPlan(),side:'sell'}})});
+  const wrong=await request('wrong-market');assert.equal(wrong.status,400);assert.equal(mutations,0);
+  marketId=1;assert.equal((await request('correct-market')).status,200);assert.equal(mutations,1);
+ }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
+});

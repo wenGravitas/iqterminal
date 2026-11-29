@@ -34,6 +34,15 @@ const budgets = new Map<string, ReadBudget>();
 export class PublicTradingAdapter implements TradingAdapter {
   private abort = new AbortController();
   private endpoint: string;
+  private lighterMetadata?:{at:number;markets:Row[]};
+  protected async lighterMarkets(signal?:AbortSignal,emergency=false){
+    if(this.lighterMetadata&&Date.now()-this.lighterMetadata.at<60_000)return this.lighterMetadata.markets;
+    const payload=row(await this.request('/api/v1/orderBooks',undefined,signal,emergency));
+    if(!Array.isArray(payload.order_books)||payload.order_books.length>10000)throw Error('Lighter native catalogue unavailable');
+    const markets=payload.order_books as Row[];
+    if(markets.some(m=>!Number.isSafeInteger(m.market_id)||m.market_id<0||typeof m.symbol!=='string'||!m.symbol||!['perp','spot'].includes(m.market_type))||new Set(markets.map(m=>m.market_id)).size!==markets.length)throw Error('Ambiguous Lighter native catalogue');
+    this.lighterMetadata={at:Date.now(),markets};return markets;
+  }
   constructor(readonly account: ExecutionAccount, private fetcher: typeof fetch = fetch, private budget?: ReadBudget) {
     validateAccount(account);
     if (account.mode !== 'read-only') throw Error('Public adapter requires an explicitly read-only account');
@@ -81,10 +90,15 @@ export class PublicTradingAdapter implements TradingAdapter {
     const a = rows(row(await this.request(`/api/v1/account?by=index&value=${identity.accountIndex}`, undefined, signal, emergency)).accounts)
       .find(a => a.account_index === identity.accountIndex);
     if (!a || String(a.l1_address).toLowerCase() !== identity.owner.toLowerCase()) throw Error('Lighter account index does not belong to the configured L1 owner');
+    const active=rows(a.positions).filter(p=>!new Decimal(decimal(p.position,'position')).isZero());
+    const markets=active.length?await this.lighterMarkets(signal,emergency):[];
+    const positions=active.map(p=>{const matches=markets.filter(m=>m.market_id===p.market_id&&m.market_type==='perp'&&m.symbol===p.symbol);
+      if(matches.length!==1||![1,-1].includes(p.sign)||new Decimal(p.position).lt(0))throw Error('Lighter position native market or sign is unverified');
+      return {symbol:String(p.symbol),nativeMarketId:p.market_id,productKind:'perp' as const,size:new Decimal(p.position).mul(p.sign).toFixed(),entryPrice:decimal(p.avg_entry_price,'entry'),notional:decimal(p.position_value,'notional'),unrealizedPnl:decimal(p.unrealized_pnl,'PnL')};});
+    if(new Set(positions.map(p=>p.nativeMarketId)).size!==positions.length)throw Error('Duplicate native Lighter position');
     return { ...common, asOf: Date.now(), equity: decimal(a.total_asset_value, 'total account value'), availableMargin: decimal(a.available_balance, 'available balance'),
       grossNotional: Decimal.sum(0, ...rows(a.positions).map(p => new Decimal(decimal(p.position_value, 'position value')).abs())).toFixed(),
-      positions: rows(a.positions).filter(p => !new Decimal(decimal(p.position, 'position')).isZero()).map(p => ({ symbol: String(p.symbol),
-        size: new Decimal(decimal(p.position, 'size')).mul(p.sign === -1 ? -1 : 1).toFixed(), entryPrice: decimal(p.avg_entry_price, 'entry'), notional: decimal(p.position_value, 'notional'), unrealizedPnl: decimal(p.unrealized_pnl, 'PnL') })),
+      positions,
       orders: [], fills: [], ordersComplete: false, fillsComplete: false,
       tier: 'unverified (no automatic tier change)', marginMode: a.account_trading_mode === 1 ? 'unified' : a.account_trading_mode === 0 ? 'cross' : 'unknown', imposedDelayMs: null };
   }
@@ -104,7 +118,7 @@ export class PublicTradingAdapter implements TradingAdapter {
         // Conservative base taker estimate; account-specific fee tiers require signed acceptance.
         makerFeeBps: '1.5', takerFeeBps: '4.5', capabilities }, quote };
     }
-    const books = rows(row(await this.request('/api/v1/orderBooks', undefined, signal)).order_books)
+    const books = (await this.lighterMarkets(signal))
       .filter(x => x.symbol === base && x.market_type === 'perp' && x.status === 'active');
     if (books.length !== 1) throw Error(`Expected one active native Lighter ${base}/USDC perpetual; found ${books.length}`);
     const b = books[0], marketId = integer(b.market_id, 'market index');

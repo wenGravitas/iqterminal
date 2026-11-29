@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:browser": "playwright test",
     "test:trading:browser": "VITE_DIAGNOSTICS=1 pnpm build && pnpm exec playwright test tests/browser/hyperliquid-trading.spec.ts",
-    "test:trading:foundation": "vitest run tests/trading-foundation.test.ts tests/trading-foundation-adapters.test.ts tests/lighter-account-discovery.test.ts tests/order-draft.test.ts tests/lighter-quote-book.test.ts tests/lighter-quote-stream.test.ts tests/lighter-quote-client.test.ts tests/lighter-local-read.test.ts --maxWorkers=2 && node --experimental-strip-types --experimental-transform-types --test --test-concurrency=1 scripts/trading/testnet-service.test.mjs scripts/trading/execution-ownership.test.mjs && python3 scripts/trading/lighter-signing-worker.test.py",
+    "test:trading:foundation": "vitest run tests/trading-foundation.test.ts tests/trading-foundation-adapters.test.ts tests/lighter-account-discovery.test.ts tests/order-draft.test.ts tests/lighter-quote-book.test.ts tests/lighter-quote-stream.test.ts tests/lighter-quote-client.test.ts tests/lighter-local-read.test.ts tests/lighter-activity.test.ts --maxWorkers=2 && node --experimental-strip-types --experimental-transform-types --test --test-concurrency=1 scripts/trading/testnet-service.test.mjs scripts/trading/execution-ownership.test.mjs && python3 scripts/trading/lighter-signing-worker.test.py",
     "trading:testnet:service": "node --experimental-strip-types --experimental-transform-types scripts/trading/testnet-service.mjs",
     "trading:probe": "node --experimental-strip-types --experimental-transform-types scripts/trading/read-only-probe.mjs",
     "probe:hyperliquid-reconnect": "node scripts/hyperliquid-public-reconnect-probe.mjs",
