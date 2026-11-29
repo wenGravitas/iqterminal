@@ -11,7 +11,9 @@ const admissible=(coverage:MatrixCoverage)=>knownCoverage(coverage)||coverage===
  * Only live, fresh, covered source amounts enter a combined number. */
 export function projectOrderBook(columns:readonly DepthMatrixColumn[],selected:readonly string[],width:string,anchor:MatrixReferenceAnchor|undefined,now:number):OrderBookProjection {
  const sources=[...new Set(selected)].slice(0,8),bySource=new Map(columns.map(c=>[c.source,c]));
- const live=(c:DepthMatrixColumn|undefined)=>!!c&&!!depthMatrixSourceDefinition(c.source)?.supported&&c.state==='live'&&c.lastAt>0&&now-c.lastAt<=5000&&now-c.lastAt>=-1000;
+ const reference=depthMatrixSourceDefinition(anchor?.source??sources[0]??'');
+ const base=reference?.base??'BTC',quote=reference?.quote??'USDT';
+ const live=(c:DepthMatrixColumn|undefined)=>{const definition=c&&depthMatrixSourceDefinition(c.source);return !!c&&!!definition?.supported&&c.quantityUnit===(definition.base??'BTC')&&c.notionalUnit===(definition.quote??'USDT')&&c.quantityUnit===base&&c.notionalUnit===quote&&c.state==='live'&&c.lastAt>0&&now-c.lastAt<=5000&&now-c.lastAt>=-1000;};
  const grids=new Map(sources.map(id=>[id,new Map((bySource.get(id)?.rows??[]).map(r=>[r.index,r]))]));
  const cumulative=new Map(sources.map(id=>{
   const c=bySource.get(id),p=c?.cumulative;

@@ -565,3 +565,7 @@ Tracing confirmed staging depth routing uses Spot/Perpetual to choose incumbent 
 ### Freshness-gated shared stream depth access
 
 The existing worker-owned Lighter stream now exposes native depth only for an actively owned book with accepted snapshot and observation age 0–5 seconds. It returns venue/environment/native market ID/nonce/as-of and bounded copied levels; no extra socket or subscription is opened by reading. Gaps clear availability, reconnect requires a new snapshot, and final consumer disposal removes access. Nine focused book/stream tests plus typecheck passed. This is worker API preparation only, not Order Book widget routing or real depth completeness acceptance. Retained invalid kernel state cannot be mistaken for live through this API. Deployed product is unchanged.
+
+### Order Book base/quote aggregation boundary
+
+Depth columns/source definitions can now carry BTC/ETH and USDT/USDC unit identity while legacy sources default to BTC/USDT. Before adding Lighter routing, the common Order Book projection now requires each live contribution to match both its registered source units and the selected reference context. It never silently adds ETH to BTC or USDC to USDT totals. A regression failed before the fix (mismatched source remained live), then all 24 Order Book/matrix tests and typecheck passed. Incompatible contributions remain explicit lower-bound/unknown coverage. No ETH/Lighter source is enabled by this stage; units/source UI and live worker routing remain required. No deployment or collector change occurred.
