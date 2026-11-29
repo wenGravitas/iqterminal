@@ -140,6 +140,7 @@ async def run():
     signer = lighter.SignerClient(url=endpoint, account_index=account,
                                   api_private_keys={key_index: os.environ["IQ_LIGHTER_API_PRIVATE_KEY"]}, chain_id=chain_id)
     os.environ.pop("IQ_LIGHTER_API_PRIVATE_KEY", None)
+    stream_task = None
     try:
         while True:
             line = await asyncio.to_thread(sys.stdin.readline)
@@ -155,6 +156,12 @@ async def run():
                     continue
                 if operation == "verify":
                     result = await verify_key(signer, lighter.AccountApi(signer.api_client), account, key_index)
+                    if stream_task is None:
+                        from lighter_account_stream import watch_account
+                        def invalidate(reason):
+                            print(json.dumps({"event": "account-invalidation", "accountIndex": account,
+                                              "apiKeyIndex": key_index, "reason": reason}), flush=True)
+                        stream_task = asyncio.create_task(watch_account(signer, endpoint, account, key_index, invalidate))
                     print(json.dumps({"code": 200, "verification": result}), flush=True)
                     continue
                 if operation == "activity":
@@ -236,7 +243,16 @@ async def run():
                 # A transport failure may follow venue acceptance. The caller persists unknown.
                 print(json.dumps({"unknown": True, "message": "Signer operation uncertain; reconcile before any further entry"}), flush=True)
     finally:
-        await signer.close()
+        if stream_task is not None:
+            stream_task.cancel()
+        try:
+            if stream_task is not None:
+                try:
+                    await stream_task
+                except asyncio.CancelledError:
+                    pass
+        finally:
+            await signer.close()
 
 
 if __name__ == "__main__":
