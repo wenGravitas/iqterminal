@@ -8,8 +8,8 @@ Type=simple
 # Install a private environment file with absolute paths and mode 0600.
 EnvironmentFile=%h/.config/iqterminal/lighter-read-only.env
 WorkingDirectory=/home/daz/workarea/iqterminal
-# IQ_NODE and IQ_TSX must identify the qualified Node 22 and installed tsx CLI.
-ExecStart=/bin/sh -c 'exec "$IQ_NODE" "$IQ_TSX" scripts/trading/lighter-read-only-service.mjs'
+# IQ_NODE must identify the qualified absolute Node 22 binary.
+ExecStart=/bin/sh -c 'exec "$IQ_NODE" --experimental-strip-types --experimental-transform-types scripts/trading/lighter-read-only-service.mjs'
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
