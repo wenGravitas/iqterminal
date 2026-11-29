@@ -31,6 +31,13 @@ export class LighterQuoteStream {
       if(!this.entries.size)this.stop();
     };
   }
+  /** Worker-only projection: no extra subscription and no retained book presented as live. */
+  depth(marketId:number,rows=100){
+    const entry=this.entries.get(marketId),now=this.now();
+    if(!entry?.latest||now<entry.received||now-entry.received>5000)return null;
+    const depth=entry.book.depth(rows);
+    return depth?{...depth,venue:'lighter' as const,environment:this.environment,asOf:entry.received}:null;
+  }
   private send(message:object){try{this.socket?.send(JSON.stringify(message));}catch{this.fail('Lighter quote connection interrupted');}}
   private connect(){
     if(this.dead||!this.entries.size)return;

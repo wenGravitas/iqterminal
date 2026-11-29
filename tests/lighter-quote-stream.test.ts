@@ -39,3 +39,15 @@ describe('shared worker Lighter quotes',()=>{
   expect(a.mock.lastCall?.[0]).toMatchObject({marketId:0,quote:{bid:'99'}});expect(b).toHaveBeenCalledTimes(1);stream.dispose();
  });
 });
+
+it('gates worker depth on native ownership, validated snapshot, freshness and gap recovery',()=>{
+ vi.useFakeTimers();
+ try{
+  let now=1000;const sockets:Socket[]=[];const stream=new LighterQuoteStream('mainnet',()=>{const socket=new Socket();sockets.push(socket);return socket;},()=>now);
+  expect(stream.depth(1)).toBeNull();const release=stream.subscribe(1,()=>{});expect(stream.depth(1)).toBeNull();
+  sockets[0].open();sockets[0].book();expect(stream.depth(1)).toMatchObject({venue:'lighter',environment:'mainnet',nativeMarketId:1,nonce:10,asOf:1000,complete:false});expect(stream.depth(0)).toBeNull();
+  now=6001;expect(stream.depth(1)).toBeNull();now=999;expect(stream.depth(1)).toBeNull();now=2000;
+  sockets[0].book(1,15,14,false);expect(stream.depth(1)).toBeNull();vi.advanceTimersByTime(500);sockets[1].open();sockets[1].book(1,20);expect(stream.depth(1)?.nonce).toBe(20);
+  release();expect(stream.depth(1)).toBeNull();stream.dispose();expect(vi.getTimerCount()).toBe(0);
+ }finally{vi.useRealTimers();}
+});
