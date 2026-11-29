@@ -24,6 +24,8 @@ test('explicit staging transport loads OI history through the real worker and re
   return json({version:1,cursor:0,watches:[],events:[]});
  });
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/',{waitUntil:'domcontentloaded'});
+ // Source-mode Vite startup is separate from the unchanged history assertions.
+ await page.waitForFunction(()=>Boolean((window as any).__terminal),undefined,{timeout:30000}).catch(error=>{console.error('OI startup page errors',errors);throw error;});
  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal?.panels.get(id)?.openInterestData?.diagnostics().subscribed,id)).toBe(true);
  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).candles.length,id)).toBeGreaterThan(900);
  const navigate=async(from:number,to:number)=>page.evaluate(({id,from,to})=>{const p=(window as any).__terminal.panels.get(id),a=p.candles.findIndex((c:any)=>c.t>=from),b=p.candles.findIndex((c:any)=>c.t>=to);p.engine.setRange({from:a,to:b});p.updateOpenInterestHistoryViewport();},{id,from,to});
