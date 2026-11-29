@@ -144,7 +144,7 @@ function addHyperliquidTrading() {
 
 function addTradingAccounts() {
   const existing = dock.getPanel('trading-accounts');
-  if (existing) { moveToBorder(dock,existing,'bottom'); return; }
+  if (existing) { moveToBorder(dock,existing,'bottom'); dock.getEdgeGroup('bottom')?.expand(); return; }
   const accounts=dock.addPanel({ id: 'trading-accounts', component: 'trading-foundation', title: 'Trading Accounts', params: {},
     position: dock.activePanel ? { referencePanel: dock.activePanel, direction: 'right' } : undefined,
     initialWidth: Math.min(520, Math.max(340, Math.round(root.clientWidth / 2))), minimumWidth: 280, minimumHeight: 160 });

@@ -37,5 +37,21 @@ try{
  assert.deepEqual(result,{status:200,environment:'mainnet',enabled:false,permission:'read-only',unauthorized:403,mutation:403});
  await page.goto(origin.replace('127.0.0.1','localhost'));
  assert.equal(await page.evaluate(async endpoint=>{try{await fetch(endpoint+'/v1/accounts',{headers:{Authorization:'Bearer explicit-fixture-browser-boundary-token'}});return false;}catch{return true;}},endpoint),true);
+ if(compiled){
+  await page.goto(origin);
+  await page.waitForTimeout(1000); // Allow persisted Dockview layout restoration before opening its panel.
+  const stored=await page.evaluate(()=>JSON.stringify({...localStorage}));
+  assert.equal(stored.includes(token),false,'Session bearer must never persist in browser storage');
+  await page.locator('button#trading-accounts').click();
+  await page.getByText('Lighter authenticated account reads',{exact:true}).click();
+  const input=page.getByLabel('Lighter read-only service token',{exact:true});
+  assert.equal(await input.inputValue(),'','Reload must not restore an authenticated token');
+  await input.fill(token);
+  await page.getByRole('button',{name:'Connect Lighter account reads',exact:true}).click();
+  await page.getByText('Authenticated Lighter mainnet reads connected · ticket execution remains locked',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Disconnect Lighter account reads',exact:true}).click();
+  await page.getByText('Local authenticated reads disconnected. Existing venue orders are unchanged.',{exact:true}).waitFor();
+  assert.equal(await input.inputValue(),'');
+ }
  assert.equal(mutations,0);console.log(JSON.stringify({fixture:true,compiledUI:compiled,browser:browser.version(),...result,wrongOriginBlocked:true,mutations}));
 }finally{await browser?.close();await service?.close();await new Promise(resolve=>web.close(resolve));await rm(directory,{recursive:true,force:true});}
