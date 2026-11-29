@@ -202,6 +202,9 @@ test('mainnet read-only service verifies credentials and exposes no mutation rou
   for(const path of ['/v1/commands','/v1/reconcile','/withdraw','/transfer','/keys'])assert.equal((await request(path,'POST')).status,403);
   assert.equal(mutations,0);
   adapter.verifyCredential=async()=>{throw Error('Key restrictions unavailable');};assert.equal((await request('/v1/accounts')).status,400);assert.equal(read,1);
+  const admitted=new Promise(resolve=>service.server.once('request',resolve));
+  const waiting=request(`/v1/account-events?cursor=${encodeURIComponent(events.cursor)}`);await admitted;
+  const closing=service.close();assert.equal(service.close(),closing);const drained=await waiting;assert.equal(drained.status,400);assert.match((await drained.json()).error,/closed/);await closing;assert.equal(service.server.listening,false);assert.equal(read,1);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
 
