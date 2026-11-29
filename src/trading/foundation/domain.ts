@@ -33,6 +33,7 @@ export interface VenueOrder {
   accountId: string; symbol: string; orderId: string; clientOrderId: string | null;
   size: string; price: string; side: Side; reduceOnly: boolean; status: string;
   nativeMarketId?: number; productKind?: 'perp' | 'spot';
+  triggerStatus?:string;nativeExpirySeconds?:number;
   nativeType?: string; nativeTimeInForce?: string;triggerPrice?:string;initialSize?:string;filledSize?:string;updatedAt?:number;
 }
 export interface Fill {

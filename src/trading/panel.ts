@@ -1,9 +1,18 @@
+import {positionProtection,type PositionProtection} from './position-protection';
 import {executionIdentityDescription} from './foundation/confirmation';
 import {TicketDraftControls} from './draft-controls';
 import Decimal from 'decimal.js';
 import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import { closePositionSize, isFreshPrice, marketIocLimit, orderFilledSize, orderIntent, positiveDecimal, validateLeverage, validateOrderNotional, validatePrice, validateSize, type OrderAttempt, type TradingOrder, type TradingPosition, type TradingNetwork } from './model';
 import { DEFAULT_INACTIVITY_MINUTES, MAX_INACTIVITY_MINUTES, MIN_INACTIVITY_MINUTES, type TradingController, type TradingControllerState } from './controller';
+
+function renderProtection(element:HTMLDetailsElement,result:PositionProtection){
+  element.className='hl-position-protection';element.dataset.state=result.state;
+  if(!element.firstChild){element.append(document.createElement('summary'),document.createElement('p'));}
+  const summary=element.firstElementChild!,detail=element.lastElementChild!;
+  if(summary.textContent!==result.label)summary.textContent=result.label;
+  if(detail.textContent!==result.detail)detail.textContent=result.detail;
+}
 
 function button(label: string, title = label, className = '') {
   const value = document.createElement('button'); value.type = 'button'; value.textContent = label; value.title = title;
@@ -113,6 +122,7 @@ export class TradingPanel implements IContentRenderer {
   private readonly reduceOnly = document.createElement('input');
   private leverage!: HTMLInputElement;
   private leverageMode!: HTMLSelectElement;
+  private readonly protectionNotice=document.createElement('details');
   private readonly message = document.createElement('p');
   private readonly confirmDialog = document.createElement('dialog');
   private readonly confirmTitle = document.createElement('h2');
@@ -379,7 +389,7 @@ export class TradingPanel implements IContentRenderer {
     const attemptsSection = this.section('LOCAL ORDER ATTEMPTS', this.table(['Local order attempt','Reconcile'],this.attempts));
     const fillsSection = this.section('RECENT FILLS', this.table(['Side','Size / price / fee','Time'],this.fills));
     const body = document.createElement('div'); body.className = 'hl-scroll-body';
-    if (this.view === 'trade') body.append(order!, this.message);
+    if (this.view === 'trade') body.append(order!,this.protectionNotice,this.message);
     else if (this.view === 'account') body.append(account, this.message);
     else if (this.view === 'positions') body.append(positions, field('Close slippage · bps',this.slippage), this.message);
     else if (this.view === 'open-orders') body.append(orderList, this.message);
@@ -565,6 +575,9 @@ export class TradingPanel implements IContentRenderer {
     this.status.dataset.state=selected.error?'failed':selected.loading?'loading':'live';
     this.status.textContent=`${account.environment.toUpperCase()} · ${account.name} · ${selected.authenticated?(account.environment==='testnet'?'TESTNET SERVICE CONNECTED':'AUTHENTICATED READ-ONLY'):'PUBLIC READ-ONLY'}${selected.loading?' · Refreshing…':''}${selected.error?` · ${selected.error}`:''}`;
     const snapshot=data?.snapshot;
+    const protectedPosition=snapshot?.positions.find(p=>p.nativeMarketId===data?.spec.marketId&&p.productKind==='perp');
+    this.protectionNotice.hidden=account.identity.venue!=='lighter'||!protectedPosition;
+    if(protectedPosition&&account.identity.venue==='lighter')renderProtection(this.protectionNotice,positionProtection(account,snapshot!,protectedPosition,Boolean(selected.authenticated)));
     if(this.view==='trade'){
       const draft=this.controller.draft.state,p=this.controller.draft.preview;
       this.orderKind=draft.kind;this.orderSide=draft.side;this.triggerMode=false;this.syncEntryFields();
@@ -604,6 +617,12 @@ export class TradingPanel implements IContentRenderer {
         let row=this.positions.querySelector<HTMLTableRowElement>(`tr[data-native-market="${key}"]`);
         if(!row){row=document.createElement('tr');row.dataset.nativeMarket=key;for(let i=0;i<7;i++)row.append(document.createElement('td'));this.positions.append(row);}
         [p.symbol,p.size,p.entryPrice,'—','—',p.unrealizedPnl].forEach((v,i)=>row!.children[i].textContent=v);
+        let protectionRow=this.positions.querySelector<HTMLTableRowElement>(`tr[data-protection-market="${key}"]`);
+        if(account.identity.venue==='lighter'){
+          if(!protectionRow){protectionRow=document.createElement('tr');protectionRow.dataset.protectionMarket=key;protectionRow.className='hl-protection-row';const cell=document.createElement('td');cell.colSpan=7;cell.append(document.createElement('details'));protectionRow.append(cell);}
+          if(row.nextElementSibling!==protectionRow)row.after(protectionRow);
+          renderProtection(protectionRow.querySelector('details')!,positionProtection(account,snapshot!,p,Boolean(selected.authenticated)));
+        }else protectionRow?.remove();
         const actions=row.children[6] as HTMLElement;actions.className='hl-native-position-actions';
         if(account.environment==='testnet'&&account.identity.venue==='lighter'){
           if(!actions.querySelector('[data-local-close]')){
@@ -616,7 +635,7 @@ export class TradingPanel implements IContentRenderer {
           actions.querySelector('small')!.textContent=attempt?.message??'IQ does not change protective orders. Verify remaining coverage after closing.';
         }else actions.textContent='Read-only';
       }
-      for(const row of this.positions.querySelectorAll('tr'))if(!liveRows.has((row as HTMLElement).dataset.nativeMarket??''))row.remove();
+      for(const row of this.positions.querySelectorAll('tr'))if(!liveRows.has((row as HTMLElement).dataset.nativeMarket??(row as HTMLElement).dataset.protectionMarket??''))row.remove();
       this.message.textContent=snapshot?(snapshot.positions.length?(selected.authenticated?'Positions from authenticated account state':'Last observed positions'):'No open positions'):'Waiting for account state';
     }else if(this.view==='open-orders'){
       this.orders.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
@@ -645,6 +664,7 @@ export class TradingPanel implements IContentRenderer {
     if (this.dead) return;
     const wasExecution=Boolean(this.state?.execution);
     this.state = state;
+    if(!state.execution)this.protectionNotice.hidden=true;
     if(state.execution){this.renderExecution(state);return;}
     this.element.dataset.executionVenue="hyperliquid";
     if(wasExecution){

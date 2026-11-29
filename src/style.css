@@ -1157,3 +1157,12 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 .hl-table .hl-native-position-actions{min-width:280px;max-width:420px;white-space:normal}
 .hl-native-position-actions .hl-position-close-actions{flex-wrap:wrap}
 .hl-native-position-actions small{display:block;margin-top:4px;color:var(--muted);line-height:1.4}
+
+.hl-position-protection{white-space:normal;max-width:320px;margin:4px 0;font-size:10px;line-height:1.4}
+.hl-position-protection summary{cursor:pointer;color:var(--warning)}
+.hl-position-protection[data-state=covered] summary{color:var(--text)}
+.hl-position-protection[data-state=missing] summary{color:var(--down)}
+.hl-position-protection p{margin:5px 0;color:var(--muted)}
+
+.hl-table .hl-protection-row td{padding-top:0}
+.hl-protection-row .hl-position-protection{max-width:none}

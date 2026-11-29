@@ -42,3 +42,9 @@ describe('Lighter native account activity',()=>{
   await expect(read({market_id:2})).rejects.toThrow('native market');await expect(read({sign:0})).rejects.toThrow('sign');await expect(read({},true)).rejects.toThrow('Duplicate');
  });
 });
+
+it('carries native activation and expiry proof through order normalization',()=>{
+ const value=normalizeLighterOrders(account,[{...order,type:'stop-loss-limit',trigger_price:'95',trigger_status:'parent-order',order_expiry:-1}],markets,true)[0];
+ expect(value).toMatchObject({triggerStatus:'parent-order',nativeExpirySeconds:-1});
+ for(const patch of [{trigger_status:123},{order_expiry:-2},{order_expiry:Number.MAX_SAFE_INTEGER+1}])expect(()=>normalizeLighterOrders(account,[{...order,...patch}],markets,true)).toThrow();
+});
