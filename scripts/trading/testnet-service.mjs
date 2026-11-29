@@ -63,7 +63,7 @@ export function validateLedger(ledger, accounts) {
       if(e.kind==='ioc'&&e.slippageBps===undefined)throw Error('Persisted IOC lacks its slippage bound');
       if(e.nativeModification!==undefined){const m=e.nativeModification;if(record.operation!=='modify'||!record.scope.startsWith('lighter:')||!m||typeof m.baseAmount!=='string'||!/^\d{1,19}$/.test(m.baseAmount)||BigInt(m.baseAmount)>9223372036854775807n||!Number.isSafeInteger(m.orderVersion)||m.orderVersion<=0||m.orderVersion>281474976710655)throw Error('Invalid durable native modification');if(m.totalSize!==undefined&&(typeof m.totalSize!=='string'||m.totalSize.length>64||!decimal.test(m.totalSize)||new Decimal(m.totalSize).lte(0)))throw Error('Invalid durable modification total');for(const key of ['nativeType','nativeTimeInForce'])if(m[key]!==undefined&&(typeof m[key]!=='string'||m[key].length>64))throw Error('Invalid durable native order kind');}
       if(e.protection!==undefined){
-        if(!record.scope.startsWith('lighter:')||e.kind!=='ioc'||e.reduceOnly||!e.protection||!Object.keys(e.protection).length||Object.keys(e.protection).some(k=>!['stop','target'].includes(k)))throw Error('Invalid durable attached protection');
+        if(!record.scope.startsWith('lighter:')||!['ioc','limit','post-only'].includes(e.kind)||e.reduceOnly||!e.protection||!Object.keys(e.protection).length||Object.keys(e.protection).some(k=>!['stop','target'].includes(k)))throw Error('Invalid durable attached protection');
         const ids=new Set([record.clientOrderId]);
         for(const child of Object.values(e.protection)){
           if(!child||typeof child.clientOrderId!=='string'||!/^\d{1,15}$/.test(child.clientOrderId)||BigInt(child.clientOrderId)>281474976710655n||ids.has(child.clientOrderId))throw Error('Invalid durable protection identity');ids.add(child.clientOrderId);
@@ -202,7 +202,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
       }
       if(operation==='modify'&&account.identity.venue==='lighter')intent.nativeModification=lighterModificationTerms(known,intent,market.spec);
       if (body.protection !== undefined) {
-        if (operation !== 'place' || account.identity.venue !== 'lighter' || intent.kind !== 'ioc' || intent.reduceOnly || !body.protection || typeof body.protection !== 'object' || !Object.keys(body.protection).length || Object.keys(body.protection).some(k=>!['stop','target'].includes(k))) throw Error('Attached protection requires a new Lighter IOC entry');
+        if (operation !== 'place' || account.identity.venue !== 'lighter' || !['ioc','limit','post-only'].includes(intent.kind) || intent.reduceOnly || !body.protection || typeof body.protection !== 'object' || !Object.keys(body.protection).length || Object.keys(body.protection).some(k=>!['stop','target'].includes(k))) throw Error('Attached protection requires a new Lighter limit, post-only or IOC entry');
         intent.protection={};
         for(const key of ['stop','target'])if(key in body.protection){
           const child=body.protection[key];

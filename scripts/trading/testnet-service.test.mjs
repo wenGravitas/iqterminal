@@ -253,7 +253,7 @@ test('protected IOC rejects unbounded or unreachable prices before mutation',asy
  }finally{await h.close();}
 });
 
-test('attached Lighter IOC persists every native child and requires their terminal proof before releasing risk',async()=>{
+for(const kind of ['ioc','limit','post-only'])test(`attached Lighter ${kind} persists every native child and requires their terminal proof before releasing risk`,async()=>{
  const directory=await mkdtemp(join(tmpdir(),'iq-attached-entry-')),a={...rehearsalAccounts()[2],mode:'read-only'},ledgerPath=join(directory,'ledger.json');
  let service,sent,childrenTerminal=false;const reconciled=[];
  const adapter={
@@ -265,9 +265,11 @@ test('attached Lighter IOC persists every native child and requires their termin
  try{
   const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
   const request=(path,body)=>fetch(`http://127.0.0.1:${selectedPort}${path}`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const body={operation:'place',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),idempotencyKey:'attached',confirmation:'TESTNET',nativeMarketId:1,productKind:'perp',kind:'ioc',size:'0.001',plan:{...testPlan(),entry:'100010',slippageBps:'50',targets:[{price:'102000',percent:'100'}]},protection:{stop:{triggerPrice:'99000',price:'98505'},target:{triggerPrice:'102000',price:'101490'}}};
+  const body={operation:'place',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),idempotencyKey:'attached',confirmation:'TESTNET',nativeMarketId:1,productKind:'perp',kind,size:'0.001',plan:{...testPlan(),entry:'100010',slippageBps:'50',targets:[{price:'102000',percent:'100'}]},protection:{stop:{triggerPrice:'99000',price:'98505'},target:{triggerPrice:'102000',price:'101490'}}};
   for(const wrong of [{scope:'lighter:testnet:999'},{credentialScope:'lighter:testnet:1:key:3'}]){const rejected=await request('/v1/commands',{...body,...wrong});assert.equal(rejected.status,400);assert.equal((await rejected.json()).admission,'not-recorded');assert.equal(sent,undefined);}
   const response=await request('/v1/commands',body);assert.equal(response.status,200);assert.equal((await response.json()).status,'acknowledged');
+  assert.equal(sent.kind,kind);await service.close();
+  service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
   const ids=[sent.clientOrderId,sent.protection.stop.clientOrderId,sent.protection.target.clientOrderId];assert.equal(new Set(ids).size,3);
   const unresolved=await (await request('/v1/reconcile',{accountId:a.id,intentId:'attached'})).json();assert.equal(unresolved.reconciliation,'unknown');assert.ok(unresolved.risk);
   childrenTerminal=true;const terminal=await (await request('/v1/reconcile',{accountId:a.id,intentId:'attached'})).json();assert.equal(terminal.reconciliation,'terminal');assert.equal(terminal.risk,null);assert.ok(ids.every(id=>reconciled.includes(id)));

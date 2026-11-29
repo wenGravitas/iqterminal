@@ -63,8 +63,8 @@ it('freezes the shared draft into a native testnet IOC review without changing i
  expect(review.command).toMatchObject({kind:'ioc',size:'2',nativeMarketId:1,confirmation:'TESTNET',plan:{entry:'101.5',stop:'95'},protection:{stop:{triggerPrice:'95',price:'94.6'},target:{triggerPrice:'110',price:'109.5'}}});
  expect(store.state).toEqual(before);store.edit({size:'3'});expect(review.command.size).toBe('2');expect(review.revision).not.toBe(store.state.revision);
 });
-it('refuses mainnet, unprotected, resting, stale and unsupported-native reviews',()=>{
- const {store,d}=executable();for(const patch of [{kind:'limit' as const},{stop:{enabled:false,unit:'price' as const,value:'95'}},{account:{...account}},{instrument:{...store.state.instrument!,marketId:99}}])expect(()=>prepareDraftExecution({...store.state,...patch},d,'ticket-reject')).toThrow();
+it('refuses mainnet, unprotected, stale and unsupported-native reviews',()=>{
+ const {store,d}=executable();for(const patch of [{stop:{enabled:false,unit:'price' as const,value:'95'}},{account:{...account}},{instrument:{...store.state.instrument!,marketId:99}}])expect(()=>prepareDraftExecution({...store.state,...patch},d,'ticket-reject')).toThrow();
  expect(()=>prepareDraftExecution(store.state,{...d,quote:{...d.quote,asOf:Date.now()-6000}},'ticket-stale')).toThrow();
 });
 
@@ -117,4 +117,14 @@ describe('reviewed native exit edits',()=>{
  it('rejects oversized, imprecise and missing trigger edits without rounding the review',()=>{
   const {a,data,order}=editable();for(const edit of [{size:'3',price:'88',triggerPrice:'89'},{size:'1.0001',price:'88',triggerPrice:'89'},{size:'1',price:'88.01',triggerPrice:'89'},{size:'1',price:'88'}])expect(()=>prepareOrderModification(a,data,order,edit,'modify-test')).toThrow();
  });
+});
+
+it.each([false,true])('freezes a resting entry and attached protection (post-only=%s)',postOnly=>{
+ const {store,d}=executable();store.edit({kind:'limit',price:'',postOnly});
+ const review=prepareDraftExecution(store.state,d,'ticket-resting');
+ expect(review.command).toMatchObject({kind:postOnly?'post-only':'limit',plan:{entry:'100',stop:'95'},protection:{stop:{triggerPrice:'95'}}});
+ store.edit({price:'99'});const explicit=prepareDraftExecution(store.state,d,'ticket-explicit');
+ expect(explicit.command.plan.entry).toBe('99');expect(review.command.plan.entry).toBe('100');
+ store.edit({price:'98'});expect(explicit.command.plan.entry).toBe('99');
+ expect(()=>prepareDraftExecution({...store.state,kind:'market',postOnly:true},d,'ticket-invalid')).toThrow();
 });

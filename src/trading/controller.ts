@@ -147,7 +147,6 @@ export class TradingController {
     const entry=this.localRead.find(selected.account),market=draft.instrument?.marketId;
     if(!entry||Date.now()-entry.verification.verifiedAt>30_000||entry.verification.verifiedAt>Date.now()||entry.verification.validUntil!==0&&entry.verification.validUntil*1000<=Date.now())return 'Refresh authenticated key verification';
     if(market===undefined||(entry.verification.marketIds.length||entry.verification.series.length)&&!entry.verification.marketIds.includes(market))return 'Native market permission is not verified';
-    if(draft.kind!=='market'||draft.postOnly)return 'Attached testnet entries currently require Market';
     if(!draft.stop.enabled)return 'This testnet entry policy requires a native stop';
     try{prepareDraftExecution(draft,this.draft.data,'ticket-preview');return null;}catch(error){return error instanceof Error?error.message:'Execution preview unavailable';}
   }

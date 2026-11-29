@@ -71,7 +71,7 @@ async def verify_key(signer, api, account, key_index):
 
 def grouped_entry(command, signer, order_type):
     protection = command.get("protection")
-    if (command.get("operation") != "place" or command.get("kind") != "ioc" or command.get("reduceOnly") is not False
+    if (command.get("operation") != "place" or command.get("kind") not in ("ioc", "limit", "post-only") or command.get("reduceOnly") is not False
             or not isinstance(protection, dict) or not 1 <= len(protection) <= 2 or set(protection) - {"stop", "target"}
             or type(command.get("isAsk")) is not bool):
         raise ValueError("Unsupported attached entry")
@@ -88,13 +88,14 @@ def grouped_entry(command, signer, order_type):
     parent_id = integer(command.get("clientOrderIndex"), 281474976710655, True)
     price = integer(command.get("price"), 4294967295)
     common = {"MarketIndex": market}
+    # Resting parent and every linked child must share the same expiry.
+    protection_expiry = int(time.time() * 1000) + 28 * 24 * 60 * 60 * 1000
+    kind = command["kind"]
+    tif = signer.ORDER_TIME_IN_FORCE_IMMEDIATE_OR_CANCEL if kind == "ioc" else signer.ORDER_TIME_IN_FORCE_POST_ONLY if kind == "post-only" else signer.ORDER_TIME_IN_FORCE_GOOD_TILL_TIME
     orders = [order_type(**common, ClientOrderIndex=parent_id,
         BaseAmount=integer(command.get("baseAmount"), 9223372036854775807), Price=price,
         IsAsk=int(command["isAsk"]), Type=signer.ORDER_TYPE_LIMIT,
-        TimeInForce=signer.ORDER_TIME_IN_FORCE_IMMEDIATE_OR_CANCEL, ReduceOnly=0, TriggerPrice=0, OrderExpiry=0)]
-    # The native signer resolves -1 separately for each order. OTOCO requires
-    # identical child expiries, so capture one explicit Unix-millisecond value.
-    protection_expiry = int(time.time() * 1000) + 28 * 24 * 60 * 60 * 1000
+        TimeInForce=tif, ReduceOnly=0, TriggerPrice=0, OrderExpiry=0 if kind == "ioc" else protection_expiry)]
     ids = {parent_id}
     # Official attached-order example orders the target before the stop.
     for name in ("target", "stop"):

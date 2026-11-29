@@ -12,6 +12,7 @@ export class TicketDraftControls {
   private account=document.createElement('select');
   private instrument=document.createElement('select');
   private sizing=document.createElement('select');
+  private postOnly=document.createElement('input');
   private stop=this.protection('stop');private target=this.protection('target');
   private abort=new AbortController();private release:()=>void;
   constructor(private controller:TradingController){
@@ -24,7 +25,10 @@ export class TicketDraftControls {
     this.account.addEventListener('focus',()=>this.refreshAccounts(),{signal:this.abort.signal});
     this.sizing.addEventListener('change',()=>controller.draft.edit({sizing:this.sizing.value as 'base'|'notional'|'fixed-cash'|'equity-percent',size:''}),{signal:this.abort.signal});
     window.addEventListener('storage',()=>this.refreshAccounts(),{signal:this.abort.signal});
-    const advancedLabel=document.createElement('summary');advancedLabel.textContent='Advanced';this.advanced.append(advancedLabel,this.sizing);
+    const advancedLabel=document.createElement('summary');advancedLabel.textContent='Advanced';this.postOnly.type='checkbox';this.postOnly.setAttribute('aria-label','Post-only limit order');
+    const postLabel=document.createElement('label');postLabel.append(this.postOnly,document.createTextNode('Post-only'));
+    this.postOnly.addEventListener('change',()=>controller.draft.edit({postOnly:this.postOnly.checked}),{signal:this.abort.signal});
+    this.advanced.append(advancedLabel,this.sizing,postLabel);
     this.element.append(this.account,this.instrument);this.protections.append(this.stop.root,this.target.root,this.advanced,this.summary);
     this.refreshAccounts();this.release=controller.draft.subscribe(()=>this.render());
   }
@@ -41,6 +45,7 @@ export class TicketDraftControls {
   }
   private render(){const state=this.controller.draft.state;const active=Boolean(state.account);this.instrument.hidden=!active;this.protections.hidden=!active;this.account.value=state.account?.id??'';this.instrument.value=state.base;this.sizing.value=state.sizing;
     for(const key of ['stop','target'] as const){const controls=this[key],p=state[key];controls.enabled.checked=p.enabled;controls.value.disabled=!p.enabled;controls.unit.disabled=!p.enabled;controls.unit.value=p.unit;if(document.activeElement!==controls.value)controls.value.value=p.value;}
+    this.postOnly.checked=state.postOnly;this.postOnly.disabled=state.kind!=='limit';
     const p=this.controller.draft.preview;
     this.summary.textContent=[p.margin?`Est. margin ${p.margin} USDC`:null,p.loss?`Price loss ${p.loss} USDC`:null,p.reward?`Price reward ${p.reward} USDC`:null,...p.errors].filter(Boolean).join(' · ');
   }

@@ -508,7 +508,7 @@ export class TradingPanel implements IContentRenderer {
     const isTrigger = kind === 'takeProfit' || kind === 'stopLoss';
     if (!this.triggerMode && isTrigger) this.nonTriggerReduceOnly = this.reduceOnly.checked;
     if (this.triggerMode && !isTrigger) this.reduceOnly.checked = this.nonTriggerReduceOnly;
-    if(this.state?.execution&&(kind==='market'||kind==='limit'))this.controller.draft.edit({kind});
+    if(this.state?.execution&&(kind==='market'||kind==='limit'))this.controller.draft.edit({kind,...(kind==='market'?{postOnly:false}:{})});
     this.orderKind = kind; this.triggerMode = isTrigger;
     if (isTrigger) this.proKind.value = kind;
     const activeTab = isTrigger ? 'takeProfit' : kind;
@@ -1030,7 +1030,7 @@ export class TradingPanel implements IContentRenderer {
     if(this.confirmDialog.open)return;
     try{
       const review=this.controller.prepareExecutionReview(),account=this.controller.draft.state.account!,c=review.command;
-      const summary=`${executionIdentityDescription(account)} · Lighter ${c.plan.base} perpetual #${c.nativeMarketId} · ${c.plan.side.toUpperCase()} ${c.size} · IOC price limit ${c.plan.entry} USDC · SL ${c.protection.stop.triggerPrice} (limit ${c.protection.stop.price})${c.protection.target?` · TP ${c.protection.target.triggerPrice} (limit ${c.protection.target.price})`:''} · Estimated risk with costs ${review.estimatedRisk} USDC · Margin ${review.margin} USDC. Native attached exits can remain unfilled beyond their price limits. Transaction acknowledgment does not confirm protection.`;
+      const summary=`${executionIdentityDescription(account)} · Lighter ${c.plan.base} perpetual #${c.nativeMarketId} · ${c.plan.side.toUpperCase()} ${c.size} · ${c.kind==='ioc'?'IOC price limit':c.kind==='post-only'?'Post-only limit':'Limit'} ${c.plan.entry} USDC · SL ${c.protection.stop.triggerPrice} (limit ${c.protection.stop.price})${c.protection.target?` · TP ${c.protection.target.triggerPrice} (limit ${c.protection.target.price})`:''} · Estimated risk with costs ${review.estimatedRisk} USDC · Margin ${review.margin} USDC. ${c.kind==='ioc'?'':'Parent and exits expire after 28 days. Protection remains pending while the parent is working, including after a partial fill. '}Native attached exits can remain unfilled beyond their price limits. Transaction acknowledgment does not confirm protection.`;
       if(!await this.confirm('Submit Lighter TESTNET order',summary,false,'TESTNET'))return;
       const result=await this.controller.submitExecutionReview(c.idempotencyKey);this.setMessage(result.message);
     }catch(error){this.setMessage(error instanceof Error?error.message:'Testnet order could not be reviewed');}

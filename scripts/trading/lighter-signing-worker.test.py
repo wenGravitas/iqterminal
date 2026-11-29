@@ -105,9 +105,27 @@ class BridgeConformance(unittest.TestCase):
                     self.assertEqual(child.OrderExpiry, 1_000_000 + 28 * 24 * 60 * 60 * 1000)
                 self.assertEqual(clock.call_count, 1)
 
+    def test_resting_attached_parent_preserves_tif_and_matches_child_expiry(self):
+        protection = {"stop": {"clientOrderIndex": "22", "triggerPrice": "990000", "price": "980000"},
+                      "target": {"clientOrderIndex": "23", "triggerPrice": "1100000", "price": "1090000"}}
+        for kind, tif in (("limit", 1), ("post-only", 2)):
+            for children in (protection, {"stop": protection["stop"]}):
+                with self.subTest(kind=kind, children=list(children)):
+                    calls, result = self.execute(self.command(kind=kind, protection=children))
+                    self.assertEqual([name for name, _ in calls], ["configure", "group", "close"])
+                    orders = calls[1][1]["orders"]
+                    self.assertEqual(orders[0]["TimeInForce"], tif)
+                    self.assertEqual(orders[0]["BaseAmount"], 1000)
+                    for order in orders:
+                        self.assertEqual(order["OrderExpiry"], 2420200000)
+                    for child in orders[1:]:
+                        self.assertEqual(child["BaseAmount"], 0)
+                        self.assertEqual(child["ReduceOnly"], 1)
+                    self.assertEqual(result["code"], 200)
+
     def test_malformed_or_ambiguous_attached_entry_never_falls_back_to_unprotected_entry(self):
         stop = {"clientOrderIndex": "22", "triggerPrice": "990000", "price": "980000"}
-        for changes in ({"kind": "limit"}, {"reduceOnly": True}, {"protection": {}},
+        for changes in ({"kind": "stop-loss"}, {"reduceOnly": True}, {"protection": {}},
                         {"protection": {"stop": {**stop, "clientOrderIndex": "123456789"}}},
                         {"protection": {"stop": {**stop, "price": "4294967296"}}}):
             command = self.command(kind="ioc", protection={"stop": stop})

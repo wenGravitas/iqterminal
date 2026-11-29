@@ -46,7 +46,7 @@ export function lighterModificationTerms(order:VenueOrder,intent:OrderIntent,spe
 }
 export function validateNativeProtection(intent: OrderIntent, spec: InstrumentSpec) {
   if (!intent.protection) return;
-  if (intent.venue !== 'lighter' || intent.kind !== 'ioc' || intent.reduceOnly || !Object.keys(intent.protection).length || Object.keys(intent.protection).some(k=>k!=='stop'&&k!=='target')) throw new PreDispatchRejectedError('Attached protection requires a new Lighter IOC entry');
+  if (intent.venue !== 'lighter' || !['ioc','limit','post-only'].includes(intent.kind) || intent.reduceOnly || !Object.keys(intent.protection).length || Object.keys(intent.protection).some(k=>k!=='stop'&&k!=='target')) throw new PreDispatchRejectedError('Attached protection requires a new Lighter limit, post-only or IOC entry');
   const ids = new Set([intent.clientOrderId]);
   for(const key of ['stop','target'] as const) {
     if(!(key in intent.protection))continue;const child=intent.protection[key];
