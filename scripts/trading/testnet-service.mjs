@@ -11,7 +11,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import Decimal from 'decimal.js';
 import { validateRegistry } from '../../src/trading/foundation/accounts.ts';
 import { accountScope, credentialScope } from '../../src/trading/foundation/domain.ts';
-import { HyperliquidTestnetAdapter, LighterTestnetAdapter, LighterAuthenticatedReadAdapter, PreDispatchRejectedError } from '../../src/trading/foundation/testnet-adapters.ts';
+import { HyperliquidTestnetAdapter, LighterTestnetAdapter, LighterAuthenticatedReadAdapter, PreDispatchRejectedError, validateNativeProtection } from '../../src/trading/foundation/testnet-adapters.ts';
 import { previewAllocation, validateProtectedIocPrice } from '../../src/trading/foundation/risk.ts';
 
 export function validateConfiguration(configuration){return validateServiceConfiguration(configuration,'testnet');}
@@ -58,6 +58,14 @@ export function validateLedger(ledger, accounts) {
       if (!e || !['buy','sell'].includes(e.side) || !['limit','post-only','ioc','stop-loss','take-profit'].includes(e.kind) || typeof e.reduceOnly !== 'boolean' || !Number.isFinite(e.expiresAt)) throw Error('Invalid persisted execution terms');
       for(const name of ['size','price',...(e.triggerPrice===undefined?[]:['triggerPrice']),...(e.slippageBps===undefined?[]:['slippageBps'])])if(typeof e[name]!=='string'||e[name].length>64||!decimal.test(e[name])||!new Decimal(e[name]).isFinite()||(name==='slippageBps'?new Decimal(e[name]).gt(1000):new Decimal(e[name]).lte(0)))throw Error('Invalid persisted execution amount');
       if(e.kind==='ioc'&&e.slippageBps===undefined)throw Error('Persisted IOC lacks its slippage bound');
+      if(e.protection!==undefined){
+        if(!record.scope.startsWith('lighter:')||e.kind!=='ioc'||e.reduceOnly||!e.protection||!Object.keys(e.protection).length||Object.keys(e.protection).some(k=>!['stop','target'].includes(k)))throw Error('Invalid durable attached protection');
+        const ids=new Set([record.clientOrderId]);
+        for(const child of Object.values(e.protection)){
+          if(!child||typeof child.clientOrderId!=='string'||!/^\d{1,15}$/.test(child.clientOrderId)||BigInt(child.clientOrderId)>281474976710655n||ids.has(child.clientOrderId))throw Error('Invalid durable protection identity');ids.add(child.clientOrderId);
+          for(const key of ['price','triggerPrice'])if(typeof child[key]!=='string'||child[key].length>64||!decimal.test(child[key])||!new Decimal(child[key]).isFinite()||new Decimal(child[key]).lte(0))throw Error('Invalid durable protection amount');
+        }
+      }
     }
     if ((record.nativeMarketId !== undefined || record.productKind !== undefined) && (!Number.isSafeInteger(record.nativeMarketId) || record.nativeMarketId < 0 || record.productKind !== 'perp')) throw Error('Invalid durable native instrument identity');
     for (const name of ['risk', 'margin', 'notional', 'authorizedRisk']) if (record[name] !== null && (typeof record[name] !== 'string' || record[name].length > 64 || !decimal.test(record[name]) || !new Decimal(record[name]).isFinite())) throw Error('Invalid durable risk reservation');
@@ -136,7 +144,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     const account = configuration.accounts.find(a => a.id === accountId), adapter = adapters.get(accountId);
     if (!account || !adapter) throw Error('Account is not in the testnet service allowlist');
     if (operation !== 'cancel' && (!plan || typeof plan.id !== 'string' || !/^[\w:-]{1,100}$/.test(plan.id) || !['BTC', 'ETH'].includes(plan.base))) throw Error('A valid native instrument plan is required');
-    const signature = createHash('sha256').update(JSON.stringify({ operation, accountId, plan, orderId, nativeMarketId: body.nativeMarketId, productKind: body.productKind, kind: body.kind, reduceOnly: body.reduceOnly, size: body.size, triggerPrice: body.triggerPrice, slippageBps: body.slippageBps })).digest('hex');
+    const signature = createHash('sha256').update(JSON.stringify({ operation, accountId, plan, orderId, nativeMarketId: body.nativeMarketId, productKind: body.productKind, protection: body.protection, kind: body.kind, reduceOnly: body.reduceOnly, size: body.size, triggerPrice: body.triggerPrice, slippageBps: body.slippageBps })).digest('hex');
     const prior = ledger.intents[idempotencyKey];
     if (prior) { if (prior.signature !== signature) throw Error('Idempotency key reused with a different command'); return prior; }
     if (Object.keys(ledger.intents).length >= 10_000) throw Error('Intent ledger limit reached; review/archive reconciled testnet history before accepting more commands');
@@ -179,10 +187,27 @@ async function createExecutionService({ profile, configuration, token, origin = 
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
           base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', slippageBps: plan.slippageBps, side: plan.side, size: allocation.size, price: allocation.entry, kind: body.kind ?? 'limit', reduceOnly: false, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
       }
+      if (body.protection !== undefined) {
+        if (operation !== 'place' || account.identity.venue !== 'lighter' || intent.kind !== 'ioc' || intent.reduceOnly || !body.protection || typeof body.protection !== 'object' || !Object.keys(body.protection).length || Object.keys(body.protection).some(k=>!['stop','target'].includes(k))) throw Error('Attached protection requires a new Lighter IOC entry');
+        intent.protection={};
+        for(const key of ['stop','target'])if(key in body.protection){
+          const child=body.protection[key];
+          if(!child || Object.keys(child).some(k=>!['price','triggerPrice'].includes(k)))throw Error('Invalid reviewed protection');
+          if(key==='stop'&&(child.triggerPrice!==plan.stop||plan.stopPercent!=='100'))throw Error('Attached stop must match the full risk-plan stop');
+          if(key==='target'&&(plan.targets.length!==1||plan.targets[0].price!==child.triggerPrice||plan.targets[0].percent!=='100'))throw Error('Attached target must match the full risk-plan target');
+          intent.protection[key]={price:child.price,triggerPrice:child.triggerPrice,clientOrderId:clientOrderId('lighter',`${idempotencyKey}:${key}`)};
+        }
+        validateNativeProtection(intent,market.spec);
+      }
+    }
+    if(intent&&account.identity.venue==='lighter'){
+      const ids=[intent.clientOrderId,...Object.values(intent.protection??{}).map(c=>c.clientOrderId)];
+      const priorIds=Object.values(ledger.intents).filter(r=>r.scope===scope&&r!==reservationRoot).flatMap(r=>[r.clientOrderId,...Object.values(r.execution?.protection??{}).map(c=>c.clientOrderId)]);
+      if(operation==='place'&&ids.some(id=>priorIds.includes(id)))throw Error('Native client identity collision; command was not dispatched');
     }
     const record = { intentId: idempotencyKey, accountId, signature, operation, scope: accountScope(account), environment: 'testnet',
       planId: plan?.id ?? null, base: plan?.base ?? known?.symbol, nativeMarketId: intent?.nativeMarketId ?? known?.nativeMarketId, productKind: intent?.productKind ?? known?.productKind, clientOrderId: intent?.clientOrderId ?? known.clientOrderId,
-      execution: intent ? {side:intent.side,size:intent.size,price:intent.price,kind:intent.kind,reduceOnly:intent.reduceOnly,triggerPrice:intent.triggerPrice,slippageBps:intent.slippageBps,expiresAt:intent.expiresAt} : undefined,
+      execution: intent ? {side:intent.side,size:intent.size,price:intent.price,kind:intent.kind,reduceOnly:intent.reduceOnly,triggerPrice:intent.triggerPrice,slippageBps:intent.slippageBps,protection:intent.protection,expiresAt:intent.expiresAt} : undefined,
       status: 'unknown', message: 'Persisted before signing; reconcile after crash/timeout', orderId: known?.orderId ?? null,
       risk: reservationRoot ? null : allocation?.executableRisk ?? null, margin: reservationRoot ? null : allocation?.margin ?? null, notional: reservationRoot ? null : allocation?.notional ?? null,
       authorizedRisk: allocation?.requestedRisk ?? null, reservationRootId: reservationRoot?.intentId ?? null, createdAt: Date.now() };
@@ -205,7 +230,10 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if (!record || !account || record.scope !== accountScope(account)) throw Error('Reconciliation intent/account mismatch');
     const adapter = adapters.get(account.id);
     if (account.identity.venue === 'lighter' && (!Number.isSafeInteger(record.nativeMarketId) || record.productKind !== 'perp')) return { ...record, reconciliation: 'unknown', accountFlat: false, message: 'Legacy intent has no native instrument proof; reservation retained for manual review' };
-    const terminal = await adapter.reconcile(record.clientOrderId, record.base, record.nativeMarketId, record.productKind);
+    let terminal = await adapter.reconcile(record.clientOrderId, record.base, record.nativeMarketId, record.productKind);
+    if(terminal==='terminal')for(const child of Object.values(record.execution?.protection??{})){
+      if(await adapter.reconcile(child.clientOrderId,record.base,record.nativeMarketId,record.productKind)!=='terminal'){terminal='unknown';break;}
+    }
     // Observe terminal state first, then obtain a fresh full snapshot; a pre-terminal flat read may predate a racing fill.
     const snapshot = await adapter.readAccount();
     if (snapshot.scope !== record.scope) throw Error('Reconciliation account identity changed');

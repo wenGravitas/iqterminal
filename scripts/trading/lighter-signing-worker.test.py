@@ -22,6 +22,10 @@ class BridgeConformance(unittest.TestCase):
             ORDER_TYPE_MARKET = 1
             ORDER_TYPE_STOP_LOSS = 2
             ORDER_TYPE_TAKE_PROFIT = 4
+            ORDER_TYPE_STOP_LOSS_LIMIT = 3
+            ORDER_TYPE_TAKE_PROFIT_LIMIT = 5
+            GROUPING_TYPE_ONE_TRIGGERS_THE_OTHER = 1
+            GROUPING_TYPE_ONE_TRIGGERS_A_ONE_CANCELS_THE_OTHER = 3
             ORDER_TIME_IN_FORCE_POST_ONLY = 2
             ORDER_TIME_IN_FORCE_IMMEDIATE_OR_CANCEL = 0
             ORDER_TIME_IN_FORCE_GOOD_TILL_TIME = 1
@@ -35,12 +39,16 @@ class BridgeConformance(unittest.TestCase):
                 calls.append(("create", values))
                 return None, None if missing_response else SimpleNamespace(code=response_code, tx_hash="fixture-transaction"), sdk_error
 
+            async def create_grouped_orders(self, **values):
+                calls.append(("group", {**values, "orders": [vars(order) for order in values["orders"]]}))
+                return None, None if missing_response else SimpleNamespace(code=response_code, tx_hash="fixture-transaction"), sdk_error
+
             async def close(self):
                 calls.append(("close", {}))
 
         output = io.StringIO()
         with patch.object(bridge, "verify_install"), patch.object(bridge.time, "time", return_value=1_000), \
-             patch.dict("sys.modules", {"lighter": SimpleNamespace(SignerClient=Signer)}), \
+             patch.dict("sys.modules", {"lighter": SimpleNamespace(SignerClient=Signer), "lighter.signer_client": SimpleNamespace(CreateOrderTxReq=SimpleNamespace)}), \
              patch.dict(bridge.os.environ, {"IQ_LIGHTER_ACCOUNT_INDEX": "123", "IQ_LIGHTER_API_KEY_INDEX": "2", "IQ_LIGHTER_API_PRIVATE_KEY": "fixture-only-credential", "IQ_LIGHTER_PROFILE": profile}, clear=True), \
              patch.object(bridge.sys, "stdin", io.StringIO(json.dumps(command) + "\n")), \
              patch.object(bridge.sys, "stdout", output), patch.object(bridge.sys, "argv", ["bridge"]):
@@ -52,6 +60,45 @@ class BridgeConformance(unittest.TestCase):
         return {"operation": "place", "accountIndex": 123, "apiKeyIndex": 2, "marketId": 1, "clientOrderIndex": "123456789",
                 "baseAmount": "1000", "price": "1000000", "isAsk": False, "kind": "limit", "reduceOnly": False,
                 "triggerPrice": "0", "expiresAt": 2_000_000, **changes}
+
+    def test_attached_entry_uses_one_native_group_with_reduce_only_children(self):
+        protection = {"stop": {"clientOrderIndex": "22", "triggerPrice": "990000", "price": "980000"},
+                      "target": {"clientOrderIndex": "23", "triggerPrice": "1100000", "price": "1090000"}}
+        calls, result = self.execute(self.command(kind="ioc", protection=protection))
+        self.assertEqual([kind for kind, _ in calls], ["configure", "group", "close"])
+        group = calls[1][1]
+        self.assertEqual(group["grouping_type"], 3)
+        self.assertEqual(group["api_key_index"], 2)
+        parent, target, stop = group["orders"]
+        self.assertEqual(parent["BaseAmount"], 1000)
+        self.assertEqual(parent["TimeInForce"], 0)
+        for child in (target, stop):
+            self.assertEqual(child["BaseAmount"], 0)
+            self.assertEqual(child["ReduceOnly"], 1)
+            self.assertEqual(child["IsAsk"], 1)
+            self.assertEqual(child["MarketIndex"], 1)
+        self.assertEqual(target["ClientOrderIndex"], 23)
+        self.assertEqual(stop["Type"], 3)
+        self.assertEqual(result["code"], 200)
+        calls, _ = self.execute(self.command(kind="ioc", protection={"stop": protection["stop"]}))
+        self.assertEqual(calls[1][1]["grouping_type"], 1)
+        calls, result = self.execute(self.command(kind="ioc", protection=protection), profile="mainnet-read-only")
+        self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
+        self.assertEqual(result["code"], 403)
+
+    def test_malformed_or_ambiguous_attached_entry_never_falls_back_to_unprotected_entry(self):
+        stop = {"clientOrderIndex": "22", "triggerPrice": "990000", "price": "980000"}
+        for changes in ({"kind": "limit"}, {"reduceOnly": True}, {"protection": {}},
+                        {"protection": {"stop": {**stop, "clientOrderIndex": "123456789"}}},
+                        {"protection": {"stop": {**stop, "price": "4294967296"}}}):
+            command = self.command(kind="ioc", protection={"stop": stop})
+            command.update(changes)
+            calls, result = self.execute(command)
+            self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
+            self.assertEqual(result["code"], 400)
+        calls, result = self.execute(self.command(kind="ioc", protection={"stop": stop}), missing_response=True)
+        self.assertEqual([kind for kind, _ in calls], ["configure", "group", "close"])
+        self.assertTrue(result["unknown"])
 
     def test_explicit_endpoint_chain_and_exact_integer_arguments(self):
         calls, result = self.execute(self.command())

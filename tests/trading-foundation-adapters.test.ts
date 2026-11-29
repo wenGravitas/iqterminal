@@ -177,3 +177,14 @@ it('rechecks IOC quote freshness after owner authorization without sending or wi
  await expect(adapter.submit({...intent(account),kind:'ioc',price:'100010',slippageBps:'10'})).rejects.toMatchObject({message:expect.stringContaining('before dispatch')});
  expect(sent).not.toHaveBeenCalled();adapter.dispose();
 });
+
+it('constructs attached native IOC protection without dropping children or changing account scope',async()=>{
+ const account=real(2),sent=vi.fn(async()=>({code:200,transactionId:'group-tx'})),adapter=new LighterTestnetAdapter(account,sent,lighterFetch(account));
+ vi.spyOn(adapter,'readMarket').mockResolvedValue(market(account));
+ const entry={...intent(account),kind:'ioc' as const,price:'100010',slippageBps:'50',protection:{stop:{triggerPrice:'99000',price:'98505',clientOrderId:'22'},target:{triggerPrice:'102000',price:'101490',clientOrderId:'23'}}};
+ await adapter.submit(entry);
+ expect(sent).toHaveBeenCalledWith(expect.objectContaining({operation:'place',marketId:1,baseAmount:'1234',protection:{stop:{triggerPrice:'990000',price:'985050',clientOrderIndex:'22'},target:{triggerPrice:'1020000',price:'1014900',clientOrderIndex:'23'}}}));
+ sent.mockClear();
+ for(const change of [{kind:'limit'},{reduceOnly:true},{protection:{stop:{...entry.protection.stop,clientOrderId:entry.clientOrderId}}},{protection:{stop:{...entry.protection.stop,price:'98000'}}}])await expect(adapter.submit({...entry,...change} as OrderIntent)).rejects.toThrow();
+ expect(sent).not.toHaveBeenCalled();adapter.dispose();
+});

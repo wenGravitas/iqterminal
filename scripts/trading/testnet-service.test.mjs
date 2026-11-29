@@ -250,3 +250,24 @@ test('protected IOC rejects unbounded or unreachable prices before mutation',asy
   const relative=await h.request('/v1/commands',{operation:'place',accountId:account.id,confirmation:'TESTNET',idempotencyKey:'relative-ioc',kind:'ioc',plan:{...testPlan(),stopMode:'relative-distance'}});assert.equal(relative.status,400);assert.match((await relative.json()).error,/fixed reviewed price/);
  }finally{await h.close();}
 });
+
+test('attached Lighter IOC persists every native child and requires their terminal proof before releasing risk',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-attached-entry-')),a={...rehearsalAccounts()[2],mode:'read-only'},ledgerPath=join(directory,'ledger.json');
+ let service,sent,childrenTerminal=false;const reconciled=[];
+ const adapter={
+  readAccount:async()=>({...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',ordersComplete:true,tier:'Standard'}),
+  readMarket:async()=>({spec:{venue:'lighter',environment:'testnet',base:'BTC',quote:'USDC',payoff:'linear',marketId:1,sizeDecimals:5,priceDecimals:1,significantFigures:null,minSize:'0.00001',minNotional:'10',maxLeverage:'5',makerFeeBps:'0',takerFeeBps:'0'},quote:{venue:'lighter',environment:'testnet',base:'BTC',bid:'100000',ask:'100001',mark:'100000',asOf:Date.now()}}),
+  submit:async intent=>{sent=intent;const disk=JSON.parse(await readFile(ledgerPath,'utf8'));assert.deepEqual(disk.intents[intent.id].execution.protection,intent.protection);return {intentId:intent.id,status:'acknowledged',orderId:null,transactionId:'fixture-group',message:'Transaction submitted'};},
+  reconcile:async id=>{reconciled.push(id);return id===sent.clientOrderId||childrenTerminal?'terminal':'unknown';},dispose(){}
+ };
+ try{
+  const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
+  const request=(path,body)=>fetch(`http://127.0.0.1:${selectedPort}${path}`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const body={operation:'place',accountId:a.id,idempotencyKey:'attached',confirmation:'TESTNET',nativeMarketId:1,productKind:'perp',kind:'ioc',size:'0.001',plan:{...testPlan(),entry:'100010',slippageBps:'50',targets:[{price:'102000',percent:'100'}]},protection:{stop:{triggerPrice:'99000',price:'98505'},target:{triggerPrice:'102000',price:'101490'}}};
+  const response=await request('/v1/commands',body);assert.equal(response.status,200);assert.equal((await response.json()).status,'acknowledged');
+  const ids=[sent.clientOrderId,sent.protection.stop.clientOrderId,sent.protection.target.clientOrderId];assert.equal(new Set(ids).size,3);
+  const unresolved=await (await request('/v1/reconcile',{accountId:a.id,intentId:'attached'})).json();assert.equal(unresolved.reconciliation,'unknown');assert.ok(unresolved.risk);
+  childrenTerminal=true;const terminal=await (await request('/v1/reconcile',{accountId:a.id,intentId:'attached'})).json();assert.equal(terminal.reconciliation,'terminal');assert.equal(terminal.risk,null);assert.ok(ids.every(id=>reconciled.includes(id)));
+  const invalid=await request('/v1/commands',{...body,idempotencyKey:'wrong-stop',protection:{stop:{triggerPrice:'98000',price:'97510'}}});assert.equal(invalid.status,400);assert.match((await invalid.json()).error,/risk-plan stop/);
+ }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
+});

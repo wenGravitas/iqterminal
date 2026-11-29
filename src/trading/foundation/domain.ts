@@ -70,12 +70,13 @@ export interface RiskReservation {
   id: string; accountId: string; scope: string; base: BaseAsset; planId: string;
   risk: string; margin: string; notional: string; phase: 'reserved' | 'unknown' | 'filled';
 }
+export interface NativeProtection { stop?: {triggerPrice:string;price:string;clientOrderId:string}; target?: {triggerPrice:string;price:string;clientOrderId:string} }
 export interface OrderIntent {
   id: string; planId: string; accountId: string; scope: string; environment: Environment;
   venue: Venue; base: BaseAsset; side: Side; size: string; price: string;
   kind: 'limit' | 'ioc' | 'post-only' | 'stop-loss' | 'take-profit';
   reduceOnly: boolean; triggerPrice?: string; clientOrderId: string;
-  nativeMarketId?: number; productKind?: 'perp'; slippageBps?: string;
+  nativeMarketId?: number; productKind?: 'perp'; slippageBps?: string; protection?: NativeProtection;
   expiresAt: number;
 }
 export interface MutationResult {

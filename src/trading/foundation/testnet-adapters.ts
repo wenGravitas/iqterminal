@@ -11,7 +11,7 @@ export interface LighterSignerCommand {
   operation: 'place' | 'modify' | 'cancel' | 'orders' | 'history' | 'verify' | 'activity'; accountIndex: number; apiKeyIndex: number;
   marketId?: number; clientOrderIndex?: string; orderIndex?: string;
   baseAmount?: string; price?: string; isAsk?: boolean; kind?: OrderIntent['kind']; reduceOnly?: boolean; triggerPrice?: string;
-  expiresAt?: number;
+  expiresAt?: number; protection?: {stop?:{triggerPrice:string;price:string;clientOrderIndex:string};target?:{triggerPrice:string;price:string;clientOrderIndex:string}};
 }
 export interface LighterKeyVerification {accountIndex:number;apiKeyIndex:number;verifiedAt:number;marketIds:number[];series:{creator_account_index:number;tag:string}[];allowedIps:string[];validUntil:number}
 export interface LighterSignerResponse { verification?:LighterKeyVerification; nextCursor?:string|null;trades?:unknown[];fillsCursor?:string|null; code: number; transactionId?: string; orders?: unknown[]; message?: string; limits?: { user_tier_name: string; current_maker_fee_tick: number; current_taker_fee_tick: number } }
@@ -30,6 +30,21 @@ export function lighterInteger(value: string, decimals: number, max: string): st
   if (!d.isFinite() || d.lt(0) || !d.isInteger() || d.gt(max)) throw Error('Lighter value cannot be represented exactly at the authoritative instrument scale');
   return d.toFixed(0);
 }
+export function validateNativeProtection(intent: OrderIntent, spec: InstrumentSpec) {
+  if (!intent.protection) return;
+  if (intent.venue !== 'lighter' || intent.kind !== 'ioc' || intent.reduceOnly || !Object.keys(intent.protection).length || Object.keys(intent.protection).some(k=>k!=='stop'&&k!=='target')) throw new PreDispatchRejectedError('Attached protection requires a new Lighter IOC entry');
+  const ids = new Set([intent.clientOrderId]);
+  for(const key of ['stop','target'] as const) {
+    if(!(key in intent.protection))continue;const child=intent.protection[key];
+    if(!child||Object.keys(child).some(k=>!['price','triggerPrice','clientOrderId'].includes(k)))throw new PreDispatchRejectedError('Invalid native protection terms');
+    if(!/^\d{1,15}$/.test(child.clientOrderId)||BigInt(child.clientOrderId)>281474976710655n||ids.has(child.clientOrderId))throw new PreDispatchRejectedError('Protection client identities must be distinct native IDs');
+    ids.add(child.clientOrderId);validateInstrumentOrder(intent.size,child.triggerPrice,spec);validateInstrumentOrder(intent.size,child.price,spec);
+    const entry=new Decimal(intent.price),trigger=new Decimal(child.triggerPrice),price=new Decimal(child.price),sell=intent.side==='buy';
+    if(key==='stop'?(sell?trigger.gte(entry):trigger.lte(entry)):(sell?trigger.lte(entry):trigger.gte(entry)))throw new PreDispatchRejectedError('Protection trigger is on the wrong side of entry');
+    const slip=new Decimal(intent.slippageBps!);
+    if(!slip.isFinite()||slip.lt(0)||slip.gt(1000)||(sell?price.gt(trigger):price.lt(trigger))||price.minus(trigger).abs().div(trigger).mul(10000).gt(slip))throw new PreDispatchRejectedError('Protection execution price exceeds its trigger slippage bound');
+  }
+}
 export function validateTestnetIntent(account: ExecutionAccount, intent: OrderIntent, spec: InstrumentSpec) {
   assertIntentScope(account, intent);
   if (account.environment !== 'testnet' || account.mode !== 'read-only') throw Error('Signed adapters support explicitly configured real testnet accounts only');
@@ -39,6 +54,7 @@ export function validateTestnetIntent(account: ExecutionAccount, intent: OrderIn
   if (!/^[\w:-]{1,160}$/.test(intent.id) || !/^[\w:-]{1,100}$/.test(intent.planId)) throw Error('Invalid intent identifier');
   if (!['limit', 'ioc', 'post-only', 'stop-loss', 'take-profit'].includes(intent.kind) || !['buy', 'sell'].includes(intent.side) || typeof intent.reduceOnly !== 'boolean') throw Error('Unsupported order command');
   validateInstrumentOrder(intent.size, intent.price, spec);
+  validateNativeProtection(intent,spec);
   if (intent.kind === 'stop-loss' || intent.kind === 'take-profit') {
     if (!intent.reduceOnly || !intent.triggerPrice) throw Error('Conditional exits require a trigger and reduce-only scope');
     validateInstrumentOrder(intent.size, intent.triggerPrice, spec);
@@ -186,7 +202,8 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
     return { operation: 'place', ...this.scope(), marketId: spec.marketId, clientOrderIndex: intent.clientOrderId,
       baseAmount: lighterInteger(intent.size, spec.sizeDecimals, '9223372036854775807'), price: lighterInteger(intent.price, spec.priceDecimals, '4294967295'),
       isAsk: intent.side === 'sell', kind: intent.kind, reduceOnly: intent.reduceOnly,
-      triggerPrice: intent.triggerPrice ? lighterInteger(intent.triggerPrice, spec.priceDecimals, '4294967295') : '0', expiresAt: intent.expiresAt };
+      triggerPrice: intent.triggerPrice ? lighterInteger(intent.triggerPrice, spec.priceDecimals, '4294967295') : '0', expiresAt: intent.expiresAt,
+      ...(intent.protection?{protection:Object.fromEntries(Object.entries(intent.protection).map(([key,child])=>[key,{clientOrderIndex:child.clientOrderId,triggerPrice:lighterInteger(child.triggerPrice,spec.priceDecimals,'4294967295'),price:lighterInteger(child.price,spec.priceDecimals,'4294967295')}]))}: {}) };
   }
   private result(intentId: string, response: LighterSignerResponse, orderId: string | null = null): MutationResult {
     return { intentId, status: response.code === 200 ? 'acknowledged' : 'rejected', orderId, transactionId: response.transactionId ?? null,
@@ -202,6 +219,7 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
   }
   override async modify(intent: OrderIntent, order: VenueOrder) {
     assertOrderScope(this.account, order);this.assertOrderIndex(order);
+    if(intent.protection)throw new PreDispatchRejectedError('Attached protection cannot be replaced through an individual order modification');
     const { spec, quote } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec);
     assertIoc(intent,spec,quote);
     if (order.symbol !== intent.base || order.productKind !== 'perp' || order.nativeMarketId !== spec.marketId || order.reduceOnly !== intent.reduceOnly || order.side !== intent.side) throw Error('Modification cannot change account, native product, market, direction or reduction scope');

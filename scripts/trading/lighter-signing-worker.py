@@ -69,6 +69,55 @@ async def verify_key(signer, api, account, key_index):
             "marketIds": markets, "series": series, "allowedIps": ips, "validUntil": expiry}
 
 
+def grouped_entry(command, signer, order_type):
+    protection = command.get("protection")
+    if (command.get("operation") != "place" or command.get("kind") != "ioc" or command.get("reduceOnly") is not False
+            or not isinstance(protection, dict) or not 1 <= len(protection) <= 2 or set(protection) - {"stop", "target"}
+            or type(command.get("isAsk")) is not bool):
+        raise ValueError("Unsupported attached entry")
+    def integer(value, maximum, zero=False):
+        if not isinstance(value, str) or not value.isascii() or not value.isdecimal() or len(value) > 20:
+            raise ValueError("Invalid native grouped amount")
+        result = int(value)
+        if result < (0 if zero else 1) or result > maximum:
+            raise ValueError("Native grouped amount out of range")
+        return result
+    market = command.get("marketId")
+    if type(market) is not int or market < 0 or market > 9007199254740991:
+        raise ValueError("Invalid grouped market")
+    parent_id = integer(command.get("clientOrderIndex"), 281474976710655, True)
+    price = integer(command.get("price"), 4294967295)
+    common = {"MarketIndex": market}
+    orders = [order_type(**common, ClientOrderIndex=parent_id,
+        BaseAmount=integer(command.get("baseAmount"), 9223372036854775807), Price=price,
+        IsAsk=int(command["isAsk"]), Type=signer.ORDER_TYPE_LIMIT,
+        TimeInForce=signer.ORDER_TIME_IN_FORCE_IMMEDIATE_OR_CANCEL, ReduceOnly=0, TriggerPrice=0, OrderExpiry=0)]
+    ids = {parent_id}
+    # Official attached-order example orders the target before the stop.
+    for name in ("target", "stop"):
+        if name not in protection:
+            continue
+        child = protection[name]
+        if not isinstance(child, dict) or set(child) != {"clientOrderIndex", "price", "triggerPrice"}:
+            raise ValueError("Invalid grouped child")
+        child_id = integer(child["clientOrderIndex"], 281474976710655, True)
+        trigger = integer(child["triggerPrice"], 4294967295)
+        limit = integer(child["price"], 4294967295)
+        if child_id in ids:
+            raise ValueError("Duplicate grouped client identity")
+        ids.add(child_id)
+        short = command["isAsk"]
+        if ((name == "stop" and (trigger <= price if short else trigger >= price))
+                or (name == "target" and (trigger >= price if short else trigger <= price))
+                or (limit < trigger if short else limit > trigger)):
+            raise ValueError("Grouped child direction mismatch")
+        orders.append(order_type(**common, ClientOrderIndex=child_id, BaseAmount=0, Price=limit,
+            IsAsk=int(not short), Type=signer.ORDER_TYPE_TAKE_PROFIT_LIMIT if name == "target" else signer.ORDER_TYPE_STOP_LOSS_LIMIT,
+            TimeInForce=signer.ORDER_TIME_IN_FORCE_GOOD_TILL_TIME, ReduceOnly=1, TriggerPrice=trigger, OrderExpiry=-1))
+    grouping = signer.GROUPING_TYPE_ONE_TRIGGERS_A_ONE_CANCELS_THE_OTHER if len(orders) == 3 else signer.GROUPING_TYPE_ONE_TRIGGERS_THE_OTHER
+    return grouping, orders
+
+
 async def run():
     verify_install()
     if "--check-install" in sys.argv:
@@ -138,7 +187,15 @@ async def run():
                         print(json.dumps({"code": 400, "message": "Native order ID exceeds verified signer range"}), flush=True)
                         continue
                 market = int(command["marketId"])
-                if operation == "cancel":
+                if "protection" in command:
+                    from lighter.signer_client import CreateOrderTxReq
+                    try:
+                        grouping, orders = grouped_entry(command, signer, CreateOrderTxReq)
+                    except (ValueError, TypeError):
+                        print(json.dumps({"code": 400, "message": "Invalid attached native entry"}), flush=True)
+                        continue
+                    _, response, error = await signer.create_grouped_orders(grouping_type=grouping, orders=orders, api_key_index=key_index)
+                elif operation == "cancel":
                     _, response, error = await signer.cancel_order(market_index=market, order_index=int(command["orderIndex"]))
                 elif operation == "modify":
                     _, response, error = await signer.modify_order(market_index=market, order_index=int(command["orderIndex"]),
