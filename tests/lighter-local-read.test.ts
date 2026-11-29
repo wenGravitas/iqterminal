@@ -202,3 +202,17 @@ it('cancels a pending event wait without leaking a token or invoking an obsolete
  expect(eventSignal?.aborted).toBe(false);client.disconnect();await Promise.resolve();expect(eventSignal?.aborted).toBe(true);expect(notifications).toBe(0);release();
  expect(String(fetcher.mock.calls.at(-1)?.[0])).toMatch(/^http:\/\/127.0.0.1:8790\/v1\/account-events\?cursor=/);
 });
+
+it('coalesces changed cursors and cancels notification timers on disconnect',async()=>{
+ vi.useFakeTimers();let events=0,notifications=0;
+ const client=new LocalReadClient(async(url:any,options:any)=>{
+  if(!String(url).includes('account-events'))return new Response(JSON.stringify(response()));
+  events++;if(events<=2)return new Response(JSON.stringify({cursor:events===1?'epoch:0':'epoch:1',changed:true}));
+  return await new Promise<Response>((_resolve,reject)=>options.signal.addEventListener('abort',()=>reject(Error('aborted')),{once:true}));
+ });
+ await client.connect(token);client.watchInvalidations(()=>notifications++);
+ await vi.advanceTimersByTimeAsync(1000);expect(events).toBe(2);expect(notifications).toBe(0);
+ await vi.advanceTimersByTimeAsync(5999);expect(notifications).toBe(0);
+ await vi.advanceTimersByTimeAsync(1);expect(notifications).toBe(1);expect(events).toBe(3);
+ client.disconnect();await vi.advanceTimersByTimeAsync(30000);expect(notifications).toBe(1);expect(events).toBe(3);
+});
