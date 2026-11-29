@@ -387,3 +387,18 @@ test('Lighter entry edits cannot replace the original stop risk plan across rest
  assert.equal(validateConfiguration({...configuration,allowUnprotectedEntries:true}).allowUnprotectedEntries,true);
  for(const value of ['true',1,null,{},[]])assert.throws(()=>validateConfiguration({...configuration,allowUnprotectedEntries:value}),/explicit boolean/);
  });
+
+test('exclusive ledger restart retains unknown loss and rejects mixed authority',()=>{
+ const a={...rehearsalAccounts()[2],mode:'read-only'},scope=accountScope(a);
+ const authorization={authorizationKind:'unprotected-exclusive',acknowledgedUnknownLoss:true,id:'ticket-exclusive',version:0,base:'BTC',side:'buy',entry:'100000',size:'0.001',targets:[],slippageBps:'10',maxDriftBps:'50',maxDelayMs:30000,createdAt:1000};
+ const root={intentId:'exclusive',accountId:a.id,signature:'a'.repeat(64),operation:'place',scope,environment:'testnet',planId:authorization.id,base:'BTC',nativeMarketId:1,productKind:'perp',clientOrderId:'123',reservationRootId:null,status:'unknown',createdAt:1000,risk:null,authorizedRisk:null,margin:'100',notional:'100',reservationKind:'unprotected-exclusive',entryAuthorization:authorization,execution:{side:'buy',size:'0.001',price:'100000',kind:'ioc',reduceOnly:false,slippageBps:'10',expiresAt:31000}};
+ const ledger=r=>({version:1,intents:{exclusive:r}});
+ assert.equal(validateLedger(ledger(root),[a]).intents.exclusive.risk,null);
+ const targetOnly={...root,entryAuthorization:{...authorization,targets:[{price:'102000',percent:'100'}]},execution:{...root.execution,protection:{target:{clientOrderId:'456',price:'101900',triggerPrice:'102000'}}}};
+ assert.doesNotThrow(()=>validateLedger(ledger(targetOnly),[a]));
+ assert.throws(()=>validateLedger(ledger({...targetOnly,execution:root.execution}),[a]),/target/);
+ assert.doesNotThrow(()=>validateLedger(ledger({...root,reconciledFlat:true,margin:null,notional:null}),[a]));
+ for(const patch of [{risk:'0'},{authorizedRisk:'100'},{margin:null},{reservationKind:'other'},{entryPlan:testPlan()},{entryAuthorization:{...authorization,size:'0.002'}},{execution:{...root.execution,reduceOnly:true}},{execution:{...root.execution,protection:{stop:{clientOrderId:'456',price:'99000',triggerPrice:'99000'}}}}])assert.throws(()=>validateLedger(ledger({...root,...patch}),[a]));
+ const second={...root,intentId:'second',clientOrderId:'124'};
+ assert.throws(()=>validateLedger({version:1,intents:{exclusive:root,second}},[a]),/conflicts/);
+});

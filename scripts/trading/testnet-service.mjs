@@ -1,3 +1,4 @@
+import {retainedUnprotectedEntry} from '../../src/trading/foundation/unprotected-entry.ts';
 import {hasEntryReservation,hasExclusiveReservation} from './reservation-state.mjs';
 import {readPrivateConfiguration} from './private-configuration.mjs';
 import {retainedEntryPlan,assertOriginalEntryPlan,retainedEntryControl} from '../../src/trading/foundation/entry-plan.ts';
@@ -59,6 +60,14 @@ export function validateLedger(ledger, accounts) {
       || !['BTC', 'ETH'].includes(record.base) || !Number.isFinite(record.createdAt) || record.createdAt < 0
       || record.planId !== null && (typeof record.planId !== 'string' || !identifier.test(record.planId))
       || record.clientOrderId !== null && !(record.scope.startsWith('hyperliquid:') ? /^0x[\da-f]{32}$/.test(record.clientOrderId) : /^\d{1,15}$/.test(record.clientOrderId) && BigInt(record.clientOrderId) <= 281474976710655n)) throw Error('Invalid durable intent record');
+    const exclusive=record.reservationKind==='unprotected-exclusive';
+    if(record.reservationKind!==undefined&&!exclusive)throw Error('Unknown durable reservation kind');
+    if(exclusive){
+      const p=retainedUnprotectedEntry(record.entryAuthorization),e=record.execution;
+      if(record.operation!=='place'||!record.scope.startsWith('lighter:testnet:')||record.reservationRootId!==null||record.entryPlan!==undefined||record.authorizedRisk!==null||record.risk!==null||!e||e.reduceOnly!==false||!['ioc','limit','post-only'].includes(e.kind)||p.id!==record.planId||p.base!==record.base||p.side!==e.side||p.entry!==e.price||p.size!==e.size||p.slippageBps!==e.slippageBps||record.nativeMarketId===undefined||e.protection?.stop)throw Error('Exclusive authorization does not match durable native execution');
+      if(p.targets.length?(!e.protection?.target||e.protection.target.triggerPrice!==p.targets[0].price):e.protection!==undefined)throw Error('Exclusive authorization target does not match native child');
+      if(record.reconciledFlat===true?(record.margin!==null||record.notional!==null):(record.margin===null||record.notional===null))throw Error('Incomplete exclusive reservation ownership');
+    }else if(record.entryAuthorization!==undefined)throw Error('Unknown authorization without exclusive reservation');
     if(record.entryPlan!==undefined){
       const p=retainedEntryPlan(record.entryPlan),e=record.execution;
       if(record.operation!=='place'||!record.scope.startsWith('lighter:')||e?.reduceOnly!==false||p.id!==record.planId||p.base!==record.base||p.side!==e.side||p.entry!==e.price||p.slippageBps!==e.slippageBps)throw Error('Original entry plan identity does not match durable execution');
@@ -83,7 +92,7 @@ export function validateLedger(ledger, accounts) {
     }
     if ((record.nativeMarketId !== undefined || record.productKind !== undefined) && (!Number.isSafeInteger(record.nativeMarketId) || record.nativeMarketId < 0 || record.productKind !== 'perp')) throw Error('Invalid durable native instrument identity');
     for (const name of ['risk', 'margin', 'notional', 'authorizedRisk']) if (record[name] !== null && (typeof record[name] !== 'string' || record[name].length > 64 || !decimal.test(record[name]) || !new Decimal(record[name]).isFinite())) throw Error('Invalid durable risk reservation');
-    if (['risk', 'margin', 'notional'].some(name => record[name] === null) && !['risk', 'margin', 'notional'].every(name => record[name] === null)) throw Error('Incomplete durable risk reservation');
+    if (!exclusive&&['risk', 'margin', 'notional'].some(name => record[name] === null) && !['risk', 'margin', 'notional'].every(name => record[name] === null)) throw Error('Incomplete durable risk reservation');
     if (record.reservationRootId !== null) {
       const root = ledger.intents[record.reservationRootId];
       if (!root || root.intentId === id || root.scope !== record.scope || root.base !== record.base || root.reservationRootId !== null || record.scope.startsWith('lighter:') && (root.nativeMarketId !== record.nativeMarketId || root.productKind !== record.productKind)) throw Error('Invalid durable replacement reservation');
@@ -91,6 +100,8 @@ export function validateLedger(ledger, accounts) {
     const current = accounts.find(a => a.id === record.accountId);
     if (current && accountScope(current) !== record.scope) throw Error('Stored account ID cannot be repointed to another execution identity');
   }
+  const active=Object.values(ledger.intents).filter(hasEntryReservation);
+  for(const record of active)if(hasExclusiveReservation(record)&&active.some(other=>other!==record&&other.scope===record.scope))throw Error('Exclusive account reservation conflicts with another controlling entry');
   return ledger;
 }
 export function lighterChildEnvironment(account, key, source = process.env) {
