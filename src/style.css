@@ -1084,3 +1084,26 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 .positioning-measure-close:focus-visible { outline:1px solid var(--accent); }
 
 .connection-feed-message{white-space:pre-line}.connection-feed-actions{display:flex;gap:4px;flex-wrap:wrap}.connection-feed-actions:empty{display:none}
+
+/* Market search inherits the native terminal palette. 48px rows keep touch usable. */
+.chart-market-picker { width: min(640px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); padding: 10px; }
+.chart-market-picker > header { display: flex; justify-content: space-between; align-items: center; }
+.chart-market-picker > input { font: inherit; background: var(--input); color: var(--text); border: 1px solid var(--divider); border-radius: 0; padding: 5px; width: 100%; margin: 8px 0; height: 30px; }
+.chart-market-filters { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.chart-market-filters select { min-width: 0; flex: 1; }
+.chart-market-viewport { height: min(384px, 52dvh); overflow: auto; border: 1px solid var(--divider); position: relative; }
+.chart-market-results { position: relative; }
+.chart-market-row { position: absolute; height: 48px; left: 0; right: 0; display: flex; border-bottom: 1px solid var(--divider); }
+.chart-market-row[aria-selected="true"] { outline: 1px solid var(--focus); outline-offset: -1px; background: var(--hover); }
+.chart-market-pick { flex: 1; min-width: 0; height: 47px; text-align: left; border: 0; background: transparent; padding: 4px 8px; }
+.chart-market-pick strong, .chart-market-pick small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.chart-market-pick small { margin-top: 4px; color: var(--muted); }
+.chart-market-star { width: 44px; height: 47px; border: 0; background: transparent; }
+.chart-market-star[aria-pressed="true"] svg path { fill: currentColor; }
+.chart-market-picker footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.chart-market-picker .dialog-status { max-height: 3em; overflow: auto; }
+@media (max-width: 480px) { .chart-market-picker { padding: 7px; } .chart-market-filters select { flex-basis: 40%; } .chart-market-picker footer span { font-size: 9px; } }
+
+.chart-market-picker > input:focus-visible { outline: 1px solid var(--focus); outline-offset: -2px; }
+.chart-market-filters button[aria-pressed="true"] { border-color: var(--focus); }
+.chart-market-notice { position: absolute; top: 6px; left: 44px; right: 8px; z-index: 4; padding: 4px 6px; background: var(--overlay); border: 1px solid var(--divider); color: var(--text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }

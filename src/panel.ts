@@ -1,3 +1,4 @@
+import { listingAvailability, observeCatalogue } from './market-catalogue';
 import {NetPositioningMeasure} from './net-positioning-measure';
 import {LIQUIDATION_MAP_ID,mapSettings} from './liquidation-map/model';
 import {LiquidationMapView} from './liquidation-map/view';
@@ -46,10 +47,12 @@ import { ConditionsView } from './market-conditions/view';
 import { MARKET_CONDITIONS_ID, DEFAULT_CONDITIONS, conditionsSettings } from './market-conditions/settings';
 import type { Notifications } from './notifications';
 import type {LevelWatch} from './level-watch/types';
-import { MarketPicker } from './market-picker';
+import { ChartMarketPicker } from './chart-market-picker';
+import { supportedIntervals } from './feed/adapters';
+import { seriesForListing } from './feed/protocol';
 import { indicatorIcon } from './indicators/icons';
 import { indicatorInfoText } from './indicators/info';
-import { applyCompositionPlotPresentation, compositionPaneId, compositionPlotId, compositionScaleId, compositionSmaDiagnostics, resetCompositionSmaMetrics, visibleRangeMaximum, DEFAULT_EMBEDDED_BAND_HEIGHT_PERCENT, MAX_COMPOSITION_PLOTS, migrateComposition, numericOutputContextId, numericOutputId, numericOutputRef, numericOutputScaleId, numericOutputSchemaId, PRICE_PANE_ID, reconcileCompositionPaneMembership, removeCompositionMember, validateComposition, type CompositionPlotRecord, type CompositionScaleRecord, type IndicatorCompositionState, type NumericOutputDescriptor, type NumericOutputRef, type NumericUnit } from './scripts/composition';
+import { chartFollowingOutputUnits, rebaseChartInput, applyCompositionPlotPresentation, compositionPaneId, compositionPlotId, compositionScaleId, compositionSmaDiagnostics, resetCompositionSmaMetrics, visibleRangeMaximum, DEFAULT_EMBEDDED_BAND_HEIGHT_PERCENT, MAX_COMPOSITION_PLOTS, migrateComposition, numericOutputContextId, numericOutputId, numericOutputRef, numericOutputScaleId, numericOutputSchemaId, PRICE_PANE_ID, reconcileCompositionPaneMembership, removeCompositionMember, validateComposition, type CompositionPlotRecord, type CompositionScaleRecord, type IndicatorCompositionState, type NumericOutputDescriptor, type NumericOutputRef, type NumericUnit } from './scripts/composition';
 import { ChartNumericOutputRegistry, registerChartNumericOutputRegistry, registerManagedNumericOutputBinding, type ChartNumericOutput } from './scripts/output-registry';
 import { COMPOSITION_SMA_ID, FOOTPRINT_ID, FOOTPRINT_TOTALS_ID, HEATMAP_ID, ORDER_WALLS_ID, TPO_ID, NET_POSITIONING_ID, NET_LONGS_ID, NET_SHORTS_ID, NET_POSITIONING_IDS, INDICATOR_CONFIG_VERSION, DEFAULT_FOOTPRINT_VIEW, DEFAULT_FOOTPRINT_TOTALS_SETTINGS, NATIVE_DEFINITIONS, IndicatorLifecycle, migrateIndicators, nativeInstance, nativeDefinition, scriptDefinition, footprintTotalsSettings, netPositioningSettings, studyPins, withStudyPins, type IndicatorInstance, type NetPositioningSettings, type FootprintTotalsSettings } from './indicators/model';
 import { CompositionControls } from './indicators/composition-controls';
@@ -217,7 +220,7 @@ function legacyConfig(value: unknown) {
   const wantsFootprint = source.type === 'footprint' && supportsDepth(series);
   return { ...series, type: wantsFootprint ? 'footprint' as const : 'candle' as const, rowPrice,
     candleElapsedTimer: source.candleElapsedTimer !== false,
-    tradingOverlay: source.tradingOverlay === true && series.venue === 'hyperliquid' && series.market === 'perpetual',
+    tradingOverlay: source.tradingOverlay === true && instrumentKey(series) === 'hyperliquid:perpetual',
     grid: typeof source.grid === 'boolean' ? source.grid : true,
     wheelMode: source.wheelMode === 'both-axes' ? 'both-axes' as const : 'tradingview' as const,
     drawingMagnet, floatingDrawingToolbar: floatingDrawingToolbarSettings(source.floatingDrawingToolbar, DRAWING_TOOL_IDS),
@@ -381,7 +384,9 @@ export class CandlePanel implements IContentRenderer {
   private indicatorHintRootReleases = new Map<HTMLElement, () => void>();
   private statusNode = document.createElement('div');
   private statusText = document.createElement('span');
-  private marketPicker!: MarketPicker;
+  private marketPicker!: ChartMarketPicker;
+  private marketIntervalNotice = "";
+  private marketNotice=document.createElement('span');
   private marketButton = document.createElement('button');
   private instrument = document.createElement('select');
   private rowPrice = document.createElement('input');
@@ -626,7 +631,9 @@ export class CandlePanel implements IContentRenderer {
     this.statusNode.setAttribute('role', 'status');
     this.metadata.className = 'instrument-meta';
     this.marketButton.setAttribute('aria-label', 'Chart market'); this.marketButton.className = 'chart-market-button';
-    this.marketPicker = new MarketPicker(this.element);
+    this.marketPicker = new ChartMarketPicker(this.element, this.feed);
+    const releaseCatalogue=observeCatalogue(()=>{if(!this.dead&&this.selection)this.updateInstrumentMetadata();});
+    this.abort.signal.addEventListener('abort',releaseCatalogue,{once:true});
     for (const [value, info] of Object.entries(instruments)) this.instrument.add(new Option(info.label, value));
     this.interval.setAttribute('aria-label', 'Timeframe');
     for (const value of chartIntervals) this.interval.add(new Option(value, value));
@@ -905,7 +912,12 @@ export class CandlePanel implements IContentRenderer {
     }, { ...options, capture: true });
     this.objectsTreeResize.addEventListener('pointerdown', event => this.objectTreeResizeStart(event), options);
     this.objectsTreeResize.addEventListener('keydown', event => this.objectTreeResizeKeydown(event), options);
-    this.marketButton.addEventListener('click', () => this.marketPicker.open([instrumentKey(this.selection)], { multiple: false, capability: 'candles', apply: ids => { this.instrument.value = ids[0]; this.select(); } }), options);
+    this.marketButton.addEventListener('click', () => this.marketPicker.open(this.selection, market => {
+      let interval=this.selection.interval;this.marketIntervalNotice='';
+      const candidate=seriesForListing(market,interval);
+      if(!supportedIntervals(candidate).includes(interval)){this.marketIntervalNotice=`${interval} unavailable on ${market.venue}; using 1h`;interval='1h';this.interval.value=interval;}
+      this.select(seriesForListing(market,interval));
+    }), options);
     this.interval.addEventListener('change', () => this.select(), options);
     this.tradingOverlayButton.addEventListener('click', () => {
       if (this.tradingOverlayButton.hidden) return;
@@ -1066,6 +1078,7 @@ export class CandlePanel implements IContentRenderer {
     }, options);
     if(import.meta.env.VITE_DATA_MODE==='staging'){const watch=this.watchButton=document.createElement('button');watch.textContent='Watch level';watch.title='Select two zone boundaries for Binance BTCUSDT USD-M perpetual';watch.addEventListener('click',()=>this.beginWatchZone(bounds=>window.dispatchEvent(new CustomEvent('iqterminal-watch-zone',{detail:bounds}))),options);this.toolbar.append(watch);this.toolbarResizeObserver?.observe(watch);}
     this.engine = new OpenAlgoCandleChart(this.chart, this.scheduler, 'canvas2d', params.api.id, this.selection);
+    this.marketNotice.className='chart-market-notice';this.marketNotice.setAttribute('role','status');this.marketNotice.hidden=!this.marketIntervalNotice;this.chart.append(this.marketNotice);
     this.positioningMeasure=new NetPositioningMeasure(this.chart,this.scheduler,{
       enabled:()=>!this.chart.hasAttribute('data-drawing-placement')&&!this.engine!.drawings.erasing(),
       begin:()=>this.cancelIndicatorTooltip(),
@@ -1098,6 +1111,7 @@ export class CandlePanel implements IContentRenderer {
       { dispose: this.engine.chart.on('drawing:select', () => this.syncDrawingActions()) },
       { dispose: this.engine.chart.on('drawing:change', () => this.syncDrawingActions()) },
     );
+    this.engine.onCandleViewport=(from,to)=>this.requestNativeCandleViewport(from,to);
     this.engine.onFootprintViewport=(from,to,analysis)=>{
       const view=this.pendingHistoryView??{from,to};
       this.feed.requestFootprintViewport(this.params.api.id,view.from,view.to,this.pendingHistoryView?{...analysis,candidateFrom:view.from}:analysis);
@@ -3638,7 +3652,7 @@ export class CandlePanel implements IContentRenderer {
 
   private syncLiquidations(){
     if(!this.engine||this.dead)return;const instance=this.nativeIndicator(LIQUIDATIONS_ID);
-    if(!instance?.visible){this.liquidationsView?.dispose();this.liquidationsView=undefined;return;}
+    if(!instance?.visible||instrumentOf(this.selection).base!=='BTC'){this.liquidationsView?.dispose();this.liquidationsView=undefined;return;}
     if(!this.liquidationsView)this.liquidationsView=new LiquidationsView(this.engine.chart,this.feed,this.scheduler,this.selection,settings=>this.changeIndicator(instance.instanceId,{settings:{...settings}}),this.notifications);
     this.liquidationsView.configure(instance.settings,this.selection);this.liquidationsView.setHostCandles(this.candles);this.liquidationsView.setVisible(this.visible);
   }
@@ -3994,7 +4008,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private tpoSettings(instance = this.nativeIndicator(TPO_ID)): TpoIndicatorSettings {
-    const tickSize = this.selection.venue === 'binance' && marketOf(this.selection) === 'spot' ? .01 : .1;
+    const tickSize = instrumentOf(this.selection).tickSize ?? (supportsDepth(this.selection) && marketOf(this.selection)==='spot'?.01:.1);
     return tpoIndicatorSettings(instance?.settings ?? DEFAULT_TPO_INDICATOR_SETTINGS, tickSize);
   }
 
@@ -4077,7 +4091,7 @@ export class CandlePanel implements IContentRenderer {
       const venues = settings.venues.includes(venue) ? settings.venues.filter(item => item !== venue) : [...settings.venues, venue];
       this.changeNetPositioning(id, { ...settings, venues });
     };
-    const active = this.selection.indicators.filter(instance => instance.visible && instance.settingsVersion === 1
+    const active = this.selection.indicators.filter(instance => instrumentOf(this.selection).base === 'BTC' && instance.visible && instance.settingsVersion === 1
       && instance.source.kind === 'chart' && NET_POSITIONING_IDS.includes(instance.definitionId as typeof NET_POSITIONING_IDS[number]));
     const activeIds = new Set(active.map(instance => instance.instanceId));
     for (const id of NET_POSITIONING_IDS) if (!activeIds.has(id)) engine.removeNetPositioningPane(id);
@@ -4604,7 +4618,7 @@ export class CandlePanel implements IContentRenderer {
       }
       else if (action === 'grid') button.setAttribute('aria-pressed', String(this.indicatorGridEnabled(instance)));
       else button.removeAttribute('aria-pressed');
-      const wallMarketUnsupported = instance.definitionId === ORDER_WALLS_ID && this.selection.venue === 'hyperliquid';
+      const wallMarketUnsupported = instance.definitionId === ORDER_WALLS_ID && !supportsDepth(this.selection);
       const dependent = this.selection.indicators.find(candidate => Object.values(candidate.numericInputs ?? {}).some(input => input.instanceId === instance.instanceId));
       const removeBlock = action === 'remove' ? (instance.script ? this.studyHost?.removeBlockReason(instance.instanceId) : null)
         ?? (dependent ? `Cannot remove ${row.name} while ${this.compositionSmaTitle(dependent)} depends on its output. Remove that study first.` : null) : null;
@@ -4891,13 +4905,14 @@ export class CandlePanel implements IContentRenderer {
     const needsDepth = [FOOTPRINT_ID, FOOTPRINT_TOTALS_ID, HEATMAP_ID, ORDER_WALLS_ID].includes(instance.definitionId as typeof FOOTPRINT_ID);
     const availabilityNote = needsDepth && !supportsDepth(this.selection)
       ? 'Use Binance BTCUSDT spot or futures charts to use it.'
-      : instance.definitionId === ORDER_WALLS_ID && this.selection.venue === 'hyperliquid'
+      : instance.definitionId === ORDER_WALLS_ID && !supportsDepth(this.selection)
         ? 'Available on Binance BTCUSDT charts.' : undefined;
     return indicatorInfoText(instance, { inputName: inputOutput?.title, unavailable, availabilityNote });
   }
 
   private indicatorWarning(instance: IndicatorInstance, unavailable: boolean, study?: import('./scripts/host').StudyView) {
     if (unavailable) return 'Unavailable in this chart.';
+    if(instrumentOf(this.selection).base!=='BTC'&&[OPEN_INTEREST_ID,CVD_ID,LIQUIDATIONS_ID,LIQUIDATION_MAP_ID,EFFORT_RESULT_ID,...NET_POSITIONING_IDS].includes(instance.definitionId))return 'Unavailable for this instrument: configured sources cover BTC only. Source settings are retained.';
     if (instance.definitionId === ORDER_WALLS_ID && !supportsDepth(this.selection)) {
       return 'Unavailable on this market. Order Walls supports Binance BTCUSDT spot and USD-M perpetual.';
     }
@@ -5192,15 +5207,17 @@ export class CandlePanel implements IContentRenderer {
     event.preventDefault();
   }
 
-  private select() {
+  private select(selectedSeries?: CanonicalSeries) {
+    if(!selectedSeries)this.marketIntervalNotice='';
     this.cancelIndicatorTooltip(); this.indicatorTitleHints.clear();
     this.engine?.setExecutionHoverRay(null);
-    const series = seriesForInstrument(this.instrument.value, this.interval.value as Interval);
+    const series = selectedSeries ?? (this.selection.instrument ? { ...this.selection, interval:this.interval.value as Interval } : seriesForInstrument(this.instrument.value, this.interval.value as Interval));
     const wasFootprint = this.selection.type === 'footprint';
     if (series) this.marketButton.textContent = instrumentLabel(series);
     const previousContextId = numericOutputContextId(this.selection);
     let nextSelection = config({ ...this.selection, ...(series ?? {}), studies: this.selection.studies });
     const nextContextId = numericOutputContextId(nextSelection);
+    const followingUnits=chartFollowingOutputUnits(nextSelection.indicators,nextSelection);
     if (nextContextId !== previousContextId) {
       const indicators = nextSelection.indicators.map(instance => {
         if (!instance.numericInputs) return instance;
@@ -5208,7 +5225,7 @@ export class CandlePanel implements IContentRenderer {
         const numericInputs = Object.fromEntries(Object.entries(instance.numericInputs).map(([key, ref]) => {
           if (ref.contextId !== previousContextId) return [key, ref];
           changed = true;
-          return [key, { ...ref, contextId: nextContextId }];
+          return [key, rebaseChartInput(ref,nextContextId,followingUnits)];
         }));
         return changed ? { ...instance, numericInputs } : instance;
       });
@@ -5230,7 +5247,7 @@ export class CandlePanel implements IContentRenderer {
     this.footprintBars = [];
     this.footprintSnapshotSignature = undefined;
     this.candles = [];
-    this.studyHost?.setSeries(this.selection);
+    this.studyHost?.setSeries(this.selection,followingUnits);
     this.updateDepthNotice();
     this.hoveredBar = null;
     this.hoveredFootprint = null;
@@ -5241,7 +5258,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private syncTradingOverlay() {
-    const eligible = this.selection?.venue === 'hyperliquid' && this.selection.market === 'perpetual';
+    const eligible = instrumentKey(this.selection) === 'hyperliquid:perpetual';
     const mainnet = this.tradingController?.state.config.network === 'mainnet';
     this.tradingOverlayButton.hidden = !eligible;
     this.tradingOverlayButton.disabled = eligible && !mainnet;
@@ -5282,19 +5299,18 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private requestNativeCandleViewport(from?:number,to?:number){
-    if(import.meta.env.VITE_DATA_MODE!=='staging'||import.meta.env.VITE_HISTORY_TILES!=='1'||this.selection.type!=='candle'
-      ||this.selection.venue!=='binance'||['30m','1d'].includes(this.selection.interval)||!this.engine)return;
+    if(this.selection.type!=='candle'||!this.engine)return;
     const saved=this.pendingHistoryView,visible=from===undefined||to===undefined?this.engine.visibleTimeRange():undefined;
     const rawFrom=saved?.from??from??(visible?visible.from*1000:NaN),rawTo=saved?.to??to??(visible?visible.to*1000:NaN);
     if(!Number.isFinite(rawFrom)||!Number.isFinite(rawTo)||rawFrom>=rawTo)return;
     const step=duration[this.selection.interval],range=pastCandleViewport(rawFrom,rawTo,Date.now(),step),end=range.to,start=Math.min(range.from,end);
     // An explicit saved view must reach the worker before bootstrap finishes,
     // including a warm presentation hit within its last1000native slots.
-    if((this.status.nativeHistory?.state??'loading')==='loading'&&!saved&&start>=Math.floor(Date.now()/step)*step-1000*step)return;
+    if(this.status.nativeHistory?.state==='loading'&&!saved&&start>=Math.floor(Date.now()/step)*step-1000*step)return;
     this.nativeCandleDemand={from:start,to:end};
     const key=`${start}:${end}:${this.nativeCandleDataEpoch}:${this.candles.length}:${this.candles[0]?.t}:${this.candles.at(-1)?.t}`;
     if(key===this.nativeCandleViewKey)return;this.nativeCandleViewKey=key;
-    const known=this.nativeCandleDataEpoch===this.selectionEpoch?this.candles.filter(c=>c.closed).map(c=>c.t):[];
+    const known=import.meta.env.VITE_DATA_MODE==='staging'&&supportsDepth(this.selection)&&this.nativeCandleDataEpoch===this.selectionEpoch?this.candles.filter(c=>c.closed).map(c=>c.t):[];
     this.feed.requestCandleViewport(this.params.api.id,rawFrom,rawTo,known);
   }
 
@@ -5415,7 +5431,7 @@ export class CandlePanel implements IContentRenderer {
 
   private syncOrderWalls() {
     const instance = this.nativeIndicator(ORDER_WALLS_ID);
-    const supported = this.selection.venue === 'binance';
+    const supported = supportsDepth(this.selection);
     const settings = orderWallsSettings(instance?.settings ?? DEFAULT_ORDER_WALLS_SETTINGS);
     this.orderWallsControls.sync(settings, supported, Boolean(instance), Boolean(instance?.visible), this.selection);
     this.engine?.setOrderWalls({ ...settings, enabled: Boolean(instance?.visible && settings.enabled) }, duration[this.selection.interval]);
@@ -5430,7 +5446,7 @@ export class CandlePanel implements IContentRenderer {
 
     if (!instance || !supported) {
       const status: OrderWallStatus | undefined = instance && !supported
-        ? { state: 'unavailable', message: 'Hyperliquid order-book history is not supported by an available source.' }
+        ? { state: 'unavailable', message: 'Order Walls requires the collected Binance BTCUSDT spot or USD-M book.' }
         : undefined;
       const hadSource = Boolean(this.orderWallsSubscriptionKey || this.releaseOrderWalls);
       this.releaseOrderWalls?.(); this.releaseOrderWalls = undefined;
@@ -5976,6 +5992,11 @@ export class CandlePanel implements IContentRenderer {
     this.instrument.title = info.settlement
       ? `${info.kind}; quote ${info.quote}; base volume ${info.base}; settlement/collateral ${info.settlement}`
       : `${info.kind}; quote ${info.quote}; base volume ${info.base}; no derivative collateral metadata`;
+    const availability=this.selection.instrument?listingAvailability(this.selection.instrument):undefined;
+    if(availability&&availability!=='active')this.metadata.textContent+=` · ${availability}`;
+    this.marketNotice.textContent=this.marketIntervalNotice;this.marketNotice.hidden=!this.marketIntervalNotice;
+    if(this.marketIntervalNotice)this.metadata.textContent+=` · ${this.marketIntervalNotice}`;
+    for(const option of this.interval.options)option.disabled=!supportedIntervals(this.selection).includes(option.value);
     this.metadata.dataset.mode = 'candle';
   }
 

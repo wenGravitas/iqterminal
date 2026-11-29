@@ -1,3 +1,4 @@
+import { publicMarketDevProxy } from './scripts/public-market-dev-proxy.ts';
 import {StagingProxyBudget} from './scripts/staging-proxy-budget.ts';
 import {observeStagingProxy} from './scripts/staging-proxy-observability.ts';
 import stagingProxyRoutes from './scripts/staging-proxy-routes.json' with { type: 'json' };
@@ -18,6 +19,7 @@ export default defineConfig(({ mode }) => {
   for(const value of [wallHistoryTarget,wallControlTarget])if(value){const target=new URL(value);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname)||target.username||target.password||target.search||target.hash||target.pathname!=='/')throw Error('Prepared wall development targets must be unauthenticated loopback HTTP origins');}
   const nativeHistoryTarget=process.env.VITE_NATIVE_HISTORY_API_URL;
   if(nativeHistoryTarget){const target=new URL(nativeHistoryTarget);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname))throw Error('Native history development target must be loopback HTTP');}
+  if(process.env.VITE_PUBLIC_MARKETS_API_URL){const target=new URL(process.env.VITE_PUBLIC_MARKETS_API_URL);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname)||target.username||target.password||target.pathname!=='/'||target.search||target.hash)throw Error('Public markets target must be an unauthenticated loopback HTTP origin');}
   const currentBookAgent=staging?new Agent({keepAlive:true,maxSockets:4,maxTotalSockets:4,maxFreeSockets:4,timeout:15000}):undefined;
   // Both historical lanes may use two sockets; shared admission below caps
   // their aggregate at three and retains room for independent native reads.
@@ -26,6 +28,7 @@ export default defineConfig(({ mode }) => {
   // Map history must not wait behind bulk wall requests or their idle sockets.
   const mapAgent=staging?new Agent({keepAlive:true,maxSockets:1,maxTotalSockets:1,maxFreeSockets:1,timeout:15000}):undefined;
   const targets={
+    publicMarkets:process.env.VITE_PUBLIC_MARKETS_API_URL??historyTarget??'http://127.0.0.1:18780',
     liquidationMap:'http://127.0.0.1:18894',
     current:currentTarget,
     history:historyTarget??'http://127.0.0.1:18780',
@@ -54,7 +57,7 @@ export default defineConfig(({ mode }) => {
   plugins: staging ? [{ name: 'staging-loopback-only', api:{proxyBudget}, configureServer(server){server.middlewares.use(proxyBudget!.middleware);server.httpServer?.once('close',()=>{proxyBudget?.close();historyAgent?.destroy();nativeHistoryAgent?.destroy();currentBookAgent?.destroy();mapAgent?.destroy();});}, configurePreviewServer(server){server.middlewares.use(proxyBudget!.middleware);server.httpServer.once('close',()=>{proxyBudget?.close();historyAgent?.destroy();nativeHistoryAgent?.destroy();currentBookAgent?.destroy();mapAgent?.destroy();});}, configResolved(config) {
     if (config.server.host !== '127.0.0.1' && config.server.host !== 'localhost') throw new Error('Staging data mode requires a loopback Vite host');
   } }] : [],
-  server: staging ? { host: '127.0.0.1', port: 5173, strictPort: true, proxy } : undefined,
+  server: staging ? { host: '127.0.0.1', port: 5173, strictPort: true, proxy } : {proxy:publicMarketDevProxy()},
   test: { include: ['tests/**/*.test.ts'] },
 }) as UserConfig;
 });

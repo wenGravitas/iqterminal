@@ -1,5 +1,5 @@
 import { registerIndicator, type Bar, type IndicatorAttachContext, type IndicatorCalcContext, type IndicatorDescriptor, type IndicatorSettings, type IndicatorStore, type IndicatorStudySource, type PriceScaleId } from 'openalgo-charts';
-import { connectionKey, instrumentOf, type Series } from '../feed/protocol';
+import { instrumentKey, instrumentOf, type Series } from '../feed/protocol';
 import { managedNumericOutputBindingForToken, type ChartNumericOutput, type ChartNumericOutputRegistry, type NumericChangedRange, type NumericOutputResolution } from './output-registry';
 
 export const INDICATOR_COMPOSITION_VERSION = 1;
@@ -124,7 +124,24 @@ export function compositionScaleId(engineScaleId: PriceScaleId) {
 
 /** Stable identity for the exact exchange candle series used by a provider. */
 export function numericOutputContextId(series: Series) {
-  return `${connectionKey(series)}:${instrumentOf(series).native}`;
+  return `${instrumentKey(series)}:${instrumentOf(series).native}`;
+}
+
+/** Chart-following base-volume providers and SMA chains change quantity unit with the market.
+ * Explicit BTC order-flow providers keep their own declared units. */
+export function chartFollowingOutputUnits(instances:readonly CompositionMigrationInstance[],series:Series){
+  const units=new Map<string,NumericUnit>();
+  for(const instance of instances)if(instance.script?.scriptId==='builtin.volume-histogram')units.set(instance.instanceId,instrumentOf(series).base);
+  for(let pass=0;pass<instances.length;pass++){
+    let changed=false;
+    for(const instance of instances){const ref=instance.numericInputs?.source;if(instance.definitionId===INDICATOR_COMPOSITION_SMA_ID&&ref&&units.has(ref.instanceId)&&!units.has(instance.instanceId)){units.set(instance.instanceId,units.get(ref.instanceId)!);changed=true;}}
+    if(!changed)break;
+  }
+  return units;
+}
+export function rebaseChartInput(ref:NumericOutputRef,contextId:string,units:ReadonlyMap<string,NumericUnit>){
+  const unit=units.has(ref.instanceId)?units.get(ref.instanceId)!:ref.unit;
+  return {...ref,contextId,unit,schemaId:numericOutputSchemaId(ref.plotKey,unit)};
 }
 
 export function numericOutputSchemaId(plotKey: string, unit: NumericUnit) {
@@ -526,6 +543,7 @@ export function outputUnitForPlot(
   _settings: Record<string, unknown>,
   _series: Series,
 ): NumericUnit {
+  if(scriptId==='builtin.volume-histogram'&&plot.key==='p0')return instrumentOf(_series).base;
   return outputUnitForScript(scriptId, plot.key);
 }
 

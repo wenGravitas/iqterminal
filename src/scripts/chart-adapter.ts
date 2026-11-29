@@ -93,6 +93,10 @@ export function createScriptChartBridge(
       const recompute = state.requestRecompute;
       if (recompute) requestFrame(recompute);
     },
+    reset(requestFrame: (callback: () => void) => void) {
+      state.result = { ...state.result, times: [], values: {} };
+      const recompute=state.requestRecompute;if(recompute)requestFrame(recompute);
+    },
     clear() { state.requestRecompute = null; },
   };
 }

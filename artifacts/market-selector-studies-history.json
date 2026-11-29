@@ -1,0 +1,34 @@
+{
+  "base": "http://127.0.0.1:5174",
+  "fixture": false,
+  "checks": {
+    "sameVenueStudyAndVolumeUnits": true,
+    "olderHistoryByPanning": true,
+    "narrowFallbackNotice": true,
+    "touchFavouriteWithoutSelecting": true,
+    "touchSelection": true
+  },
+  "errors": [],
+  "study": {
+    "native": "SOLUSDT",
+    "volumeUnit": "SOL",
+    "smaRef": {
+      "kind": "indicator-output",
+      "version": 1,
+      "instanceId": "study-63296f99-33ea-46a9-a440-28d59ce6b2ba",
+      "outputId": "output:study-63296f99-33ea-46a9-a440-28d59ce6b2ba:p0",
+      "plotKey": "p0",
+      "schemaId": "number:chart-candles-v1:p0:SOL:1",
+      "domain": "chart-candles-v1",
+      "contextId": "binance:spot:SOLUSDT::SOLUSDT",
+      "unit": "SOL"
+    },
+    "candles": 1000,
+    "expected": 1494.5342999999998,
+    "actual": 1494.5342999999964
+  },
+  "history": {
+    "before": 1795886280000,
+    "after": 1795826280000
+  }
+}

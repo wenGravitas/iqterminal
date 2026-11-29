@@ -1,10 +1,11 @@
+import { venueName } from '../market-identity';
 import { registerIndicator, type Bar, type IndicatorApi } from 'openalgo-charts';
 import { FeedClient } from '../feed/client';
-import { depthSeriesNames, duration, type Candle, type DepthObservation, type DepthStatus, type Event, type Series, instrumentLabel, instrumentOf, marketOf, supportsScriptDepth } from '../feed/protocol';
+import { keyOf, depthSeriesNames, duration, type Candle, type DepthObservation, type DepthStatus, type Event, type Series, instrumentLabel, instrumentOf, marketOf, supportsScriptDepth } from '../feed/protocol';
 import { OpenAlgoCandleChart } from '../chart/openalgo';
 import { browserScriptWorker, ScriptWorkerClient } from './client';
 import { createScriptChartBridge, depthBandFor, requiresDepth } from './chart-adapter';
-import { isNumericOutputRef, numericOutputContextId, numericOutputId, numericOutputScaleId, numericOutputSchemaId, outputUnitForPlot, validateNumericInputs, validatePlotScaleIds, wouldCreateCycle, PRICE_PANE_ID, type NumericOutputDescriptor, type NumericOutputRef } from './composition';
+import { rebaseChartInput, isNumericOutputRef, numericOutputContextId, numericOutputId, numericOutputScaleId, numericOutputSchemaId, outputUnitForPlot, validateNumericInputs, validatePlotScaleIds, wouldCreateCycle, PRICE_PANE_ID, type NumericOutputDescriptor, type NumericOutputRef } from './composition';
 import { ChartNumericOutputRegistry, type ChartNumericOutput, type NumericChangedRange } from './output-registry';
 import { ScriptLibrary } from './library';
 import { requiredScriptCapabilities } from './capabilities';
@@ -253,13 +254,13 @@ export class ScriptStudyHost {
     void this.restoreWhenReady();
   }
 
-  setSeries(series: Series) {
-    if (this.series.venue === series.venue && marketOf(this.series) === marketOf(series) && this.series.interval === series.interval) return;
+  setSeries(series: Series, units:ReadonlyMap<string,NumericOutputRef['unit']>=new Map(this.allPins().filter(pin=>pin.scriptId==='builtin.volume-histogram').map(pin=>[pin.attachmentId,instrumentOf(series).base]))) {
+    if (keyOf(this.series) === keyOf(series)) return;
     this.series = series; this.contextGeneration++;
     const contextId = numericOutputContextId(series);
-    for (const study of this.studies.values()) study.numericInputs = rebaseNumericInputs(study.numericInputs, contextId);
-    this.pendingPins = this.pendingPins.map(pin => ({ ...pin, numericInputs: rebaseNumericInputs(pin.numericInputs, contextId) }));
-    for (const [id, pin] of this.restoreErrors) this.restoreErrors.set(id, { ...pin, numericInputs: rebaseNumericInputs(pin.numericInputs, contextId) });
+    for (const study of this.studies.values()) study.numericInputs = rebaseNumericInputs(study.numericInputs, contextId, units);
+    this.pendingPins = this.pendingPins.map(pin => ({ ...pin, numericInputs: rebaseNumericInputs(pin.numericInputs, contextId, units) }));
+    for (const [id, pin] of this.restoreErrors) this.restoreErrors.set(id, { ...pin, numericInputs: rebaseNumericInputs(pin.numericInputs, contextId, units) });
     this.contextNeedsReload = true;
     for (const band of this.bands.values()) this.releaseBand(band);
     this.bands.clear();
@@ -268,6 +269,8 @@ export class ScriptStudyHost {
       const needsDepth = study.depthBand !== null || study.depthUnavailable;
       study.depthBand = null;
       study.depthUnavailable = needsDepth && !supportsScriptDepth(series);
+      study.bridge.reset?.(callback=>this.engine.enqueueVisible(callback));
+      study.outputs={};
       study.status = 'reloading for the selected market';
       study.needsHistory = true;
     }
@@ -754,9 +757,10 @@ export class ScriptStudyHost {
 
   private context(): ScriptContext {
     return {
-      symbol: this.series.venue === 'binance' ? 'BTCUSDT' : 'BTC',
+      symbol: instrumentOf(this.series).native,
       exchange: this.series.venue === 'hyperliquid' ? 'Hyperliquid'
-        : marketOf(this.series) === 'spot' ? 'Binance Spot' : 'Binance USD-M',
+        : this.series.venue === 'binance' ? marketOf(this.series) === 'spot' ? 'Binance Spot' : 'Binance USD-M'
+          : `${venueName(this.series.venue)} ${marketOf(this.series)==='spot'?'Spot':this.series.instrument?.namespace==='inverse'?'Inverse Perpetual':'Perpetual'}`,
       interval: this.series.interval,
     };
   }
@@ -993,9 +997,9 @@ function resolveBooleanField(field: unknown, program: NonNullable<ScriptResult['
   return fallback;
 }
 
-function rebaseNumericInputs(inputs: Record<string, NumericOutputRef> | undefined, contextId: string) {
+function rebaseNumericInputs(inputs: Record<string, NumericOutputRef> | undefined, contextId: string, units:ReadonlyMap<string,NumericOutputRef['unit']>) {
   if (!inputs) return undefined;
-  return Object.fromEntries(Object.entries(validateNumericInputs(inputs)).map(([key, ref]) => [key, { ...ref, contextId }]));
+  return Object.fromEntries(Object.entries(validateNumericInputs(inputs)).map(([key, ref]) => [key, rebaseChartInput(ref,contextId,units)]));
 }
 
 export function orderStudyPinsByDependencies(pins: readonly StudyPin[]) {

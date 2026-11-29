@@ -1,8 +1,9 @@
+import { validListing, type Listing } from '../market-identity';
 import { canonicalSeries, instrumentOf, type CanonicalSeries } from '../feed/protocol';
 
 export const JOURNAL_VERSION = 2 as const;
 export const JOURNAL_LIMITS = { entriesPerImport: 1000, archiveBytes: 100 * 1024 * 1024, entryBytes: 32 * 1024 * 1024, assetBytes: 20 * 1024 * 1024, snapshotBytes: 8 * 1024 * 1024, note: 32000, tags: 24, revisions: 200, query: 500, attachments: 64, relatedEntries: 200, kind: 64 } as const;
-export interface JournalMarket { venue: string; market: string; symbol: string; aggregation?: { version: number; members: unknown[] } }
+export interface JournalMarket { venue: string; market: string; symbol: string; instrument?: Listing; aggregation?: { version: number; members: unknown[] } }
 export interface LayerCoverage { layer: string; source: string; dataAsOf: number | null; from: number | null; to: number | null; quality: string; gaps: { from: number; to: number }[]; detail?: string }
 export interface ReplayManifest { version: 1; market: JournalMarket; requestedRange: { from: number; to: number } | null; captureCutoff: number | null; warmup: 'unknown'; warmupRequirements?: { instanceId: string; bars: number }[]; streams: LayerCoverage[]; retention: 'unpreserved'; playback: 'not-implemented'; screenshot: boolean; chartState: true }
 export interface SnapshotPane { id: string; capturedIndex: number; members: string[]; primary: boolean }
@@ -40,7 +41,7 @@ export interface JournalQuery { from?: number; to?: number; before?: { entryAt: 
 export interface JournalChartLinkQuery { instrument: string; from: number; to: number; limit?: number }
 export interface JournalChartLink { entry: JournalEntry; attachment: JournalAttachment }
 export const emptyReasoning = (): JournalReasoning => ({ thesis: '', confirmation: '', invalidation: '', plannedAction: '' });
-export function canonicalMarket(series: CanonicalSeries): JournalMarket { return { venue: series.venue, market: series.market, symbol: instrumentOf(series).native }; }
+export function canonicalMarket(series: CanonicalSeries): JournalMarket { return { venue: series.venue, market: series.market, symbol: instrumentOf(series).native, ...(series.instrument?{instrument:series.instrument}:{}) }; }
 export function marketIdentity(market: JournalMarket) { return JSON.stringify([market.venue, market.market, market.symbol, market.aggregation ?? null]); }
 export function marketSeries(market: JournalMarket, interval: unknown) { const series = canonicalSeries({ ...market, interval }); return series && !market.aggregation && instrumentOf(series).native === market.symbol ? series : null; }
 export function immutableCopy<T>(value: T): T { const copy = JSON.parse(JSON.stringify(value)); const freeze = (v: any) => { if (v && typeof v === 'object') { for (const child of Object.values(v)) freeze(child); Object.freeze(v); } }; freeze(copy); return copy; }
@@ -50,7 +51,7 @@ function text(value: unknown, maximum: number = JOURNAL_LIMITS.note): string { i
 function id(value: unknown) { const result = text(value, 180); if (!result || /[\u0000-\u001f]/.test(result)) throw Error('Invalid journal identity'); return result; }
 function version(value: Record<string, any>, expected = 1) { if (value.version !== expected) throw Error('Unsupported journal schema; original record preserved'); }
 function assertFields(value: Record<string, unknown>, allowed: readonly string[]) { const unexpected = Object.keys(value).find(key => !allowed.includes(key)); if (unexpected) throw Error(`Unexpected journal field: ${unexpected}`); }
-export function validateMarket(value: unknown): JournalMarket { const m = object(value); const result: JournalMarket = { venue: id(m.venue), market: id(m.market), symbol: id(m.symbol) }; if (m.aggregation !== undefined) { const a = object(m.aggregation); if (a.version !== 1 || !Array.isArray(a.members) || a.members.length > 32 || JSON.stringify(a).length > 16000) throw Error('Unsupported aggregation definition'); result.aggregation = immutableCopy(a) as JournalMarket['aggregation']; } return result; }
+export function validateMarket(value: unknown): JournalMarket { const m = object(value); const result: JournalMarket = { venue: id(m.venue), market: id(m.market), symbol: id(m.symbol) }; if(m.instrument!==undefined){if(!validListing(m.instrument)||m.instrument.venue!==result.venue||m.instrument.product!==result.market||m.instrument.native!==result.symbol)throw Error('Invalid journal instrument');result.instrument=immutableCopy(m.instrument);} if (m.aggregation !== undefined) { const a = object(m.aggregation); if (a.version !== 1 || !Array.isArray(a.members) || a.members.length > 32 || JSON.stringify(a).length > 16000) throw Error('Unsupported aggregation definition'); result.aggregation = immutableCopy(a) as JournalMarket['aggregation']; } return result; }
 function tags(value: unknown): string[] { if (!Array.isArray(value) || value.length > JOURNAL_LIMITS.tags) throw Error('Too many journal tags'); return [...new Set(value.map(v => text(v, 64).trim()).filter(Boolean))]; }
 export function validateEntry(value: unknown): JournalEntry {
   const e = object(value); version(e, JOURNAL_VERSION); assertFields(e, ['version', 'id', 'entryAt', 'createdAt', 'updatedAt', 'title', 'bodyMarkdown', 'tags', 'kind', 'attachments', 'relatedEntryIds', 'revisions']);

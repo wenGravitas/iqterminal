@@ -271,7 +271,7 @@ export class OpenInterestDataController {
   }
 
   private syncSubscription() {
-    const supported = marketOf(this.series) === 'perpetual';
+    const supported = marketOf(this.series) === 'perpetual' && instrumentOf(this.series).base === 'BTC';
     const desired = this.dataDemand && this.hostVisible && !document.hidden && supported;
     if (desired === this.subscribed) return;
     if (this.release) { this.subscriptionStops++; this.release(); }

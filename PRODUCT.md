@@ -3,11 +3,11 @@
 ## Platform
 Web, desktop Chromium first; Firefox smoke check. Mobile redesign outside T0.
 ## Stack
-User specified strict vanilla TypeScript, Vite/pnpm, free dockview-core, owned WebGL2 candles and Canvas text, dedicated market worker. No React or packaged chart engine.
+Vanilla TypeScript, Vite/pnpm, dockview-core, OpenAlgo Charts, native-DOM controls and a dedicated public market-data worker.
 ## Product Purpose
-A compact BTC market inspection terminal with rearrangeable candle panels and distinct native perpetual instruments. T0 stops at docking and candles.
+A compact market inspection terminal with rearrangeable candle panels and exact native Spot and perpetual instruments across Binance, Bybit, Hyperliquid, Lighter and Coinbase Exchange (Spot). BTC-specific studies retain their source compatibility limits.
 ## Operating Context
-Full viewport, one Binance BTCUSDT USD-M chart initially with Object Tree hidden. Pan/zoom, market/timeframe switching, saved docking layout. Public direct exchange feeds without credentials.
+Full viewport, one Binance BTCUSDT USD-M chart initially with Object Tree hidden. Pan/zoom, searchable market/timeframe switching, favourites outside workspaces and saved docking layout. On-demand public venue candles without credentials or collector enrolment; Binance BTC staging retains its existing data path.
 ## Brand Commitments
 Original neutral name Basis. Supplied terminal screenshot governs compact monochrome chrome and market colors. No copied logos/watermarks.
 ## Evidence on Hand

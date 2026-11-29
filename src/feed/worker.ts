@@ -1,3 +1,4 @@
+import { CatalogueService } from './catalogue';
 import {packMap} from '../liquidation-map/wire';
 import {LiquidationMapService} from './liquidation-map-service';
 import { LiquidationService } from './liquidation-service';
@@ -52,6 +53,7 @@ const fixtureOptions = () => ({
   now: Date.now,
   random: () => .5,
 });
+const catalogue=new CatalogueService(update=>scope.postMessage({type:'catalogue-update',update}));
 const stagingMode = import.meta.env.VITE_DATA_MODE === 'staging';
 const emitDirect = (e: Event) => scope.postMessage(stagingMode && e.type === 'status' ? { ...e, status: { ...e.status, message: `Direct venue · ${e.status.message}` } } : e);
 let tpoService: TpoService;
@@ -174,6 +176,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   }
   if(event.data.type.startsWith('watch-')){watchTransport.command(event.data as unknown as WatchCommand);return;}
   const c=event.data;
+  if(c.type==='catalogue-load'){catalogue.load();return;}
   if(c.type==='comparison-subscribe'||c.type==='comparison-unsubscribe'||c.type==='comparison-retry'){comparison.command(c);return;}
   if(c.type==='online')comparison.setOnline(c.online);
   if(c.type==='liquidation-map-subscribe'||c.type==='liquidation-map-update'){liquidationMap.subscribe(c.id,c.from,c.to,c.settings);return;}
@@ -233,6 +236,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
     if ((c.type === 'unsubscribe' || c.type === 'footprint-unsubscribe' || c.type === 'retry') && stagingClients.has(c.id)) {
       staging.command(c); if (c.type !== 'retry') stagingClients.delete(c.id); return;
     }
+    if (c.type === 'candle-viewport' && !stagingClients.has(c.id)){service.command(c);return;}
     if (c.type === 'candle-viewport' || c.type === 'footprint-viewport' || c.type === 'footprint-ack' || c.type === 'footprint-retry') { staging.command(c); return; }
     if(c.type.startsWith('heatmap-')){stagingHeatmap?.command(c);return;}
     if(c.type==='online'||c.type==='depth-retry')stagingHeatmap?.command(c);

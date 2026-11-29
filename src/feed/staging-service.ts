@@ -44,7 +44,7 @@ export function footprintPastViewport(from: number, to: number, now: number, ste
   const range=pastCandleViewport(from,to,now,step);return {from:Math.max(step,range.from),to:range.to};
 }
 
-export const stagingMarket = (series: Series) => series.venue === 'binance';
+export const stagingMarket = (series: Series) => series.venue === 'binance' && instrumentOf(series).native === 'BTCUSDT';
 const NATIVE_CANDLE_HISTORY_TIMEOUT_MS = 60_000;
 const NATIVE_HISTORY_BULK_MIN_BARS = 32;
 const FOOTPRINT_BOOTSTRAP_TIMEOUT_MS = 20_000;

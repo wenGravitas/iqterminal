@@ -1,0 +1,480 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "platform": "Raspberry Pi aarch64; headless Chromium software rendering",
+  "catalogue": {
+    "count": 7882,
+    "currentPickerStatus": "4,805 markets · Discovering…",
+    "states": [
+      {
+        "source": "binance:spot",
+        "count": 3756,
+        "state": "ready",
+        "at": 1795943861888
+      },
+      {
+        "source": "binance:perpetual",
+        "count": 705,
+        "state": "ready",
+        "at": 1795943890827
+      },
+      {
+        "source": "bybit:spot",
+        "count": 494,
+        "state": "ready",
+        "at": 1795943857068
+      },
+      {
+        "source": "bybit:perpetual",
+        "count": 929,
+        "state": "ready",
+        "at": 1795943860763
+      },
+      {
+        "source": "hyperliquid:spot",
+        "count": 358,
+        "state": "ready",
+        "at": 1795943890615
+      },
+      {
+        "source": "hyperliquid:perpetual",
+        "count": 573,
+        "state": "ready",
+        "at": 1795944218166
+      },
+      {
+        "source": "lighter:all",
+        "count": 220,
+        "state": "ready",
+        "at": 1795943861453
+      },
+      {
+        "source": "coinbase:spot",
+        "count": 847,
+        "state": "ready",
+        "at": 1795943859017
+      }
+    ],
+    "examples": [
+      {
+        "id": "binance:spot:ETHBTC:",
+        "name": "ETH/BTC",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHUSDT:",
+        "name": "ETH/USDT",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHTUSD:",
+        "name": "ETH/TUSD",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHPAX:",
+        "name": "ETH/PAX",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHUSDC:",
+        "name": "ETH/USDC",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHBUSD:",
+        "name": "ETH/BUSD",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHRUB:",
+        "name": "ETH/RUB",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHTRY:",
+        "name": "ETH/TRY",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHEUR:",
+        "name": "ETH/EUR",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHZAR:",
+        "name": "ETH/ZAR",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHBKRW:",
+        "name": "ETH/BKRW",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHGBP:",
+        "name": "ETH/GBP",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHBIDR:",
+        "name": "ETH/BIDR",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHAUD:",
+        "name": "ETH/AUD",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHDAI:",
+        "name": "ETH/DAI",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHNGN:",
+        "name": "ETH/NGN",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHBRL:",
+        "name": "ETH/BRL",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHUAH:",
+        "name": "ETH/UAH",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHUSDP:",
+        "name": "ETH/USDP",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHUST:",
+        "name": "ETH/UST",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHPLN:",
+        "name": "ETH/PLN",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHFDUSD:",
+        "name": "ETH/FDUSD",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHAEUR:",
+        "name": "ETH/AEUR",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHJPY:",
+        "name": "ETH/JPY",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHARS:",
+        "name": "ETH/ARS",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHEURI:",
+        "name": "ETH/EURI",
+        "status": "BREAK"
+      },
+      {
+        "id": "binance:spot:ETHMXN:",
+        "name": "ETH/MXN",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHIDR:",
+        "name": "ETH/IDR",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHUSD1:",
+        "name": "ETH/USD1",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHU:",
+        "name": "ETH/U",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHUSD:",
+        "name": "ETH/USD",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHUSDS:",
+        "name": "ETH/USDS",
+        "status": "active"
+      },
+      {
+        "id": "binance:spot:ETHTHB:",
+        "name": "ETH/THB",
+        "status": "active"
+      },
+      {
+        "id": "binance:perpetual:ETHUSDT:USDT",
+        "name": "ETH/USDT",
+        "status": "active"
+      },
+      {
+        "id": "binance:perpetual:ETHBTC:BTC",
+        "name": "ETH/BTC",
+        "status": "active"
+      },
+      {
+        "id": "binance:perpetual:ETHUSDC:USDC",
+        "name": "ETH/USDC",
+        "status": "active"
+      },
+      {
+        "id": "binance:perpetual:ETHU:U",
+        "name": "ETH/U",
+        "status": "active"
+      },
+      {
+        "id": "binance:perpetual:ETHUSD1:USD1",
+        "name": "ETH/USD1",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHUSDT:",
+        "name": "ETH/USDT",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHBTC:",
+        "name": "ETH/BTC",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHUSDC:",
+        "name": "ETH/USDC",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHEUR:",
+        "name": "ETH/EUR",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHUSDE:",
+        "name": "ETH/USDE",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHPLN:",
+        "name": "ETH/PLN",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHRLUSD:",
+        "name": "ETH/RLUSD",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHAED:",
+        "name": "ETH/AED",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHUSD:",
+        "name": "ETH/USD",
+        "status": "active"
+      },
+      {
+        "id": "bybit:spot:ETHUSD1:",
+        "name": "ETH/USD1",
+        "status": "active"
+      },
+      {
+        "id": "bybit:perpetual:ETHPERP:USDC",
+        "name": "ETH/USDC · Ethereum",
+        "status": "active"
+      },
+      {
+        "id": "bybit:perpetual:ETHUSDT:USDT",
+        "name": "ETH/USDT · Ethereum",
+        "status": "active"
+      },
+      {
+        "id": "bybit:perpetual:ETHUSD:ETH:inverse",
+        "name": "ETH/USD · Ethereum",
+        "status": "active"
+      },
+      {
+        "id": "hyperliquid:perpetual:ETH:USDC",
+        "name": "ETH",
+        "status": "active"
+      },
+      {
+        "id": "hyperliquid:perpetual:xyz%3AGOLD:USDC",
+        "name": "xyz:GOLD · Gold",
+        "status": "active"
+      },
+      {
+        "id": "hyperliquid:perpetual:hyna%3AETH:USDE",
+        "name": "hyna:ETH",
+        "status": "delisted"
+      },
+      {
+        "id": "hyperliquid:perpetual:cash%3AETH:USDT0",
+        "name": "cash:ETH",
+        "status": "delisted"
+      },
+      {
+        "id": "lighter:perpetual:0:USDC",
+        "name": "ETH",
+        "status": "active"
+      },
+      {
+        "id": "lighter:spot:2048:",
+        "name": "ETH/USDC",
+        "status": "active"
+      },
+      {
+        "id": "coinbase:spot:ETH-USD:",
+        "name": "ETH-USD",
+        "status": "active"
+      },
+      {
+        "id": "coinbase:spot:ETH-EUR:",
+        "name": "ETH-EUR",
+        "status": "active"
+      },
+      {
+        "id": "coinbase:spot:ETH-INR:",
+        "name": "ETH/INR",
+        "status": "active"
+      },
+      {
+        "id": "coinbase:spot:ETH-BTC:",
+        "name": "ETH-BTC",
+        "status": "active"
+      },
+      {
+        "id": "coinbase:spot:ETH-USDT:",
+        "name": "ETH-USDT",
+        "status": "active"
+      },
+      {
+        "id": "coinbase:spot:ETH-USDC:",
+        "name": "ETH-USDC",
+        "status": "delisted"
+      },
+      {
+        "id": "coinbase:spot:ETH-DAI:",
+        "name": "ETH-DAI",
+        "status": "delisted"
+      },
+      {
+        "id": "coinbase:spot:ETH-GBP:",
+        "name": "ETH-GBP",
+        "status": "active"
+      }
+    ]
+  },
+  "markets": [
+    {
+      "venue": "hyperliquid",
+      "product": "perpetual",
+      "native": "ETH",
+      "id": "hyperliquid:perpetual:ETH:USDC",
+      "historyCount": 1000,
+      "historyFirst": {
+        "t": 1795885320000,
+        "o": 1654.4,
+        "h": 1655.1,
+        "l": 1654.3,
+        "c": 1654.7,
+        "v": 23.616,
+        "revision": 0,
+        "closed": true
+      },
+      "historyLast": {
+        "t": 1795945260000,
+        "o": 1619.1,
+        "h": 1619.9,
+        "l": 1619,
+        "c": 1619.8,
+        "v": 6.1057,
+        "revision": 0,
+        "closed": false
+      },
+      "liveLast": {
+        "t": 1795945260000,
+        "o": 1619.1,
+        "h": 1619.9,
+        "l": 1619,
+        "c": 1619.8,
+        "v": 6.1258,
+        "revision": 23,
+        "closed": false
+      },
+      "status": {
+        "state": "live",
+        "message": "Hyperliquid · ETH · Perp · Native candle stream",
+        "lastUpdate": 1795945308407,
+        "nativeHistory": {
+          "state": "ready",
+          "loadedBars": 1000
+        }
+      }
+    },
+    {
+      "venue": "hyperliquid",
+      "product": "spot",
+      "native": "@107",
+      "id": "hyperliquid:spot:%40107:",
+      "historyCount": 1000,
+      "historyFirst": {
+        "t": 1795885320000,
+        "o": 62.671,
+        "h": 62.702,
+        "l": 62.662,
+        "c": 62.663,
+        "v": 40.65,
+        "revision": 0,
+        "closed": true
+      },
+      "historyLast": {
+        "t": 1795945260000,
+        "o": 61.595,
+        "h": 61.647,
+        "l": 61.575,
+        "c": 61.625,
+        "v": 500.19,
+        "revision": 0,
+        "closed": false
+      },
+      "liveLast": {
+        "t": 1795945320000,
+        "o": 61.626,
+        "h": 61.626,
+        "l": 61.626,
+        "c": 61.626,
+        "v": 0.37,
+        "revision": 2,
+        "closed": false
+      },
+      "status": {
+        "state": "live",
+        "message": "Hyperliquid · HYPE/USDC · Hyperliquid · Spot · Native candle stream",
+        "lastUpdate": 1795945320686,
+        "nativeHistory": {
+          "state": "ready",
+          "loadedBars": 1000
+        }
+      }
+    }
+  ],
+  "errors": []
+}

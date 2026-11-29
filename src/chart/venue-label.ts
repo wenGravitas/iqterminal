@@ -1,7 +1,7 @@
-export type LabelVenue='binance'|'hyperliquid'|'bybit';
+export type LabelVenue=import('../market-identity').MarketVenue;
 const icons=new Map<LabelVenue,CanvasImageSource>();
-export const venueIconPath=(venue:LabelVenue)=>venue==='binance'?'/venues/binance.ico':venue==='bybit'?'/venues/bybit.svg':'/venues/hyperliquid.png';
-export const venueBadge=(venue:LabelVenue,market:'spot'|'perpetual'='perpetual')=>`${venue==='binance'?'BN':venue==='bybit'?'BY':'HL'}[${market==='spot'?'S':'P'}]`;
+export const venueIconPath=(venue:LabelVenue)=>venue==='binance'?'/venues/binance.ico':venue==='bybit'?'/venues/bybit.svg':venue==='hyperliquid'?'/venues/hyperliquid.png':'';
+export const venueBadge=(venue:LabelVenue,market:'spot'|'perpetual'='perpetual')=>`${venue==='binance'?'BN':venue==='bybit'?'BY':venue==='hyperliquid'?'HL':venue==='lighter'?'LT':'CB'}[${market==='spot'?'S':'P'}]`;
 export function setVenueLabelIcon(venue:LabelVenue,icon:CanvasImageSource){icons.set(venue,icon);}
 export function venueLabelIcon(venue:LabelVenue){return icons.get(venue);}
 export function compactVenueText(text:string){return text.replace(/^(BINANCE|BYBIT|HYPERLIQUID) (PERP|SPOT)/,(_,v,m)=>venueBadge(v.toLowerCase() as LabelVenue,m==='SPOT'?'spot':'perpetual'));}

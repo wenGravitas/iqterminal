@@ -1,3 +1,4 @@
+import { updateCatalogue } from '../market-catalogue';
 import {unpackMap} from '../liquidation-map/wire';
 import type {WatchMessage,WatchSnapshot} from '../level-watch/types';
 import { heatmapKey, type HeatmapResolution } from './heatmap-model';
@@ -11,6 +12,7 @@ import type { MonitoredFeedMode, MonitoredFeedStatus } from './observed-status';
 const feedDiagnosticsEnabled = import.meta.env.DEV || import.meta.env.VITE_DIAGNOSTICS === '1';
 type FeedStatusMeta = Pick<MonitoredFeedStatus, 'key' | 'kind' | 'source' | 'label' | 'mode'>;
 export class FeedClient {
+  loadCatalogue(){this.send({type:'catalogue-load'});}
   tieredCvdEnabled(){return !this.fixtureMode&&import.meta.env.VITE_DATA_MODE==='staging'&&import.meta.env.VITE_CVD_TIERED_HISTORY==='1';}
   setCvdViewport(id:string,viewport:import('./cvd-tiered-service').CvdViewport){const token=this.currentCvd.get(id);if(token&&this.tieredCvdEnabled())this.send({type:'cvd-viewport',id:token,...viewport});}
   retryCvd(id:string){const token=this.currentCvd.get(id);if(token&&this.tieredCvdEnabled())this.send({type:'cvd-retry',id:token});}
@@ -98,6 +100,7 @@ export class FeedClient {
       if(wm.type==='watch-result'){const request=this.watchRequests.get(wm.id);if(request){clearTimeout(request.timer);this.watchRequests.delete(wm.id);if(wm.error)request.reject(new Error(wm.error));else request.resolve(wm.value);}return;}
       if(wm.type==='watch-state'){if(wm.snapshot)this.watchSnapshot=wm.snapshot;this.watchError=wm.error;try{for(const listener of this.watchListeners){try{listener(this.watchSnapshot,this.watchError);}catch(error){console.error('Watch subscriber failed',error);}}}finally{if(wm.snapshot&&wm.delivery)this.worker.postMessage({type:'watch-ack',...wm.delivery});}return;}
       const e=message.data;
+      if(e.type==='catalogue-update'){updateCatalogue(e.update);return;}
       if(e.type==='cvd-history-result'){this.cvdHistoryReads.get(e.ids[0]!)?.finish(e);return;}
       if(e.type==='liquidation-map-batch'&&e.payload&&e.wire){try{e.payload=unpackMap(e.payload,e.wire);delete e.wire;}catch{e.payload=undefined;e.error='Invalid Liquidation Map worker payload';}}
       if(feedDiagnosticsEnabled){this.protocolStats.events++;this.protocolStats.eventTypes[e.type]=(this.protocolStats.eventTypes[e.type]??0)+1;}
@@ -263,7 +266,7 @@ export class FeedClient {
     return ()=>{this.comparisonListeners.delete(token);if(this.currentComparison.get(id)===token)this.currentComparison.delete(id);for(const meta of statuses.values())this.removeObservedFeed(meta.key);this.comparisonStatusMeta.delete(token);this.send({type:'comparison-unsubscribe',id:token});};
   }
   retryComparison(id:string){const token=this.currentComparison.get(id);if(token)this.send({type:'comparison-retry',id:token});}
-  requestCandleViewport(id:string,from:number,to:number,known:number[]){if(this.fixtureMode)return;if(import.meta.env.VITE_DATA_MODE!=='staging'||import.meta.env.VITE_HISTORY_TILES!=='1')return;const token=this.current.get(id);if(token)this.send({type:'candle-viewport',id:token,from,to,known});}
+  requestCandleViewport(id:string,from:number,to:number,known:number[]){if(this.fixtureMode)return;const token=this.current.get(id);if(token)this.send({type:'candle-viewport',id:token,from,to,known});}
   requestFootprintViewport(id:string,from:number,to:number,analysis:FootprintAnalysisDemand={enabled:false,lookback:50}){if(import.meta.env.VITE_DATA_MODE!=='staging')return;const token=this.currentFootprint.get(id);if(token)this.send({type:'footprint-viewport',id:token,from,to,analysis});}
   retryDepth(){this.send({type:'depth-retry'});}
   subscribeFootprint(id:string,series:Series,rowPrice:number,callback:(e:Event)=>void) {

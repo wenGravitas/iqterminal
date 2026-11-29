@@ -178,3 +178,17 @@ describe('OpenScript numeric provider metadata', () => {
     expect(orderStudyPinsByDependencies([consumer, provider]).map(item => item.attachmentId)).toEqual(['provider', 'consumer']);
   });
 });
+it('reloads scripts and gates their BTC depth when only the native instrument changes',async()=>{
+ const {listingId}=await import('../src/market-identity');const row={id:'',venue:'binance' as const,product:'perpetual' as const,native:'ETHUSDT',base:'ETH',quote:'USDT',settlement:'USDT',name:'ETH/USDT',status:'active',sector:'Crypto' as const};row.id=listingId(row);
+ const study=host(),provider=instance('provider');(provider.bridge as any).reset=vi.fn();provider.depthBand=1 as any;(study as any).studies.set(provider.attachmentId,provider);
+ study.setSeries({...series,instrument:row});expect((study as any).series.instrument.native).toBe('ETHUSDT');expect(provider.needsHistory).toBe(true);expect(provider.depthUnavailable).toBe(true);expect((provider.bridge as any).reset).toHaveBeenCalled();expect(provider.outputs).toEqual({});study.dispose();
+});
+it('rebases chart Volume input schemas from BTC into the selected base asset',async()=>{
+ const {listingId}=await import('../src/market-identity');const row={id:'',venue:'binance' as const,product:'perpetual' as const,native:'ETHUSDT',base:'ETH',quote:'USDT',settlement:'USDT',name:'ETH/USDT',status:'active',sector:'Crypto' as const};row.id=listingId(row);
+ const study=host(),provider=instance('volume');provider.scriptId='builtin.volume-histogram';(study as any).studies.set(provider.attachmentId,provider);const ref=numericOutputRef(study.numericOutputs()[0]!);const consumer=instance('consumer',result(),{source:ref});(study as any).studies.set(consumer.attachmentId,consumer);
+ study.setSeries({...series,instrument:row});expect(consumer.numericInputs?.source).toMatchObject({unit:'ETH',schemaId:'number:chart-candles-v1:p0:ETH:1',contextId:expect.stringContaining('ETHUSDT')});study.dispose();
+});
+it('script context reports the actual public venue rather than a Binance default',async()=>{
+ const {listingId}=await import('../src/market-identity'),study=host();
+ for(const [venue,product,native,expected] of [['bybit','perpetual','ETHUSDT','Bybit Perpetual'],['lighter','perpetual','0','Lighter Perpetual'],['coinbase','spot','ETH-USD','Coinbase Exchange Spot']] as const){const row={id:'',venue,product,native,base:'ETH',quote:'USD',name:'ETH/USD',status:'active',sector:'Crypto' as const};row.id=listingId(row);study.setSeries({venue,market:product,interval:'1m',instrument:row});expect((study as any).context()).toMatchObject({symbol:native,exchange:expected});}study.dispose();
+});

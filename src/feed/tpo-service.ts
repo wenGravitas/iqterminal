@@ -1,3 +1,4 @@
+import { history as candleHistory } from './adapters';
 import { calculateNakedLevels, calculateTpoSession, DAY_MS, MINUTE_MS, type TpoMinute, type TpoNakedLevel, type TpoSession, type TpoSettings } from '../indicators/tpo-engine';
 import { tpoSourceKey, type Candle, type Command, type Event, type Series, type TpoEvent, type TpoStatus, canonicalSeries, instrumentOf, keyOf, marketOf, validCandle } from './protocol';
 import { HistoryTileCache, type TileCache } from './history-tile-cache';
@@ -23,33 +24,8 @@ export const defaultTpoTransport: TpoTransport = {
   fetch: (...args) => fetch(...args),
   async page(series, from, to, signal) {
     const source = { ...series, interval: '1m' as const };
-    if (source.venue === 'hyperliquid') {
-      const response = await fetch('https://api.hyperliquid.xyz/info', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'candleSnapshot', req: { coin: instrumentOf(source).native, interval: '1m', startTime: from, endTime: to } }), signal,
-      });
-      if (!response.ok) throw new Error(`Hyperliquid 1m history HTTP ${response.status}`);
-      const data: unknown = await response.json();
-      if (!Array.isArray(data)) throw new Error('Hyperliquid returned an invalid 1m history response');
-      return data.map(raw => {
-        const d = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
-        if (d.s !== instrumentOf(source).native || d.i !== '1m') return null;
-        const candle: Candle = { t: Number(d.t), o: Number(d.o), h: Number(d.h), l: Number(d.l), c: Number(d.c), v: Number(d.v), revision: 0, closed: Number(d.T) < Date.now() };
-        return validCandle(candle) ? { time: candle.t, open: candle.o, high: candle.h, low: candle.l, close: candle.c, revision: 0, closed: candle.closed } : null;
-      }).filter((bar): bar is NonNullable<typeof bar> => !!bar).sort((a, b) => a.time - b.time);
-    }
-    const spot = marketOf(source) === 'spot';
-    const endpoint = spot ? 'https://data-api.binance.vision/api/v3/klines' : 'https://fapi.binance.com/fapi/v1/klines';
-    const params = new URLSearchParams({ symbol: instrumentOf(source).native, interval: '1m', limit: '1000', startTime: String(from), endTime: String(Math.max(from, to - 1)) });
-    const response = await fetch(`${endpoint}?${params}`, { signal });
-    if (!response.ok) throw new Error(`Binance USD-M 1m history HTTP ${response.status}`);
-    const data: unknown = await response.json();
-    if (!Array.isArray(data)) throw new Error('Binance USD-M returned an invalid 1m history response');
-    return data.map(raw => {
-      if (!Array.isArray(raw)) return null;
-      const candle: Candle = { t: Number(raw[0]), o: Number(raw[1]), h: Number(raw[2]), l: Number(raw[3]), c: Number(raw[4]), v: Number(raw[5]), revision: 0, closed: Number(raw[6]) < Date.now() };
-      return validCandle(candle) ? { time: candle.t, open: candle.o, high: candle.h, low: candle.l, close: candle.c, revision: 0, closed: candle.closed } : null;
-    }).filter((bar): bar is NonNullable<typeof bar> => !!bar).sort((a, b) => a.time - b.time);
+    const bars=await candleHistory(source,signal,from,to);
+    return bars.map(candle=>({time:candle.t,open:candle.o,high:candle.h,low:candle.l,close:candle.c,revision:candle.revision,closed:candle.closed}));
   },
 };
 

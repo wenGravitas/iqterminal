@@ -1,3 +1,4 @@
+import { instrumentOf } from '../feed/protocol';
 import type { BinanceFootprintService } from '../feed/footprint-service';
 import { marketOf, type Series, type Status } from '../feed/protocol';
 import { EffortEngine, type SavedEffort, type EffortEvent, type Point, type EventState } from './engine';
@@ -11,7 +12,7 @@ interface Entry { engine:EffortEngine;consumers:Map<string,EffortSettings>;relea
 export class EffortService {
  private entries=new Map<string,Entry>();private clients=new Map<string,string>();private timer?:ReturnType<typeof setInterval>;private store=new EffortStore();
  constructor(private feed:BinanceFootprintService,private emit:(e:EffortUpdate|EffortExport)=>void,private now=Date.now){}
- subscribe(id:string,series:Series,raw:unknown,disabled=false){this.unsubscribe(id);const settings=effortSettings(raw);if(disabled||series.venue!=='binance'||marketOf(series)!=='perpetual'){this.emit({type:'effort-result',ids:[id],key:'unavailable',events:[],points:[],status:disabled?'Unavailable in candle fixtures · select explicit Effort–Result replay inputs':'Unavailable · Release 1 supports Binance BTCUSDT USD-M executions only',storage:'session-only',ready:false,references:0,ranges:0,notifications:[],diagnostics:{}});return;}
+ subscribe(id:string,series:Series,raw:unknown,disabled=false){this.unsubscribe(id);const settings=effortSettings(raw);if(disabled||series.venue!=='binance'||marketOf(series)!=='perpetual'||instrumentOf(series).native!=='BTCUSDT'){this.emit({type:'effort-result',ids:[id],key:'unavailable',events:[],points:[],status:disabled?'Unavailable in candle fixtures · select explicit Effort–Result replay inputs':'Unavailable · Release 1 supports Binance BTCUSDT USD-M executions only',storage:'session-only',ready:false,references:0,ranges:0,notifications:[],diagnostics:{}});return;}
   const key=sourceKey(BINANCE_EFFORT,settings);this.clients.set(id,key);let e=this.entries.get(key);if(e){e.consumers.set(id,settings);e.engine.settings.retentionDays=Math.max(...[...e.consumers.values()].map(s=>s.retentionDays));e.dirty=true;return;}
   e={engine:new EffortEngine({...BINANCE_EFFORT},settings),consumers:new Map([[id,settings]]),release:()=>{},storage:'loading',status:null,epoch:0,dirty:true,lastSave:0,publishing:false,removed:false};this.entries.set(key,e);void this.start(e);
   this.timer??=setInterval(()=>{for(const e of this.entries.values())if(e.dirty)void this.publish(e);},250);

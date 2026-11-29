@@ -1,3 +1,4 @@
+import { instrumentKey, instrumentOf } from '../feed/protocol';
 import { registerFixedRangeProfile, setFixedProfileStep } from './fixed-range-volume-profile';
 import { workspacePanelStorage } from '../workspaces/panel-storage';
 import { RectangleDragPreview } from './rectangle-drag-preview';
@@ -242,7 +243,7 @@ export class OpenAlgoCandleChart {
       doubleClick: 'none',
       priceAxisWidth: 80,
       timeAxisHeight: 20,
-      priceFormatter: formatPrice,
+      priceFormatter: value => this.instrumentPriceFormatter(value),
       grid: { vertLines: false, horzLines: false, spacing: 90, vertColor: CHART_THEMES[currentTheme()].grid, horzColor: CHART_THEMES[currentTheme()].grid, lineWidth: 1 },
       timeScale: { barSpacing: 7, minBarSpacing: 3, maxBarSpacing: 320, rightOffset: 5 },
       navigation: {
@@ -307,7 +308,6 @@ export class OpenAlgoCandleChart {
       drawings: this.drawings,
       drawingName: tool => registeredDrawingTools().find(item => item.id === tool)?.name ?? tool,
     });
-    if (initialSeries) this.setDrawingContext(initialSeries);
     this.series = this.chart.addSeries('candlestick', {
       style: {
         priceLineVisible: true,
@@ -315,6 +315,7 @@ export class OpenAlgoCandleChart {
         colorByPreviousClose: false,
       },
     });
+    if (initialSeries) this.setDrawingContext(initialSeries);
     this.chart.addPrimitive(this.watchZones, { anchor: 'primary-pane' });
     this.chart.addPrimitive(this.axisGrid, this.chart.primaryPaneIndex());
     this.chart.addPrimitive(this.executionHoverRay, { anchor: 'primary-pane' });
@@ -340,12 +341,18 @@ export class OpenAlgoCandleChart {
 
   setFixedProfileStep(step: number) { setFixedProfileStep(this.chart.dataLayer, step); }
 
+  private instrumentPriceFormatter: (value:number)=>string = formatPrice;
   setDrawingContext(series: CanonicalSeries) {
+    const info=instrumentOf(series);let decimals:number|null=null;
+    if(info.tickSize){decimals=0;while(decimals<12&&Math.abs(info.tickSize*10**decimals-Math.round(info.tickSize*10**decimals))>1e-8)decimals++;}
+    const formatter=new Intl.NumberFormat('en-US',decimals===null?{maximumSignificantDigits:8}:{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+    this.instrumentPriceFormatter=value=>formatter.format(value);
+    this.series.priceScale().setOptions({minMove:info.tickSize??0,minPrecision:decimals??6});
     this.candleTimerInterval = duration[series.interval] / 1000;
     this.candleTimer.configure(this.candleTimerEnabled, this.candleTimerInterval);
     this.chart.setDataContext({
-      exchange: `${series.venue}:${series.market}`,
-      symbol: series.venue === 'hyperliquid' ? 'BTC' : 'BTCUSDT',
+      exchange: instrumentKey(series),
+      symbol: instrumentOf(series).native,
       interval: series.interval,
     });
   }
@@ -1131,8 +1138,14 @@ export class OpenAlgoCandleChart {
   visibleTimeRange() {
     const range = this.chart.getVisibleLogicalRange();
     if (!range || !this.chart.dataLayer.length) return null;
-    const from = this.chart.dataLayer.indexToTimeFloat(range.from);
-    const to = this.chart.dataLayer.indexToTimeFloat(range.to);
+    const layer=this.chart.dataLayer;
+    const at=(index:number)=>{
+      const native=layer.indexToTimeFloat(index);if(Number.isFinite(native))return native;
+      if(index<0)return layer.indexToTimeFloat(0)+index*this.candleTimerInterval;
+      if(index>layer.length-1)return layer.indexToTimeFloat(layer.length-1)+(index-layer.length+1)*this.candleTimerInterval;
+      return NaN;
+    };
+    const from=at(range.from),to=at(range.to);
     return Number.isFinite(from) && Number.isFinite(to) ? { from, to } : null;
   }
   capturePendingView() { if (!this.disposed) this.pendingView = this.captureView(); }
@@ -1294,6 +1307,7 @@ export class OpenAlgoCandleChart {
     this.footprintIndexSeries = null;
   }
 
+  onCandleViewport?: (from:number,to:number)=>void;
   onFootprintViewport?: (from:number,to:number,analysis:FootprintAnalysisDemand)=>void;
   onHeatmapViewport?: (viewport:import('../feed/staging-heatmap').HeatmapViewport)=>void;
   captureJournalImage() {
@@ -1311,6 +1325,15 @@ export class OpenAlgoCandleChart {
     const visibleCallbacks = [...this.visibleCallbacks.values()];
     this.visibleCallbacks.clear();
     for (const callback of visibleCallbacks) callback();
+    if(this.mode==='candle'&&this.onCandleViewport&&this.candleTimes.length){
+      const visible=this.visibleTimeRange(),logical=this.chart.getVisibleLogicalRange();
+      // A viewport beyond loaded bars still expresses a real history demand.
+      // Extrapolate only outside the native domain; never synthesize candles.
+      if(visible)this.onCandleViewport(Math.floor(visible.from*1000),Math.ceil(visible.to*1000));
+      else if(logical){const step=this.candleTimerInterval,first=this.candleTimes[0]!,last=this.candleTimes.at(-1)!;
+        const time=(i:number)=>i<0?first+i*step:i>=this.candleTimes.length?last+(i-this.candleTimes.length+1)*step:this.chart.dataLayer.indexToTimeFloat(i);
+        const from=time(logical.from),to=time(logical.to);if(Number.isFinite(from)&&Number.isFinite(to))this.onCandleViewport(Math.floor(from*1000),Math.ceil(to*1000));}
+    }
     if((this.mode==='footprint'||this.footprintTotalsPanes.size)&&this.onFootprintViewport){
       const times=this.visibleTimeRange();
       if(times){

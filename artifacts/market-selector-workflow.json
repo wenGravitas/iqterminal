@@ -1,0 +1,180 @@
+{
+  "platform": "Raspberry Pi aarch64, headless Chromium; concurrent test load; software chart rendering",
+  "checks": {
+    "initialRestore": "ETHBTC",
+    "immediateSearchFocus": true,
+    "virtualizedActiveOption": true,
+    "keyboardSelection": true,
+    "rapidSwitch": true,
+    "workspaceReload": true,
+    "favouritesReload": true,
+    "narrowNoOverflow": true,
+    "bybitPerpetualSubsequentLive": true,
+    "visibleTimeframeFallback": true,
+    "hip3SectorBrowsing": true
+  },
+  "errors": [],
+  "catalogue": {
+    "count": 7522,
+    "currentPickerStatus": "4,730 markets · Discovering…",
+    "states": [
+      {
+        "source": "binance:spot",
+        "state": "ready",
+        "at": 1795943174441,
+        "count": 3756
+      },
+      {
+        "source": "binance:perpetual",
+        "state": "ready",
+        "at": 1795943171691,
+        "count": 705
+      },
+      {
+        "source": "bybit:spot",
+        "state": "ready",
+        "at": 1795943171789,
+        "count": 494
+      },
+      {
+        "source": "bybit:perpetual",
+        "state": "ready",
+        "at": 1795943171888,
+        "count": 907
+      },
+      {
+        "source": "hyperliquid:spot",
+        "state": "ready",
+        "at": 1795943171792,
+        "count": 358
+      },
+      {
+        "source": "hyperliquid:perpetual",
+        "state": "loading",
+        "at": 0,
+        "count": 235
+      },
+      {
+        "source": "lighter:all",
+        "state": "ready",
+        "at": 1795943171871,
+        "count": 220
+      },
+      {
+        "source": "coinbase:spot",
+        "state": "ready",
+        "at": 1795943171878,
+        "count": 847
+      }
+    ]
+  },
+  "responsiveness": [
+    {
+      "query": "",
+      "milliseconds": 25.699999999720603,
+      "domRows": 14
+    },
+    {
+      "query": "ETH",
+      "milliseconds": 42.6999999997206,
+      "domRows": 14
+    },
+    {
+      "query": "ETHUSDT",
+      "milliseconds": 29.600000000093132,
+      "domRows": 8
+    },
+    {
+      "query": "ETH/USDT",
+      "milliseconds": 15.300000000279397,
+      "domRows": 8
+    },
+    {
+      "query": "Gold",
+      "milliseconds": 26,
+      "domRows": 10
+    },
+    {
+      "query": "xyz:GOLD",
+      "milliseconds": 21.300000000279397,
+      "domRows": 1
+    },
+    {
+      "query": "",
+      "milliseconds": 38,
+      "domRows": 14
+    }
+  ],
+  "bybitPerpetualLive": {
+    "before": {
+      "id": "bybit:perpetual:ETHUSDT:USDT",
+      "native": "ETHUSDT",
+      "interval": "1m",
+      "bars": 1000,
+      "first": {
+        "t": 1795883280000,
+        "o": 1647.45,
+        "h": 1647.45,
+        "l": 1646.66,
+        "c": 1646.66,
+        "v": 46.45,
+        "revision": 0,
+        "closed": true
+      },
+      "last": {
+        "t": 1795943220000,
+        "o": 1624.24,
+        "h": 1624.93,
+        "l": 1624.15,
+        "c": 1624.93,
+        "v": 139.87,
+        "revision": 1795943240109,
+        "closed": false
+      },
+      "status": {
+        "state": "live",
+        "message": "Direct venue · Bybit · ETH/USDT · Ethereum · Perp · History repaired",
+        "lastUpdate": 1795943241331,
+        "nativeHistory": {
+          "state": "ready",
+          "loadedBars": 1000
+        }
+      }
+    },
+    "after": {
+      "id": "bybit:perpetual:ETHUSDT:USDT",
+      "native": "ETHUSDT",
+      "interval": "1m",
+      "bars": 1000,
+      "first": {
+        "t": 1795883280000,
+        "o": 1647.45,
+        "h": 1647.45,
+        "l": 1646.66,
+        "c": 1646.66,
+        "v": 46.45,
+        "revision": 0,
+        "closed": true
+      },
+      "last": {
+        "t": 1795943220000,
+        "o": 1624.24,
+        "h": 1624.95,
+        "l": 1624.15,
+        "c": 1624.94,
+        "v": 140.15,
+        "revision": 1795943242108,
+        "closed": false
+      },
+      "status": {
+        "state": "live",
+        "message": "Direct venue · Bybit · ETH/USDT · Ethereum · Perp · Native candle stream",
+        "lastUpdate": 1795943242466,
+        "nativeHistory": {
+          "state": "ready",
+          "loadedBars": 1000
+        }
+      }
+    }
+  }
+}

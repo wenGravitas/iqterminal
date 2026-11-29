@@ -1,4 +1,4 @@
-import { canonicalFootprintRowPrice, canonicalSeries, duration, footprintTicksForPrice, marketOf, validFootprintRowPrice, type Event, type FootprintBar, type FootprintRowTicks, type FootprintStatus, type Interval, type Market, type Series } from './protocol';
+import { supportsDepth, canonicalFootprintRowPrice, canonicalSeries, duration, footprintTicksForPrice, marketOf, validFootprintRowPrice, type Event, type FootprintBar, type FootprintRowTicks, type FootprintStatus, type Interval, type Market, type Series } from './protocol';
 import { footprintAnalysisSourceKey, type FootprintAnalysisSummary } from './protocol';
 import { directFootprintAnalysisSummary, MAX_FOOTPRINT_ANALYSIS_SUMMARIES } from '../chart/footprint-delta-flips';
 import {
@@ -158,7 +158,7 @@ export class BinanceFootprintService {
 
   subscribe(id: string, input: Series, rowPrice: number) {
     const series = canonicalSeries(input);
-    if (!id || !series || series.venue !== 'binance' || marketOf(series) !== this.market || this.dead) return;
+    if (!id || !series || !supportsDepth(series) || series.venue !== 'binance' || marketOf(series) !== this.market || this.dead) return;
     if (!validFootprintRowPrice(rowPrice)) {
       const safePrice = Number.isFinite(rowPrice) ? rowPrice : 0;
       const key = groupKey(this.market, series.interval, safePrice);

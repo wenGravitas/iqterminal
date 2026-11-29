@@ -21,8 +21,8 @@ it('uses public Spot klines and normalizes BTC base volume from the native respo
   };
   vi.stubGlobal('fetch', request);
 
-  const bars = await history(spot, new AbortController().signal);
-  expect(urls[0]).toBe('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=1000');
+  const bars = await history(spot, new AbortController().signal, Number(row[0]), Number(row[0]) + 60000);
+  expect(urls[0]).toBe('/market-data/v1/public-markets/binanceSpot/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=1000&startTime=1791558000000&endTime=1791558059999');
   expect(bars).toHaveLength(1);
   expect(bars[0]).toMatchObject({ t: row[0], o: 83000, h: 83100, l: 82900, c: 83050, v: 1.25 });
 });
