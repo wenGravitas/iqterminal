@@ -9,7 +9,7 @@ const endpoints={mainnet:'wss://mainnet.zklighter.elliot.ai/stream',testnet:'wss
 export class LighterQuoteStream {
   private entries=new Map<number,Entry>();private socket:Socket|null=null;
   private retry:ReturnType<typeof setTimeout>|undefined;private tick:ReturnType<typeof setInterval>|undefined;
-  private failures=0;private opened=0;private dead=false;
+  private failures=0;private opened=0;private epoch=0;private dead=false;
   constructor(readonly environment:Environment,private readonly create:(url:string)=>Socket=url=>new WebSocket(url),private readonly now=Date.now){}
   subscribe(marketId:number,listener:Listener){
     if(this.dead)throw Error('Lighter quote stream disposed');
@@ -36,13 +36,13 @@ export class LighterQuoteStream {
     const entry=this.entries.get(marketId),now=this.now();
     if(!entry?.latest||now<entry.received||now-entry.received>5000)return null;
     const depth=entry.book.depth(rows);
-    return depth?{...depth,venue:'lighter' as const,environment:this.environment,asOf:entry.received}:null;
+    return depth?{...depth,venue:'lighter' as const,environment:this.environment,epoch:this.epoch,asOf:entry.received}:null;
   }
   private send(message:object){try{this.socket?.send(JSON.stringify(message));}catch{this.fail('Lighter quote connection interrupted');}}
   private connect(){
     if(this.dead||!this.entries.size)return;
     let socket:Socket;try{socket=this.create(endpoints[this.environment]);}catch{this.fail('Lighter quote connection unavailable');return;}
-    this.socket=socket;this.opened=this.now();
+    this.socket=socket;this.epoch++;this.opened=this.now();
     this.tick=setInterval(()=>this.flush(),100);
     socket.onopen=()=>{if(this.socket!==socket)return;for(const id of this.entries.keys())this.send({type:'subscribe',channel:`order_book/${id}`});};
     socket.onmessage=event=>{
