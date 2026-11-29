@@ -1,6 +1,17 @@
 # Lighter trading R1 integration
 
-Work in progress; no execution qualification or deployment is claimed.
+Work in progress; no real execution qualification or candidate deployment is claimed.
+
+## Current qualification boundary
+
+- Candidate product head: `12abe4f` (protected-plan bypass fix); normal optional-protection ticket integration: `a3678f4`. Later documentation commits are not separate product builds.
+- Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
+- Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
+- Latest full frontend run at `5b1d512`: 1,929 passed, one expected failure, four existing skipped tests; 196 passed/four skipped files. Final CLI-only admission fix passed the complete foundation gate. Protected IOC/limit/post-only and plain/TP-only browser workflows passed. Production typecheck/build passed for the matching frontend source.
+- Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
+- Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units are templates, not installed services.
+- Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
+- Promotion still pending. Existing deployed frontend remains `9c2086322f367cc89892b35b40bdbffed90a1f7c`, backend `8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`. Goal permits safe market-data/read-only promotion while real trading remains locked. Do not enable mainnet execution from fixture results.
 
 ## Inputs and release boundary
 
