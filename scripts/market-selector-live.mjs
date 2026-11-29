@@ -2,12 +2,13 @@ import {chromium} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 import {writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 const base=process.env.IQ_MARKET_UI_URL??'http://127.0.0.1:5173';
 const label=process.env.IQ_MARKET_UI_LABEL??(base.endsWith('5174')?'staging':'direct');
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Invalid evidence label');
 const browser=await chromium.launch({executablePath:'/usr/lib/chromium/chromium',headless:true,args:['--ozone-platform=headless','--no-sandbox','--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1366,height:900},colorScheme:'dark',...(process.env.IQ_MARKET_UI_STORAGE?{storageState:process.env.IQ_MARKET_UI_STORAGE}:{})});const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.message)});
-const result={base,platform:'Raspberry Pi aarch64; headless Chromium software rendering',catalogue:null,markets:[],errors};
+const result={base,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),observedAt:new Date().toISOString(),browser:browser.version(),platform:'Raspberry Pi aarch64; headless Chromium software rendering',catalogue:null,markets:[],errors};
 const snapshot=()=>page.evaluate(()=>{const p=[...window.__terminal.panels.values()][0];return {series:p.selection,bars:p.candles.length,first:p.candles[0],last:p.candles.at(-1),status:p.status};});
 try{
  await page.goto(base);await page.locator('.chart-toolbar').first().waitFor({timeout:60000});await page.locator('.chart-toolbar button').first().click();
@@ -27,8 +28,8 @@ try{
   try{
    if(await marketRow.locator('.chart-market-star').getAttribute('aria-pressed')!=='true')await marketRow.locator('.chart-market-star').click();await marketRow.locator('.chart-market-pick').click();
    await page.waitForFunction(native=>{const p=[...window.__terminal.panels.values()][0];return p.selection.instrument?.native===native&&p.candles.length>5&&p.status.nativeHistory?.state==='ready'&&p.status.nativeHistory.loadedBars>5;},native,{timeout:80000});
-   const before=await snapshot();await page.waitForFunction(({t,r,c,v,updated})=>{const p=[...window.__terminal.panels.values()][0],last=p.candles.at(-1);return last&&(last.t>t||last.revision>r||last.c!==c||last.v!==v)&&p.status.state==='live'&&p.status.lastUpdate>updated;},{t:before.last.t,r:before.last.revision,c:before.last.c,v:before.last.v,updated:before.status.lastUpdate},{timeout:65000});
-   const after=await snapshot();result.markets.push({venue,product,native,id,historyCount:before.bars,historyFirst:before.first,historyLast:before.last,liveLast:after.last,status:after.status});console.log('VERIFIED',venue,product,native,before.bars,after.last.revision);
+   const before=await snapshot();await page.waitForFunction(({bar,updated})=>{const p=[...window.__terminal.panels.values()][0],last=p.candles.at(-1);return last&&(last.t>bar.t||['o','h','l','c','v'].some(key=>last[key]!==bar[key]))&&p.status.state==='live'&&p.status.lastUpdate>updated;},{bar:before.last,updated:before.status.lastUpdate},{timeout:65000});
+   const after=await snapshot();result.markets.push({venue,product,native,id,liveChangedFields:['t','o','h','l','c','v'].filter(key=>before.last[key]!==after.last[key]),historyCount:before.bars,historyFirst:before.first,historyLast:before.last,liveLast:after.last,status:after.status});console.log('VERIFIED',venue,product,native,before.bars,after.last.revision);
   }catch(e){result.markets.push({venue,product,native,id,error:e.message,snapshot:await snapshot()});console.log('FAILED',venue,product,native,e.message.split('\n')[0]);if(await dialog.isVisible())await page.keyboard.press('Escape');}
  }
  await page.locator('.chart-toolbar button').first().click();const dialog=page.getByRole('dialog',{name:'Chart market'});await dialog.getByRole('combobox',{name:'Venue',exact:true}).selectOption('');await dialog.getByRole('combobox',{name:'Product',exact:true}).selectOption('');await dialog.getByRole('combobox',{name:'Search chart markets'}).fill('');await dialog.getByRole('button',{name:'Favourites',exact:true}).click();await page.screenshot({path:`${root}artifacts/market-selector-${label}-favourites.png`});
