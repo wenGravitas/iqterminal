@@ -1,3 +1,4 @@
+import {routeSignerMessage} from './signer-messages.mjs';
 import {retainedUnprotectedEntry} from '../../src/trading/foundation/unprotected-entry.ts';
 import {hasEntryReservation,hasExclusiveReservation} from './reservation-state.mjs';
 import {readPrivateConfiguration} from './private-configuration.mjs';
@@ -115,9 +116,9 @@ function lighterBridge(account, key, python) {
   const env = lighterChildEnvironment(account, key);
   const child = spawn(python, [fileURLToPath(new URL('./lighter-signing-worker.py', import.meta.url))], { env, stdio: ['pipe', 'pipe', 'ignore'] });
   const closed=new Promise(resolve=>child.once('close',resolve));
-  let pending = null, dead = false, lane = Promise.resolve();
+  let pending = null, dead = false, lane = Promise.resolve(), accountRevision=0, accountStreamStatus='disconnected';
   const lines = createInterface({ input: child.stdout });
-  lines.on('line', line => { const p = pending; pending = null; if (!p) return; clearTimeout(p.timer); try { const result = JSON.parse(line); if (result.unknown) p.reject(Error('Signer outcome unknown')); else p.resolve(result); } catch { p.reject(Error('Invalid signer response')); } });
+  lines.on('line',line=>{try{routeSignerMessage(line,account.identity,event=>{accountRevision++;accountStreamStatus=event.reason==='disconnected'?'disconnected':'connected';},result=>{const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(result.unknown)p.reject(Error('Signer outcome unknown'));else p.resolve(result);});}catch{fail();child.kill();}});
   const fail = () => { dead = true; if (pending) { clearTimeout(pending.timer); pending.reject(Error('Signer disconnected; outcome unknown')); pending = null; } };
   child.on('error', fail); child.on('exit', fail);
   const send = command => {
@@ -128,7 +129,7 @@ function lighterBridge(account, key, python) {
       pending = { resolve, reject, timer }; child.stdin.write(`${JSON.stringify(command)}\n`);
     })); lane = next; return next;
   };
-  return { send, close: async () => { lines.close(); child.stdin.end(); child.kill(); await closed; } };
+  return { send, get accountRevision(){return accountRevision;},get accountStreamStatus(){return accountStreamStatus;},close: async () => { lines.close(); child.stdin.end(); child.kill(); await closed; } };
 }
 export function createTestnetService(options){return createExecutionService({...options,profile:'testnet'});}
 export function createLighterReadOnlyService(options){return createExecutionService({...options,profile:'mainnet-read-only'});}
