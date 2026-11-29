@@ -40,6 +40,7 @@ describe('Hyperliquid BTC trading validation', () => {
   it('rounds close presets down to BTC size precision and enforces the $10 order minimum', () => {
     expect(closePositionSize('0.013579', 25, 5)).toBe('0.00339');
     expect(closePositionSize('0.013579', 50, 5)).toBe('0.00678');
+    expect(closePositionSize('0.013579', 75, 5)).toBe('0.01018');
     expect(closePositionSize('0.013579', 100, 5)).toBe('0.01357');
     expect(() => closePositionSize('0.00001', 25, 5)).toThrow(/rounds below/);
     expect(validateOrderNotional('0.0001', '84000')).toContain('$10');

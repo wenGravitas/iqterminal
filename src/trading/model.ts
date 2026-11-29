@@ -210,7 +210,7 @@ export function validateTriggerOrientation(kind: 'takeProfit' | 'stopLoss', side
     : `Stop-loss trigger must be beyond the live mark (${side === 'sell' ? 'below' : 'above'} ${mark.toString()})`;
 }
 
-export function closePositionSize(positionSize: string, percent: 25 | 50 | 100, szDecimals: number): string {
+export function closePositionSize(positionSize: string, percent: 25 | 50 | 75 | 100, szDecimals: number): string {
   const amount = positiveDecimal(positionSize);
   if (!amount) throw new RangeError('The current BTC position size is unavailable');
   if (!Number.isInteger(szDecimals) || szDecimals < 0 || szDecimals > 6) throw new RangeError('BTC size precision is not available');

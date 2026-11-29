@@ -541,7 +541,7 @@ test('inactivity timeout persists; Disconnect retains identity and Forget Device
   expect(await page.evaluate(() => (window as any).__tradingMock.submitted)).toHaveLength(0);
 });
 
-test('position close presets confirm exact reduce-only IOC size and preserve protection after a partial close', async ({ page }) => {
+for (const [percent, size, remaining] of [[25, '0.005', '0.015'], [75, '0.015', '0.005']] as const) test(`position close ${percent}% confirms exact reduce-only IOC size and preserves protection after a partial close`, async ({ page }) => {
   await openTradingAndUnlock(page, 'mainnet');
   await page.evaluate(() => {
     (window as any).__tradingMock.extraOrders = [
@@ -553,14 +553,14 @@ test('position close presets confirm exact reduce-only IOC size and preserve pro
   const positionsPanel = await openTradingWidget(page, 'Positions', 'positions');
   const positions = positionsPanel.locator('.hl-position');
   await expect(positions).toContainText('LONG · 0.02 BTC');
-  const close25 = positions.getByRole('button', { name: 'Close 25%', exact: true });
+  const close25 = positions.getByRole('button', { name: `Close ${percent}%`, exact: true });
   await expect(close25).toBeEnabled();
   await close25.click();
   const dialog = positionsPanel.locator('dialog.hl-confirm');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('MAINNET · account');
-  await expect(dialog).toContainText('close 25% of LONG 0.02 BTC');
-  await expect(dialog).toContainText('reduce-only SELL 0.005 BTC protected IOC');
+  await expect(dialog).toContainText(`close ${percent}% of LONG 0.02 BTC`);
+  await expect(dialog).toContainText(`reduce-only SELL ${size} BTC protected IOC`);
   const confirm = dialog.getByRole('button', { name: 'Confirm action', exact: true });
   await expect(confirm).toBeDisabled();
   expect(await page.evaluate(() => (window as any).__tradingMock.submitted.length)).toBe(0);
@@ -570,9 +570,9 @@ test('position close presets confirm exact reduce-only IOC size and preserve pro
   await expect.poll(() => page.evaluate(() => (window as any).__tradingMock.submitted.length)).toBe(1);
   expect(await page.evaluate(() => (window as any).__tradingMock.submitted[0])).toMatchObject({
     type: 'submit-order', kind: 'market', slippageBps: 50,
-    intent: { side: 'sell', size: '0.005', reduceOnly: true, tif: 'Ioc' },
+    intent: { side: 'sell', size, reduceOnly: true, tif: 'Ioc' },
   });
-  await expect(positions).toContainText('LONG · 0.015 BTC');
+  await expect(positions).toContainText(`LONG · ${remaining} BTC`);
   expect(await page.evaluate(() => (window as any).__tradingMock.canceled)).toHaveLength(0);
   const openOrders = await openTradingWidget(page, 'Open orders', 'open-orders');
   await expect(openOrders.locator('.hl-order-row').filter({ hasText: 'TAKE PROFIT' })).toBeVisible();

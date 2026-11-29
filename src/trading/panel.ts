@@ -715,7 +715,7 @@ export class TradingPanel implements IContentRenderer {
       const pnl = document.createElement('span'); pnl.textContent = `uPnL ${format(position.unrealizedPnl)} USD`;
       const details = document.createElement('small'); details.textContent = `Entry ${format(position.entryPrice)} · Liq ${format(position.liquidationPrice)} · ${position.leverage ?? '—'}x`;
       const closeActions = document.createElement('div'); closeActions.className = 'hl-position-close-actions';
-      for (const percent of [25, 50, 100] as const) {
+      for (const percent of [25, 50, 75, 100] as const) {
         const close = button(`Close ${percent}%`, `Reduce-only protected IOC close for ${percent}% of the current BTC position`, 'hl-position-close-button');
         close.dataset.closePercent = String(percent);
         close.disabled = !!this.positionCloseReason(state, position, percent);
@@ -727,7 +727,7 @@ export class TradingPanel implements IContentRenderer {
     }));
   }
 
-  private positionCloseReason(state: TradingControllerState, position: TradingPosition, percent: 25 | 50 | 100): string | null {
+  private positionCloseReason(state: TradingControllerState, position: TradingPosition, percent: 25 | 50 | 75 | 100): string | null {
     if (state.executionDisabled) return 'Real signing and exchange actions are disabled while diagnostic fixture mode is selected';
     if (state.busy > 0) return 'Wait for the current trading action to finish';
     if (!state.vault.unlocked || !state.owner.owned || !state.snapshot.agentAuthorized) return 'Unlock an authorized agent in the signing-owner tab first';
@@ -735,7 +735,7 @@ export class TradingPanel implements IContentRenderer {
     catch (error) { return error instanceof Error ? error.message : 'Position close is unavailable'; }
   }
 
-  private preparePositionClose(position: TradingPosition, percent: 25 | 50 | 100, state = this.state) {
+  private preparePositionClose(position: TradingPosition, percent: 25 | 50 | 75 | 100, state = this.state) {
     const snapshot = state.snapshot;
     if (snapshot.feedState !== 'live' || !isFreshPrice(snapshot)) throw new Error('A fresh live BTC midpoint is required for a protected close');
     if (!snapshot.lastSnapshotAt || Date.now() - snapshot.lastSnapshotAt > 30_000) throw new Error('Refresh the account before closing this position');
@@ -752,7 +752,7 @@ export class TradingPanel implements IContentRenderer {
     return { network: state.config.network, principal: state.config.principal, positionSize: current.size, positionSide: current.side, percent, size, side, midPrice: snapshot.midPrice!, limitPrice, slippageBps, szDecimals: snapshot.szDecimals, intent };
   }
 
-  private async closePosition(position: TradingPosition, percent: 25 | 50 | 100) {
+  private async closePosition(position: TradingPosition, percent: 25 | 50 | 75 | 100) {
     const before = this.state;
     let plan: ReturnType<typeof this.preparePositionClose>;
     try { plan = this.preparePositionClose(position, percent, before); }
