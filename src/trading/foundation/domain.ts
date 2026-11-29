@@ -79,7 +79,7 @@ export interface OrderIntent {
   kind: 'limit' | 'ioc' | 'post-only' | 'stop-loss' | 'take-profit';
   reduceOnly: boolean; triggerPrice?: string; clientOrderId: string;
   nativeMarketId?: number; productKind?: 'perp'; slippageBps?: string; protection?: NativeProtection;
-  nativeModification?:{baseAmount:string;orderVersion:number};
+  nativeModification?:{baseAmount:string;orderVersion:number;totalSize?:string;nativeType?:string;nativeTimeInForce?:string};
   expiresAt: number;
 }
 export interface MutationResult {

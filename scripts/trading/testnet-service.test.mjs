@@ -1,3 +1,4 @@
+import {reviewedOrderTerms} from '../../src/trading/order-modification.ts';
 import {accountScope,credentialScope} from '../../src/trading/foundation/domain.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -319,16 +320,27 @@ test('Lighter reductions retain single-flight ownership through restart and rele
 });
 
 test('Lighter modification persists total-size and version terms before dispatch and survives restart',async()=>{
- const directory=await mkdtemp(join(tmpdir(),'iq-native-modify-')),a={...rehearsalAccounts()[2],mode:'read-only'},ledgerPath=join(directory,'ledger.json');let service,modifies=0;
+ const directory=await mkdtemp(join(tmpdir(),'iq-native-modify-')),a={...rehearsalAccounts()[2],mode:'read-only'},ledgerPath=join(directory,'ledger.json');let service,modifies=0,terminal=false;
  const order={accountId:a.id,symbol:'BTC',nativeMarketId:1,productKind:'perp',orderId:'456',clientOrderId:'123',size:'0.04',initialSize:'0.05',filledSize:'0.01',nativeVersion:8,price:'98000',triggerPrice:'99000',nativeType:'stop-loss-limit',side:'sell',reduceOnly:true,status:'pending'};
  const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),ordersComplete:true,orders:[order],positions:[{symbol:'BTC',nativeMarketId:1,productKind:'perp',size:'0.04'}]}),readMarket:async()=>({spec:{venue:'lighter',environment:'testnet',base:'BTC',quote:'USDC',payoff:'linear',marketId:1,sizeDecimals:5,priceDecimals:1,significantFigures:null,minSize:'0.00001',minNotional:'10',maxLeverage:'5',makerFeeBps:'0',takerFeeBps:'0'},quote:{venue:'lighter',environment:'testnet',base:'BTC',bid:'100000',ask:'100001',asOf:Date.now()}}),modify:async intent=>{
-  const record=JSON.parse(await readFile(ledgerPath,'utf8')).intents['modify-one'];assert.equal(record.status,'unknown');assert.deepEqual(record.execution.nativeModification,{baseAmount:'3000',orderVersion:9});assert.deepEqual(intent.nativeModification,record.execution.nativeModification);modifies++;throw Error('ACK lost');
- },dispose(){}};
+  const record=JSON.parse(await readFile(ledgerPath,'utf8')).intents[intent.id];assert.equal(record.status,'unknown');assert.deepEqual(record.execution.nativeModification,{baseAmount:modifies===0?'3000':'3500',orderVersion:modifies===0?9:10,totalSize:modifies===0?'0.03':'0.035',nativeType:'stop-loss-limit'});assert.deepEqual(intent.nativeModification,record.execution.nativeModification);modifies++;throw Error('ACK lost');
+ },reconcile:async(_client,_base,_market,_product,id)=>{assert.equal(id,'456');return terminal?'terminal':'unknown';},dispose(){}};
  const selectedPort=port++,start=()=>createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
  try{
   service=await start();const request=body=>fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const body={operation:'modify',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),confirmation:'TESTNET',idempotencyKey:'modify-one',nativeMarketId:1,productKind:'perp',orderId:'456',kind:'stop-loss',triggerPrice:'99000',reduceOnly:true,size:'0.02',plan:{...testPlan(),side:'sell',entry:'98000'}};
+  const body={operation:'modify',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),confirmation:'TESTNET',idempotencyKey:'modify-one',reviewedOrder:reviewedOrderTerms(order),nativeMarketId:1,productKind:'perp',orderId:'456',kind:'stop-loss',triggerPrice:'99000',reduceOnly:true,size:'0.02',plan:{...testPlan(),side:'sell',entry:'98000'}};
   assert.equal((await (await request(body)).json()).status,'unknown');assert.equal(modifies,1);await service.close();service=await start();assert.equal((await (await request(body)).json()).status,'unknown');assert.equal(modifies,1);
-  order.filledSize='0.02';assert.equal((await request({...body,idempotencyKey:'invalid-proof'})).status,400);assert.equal(modifies,1);assert.equal(JSON.parse(await readFile(ledgerPath,'utf8')).intents['invalid-proof'],undefined);
+  const reconcile=async(intentId='modify-one')=> (await fetch(`http://127.0.0.1:${selectedPort}/v1/reconcile`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({accountId:a.id,intentId})})).json();
+  assert.equal((await request({...body,idempotencyKey:'overlap'})).status,400);assert.equal(modifies,1);
+  assert.notEqual((await reconcile()).modificationObserved,true);
+  Object.assign(order,{nativeVersion:9,initialSize:'0.03',size:'0.015',filledSize:'0.015'});
+  const observed=await reconcile();assert.equal(observed.modificationObserved,true);assert.equal(observed.accountFlat,false);assert.notEqual(observed.reconciledFlat,true);assert.notEqual(observed.orderTerminal,true);
+  await service.close();service=await start();assert.equal((await reconcile()).modificationObserved,true);
+  assert.equal((await request({...body,idempotencyKey:'stale-review'})).status,400);assert.equal(modifies,1);
+  order.filledSize='0.02';assert.equal((await request({...body,idempotencyKey:'invalid-proof',reviewedOrder:reviewedOrderTerms(order)})).status,400);assert.equal(modifies,1);assert.equal(JSON.parse(await readFile(ledgerPath,'utf8')).intents['invalid-proof'],undefined);
+  order.filledSize='0.015';
+  // A second review can now enter the command lane. The adapter deliberately loses its ACK again.
+  assert.equal((await (await request({...body,idempotencyKey:'modify-two',reviewedOrder:reviewedOrderTerms(order)})).json()).status,'unknown');assert.equal(modifies,2);
+  terminal=true;const ended=await reconcile('modify-two');assert.equal(ended.orderTerminal,true);assert.equal(ended.accountFlat,false);assert.notEqual(ended.reconciledFlat,true);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });

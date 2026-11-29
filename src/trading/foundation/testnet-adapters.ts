@@ -1,3 +1,4 @@
+import {nativeModificationKind} from '../order-modification.ts';
 import {normalizeLighterOrders,normalizeLighterFills} from './lighter-normalization.ts';
 import Decimal from 'decimal.js';
 import { ExchangeClient, HttpTransport, InfoClient } from '@nktkas/hyperliquid';
@@ -37,7 +38,9 @@ export function lighterModificationTerms(order:VenueOrder,intent:OrderIntent,spe
   if(!ordinary(order.initialSize)||!ordinary(order.filledSize)||!ordinary(order.size)||!Number.isSafeInteger(order.nativeVersion)||order.nativeVersion!<0||order.nativeVersion!>=281474976710655)throw new PreDispatchRejectedError('Native fill quantities and order version are required before modification');
   const initial=new Decimal(order.initialSize!),filled=new Decimal(order.filledSize!),remaining=new Decimal(order.size);
   if(!initial.eq(filled.plus(remaining)))throw new PreDispatchRejectedError('Native fill and remaining quantities disagree; refresh the order');
-  const terms={baseAmount:lighterInteger(filled.plus(intent.size).toFixed(),spec.sizeDecimals,'9223372036854775807'),orderVersion:order.nativeVersion!+1};
+  if(nativeModificationKind(order)!==intent.kind)throw new PreDispatchRejectedError('Lighter native modification cannot change order kind or time in force');
+  const totalSize=filled.plus(intent.size).toFixed();
+  const terms={baseAmount:lighterInteger(totalSize,spec.sizeDecimals,'9223372036854775807'),orderVersion:order.nativeVersion!+1,totalSize,nativeType:order.nativeType!,...(order.nativeTimeInForce===undefined?{}:{nativeTimeInForce:order.nativeTimeInForce})};
   if(intent.nativeModification&&(intent.nativeModification.baseAmount!==terms.baseAmount||intent.nativeModification.orderVersion!==terms.orderVersion))throw new PreDispatchRejectedError('Native modification proof changed before signing');
   return terms;
 }
@@ -234,14 +237,13 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
     const { spec, quote } = await this.readMarket(intent.base); validateTestnetIntent(this.account, intent, spec);
     assertIoc(intent,spec,quote);
     if (order.symbol !== intent.base || order.productKind !== 'perp' || order.nativeMarketId !== spec.marketId || order.reduceOnly !== intent.reduceOnly || order.side !== intent.side) throw Error('Modification cannot change account, native product, market, direction or reduction scope');
-    const nativeKind = order.nativeType === 'limit' ? order.nativeTimeInForce === 'post-only' ? 'post-only' : order.nativeTimeInForce === 'immediate-or-cancel' ? 'ioc' : order.nativeTimeInForce === 'good-till-time' ? 'limit' : null
-      : order.nativeType === 'market' ? 'ioc' : ['stop-loss','stop-loss-limit'].includes(order.nativeType??'') ? 'stop-loss' : ['take-profit','take-profit-limit'].includes(order.nativeType??'') ? 'take-profit' : null;
+    const nativeKind=nativeModificationKind(order);
     if (nativeKind !== intent.kind) throw Error('Lighter native modification cannot change order kind or time in force');
     const terms=lighterModificationTerms(order,intent,spec);
     await this.readPublicAccount();
     assertIntentDeadline(intent);
     assertIoc(intent,spec,quote);
-    return this.result(intent.id, await this.signed({ ...this.command(intent, spec), ...terms, operation: 'modify', orderIndex: order.orderId }), order.orderId);
+    return this.result(intent.id, await this.signed({ ...this.command(intent, spec), baseAmount:terms.baseAmount,orderVersion:terms.orderVersion, operation: 'modify', orderIndex: order.orderId }), order.orderId);
   }
   override async cancel(order: VenueOrder, intentId: string) {
     assertOrderScope(this.account, order);this.assertOrderIndex(order); await this.readPublicAccount(undefined, true);

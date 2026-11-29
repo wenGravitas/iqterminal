@@ -129,3 +129,15 @@ it('an acknowledged reduction still blocks a new entry until native terminal pro
  const client=new LocalReadClient(async()=>new Response(JSON.stringify(state)));await client.connect(token,'testnet');
  expect(client.activeIntent(client.accounts[0].account,'BTC')?.intentId).toBe('close-pending');await expect(client.submitTestnet(command())).rejects.toThrow(/already exists/);client.disconnect();
 });
+
+it('restores pending modifications and retains observed edits without releasing entry reservations',async()=>{
+ const state=testnetResponse();const modification={...intentResult('unknown'),intentId:'modify-pending',operation:'modify',orderId:'456',risk:null};
+ (state.intents as any[]).push(modification,{...intentResult('unknown'),intentId:'entry-open'});
+ const client=new LocalReadClient(async(_url:any,init:any)=>new Response(JSON.stringify(init?.method==='POST'?{...modification,modificationObserved:true}:state)));
+ await client.connect(token,'testnet');const a=client.accounts[0].account;
+ expect(client.modificationAttempt(a,'456')?.intentId).toBe('modify-pending');expect(client.modificationAttempt(a,'457')).toBeUndefined();
+ const result=await client.reconcileTestnet(client.modificationAttempt(a,'456')!);
+ expect(result.modificationObserved).toBe(true);expect(result.reconciledFlat).toBeUndefined();expect(client.modificationAttempt(a,'456')).toBeUndefined();
+ // A read already in flight may still contain the older unknown ledger record.
+ await client.refresh();expect(client.modificationAttempt(a,'456')).toBeUndefined();expect(client.activeIntent(a,'BTC')?.intentId).toBe('entry-open');client.disconnect();
+});
