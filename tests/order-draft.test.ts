@@ -128,3 +128,27 @@ it.each([false,true])('freezes a resting entry and attached protection (post-onl
  store.edit({price:'98'});expect(explicit.command.plan.entry).toBe('99');
  expect(()=>prepareDraftExecution({...store.state,kind:'market',postOnly:true},d,'ticket-invalid')).toThrow();
 });
+
+it('retires draft levels when authenticated native exposure appears and requires a deliberate new draft',()=>{
+ const {store,data,generation}=setup();store.edit({stop:{enabled:true,unit:'price',value:'95'},target:{enabled:true,unit:'price',value:'110'}});
+ const primitive=new TradingDraftPrimitive(store),levels=()=> (primitive as any).lines();
+ expect(levels().filter((l:any)=>l.draft)).toHaveLength(3);
+ const live=structuredClone(data);live.snapshot.positions=[{symbol:'BTC',nativeMarketId:1,productKind:'perp',size:'0.5',entryPrice:'100',notional:'50',unrealizedPnl:'1'}];
+ const revision=store.state.revision;store.updateData(generation,live);
+ expect(levels().filter((l:any)=>l.draft)).toHaveLength(0);expect(levels()).toMatchObject([{id:'position',draft:false,editable:false}]);
+ expect(store.state.revision).toBeGreaterThan(revision);expect(store.drag('stop',96)).toBe(false);
+ expect(store.state.stop.value).toBe('95');store.edit({slippageBps:'25'});expect(store.state.slippageBps).toBe('25');
+ store.startNewEntry();expect(store.state.size).toBe('');expect(store.state.stop.enabled).toBe(false);
+ store.edit({size:'1',price:'99'});store.updateData(generation,live);
+ expect(levels().some((l:any)=>l.id==='entry'&&l.draft)).toBe(true);
+ store.updateData(generation,data);expect(store.state.price).toBe('99');
+});
+it('does not retire a draft for stale, incomplete, unrelated or reduce-only observations',()=>{
+ const {store,data,generation}=setup();const order:any={accountId:account.id,symbol:'BTC',nativeMarketId:1,productKind:'perp',orderId:'22',clientOrderId:'3',size:'1',price:'100',side:'buy',reduceOnly:false,status:'open'};
+ for(const snapshot of [{...data.snapshot,orders:[order],ordersComplete:false},{...data.snapshot,orders:[order],asOf:Date.now()-15001},{...data.snapshot,orders:[{...order,nativeMarketId:2}]},{...data.snapshot,orders:[{...order,accountId:'other'}]},{...data.snapshot,orders:[{...order,reduceOnly:true}]},{...data.snapshot,orders:[{...order,status:'filled'}]}]){
+  store.updateData(generation,{...data,snapshot});expect((new TradingDraftPrimitive(store) as any).lines().some((l:any)=>l.id==='entry')).toBe(true);
+ }
+ store.updateData(generation,{...data,snapshot:{...data.snapshot,orders:[order]}});expect((new TradingDraftPrimitive(store) as any).lines().some((l:any)=>l.id==='entry')).toBe(false);
+ store.updateData(generation,data);expect(store.state.entryMode).toBe('manage');
+ store.select(account);expect(store.state.entryMode).toBe('draft');
+});

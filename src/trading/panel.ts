@@ -593,12 +593,16 @@ export class TradingPanel implements IContentRenderer {
       if(document.activeElement!==this.price)this.price.value=draft.price;
       if(document.activeElement!==this.size)this.size.value=draft.size;
       if(document.activeElement!==this.slippage)this.slippage.value=draft.slippageBps;
+      const managing=draft.entryMode==='manage';this.element.dataset.entryMode=draft.entryMode;
+      if(managing){this.price.value='';this.size.value='';}
+      this.price.disabled=managing||draft.kind==='market';this.size.disabled=managing;this.slippage.disabled=managing||draft.kind!=='market';
+      for(const control of [...this.orderTabButtons,...this.sideButtons])control.disabled=managing;
       this.price.placeholder='Live midpoint';this.price.required=false;
       this.price.setAttribute('aria-label',`${base} order limit price`);this.size.setAttribute('aria-label',`${base} order size`);
       const priceCaption=this.priceField.querySelector('span');if(priceCaption)priceCaption.textContent='Price · USDC';
       const collateralCaption=this.withdrawableValue.previousElementSibling;if(collateralCaption)collateralCaption.textContent='Available collateral · USDC';
       this.marketPrice.textContent=format(p.entry);this.orderMark.textContent=format(data?.quote.mark??null);
-      this.orderValue.textContent=format(p.notional);this.withdrawableValue.textContent=format(snapshot?.availableMargin??null);
+      this.orderValue.textContent=managing?'—':format(p.notional);this.withdrawableValue.textContent=format(snapshot?.availableMargin??null);
       const position=snapshot?.positions.find(p=>p.symbol===base&&(account.identity.venue!=='lighter'||p.nativeMarketId===data?.spec.marketId&&p.productKind==='perp'));this.positionValue.textContent=position?`${position.size} ${base}`:snapshot?'FLAT':'—';
       this.leverageReadout.disabled=true;this.marginReadout.disabled=true;this.leverageReadout.textContent=snapshot?.leverageByInstrument?.[base]?`${snapshot.leverageByInstrument[base]}x leverage`:'Leverage unavailable';this.marginReadout.textContent=snapshot?.marginMode==='cross'?'Cross':snapshot?.marginMode==='unified'?'Unified':'Margin unavailable';this.networkReadout.textContent=account.environment.toUpperCase();
       this.connectButton!.hidden=true;this.size.placeholder='Amount';this.element.querySelector<HTMLElement>('.hl-order-controls')!.hidden=true;
@@ -698,7 +702,7 @@ export class TradingPanel implements IContentRenderer {
     this.state = state;
     if(!state.execution)this.protectionNotice.hidden=true;
     if(state.execution){this.renderExecution(state);return;}
-    this.element.dataset.executionVenue="hyperliquid";
+    this.element.dataset.executionVenue="hyperliquid";delete this.element.dataset.entryMode;
     if(wasExecution){
       this.renderedExecutionGeneration=-1;
       this.params?.api.setTitle(this.view==='trade'?'Trading · HL BTC':this.legacyTitle);
@@ -706,6 +710,7 @@ export class TradingPanel implements IContentRenderer {
       if(this.view==='trade'){
         this.price.value='';this.size.value='';this.price.placeholder='';this.price.setAttribute('aria-label','BTC order limit price');this.size.setAttribute('aria-label','BTC order size');
         this.leverageReadout.disabled=false;this.marginReadout.disabled=false;this.networkReadout.disabled=false;
+        this.size.disabled=false;for(const control of [...this.orderTabButtons,...this.sideButtons])control.disabled=false;
         for(const tab of this.orderTabButtons)tab.hidden=false;
         this.element.querySelector<HTMLButtonElement>('.hl-submit')!.textContent='Review order';if(this.localReconcile)this.localReconcile.hidden=true;
         this.setOrderKind('limit');this.setOrderSide('buy');this.message.textContent='';this.element.querySelector<HTMLElement>('.hl-order-controls')!.hidden=false;

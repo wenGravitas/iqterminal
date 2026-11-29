@@ -85,6 +85,8 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await expect(accountsPanel.getByLabel('Lighter read-only service token',{exact:true})).toHaveValue('');
  await expect(ticket.locator('.hl-status')).toContainText('AUTHENTICATED READ-ONLY');
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.equity)).toBe('12000');
+ await expect(ticket.getByRole('button',{name:'New entry',exact:true})).toBeVisible();await expect(ticket.getByLabel('BTC order size',{exact:true})).toBeDisabled();await expect(ticket.getByLabel('BTC order size',{exact:true})).toBeHidden();
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.entryMode)).toBe('manage');
  const ordersTab=page.locator('.dv-tab').filter({hasText:'Open orders · Lighter BTC'});await ordersTab.click();
  await expect(page.locator('.hyperliquid-trading[data-view="open-orders"]')).toContainText('#456');
  const orders=page.locator('.hyperliquid-trading[data-view="open-orders"]');
@@ -98,7 +100,10 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await orders.getByLabel('Trigger price for order 456',{exact:true}).fill('83490');expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.orderEdit.values.triggerPrice)).toBe('83490');
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.orders[0].triggerPrice)).toBe('83500');
  await page.screenshot({path:'artifacts/lighter-trading/order-drag.png'});
- await orders.getByRole('button',{name:'Discard edit',exact:true}).click();expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.orderEdit)).toBeNull();expect(mutations).toBe(0);
+ await orders.getByRole('button',{name:'Discard edit',exact:true}).click();expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.orderEdit)).toBeNull();
+ await ticket.getByRole('button',{name:'New entry',exact:true}).click();await expect(ticket.getByLabel('BTC order size',{exact:true})).toBeEnabled();await expect(ticket.getByLabel('BTC order size',{exact:true})).toHaveValue('');
+ await expect(ticket.getByLabel('Stop loss enabled')).not.toBeChecked();expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.orders[0].orderId)).toBe('456');
+ expect(mutations).toBe(0);
 
  await page.locator('.dv-tab').filter({hasText:'Trade history · Lighter BTC'}).click();
  await expect(page.locator('.hyperliquid-trading[data-view="trade-history"]')).toContainText('fee unavailable');

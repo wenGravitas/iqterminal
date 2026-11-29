@@ -10,6 +10,7 @@ export interface DraftExecutionReview {generation:number;revision:number;command
 export function prepareDraftExecution(draft:OrderDraft,data:DraftData|null,id:string,now=Date.now()):DraftExecutionReview{
  if(!draft.account||draft.account.environment!=='testnet'||draft.account.identity.venue!=='lighter'||!data||data.snapshot.permission!=='testnet-authorized')throw Error('Connect an authenticated Lighter testnet account');
  if(draft.kind==='market'&&draft.postOnly)throw Error('Post-only requires a limit order');
+ if(draft.entryMode!=='draft')throw Error('Choose New entry to prepare another order');
  if(!draft.stop.enabled)throw Error('This testnet entry policy requires a native stop; unprotected entry policy is not qualified');
  if(!/^ticket-[\w-]{1,90}$/.test(id))throw Error('Invalid ticket attempt identity');
  const indicative=projectDraft(draft,data,now);if(indicative.errors.length)throw Error(indicative.errors.join('; '));

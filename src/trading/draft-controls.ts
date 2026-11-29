@@ -12,6 +12,8 @@ export class TicketDraftControls {
   private account=document.createElement('select');
   private instrument=document.createElement('select');
   private sizing=document.createElement('select');
+  private newEntry=document.createElement('button');
+  private entryNotice=document.createElement('p');
   private postOnly=document.createElement('input');
   private stop=this.protection('stop');private target=this.protection('target');
   private abort=new AbortController();private release:()=>void;
@@ -29,7 +31,9 @@ export class TicketDraftControls {
     const postLabel=document.createElement('label');postLabel.append(this.postOnly,document.createTextNode('Post-only'));
     this.postOnly.addEventListener('change',()=>controller.draft.edit({postOnly:this.postOnly.checked}),{signal:this.abort.signal});
     this.advanced.append(advancedLabel,this.sizing,postLabel);
-    this.element.append(this.account,this.instrument);this.protections.append(this.stop.root,this.target.root,this.advanced,this.summary);
+    this.newEntry.type='button';this.newEntry.textContent='New entry';this.newEntry.addEventListener('click',()=>controller.draft.startNewEntry(),{signal:this.abort.signal});
+    this.entryNotice.className='hl-draft-summary';this.entryNotice.textContent='Showing observed position and orders. Manage them in Positions or Open orders.';
+    this.element.append(this.account,this.instrument);this.protections.append(this.entryNotice,this.newEntry,this.stop.root,this.target.root,this.advanced,this.summary);
     this.refreshAccounts();this.release=controller.draft.subscribe(()=>this.render());
   }
   private accounts(){try{return restoreRegistry(localStorage.getItem(ACCOUNT_REGISTRY_KEY)).accounts.filter(a=>a.mode==='read-only');}catch{return [];}}
@@ -44,7 +48,9 @@ export class TicketDraftControls {
     root.append(label,value,unit);return {root,enabled,value,unit};
   }
   private render(){const state=this.controller.draft.state;const active=Boolean(state.account);this.instrument.hidden=!active;this.protections.hidden=!active;this.account.value=state.account?.id??'';this.instrument.value=state.base;this.sizing.value=state.sizing;
-    for(const key of ['stop','target'] as const){const controls=this[key],p=state[key];controls.enabled.checked=p.enabled;controls.value.disabled=!p.enabled;controls.unit.disabled=!p.enabled;controls.unit.value=p.unit;if(document.activeElement!==controls.value)controls.value.value=p.value;}
+    const managing=state.entryMode==='manage';this.newEntry.hidden=!active||!managing;this.entryNotice.hidden=!active||!managing;
+    this.advanced.hidden=managing;this.summary.hidden=managing;
+    for(const key of ['stop','target'] as const){const controls=this[key],p=state[key];controls.root.hidden=managing;controls.enabled.checked=p.enabled;controls.value.disabled=!p.enabled;controls.unit.disabled=!p.enabled;controls.unit.value=p.unit;if(document.activeElement!==controls.value)controls.value.value=p.value;}
     this.postOnly.checked=state.postOnly;this.postOnly.disabled=state.kind!=='limit';
     const p=this.controller.draft.preview;
     this.summary.textContent=[p.margin?`Est. margin ${p.margin} USDC`:null,p.loss?`Price loss ${p.loss} USDC`:null,p.reward?`Price reward ${p.reward} USDC`:null,...p.errors].filter(Boolean).join(' · ');

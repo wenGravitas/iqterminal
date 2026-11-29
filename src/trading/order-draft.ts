@@ -8,7 +8,7 @@ export type ProtectionUnit='price'|'cash'|'percent';
 export interface DraftProtection {enabled:boolean;unit:ProtectionUnit;value:string}
 export type DraftInstrument=Pick<InstrumentSpec,'venue'|'environment'|'base'|'quote'|'payoff'|'marketId'> & {product:'perpetual'};
 export interface OrderDraft {
-  orderEdit:{order:VenueOrder;values:OrderEdit}|null;generation:number;revision:number;account:ExecutionAccount|null;base:BaseAsset;instrument:DraftInstrument|null;
+  entryMode:'draft'|'manage';orderEdit:{order:VenueOrder;values:OrderEdit}|null;generation:number;revision:number;account:ExecutionAccount|null;base:BaseAsset;instrument:DraftInstrument|null;
   side:'buy'|'sell';kind:'limit'|'market';price:string;size:string;
   sizing:'base'|'notional'|'fixed-cash'|'equity-percent';slippageBps:string;postOnly:boolean;
   stop:DraftProtection;target:DraftProtection;
@@ -19,7 +19,7 @@ export interface DraftPreview {
   notional:string|null;margin:string|null;loss:string|null;reward:string|null;fees:string|null;
   quoteFresh:boolean;errors:string[];
 }
-const blank=():Omit<OrderDraft,'generation'|'revision'|'account'|'base'|'instrument'>=>({orderEdit:null,side:'buy',kind:'limit',price:'',size:'',sizing:'base',slippageBps:'50',postOnly:false,stop:{enabled:false,unit:'price',value:''},target:{enabled:false,unit:'price',value:''}});
+const blank=():Omit<OrderDraft,'generation'|'revision'|'account'|'base'|'instrument'>=>({entryMode:'draft',orderEdit:null,side:'buy',kind:'limit',price:'',size:'',sizing:'base',slippageBps:'50',postOnly:false,stop:{enabled:false,unit:'price',value:''},target:{enabled:false,unit:'price',value:''}});
 function positive(value:string){if(!/^(?:\d+\.?\d*|\.\d+)$/.test(value)||value.length>64)throw Error('Enter an ordinary positive decimal amount');const d=new Decimal(value);if(!d.isFinite()||d.lte(0))throw Error('Enter a positive amount');return d;}
 export function draftPrice(value:Decimal.Value,spec:InstrumentSpec){
   let p=new Decimal(value).toDecimalPlaces(spec.priceDecimals,Decimal.ROUND_HALF_UP);
@@ -85,6 +85,8 @@ export function projectDraft(draft:OrderDraft,data:DraftData|null,now=Date.now()
 export class OrderDraftStore {
   private value:OrderDraft={...blank(),generation:0,revision:0,account:null,base:'BTC',instrument:null};
   private dataValue:DraftData|null=null;
+  private hadExposure=false;
+  private exposureAsOf=0;
   private listeners=new Set<()=>void>();
   get state():OrderDraft{return structuredClone(this.value);}
   get data():DraftData|null{return this.dataValue;}
@@ -92,7 +94,7 @@ export class OrderDraftStore {
   subscribe(listener:()=>void){this.listeners.add(listener);listener();return()=>this.listeners.delete(listener);}
   refresh(){this.emit();}
   private emit(){for(const listener of this.listeners)listener();}
-  select(account:ExecutionAccount|null,base:BaseAsset='BTC'){this.value={...blank(),generation:this.value.generation+1,revision:0,account:account?structuredClone(account):null,base,instrument:null};this.dataValue=null;this.emit();return this.value.generation;}
+  select(account:ExecutionAccount|null,base:BaseAsset='BTC'){this.hadExposure=false;this.exposureAsOf=0;this.value={...blank(),generation:this.value.generation+1,revision:0,account:account?structuredClone(account):null,base,instrument:null};this.dataValue=null;this.emit();return this.value.generation;}
   updateData(generation:number,data:DraftData){
     if(generation!==this.value.generation||!this.value.account)return false;
     const a=this.value.account;
@@ -102,6 +104,13 @@ export class OrderDraftStore {
     if(this.value.instrument&&this.value.instrument.marketId!==data.spec.marketId)throw Error('Native execution market changed; select the instrument again');
     const {venue,environment,base,quote,payoff,marketId}=data.spec;
     this.value={...this.value,instrument:{venue,environment,base,quote,payoff,marketId,product:'perpetual'}};
+    const snapshot=data.snapshot,now=Date.now();
+    if(snapshot.ordersComplete&&snapshot.permission!=='simulated'&&Number.isFinite(snapshot.asOf)&&snapshot.asOf<=now&&snapshot.asOf>=this.exposureAsOf&&now-snapshot.asOf<=15000){
+      const exposure=snapshot.positions.some(p=>p.symbol===base&&p.nativeMarketId===marketId&&p.productKind==='perp'&&new Decimal(p.size).isFinite()&&!new Decimal(p.size).isZero())
+        ||snapshot.orders.some(o=>o.accountId===a.id&&o.symbol===base&&o.nativeMarketId===marketId&&o.productKind==='perp'&&!o.reduceOnly&&['open','pending','in-progress'].includes(o.status));
+      if(exposure&&!this.hadExposure&&this.value.entryMode==='draft')this.value={...this.value,entryMode:'manage',revision:this.value.revision+1};
+      this.hadExposure=exposure;this.exposureAsOf=snapshot.asOf;
+    }
     this.dataValue=structuredClone(data);this.emit();return true;
   }
   updateQuote(generation:number,marketId:number,quote:ExecutionQuote){
@@ -110,7 +119,8 @@ export class OrderDraftStore {
     if(quote.venue!==spec.venue||quote.environment!==spec.environment||quote.base!==spec.base)throw Error('Execution quote identity mismatch');
     this.dataValue={...this.dataValue,quote:{...quote}};this.emit();return true;
   }
-  edit(patch:Partial<Pick<OrderDraft,'side'|'kind'|'price'|'size'|'sizing'|'slippageBps'|'postOnly'|'stop'|'target'>>){this.value={...this.value,...structuredClone(patch),revision:this.value.revision+1};this.emit();}
+  startNewEntry(){if(!this.value.account)return;this.value={...this.value,...blank(),orderEdit:this.value.orderEdit,revision:this.value.revision+1};this.emit();}
+  edit(patch:Partial<Pick<OrderDraft,'side'|'kind'|'price'|'size'|'sizing'|'slippageBps'|'postOnly'|'stop'|'target'>>){if(this.value.entryMode!=='draft'&&Object.keys(patch).some(key=>key!=='slippageBps'))return;this.value={...this.value,...structuredClone(patch),revision:this.value.revision+1};this.emit();}
   editOrder(order:VenueOrder,patch:Partial<OrderEdit>){
     if(!this.value.account||!this.dataValue)throw Error('Select an execution account first');
     const existing=this.value.orderEdit,original=existing?.order.orderId===order.orderId&&existing.order.nativeMarketId===order.nativeMarketId?existing.order:order;
@@ -122,6 +132,7 @@ export class OrderDraftStore {
   restoreOrderEdit(value:OrderDraft['orderEdit'],generation:number,revision:number){if(this.value.generation!==generation||this.value.revision!==revision)return false;this.value={...this.value,orderEdit:structuredClone(value),revision:this.value.revision+1};this.emit();return true;}
   dragOrder(order:VenueOrder,price:number){if(!this.dataValue||!Number.isFinite(price)||price<=0)return false;try{this.editOrder(order,{[order.triggerPrice===undefined?'price':'triggerPrice']:draftPrice(price,this.dataValue.spec)});return true;}catch{return false;}}
   drag(level:'entry'|'stop'|'target',price:number){
+    if(this.value.entryMode!=='draft')return false;
     const data=this.dataValue,preview=this.preview;if(!data||!preview.entry||!Number.isFinite(price)||price<=0)return false;
     if(level==='entry'){if(this.value.kind!=='limit')return false;this.edit({price:draftPrice(price,data.spec)});return true;}
     const protection=this.value[level];if(!protection.enabled)return false;
