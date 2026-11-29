@@ -26,8 +26,8 @@ export class TradingFoundationPanel implements IContentRenderer {
   private selection = select('Execution account or group', []);
   private status = el('p', 'Add an account to inspect its native venue, or explicitly load a practice group.', 'tf-status');
   private accountRows = el('div', '', 'tf-accounts');
-  private accountDetails = el('details');
-  private accountSummary = el('summary', 'Account identities and balances');
+  private accountDetails = el('div');
+  private accountSummary = el('h3', 'Accounts');
   private allocations = el('div', '', 'tf-allocations');
   private outcomes = el('div', '', 'tf-outcomes');
   private quoteReadout = el('p', 'Execution quote unavailable', 'tf-note');
@@ -60,7 +60,7 @@ export class TradingFoundationPanel implements IContentRenderer {
     const body = el('div', '', 'tf-body');
     const scope = el('section', '', 'tf-section'); this.accountDetails.append(this.accountSummary, this.accountRows); scope.append(field('Execution destination', this.selection), this.accountDetails);
     const refresh = button('Refresh & preview', () => { void this.refresh(); }, signal);
-    const practice = button('Load practice accounts', () => this.loadPractice(), signal); scope.append(refresh, practice);
+    const practice = button('Load practice accounts', () => this.loadPractice(), signal); scope.append(refresh);
     this.selection.addEventListener('change', () => { this.registry.selectedId = this.selection.value || null; this.persist(); this.invalidate(); this.render(); }, { signal });
     const add = el('details'); add.append(el('summary', 'Add named account')); add.append(this.accountForm()); scope.append(add);
     const group = el('details'); group.append(el('summary', 'Create account group'));
@@ -93,7 +93,7 @@ export class TradingFoundationPanel implements IContentRenderer {
     service.append(el('p', 'Connect your locally started service at 127.0.0.1:8789. It holds dedicated testnet keys. Lighter API keys also permit owner withdrawals/transfers; this service only allows scoped trading commands. Session token is never saved.', 'tf-note'), field('Service token · session only', this.serviceToken), button('Connect testnet service', () => { void this.connectService(); }, signal), button('Disconnect service', () => { this.serviceToken.value = ''; this.serviceConnected = false; this.serviceSnapshots.clear(); this.serviceIntents = []; this.preview = []; this.renderAllocations(); this.status.textContent = 'Signing service disconnected from this panel. Venue orders remain authoritative.'; }, signal));
     this.submit = button('Review testnet limit entry', () => this.reviewTestnet(), signal); service.append(this.submit,
       el('p', 'Single-account native limit entry only. This does not arm a copier or an automatic exit manager. Reconcile positions and place protection through your venue before leaving a filled position.', 'tf-note'));
-    body.append(scope, ticket, sim, service); this.element.append(header, this.status, body, this.confirm);
+    const planning=el('details','','tf-section');planning.append(el('summary','Risk planning & practice'),ticket,practice,sim);body.append(scope,service,planning); this.element.append(header, this.status, body, this.confirm);
     try {
       const saved = localStorage.getItem(SIM_KEY);
       if (saved && saved.length < 300_000) { const value = JSON.parse(saved); const selected = groupAccounts(this.registry); if (selected.length && selected.every(a => a.mode === 'simulated') && value.state.children.every((c: any) => selected.some(a => a.id === c.accountId))) {
@@ -178,16 +178,16 @@ export class TradingFoundationPanel implements IContentRenderer {
     this.groupMembers.replaceChildren();
     for (const a of this.registry.accounts) { const check = input(a.name, a.id, 'checkbox'); this.groupMembers.append(field(a.name, check)); }
     this.accountRows.replaceChildren();
-    const selected = groupAccounts(this.registry);
-    this.accountDetails.hidden = !selected.length;
-    this.accountSummary.textContent = selected.map(a => `${a.name}: ${this.data.get(a.id)?.snapshot.equity ?? '—'} USDC`).join(' · ') || 'Account identities and balances';
-    for (const a of groupAccounts(this.registry)) {
-      const snapshot = this.data.get(a.id)?.snapshot;
-      const line = el('div', '', 'tf-account-row'); line.append(el('strong', a.name), el('span', `${a.identity.venue} · ${a.environment.toUpperCase()} · ${a.mode === 'simulated' ? 'SIMULATED' : 'READ ONLY'}`),
-        el('small', accountScope(a)), el('span', snapshot ? `Equity ${snapshot.equity} USDC · margin ${snapshot.availableMargin} · age ${Math.max(0, Math.round((Date.now() - snapshot.asOf) / 1000))}s · ${snapshot.marginMode}` : this.errors.get(a.id) ?? 'Not connected'));
-      if (snapshot) line.append(el('small', `${snapshot.tier} · imposed delay ${snapshot.imposedDelayMs === null ? 'unverified' : `${snapshot.imposedDelayMs}ms`}`));
-      this.accountRows.append(line);
+    const table=el('table','','tf-account-table'),head=table.createTHead().insertRow();
+    for(const title of ['Account','Venue','Network','Access','Equity · USDC','Available margin','Status']){const cell=el('th',title);cell.scope='col';head.append(cell);}
+    const body=table.createTBody();
+    this.accountDetails.hidden=false;this.accountSummary.textContent='Accounts';
+    for(const a of this.registry.accounts){
+      const snapshot=this.data.get(a.id)?.snapshot,row=body.insertRow();row.title=accountScope(a);
+      for(const text of [a.name,a.identity.venue,a.environment.toUpperCase(),a.mode==='simulated'?'Practice':'Read only',snapshot?.equity??'—',snapshot?.availableMargin??'—',this.errors.get(a.id)??(snapshot?'Connected':'Not connected')])row.insertCell().textContent=text;
     }
+    if(!this.registry.accounts.length){const cell=body.insertRow().insertCell();cell.colSpan=7;cell.textContent='No accounts added. Add a wallet address to connect read-only.';}
+    this.accountRows.append(table);
     this.renderAllocations(); this.renderOutcomes();
   }
   private renderAllocations() {

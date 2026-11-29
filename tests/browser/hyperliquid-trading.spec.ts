@@ -20,7 +20,7 @@ async function installMockTradingWorker(page: Page) {
       return {
         network, principal, feedState: principal ? 'live' : 'disconnected', lastMessageAt: principal ? Date.now() : 0, lastSnapshotAt: Date.now(),
         accountValue: '10000', marginUsed: '150', withdrawable: '9850', totalNotional: '1680',
-        positions: Number(win.__tradingMock.positionSize) > 0 ? [{ coin: 'BTC', size: String(win.__tradingMock.positionSize), side: 'long', entryPrice: '83900', unrealizedPnl: '12.5', liquidationPrice: '80000', leverage: '5' }] : [],
+        positions: Number(win.__tradingMock.positionSize) > 0 ? [{ coin: 'BTC', size: String(win.__tradingMock.positionSize), side: 'long', entryPrice: '83900', unrealizedPnl: win.__tradingMock.positionPnl??'12.5', liquidationPrice: '80000', leverage: '5' }] : [],
         orders: [{ coin: 'BTC', id: 77, cloid: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', side: 'buy', price: orderPrice, size: '0.01', originalSize: '0.01', timestamp: Date.now(), status: 'open', reduceOnly: false, trigger: false, triggerPrice: null, triggerMarket: false, kind: 'limit' }, ...(win.__tradingMock.extraOrders ?? [])],
         fills: [], midPrice: orderPrice, midPriceUpdatedAt: Date.now(), markPrice: orderPrice, markPriceUpdatedAt: Date.now(), szDecimals: 5, btcAsset: 0,
         agentAddress, agentAuthorized: authorized, agentValidUntil: null, error: null,
@@ -167,15 +167,17 @@ async function openTradingAndUnlock(page: Page, network: 'mainnet' | 'testnet') 
   expect(await page.evaluate(() => (window as any).__tradingMock.workers)).toBe(0);
   await addWidget(page, 'Hyperliquid Trading');
   await expect(page.getByText('Hyperliquid · BTC Perpetual', { exact: true })).toBeVisible();
-  const settings = page.locator('dialog.hl-settings');
+  const settings = page.locator('dialog.hl-settings:not(.hl-leverage-dialog)');
+  await page.locator('.hyperliquid-trading[data-view=trade]').getByRole('button',{name:'Connect account',exact:true}).click();
   await expect(settings).toBeVisible();
   expect(await page.evaluate(() => (window as any).__tradingMock.workers)).toBe(0);
   await page.getByLabel('Network').selectOption(network);
   await page.getByLabel('Hyperliquid principal address').fill(PRINCIPAL);
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
-  await expect(page.locator('.hl-status')).toContainText(`${network.toUpperCase()} · LIVE`);
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-status')).toContainText(`${network.toUpperCase()} · LIVE`);
   expect(await page.evaluate(() => (window as any).__tradingMock.workers)).toBe(1);
   await page.getByLabel('Agent vault passphrase').fill(PASSPHRASE);
+  await settings.getByText('Import key & security settings',{exact:true}).click();
   await page.getByLabel('Agent private key to import').fill(PRIVATE_KEY);
   await page.getByRole('button', { name: 'Import agent', exact: true }).click();
   await expect(page.locator('.hl-agent-address')).toContainText(AGENT);
@@ -187,30 +189,36 @@ async function openTradingAndUnlock(page: Page, network: 'mainnet' | 'testnet') 
 }
 
 async function openTradingSettings(page: Page) {
-  const dialog = page.locator('dialog.hl-settings');
+  const dialog = page.locator('dialog.hl-settings:not(.hl-leverage-dialog)');
   if (!(await dialog.isVisible())) await page.locator('.hyperliquid-trading[data-view="trade"]').getByRole('button', { name: 'Trading settings', exact: true }).click();
   await expect(dialog).toBeVisible();
   return dialog;
 }
 
 async function openTradingWidget(page: Page, label: string, view: 'positions' | 'open-orders' | 'order-history' | 'trade-history') {
-  await page.locator('.hyperliquid-trading[data-view="trade"]').getByRole('button', { name: label, exact: true }).click();
+  await page.evaluate(view=>(window as any).__terminal.dock.getPanel('hyperliquid-'+view).api.setActive(),view);
   const widget = page.locator(`.hyperliquid-trading[data-view="${view}"]`);
   await expect(widget).toBeVisible();
   return widget;
 }
 
-test('first open guides unconfigured accounts to settings and keeps vault inputs gated there', async ({ page }) => {
+test('Connect account opens setup explicitly and keeps vault inputs gated there', async ({ page }) => {
   await installMockTradingWorker(page);
   await page.goto('/');
   await page.waitForFunction(() => document.documentElement.dataset.appState === 'ready');
   await addWidget(page, 'Hyperliquid Trading');
   const trade = page.locator('.hyperliquid-trading[data-view="trade"]');
-  const settings = page.locator('dialog.hl-settings');
+  const settings = page.locator('dialog.hl-settings:not(.hl-leverage-dialog)');
   await expect(trade.getByLabel('BTC order size')).toBeVisible();
+  await expect(settings).toBeHidden();
+  await trade.getByRole('button',{name:'Connect account',exact:true}).click();
   await expect(settings).toBeVisible();
-  await expect(settings.getByRole('heading', { name: 'Trading settings', exact: true })).toBeVisible();
+  await expect(settings.getByRole('heading', { name: 'Connect Hyperliquid account', exact: true })).toBeVisible();
   await expect(settings.getByLabel('Network')).toBeVisible();
+  await expect(settings.getByLabel('Agent private key to import')).toBeHidden();
+  expect(await settings.locator('.hl-vault-actions').evaluateAll(nodes=>nodes.every(n=>!n.hasAttribute('hidden')||getComputedStyle(n).display==='none'))).toBe(true);
+  await page.screenshot({path:'/tmp/iq-trading-connect.png'});
+  await settings.getByText('Import key & security settings',{exact:true}).click();
   await expect(settings.getByLabel('Agent private key to import')).toBeVisible();
   await expect(trade.locator('.hl-scroll-body').getByLabel('Network')).toHaveCount(0);
   await expect(trade.locator('.hl-scroll-body').getByLabel('Agent private key to import')).toHaveCount(0);
@@ -238,17 +246,17 @@ test('activity widgets share the one trading controller, reuse stable panels and
   const orders = await openTradingWidget(page, 'Open orders', 'open-orders');
   const attempts = await openTradingWidget(page, 'Order history', 'order-history');
   const fills = await openTradingWidget(page, 'Trade history', 'trade-history');
-  await expect(positions.locator('.hl-account-values')).toBeVisible();
+  await expect(positions.locator('table')).toBeAttached();
   await expect(orders).toContainText('OPEN ORDERS');
   await expect(attempts).toContainText('LOCAL ORDER ATTEMPTS');
   await expect(fills).toContainText('RECENT FILLS');
   for (const widget of [positions, orders, attempts, fills]) await expect(widget.locator('.hl-status')).toContainText('TESTNET · LIVE');
   expect(await page.evaluate(() => (window as any).__tradingMock.workers)).toBe(1);
-  expect(await page.evaluate(() => (window as any).__terminal.trading.listeners.size)).toBe(baselineListeners + 4);
+  expect(await page.evaluate(() => (window as any).__terminal.trading.listeners.size)).toBe(baselineListeners);
 
   await openTradingWidget(page, 'Open orders', 'open-orders');
   expect(await page.locator('.hyperliquid-trading[data-view="open-orders"]').count()).toBe(1);
-  expect(await page.evaluate(() => (window as any).__terminal.trading.listeners.size)).toBe(baselineListeners + 4);
+  expect(await page.evaluate(() => (window as any).__terminal.trading.listeners.size)).toBe(baselineListeners);
   await page.waitForTimeout(350);
   const saved = await page.evaluate(() => JSON.parse(((window as any).__terminal?.workspaces ? JSON.stringify({version:8,layout:(window as any).__terminal.workspaces.active.layout}) : localStorage.getItem('basis.layout.v1')) ?? '{}'));
   expect(saved.version).toBe(8);
@@ -258,6 +266,7 @@ test('activity widgets share the one trading controller, reuse stable panels and
   await page.waitForFunction(() => document.documentElement.dataset.appState === 'ready');
   for (const view of ['trade', 'positions', 'open-orders', 'order-history', 'trade-history']) {
     const restored = page.locator(`.hyperliquid-trading[data-view="${view}"]`);
+    await page.evaluate(view=>(window as any).__terminal.dock.getPanel(view==='trade'?'hyperliquid-trading':'hyperliquid-'+view).api.setActive(),view);
     await expect(restored).toBeVisible();
     await expect(restored.locator('.hl-status')).toContainText('TESTNET · LIVE');
   }
@@ -283,7 +292,8 @@ test('explicit diagnostic fixture mode blocks the native trading worker and cont
   await page.waitForFunction(() => document.documentElement.dataset.appState === 'ready');
   expect(await page.evaluate(() => (window as any).__terminal.fixture)).toBe(true);
   await addWidget(page, 'Hyperliquid Trading');
-  await expect(page.locator('.hl-status')).toContainText('FIXTURE MODE · SIGNING DISABLED');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-status')).toContainText('FIXTURE MODE · SIGNING DISABLED');
+  await openTradingSettings(page);
   await expect(page.locator('.hl-agent-status')).toContainText('agent keys and real exchange actions are disabled');
 
   const outcome = await page.evaluate(async () => {
@@ -335,8 +345,10 @@ test('explicit diagnostic fixture mode blocks the native trading worker and cont
   expect(outcome.workerResults).toHaveLength(9);
   for (const result of outcome.workerResults) expect(result.error).toContain('disabled while diagnostic fixture mode is selected');
   expect(outcome.modeFlip.error).toContain('fixture mode is immutable');
-  await expect(page.getByRole('button', { name: 'Generate agent', exact: true })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Import agent', exact: true })).toBeDisabled();
+  await page.locator('dialog.hl-settings:not(.hl-leverage-dialog)').getByText('Import key & security settings',{exact:true}).evaluate(n=>{(n.parentElement as HTMLDetailsElement).open=true;});
+  await page.locator('.hl-key-options').evaluate((n:HTMLDetailsElement)=>{n.open=true;});
+  await expect(page.locator('[data-action=generate]')).toBeDisabled();
+  await expect(page.locator('[data-action=import]')).toBeDisabled();
 });
 
 test('order type tabs and side radios support roving keyboard selection', async ({ page }) => {
@@ -345,7 +357,7 @@ test('order type tabs and side radios support roving keyboard selection', async 
   const tabs = trade.getByRole('tablist', { name: 'Order type' });
   const market = tabs.getByRole('tab', { name: 'Market', exact: true });
   const limit = tabs.getByRole('tab', { name: 'Limit', exact: true });
-  const pro = tabs.getByRole('tab', { name: 'Pro', exact: true });
+  const pro = tabs.getByRole('tab', { name: 'TP / SL', exact: true });
   await expect(limit).toHaveAttribute('aria-selected', 'true');
   await expect(limit).toHaveAttribute('tabindex', '0');
   await expect(trade.getByLabel('Pro order type')).toBeHidden();
@@ -383,7 +395,7 @@ test('manual order confirmation is guarded on mainnet and account/key metadata s
   await page.getByLabel('BTC order size').fill('0.001');
   await page.getByLabel('BTC order limit price').fill('84000');
   await page.getByRole('button', { name: 'Review order', exact: true }).click();
-  const dialog = page.locator('dialog.hl-confirm');
+  const dialog = page.locator('.hyperliquid-trading[data-view=trade] dialog.hl-confirm');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(`MAINNET · account ${PRINCIPAL} · Hyperliquid BTC perpetual · BUY 0.001 BTC · 84000 · Gtc`);
   const confirm = dialog.getByRole('button', { name: 'Confirm action', exact: true });
@@ -421,7 +433,7 @@ test('order review binds confirmation to the principal shown and refuses a chang
   await page.getByLabel('BTC order size').fill('0.001');
   await page.getByLabel('BTC order limit price').fill('84000');
   await page.getByRole('button', { name: 'Review order', exact: true }).click();
-  const dialog = page.locator('dialog.hl-confirm');
+  const dialog = page.locator('.hyperliquid-trading[data-view=trade] dialog.hl-confirm');
   await expect(dialog).toContainText(`account ${PRINCIPAL} · Hyperliquid BTC perpetual`);
 
   await page.evaluate(async () => {
@@ -429,7 +441,7 @@ test('order review binds confirmation to the principal shown and refuses a chang
   });
   await dialog.getByLabel('Type MAINNET to confirm a mainnet action').fill('MAINNET');
   await dialog.getByRole('button', { name: 'Confirm action', exact: true }).click();
-  await expect(page.locator('.hl-message')).toContainText('Selected account changed while this review was open');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-message')).toContainText('Selected account changed while this review was open');
   expect(await page.evaluate(() => (window as any).__tradingMock.submitted)).toHaveLength(0);
 });
 
@@ -439,10 +451,11 @@ test('legacy vault binding names the selected account and requires an explicit o
   await page.waitForFunction(() => document.documentElement.dataset.appState === 'ready');
   await addWidget(page, 'Hyperliquid Trading');
   await page.evaluate(() => { (window as any).__tradingMock.legacyBinding = true; });
+  await openTradingSettings(page);
   await page.getByLabel('Network').selectOption('testnet');
   await page.getByLabel('Hyperliquid principal address').fill(PRINCIPAL);
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
-  await expect(page.locator('.hl-status')).toContainText('TESTNET · LIVE');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-status')).toContainText('TESTNET · LIVE');
   await expect(page.locator('.hl-agent-address')).toContainText('Unscoped legacy encrypted key');
   await expect(page.locator('.hl-agent-status')).toContainText('Review and confirm the exact account binding');
 
@@ -450,14 +463,14 @@ test('legacy vault binding names the selected account and requires an explicit o
   const review = page.getByRole('button', { name: 'Review legacy binding', exact: true });
   await passphrase.fill(PASSPHRASE);
   await review.click();
-  const dialog = page.locator('dialog.hl-confirm');
+  const dialog = page.locator('.hyperliquid-trading[data-view=trade] dialog.hl-confirm');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Bind unscoped legacy agent key');
   await expect(dialog.locator('.hl-confirm-copy')).toContainText(`TESTNET principal ${PRINCIPAL}`);
   await expect(dialog.locator('.hl-confirm-copy')).toContainText(AGENT);
   await expect(dialog.locator('.hl-mainnet-guard')).toBeHidden();
   await dialog.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.locator('.hl-message')).toContainText('Legacy key binding canceled');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-message')).toContainText('Legacy key binding canceled');
   const canceledState = await page.evaluate(() => (window as any).__terminal.trading.state);
   expect(canceledState.vault).toMatchObject({ exists: true, legacyNeedsBinding: true, unlocked: false });
   expect(canceledState.owner.owned).toBe(false);
@@ -483,14 +496,15 @@ test('session-only mode does not persist the agent and Lock discards it', async 
   await page.waitForFunction(() => document.documentElement.dataset.appState === 'ready');
   await addWidget(page, 'Hyperliquid Trading');
   await page.evaluate(() => { (window as any).__tradingMock.storageAvailable = false; (window as any).__tradingMock.sessionOnlyAvailable = true; });
+  await openTradingSettings(page);
   await page.getByLabel('Network').selectOption('testnet');
   await page.getByLabel('Hyperliquid principal address').fill(PRINCIPAL);
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
-  await expect(page.locator('.hl-status')).toContainText('TESTNET · LIVE');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-status')).toContainText('TESTNET · LIVE');
   const generate = page.getByRole('button', { name: 'Generate session-only agent', exact: true });
   await expect(generate).toBeVisible();
   await generate.click();
-  const dialog = page.locator('dialog.hl-confirm');
+  const dialog = page.locator('.hyperliquid-trading[data-view=trade] dialog.hl-confirm');
   await expect(dialog).toContainText('No key will be saved to this device');
   await dialog.getByRole('button', { name: 'Confirm action', exact: true }).click();
   await expect(page.locator('.hl-agent-status')).toContainText('SESSION-ONLY');
@@ -508,20 +522,20 @@ test('inactivity timeout persists; Disconnect retains identity and Forget Device
   const timeout = page.getByLabel('Agent inactivity timeout in minutes');
   await timeout.fill('37');
   await timeout.press('Tab');
-  await expect(page.locator('.hl-message')).toContainText('Agent inactivity lock set to 37 minutes');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-message')).toContainText('Agent inactivity lock set to 37 minutes');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('basis.hyperliquid.trading.v1') ?? '{}').inactivityMinutes)).toBe(37);
 
   await page.getByRole('button', { name: 'Disconnect', exact: true }).click();
-  await expect(page.locator('.hl-message')).toContainText('Disconnected');
-  await expect(page.locator('.hl-status')).toContainText('TESTNET · DISCONNECTED');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-message')).toContainText('Disconnected');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-status')).toContainText('TESTNET · DISCONNECTED');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('basis.hyperliquid.trading.v1') ?? '{}'))).toMatchObject({ principal: PRINCIPAL.toLowerCase(), connected: false, inactivityMinutes: 37 });
   expect(await page.evaluate(() => Object.keys(localStorage))).toContain('__test_only_hl_agent_address');
 
   await page.getByRole('button', { name: 'Forget this device', exact: true }).click();
-  const dialog = page.locator('dialog.hl-confirm');
+  const dialog = page.locator('.hyperliquid-trading[data-view=trade] dialog.hl-confirm');
   await expect(dialog).toContainText('Remove the encrypted agent key, remembered account/network, local order-attempt journal');
   await dialog.getByRole('button', { name: 'Confirm action', exact: true }).click();
-  await expect(page.locator('.hl-message')).toContainText('Device trading data forgotten');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-message')).toContainText('Device trading data forgotten');
   expect(await page.evaluate(() => Object.keys(localStorage))).not.toContain('__test_only_hl_agent_address');
   expect(await page.evaluate(() => localStorage.getItem('basis.hyperliquid.trading.v1'))).toBeNull();
   expect(await page.evaluate(() => (window as any).__tradingMock.submitted)).toHaveLength(0);
@@ -733,7 +747,7 @@ test('chart context drafts and draggable trade lines stay outside the drawing in
 
 test('testnet panel stays usable while mainnet candle charts reject chart-derived drafts', async ({ page }) => {
   await openTradingAndUnlock(page, 'testnet');
-  await expect(page.locator('.hl-status')).toContainText('TESTNET · LIVE');
+  await expect(page.locator('.hyperliquid-trading[data-view=trade] .hl-status')).toContainText('TESTNET · LIVE');
   await expect(page.getByLabel('BTC order size')).toBeEnabled();
 
   await page.evaluate(() => (window as any).__terminal.addChart({ venue: 'hyperliquid', market: 'perpetual', interval: '1m' }));
@@ -767,7 +781,7 @@ test('trade entry stays compact and linked activity widgets fit a 300px Dockview
   await expect.poll(() => tradePanel.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(290);
   await expect.poll(() => tradePanel.evaluate(element => element.getBoundingClientRect().width)).toBeLessThanOrEqual(310);
   await expect(tradePanel.getByLabel('BTC order size')).toBeVisible();
-  await expect(tradePanel.getByRole('button', { name: 'Open orders', exact: true })).toBeVisible();
+  await expect(page.locator('.dv-tab').filter({hasText:'Open Orders · HL BTC'})).toBeVisible();
   await expect(tradePanel.locator('.hl-scroll-body').getByLabel('Network')).toHaveCount(0);
   await expect(tradePanel.locator('.hl-scroll-body').getByLabel('Agent vault passphrase')).toHaveCount(0);
   await expect(tradePanel.locator('.hl-scroll-body .hl-order-row,.hl-scroll-body .hl-position,.hl-scroll-body .hl-agent')).toHaveCount(0);
@@ -780,9 +794,9 @@ test('trade entry stays compact and linked activity widgets fit a 300px Dockview
     mock.setOrderPrice(mock.orderPrice);
   });
   const ordersPanel = await openTradingWidget(page, 'Open orders', 'open-orders');
-  await page.evaluate(() => (window as any).__terminal.dock.getPanel('hyperliquid-open-orders').api.setSize({ width: 300 }));
+  await expect(ordersPanel.locator('table')).toBeVisible();
   await expect.poll(() => ordersPanel.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(290);
-  await expect.poll(() => ordersPanel.evaluate(element => element.getBoundingClientRect().width)).toBeLessThanOrEqual(310);
+  await expect.poll(() => ordersPanel.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(310);
   await expect(ordersPanel.locator('.hl-order-row')).toHaveCount(9);
   const geometry = await page.evaluate(() => {
     const root = document.documentElement, pane = document.querySelector<HTMLElement>('.hyperliquid-trading[data-view="open-orders"]')!, body = pane.querySelector<HTMLElement>('.hl-scroll-body')!;
@@ -806,11 +820,13 @@ test('trade entry stays compact and linked activity widgets fit a 300px Dockview
     };
   });
   expect(geometry.paneWidth).toBeGreaterThanOrEqual(290);
-  expect(geometry.paneWidth).toBeLessThanOrEqual(310);
+  expect(geometry.paneWidth).toBeGreaterThan(310);
   expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
   expect(geometry.bodyScrollWidth).toBeLessThanOrEqual(geometry.bodyClientWidth + 1);
   expect(geometry.orderEditScrollWidth).toBeLessThanOrEqual(geometry.orderEditClientWidth + 1);
-  expect(geometry.bodyScrollHeight).toBeLessThanOrEqual(geometry.bodyClientHeight + 1);
+  expect(geometry.bodyScrollHeight).toBeGreaterThan(geometry.bodyClientHeight);
+  await ordersPanel.locator('.hl-order-row').last().getByRole('button',{name:'Cancel',exact:true}).scrollIntoViewIfNeeded();
+  await expect(ordersPanel.locator('.hl-order-row').last().getByRole('button',{name:'Cancel',exact:true})).toBeVisible();
   expect(geometry.controlsInsidePane).toBe(true);
 
   await ordersPanel.locator('.hl-scroll-body').evaluate(element => { element.scrollTop = 0; });
@@ -921,4 +937,20 @@ test('chart trade overlay bounds hidden updates and releases subscriptions and p
   expect(afterClose.primitiveDetached).toBe(true);
   expect(afterClose.overlayRootRemoved).toBe(true);
   expect(afterClose.domListenersAborted).toBe(true);
+});
+
+
+test('simplified ticket opens leverage in place and keeps activity in bottom table tabs',async({page})=>{
+ await installMockTradingWorker(page);await page.goto('/');await page.waitForFunction(()=>document.documentElement.dataset.appState==='ready');await addWidget(page,'Hyperliquid Trading');
+ const ticket=page.locator('.hyperliquid-trading[data-view=trade]');await expect(ticket.getByLabel('BTC order size')).toBeVisible();
+ const before=await page.evaluate(()=>{const d=(window as any).__terminal.dock;return {panels:d.panels.length,locations:['account','positions','open-orders','order-history','trade-history'].map(v=>d.getPanel('hyperliquid-'+v).api.location)}});
+ expect(before.locations.every((l:any)=>l.type==='edge'&&l.position==='bottom')).toBe(true);
+ await ticket.getByRole('button',{name:'Set leverage',exact:true}).click();
+ const leverage=page.getByRole('dialog',{name:'BTC margin and leverage'});await expect(leverage).toBeVisible();await expect(leverage.getByLabel('BTC leverage')).toBeFocused();await expect(leverage.getByRole('button',{name:'Set leverage',exact:true})).toBeDisabled();
+ expect(await page.evaluate(()=>(window as any).__terminal.dock.panels.length)).toBe(before.panels);await leverage.getByRole('button',{name:'Close',exact:true}).click();
+ for(const view of ['account','positions','open-orders','order-history','trade-history']){await page.evaluate(view=>(window as any).__terminal.dock.getPanel('hyperliquid-'+view).api.setActive(),view);await expect(page.locator(`.hyperliquid-trading[data-view="${view}"] table`)).toBeVisible();}
+ await page.evaluate(()=>(window as any).__terminal.dock.getPanel('hyperliquid-positions').api.setActive());await page.screenshot({path:'/tmp/iq-trading-layout-desktop.png'});
+ await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.appState==='ready');expect(await page.evaluate(()=>(window as any).__terminal.dock.getPanel('hyperliquid-positions').api.location.position)).toBe('bottom');
+ await page.setViewportSize({width:720,height:860});await page.screenshot({path:'/tmp/iq-trading-layout-narrow.png'});expect(await ticket.evaluate(n=>n.scrollWidth<=n.clientWidth+1)).toBe(true);
+ expect(await page.evaluate(()=>(window as any).__tradingMock.submitted.length)).toBe(0);
 });

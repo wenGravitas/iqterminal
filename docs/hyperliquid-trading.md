@@ -2,6 +2,63 @@
 
 This panel adds manual BTC perpetual account monitoring and order controls to the existing terminal. The application still has no backend account service. Public reads and signed actions go directly from the browser to Hyperliquid using the pinned `@nktkas/hyperliquid` SDK. The scope is Hyperliquid BTC perpetual only; it does not add automated strategies, other assets, Binance execution, or custody.
 
+## Ticket and account activity
+
+The ticket stays beside the chart and contains margin/leverage, Market / Limit /
+TP–SL selection, direction, price/size, reduce-only and order review. Margin and
+leverage open the **BTC margin & leverage** dialog in place; they do not open a
+Positions widget. Unknown margin mode is not inferred from leverage. Choose Cross
+or Isolated explicitly before reviewing a leverage update.
+
+Opening the ticket creates a bounded shared bottom Dockview group for Balances,
+Positions, Open Orders, local Order History and recent Trade History. These are
+scrollable tables backed by the existing single trading controller. Empty and
+unavailable account data remain explicit. Existing central trading activity widgets
+move into the bottom group on restore; deliberately selected edge placements remain.
+Tables retain independent tab selection, workspace persistence and disposal.
+Local attempts are not presented as complete exchange order history; recent fills
+retain the existing bounded history scope.
+
+**Connect account** opens account setup explicitly. Connection is read-only until
+the existing authorized-agent/unlock checks pass. Key import and inactivity settings
+are collapsed; passphrases and private-key inputs are cleared when the dialog closes.
+The separate **Accounts** footer action opens the named Hyperliquid/Lighter account
+registry as a bottom table. Its risk planner and practice group tools are collapsed
+under **Risk planning & practice**. Venue capability and signing boundaries are unchanged.
+
+## UI refactor validation
+
+Local checks used Node 22.22.0 and pnpm 10.18.1 on the Raspberry Pi. The existing
+trading model/controller/worker/vault/owner, layout and foundation suites passed
+140 cases with two workers and a 30-second test timeout. A formatter regression
+adds one passing case for zero balances and negative PnL; the updated layout
+suite also passes. The first crypto run hit its five-second timeout under load;
+no integrity assertion was changed.
+
+Twenty distinct browser workflows passed across the complete and focused reruns.
+Old expectations of automatically opened settings, side-by-side activity panes and
+always-visible planning controls were updated to the explicit connection flow,
+bottom tabs and collapsed planning section. The final four-case rerun verifies
+hidden vault groups, fixture signing refusal, session-only key disposal and the
+in-place leverage dialog. Confirmations still bind the selected account and refuse
+an identity change; unknown submissions are never automatically resent. Tests use
+mock trading workers and account/service routes. They do not qualify real orders.
+ResizeObserver warnings were observed during viewport changes. No foreground Pi
+performance claim is made.
+
+```sh
+pnpm exec vitest run tests/trading-model.test.ts tests/trading-controller.test.ts tests/trading-worker.test.ts tests/trading-vault.test.ts tests/trading-owner.test.ts tests/layout.test.ts tests/trading-foundation.test.ts tests/trading-foundation-adapters.test.ts --maxWorkers=2 --testTimeout=30000
+pnpm exec vitest run tests/trading-panel-format.test.ts tests/layout.test.ts --maxWorkers=2
+CHROMIUM_PATH=/usr/lib/chromium/chromium pnpm exec playwright test --config tests/browser/trading-layout.playwright.config.ts
+pnpm build
+```
+
+Production build/typecheck pass. The existing large bundle warning remains.
+[Desktop](../artifacts/trading-layout/desktop.png),
+[narrow](../artifacts/trading-layout/narrow.png),
+[account connection](../artifacts/trading-layout/connect.png) and
+[named accounts](../artifacts/trading-layout/accounts.png) show fixture data.
+
 ## Account and agent setup
 
 The panel needs two addresses:
@@ -13,10 +70,10 @@ Hyperliquid API wallets are signing keys. Queries must use the actual master or 
 
 Suggested onboarding:
 
-1. Open **Trading · HL BTC** from the footer and select **Testnet**.
+1. Open **Trading · HL BTC** from the footer, choose **Connect account**, and select **Testnet**.
 2. Sign in to the official [Hyperliquid testnet interface](https://app.hyperliquid-testnet.xyz/) or use the testnet steps in the [official faucet guide](https://hyperliquid.gitbook.io/hyperliquid-docs/onboarding/testnet-faucet). The panel does not implement email / Privy login or wallet connection; copy the principal account address shown by the official interface into **Principal account**.
 3. Click **Connect**. Account reads use that principal address and the selected network. A testnet account and its authorization are separate from mainnet.
-4. Create a dedicated API wallet in this panel with **Generate agent**, or use **Import agent** for an existing dedicated API-wallet private key. The application can generate an agent key, but never generates or asks for the principal's master seed phrase or private key. Do not paste a master-wallet or email-wallet secret into **Import agent**.
+4. Expand **Import key & security settings**. Create a dedicated API wallet in this panel with **Generate agent**, or use **Import agent** for an existing dedicated API-wallet private key. The application can generate an agent key, but never generates or asks for the principal's master seed phrase or private key. Do not paste a master-wallet or email-wallet secret into **Import agent**.
 5. Copy the displayed **Agent** address. In the official Hyperliquid interface, authorize this API wallet for the intended master account or sub-account. Review the exact address and any expiry there, and approve it with the official account flow. This panel cannot authorize or revoke an agent on your behalf. Hyperliquid documents the API-wallet approval action in the [Exchange endpoint](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint).
 6. Use a strong vault passphrase and click **Unlock**. The browser verifies the agent against Hyperliquid's current API-wallet list for the selected principal before enabling mutations.
 

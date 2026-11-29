@@ -14,3 +14,13 @@
 .tf-confirm{max-width:min(420px,calc(100vw - 28px));padding:12px;border:1px solid var(--divider);background:var(--chrome);color:var(--text);font:11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}.tf-confirm p{line-height:1.6}.tf-confirm::backdrop{background:var(--backdrop)}
 .trading-foundation [hidden]{display:none!important}
 @media(max-width:600px){.tf-grid{gap:4px}.tf-section,.tf-service{padding:6px}.tf-toolbar{flex-wrap:wrap}.tf-confirm{width:calc(100vw - 28px)}}
+.tf-accounts{overflow:auto}
+.tf-account-table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+.tf-account-table th,.tf-account-table td{padding:7px 9px;border-bottom:1px solid var(--border-soft);font-weight:400}
+.tf-account-table th{color:var(--muted);background:var(--chrome)}
+.tf-body>.tf-section:first-child{display:flex;align-items:flex-start;flex-wrap:wrap;gap:5px 10px}
+.tf-body>.tf-section:first-child>.tf-field{min-width:180px}
+.tf-body>.tf-section:first-child>div{flex-basis:100%;min-width:0}
+.tf-body>.tf-section:first-child>details{min-width:180px;flex:1}
+
+.tf-account-table .tf-account-row{display:table-row}

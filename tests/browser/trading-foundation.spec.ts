@@ -35,6 +35,7 @@ test('signing review names the exact execution identity and supports keyboard ca
   await panel.getByLabel('Execution account or group', { exact: true }).selectOption('review-subaccount');
   await panel.getByRole('button', { name: 'Refresh & preview' }).click();
   await expect(panel.locator('.tf-status'), await panel.locator('.tf-allocations').innerText()).toContainText('Updated 1 read-only accounts');
+  await panel.getByText('Risk planning & practice',{exact:true}).click();
   await panel.getByLabel('Plan entry price', { exact: true }).fill('100000');
   await panel.getByLabel('Plan stop price', { exact: true }).fill('99000');
   await panel.getByLabel('Plan stop price', { exact: true }).press('Tab');
@@ -54,6 +55,8 @@ test('named account groups calculate independent risk and rehearse protected par
   await page.goto('/?fixture=1');
   await page.locator('#trading-accounts').click();
   const panel = page.locator('.trading-foundation');
+  await panel.getByText('Risk planning & practice',{exact:true}).click();
+  await panel.getByText('Risk planning & practice',{exact:true}).evaluate(n=>{(n.parentElement as HTMLDetailsElement).open=true;});
   await panel.getByRole('button', { name: 'Load practice accounts', exact: true }).click();
   await expect(panel.locator('.tf-allocation').first()).toContainText('0.01 BTC');
   await expect(panel.locator('.tf-allocations')).toContainText('0.05 BTC');
@@ -67,12 +70,14 @@ test('named account groups calculate independent risk and rehearse protected par
   await expect(panel.locator('.tf-outcomes')).toContainText('4 confirmed flat');
   await expect(panel.locator('.tf-outcomes')).toContainText('emergency stop persisted');
   await page.reload();
+  await page.locator('.trading-foundation').getByText('Risk planning & practice',{exact:true}).evaluate(n=>{(n.parentElement as HTMLDetailsElement).open=true;});
   await expect(page.locator('.trading-foundation .tf-outcomes')).toContainText('emergency stop persisted');
   await expect(page.locator('.trading-foundation .tf-outcomes')).toContainText('4 confirmed flat');
   await page.locator('.trading-foundation').getByLabel('Risk amount', { exact: true }).fill('0.25');
   await page.locator('.trading-foundation').getByLabel('Risk amount', { exact: true }).press('Tab');
   await expect(page.locator('.trading-foundation .tf-outcomes')).toContainText('No simulated plan submitted');
   await page.reload();
+  await page.locator('.trading-foundation').getByText('Risk planning & practice',{exact:true}).evaluate(n=>{(n.parentElement as HTMLDetailsElement).open=true;});
   await expect(page.locator('.trading-foundation .tf-outcomes')).toContainText('No simulated plan submitted');
   await page.locator('.trading-foundation').getByRole('button', { name: 'Refresh & preview' }).click();
   await page.locator('.trading-foundation').getByLabel('Plan entry price', { exact: true }).fill('99900');
@@ -91,9 +96,11 @@ test('read-only identities stay explicit and diagnostic mode cannot connect the 
   await panel.getByLabel('Account name', { exact: true }).fill('Testnet day account');
   await panel.getByLabel('Principal or L1 owner', { exact: true }).fill(`0x${'1'.repeat(40)}`);
   await panel.getByRole('button', { name: 'Save read-only account' }).click();
-  await expect(panel.locator('.tf-account-row')).toContainText('TESTNET · READ ONLY');
+  await expect(panel.locator('.tf-account-table')).toContainText('TESTNET');
+  await expect(panel.locator('.tf-account-table')).toContainText('Read only');
   await panel.getByRole('button', { name: 'Refresh & preview' }).click();
   await expect(panel.locator('.tf-allocations')).toContainText('disabled in diagnostic fixture mode');
+  await panel.getByText('Risk planning & practice',{exact:true}).evaluate(n=>{(n.parentElement as HTMLDetailsElement).open=true;});
   await expect(panel.getByRole('button', { name: 'Rehearse group plan' })).toBeDisabled();
   await panel.getByText('Testnet signing service', { exact: true }).click();
   await panel.getByRole('button', { name: 'Connect testnet service' }).click();
@@ -106,6 +113,7 @@ test('compact trading planner fits narrow and desktop panels with accessible lab
   await page.setViewportSize({ width: 720, height: 860 });
   await page.goto('/?fixture=1'); await page.locator('#trading-accounts').click();
   const panel = page.locator('.trading-foundation');
+  await panel.getByText('Risk planning & practice',{exact:true}).evaluate(n=>{(n.parentElement as HTMLDetailsElement).open=true;});
   await panel.getByRole('button', { name: 'Load practice accounts', exact: true }).click();
   await expect(panel.getByLabel('Risk amount', { exact: true })).toHaveValue('0.5');
   expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);

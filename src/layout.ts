@@ -23,7 +23,7 @@ export function restoreValue(raw:string|null):SerializedDockview|null {
       if(saved.version>=7&&id==='hyperliquid-trading'&&p.contentComponent==='hyperliquid-trading'&&(p.params===undefined||emptyPlainObject(p.params))){trading++;continue;}
       if(saved.version>=11&&id==='trading-accounts'&&p.contentComponent==='trading-foundation'&&(p.params===undefined||emptyPlainObject(p.params))){continue;}
       const tradingViews: Record<string,string> = {
-        'hyperliquid-positions': 'positions', 'hyperliquid-open-orders': 'open-orders',
+        'hyperliquid-account':'account', 'hyperliquid-positions': 'positions', 'hyperliquid-open-orders': 'open-orders',
         'hyperliquid-order-history': 'order-history', 'hyperliquid-trade-history': 'trade-history',
       };
       if(saved.version>=8&&tradingViews[id]&&p.contentComponent===`hyperliquid-trading-${tradingViews[id]}`&&(p.params===undefined||emptyPlainObject(p.params))){
@@ -38,7 +38,7 @@ export function restoreValue(raw:string|null):SerializedDockview|null {
       if(saved.version>=2&&id==='script-editor'&&p.contentComponent==='script-editor'){editors++;continue;}
       return null;
     }
-    if(charts+comparisons>PANEL_BUDGET||editors>1||tickers>8||watches>1||depthMatrices>8||liquidations>8||trading>1||tradingWidgets>4||journals>1)return null;
+    if(charts+comparisons>PANEL_BUDGET||editors>1||tickers>8||watches>1||depthMatrices>8||liquidations>8||trading>1||tradingWidgets>5||journals>1)return null;
     if(!validBorderState(l))return null;
     return l;
   }catch{return null;}

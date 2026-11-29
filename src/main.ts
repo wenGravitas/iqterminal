@@ -1,5 +1,5 @@
 import './workspaces/borders.css';
-import { borderMenu, installBorders, BorderHeaderAction } from './workspaces/borders';
+import { borderMenu, installBorders, BorderHeaderAction, moveToBorder } from './workspaces/borders';
 import {latestOnStartupLayout,startVisibleChartFeeds} from './feed/restore-bootstrap';
 import { WorkspaceManager, browserWorkspaceStorage } from './workspaces/manager';
 import { bindWorkspacePanelStorage } from './workspaces/panel-storage';
@@ -134,23 +134,26 @@ function addDepthMatrix() {
 
 function addHyperliquidTrading() {
   const existing = dock.getPanel(TRADING_PANEL_ID);
-  if (existing) { existing.api.setActive(); return; }
-  dock.addPanel({ id: TRADING_PANEL_ID, component: 'hyperliquid-trading', title: 'Trading · HL BTC', params: {},
+  if (existing) { ensureTradingActivity(); existing.api.setActive(); return; }
+  const ticket=dock.addPanel({ id: TRADING_PANEL_ID, component: 'hyperliquid-trading', title: 'Trading · HL BTC', params: {},
     position: dock.activePanel ? { referencePanel: dock.activePanel, direction: 'right' } : undefined,
     initialWidth: Math.min(360, Math.max(300, Math.round(root.clientWidth / 3))), minimumWidth: 280, minimumHeight: 220 });
+  ensureTradingActivity();ticket.api.setActive();
   save();
 }
 
 function addTradingAccounts() {
   const existing = dock.getPanel('trading-accounts');
-  if (existing) { existing.api.setActive(); return; }
-  dock.addPanel({ id: 'trading-accounts', component: 'trading-foundation', title: 'Trading Accounts', params: {},
+  if (existing) { moveToBorder(dock,existing,'bottom'); return; }
+  const accounts=dock.addPanel({ id: 'trading-accounts', component: 'trading-foundation', title: 'Trading Accounts', params: {},
     position: dock.activePanel ? { referencePanel: dock.activePanel, direction: 'right' } : undefined,
-    initialWidth: Math.min(520, Math.max(340, Math.round(root.clientWidth / 2))), minimumWidth: 280, minimumHeight: 220 });
+    initialWidth: Math.min(520, Math.max(340, Math.round(root.clientWidth / 2))), minimumWidth: 280, minimumHeight: 160 });
+  moveToBorder(dock,accounts,'bottom');
   save();
 }
 
 const tradingWidgetSpecs: Record<Exclude<TradingPanelView, 'trade'>, { id: string; title: string }> = {
+  account:{id:'hyperliquid-account',title:'Balances · HL'},
   positions: { id: 'hyperliquid-positions', title: 'Positions · HL BTC' },
   'open-orders': { id: 'hyperliquid-open-orders', title: 'Open Orders · HL BTC' },
   'order-history': { id: 'hyperliquid-order-history', title: 'Order History · local' },
@@ -158,13 +161,14 @@ const tradingWidgetSpecs: Record<Exclude<TradingPanelView, 'trade'>, { id: strin
 };
 
 function addHyperliquidTradingWidget(view: Exclude<TradingPanelView, 'trade'>) {
-  const spec = tradingWidgetSpecs[view];
-  const existing = dock.getPanel(spec.id);
-  if (existing) { existing.api.setActive(); return; }
-  dock.addPanel({ id: spec.id, component: `hyperliquid-trading-${view}`, title: spec.title, params: {},
-    position: dock.activePanel ? { referencePanel: dock.activePanel, direction: 'right' } : undefined,
-    initialWidth: Math.min(420, Math.max(300, Math.round(root.clientWidth / 3))), minimumWidth: 280, minimumHeight: 180 });
-  save();
+  const spec=tradingWidgetSpecs[view];
+  const panel=dock.getPanel(spec.id)??dock.addPanel({id:spec.id,component:`hyperliquid-trading-${view}`,title:spec.title,params:{},minimumWidth:280,minimumHeight:120});
+  moveToBorder(dock,panel,'bottom');save();
+}
+
+function ensureTradingActivity() {
+  for(const view of ['account','positions','open-orders','order-history','trade-history'] as const)addHyperliquidTradingWidget(view);
+  dock.getPanel('hyperliquid-positions')?.api.setActive();
 }
 
 let tradingPanel: TradingPanel | undefined;
@@ -253,7 +257,7 @@ dock = createDockview(root, {
     if (options.name === 'trading-foundation') return new TradingFoundationPanel({ fixtureMode: fixture, openLegacy: addHyperliquidTrading });
     if (options.name === 'hyperliquid-trading' || options.name.startsWith('hyperliquid-trading-')) {
       const view = options.name === 'hyperliquid-trading' ? 'trade' : options.name.slice('hyperliquid-trading-'.length) as TradingPanelView;
-      if (!(view in { trade: true, positions: true, 'open-orders': true, 'order-history': true, 'trade-history': true })) throw new Error('Unknown trading widget type');
+      if (!(view in { trade: true, account:true, positions: true, 'open-orders': true, 'order-history': true, 'trade-history': true })) throw new Error('Unknown trading widget type');
       const panel = new TradingPanel(trading, {
         view,
         openWidget: widget => addHyperliquidTradingWidget(widget),
@@ -299,7 +303,7 @@ workspaceManager = new WorkspaceManager(browserWorkspaceStorage(), {
     return layout;
   },
   cancelPending: () => { clearTimeout(saveTimer); saveTimer = undefined; },
-  restore: layout => { const restored=restoring?latestOnStartupLayout(layout):layout;startupFeed.reconcile(restored,chartConfig);const release=import.meta.env.VITE_DATA_MODE==='staging'&&!fixture?startVisibleChartFeeds(feed,restored,chartConfig):()=>{};try{dock.clear();editor=undefined;watchPanel=undefined;tradingPanel=undefined;dock.fromJSON(restored);}finally{release();} },
+  restore: layout => { const restored=restoring?latestOnStartupLayout(layout):layout;startupFeed.reconcile(restored,chartConfig);const release=import.meta.env.VITE_DATA_MODE==='staging'&&!fixture?startVisibleChartFeeds(feed,restored,chartConfig):()=>{};try{dock.clear();editor=undefined;watchPanel=undefined;tradingPanel=undefined;dock.fromJSON(restored);for(const spec of Object.values(tradingWidgetSpecs)){const panel=dock.getPanel(spec.id);if(panel&&panel.api.location.type==='grid')moveToBorder(dock,panel,'bottom');}const accounts=dock.getPanel('trading-accounts');if(accounts&&accounts.api.location.type==='grid')moveToBorder(dock,accounts,'bottom');}finally{release();} },
 });
 const releaseWorkspaceStorage = bindWorkspacePanelStorage(workspaceManager);
 try { workspaceManager.start(); } finally {startupFeed.release();}

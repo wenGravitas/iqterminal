@@ -1107,3 +1107,40 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 .chart-market-picker > input:focus-visible { outline: 1px solid var(--focus); outline-offset: -2px; }
 .chart-market-filters button[aria-pressed="true"] { border-color: var(--focus); }
 .chart-market-notice { position: absolute; top: 6px; left: 44px; right: 8px; z-index: 4; padding: 4px 6px; background: var(--overlay); border: 1px solid var(--divider); color: var(--text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+
+/* Compact order ticket; account activity lives in the bottom Dockview tabs. */
+.hyperliquid-trading[data-view=trade] .hl-section{border:0}
+.hyperliquid-trading[data-view=trade] .hl-section>h2{display:none}
+.hl-order-form{gap:10px;padding:8px}
+.hl-order-account-context,.hl-order-metrics,.hl-market-reference{border:0;background:transparent;padding:2px 0}
+.hl-order-context-controls{grid-template-columns:1fr 1fr 1fr}
+.hl-context-control{font-size:10px;height:27px}
+.hl-order-tabs{gap:0;border-bottom:1px solid var(--divider)}
+.hl-order-tabs button{border:0;background:transparent;height:29px}
+.hl-connect-account{height:30px;color:var(--accent)}
+.hl-order-form .hl-submit{height:32px}
+.hl-widget-links[hidden],.hl-connect-account[hidden]{display:none}
+.hl-leverage-dialog{width:min(360px,calc(100vw - 24px));padding:12px}
+.hl-leverage-dialog h2{margin:0 0 12px;font-size:12px}
+.hl-leverage-dialog .hl-leverage-form{grid-template-columns:1fr 1fr;padding:0 0 12px}
+.hl-leverage-dialog [data-action=leverage]{grid-column:1/-1}
+.hl-agent-setup>summary{cursor:pointer;padding:10px 0}
+.hl-agent-setup .hl-agent{border:0;padding:0}
+.hl-table-scroll{overflow:auto;min-width:0}
+.hl-table{width:100%;border-collapse:collapse;font-size:10px;text-align:left;white-space:nowrap}
+.hl-table th{position:sticky;top:0;background:var(--chrome);color:var(--muted);font-weight:500}
+.hl-table th,.hl-table td{padding:7px 9px;border-bottom:1px solid var(--border-soft);vertical-align:middle}
+.hl-table :is(tbody,.hl-position,.hl-order-row,.hl-fill,.hl-attempt){display:table-row-group}
+.hl-table :is(.hl-position,.hl-order-row,.hl-fill,.hl-attempt){display:table-row}
+.hl-table .hl-position-close-actions{display:flex;gap:4px;margin:0}
+.hl-table .hl-order-edit{min-width:270px}
+.hl-table .hl-order-detail{font-size:10px}
+.hl-table .hl-empty{padding:14px 9px}
+.hl-leverage-note{color:var(--muted);font-size:10px;line-height:1.5}
+.hyperliquid-trading:not([data-view=trade]) .hl-section{border:0}
+.hyperliquid-trading:not([data-view=trade]) .hl-section>h2{display:none}
+.hyperliquid-trading[data-view=positions] .hl-scroll-body>.hl-field{max-width:180px}
+.hl-key-options{grid-column:1/-1}
+.hl-key-options>summary{padding:6px 0;cursor:pointer}
+.hl-persistent-more[hidden]{display:none}
+.hl-vault-actions[hidden]{display:none!important}

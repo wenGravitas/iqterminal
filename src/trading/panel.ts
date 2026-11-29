@@ -1,3 +1,4 @@
+import Decimal from 'decimal.js';
 import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import { closePositionSize, isFreshPrice, marketIocLimit, orderFilledSize, orderIntent, positiveDecimal, validateLeverage, validateOrderNotional, validatePrice, validateSize, type OrderAttempt, type TradingOrder, type TradingPosition, type TradingNetwork } from './model';
 import { DEFAULT_INACTIVITY_MINUTES, MAX_INACTIVITY_MINUTES, MIN_INACTIVITY_MINUTES, type TradingController, type TradingControllerState } from './controller';
@@ -18,10 +19,9 @@ function input(label: string, type: 'text' | 'password' = 'text') {
   node.setAttribute('aria-label', label); return node;
 }
 
-function format(value: string | null, digits = 2) {
+export function format(value: string | null, digits = 2) {
   if (value === null) return '—';
-  const parsed = positiveDecimal(value);
-  return parsed ? parsed.toNumber().toLocaleString('en-US', { maximumFractionDigits: digits }) : '—';
+  try{const parsed=new Decimal(value);return parsed.isFinite()?parsed.toNumber().toLocaleString('en-US',{maximumFractionDigits:digits}):'—';}catch{return '—';}
 }
 
 function option(select: HTMLSelectElement, label: string, value: string) { select.add(new Option(label, value)); }
@@ -39,7 +39,7 @@ interface OrderRow {
 interface ActionIdentity { network: TradingNetwork; principal: string }
 let orderPanelSequence = 0;
 
-export type TradingPanelView = 'trade' | 'positions' | 'open-orders' | 'order-history' | 'trade-history';
+export type TradingPanelView = 'trade' | 'account' | 'positions' | 'open-orders' | 'order-history' | 'trade-history';
 
 interface TradingPanelOptions {
   view?: TradingPanelView;
@@ -53,11 +53,11 @@ export class TradingPanel implements IContentRenderer {
   readonly element = document.createElement('section');
   private readonly abort = new AbortController();
   private readonly status = document.createElement('div');
-  private readonly accountValues = document.createElement('div');
-  private readonly positions = document.createElement('div');
-  private readonly orders = document.createElement('div');
-  private readonly fills = document.createElement('div');
-  private readonly attempts = document.createElement('div');
+  private readonly accountValues = document.createElement('tbody');
+  private readonly positions = document.createElement('tbody');
+  private readonly orders = document.createElement('tbody');
+  private readonly fills = document.createElement('tbody');
+  private readonly attempts = document.createElement('tbody');
   private readonly agentStatus = document.createElement('p');
   private readonly vaultAddress = document.createElement('span');
   private readonly ownerStatus = document.createElement('span');
@@ -89,6 +89,9 @@ export class TradingPanel implements IContentRenderer {
   private withdrawableValue!: HTMLElement;
   private positionValue!: HTMLElement;
   private leverageReadout!: HTMLButtonElement;
+  private marginReadout!: HTMLButtonElement;
+  private leverageDialog?: HTMLDialogElement;
+  private connectButton?: HTMLButtonElement;
   private networkReadout!: HTMLButtonElement;
   private orderMetrics!: HTMLElement;
   private proNote!: HTMLElement;
@@ -132,7 +135,7 @@ export class TradingPanel implements IContentRenderer {
     this.element.dataset.view = this.view;
     const header = document.createElement('header'); header.className = 'hl-toolbar';
     const titles: Record<TradingPanelView, string> = {
-      trade: 'Hyperliquid · BTC Perpetual', positions: 'Positions · HL BTC', 'open-orders': 'Open Orders · HL BTC',
+      trade: 'Hyperliquid · BTC Perpetual', account: 'Balances · Hyperliquid', positions: 'Positions · HL BTC', 'open-orders': 'Open Orders · HL BTC',
       'order-history': 'Order History · local', 'trade-history': 'Trade History · recent fills',
     };
     const title = document.createElement('strong'); title.textContent = titles[this.view];
@@ -157,9 +160,9 @@ export class TradingPanel implements IContentRenderer {
 
     this.status.className = 'hl-status'; this.status.setAttribute('role', 'status'); this.status.setAttribute('aria-live', 'polite');
     this.accountValues.className = 'hl-account-values';
-    const account = this.section('ACCOUNT', this.accountValues);
+    const account = this.section('ACCOUNT', this.table(['Balance','USD'], this.accountValues));
     this.positions.className = 'hl-position-list';
-    const positions = this.section('BTC POSITION', this.positions);
+    const positions = this.section('BTC POSITION', this.table(['Market','Side / size','Entry','Liq. price','Leverage','Unrealized PnL','Close'],this.positions));
     let identity: HTMLElement | undefined, agent: HTMLElement | undefined, vaultButtons: HTMLElement | undefined;
     let orderForm: HTMLFormElement | undefined, order: HTMLElement | undefined;
     let leverageForm: HTMLElement | undefined;
@@ -167,7 +170,7 @@ export class TradingPanel implements IContentRenderer {
 
     if (this.view === 'trade') {
       this.network = document.createElement('select'); option(this.network, 'Testnet', 'testnet'); option(this.network, 'Mainnet', 'mainnet');
-      this.principal = input('Hyperliquid principal address'); this.principal.maxLength = 42; this.principal.placeholder = '0x principal / sub-account'; this.principal.autocapitalize = 'off';
+      this.principal = input('Hyperliquid principal address'); this.principal.maxLength = 42; this.principal.placeholder = 'Wallet or sub-account address · 0x…'; this.principal.autocapitalize = 'off';
       const applyIdentity = button('Connect'); applyIdentity.dataset.action = 'configure';
       const disconnect = button('Disconnect'); disconnect.dataset.action = 'disconnect';
       identity = document.createElement('div'); identity.className = 'hl-identity';
@@ -195,15 +198,16 @@ export class TradingPanel implements IContentRenderer {
       const sessionImport = button('Import session-only agent'); sessionImport.dataset.action = 'session-import';
       const sessionLock = button('Lock session-only agent'); sessionLock.dataset.action = 'lock';
       this.sessionVaultActions.className = 'hl-vault-actions'; this.sessionVaultActions.hidden = true; this.sessionVaultActions.append(sessionGenerate, sessionImport, sessionLock);
-      vaultFields.append(field('Passphrase', this.passphrase), field('Agent private key', this.privateKey), field('Lock after inactivity · minutes', this.inactivityMinutes));
-      vaultButtons.append(this.persistentVaultActions, this.sessionVaultActions, forget);
+      const keyOptions=document.createElement('details');keyOptions.className='hl-key-options';const keySummary=document.createElement('summary');keySummary.textContent='Import key & security settings';keyOptions.append(keySummary,field('Agent private key',this.privateKey),field('Lock after inactivity · minutes',this.inactivityMinutes));
+      vaultFields.append(field('Passphrase', this.passphrase),keyOptions);
+      const advancedActions=document.createElement('div');advancedActions.className='hl-vault-actions hl-persistent-more';advancedActions.append(generate,importAgent,remove);keyOptions.append(advancedActions,forget);vaultButtons.append(this.persistentVaultActions,this.sessionVaultActions);
       this.agentStatus.className = 'hl-agent-status'; this.agentStatus.setAttribute('role', 'status'); this.agentStatus.setAttribute('aria-live', 'polite');
       agent = document.createElement('div'); agent.className = 'hl-agent'; agent.append(vaultHead, vaultInfo, vaultFields, vaultButtons, this.agentStatus);
 
       const connectionSettings = this.section('CONNECTIONS', identity);
-      const agentSettings = this.section('AGENT VAULT', agent);
+      const agentSettings=document.createElement('details');agentSettings.className='hl-agent-setup';const agentSummary=document.createElement('summary');agentSummary.textContent='Trading agent · unlock or manage';agentSettings.append(agentSummary,agent);agentSettings.open=true;
       const settingsHeader = document.createElement('header'); settingsHeader.className = 'hl-settings-heading';
-      const settingsTitle = document.createElement('h2'); settingsTitle.textContent = 'Trading settings';
+      const settingsTitle = document.createElement('h2'); settingsTitle.textContent = 'Connect Hyperliquid account';
       const settingsClose = button('Close', 'Close trading settings'); settingsClose.dataset.settingsClose = 'true';
       settingsHeader.append(settingsTitle, settingsClose);
       const settingsBody = document.createElement('div'); settingsBody.className = 'hl-settings-body'; settingsBody.append(connectionSettings, agentSettings);
@@ -215,7 +219,7 @@ export class TradingPanel implements IContentRenderer {
     if (this.view === 'trade') {
       this.orderTabs = document.createElement('div'); this.orderTabs.className = 'hl-order-tabs'; this.orderTabs.setAttribute('role', 'tablist'); this.orderTabs.setAttribute('aria-label', 'Order type');
       const orderPanelId = `hl-order-panel-${++orderPanelSequence}`;
-      for (const [kind, label] of [['market', 'Market'], ['limit', 'Limit'], ['takeProfit', 'Pro']] as const) {
+      for (const [kind, label] of [['market', 'Market'], ['limit', 'Limit'], ['takeProfit', 'TP / SL']] as const) {
         const tab = button(label, `${label} order`); tab.dataset.orderKind = kind; tab.setAttribute('role', 'tab');
         tab.id = `${orderPanelId}-tab-${kind}`; tab.setAttribute('aria-controls', orderPanelId); tab.tabIndex = -1;
         tab.addEventListener('click', () => this.setOrderKind(kind === 'takeProfit' ? this.orderKind === 'takeProfit' || this.orderKind === 'stopLoss' ? this.orderKind : this.proKind.value as 'takeProfit' | 'stopLoss' : kind), { signal: this.abort.signal });
@@ -250,10 +254,10 @@ export class TradingPanel implements IContentRenderer {
       const reduceLabel = field('Reduce only', this.reduceOnly, 'hl-checkbox');
       orderForm = document.createElement('form'); orderForm.className = 'hl-order-form';
       const contextControls = document.createElement('div'); contextControls.className = 'hl-order-context-controls';
-      const marginLink = button('Margin · edit', 'Open margin mode and leverage controls in Positions', 'hl-context-control');
-      marginLink.addEventListener('click', () => this.openWidget('positions'), { signal: this.abort.signal });
-      this.leverageReadout = button('BTC leverage · —x', 'Open the Positions widget to change BTC leverage', 'hl-context-control');
-      this.leverageReadout.addEventListener('click', () => this.openWidget('positions'), { signal: this.abort.signal });
+      const marginLink = button('Cross / Isolated', 'Change BTC margin mode', 'hl-context-control');this.marginReadout=marginLink;
+      marginLink.addEventListener('click', () => this.openLeverage('margin'), { signal: this.abort.signal });
+      this.leverageReadout = button('Leverage · —', 'Change BTC leverage', 'hl-context-control');
+      this.leverageReadout.addEventListener('click', () => this.openLeverage(), { signal: this.abort.signal });
       const networkLink = button('Network · TESTNET', 'Open Hyperliquid connection settings', 'hl-context-control');
       this.networkReadout = networkLink;
       networkLink.addEventListener('click', () => this.openSettings(), { signal: this.abort.signal });
@@ -304,6 +308,7 @@ export class TradingPanel implements IContentRenderer {
       this.marketTif = document.createElement('div'); this.marketTif.className = 'hl-market-tif'; this.marketTif.textContent = 'Time in force · IOC';
       const orderControls = document.createElement('div'); orderControls.className = 'hl-order-controls'; orderControls.append(reduceLabel, this.tifField, this.marketTif);
       this.proFields = document.createElement('div'); this.proFields.className = 'hl-pro-fields'; this.proFields.append(proKindField, this.triggerField);
+      this.connectButton=button('Connect account', 'Connect an account or unlock its trading agent', 'hl-connect-account');this.connectButton.addEventListener('click',()=>this.openSettings(),{signal:this.abort.signal});
       const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'hl-submit'; submit.textContent = 'Review order';
       this.proNote = document.createElement('small'); this.proNote.className = 'hl-bracket-note hl-pro-note'; this.proNote.textContent = 'Standalone reduce-only trigger order. It is not linked or atomic with an entry order.';
       this.orderValue = document.createElement('strong'); this.orderMark = document.createElement('strong');
@@ -312,10 +317,10 @@ export class TradingPanel implements IContentRenderer {
       this.orderMetrics.querySelectorAll('.hl-metric strong')[0]?.replaceWith(this.orderValue);
       this.orderMetrics.querySelectorAll('.hl-metric strong')[1]?.replaceWith(this.orderMark);
       order = this.section('ORDER ENTRY', orderForm);
-      orderForm.append(contextControls, this.orderTabs, sideGroup, accountContext, this.priceField, this.marketReference, sizeField, this.slippageField, this.proFields, orderControls, this.proNote, submit, this.orderMetrics);
+      orderForm.append(contextControls, this.orderTabs, sideGroup, accountContext, this.priceField, this.marketReference, sizeField, this.slippageField, this.proFields, orderControls, this.proNote, this.connectButton, submit, this.orderMetrics);
       orderForm.id = orderPanelId; orderForm.setAttribute('role', 'tabpanel'); this.orderPanel = orderForm;
 
-      orderNav = document.createElement('nav'); orderNav.className = 'hl-widget-links'; orderNav.setAttribute('aria-label', 'Trading activity');
+      orderNav = document.createElement('nav');orderNav.hidden=true; orderNav.className = 'hl-widget-links'; orderNav.setAttribute('aria-label', 'Trading activity');
       const widgetLabels: Array<[Exclude<TradingPanelView, 'trade'>, string]> = [
         ['positions', 'Positions'], ['open-orders', 'Open orders'], ['order-history', 'Order history'], ['trade-history', 'Trade history'],
       ];
@@ -325,19 +330,26 @@ export class TradingPanel implements IContentRenderer {
       }
     }
 
-    if (this.view === 'positions') {
+    if (this.view === 'trade' || this.view === 'positions') {
       this.leverage = input('BTC leverage'); this.leverage.inputMode = 'numeric'; this.leverage.value = '5'; this.leverage.maxLength = 3;
-      this.leverageMode = document.createElement('select'); option(this.leverageMode, 'Cross', 'cross'); option(this.leverageMode, 'Isolated', 'isolated');
+      this.leverageMode = document.createElement('select'); option(this.leverageMode, 'Choose margin mode', ''); option(this.leverageMode, 'Cross', 'cross'); option(this.leverageMode, 'Isolated', 'isolated');
       const setLeverage = button('Set leverage'); setLeverage.dataset.action = 'leverage';
       leverageForm = document.createElement('div'); leverageForm.className = 'hl-leverage-form';
       leverageForm.append(field('Leverage', this.leverage), field('Margin mode', this.leverageMode), setLeverage);
       this.slippage.inputMode = 'numeric'; this.slippage.value = '50'; this.slippage.maxLength = 3;
-      leverageForm.append(field('Close slippage · bps', this.slippage)); positions.append(leverageForm);
+      if(this.view==='positions')leverageForm.append(field('Close slippage · bps', this.slippage));
+      if(this.view==='trade'){
+        const dialog=document.createElement('dialog');dialog.className='hl-settings hl-leverage-dialog';dialog.setAttribute('aria-label','BTC margin and leverage');
+        const heading=document.createElement('h2');heading.textContent='BTC margin & leverage';
+        const close=button('Close');close.addEventListener('click',()=>dialog.close(),{signal:this.abort.signal});
+        const note=document.createElement('p');note.className='hl-leverage-note';note.setAttribute('role','status');dialog.append(heading,leverageForm,note,close);this.leverageDialog=dialog;
+        dialog.addEventListener('close',()=>this.leverageReadout.focus(),{signal:this.abort.signal});
+      }
     }
 
     const orderList = document.createElement('div'); orderList.className = 'hl-data-section';
     this.orders.className = 'hl-order-list';
-    orderList.append(this.section('OPEN ORDERS', this.orders));
+    orderList.append(this.section('OPEN ORDERS', this.table(['Order / remaining size','Status','Pending action','Amend / cancel'],this.orders)));
     this.attempts.className = 'hl-attempt-list';
     this.fills.className = 'hl-fill-list';
 
@@ -352,16 +364,18 @@ export class TradingPanel implements IContentRenderer {
     const confirmActions = document.createElement('footer'); confirmActions.append(confirmCancel, this.confirmAccept);
     this.confirmDialog.append(this.confirmTitle, this.confirmText, this.confirmLabel, confirmActions);
     this.attempts.className = 'hl-attempt-list';
-    const attemptsSection = this.section('LOCAL ORDER ATTEMPTS', this.attempts);
-    const fillsSection = this.section('RECENT FILLS', this.fills);
+    const attemptsSection = this.section('LOCAL ORDER ATTEMPTS', this.table(['Local order attempt','Reconcile'],this.attempts));
+    const fillsSection = this.section('RECENT FILLS', this.table(['Side','Size / price / fee','Time'],this.fills));
     const body = document.createElement('div'); body.className = 'hl-scroll-body';
-    if (this.view === 'trade') body.append(order!, orderNav!, this.message);
-    else if (this.view === 'positions') body.append(account, positions, this.message);
+    if (this.view === 'trade') body.append(order!, this.message);
+    else if (this.view === 'account') body.append(account, this.message);
+    else if (this.view === 'positions') body.append(positions, field('Close slippage · bps',this.slippage), this.message);
     else if (this.view === 'open-orders') body.append(orderList, this.message);
     else if (this.view === 'order-history') body.append(attemptsSection, this.message);
     else body.append(fillsSection, this.message);
     this.element.append(header, this.status, body);
     if (settingsDialog) this.element.append(settingsDialog);
+    if(this.leverageDialog)this.element.append(this.leverageDialog);
     this.element.append(this.confirmDialog);
 
     const signal = this.abort.signal;
@@ -373,7 +387,7 @@ export class TradingPanel implements IContentRenderer {
       orderForm!.addEventListener('submit', event => { event.preventDefault(); void this.reviewOrder(); }, { signal });
       this.reduceOnly.addEventListener('change', () => { if (!this.triggerMode) this.nonTriggerReduceOnly = this.reduceOnly.checked; }, { signal });
       for (const control of [this.size, this.price]) control.addEventListener('input', () => this.updateOrderReadouts(this.state), { signal });
-      vaultButtons!.addEventListener('click', event => { const action = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-action]')?.dataset.action; if (action) void this.vaultAction(action); }, { signal });
+      agent!.addEventListener('click', event => { const action = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-action]')?.dataset.action; if (action) void this.vaultAction(action); }, { signal });
       settingsDialog!.querySelector<HTMLButtonElement>('[data-settings-close]')!.addEventListener('click', () => settingsDialog!.close('close'), { signal });
       settingsDialog!.addEventListener('click', event => { if (event.target === settingsDialog) settingsDialog!.close('backdrop'); }, { signal });
       settingsDialog!.addEventListener('close', () => {
@@ -383,7 +397,7 @@ export class TradingPanel implements IContentRenderer {
         queueMicrotask(() => { if (!this.dead && target?.isConnected) target.focus({ preventScroll: true }); });
       }, { signal });
     }
-    if (this.view === 'positions') leverageForm!.querySelector<HTMLButtonElement>('[data-action="leverage"]')!.addEventListener('click', () => void this.reviewLeverage(), { signal });
+    if (this.view === 'positions' || this.view === 'trade') leverageForm!.querySelector<HTMLButtonElement>('[data-action="leverage"]')!.addEventListener('click', () => void this.reviewLeverage(), { signal });
     this.orders.addEventListener('click', event => { const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-order-action]'); if (target) void this.orderAction(target); }, { signal });
     this.orders.addEventListener('input', () => this.controller.activity(), { signal });
     this.attempts.addEventListener('click', event => { const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-attempt]'); if (target) { const attempt = this.state.attempts.find(item => item.cloid === target.dataset.attempt); if (attempt) void this.perform(() => this.controller.reconcileAttempt(attempt), 'Order status checked'); } }, { signal });
@@ -397,7 +411,7 @@ export class TradingPanel implements IContentRenderer {
   init(params: IDockviewPanelProps) {
     this.params = params;
     const titles: Record<TradingPanelView, string> = {
-      trade: 'Trading · HL BTC', positions: 'Positions · HL BTC', 'open-orders': 'Open Orders · HL BTC',
+      trade: 'Trading · HL BTC', account: 'Balances · Hyperliquid', positions: 'Positions · HL BTC', 'open-orders': 'Open Orders · HL BTC',
       'order-history': 'Order History · local', 'trade-history': 'Trade History · recent fills',
     };
     params.api.setTitle(titles[this.view]);
@@ -413,6 +427,12 @@ export class TradingPanel implements IContentRenderer {
     else queueMicrotask(() => { if (!this.dead && this.settingsDialog?.isConnected && !this.settingsDialog.open) this.settingsDialog.showModal(); });
   }
 
+  private openLeverage(focus:'margin'|'leverage'='leverage') {
+    if(!this.leverageDialog||!this.state)return;
+    this.leverageMode.value='';
+    this.leverageDialog.showModal();if(focus==='margin')this.leverageMode.focus();else this.leverage.focus();
+  }
+
   private actionIdentity(): ActionIdentity {
     return { network: this.state.config.network, principal: this.state.config.principal };
   }
@@ -426,6 +446,17 @@ export class TradingPanel implements IContentRenderer {
     this.setMessage('Selected account changed while this review was open. No action was sent; review it again.');
     return false;
   }
+
+  private table(headers:string[],body:HTMLTableSectionElement) {
+    const wrapper=document.createElement('div');wrapper.className='hl-table-scroll';
+    const table=document.createElement('table');table.className='hl-table';
+    const row=table.createTHead().insertRow();for(const name of headers){const th=document.createElement('th');th.scope='col';th.textContent=name;row.append(th);}
+    table.append(body);wrapper.append(table);return wrapper;
+  }
+  private balanceRow(name:string,value:string|null) {
+    const row=document.createElement('tr');for(const text of [name,format(value,name.includes('BTC')?5:2)]){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}return row;
+  }
+  private emptyRow(text:string,columns:number) {const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=columns;cell.className='hl-empty';cell.textContent=text;row.append(cell);return row;}
 
   private section(title: string, body: HTMLElement) {
     const section = document.createElement('section'); section.className = 'hl-section';
@@ -478,8 +509,9 @@ export class TradingPanel implements IContentRenderer {
     const position = snapshot.positions.find(item => item.coin === 'BTC');
     const authoritative = state.config.connected && snapshot.lastSnapshotAt > 0 && snapshot.principal === state.config.principal;
     this.positionValue.textContent = authoritative ? position ? `${position.side.toUpperCase()} ${format(position.size, 5)} BTC` : 'FLAT' : '—';
-    this.leverageReadout.textContent = `BTC leverage · ${snapshot.btcLeverage ?? '—'}x`;
-    this.networkReadout.textContent = `Network · ${state.config.network.toUpperCase()}`;
+    this.leverageReadout.textContent = snapshot.btcLeverage ? `${snapshot.btcLeverage}x leverage` : 'Set leverage';
+    this.marginReadout.textContent = 'Margin settings';
+    this.networkReadout.textContent = state.config.network.toUpperCase();
     const size = positiveDecimal(this.size.value), price = positiveDecimal(this.orderKind === 'market' ? snapshot.midPrice ?? '' : this.price.value);
     this.orderValue.textContent = size && price ? format(size.mul(price).toString()) : '—';
   }
@@ -494,7 +526,7 @@ export class TradingPanel implements IContentRenderer {
     this.state = state;
     if (this.view === 'trade' && !this.initialGuidanceChecked) {
       this.initialGuidanceChecked = true;
-      if (!state.config.principal) this.openSettings();
+      // Account setup is opened explicitly from Connect account.
     }
     if (this.view === 'trade' && document.activeElement !== this.principal) this.principal.value = state.config.principal;
     if (this.view === 'trade') this.network.value = state.config.network;
@@ -506,13 +538,16 @@ export class TradingPanel implements IContentRenderer {
     if (this.view === 'trade') this.updateOrderReadouts(state);
     const configured = Boolean(state.config.principal);
     const unlocked = state.vault.unlocked && state.owner.owned && state.snapshot.agentAuthorized;
-    if (this.view === 'positions') {
+    if (this.view === 'account') {
       this.accountValues.replaceChildren(
-        this.metric('Account value', state.snapshot.accountValue), this.metric('Margin used', state.snapshot.marginUsed),
-        this.metric('Withdrawable', state.snapshot.withdrawable), this.metric('BTC notional', state.snapshot.totalNotional),
-        this.metric('BTC mark', state.snapshot.markPrice), this.metric('BTC mid', state.snapshot.midPrice),
+        this.balanceRow('Account value', state.snapshot.accountValue), this.balanceRow('Margin used', state.snapshot.marginUsed),
+        this.balanceRow('Withdrawable', state.snapshot.withdrawable), this.balanceRow('BTC notional', state.snapshot.totalNotional),
+        this.balanceRow('BTC mark', state.snapshot.markPrice), this.balanceRow('BTC mid', state.snapshot.midPrice),
       );
-      this.renderPositions(state);
+    }
+    if (this.view === 'positions') this.renderPositions(state);
+    if (this.view === 'positions' || this.view === 'trade') {
+      const note=this.leverageDialog?.querySelector<HTMLElement>('.hl-leverage-note');if(note)note.textContent=unlocked&&!state.executionDisabled?'Choose margin mode and leverage, then review the change.':'Connect and unlock an authorized account to change leverage.';
       if (document.activeElement !== this.leverage && state.snapshot.btcLeverage !== null && state.snapshot.btcLeverage !== undefined) this.leverage.value = String(state.snapshot.btcLeverage);
       this.leverage.max = state.snapshot.btcMaxLeverage ? String(state.snapshot.btcMaxLeverage) : '';
       for (const control of this.element.querySelectorAll<HTMLButtonElement>('[data-action="leverage"]')) control.disabled = state.executionDisabled || !unlocked || state.busy > 0;
@@ -521,6 +556,8 @@ export class TradingPanel implements IContentRenderer {
     else if (this.view === 'trade-history') this.renderFills(state);
 
     if (this.view === 'trade') {
+      this.connectButton!.hidden=configured&&unlocked;
+      this.connectButton!.textContent=!configured?'Connect account':'Unlock trading';
       this.vaultAddress.textContent = state.vault.legacyNeedsBinding
         ? 'Unscoped legacy encrypted key · explicit account binding required'
         : state.vault.address ? `Agent ${state.vault.address}` : state.vault.exists ? 'Encrypted key exists · address unavailable' : 'No encrypted agent stored';
@@ -549,6 +586,7 @@ export class TradingPanel implements IContentRenderer {
       for (const actionButton of this.element.querySelectorAll<HTMLButtonElement>('[data-action="forget"]')) actionButton.disabled = state.busy > 0;
       for (const actionButton of this.element.querySelectorAll<HTMLButtonElement>('[data-action="disconnect"]')) actionButton.disabled = !state.config.connected || state.busy > 0;
       this.persistentVaultActions.hidden = state.vault.storageAvailable !== true;
+      this.element.querySelector<HTMLElement>('.hl-persistent-more')!.hidden=state.vault.storageAvailable!==true;
       this.sessionVaultActions.hidden = !state.vault.sessionOnlyAvailable;
     }
     if (state.busy > 0) this.element.dataset.busy = 'true'; else delete this.element.dataset.busy;
@@ -564,10 +602,10 @@ export class TradingPanel implements IContentRenderer {
   private renderPositions(state: TradingControllerState) {
     if (!state.snapshot.positions.length) {
       const empty = document.createElement('p'); empty.className = 'hl-empty'; empty.textContent = state.snapshot.lastSnapshotAt ? 'No open BTC position' : 'Waiting for account snapshot';
-      this.positions.replaceChildren(empty); return;
+      this.positions.replaceChildren(this.emptyRow(empty.textContent!,7)); return;
     }
     this.positions.replaceChildren(...state.snapshot.positions.map(position => {
-      const row = document.createElement('div'); row.className = `hl-position hl-${position.side}`;
+      const row = document.createElement('tr'); row.className = `hl-position hl-${position.side}`;
       const title = document.createElement('strong'); title.textContent = `${position.side.toUpperCase()} · ${format(position.size, 5)} BTC`;
       const pnl = document.createElement('span'); pnl.textContent = `uPnL ${format(position.unrealizedPnl)} USD`;
       const details = document.createElement('small'); details.textContent = `Entry ${format(position.entryPrice)} · Liq ${format(position.liquidationPrice)} · ${position.leverage ?? '—'}x`;
@@ -580,7 +618,7 @@ export class TradingPanel implements IContentRenderer {
         close.addEventListener('click', () => void this.closePosition(position, percent), { signal: this.abort.signal });
         closeActions.append(close);
       }
-      row.append(title, pnl, details, closeActions); return row;
+      for(const text of ['BTC',`${position.side.toUpperCase()} · ${format(position.size,5)} BTC`,format(position.entryPrice),format(position.liquidationPrice),`${position.leverage??'—'}x`,format(position.unrealizedPnl)]){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}const actions=document.createElement('td');actions.append(closeActions);row.append(actions);return row;
     }));
   }
 
@@ -697,14 +735,14 @@ export class TradingPanel implements IContentRenderer {
       const ordered = orders.map(order => this.orderRows.get(order.id)!.root);
       for (let i = 0; i < ordered.length; i++) if (this.orders.children.item(i) !== ordered[i]) this.orders.insertBefore(ordered[i]!, this.orders.children.item(i));
       while (this.orders.children.length > ordered.length) this.orders.lastElementChild?.remove();
-      if (!orders.length) { const empty = document.createElement('p'); empty.className = 'hl-empty'; empty.textContent = 'No open BTC orders'; this.orders.replaceChildren(empty); }
+      if (!orders.length) { const empty = document.createElement('p'); empty.className = 'hl-empty'; empty.textContent = 'No open BTC orders'; this.orders.replaceChildren(this.emptyRow(empty.textContent!,4)); }
     } else {
       for (const order of orders) { const row = this.orderRows.get(order.id); if (row) this.updateOrderRow(row, order, state); }
     }
   }
 
   private createOrderRow(order: TradingOrder): OrderRow {
-    const root = document.createElement('article'); root.className = 'hl-order-row'; root.dataset.orderId = String(order.id);
+    const root = document.createElement('tr'); root.className = 'hl-order-row'; root.dataset.orderId = String(order.id);
     const title = document.createElement('div'); title.className = 'hl-order-title';
     const detail = document.createElement('div'); detail.className = 'hl-order-detail';
     const operation = document.createElement('div'); operation.className = 'hl-order-operation'; operation.setAttribute('role', 'status'); operation.hidden = true;
@@ -713,7 +751,7 @@ export class TradingPanel implements IContentRenderer {
     const size = input(`New size for order ${order.id}`); size.inputMode = 'decimal';
     const modify = button('Modify'); modify.dataset.orderAction = 'modify';
     const cancel = button('Cancel'); cancel.dataset.orderAction = 'cancel';
-    edit.append(price, size, modify, cancel); root.append(title, detail, operation, edit); return { root, title, detail, operation, price, size, modify, cancel };
+    edit.append(price, size, modify, cancel); for(const node of [title,detail,operation,edit]){const cell=document.createElement('td');cell.append(node);root.append(cell);} return { root, title, detail, operation, price, size, modify, cancel };
   }
 
   private updateOrderRow(row: OrderRow, order: TradingOrder, state: TradingControllerState) {
@@ -742,26 +780,26 @@ export class TradingPanel implements IContentRenderer {
 
   private renderFills(state: TradingControllerState) {
     this.fills.replaceChildren(...(state.snapshot.fills.length ? state.snapshot.fills.map(fill => {
-      const row = document.createElement('div'); row.className = `hl-fill hl-${fill.side}`;
+      const row = document.createElement('tr'); row.className = `hl-fill hl-${fill.side}`;
       const side = document.createElement('strong'); side.textContent = fill.side.toUpperCase();
       const detail = document.createElement('span'); detail.textContent = `${format(fill.size, 5)} BTC @ ${format(fill.price)} · fee ${format(fill.fee, 5)}`;
       const time = document.createElement('time'); time.dateTime = new Date(fill.time).toISOString(); time.textContent = new Date(fill.time).toLocaleTimeString();
-      row.append(side, detail, time); return row;
-    }) : [this.empty('No recent BTC fills')]));
+      for(const node of [side,detail,time]){const cell=document.createElement('td');cell.append(node);row.append(cell);}return row;
+    }) : [this.emptyRow('No recent BTC fills',3)]));
   }
 
   private renderAttempts(attempts: OrderAttempt[]) {
     const recent = [...attempts].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 12);
     this.attempts.replaceChildren(...(recent.length ? recent.map(attempt => {
-      const row = document.createElement('div'); row.className = `hl-attempt hl-${attempt.phase}`;
+      const row = document.createElement('tr'); row.className = `hl-attempt hl-${attempt.phase}`;
       const quantities = positiveDecimal(attempt.filledSize ?? '')
         ? ` · ${format(attempt.filledSize ?? null, 5)} filled · ${format(attempt.remainingSize ?? null, 5)} remaining`
         : '';
       const detail = document.createElement('span'); detail.textContent = `${attempt.intent.side.toUpperCase()} ${format(attempt.intent.size, 5)} · ${attempt.phase.toUpperCase()}${quantities} · ${attempt.message}`;
-      row.append(detail);
-      if (['unknown', 'submitting', 'resting', 'partiallyFilled', 'triggering'].includes(attempt.phase)) { const check = button('Check'); check.dataset.attempt = attempt.cloid; row.append(check); }
+      const cell=document.createElement('td');cell.append(detail);row.append(cell);const actions=document.createElement('td');row.append(actions);
+      if (['unknown', 'submitting', 'resting', 'partiallyFilled', 'triggering'].includes(attempt.phase)) { const check = button('Check'); check.dataset.attempt = attempt.cloid; actions.append(check); }
       return row;
-    }) : [this.empty('No local order attempts')]));
+    }) : [this.emptyRow('No local order attempts',2)]));
   }
 
   private empty(text: string) { const node = document.createElement('p'); node.className = 'hl-empty'; node.textContent = text; return node; }
@@ -796,6 +834,7 @@ export class TradingPanel implements IContentRenderer {
 
   private async reviewLeverage() {
     const identity = this.actionIdentity();
+    if(!['cross','isolated'].includes(this.leverageMode.value)){this.leverageMode.setCustomValidity('Choose Cross or Isolated margin');this.leverageMode.reportValidity();return;}this.leverageMode.setCustomValidity('');
     const leverage = Number(this.leverage.value), isCross = this.leverageMode.value === 'cross';
     const leverageError = validateLeverage(leverage, this.state.snapshot.btcMaxLeverage);
     if (leverageError) { this.leverage.setCustomValidity(leverageError); this.leverage.reportValidity(); return; }
@@ -926,11 +965,12 @@ export class TradingPanel implements IContentRenderer {
     try { await operation(); this.setMessage(success); }
     catch (error) { this.setMessage(error instanceof Error ? error.message : 'Hyperliquid action failed'); }
   }
-  private setMessage(value: string) { this.message.textContent = value; }
+  private setMessage(value: string) { this.message.textContent = value;const note=this.leverageDialog?.querySelector<HTMLElement>('.hl-leverage-note');if(note&&this.leverageDialog?.open)note.textContent=value; }
 
   dispose() {
     if (this.dead) return; this.dead = true; this.abort.abort(); this.release?.();
     if (this.confirmDialog.open) this.confirmDialog.close('cancel');
+    if(this.settingsDialog?.open)this.settingsDialog.close();if(this.leverageDialog?.open)this.leverageDialog.close();
     this.element.remove();
   }
 }

@@ -40,9 +40,9 @@ describe('layout persistence', () => {
     }
   });
 
-  it('restores the four version 8 trading activity widgets and rejects mismatched or parameterized panels', () => {
-    const views = ['positions', 'open-orders', 'order-history', 'trade-history'] as const;
-    const ids = ['hyperliquid-positions', 'hyperliquid-open-orders', 'hyperliquid-order-history', 'hyperliquid-trade-history'] as const;
+  it('restores the bounded trading activity and balance widgets and rejects mismatched or parameterized panels', () => {
+    const views = ['account','positions', 'open-orders', 'order-history', 'trade-history'] as const;
+    const ids = ['hyperliquid-account','hyperliquid-positions', 'hyperliquid-open-orders', 'hyperliquid-order-history', 'hyperliquid-trade-history'] as const;
     const panels = Object.fromEntries(views.map((view, index) => [ids[index], {
       id: ids[index], contentComponent: `hyperliquid-trading-${view}`, tabComponent: 'default', title: view, params: {},
     }]));
