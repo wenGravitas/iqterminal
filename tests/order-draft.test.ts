@@ -173,3 +173,14 @@ it('reviews unfilled native entry edits using the original plan and observed att
  const lines=(new TradingDraftPrimitive(store,()=>true) as any).lines();expect(lines.filter((l:any)=>l.id==='order:55')).toMatchObject([{price:100,draft:false,editable:false},{price:101,draft:true,editable:true}]);
  expect(()=>prepareOrderModification(account,d,entry,{size:'100',price:'101'},'modify-entry')).toThrow();
 });
+
+it('prepares explicit plain and TP-only reviews with unknown loss and requires policy/independent size',async()=>{
+ const {prepareUnprotectedDraftExecution}=await import('../src/trading/draft-execution');const {store,d}=executable();
+ const draft={...store.state,stop:{...store.state.stop,enabled:false}};
+ for(const enabled of [false,true]){
+  const review=prepareUnprotectedDraftExecution({...draft,target:{enabled,unit:'price',value:'110'}},d,'ticket-unprotected',true);
+  expect(review.estimatedRisk).toBeNull();expect(review.command).not.toHaveProperty('plan');expect(review.command.entryAuthorization).not.toHaveProperty('stop');expect(Boolean(review.command.protection?.target)).toBe(enabled);
+ }
+ expect(()=>prepareUnprotectedDraftExecution(draft,d,'ticket-unprotected',false)).toThrow(/policy/);
+ expect(()=>prepareUnprotectedDraftExecution({...draft,sizing:'fixed-cash'},d,'ticket-risk',true)).toThrow(/requires a stop/);
+});
