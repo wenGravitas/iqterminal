@@ -1,6 +1,7 @@
 export type LabelVenue=import('../market-identity').MarketVenue;
 const icons=new Map<LabelVenue,CanvasImageSource>();
-export const venueIconPath=(venue:LabelVenue)=>venue==='binance'?'/venues/binance.ico':venue==='bybit'?'/venues/bybit.svg':venue==='hyperliquid'?'/venues/hyperliquid.png':'';
+const venueIcons:Record<LabelVenue,string>={binance:'/venues/binance.ico',bybit:'/venues/bybit.svg',hyperliquid:'/venues/hyperliquid.png',lighter:'/venues/lighter.png',coinbase:'/venues/coinbase.png'};
+export const venueIconPath=(venue:LabelVenue)=>venueIcons[venue];
 export const venueBadge=(venue:LabelVenue,market:'spot'|'perpetual'='perpetual')=>`${venue==='binance'?'BN':venue==='bybit'?'BY':venue==='hyperliquid'?'HL':venue==='lighter'?'LT':'CB'}[${market==='spot'?'S':'P'}]`;
 export function setVenueLabelIcon(venue:LabelVenue,icon:CanvasImageSource){icons.set(venue,icon);}
 export function venueLabelIcon(venue:LabelVenue){return icons.get(venue);}

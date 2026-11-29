@@ -43,3 +43,38 @@ test('compact venue tabs keep native controls and group-local numbering through 
   await expect(tabs).toHaveCount(2); await expect(page.locator('.chart-tab-number')).toHaveText(['1', '2']);
   expect(errors).toEqual([]);
 });
+
+test('Lighter and Coinbase tabs show venue logos beside display names, including after reload', async ({ page }) => {
+  await page.goto('/?fixture=1');
+  await page.waitForFunction(() => (window as any).__terminal?.panels.size === 2);
+  await page.evaluate(() => {
+    const t = (window as any).__terminal;
+    for (const [venue, product, native, name, quote] of [
+      ['lighter', 'perpetual', '1', 'BTC', 'USDC'],
+      ['coinbase', 'spot', 'ETH-USD', 'ETH/USD', 'USD'],
+    ]) {
+      const settlement = product === 'perpetual' ? quote : undefined;
+      t.addChart({venue, market: product, interval: '1m', instrument: {
+        id: [venue, product, encodeURIComponent(native), settlement ?? ''].join(':'),
+        venue, product, native, name, base: name.split('/')[0], quote, settlement, status: 'active', sector: 'Crypto',
+      }});
+    }
+  });
+  const verify = async () => {
+    for (const [venue, name] of [['lighter', 'BTC'], ['coinbase', 'ETH/USD']]) {
+      const tab = page.locator('.dv-tab').filter({has: page.locator(`img[src="/venues/${venue}.png"]`)});
+      await expect(tab).toHaveCount(1);
+      await expect(tab.locator('.chart-tab-ticker')).toHaveText(name);
+      await expect(tab.locator('.chart-tab-market')).toHaveText(venue === 'lighter' ? 'P' : 'S');
+      await expect.poll(() => tab.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+      await expect(tab).toHaveAttribute('aria-label', new RegExp(venue === 'lighter' ? 'Lighter' : 'Coinbase'));
+    }
+  };
+  await verify();
+  await page.setViewportSize({width: 720, height: 860});
+  await verify();
+  await page.waitForTimeout(400);
+  await page.reload();
+  await page.waitForFunction(() => (window as any).__terminal?.panels.size === 4);
+  await verify();
+});

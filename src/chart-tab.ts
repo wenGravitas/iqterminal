@@ -22,11 +22,9 @@ export class CompactChartTab extends DefaultTab {
       label.textContent = series ? series.instrument?.name ?? instrumentOf(series).native : params.api.title ?? 'OpenScript';
       if (series) {
         const logo = document.createElement('img'); logo.className = 'chart-tab-logo'; logo.alt = ''; logo.setAttribute('aria-hidden', 'true');
-        const icon=venueIconPath(series.venue);
-        if(icon)logo.src=icon;
-        const venue=document.createElement('span');venue.className='chart-tab-market';venue.textContent=series.venue==='coinbase'?'CB':'LT';venue.setAttribute('aria-hidden','true');
+        logo.src=venueIconPath(series.venue);
         const market = document.createElement('span'); market.className = 'chart-tab-market'; market.textContent = marketOf(series) === 'spot' ? 'S' : 'P'; market.setAttribute('aria-hidden', 'true');
-        content.replaceChildren(number, icon ? logo : venue, label, market);
+        content.replaceChildren(number, logo, label, market);
       } else content.replaceChildren(number, label);
       content.classList.add('compact-chart-tab');
       const fullTitle = series ? `${instrumentLabel(series)} · ${series.interval}` : params.api.title ?? 'OpenScript';
