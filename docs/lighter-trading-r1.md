@@ -573,3 +573,18 @@ Depth columns/source definitions can now carry BTC/ETH and USDT/USDC unit identi
 ### Native Lighter matrix-column adapter stage
 
 A pure adapter now projects shared validated mainnet depth into the existing DepthMatrixBook rows. It binds a structurally valid Lighter catalogue identity to native numeric ID, active status, base/quote and freshness; BTC/ETH USDC quantities retain their actual units. The stream exposes a connection epoch, keeping reconnect provenance separate from native nonce. Snapshot application must validate/live before rows return; bounded levels always leave deeper coverage unknown, regardless of truncation count. Sixteen focused adapter/book/Order Book tests and typecheck passed, with final focused checks after snapshot-result validation. The worker must still obtain current authoritative catalogue metadata before activating a saved listing; shape validation alone is not proof of product metadata. Widget routing, unit-aware controls and real native depth UI acceptance remain unfinished; no source was enabled or deployed in this stage.
+
+### Saved depth-source identity validation (development increment)
+
+`CatalogueService.resolve()` now authorizes only an exact active identity from a
+completed discovery within the existing 15-minute freshness window. Partial
+publication and persisted display metadata cannot authorize a new source. Base,
+quote, settlement, product, namespace, deployer and quantity convention must match;
+current display text and precision are returned as a copy. Targeted discovery can
+load `lighter:all` without starting every venue. This is a preparatory API, not yet
+connected to Order Book activation. The adapter must also distinguish Lighter's
+USD perpetual price quote from USDC settlement before that activation is enabled.
+
+Validation: Node 22.22.0, `pnpm exec vitest run tests/catalogue-identity.test.ts
+--maxWorkers=2` (2 passed); `pnpm typecheck` passed. No deployment or authenticated
+venue qualification is implied by this increment.

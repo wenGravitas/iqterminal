@@ -1,4 +1,4 @@
-import { listingId, type Listing, type MarketVenue, type Product, type Sector } from '../market-identity';
+import { validListing, listingId, type Listing, type MarketVenue, type Product, type Sector } from '../market-identity';
 import { publicJSON, PublicDataError } from './public-request';
 export const catalogueSources = ['binance:spot','binance:perpetual','bybit:spot','bybit:perpetual','hyperliquid:spot','hyperliquid:perpetual','lighter:all','coinbase:spot'] as const;
 export type CatalogueSource = typeof catalogueSources[number];
@@ -62,9 +62,21 @@ export async function discover(source:CatalogueSource,signal:AbortSignal,publish
 }
 /** Independent source jobs never block one another. Failed refreshes retain their last success. */
 export class CatalogueService {
-  private values=new Map<CatalogueSource,CatalogueUpdate>();private pending=new Set<CatalogueSource>();private retryAt=new Map<CatalogueSource,number>();
+  private values=new Map<CatalogueSource,CatalogueUpdate>();private successful=new Map<CatalogueSource,CatalogueUpdate>();private pending=new Set<CatalogueSource>();private retryAt=new Map<CatalogueSource,number>();
   constructor(private emit:(update:CatalogueUpdate)=>void){}
-  load(){for(const source of catalogueSources){const old=this.values.get(source);if(old)this.emit(old);if(!this.pending.has(source)&&Date.now()-(old?.at??0)>15*60_000&&Date.now()>=(this.retryAt.get(source)??0))void this.refresh(source);}}
+  /** Only a completed, fresh discovery can authorize a saved native identity. */
+  resolve(saved:Listing):Listing|null{
+    if(!validListing(saved))return null;
+    const source:CatalogueSource=saved.venue==='lighter'?'lighter:all':`${saved.venue}:${saved.product}` as CatalogueSource;
+    const proof=this.successful.get(source);
+    if(!proof||Date.now()<proof.at||Date.now()-proof.at>15*60_000)return null;
+    const current=proof.rows.find(row=>row.id===saved.id);
+    if(!current||!validListing(current)||current.status!=='active')return null;
+    for(const field of ['venue','product','native','base','quote','settlement','namespace','deployer'] as const)if(current[field]!==saved[field])return null;
+    if((current.quantityUnit??'base')!==(saved.quantityUnit??'base'))return null;
+    return {...current};
+  }
+  load(only?:CatalogueSource){for(const source of only?[only]:catalogueSources){const old=this.values.get(source);if(old)this.emit(old);if(!this.pending.has(source)&&Date.now()-(old?.at??0)>15*60_000&&Date.now()>=(this.retryAt.get(source)??0))void this.refresh(source);}}
   private async refresh(source:CatalogueSource){
     this.pending.add(source);const old=this.values.get(source);this.emit({...old,source,rows:old?.rows??[],at:old?.at??0,state:'loading'});
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),90_000);
@@ -73,7 +85,7 @@ export class CatalogueService {
         try{rows=await discover(source,abort.signal,rows=>{const combined=[...new Map([...(old?.rows??[]),...rows].map(row=>[row.id,row])).values()];const update:CatalogueUpdate={source,rows:combined,state:'loading',at:old?.at??0};this.values.set(source,update);this.emit(update);});break;}
         catch(error){if(attempt===2||abort.signal.aborted||error instanceof PartialCatalogueError)throw error;const delay=Math.max(1000*2**attempt,error instanceof PublicDataError?error.retryAfter:0);if(delay>30000)throw error;await new Promise(resolve=>setTimeout(resolve,delay));}
       }
-      const update:CatalogueUpdate={source,rows,state:'ready',at:Date.now()};this.values.set(source,update);this.emit(update);}
+      const update:CatalogueUpdate={source,rows,state:'ready',at:Date.now()};this.values.set(source,update);this.successful.set(source,update);this.emit(update);}
     catch(error){this.retryAt.set(source,Date.now()+Math.max(30_000,error instanceof PublicDataError?error.retryAfter:0));const retained=this.values.get(source)??old;this.emit({source,rows:retained?.rows??[],at:retained?.at??0,state:retained?'stale':'failed',error:error instanceof Error?error.message:String(error)});}
     finally{clearTimeout(timer);this.pending.delete(source);}
   }
