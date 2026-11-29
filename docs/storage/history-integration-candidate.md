@@ -34,10 +34,12 @@ Host: Raspberry Pi 5 ARM64. Runtime: **Node v22.22.0**, matching backend `Docker
 export PATH=/tmp/iq-history-node22/node-v22.22.0-linux-arm64/bin:$PATH
 ```
 
-Frontend unit tests (197 pass; no skips):
+Frontend unit tests (197 pass; no skips), followed by a 41-test native-candle rerun adding one explicit pending-correction case (198 distinct passing cases across the runs):
 
 ```sh
 pnpm exec vitest run tests/archived-wall-ranges.test.ts tests/order-walls-archive.test.ts tests/wall-resident-history.test.ts tests/native-candle-history.test.ts tests/native-candle-presentation-cache.test.ts tests/native-candle-projection.test.ts tests/cvd-tiered-service.test.ts tests/cvd-history-client.test.ts tests/raw-open-interest-history-reader.test.ts tests/raw-open-interest-resident.test.ts tests/history-recovery-controls.test.ts --maxWorkers=2 --testTimeout=30000
+pnpm exec vitest run tests/native-candle-history.test.ts --maxWorkers=2 --testTimeout=30000
+pnpm typecheck
 pnpm build
 VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 VITE_WALL_ARCHIVE_RANGES=1 VITE_NATIVE_CANDLE_ARCHIVE=1 VITE_CVD_TIERED_HISTORY=1 VITE_OI_HISTORY=1 VITE_DIAGNOSTICS=1 pnpm build --mode staging
 CHROMIUM_PATH=/usr/lib/chromium/chromium IQ_TEST_OI_HISTORY=1 IQ_TEST_CVD_TIERED_CHART=1 pnpm exec playwright test --config tests/browser/history-integration.playwright.config.ts
@@ -82,9 +84,10 @@ Before a separate one-market, one-closed-day BTC candle-history pilot:
 ## Evidence and code identity
 
 - Frontend production source and final build/browser validation: `28be93a67433c00270a1458f33987b1be911ad1c`. The 197-test run was at `876d30936c451d7363a02945445bc715e2b2f713`; `git diff --exit-code 876d309..28be93a -- src` proves identical production source. The intervening commit only types browser configuration and improves screenshot framing.
+- Additional pending-correction regression and final typecheck: `c2b22bb10b194162384f4374e4f101b882d272ab` (41 native-candle tests pass). This is a test-only addition; `git diff --exit-code 28be93a..c2b22bb -- src` verifies unchanged production source.
 - Backend tested code: `ecaf3ad484587f353ebe077af695f746fadf9372`.
-- Final validation: 197 frontend tests, 61 backend tests, three browser workflows, both frontend build modes, backend typecheck and normal production build all PASS. No selected check is skipped or blocked.
-- The frontend commits after this tested head contain only this handoff, its index link and evidence; the final pushed commit is reported in the delivery message. Backend tested head is also its pushed head. Both pushes target only `review/history-integration-fixes`.
+- Final validation: 197 frontend regression tests plus the additional pending-correction case, 61 backend tests, three browser workflows, both frontend build modes, backend typecheck and normal production build all PASS. No selected check is skipped or blocked.
+- The frontend commits after the final test-only head contain only this handoff, its index link and evidence; the final pushed commit is reported in the delivery message. Backend tested head is also its pushed head. Both pushes target only `review/history-integration-fixes`.
 
 Evidence: [test/build/reproduction logs](../../artifacts/history-integration/), [browser JSON](../../artifacts/history-integration-browser-results.json), [OI Retry](../../artifacts/history-integration-oi-retry.png), [CVD Retry](../../artifacts/history-integration-cvd-retry.png). Screenshots show deterministic fixture observations, not real-service acceptance. The production-only npm install reports one remaining low-severity advisory outside the targeted ws update; its unsuppressed output is retained and no blanket dependency fix was applied.
 
