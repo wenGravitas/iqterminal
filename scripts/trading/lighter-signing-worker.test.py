@@ -60,6 +60,40 @@ class BridgeConformance(unittest.TestCase):
         self.assertNotIn("fixture-only-credential", output.getvalue())
         return calls, json.loads(output.getvalue())
 
+    def test_verified_stream_starts_once_and_drains_before_sdk_close(self):
+        for profile in ("testnet", "mainnet-read-only"):
+            with self.subTest(profile=profile):
+                calls = []
+                class Signer:
+                    api_client = None
+                    def __init__(self, **values): pass
+                    async def close(self):
+                        calls.append("sdk-close")
+                async def verify(*args):
+                    await asyncio.sleep(0)
+                    return {"accountIndex":123,"apiKeyIndex":2}
+                async def watch(signer, endpoint, account, key, emit):
+                    calls.append("stream-start")
+                    self.assertEqual((account,key), (123,2))
+                    emit("connected")
+                    try:
+                        await asyncio.Event().wait()
+                    finally:
+                        await asyncio.sleep(0)
+                        calls.append("stream-drained")
+                commands = [{"operation":"verify","accountIndex":123,"apiKeyIndex":2}] * 2
+                output = io.StringIO()
+                with patch.object(bridge,"verify_install"), patch.object(bridge,"verify_key",verify), \
+                     patch.dict("sys.modules", {"lighter":SimpleNamespace(SignerClient=Signer,AccountApi=lambda _:None),"lighter_account_stream":SimpleNamespace(watch_account=watch)}), \
+                     patch.dict(bridge.os.environ,{"IQ_LIGHTER_PROFILE":profile,"IQ_LIGHTER_ACCOUNT_INDEX":"123","IQ_LIGHTER_API_KEY_INDEX":"2","IQ_LIGHTER_API_PRIVATE_KEY":"fixture-secret"},clear=True), \
+                     patch.object(bridge.sys,"stdin",io.StringIO("".join(json.dumps(c)+"\n" for c in commands))), patch.object(bridge.sys,"stdout",output):
+                    asyncio.run(bridge.run())
+                self.assertEqual(calls,["stream-start","stream-drained","sdk-close"])
+                rows=[json.loads(line) for line in output.getvalue().splitlines()]
+                self.assertEqual(sum(row.get("code")==200 for row in rows),2)
+                self.assertEqual([row for row in rows if "event" in row],[{"event":"account-invalidation","accountIndex":123,"apiKeyIndex":2,"reason":"connected"}])
+                self.assertNotIn("fixture-secret",output.getvalue())
+
     def command(self, **changes):
         return {"operation": "place", "accountIndex": 123, "apiKeyIndex": 2, "marketId": 1, "clientOrderIndex": "123456789",
                 "baseAmount": "1000", "price": "1000000", "isAsk": False, "kind": "limit", "reduceOnly": False,
