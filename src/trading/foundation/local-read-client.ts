@@ -1,3 +1,4 @@
+import {matchesReviewedOrder,type OrderModificationCommand} from '../order-modification';
 import type {PositionCloseCommand} from '../position-close';
 import type {TestnetEntryCommand} from '../draft-execution';
 import Decimal from 'decimal.js';
@@ -85,6 +86,15 @@ export class LocalReadClient {
   if(!position||position.size!==command.reviewedPositionSize||position.symbol!==command.plan.base)throw Error('Position changed; review again');
   if(this.reductionAttempt(entry.account,command.nativeMarketId)||this.intents.has(command.idempotencyKey))throw Error('A close attempt exists; check its status');
   const unknown:LocalIntent={reduction:true,operation:'place',intentId:command.idempotencyKey,accountId:entry.account.id,scope:command.scope,base:command.plan.base,nativeMarketId:command.nativeMarketId,status:'unknown',risk:null,message:'Close outcome unknown. Check status; do not resend.'};
+  this.mergeIntents([unknown]);return this.commandRequest('/v1/commands',command,unknown);
+ }
+ async modifyTestnet(command:OrderModificationCommand){
+  const entry=this.entries.find(e=>e.account.id===command.accountId),now=Date.now();
+  if(!this.token||this.profileValue!=='testnet'||!entry||this.commandPending||command.scope!==accountScope(entry.account)||command.credentialScope!==credentialScope(entry.account)||!entry.snapshot.ordersComplete||now<entry.snapshot.asOf||now-entry.snapshot.asOf>15000)throw Error('Fresh authenticated testnet orders required');
+  const order=entry.snapshot.orders.find(o=>o.orderId===command.orderId&&o.nativeMarketId===command.nativeMarketId&&o.productKind==='perp');
+  if(!order||!matchesReviewedOrder(command.reviewedOrder,order))throw Error('Order changed; review again');
+  if(this.modificationAttempt(entry.account,command.orderId)||this.orderAttempt(entry.account,command.orderId)||this.intents.has(command.idempotencyKey))throw Error('An order attempt exists; check its status');
+  const unknown:LocalIntent={operation:'modify',orderId:command.orderId,intentId:command.idempotencyKey,accountId:entry.account.id,scope:command.scope,base:command.plan.base,nativeMarketId:command.nativeMarketId,status:'unknown',risk:null,message:'Modification outcome unknown. Check status; do not resend.'};
   this.mergeIntents([unknown]);return this.commandRequest('/v1/commands',command,unknown);
  }
  async cancelTestnet(account:ExecutionAccount,order:VenueOrder,id:string){

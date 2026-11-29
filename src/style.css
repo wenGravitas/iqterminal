@@ -1166,3 +1166,7 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 
 .hl-table .hl-protection-row td{padding-top:0}
 .hl-protection-row .hl-position-protection{max-width:none}
+.hl-native-order-actions{min-width:180px}.hl-native-order-actions>button{margin:2px}.hl-native-order-actions>small{display:block;max-width:36ch;color:var(--muted);white-space:normal}[data-native-order-edit] summary{cursor:pointer;padding:4px 0}.hl-native-order-edit{display:flex;flex-wrap:wrap;align-items:end;gap:6px;padding:4px 0}.hl-native-order-edit label{display:grid;gap:3px;max-width:130px}.hl-native-order-edit input{width:100%;min-width:0;box-sizing:border-box}
+
+.hl-table [data-native-order] td{white-space:normal;vertical-align:top;overflow-wrap:anywhere}.hl-table [data-native-order] td:first-child{min-width:160px;max-width:42ch}.hl-table [data-native-order-edit] td{padding-top:0;white-space:normal}
+.hl-table [data-native-order] td:nth-child(2){white-space:nowrap}

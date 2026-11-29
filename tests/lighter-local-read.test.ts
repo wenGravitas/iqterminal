@@ -141,3 +141,15 @@ it('restores pending modifications and retains observed edits without releasing 
  // A read already in flight may still contain the older unknown ledger record.
  await client.refresh();expect(client.modificationAttempt(a,'456')).toBeUndefined();expect(client.activeIntent(a,'BTC')?.intentId).toBe('entry-open');client.disconnect();
 });
+
+import {reviewedOrderTerms} from '../src/trading/order-modification';
+it('fences native edit submissions, keeps a lost ACK across reconnect and blocks repeated edits',async()=>{
+ const state=testnetResponse(),order={...cancelOrder(),nativeVersion:8,initialSize:'0.01',filledSize:'0'};state.accounts[0].snapshot.orders=[order] as any;let posts=0,record:any;
+ const client=new LocalReadClient(async(_url:any,init:any)=>{if(init?.method==='POST'){posts++;record={...intentResult('unknown'),intentId:'modify-one',operation:'modify',orderId:'456',risk:null};(state.intents as any[]).push(record);throw Error('ACK lost');}return new Response(JSON.stringify(state));});
+ await client.connect(token,'testnet');const a=client.accounts[0].account;
+ const command:any={operation:'modify',confirmation:'TESTNET',accountId:a.id,scope:'lighter:testnet:1',credentialScope:'lighter:testnet:1:key:2',orderId:'456',nativeMarketId:1,productKind:'perp',idempotencyKey:'modify-one',reviewedOrder:reviewedOrderTerms(order),plan:{base:'BTC'}};
+ await expect(client.modifyTestnet({...command,reviewedOrder:{...command.reviewedOrder,nativeVersion:7}})).rejects.toThrow(/changed/);expect(posts).toBe(0);
+ expect((await client.modifyTestnet(command)).status).toBe('unknown');client.disconnect();await client.connect(token,'testnet');
+ await expect(client.modifyTestnet({...command,idempotencyKey:'modify-two'})).rejects.toThrow(/exists/);expect(posts).toBe(1);client.disconnect();
+ await expect(client.modifyTestnet(command)).rejects.toThrow(/authenticated/);expect(posts).toBe(1);
+});

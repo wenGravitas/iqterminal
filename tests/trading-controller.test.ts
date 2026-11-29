@@ -236,3 +236,25 @@ it('keeps shared execution quotes alive for Positions without keeping the ticket
  expect(controller.ticketActive).toBe(true);ticket();expect(controller.ticketActive).toBe(false);expect(releaseQuote).not.toHaveBeenCalled();
  ticket();expect(releaseQuote).not.toHaveBeenCalled();positions();expect(releaseQuote).toHaveBeenCalledTimes(1);positions();expect(releaseQuote).toHaveBeenCalledTimes(1);
 });
+
+import {reviewedOrderTerms} from '../src/trading/order-modification';
+import {rehearsalAccounts} from '../src/trading/foundation/simulator';
+describe('native modification review ownership',()=>{
+ function prepared(){
+  const {controller}=createController(),c=controller as any,account=rehearsalAccounts()[2];controller.draft.select(account,'BTC');
+  const order={accountId:account.id,orderId:'789',nativeMarketId:1,productKind:'perp',symbol:'BTC',size:'0.04',price:'81900',side:'sell',reduceOnly:true,status:'pending'},position={nativeMarketId:1,productKind:'perp',size:'0.04'};
+  c.executionValue={account,base:'BTC',authenticated:true,data:{snapshot:{orders:[order],positions:[position]}}};
+  const command={idempotencyKey:'modify-review',orderId:'789',nativeMarketId:1,reviewedOrder:reviewedOrderTerms(order as any),reviewedPositionSize:'0.04',plan:{createdAt:Date.now(),maxDelayMs:30000}};
+  c.modificationReview={command,generation:controller.draft.state.generation,session:c.localReadGeneration};
+  vi.spyOn(controller,'modificationReason').mockReturnValue(null);vi.spyOn(c,'publish').mockImplementation(()=>{});vi.spyOn(controller,'refreshExecution').mockResolvedValue(undefined);
+  const send=vi.spyOn(c.localRead,'modifyTestnet').mockResolvedValue({status:'unknown'});return {controller,c,account,order,position,command,send};
+ }
+ it('rejects account/session changes, expiry and changed order or position before dispatch',async()=>{
+  for(const change of [(v:ReturnType<typeof prepared>)=>v.controller.draft.select({...v.account,id:'different'},'BTC'),(v:ReturnType<typeof prepared>)=>v.c.localReadGeneration++,(v:ReturnType<typeof prepared>)=>v.command.plan.createdAt-=30001,(v:ReturnType<typeof prepared>)=>v.order.size='0.03',(v:ReturnType<typeof prepared>)=>v.position.size='0.03']){
+   const v=prepared();change(v);await expect(v.controller.submitModification('modify-review')).rejects.toThrow();expect(v.send).not.toHaveBeenCalled();
+  }
+ });
+ it('consumes a review once so concurrent or repeated clicks cannot dispatch it twice',async()=>{
+  const {controller,send}=prepared();const first=controller.submitModification('modify-review');await expect(controller.submitModification('modify-review')).rejects.toThrow(/changed/);await first;expect(send).toHaveBeenCalledTimes(1);
+ });
+});

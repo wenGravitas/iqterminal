@@ -430,7 +430,7 @@ export class TradingPanel implements IContentRenderer {
     },{signal});
     this.orders.addEventListener('click', event => {
       const local=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-local-order-action]');
-      if(local){const order=this.state.execution?.data?.snapshot.orders.find(o=>o.orderId===local.dataset.orderId);if(order)void this.localOrderAction(order,local.dataset.localOrderAction==='reconcile');return;}
+      if(local){const order=this.state.execution?.data?.snapshot.orders.find(o=>o.orderId===local.dataset.orderId);if(order){const action=local.dataset.localOrderAction;if(action==='modify'||action==='check-edit')void this.localModificationAction(order,local.closest('tr')!,action==='check-edit');else void this.localOrderAction(order,action==='reconcile');}return;}
       const target=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-order-action]');if(target)void this.orderAction(target);
     },{signal});
     this.orders.addEventListener('input', () => this.controller.activity(), { signal });
@@ -638,17 +638,43 @@ export class TradingPanel implements IContentRenderer {
       for(const row of this.positions.querySelectorAll('tr'))if(!liveRows.has((row as HTMLElement).dataset.nativeMarket??(row as HTMLElement).dataset.protectionMarket??''))row.remove();
       this.message.textContent=snapshot?(snapshot.positions.length?(selected.authenticated?'Positions from authenticated account state':'Last observed positions'):'No open positions'):'Waiting for account state';
     }else if(this.view==='open-orders'){
-      this.orders.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
+      const scope=JSON.stringify([account.id,account.environment,account.identity]);
+      if(this.orders.dataset.executionScope!==scope){this.orders.replaceChildren();this.orders.dataset.executionScope=scope;}
+      this.orderRows.clear();this.ordersKey='\0';const live=new Set<string>();
       for(const order of snapshot?.orders??[]){
-        const row=document.createElement('tr'),attempt=this.controller.cancellationAttempt(order);
-        for(const value of [`${order.symbol} · ${order.productKind} · ${order.side} ${order.size} · ${order.nativeType??'order'} ${order.triggerPrice?`trigger ${order.triggerPrice}`:`@ ${order.price}`} · #${order.orderId}`,order.status,attempt?.message??(snapshot?.ordersComplete?'Verified':'Last observed · unverified')]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}
-        const actions=document.createElement('td');
+        const key=order.orderId;live.add(key);let row=this.orders.querySelector<HTMLTableRowElement>(`tr[data-native-order="${key}"]`);
+        if(!row){row=document.createElement('tr');row.dataset.nativeOrder=key;for(let i=0;i<4;i++)row.append(document.createElement('td'));this.orders.append(row);}
+        const attempt=this.controller.cancellationAttempt(order),editAttempt=this.controller.modificationAttempt(order);
+        [`${order.symbol} · ${order.productKind} · ${order.side} ${order.size} · ${order.nativeType??'order'} ${order.triggerPrice?`trigger ${order.triggerPrice} · limit ${order.price}`:`@ ${order.price}`} · #${order.orderId}`,order.status,editAttempt?.message??attempt?.message??(snapshot?.ordersComplete?'Verified':'Last observed · unverified')].forEach((text,i)=>row!.children[i].textContent=text);
+        const actions=row.children[3] as HTMLElement;
         if(account.environment==='testnet'&&account.identity.venue==='lighter'){
-          const action=button(attempt?'Check cancellation':'Cancel order');action.dataset.localOrderAction=attempt?'reconcile':'cancel';action.dataset.orderId=order.orderId;
+          if(!actions.querySelector('[data-local-order-action]')){
+            actions.replaceChildren();actions.className='hl-native-order-actions';
+            const cancel=button('Cancel order');cancel.dataset.localOrderAction='cancel';cancel.dataset.orderId=key;
+            const check=button('Check edit');check.dataset.localOrderAction='check-edit';check.dataset.orderId=key;
+            const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Edit order';details.append(summary);
+            const fields=document.createElement('div');fields.className='hl-native-order-edit';
+            for(const [field,label,value] of [['price','Limit price',order.price],['size','Remaining size',order.size],['triggerPrice','Trigger price',order.triggerPrice??'']]){
+              const wrapper=document.createElement('label');wrapper.textContent=label;
+              const control=input(`${label} for order ${key}`);control.inputMode='decimal';control.maxLength=64;control.value=value;control.dataset.editField=field;wrapper.append(control);fields.append(wrapper);
+            }
+            const review=button('Review edit');review.dataset.localOrderAction='modify';review.dataset.orderId=key;fields.append(review);details.append(fields);actions.append(cancel,check,document.createElement('small'));
+            const editRow=document.createElement('tr');editRow.dataset.nativeOrderEdit=key;const cell=document.createElement('td');cell.colSpan=4;cell.append(details);editRow.append(cell);row.after(editRow);
+          }
+          const cancel=actions.querySelector<HTMLButtonElement>('[data-local-order-action="cancel"],[data-local-order-action="reconcile"]')!;
+          cancel.textContent=attempt?'Check cancellation':'Cancel order';cancel.dataset.localOrderAction=attempt?'reconcile':'cancel';
           const reason=attempt?(state.executionDisabled||state.localExecution.submitting||!selected.authenticated?'Authenticated testnet session required':null):this.controller.cancellationReason(order);
-          action.disabled=Boolean(reason);action.title=reason??`Lighter ${order.symbol} perpetual #${order.nativeMarketId} · order ${order.orderId}`;actions.append(action);
-        }else actions.textContent='Read-only';row.append(actions);this.orders.append(row);
+          cancel.disabled=Boolean(reason);cancel.title=reason??`Lighter ${order.symbol} perpetual #${order.nativeMarketId} · order ${key}`;
+          const editReason=this.controller.modificationReason(order),details=row.nextElementSibling!.querySelector('details')!,check=actions.querySelector<HTMLButtonElement>('[data-local-order-action="check-edit"]')!;
+          check.hidden=!editAttempt;check.disabled=state.executionDisabled||state.localExecution.submitting||!selected.authenticated;
+          for(const control of details.querySelectorAll<HTMLInputElement|HTMLButtonElement>('input,button')){control.disabled=Boolean(editReason);control.title=editReason??'Review before submitting';}
+          const trigger=details.querySelector<HTMLInputElement>('[data-edit-field="triggerPrice"]')!;trigger.parentElement!.hidden=order.triggerPrice===undefined;
+          // Quotes/account refreshes must not replace text being edited. Reopen to start from current terms.
+          if(!details.open)for(const control of details.querySelectorAll<HTMLInputElement>('[data-edit-field]'))control.value=String(order[control.dataset.editField as 'price'|'size'|'triggerPrice']??'');
+          actions.querySelector('small')!.textContent=editReason??'Changes require review; the current order stays active.';
+        }else actions.textContent='Read-only';
       }
+      for(const row of this.orders.querySelectorAll('tr'))if(!live.has(row.dataset.nativeOrder??row.dataset.nativeOrderEdit??''))row.remove();
       this.message.textContent=snapshot?.ordersComplete?(snapshot.orders.length?'Authenticated working orders':'No working orders in the authenticated snapshot'):'Authenticated working-order coverage unavailable; retained rows are last observed';
     }else{
       const coverage=snapshot?.historyCoverage;
@@ -974,6 +1000,16 @@ export class TradingPanel implements IContentRenderer {
       if(!await this.confirm('Close Lighter TESTNET position',`${executionIdentityDescription(account)} · ${position.symbol} perpetual #${command.nativeMarketId} · current signed position ${command.reviewedPositionSize} · reduce-only ${command.plan.side.toUpperCase()} ${command.size} ${position.symbol} · fixed IOC price bound ${command.plan.entry} USDC · slippage ${command.plan.slippageBps} bps. The order can fill partially or not at all. IQ does not change protective orders; native group rules may affect them. Inspect remaining position and protection after reconciliation.`,false,'TESTNET'))return;
       const result=await this.controller.submitReduction(command.idempotencyKey);this.setMessage(result.message);
     }catch(error){this.setMessage(error instanceof Error?error.message:'Position close unavailable');}
+  }
+  private async localModificationAction(order:import('./foundation/domain').VenueOrder,row:HTMLTableRowElement,reconcile:boolean){
+    if(this.confirmDialog.open)return;
+    try{
+      if(reconcile){const result=await this.controller.reconcileModification(order);this.setMessage(result.message);return;}
+      const value=(field:string)=>row.querySelector<HTMLInputElement>(`[data-edit-field="${field}"]`)!.value.trim();
+      const command=this.controller.prepareModification(order,{size:value('size'),price:value('price'),...(order.triggerPrice===undefined?{}:{triggerPrice:value('triggerPrice')})}),account=this.state.execution!.account;
+      if(!await this.confirm('Edit Lighter TESTNET order',`${executionIdentityDescription(account)} · ${order.symbol} perpetual #${order.nativeMarketId} · order ${order.orderId} · ${order.nativeType} · reduce-only ${order.side.toUpperCase()}. Remaining size ${order.size} → ${command.size}; limit ${order.price} → ${command.plan.entry}${command.triggerPrice?`; trigger ${order.triggerPrice} → ${command.triggerPrice}`:''}. The current order remains active until the venue accepts the change. Fills can race this edit; inspect the resulting order and protection.`,false,'TESTNET'))return;
+      const result=await this.controller.submitModification(command.idempotencyKey);this.setMessage(result.message);
+    }catch(error){this.setMessage(error instanceof Error?error.message:'Edit unavailable');}
   }
   private async localOrderAction(order:import('./foundation/domain').VenueOrder,reconcile:boolean){
     if(this.confirmDialog.open)return;

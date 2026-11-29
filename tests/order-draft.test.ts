@@ -84,3 +84,22 @@ it('rejects changed positions, stale prices, wrong native identity and oversized
  expect(()=>preparePositionReduction(a,{...d,quote:{...d.quote,asOf:Date.now()-6000}},p,{percent:25},'50','close-bad')).toThrow();
  expect(()=>preparePositionReduction({...a,environment:'mainnet'},d,p,{percent:25},'50','close-bad')).toThrow();
 });
+
+import {prepareOrderModification} from '../src/trading/order-modification';
+describe('reviewed native exit edits',()=>{
+ function editable(){const {data}=setup(),a={...account,environment:'testnet' as const};Object.assign(data.snapshot,{accountId:a.id,scope:accountScope(a),environment:'testnet',permission:'testnet-authorized'});data.spec.environment='testnet';const order={accountId:a.id,orderId:'789',clientOrderId:'1',symbol:'BTC',nativeMarketId:1,productKind:'perp' as const,side:'sell' as const,reduceOnly:true,nativeType:'stop-loss-limit',nativeVersion:8,size:'2',initialSize:'3',filledSize:'1',price:'89',triggerPrice:'90',triggerStatus:'mark-price',status:'pending'};data.snapshot.orders=[order];data.snapshot.positions=[{symbol:'BTC',nativeMarketId:1,productKind:'perp',size:'2',entryPrice:'100',notional:'200',unrealizedPnl:'0'}];return {a,data,order};}
+ it('reviews remaining quantity and preserves native kind, position and original order terms',()=>{
+  const {a,data,order}=editable(),command=prepareOrderModification(a,data,order,{size:'1.5',price:'88',triggerPrice:'89'},'modify-test');
+  expect(command).toMatchObject({operation:'modify',reduceOnly:true,kind:'stop-loss',size:'1.5',triggerPrice:'89',reviewedPositionSize:'2',reviewedOrder:{nativeVersion:8,initialSize:'3',filledSize:'1',size:'2'},plan:{entry:'88',risk:{value:'0'}}});expect(order.price).toBe('89');
+ });
+ it('rejects stale or changed identity, incomplete proofs, activation and unsupported entry edits',()=>{
+  for(const patch of [{reduceOnly:false},{nativeVersion:undefined},{filledSize:'2'},{status:'filled'},{triggerStatus:'parent-order'},{productKind:'spot' as const},{nativeMarketId:0}]){const {a,data,order}=editable();Object.assign(order,patch);expect(()=>prepareOrderModification(a,data,order,{size:'1',price:'88',triggerPrice:'89'},'modify-test')).toThrow();}
+  const {a,data,order}=editable();expect(()=>prepareOrderModification({...a,environment:'mainnet'},data,order,{size:'1',price:'88',triggerPrice:'89'},'modify-test')).toThrow();
+  expect(()=>prepareOrderModification(a,data,{...order,price:'87'},{size:'1',price:'88',triggerPrice:'89'},'modify-test')).toThrow(/changed/);
+  data.snapshot.asOf-=15001;expect(()=>prepareOrderModification(a,data,order,{size:'1',price:'88',triggerPrice:'89'},'modify-test')).toThrow(/Fresh/);
+ });
+ it('allows reducing an oversized exit after a partial position close',()=>{const {a,data,order}=editable();data.snapshot.positions[0].size='1';expect(prepareOrderModification(a,data,order,{size:'1',price:'88',triggerPrice:'89'},'modify-test')).toMatchObject({size:'1',reviewedPositionSize:'1'});});
+ it('rejects oversized, imprecise and missing trigger edits without rounding the review',()=>{
+  const {a,data,order}=editable();for(const edit of [{size:'3',price:'88',triggerPrice:'89'},{size:'1.0001',price:'88',triggerPrice:'89'},{size:'1',price:'88.01',triggerPrice:'89'},{size:'1',price:'88'}])expect(()=>prepareOrderModification(a,data,order,edit,'modify-test')).toThrow();
+ });
+});

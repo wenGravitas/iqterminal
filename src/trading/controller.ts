@@ -1,3 +1,5 @@
+import Decimal from 'decimal.js';
+import {prepareOrderModification,matchesReviewedOrder,type OrderEdit,type OrderModificationCommand} from './order-modification';
 import {preparePositionReduction,type CloseAmount,type PositionCloseCommand} from './position-close';
 import {prepareDraftExecution,type DraftExecutionReview} from './draft-execution';
 import {LocalReadClient,type LocalServiceProfile,type LocalIntent} from './foundation/local-read-client';
@@ -198,6 +200,36 @@ export class TradingController {
   async reconcileReduction(position:Exposure){
     if(this.fixtureMode)throw Error('Diagnostic execution is disabled');
     const attempt=this.reductionAttempt(position);if(!attempt)throw Error('No unresolved close attempt');
+    const request=this.localRead.reconcileTestnet(attempt);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
+  }
+  private modificationReview?:{command:OrderModificationCommand;generation:number;session:number};
+  modificationAttempt(order:VenueOrder){return this.executionValue?this.localRead.modificationAttempt(this.executionValue.account,order.orderId):undefined;}
+  modificationReason(order:VenueOrder):string|null {
+    const reason=this.cancellationReason(order);if(reason)return reason;
+    if(this.modificationAttempt(order))return 'An edit is unresolved; check its status';
+    const selected=this.executionValue!,entry=this.localRead.find(selected.account)!;
+    if((entry.verification.marketIds.length||entry.verification.series.length)&&!entry.verification.marketIds.includes(order.nativeMarketId!))return 'Native market permission is not verified';
+    try{const position=selected.data?.snapshot.positions.find(p=>p.nativeMarketId===order.nativeMarketId&&p.productKind==='perp');const size=new Decimal(position?.size??order.size).abs().toFixed();prepareOrderModification(selected.account,selected.data!,order,{size,price:order.price,triggerPrice:order.triggerPrice},'modify-preview');return null;}catch(error){return error instanceof Error?error.message:'Edit unavailable';}
+  }
+  prepareModification(order:VenueOrder,edit:OrderEdit){
+    const reason=this.modificationReason(order);if(reason)throw Error(reason);
+    const command=prepareOrderModification(this.executionValue!.account,this.executionValue!.data!,order,edit,`modify-${crypto.randomUUID()}`);
+    this.modificationReview={command:structuredClone(command),generation:this.draft.state.generation,session:this.localReadGeneration};return structuredClone(command);
+  }
+  async submitModification(id:string){
+    const review=this.modificationReview;this.modificationReview=undefined;
+    if(!review||review.command.idempotencyKey!==id||review.generation!==this.draft.state.generation||review.session!==this.localReadGeneration)throw Error('Execution account or session changed; review again');
+    const order=this.executionValue?.data?.snapshot.orders.find(o=>o.orderId===review.command.orderId&&o.nativeMarketId===review.command.nativeMarketId);
+    if(!order||!matchesReviewedOrder(review.command.reviewedOrder,order))throw Error('Order changed; review again');
+    const reason=this.modificationReason(order);if(reason)throw Error(reason);
+    if(review.command.plan.createdAt+review.command.plan.maxDelayMs<=Date.now())throw Error('Edit review expired');
+    const position=this.executionValue!.data!.snapshot.positions.find(p=>p.nativeMarketId===order.nativeMarketId&&p.productKind==='perp');
+    if(position?.size!==review.command.reviewedPositionSize)throw Error('Position changed; review again');
+    const request=this.localRead.modifyTestnet(review.command);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
+  }
+  async reconcileModification(order:VenueOrder){
+    if(this.fixtureMode)throw Error('Diagnostic execution is disabled');
+    const attempt=this.modificationAttempt(order);if(!attempt)throw Error('No unresolved edit');
     const request=this.localRead.reconcileTestnet(attempt);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
   }
   cancellationReason(order:VenueOrder):string|null {
