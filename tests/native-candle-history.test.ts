@@ -245,3 +245,14 @@ test('native response completes while archive is stalled and late archive cannot
  finish({bars:[{timeMs:from,open:'1',high:'2',low:'1',close:'2',baseVolume:'1'}]});await new Promise(r=>setTimeout(r,10));expect(apply.mock.calls.flatMap(c=>c[1]).every(c=>c.c!==2)).toBe(true);
  }finally{finish?.({bars:[]});history.dispose();}
 });
+
+test('a native correction during a pending archive preserves sparse provisional slots only',async()=>{
+ let finish!:(v:any)=>void;const applied:Array<{bars:Candle[];version:NativeCandleVersion}>=[];
+ const history=new NativeCandleHistory(series,{archiveEnabled:true,archiveRead:()=>new Promise(r=>finish=r),request:(async()=>reply(rows(from,1))) as typeof fetch,now:()=>from+40*86400000,version:()=>({stream:1,request:1}),apply:(_id,bars,version)=>{applied.push({bars,version});return bars.map(b=>b.t);},changed:()=>{}});
+ try{history.viewport('a',from,from+3*step,[]);await vi.waitFor(()=>expect(history.progress('a')?.loadedSlots).toBe(1));
+ history.confirmClosed([{...rows(from+step,1)[0],c:80002,revision:2}]);
+ finish({bars:rows(from,3).map(c=>({timeMs:c.t,open:String(c.o),high:String(c.h),low:String(c.l),close:String(c.c),baseVolume:String(c.v)}))});
+ await vi.waitFor(()=>expect(history.progress('a')?.cachedSlots).toBe(1));expect(history.progress('a')).toMatchObject({state:'partial',loadedSlots:2,cachedSlots:1});
+ expect(applied.filter(p=>p.version.request===0).flatMap(p=>p.bars.map(b=>b.t))).toEqual([from+2*step]);
+ }finally{finish?.({bars:[]});history.dispose();}
+});
