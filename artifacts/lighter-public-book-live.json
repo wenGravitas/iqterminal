@@ -1,0 +1,41 @@
+{
+  "observedAt": "2026-11-29T16:58:10.244Z",
+  "environment": "mainnet",
+  "publicOnly": true,
+  "node": "v22.22.0",
+  "durationMs": 2435,
+  "markets": [
+    {
+      "nativeMarketId": 0,
+      "first": {
+        "bid": "1663.71",
+        "ask": "1663.86",
+        "nonce": 29288433817
+      },
+      "firstAt": 1795971489815,
+      "updates": 3,
+      "last": {
+        "bid": "1663.71",
+        "ask": "1663.84",
+        "nonce": 29288434070
+      },
+      "lastAt": 1795971490243
+    },
+    {
+      "nativeMarketId": 1,
+      "first": {
+        "bid": "60064",
+        "ask": "60067.1",
+        "nonce": 29288433814
+      },
+      "firstAt": 1795971490167,
+      "updates": 3,
+      "last": {
+        "bid": "60064.3",
+        "ask": "60067.3",
+        "nonce": 29288434066
+      },
+      "lastAt": 1795971490240
+    }
+  ]
+}
