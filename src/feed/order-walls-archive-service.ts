@@ -537,8 +537,15 @@ export class OrderWallsArchiveService {
       const session=new ArchivedWallRangeSession(rangeIdentity,sub.viewport,emptyArchiveStatus(sub.request,'loading'),this.request,async(shard,signal)=>{
         this.stats.historyRequests++;
         return loadOrderWallsArchive({request:{market:sub.request.market,settings:sub.settings,profileId:rangeIdentity.profile,from:shard.request.from,to:shard.request.to},signal,fetcher:this.request,preparedPartCache:this.preparedPartCache,requirePreparedProjection:true});
-      },()=>{if(this.subscriptions.get(sub.id)===sub&&!this.disposed)this.publish(sub,'patch',this.diff(sub,this.visibleSegments(sub)),this.status(sub));},()=>{
+      },(presentationChanged)=>{if(this.subscriptions.get(sub.id)===sub&&!this.disposed)this.publish(sub,'patch',presentationChanged?this.diff(sub,this.visibleSegments(sub)):[],this.status(sub));},()=>{
         if(this.subscriptions.get(sub.id)!==sub||this.disposed)return;session.dispose();sub.archiveRanges=undefined;sub.resident=undefined;sub.rangeUnsupported=true;sub.archiveStarted=false;this.showWarmHistory(sub);this.startHistory(sub,undefined,true);
+      },async(range,signal)=>{
+        this.stats.historyRequests++;
+        const result=await loadOrderWallsArchive({request:{market:sub.request.market,settings:sub.settings,profileId:rangeIdentity.profile,from:range.from,to:range.to},signal,fetcher:this.request,preparedPartCache:this.preparedPartCache,eligibleHistory:true});
+        const rows=result.projector?.snapshot()??result.segments;
+        const presentation=wallHistoryPresentation(rows,result.preparedPresentationComplete?result.presentation:undefined);
+        if(!presentation)throw Error('Hot history presentation is incomplete; retained history kept');
+        return {...result,presentation};
       });
       sub.archiveRanges=session;sub.resident=session.resident;session.navigate(sub.viewport);return;
     }
