@@ -14,7 +14,7 @@ export interface NativeCandleViewProgress {
  archive?:{state:'observed'|'unavailable';loadedSlots:number};
  unloaded:Array<{from:number;to:number;reason:'not-returned'|'capacity'}>;unloadedTruncated:boolean;
 }
-interface View {archive?:{state:'observed'|'unavailable';loadedSlots:number};leases:Array<()=>void>;trace:string;cached?:NativeCandleViewProgress;from:number;to:number;loadFrom:number;key:string;known:Set<number>;received:Set<number>;presented:Set<number>;abort:AbortController;busy:boolean;error?:string;attempted:boolean}
+interface View {archiveWork?:Promise<void>;archive?:{state:'observed'|'unavailable';loadedSlots:number};leases:Array<()=>void>;trace:string;cached?:NativeCandleViewProgress;from:number;to:number;loadFrom:number;key:string;known:Set<number>;received:Set<number>;presented:Set<number>;abort:AbortController;busy:boolean;error?:string;attempted:boolean}
 interface Page {candles:Candle[];version:NativeCandleVersion;at:number}
 /** Exact native OHLC only, via the existing collector API. An optional bounded
  * presentation cache is independently revalidated; chart retention stays5000.
@@ -36,7 +36,7 @@ export class NativeCandleHistory {
    if(old.busy&&this.missing(old).length===0){
     // Another native delivery satisfied this consumer. Releasing its interest
     // leaves any peer of the shared HTTP request intact.
-    old.abort.abort();this.views.set(id,{...old,cached:undefined,abort:new AbortController(),busy:false,error:undefined,attempted:true});this.options.changed();
+    old.abort.abort();this.views.set(id,{...old,archiveWork:undefined,cached:undefined,abort:new AbortController(),busy:false,error:undefined,attempted:true});this.options.changed();
    }else if(!old.busy){
     old.received.clear();
     if(!this.missing(old).length){old.error=undefined;old.attempted=true;old.cached=undefined;}
@@ -79,7 +79,7 @@ export class NativeCandleHistory {
    changed=true;v.cached=undefined;
    const step=duration[this.series.interval];for(let end=v.to;end>v.loadFrom;){const start=Math.max(v.loadFrom,end-1000*step);this.options.presentation?.seed(this.presentationKey(start,end),relevant.filter(bar=>bar.t>=start&&bar.t<end));end=start;}
    for(const bar of relevant){v.presented.delete(bar.t);v.received.add(bar.t);}
-   if(!this.missing(v).length){v.error=undefined;if(v.busy){v.abort.abort();this.views.set(id,{...v,cached:undefined,abort:new AbortController(),busy:false,attempted:true});}}
+   if(!this.missing(v).length){v.error=undefined;if(v.busy){v.abort.abort();this.views.set(id,{...v,archiveWork:undefined,cached:undefined,abort:new AbortController(),busy:false,attempted:true});}}
   }
   if(changed)this.options.changed();
  }
@@ -116,19 +116,24 @@ export class NativeCandleHistory {
     const from=Math.max(v.loadFrom,to-1000*step);
     let missing=false;for(let t=from;t<to;t+=step)if(!v.known.has(t)&&!v.received.has(t)){missing=true;break;}
     if(!missing){to=from;continue;}
-    if(this.options.archiveEnabled)await this.presentArchive(id,v,from,to);
     if(this.dead||this.views.get(id)!==v||v.abort.signal.aborted)return;
     const params=new URLSearchParams({interval:this.series.interval,from:String(from)});
     if(marketOf(this.series)==='spot')params.set('market','spot');
     const url='/market-data/v1/native-candles?'+params;
     const eligibleAt=performance.now();
-    const page=await (this.options.scheduler??historyScheduler).read(url,'candles',v.abort.signal,async signal=>{
+    const pendingPage=(this.options.scheduler??historyScheduler).read(url,'candles',v.abort.signal,async signal=>{
      const version=this.options.version(),at=this.options.now();this.metrics.requests++;
      const data=await tracedHistoryJson(this.options.request,url,AbortSignal.any([signal,AbortSignal.timeout(60000)]),v.trace,eligibleAt,{maxDecodedBytes:2*1024*1024});
      if(data.source!=='binance-native-kline'||data.instrument!==undefined&&data.instrument!==`${instrumentKey(this.series)}:${instrumentOf(this.series).native}`||data.market!==undefined&&data.market!==marketOf(this.series)||!Array.isArray(data.candles)||data.candles.length>1000||!data.candles.every(validCandle))throw Error('Invalid native candle history identity');
      let prior=-1;for(const c of data.candles as Candle[]){if(c.t<from||c.t%step||c.t<=prior)throw Error('Invalid native candle history time ordering');prior=c.t;}
      return {candles:data.candles,version,at} as Page;
     });
+    // Native work owns scheduler admission first. One sequential archive lane
+    // per view may provide provisional observations without blocking native IO.
+    if(this.options.archiveEnabled&&!v.archiveWork)v.archiveWork=(async()=>{
+     for(let end=v.to;end>v.loadFrom&&!v.abort.signal.aborted;){const start=Math.max(v.loadFrom,end-1000*step);await this.presentArchive(id,v,start,end);end=start;}
+    })();
+    const page=await pendingPage;
     if(this.dead||this.views.get(id)!==v||v.abort.signal.aborted)return;
     const closed=page.candles.filter(c=>c.t>=from&&c.t<to&&c.closed),key=this.presentationKey(from,to);
     // A sparse native reply revises only observed slots. Preserve other archive
@@ -146,7 +151,7 @@ export class NativeCandleHistory {
  }
  setOnline(online:boolean){
   if(this.online===online)return;this.online=online;
-  for(const [id,v]of this.views){v.abort.abort();const next={...v,cached:undefined,known:new Set(v.known),received:new Set(v.received),presented:new Set(v.presented),abort:new AbortController(),busy:false,error:undefined};this.views.set(id,next);if(online)void this.load(id,next);}
+  for(const [id,v]of this.views){v.abort.abort();const next={...v,archiveWork:undefined,cached:undefined,known:new Set(v.known),received:new Set(v.received),presented:new Set(v.presented),abort:new AbortController(),busy:false,error:undefined};this.views.set(id,next);if(online)void this.load(id,next);}
   this.options.changed();
  }
  release(id:string){const view=this.views.get(id);view?.abort.abort();for(const release of view?.leases??[])release();this.views.delete(id);}

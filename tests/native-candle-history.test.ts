@@ -215,10 +215,10 @@ test('archive origin failure preserves the incumbent native request',async()=>{
  let native=0;const history=new NativeCandleHistory(series,{archiveEnabled:true,archiveRead:async()=>{throw Error('offline');},request:(async()=>{native++;return reply(rows(from,3));}) as typeof fetch,now:()=>from+40*86400000,version:()=>({stream:1,request:1}),apply:(_id,bars)=>bars.map(c=>c.t),changed:()=>{}});
  try{history.viewport('a',from,from+3*step,[]);await vi.waitFor(()=>expect(history.progress('a')?.state).toBe('ready'));expect(native).toBe(1);expect(history.progress('a')?.archive?.state).toBe('unavailable');}finally{history.dispose();}
 });
-test('release during archive retrieval prevents stale presentation and native work',async()=>{
- let finish!:(v:any)=>void,native=0;const apply=vi.fn((_id:string,bars:Candle[])=>bars.map(c=>c.t));
- const history=new NativeCandleHistory(series,{archiveEnabled:true,archiveRead:()=>new Promise(resolve=>finish=resolve),request:(async()=>{native++;return reply([]);}) as typeof fetch,now:()=>from+40*86400000,version:()=>({stream:1,request:1}),apply,changed:()=>{}});
- try{history.viewport('a',from,from+3*step,[]);await vi.waitFor(()=>expect(finish).toBeTypeOf('function'));history.release('a');finish({bars:[]});await new Promise(resolve=>setTimeout(resolve,0));expect(apply).not.toHaveBeenCalled();expect(native).toBe(0);expect(history.progress('a')).toBeUndefined();}finally{history.dispose();}
+test('release during concurrent archive and native retrieval cancels native interest and fences both responses',async()=>{
+ let finish!:(v:any)=>void,signal:AbortSignal|undefined,native=0;const apply=vi.fn((_id:string,bars:Candle[])=>bars.map(c=>c.t));
+ const history=new NativeCandleHistory(series,{archiveEnabled:true,archiveRead:()=>new Promise(resolve=>finish=resolve),request:(async(_input,init)=>{native++;signal=init!.signal!;return new Promise((_resolve,reject)=>signal!.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError')),{once:true}));}) as typeof fetch,now:()=>from+40*86400000,version:()=>({stream:1,request:1}),apply,changed:()=>{}});
+ try{history.viewport('a',from,from+3*step,[]);await vi.waitFor(()=>expect(native).toBe(1));history.release('a');finish({bars:[]});await new Promise(resolve=>setTimeout(resolve,0));expect(signal?.aborted).toBe(true);expect(apply).not.toHaveBeenCalled();expect(history.progress('a')).toBeUndefined();}finally{history.dispose();}
 });
 test('resident provisional page reopens without another archive download while native still revalidates',async()=>{
  const presentation=new NativeCandlePresentationCache();let archives=0,native=0;
@@ -236,4 +236,12 @@ for(const partial of [true,false])test(`archive presentation survives ${partial?
   expect(archives).toBe(1);expect(applied.find(v=>v.id==='b'&&v.version.request===0)?.bars.map(c=>c.c)).toEqual([80001,partial?80002:80001,80001]);
   expect(history.progress('b')).toMatchObject({loadedSlots:partial?1:0,cachedSlots:partial?2:3});expect(presentation.diagnostics().rows).toBe(3);
  }finally{history.dispose();}
+});
+
+test('native response completes while archive is stalled and late archive cannot replace native slots',async()=>{
+ let finish!:(v:any)=>void;const apply=vi.fn((_id:string,bars:Candle[])=>bars.map(b=>b.t));let calls=0;
+ const history=new NativeCandleHistory(series,{archiveEnabled:true,archiveRead:()=>new Promise(r=>finish=r),request:(async()=>{calls++;return reply(rows(from,3));}) as typeof fetch,now:()=>from+40*86400000,version:()=>({stream:1,request:1}),apply,changed:()=>{}});
+ try{history.viewport('a',from,from+3*step,[]);await vi.waitFor(()=>expect(calls).toBe(1),{timeout:200});await vi.waitFor(()=>expect(history.progress('a')?.state).toBe('ready'));
+ finish({bars:[{timeMs:from,open:'1',high:'2',low:'1',close:'2',baseVolume:'1'}]});await new Promise(r=>setTimeout(r,10));expect(apply.mock.calls.flatMap(c=>c[1]).every(c=>c.c!==2)).toBe(true);
+ }finally{finish?.({bars:[]});history.dispose();}
 });
