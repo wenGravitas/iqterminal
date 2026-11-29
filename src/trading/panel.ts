@@ -411,7 +411,11 @@ export class TradingPanel implements IContentRenderer {
       }, { signal });
     }
     if (this.view === 'positions' || this.view === 'trade') leverageForm!.querySelector<HTMLButtonElement>('[data-action="leverage"]')!.addEventListener('click', () => void this.reviewLeverage(), { signal });
-    this.orders.addEventListener('click', event => { const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-order-action]'); if (target) void this.orderAction(target); }, { signal });
+    this.orders.addEventListener('click', event => {
+      const local=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-local-order-action]');
+      if(local){const order=this.state.execution?.data?.snapshot.orders.find(o=>o.orderId===local.dataset.orderId);if(order)void this.localOrderAction(order,local.dataset.localOrderAction==='reconcile');return;}
+      const target=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-order-action]');if(target)void this.orderAction(target);
+    },{signal});
     this.orders.addEventListener('input', () => this.controller.activity(), { signal });
     this.attempts.addEventListener('click', event => { const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-attempt]'); if (target) { const attempt = this.state.attempts.find(item => item.cloid === target.dataset.attempt); if (attempt) void this.perform(() => this.controller.reconcileAttempt(attempt), 'Order status checked'); } }, { signal });
     this.confirmDialog.addEventListener('click', event => { const action = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-confirm]')?.dataset.confirm; if (action === 'cancel') this.confirmDialog.close('cancel'); else if (action === 'accept' && this.confirmAllowed()) this.confirmDialog.close('accept'); }, { signal });
@@ -586,8 +590,17 @@ export class TradingPanel implements IContentRenderer {
       this.message.textContent=snapshot?(snapshot.positions.length?(selected.authenticated?'Positions from authenticated account state':'Last observed positions'):'No open positions'):'Waiting for account state';
     }else if(this.view==='open-orders'){
       this.orders.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
-      for(const order of snapshot?.orders??[]){const row=document.createElement('tr');for(const value of [`${order.symbol} · ${order.productKind} · ${order.side} ${order.size} · ${order.nativeType??'order'} ${order.triggerPrice?`trigger ${order.triggerPrice}`:`@ ${order.price}`} · #${order.orderId}`,order.status,snapshot?.ordersComplete?'Verified':'Last observed · unverified','Read-only']){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}this.orders.append(row);}
-      this.message.textContent=snapshot?.ordersComplete?(snapshot.orders.length?'Authenticated working orders · trading locked':'No working orders in the authenticated snapshot'):'Authenticated working-order coverage unavailable; retained rows are last observed';
+      for(const order of snapshot?.orders??[]){
+        const row=document.createElement('tr'),attempt=this.controller.cancellationAttempt(order);
+        for(const value of [`${order.symbol} · ${order.productKind} · ${order.side} ${order.size} · ${order.nativeType??'order'} ${order.triggerPrice?`trigger ${order.triggerPrice}`:`@ ${order.price}`} · #${order.orderId}`,order.status,attempt?.message??(snapshot?.ordersComplete?'Verified':'Last observed · unverified')]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}
+        const actions=document.createElement('td');
+        if(account.environment==='testnet'&&account.identity.venue==='lighter'){
+          const action=button(attempt?'Check cancellation':'Cancel order');action.dataset.localOrderAction=attempt?'reconcile':'cancel';action.dataset.orderId=order.orderId;
+          const reason=attempt?(state.executionDisabled||state.localExecution.submitting||!selected.authenticated?'Authenticated testnet session required':null):this.controller.cancellationReason(order);
+          action.disabled=Boolean(reason);action.title=reason??`Lighter ${order.symbol} perpetual #${order.nativeMarketId} · order ${order.orderId}`;actions.append(action);
+        }else actions.textContent='Read-only';row.append(actions);this.orders.append(row);
+      }
+      this.message.textContent=snapshot?.ordersComplete?(snapshot.orders.length?'Authenticated working orders':'No working orders in the authenticated snapshot'):'Authenticated working-order coverage unavailable; retained rows are last observed';
     }else{
       const coverage=snapshot?.historyCoverage;
       this.orders.replaceChildren();this.fills.replaceChildren();this.attempts.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
@@ -903,6 +916,15 @@ export class TradingPanel implements IContentRenderer {
     await this.perform(() => this.controller.setConfig(this.network.value as 'testnet' | 'mainnet', principal), 'Connected to public account data');
   }
 
+  private async localOrderAction(order:import('./foundation/domain').VenueOrder,reconcile:boolean){
+    if(this.confirmDialog.open)return;
+    try{
+      if(reconcile){const result=await this.controller.reconcileCancellation(order);this.setMessage(result.message);return;}
+      const review=this.controller.prepareCancellation(order);
+      if(!await this.confirm('Cancel Lighter TESTNET order',`${executionIdentityDescription(review.account)} · ${order.symbol} perpetual #${order.nativeMarketId} · order ${order.orderId} · ${order.side.toUpperCase()} ${order.size}${order.reduceOnly?' · reduce-only protection':''}. Request cancellation of this known order. Native group rules may affect linked protection. A fill can race cancellation; recheck fills, position and remaining protection.`,false,'TESTNET'))return;
+      const result=await this.controller.cancelReviewedOrder(review);this.setMessage(result.message);
+    }catch(error){this.setMessage(error instanceof Error?error.message:'Cancellation unavailable');}
+  }
   private async reviewLocalOrder(){
     if(this.confirmDialog.open)return;
     try{

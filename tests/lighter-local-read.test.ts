@@ -94,3 +94,18 @@ it('bounds concurrent commands and retains unknown ownership after a session cha
  client.disconnect();await client.connect(token+'-replacement','testnet');finish(new Response(JSON.stringify(intentResult())));expect((await pending).status).toBe('unknown');
  expect(client.activeIntent(client.accounts[0].account,'BTC')?.status).toBe('unknown');expect(posts).toBe(1);client.disconnect();
 });
+function cancelOrder(){return {accountId:account.id,symbol:'BTC',orderId:'456',clientOrderId:'123',nativeMarketId:1,productKind:'perp' as const,side:'buy' as const,size:'0.01',price:'100000',reduceOnly:false,status:'open'};}
+it('cancels only an authenticated native order, bounds repeat clicks and preserves an uncertain cancellation',async()=>{
+ const state=testnetResponse();state.accounts[0].snapshot.orders=[cancelOrder()] as any;let posts=0;
+ const client=new LocalReadClient(async(_url:any,init:any)=>{if(init?.method==='POST'){posts++;const body=JSON.parse(init.body);expect(body).toMatchObject({operation:'cancel',orderId:'456',nativeMarketId:1,scope:'lighter:testnet:1',credentialScope:'lighter:testnet:1:key:2'});throw Error('ACK lost');}return new Response(JSON.stringify(state));});
+ await client.connect(token,'testnet');const a=client.accounts[0].account;
+ await expect(client.cancelTestnet(a,{...cancelOrder(),nativeMarketId:99},'cancel-wrong')).rejects.toThrow(/safely/);expect(posts).toBe(0);
+ expect((await client.cancelTestnet(a,cancelOrder(),'cancel-one')).status).toBe('unknown');await expect(client.cancelTestnet(a,cancelOrder(),'cancel-again')).rejects.toThrow(/already exists/);expect(posts).toBe(1);client.disconnect();
+});
+it('observing a terminal cancellation does not claim the position is flat or release other entry reservations',async()=>{
+ const state=testnetResponse();state.accounts[0].snapshot.orders=[cancelOrder()] as any;
+ (state.intents as any[]).push({...intentResult('unknown'),intentId:'entry-open'});
+ const client=new LocalReadClient(async(url:any,init:any)=>init?.method==='POST'?new Response(JSON.stringify({...intentResult('unknown'),intentId:'cancel-one',operation:'cancel',orderId:'456',risk:null,orderTerminal:String(url).endsWith('/v1/reconcile')})):new Response(JSON.stringify(state)));
+ await client.connect(token,'testnet');const a=client.accounts[0].account;await client.cancelTestnet(a,cancelOrder(),'cancel-one');
+ const result=await client.reconcileTestnet(client.orderAttempt(a,'456')!);expect(result.orderTerminal).toBe(true);expect(result.reconciledFlat).toBeUndefined();expect(client.activeIntent(a,'BTC')?.intentId).toBe('entry-open');client.disconnect();
+});

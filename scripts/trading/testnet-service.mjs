@@ -53,6 +53,7 @@ export function validateLedger(ledger, accounts) {
       || !['BTC', 'ETH'].includes(record.base) || !Number.isFinite(record.createdAt) || record.createdAt < 0
       || record.planId !== null && (typeof record.planId !== 'string' || !identifier.test(record.planId))
       || record.clientOrderId !== null && !(record.scope.startsWith('hyperliquid:') ? /^0x[\da-f]{32}$/.test(record.clientOrderId) : /^\d{1,15}$/.test(record.clientOrderId) && BigInt(record.clientOrderId) <= 281474976710655n)) throw Error('Invalid durable intent record');
+    if(record.orderTerminal!==undefined&&(typeof record.orderTerminal!=='boolean'||record.operation!=='cancel'))throw Error('Invalid durable cancellation observation');
     if (record.execution !== undefined) {
       const e=record.execution;
       if (!e || !['buy','sell'].includes(e.side) || !['limit','post-only','ioc','stop-loss','take-profit'].includes(e.kind) || typeof e.reduceOnly !== 'boolean' || !Number.isFinite(e.expiresAt)) throw Error('Invalid persisted execution terms');
@@ -155,6 +156,8 @@ async function createExecutionService({ profile, configuration, token, origin = 
     const known = snapshot.orders.find(o => o.orderId === String(orderId));
     if (operation !== 'place' && !known) throw Error('Only an authoritative known order in this account can be changed or canceled');
     if (known && account.identity.venue === 'lighter' && (!Number.isSafeInteger(known.nativeMarketId) || known.nativeMarketId < 0 || known.productKind !== 'perp')) throw Error('Known order has no certified native instrument identity');
+    if(operation==='cancel'&&account.identity.venue==='lighter'&&(typeof orderId!=='string'||!/^\d{1,19}$/.test(orderId)))throw Error('Exact native order ID required');
+    if(operation==='cancel'&&account.identity.venue==='lighter'&&(body.nativeMarketId!==known.nativeMarketId||body.productKind!==known.productKind))throw Error('Reviewed cancellation native instrument changed');
     if (known && !['BTC', 'ETH'].includes(known.symbol)) throw Error('Only certified BTC/ETH perpetual orders can be changed');
     if (operation === 'place' && body.reduceOnly !== true && Object.values(ledger.intents).some(x => x.scope === scope && x.base === plan?.base && x.risk && x.status !== 'rejected')) throw Error('This account/instrument has an unresolved entry reservation; reconcile it before creating another intent');
     let intent, allocation, reservationRoot;
@@ -231,14 +234,15 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if (!record || !account || record.scope !== accountScope(account)) throw Error('Reconciliation intent/account mismatch');
     const adapter = adapters.get(account.id);
     if (account.identity.venue === 'lighter' && (!Number.isSafeInteger(record.nativeMarketId) || record.productKind !== 'perp')) return { ...record, reconciliation: 'unknown', accountFlat: false, message: 'Legacy intent has no native instrument proof; reservation retained for manual review' };
-    let terminal = await adapter.reconcile(record.clientOrderId, record.base, record.nativeMarketId, record.productKind);
+    let terminal = await adapter.reconcile(record.clientOrderId, record.base, record.nativeMarketId, record.productKind,record.operation==='cancel'?record.orderId:undefined);
     if(terminal==='terminal')for(const child of Object.values(record.execution?.protection??{})){
       if(await adapter.reconcile(child.clientOrderId,record.base,record.nativeMarketId,record.productKind)!=='terminal'){terminal='unknown';break;}
     }
+    if(record.operation==='cancel'&&terminal==='terminal'){record.orderTerminal=true;record.message='Native order is terminal; cancellation may have raced a fill';await persist();}
     // Observe terminal state first, then obtain a fresh full snapshot; a pre-terminal flat read may predate a racing fill.
     const snapshot = await adapter.readAccount();
-    if (snapshot.scope !== record.scope) throw Error('Reconciliation account identity changed');
-    const baseFlat = !snapshot.positions.some(p => p.symbol === record.base && !new Decimal(p.size).isZero()) && !snapshot.orders.some(o => o.symbol === record.base);
+    if (snapshot.scope !== record.scope || snapshot.accountId !== account.id || snapshot.venue !== account.identity.venue || snapshot.environment !== account.environment || !Number.isFinite(snapshot.asOf) || snapshot.asOf > Date.now() || Date.now()-snapshot.asOf>15000) throw Error('Reconciliation account identity or freshness changed');
+    const baseFlat = snapshot.ordersComplete && !snapshot.positions.some(p => p.symbol === record.base && !new Decimal(p.size).isZero()) && !snapshot.orders.some(o => o.symbol === record.base);
     if (terminal === 'terminal' && baseFlat && snapshot.ordersComplete) {
       const rootId = record.reservationRootId ?? record.intentId;
       for (const related of Object.values(ledger.intents).filter(x => x.scope === record.scope && (x.intentId === rootId || x.reservationRootId === rootId))) {
@@ -272,7 +276,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
       catch(error){
         // Every mutation is durably recorded before dispatch and records are never deleted here.
         // Absence under the command owner proves this new entry was not admitted.
-        if(request.url==='/v1/commands'&&body.operation==='place'&&typeof body.idempotencyKey==='string'&&!Object.hasOwn(ledger.intents,body.idempotencyKey)){
+        if(request.url==='/v1/commands'&&['place','cancel'].includes(body.operation)&&typeof body.idempotencyKey==='string'&&!Object.hasOwn(ledger.intents,body.idempotencyKey)){
           response.writeHead(400);response.end(JSON.stringify({admission:'not-recorded',intentId:body.idempotencyKey,accountId:body.accountId,error:String(error.message??'Entry rejected before dispatch').slice(0,300)}));return;
         }
         throw error;

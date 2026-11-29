@@ -239,13 +239,13 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
     if (!market) throw Error('Native cancel market mapping unavailable');
     return this.result(intentId, await this.signed({ operation: 'cancel', ...this.scope(), marketId: market.market_id, orderIndex: order.orderId }, true), order.orderId);
   }
-  async reconcile(clientOrderId: string, base?: string, nativeMarketId?: number, productKind?: string) {
+  async reconcile(clientOrderId: string, base?: string, nativeMarketId?: number, productKind?: string, orderId?: string) {
     // Legacy symbol-only intents remain unresolved rather than being rebound to today's catalogue.
     if (!Number.isSafeInteger(nativeMarketId) || productKind !== 'perp') return 'unknown';
     const result = await this.signed({ operation: 'history', ...this.scope() }, true);
     if (result.code !== 200 || !Array.isArray(result.orders) || result.orders.length > 100) return 'unknown';
     const i = this.account.identity;
-    const matches = result.orders.filter((o: any) => String(o.client_order_index) === clientOrderId && i.venue === 'lighter' && o.owner_account_index === i.accountIndex && o.market_kind === 'perps' && o.market_index === nativeMarketId && o.market_symbol === base);
+    const matches = result.orders.filter((o: any) => String(o.client_order_index) === clientOrderId && i.venue === 'lighter' && o.owner_account_index === i.accountIndex && o.market_kind === 'perps' && o.market_index === nativeMarketId && o.market_symbol === base && (orderId === undefined || String(o.order_index) === orderId));
     const terminalStatuses = new Set(['filled','canceled','canceled-post-only','canceled-reduce-only','canceled-position-not-allowed','canceled-margin-not-allowed','canceled-too-much-slippage','canceled-not-enough-liquidity','canceled-self-trade','canceled-expired','canceled-oco','canceled-child','canceled-liquidation','canceled-invalid-balance']);
     const status = (matches[0] as Record<string, unknown> | undefined)?.status;
     return matches.length === 1 && typeof status === 'string' && terminalStatuses.has(status) ? 'terminal' : 'unknown';

@@ -284,3 +284,18 @@ test('testnet account connection verifies Lighter key identity before exposing a
   adapter.verifyCredential=async()=>{throw Error('Wrong key slot');};assert.equal((await request()).status,400);assert.equal(reads,1);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
+
+test('native Lighter cancellation uses no quote and terminal observation does not retire a live position',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-native-cancel-')),a={...rehearsalAccounts()[2],mode:'read-only'},ledgerPath=join(directory,'ledger.json');let service,cancels=0;
+ const order={accountId:a.id,symbol:'BTC',nativeMarketId:1,productKind:'perp',orderId:'456',clientOrderId:'123',size:'0.01',price:'100000',side:'buy',reduceOnly:false,status:'open'};
+ const adapter={readAccount:async()=>({...simulatedSnapshot(a,Date.now()),ordersComplete:true,orders:[order],positions:[{symbol:'BTC',nativeMarketId:1,productKind:'perp',size:'0.01'}]}),readMarket:async()=>{throw Error('Quote must not be requested');},cancel:async(known,id)=>{assert.equal(known,order);cancels++;return {intentId:id,status:'unknown',orderId:order.orderId,transactionId:null,message:'ACK lost'};},reconcile:async()=> 'terminal',dispose(){}};
+ try{
+  const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
+  const request=(path,body)=>fetch(`http://127.0.0.1:${selectedPort}${path}`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const body={operation:'cancel',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),confirmation:'TESTNET',idempotencyKey:'cancel-one',nativeMarketId:1,productKind:'perp',orderId:'456'};
+  assert.equal((await request('/v1/commands',{...body,nativeMarketId:99})).status,400);assert.equal(cancels,0);
+  assert.equal((await request('/v1/commands',body)).status,200);assert.equal((await request('/v1/commands',body)).status,200);assert.equal(cancels,1);
+  const result=await (await request('/v1/reconcile',{accountId:a.id,intentId:'cancel-one'})).json();assert.equal(result.orderTerminal,true);assert.equal(result.accountFlat,false);assert.equal(result.reconciledFlat,undefined);assert.equal(JSON.parse(await readFile(ledgerPath,'utf8')).intents['cancel-one'].orderTerminal,true);
+  const liveRead=adapter.readAccount;adapter.readAccount=async()=>({...await liveRead(),asOf:Date.now()-15001});assert.equal((await request('/v1/reconcile',{accountId:a.id,intentId:'cancel-one'})).status,400);assert.equal(JSON.parse(await readFile(ledgerPath,'utf8')).intents['cancel-one'].reconciledFlat,undefined);
+ }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
+});

@@ -2,7 +2,7 @@ import type {TestnetEntryCommand} from '../draft-execution';
 import Decimal from 'decimal.js';
 import {readHistoryJson} from '../../feed/history-json';
 import {validateRegistry} from './accounts';
-import {accountScope,credentialScope,type ExecutionAccount,type ExecutionSnapshot} from './domain';
+import {accountScope,credentialScope,type ExecutionAccount,type ExecutionSnapshot,type VenueOrder} from './domain';
 import type {LighterKeyVerification} from './testnet-adapters';
 export type LocalServiceProfile='mainnet-read-only'|'testnet';
 export interface LocalAccountRead {account:ExecutionAccount;snapshot:ExecutionSnapshot;verification:LighterKeyVerification}
@@ -30,14 +30,14 @@ export function validateLocalAccounts(value:any,now=Date.now(),profile:LocalServ
   return {account,snapshot:structuredClone(s),verification:structuredClone(v)};
  });
 }
-export interface LocalIntent {intentId:string;accountId:string;scope:string;base:string;nativeMarketId?:number;status:'unknown'|'acknowledged'|'rejected';risk:string|null;reconciledFlat?:boolean;message:string}
+export interface LocalIntent {operation?:'place'|'modify'|'cancel';orderId?:string|null;orderTerminal?:boolean;intentId:string;accountId:string;scope:string;base:string;nativeMarketId?:number;status:'unknown'|'acknowledged'|'rejected';risk:string|null;reconciledFlat?:boolean;message:string}
 function validateIntents(value:unknown,accounts:LocalAccountRead[]):LocalIntent[]{
  if(!Array.isArray(value)||value.length>10000)throw Error('Invalid local intent ledger');
  const result:LocalIntent[]=[];
  for(const r of value){
   const account=accounts.find(a=>a.account.id===r?.accountId)?.account;if(!account)continue;
-  if(!r||typeof r.intentId!=='string'||!/^[-\w:]{1,100}$/.test(r.intentId)||r.scope!==accountScope(account)||r.environment!=='testnet'||!['BTC','ETH'].includes(r.base)||!['unknown','acknowledged','rejected'].includes(r.status)||r.risk!==null&&(typeof r.risk!=='string'||r.risk.length>64||!/^\d+(?:\.\d+)?$/.test(r.risk))||r.nativeMarketId!==undefined&&(!Number.isSafeInteger(r.nativeMarketId)||r.nativeMarketId<0)||r.reconciledFlat!==undefined&&typeof r.reconciledFlat!=='boolean'||r.reconciledFlat===true&&r.risk!==null)throw Error('Invalid local intent identity');
-  result.push({intentId:r.intentId,accountId:r.accountId,scope:r.scope,base:r.base,nativeMarketId:r.nativeMarketId,status:r.status,risk:r.risk,reconciledFlat:r.reconciledFlat,message:r.reconciledFlat?'Authoritative reconciliation confirms terminal orders and a flat account.':r.status==='unknown'?'Outcome unknown. Reconcile this attempt; do not resend.':r.status==='rejected'?'Order rejected; no confirmed protection.':'Transaction submitted; reconcile orders and protection.'});
+  if(!r||typeof r.intentId!=='string'||!/^[-\w:]{1,100}$/.test(r.intentId)||r.scope!==accountScope(account)||r.environment!=='testnet'||!['BTC','ETH'].includes(r.base)||!['unknown','acknowledged','rejected'].includes(r.status)||r.risk!==null&&(typeof r.risk!=='string'||r.risk.length>64||!/^\d+(?:\.\d+)?$/.test(r.risk))||r.nativeMarketId!==undefined&&(!Number.isSafeInteger(r.nativeMarketId)||r.nativeMarketId<0)||r.reconciledFlat!==undefined&&typeof r.reconciledFlat!=='boolean'||r.reconciledFlat===true&&r.risk!==null||r.operation!==undefined&&!['place','modify','cancel'].includes(r.operation)||r.orderTerminal!==undefined&&(typeof r.orderTerminal!=='boolean'||r.operation!=='cancel')||r.orderId!==undefined&&r.orderId!==null&&(typeof r.orderId!=='string'||!/^\d{1,20}$/.test(r.orderId)))throw Error('Invalid local intent identity');
+  result.push({operation:r.operation,orderId:r.orderId,orderTerminal:r.orderTerminal,intentId:r.intentId,accountId:r.accountId,scope:r.scope,base:r.base,nativeMarketId:r.nativeMarketId,status:r.status,risk:r.risk,reconciledFlat:r.reconciledFlat,message:r.operation==='cancel'?(r.orderTerminal?'Native order is terminal; check fills and position.':r.status==='unknown'?'Cancellation outcome unknown. Check status; do not resend.':r.status==='rejected'?'Cancellation rejected.':'Cancellation submitted; wait for authoritative order state.'):r.reconciledFlat?'Authoritative reconciliation confirms terminal orders and a flat account.':r.status==='unknown'?'Outcome unknown. Reconcile this attempt; do not resend.':r.status==='rejected'?'Order rejected; no confirmed protection.':'Transaction submitted; reconcile orders and protection.'});
  }
  if(new Set(result.map(r=>r.intentId)).size!==result.length)throw Error('Duplicate local intent');return result;
 }
@@ -48,8 +48,9 @@ export class LocalReadClient {
  private token='';private generation=0;private abort=new AbortController();private pending:Promise<LocalAccountRead[]>|null=null;
  private entries:LocalAccountRead[]=[];private intents=new Map<string,LocalIntent>();private commandPending=false;
  get submitting(){return this.commandPending;}
- activeIntent(account:ExecutionAccount,base:string){return [...this.intents.values()].find(r=>r.scope===accountScope(account)&&r.base===base&&r.status!=='rejected'&&(r.risk!==null||r.status==='unknown'&&!r.reconciledFlat));}
- private mergeIntents(rows:LocalIntent[]){for(const r of rows){const old=this.intents.get(r.intentId);if(old&&(old.scope!==r.scope||old.accountId!==r.accountId||old.base!==r.base||old.nativeMarketId!==undefined&&old.nativeMarketId!==r.nativeMarketId))throw Error('Local intent identity changed');}if(new Set([...this.intents.keys(),...rows.map(r=>r.intentId)]).size>10000)throw Error('Local intent capacity reached');for(const r of rows)this.intents.set(r.intentId,r);}
+ activeIntent(account:ExecutionAccount,base:string){return [...this.intents.values()].find(r=>r.scope===accountScope(account)&&r.base===base&&r.status!=='rejected'&&(r.risk!==null||r.status==='unknown'&&!r.reconciledFlat&&!(r.operation==='cancel'&&r.orderTerminal)));}
+ orderAttempt(account:ExecutionAccount,orderId:string){return [...this.intents.values()].find(r=>r.scope===accountScope(account)&&r.operation==='cancel'&&r.orderId===orderId&&r.status!=='rejected');}
+ private mergeIntents(rows:LocalIntent[]){for(const r of rows){const old=this.intents.get(r.intentId);if(old&&(old.scope!==r.scope||old.accountId!==r.accountId||old.base!==r.base||old.nativeMarketId!==undefined&&old.nativeMarketId!==r.nativeMarketId||old.operation!==undefined&&old.operation!==r.operation||old.orderId!=null&&old.orderId!==r.orderId))throw Error('Local intent identity changed');}if(new Set([...this.intents.keys(),...rows.map(r=>r.intentId)]).size>10000)throw Error('Local intent capacity reached');for(const r of rows)this.intents.set(r.intentId,this.intents.get(r.intentId)?.orderTerminal?{...r,orderTerminal:true,message:'Native order is terminal; check fills and position.'}:r);}
  constructor(private readonly fetcher:typeof fetch=fetch){}
  get connected(){return Boolean(this.token);}
  get accounts(){return this.entries.map(entry=>structuredClone(entry));}
@@ -74,6 +75,15 @@ export class LocalReadClient {
   const unknown:LocalIntent={intentId:command.idempotencyKey,accountId:entry.account.id,scope:accountScope(entry.account),base:command.plan.base,nativeMarketId:command.nativeMarketId,status:'unknown',risk:'0',message:'Outcome unknown. Reconcile this attempt; do not resend.'};
   this.mergeIntents([unknown]);return this.commandRequest('/v1/commands',command,unknown);
  }
+ async cancelTestnet(account:ExecutionAccount,order:VenueOrder,id:string){
+  const entry=this.find(account),now=Date.now();
+  if(!this.token||this.profileValue!=='testnet'||account.environment!=='testnet'||!entry||this.commandPending||!entry.snapshot.ordersComplete||now<entry.snapshot.asOf||now-entry.snapshot.asOf>15000)throw Error('Fresh authenticated testnet orders are required');
+  const known=entry.snapshot.orders.find(o=>o.orderId===order.orderId&&o.nativeMarketId===order.nativeMarketId&&o.productKind===order.productKind);
+  if(!known||known.accountId!==account.id||known.productKind!=='perp'||!['BTC','ETH'].includes(known.symbol)||!/^\d{1,19}$/.test(known.orderId)||BigInt(known.orderId)>9223372036854775807n)throw Error('Native order cannot be safely canceled');
+  if(this.orderAttempt(account,order.orderId)||this.intents.has(id))throw Error('A cancellation attempt already exists; check its status');
+  const unknown:LocalIntent={operation:'cancel',orderId:known.orderId,intentId:id,accountId:account.id,scope:accountScope(account),base:known.symbol,nativeMarketId:known.nativeMarketId,status:'unknown',risk:null,message:'Cancellation outcome unknown. Check status; do not resend.'};
+  this.mergeIntents([unknown]);return this.commandRequest('/v1/commands',{operation:'cancel',confirmation:'TESTNET',accountId:account.id,scope:accountScope(account),credentialScope:credentialScope(account),nativeMarketId:known.nativeMarketId,productKind:known.productKind,orderId:known.orderId,idempotencyKey:id},unknown);
+ }
  async reconcileTestnet(intent:LocalIntent){
   if(!this.token||this.profileValue!=='testnet'||this.commandPending||!this.entries.some(e=>e.account.id===intent.accountId&&accountScope(e.account)===intent.scope))throw Error('Reconnect this exact testnet account before reconciliation');
   return this.commandRequest('/v1/reconcile',{accountId:intent.accountId,intentId:intent.intentId},intent);
@@ -86,7 +96,7 @@ export class LocalReadClient {
     const parsed=new Response(response.body,{status:200,headers:response.headers});
     await readHistoryJson(parsed,signal,32*1024,value=>{const v=value as any;if(v?.admission!=='not-recorded'||v.intentId!==fallback.intentId||v.accountId!==fallback.accountId)throw Error('Unproven rejection');return true;});
     if(generation!==this.generation)throw Error('Execution session changed');
-    const rejected:LocalIntent={...fallback,status:'rejected',risk:null,message:'Entry rejected before dispatch. Refresh and review the draft.'};this.mergeIntents([rejected]);return rejected;
+    const rejected:LocalIntent={...fallback,status:'rejected',risk:null,message:'Command rejected before dispatch. Refresh and review.'};this.mergeIntents([rejected]);return rejected;
    }
    const {payload}=await readHistoryJson(response,signal,32*1024,value=>{const rows=validateIntents([value],accounts);if(rows.length!==1||rows[0].intentId!==fallback.intentId)throw Error('Wrong command result');return rows[0];});
    if(generation!==this.generation)throw Error('Execution session changed');this.mergeIntents([payload]);return {...payload};

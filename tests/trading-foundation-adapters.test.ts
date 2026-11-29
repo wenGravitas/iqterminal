@@ -188,3 +188,9 @@ it('constructs attached native IOC protection without dropping children or chang
  for(const change of [{kind:'limit'},{reduceOnly:true},{protection:{stop:{...entry.protection.stop,clientOrderId:entry.clientOrderId}}},{protection:{stop:{...entry.protection.stop,price:'98000'}}}])await expect(adapter.submit({...entry,...change} as OrderIntent)).rejects.toThrow();
  expect(sent).not.toHaveBeenCalled();adapter.dispose();
 });
+
+it('reconciles cancellation by exact native order ID when external orders share client index zero',async()=>{
+ const account=real(2),base={client_order_index:'0',owner_account_index:(account.identity as any).accountIndex,market_kind:'perps',market_symbol:'BTC',market_index:1};
+ const adapter=new LighterTestnetAdapter(account,async()=>({code:200,orders:[{...base,order_index:'12',status:'canceled'},{...base,order_index:'13',status:'open'}]}),lighterFetch(account));
+ expect(await adapter.reconcile('0','BTC',1,'perp','12')).toBe('terminal');expect(await adapter.reconcile('0','BTC',1,'perp','13')).toBe('unknown');expect(await adapter.reconcile('0','BTC',1,'perp','14')).toBe('unknown');adapter.dispose();
+});

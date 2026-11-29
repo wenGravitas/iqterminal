@@ -3,7 +3,7 @@ import {LocalReadClient,type LocalServiceProfile,type LocalIntent} from './found
 import {validateAccount} from './foundation/accounts';
 import {OrderDraftStore, type DraftData} from './order-draft';
 import {FoundationAccountClient} from './foundation/client';
-import type {ExecutionAccount, BaseAsset} from './foundation/domain';
+import type {ExecutionAccount, BaseAsset, VenueOrder} from './foundation/domain';
 import {
   isEvmAddress, normalizeAddress, TRADING_DEFAULTS, TRADING_SNAPSHOT_KEY,
   type OrderAttempt, type OrderIntent, type TradingNetwork, type TradingSnapshot,
@@ -165,6 +165,33 @@ export class TradingController {
   async reconcileExecutionAttempt(){
     const selected=this.executionValue;if(this.fixtureMode||!selected)throw Error('Reconciliation is unavailable');
     const attempt=this.localRead.activeIntent(selected.account,selected.base);if(!attempt)throw Error('No unresolved entry attempt');
+    const request=this.localRead.reconcileTestnet(attempt);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
+  }
+  cancellationReason(order:VenueOrder):string|null {
+    const selected=this.executionValue;
+    if(this.fixtureMode)return 'Signing is disabled in diagnostic fixture mode';
+    if(!selected||selected.account.environment!=='testnet'||selected.account.identity.venue!=='lighter'||!selected.authenticated||!this.localRead.connected||this.localRead.profile!=='testnet')return 'Connect this Lighter testnet account';
+    if(this.localRead.submitting)return 'An execution request is in progress';
+    const snapshot=selected.data?.snapshot,now=Date.now();
+    const verification=this.localRead.find(selected.account)?.verification;if(!verification||verification.verifiedAt>now||now-verification.verifiedAt>30000||verification.validUntil!==0&&verification.validUntil*1000<=now)return 'Refresh authenticated key verification';
+    if(!snapshot?.ordersComplete||now<snapshot.asOf||now-snapshot.asOf>15000)return 'Refresh authenticated working orders';
+    if(order.accountId!==selected.account.id||order.productKind!=='perp'||!['BTC','ETH'].includes(order.symbol)||!Number.isSafeInteger(order.nativeMarketId)||!/^\d{1,19}$/.test(order.orderId)||BigInt(order.orderId)>9223372036854775807n)return 'Unsupported native cancellation identity';
+    if(!snapshot.orders.some(o=>o.orderId===order.orderId&&o.nativeMarketId===order.nativeMarketId&&o.productKind===order.productKind))return 'Order is no longer in the authenticated snapshot';
+    return this.localRead.orderAttempt(selected.account,order.orderId)?'Cancellation already attempted; check its status':null;
+  }
+  cancellationAttempt(order:VenueOrder){return this.executionValue?this.localRead.orderAttempt(this.executionValue.account,order.orderId):undefined;}
+  prepareCancellation(order:VenueOrder){
+    const reason=this.cancellationReason(order);if(reason)throw Error(reason);
+    return {account:structuredClone(this.executionValue!.account),order:structuredClone(order),generation:this.draft.state.generation,session:this.localReadGeneration,id:`cancel-${crypto.randomUUID()}`};
+  }
+  async cancelReviewedOrder(review:ReturnType<TradingController['prepareCancellation']>){
+    if(review.generation!==this.draft.state.generation||review.session!==this.localReadGeneration)throw Error('Execution account or session changed; review cancellation again');
+    const reason=this.cancellationReason(review.order);if(reason)throw Error(reason);
+    const request=this.localRead.cancelTestnet(this.executionValue!.account,review.order,review.id);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
+  }
+  async reconcileCancellation(order:VenueOrder){
+    if(this.fixtureMode)throw Error('Reconciliation is disabled in diagnostic fixture mode');
+    const attempt=this.cancellationAttempt(order);if(!attempt)throw Error('No cancellation attempt');
     const request=this.localRead.reconcileTestnet(attempt);this.publish();try{return await request;}finally{this.publish();void this.refreshExecution();}
   }
   private executionClient = new FoundationAccountClient();
