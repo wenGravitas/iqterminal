@@ -1,5 +1,7 @@
 # Historical storage candidate
 
+[Integrated seven-fix review candidate and exact validation](history-integration-candidate.md).
+
 The storage audit, sizing model, architecture decision, backend candidate and migration guide live in the companion repository on `feature/tiered-history-storage`:
 
 - [Audit](https://github.com/wenGravitas/iqterminal-server/blob/feature/tiered-history-storage/docs/storage/audit.md)
