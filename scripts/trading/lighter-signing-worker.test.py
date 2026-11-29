@@ -65,6 +65,24 @@ class BridgeConformance(unittest.TestCase):
                 "baseAmount": "1000", "price": "1000000", "isAsk": False, "kind": "limit", "reduceOnly": False,
                 "triggerPrice": "0", "expiresAt": 2_000_000, **changes}
 
+    def test_target_only_uses_one_native_oto_group_for_each_entry_kind_and_side(self):
+        for short in (False, True):
+            for kind in ("ioc", "limit", "post-only"):
+                with self.subTest(short=short, kind=kind):
+                    target = {"clientOrderIndex": "23", "triggerPrice": "900000" if short else "1100000", "price": "910000" if short else "1090000"}
+                    calls, result = self.execute(self.command(kind=kind, isAsk=short, protection={"target": target}))
+                    self.assertEqual([name for name, _ in calls], ["configure", "group", "close"])
+                    group = calls[1][1]
+                    self.assertEqual(group["grouping_type"], 1)
+                    self.assertEqual(len(group["orders"]), 2)
+                    parent, child = group["orders"]
+                    self.assertEqual(child["Type"], 5)
+                    self.assertEqual(child["BaseAmount"], 0)
+                    self.assertEqual(child["ReduceOnly"], 1)
+                    self.assertEqual(child["IsAsk"], int(not short))
+                    self.assertGreater(child["OrderExpiry"], 0)
+                    self.assertEqual(parent["OrderExpiry"], 0 if kind == "ioc" else child["OrderExpiry"])
+
     def test_attached_entry_uses_one_native_group_with_reduce_only_children(self):
         protection = {"stop": {"clientOrderIndex": "22", "triggerPrice": "990000", "price": "980000"},
                       "target": {"clientOrderIndex": "23", "triggerPrice": "1100000", "price": "1090000"}}
