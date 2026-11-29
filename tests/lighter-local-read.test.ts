@@ -165,3 +165,13 @@ it('imports one exact durable entry control and refuses changed or ambiguous ori
  state.intents=[record,{...record,intentId:'duplicate'}] as any;await client.refresh();expect(client.entryControl(a,1)).toBeUndefined();client.disconnect();
  const forged=new LocalReadClient(async()=>new Response(JSON.stringify({...state,intents:[{...record,entryPlan:{...plan,stop:'99900'}}]})));await expect(forged.connect(token,'testnet')).rejects.toThrow();
 });
+
+it('retains exclusive unknown-loss ownership across bases and rejects changed authorization',async()=>{
+ const state=testnetResponse(),a=state.accounts[0].account;
+ const authorization={authorizationKind:'unprotected-exclusive',acknowledgedUnknownLoss:true,id:'ticket-exclusive',version:0,base:'BTC',side:'buy',entry:'100000',size:'0.001',targets:[],slippageBps:'10',maxDriftBps:'50',maxDelayMs:30000,createdAt:Date.now()};
+ const record:any={...intentResult(),intentId:'exclusive',operation:'place',risk:null,reservationKind:'unprotected-exclusive',entryAuthorization:authorization,planId:authorization.id,execution:{side:'buy',price:'100000',size:'0.001',reduceOnly:false}};
+ state.intents=[record] as any;const client=new LocalReadClient(async()=>new Response(JSON.stringify(state)));
+ await client.connect(token,'testnet');expect(client.activeIntent(a,'ETH')).toMatchObject({intentId:'exclusive',risk:null});expect(client.entryControl(a,1)).toBeUndefined();
+ state.intents=[{...record,entryAuthorization:{...authorization,size:'0.002'},execution:{...record.execution,size:'0.002'}}] as any;await expect(client.refresh()).rejects.toThrow();expect(client.activeIntent(a,'ETH')).toBeDefined();
+ state.intents=[{...record,reconciledFlat:true}] as any;await client.refresh();expect(client.activeIntent(a,'ETH')).toBeUndefined();client.disconnect();
+});
