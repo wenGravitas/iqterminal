@@ -48,5 +48,13 @@ test('explicit staging transport loads OI history through the real worker and re
  await expect.poll(()=>page.evaluate(({id,target})=>(window as any).__terminal.panels.get(id).openInterestData.viewFrame().lines.get('binance').points.some((p:any)=>p.time>=target.from&&p.time<target.to&&p.value!==null),{id,target})).toBe(true);
  expect(targetCalls()).toHaveLength(1);
  expect(await page.evaluate(({id,target})=>(window as any).__terminal.panels.get(id).openInterestData.history.observations(['binance'],target.from,target.to).map((r:any)=>[r.sourceTimeMs,r.valueDecimal,r.epoch]),{id,target})).toEqual(before);
+ // Seed an exhausted-budget status at the UI seam; the retry below travels
+ // through the real FeedClient/worker and the deterministic HTTP route.
+ await page.evaluate(({id,target})=>{const p=(window as any).__terminal.panels.get(id);p.openInterestData.receive({type:'raw-open-interest-history-status',ids:[],range:{...target,venues:['binance','hyperliquid','bybit']},state:'unavailable',reason:'retry-budget'});},{id,target});
+ await page.locator('#connection-status-trigger').click();
+ const retry=page.locator('#connection-status-popover').getByRole('button',{name:'Retry OI history',exact:true});await expect(retry).toBeVisible();
+ await page.screenshot({path:'artifacts/history-integration-oi-retry.png'});
+ const retryCalls=calls.length;offline=false;await retry.click();await expect.poll(()=>calls.length).toBeGreaterThan(retryCalls);
+ await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).openInterestData.historyRecovery()?.loading??false,id)).toBe(false);
  expect(errors).toEqual([]);
 });

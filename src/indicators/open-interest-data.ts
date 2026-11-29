@@ -236,7 +236,7 @@ export class OpenInterestDataController {
   setViewport(from:number,to:number) {
     if(!this.historyEnabled||this.dead||!Number.isFinite(from)||!Number.isFinite(to)||from>=to)return;
     from=Math.max(1,Math.floor(from));to=Math.ceil(to);if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to))return;
-    if(this.viewport?.from!==from||this.viewport.to!==to)this.historyStatuses.clear();this.viewport={from,to};
+    if(this.viewport?.from!==from||this.viewport.to!==to){this.historyStatuses.clear();this.retryPending=false;}this.viewport={from,to};
     if(!this.subscribed)return;
     const resident=new Set(this.history.retainedWindows().filter(w=>w.resident).map(w=>w.key));
     const known=[...this.historyCoverage].filter(([key,c])=>resident.has(key)&&!c.retryable).map(([key])=>key).sort().slice(0,OI_HISTORY_CLIENT_LIMITS.windows);
@@ -257,6 +257,20 @@ export class OpenInterestDataController {
   }
   viewFrame() { return this.frameCache ?? this.buildFrame(); }
 
+  private retryPending=false;private lastRetry=-Infinity;
+  historyRecovery(){
+    if(this.dead||!this.subscribed||!this.historyEnabled||!this.viewport)return;
+    const range=this.viewport,statuses=[...this.historyStatuses.values()].filter(s=>s.range.from<range.to&&s.range.to>range.from);
+    const limited=this.history.conflicts(this.settings.venues,range.from,range.to).length>0||statuses.some(s=>/capacity|limit|conflict|integrity|invalid/i.test(s.reason??''));
+    const loading=this.retryPending||statuses.some(s=>s.state==='loading');
+    const partial=statuses.some(s=>s.state!=='ready')||[...this.historyCoverage.values()].some(c=>c.partial&&c.from<range.to&&c.to>range.from);
+    if(!loading&&!partial)return;
+    const generation=this.generation,viewportKey=this.viewportRequestKey;
+    return {label:'Retry OI history',loading,message:limited?'OI history is limited or conflicted. Narrow the range or inspect source coverage.':loading?'OI history is loading; displayed observations are retained.':'Some OI history is unavailable or partial. Retry checks the supported range.',
+      run:limited||loading?undefined:()=>{if(this.dead||generation!==this.generation||viewportKey!==this.viewportRequestKey||!this.subscribed||this.retryPending||this.now()-this.lastRetry<1000)return;
+       this.lastRetry=this.now();this.retryPending=true;this.feed.retryRawOpenInterestHistory(`raw-open-interest:${this.chartId}:${this.instanceId}`);}};
+  }
+
   diagnostics() {
     return { demanded: this.dataDemand, hostVisible: this.hostVisible, subscribed: this.subscribed, feedError: this.feedError,
       retainedObservations: this.history.diagnostics().retained, contextRevision: this.contextRevision, dataRevision: this.dataRevision,
@@ -275,7 +289,7 @@ export class OpenInterestDataController {
     const desired = this.dataDemand && this.hostVisible && !document.hidden && supported;
     if (desired === this.subscribed) return;
     if (this.release) { this.subscriptionStops++; this.release(); }
-    this.release = undefined; this.subscribed = desired; const generation = ++this.generation;
+    this.release = undefined; this.subscribed = desired; const generation = ++this.generation;this.retryPending=false;
     if (!desired) { this.feedError = ''; this.registry.markUnavailable(this.instanceId, 'Open Interest data demand is paused.'); this.frameCache = undefined; return; }
     this.subscriptionStarts++;
     this.release = this.feed.subscribeRawOpenInterest(`raw-open-interest:${this.chartId}:${this.instanceId}`, { venues: [...RAW_OPEN_INTEREST_VENUES] }, event => {
@@ -286,6 +300,7 @@ export class OpenInterestDataController {
   }
 
   private receive(event: RawOpenInterestEvent) {
+    if(event.type==='raw-open-interest-history'||event.type==='raw-open-interest-history-status'&&event.state!=='loading')this.retryPending=false;
     if(event.type==='raw-open-interest-history-status') {
       if(!this.historyEnabled)return;this.historyStatuses.set(oiHistoryKey(event.range),{range:event.range,state:event.state,reason:event.reason});
       while(this.historyStatuses.size>16)this.historyStatuses.delete(this.historyStatuses.keys().next().value!);

@@ -365,6 +365,7 @@ export class CandlePanel implements IContentRenderer {
   private emptyObjectsMessage = document.createElement('p');
   private chart = document.createElement('div');
   private chartFooter = document.createElement('footer');
+  private historyRecoveryNotice=document.createElement('div');
   private toolbar = document.createElement('div');
   private toolbarCue = document.createElement('button');
   private depthNotice = document.createElement('div');
@@ -1235,7 +1236,8 @@ export class CandlePanel implements IContentRenderer {
       tool => this.setDrawingTool(tool), () => { this.engine?.drawings.setEraser(!this.engine.drawings.erasing()); this.syncDrawingActions(); },
       value => { this.selection = { ...this.selection, floatingDrawingToolbar: value }; this.params.api.updateParameters(this.selection); this.save(); },
       () => this.closeDrawingFlyout(), `floating-drawing-toolbar-${params.api.id}`);
-    this.chartFooter.append(this.heatmapControls.notice, this.orderWallsControls.notice, this.statusNode);
+    this.historyRecoveryNotice.hidden=true;this.historyRecoveryNotice.setAttribute("role","status");
+    this.chartFooter.append(this.heatmapControls.notice, this.orderWallsControls.notice, this.statusNode,this.historyRecoveryNotice);
     this.chartFooterObserver = new MutationObserver(() => this.syncChartFooterVisibility());
     this.chartFooterObserver.observe(this.chartFooter, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden','title','data-state'], characterData:true });
     this.syncChartFooterVisibility();
@@ -3659,12 +3661,12 @@ export class CandlePanel implements IContentRenderer {
   private syncCvd() {
     if (!this.engine || this.dead) return;
     const instance=this.nativeIndicator(CVD_ID);
-    if(!instance){const pane=this.cvdView?.paneElement();this.cvdView?.dispose();this.cvdView=undefined;if(pane)this.compositionPlacement?.cleanupPaneIfUnshared(pane);this.cvdData?.dispose();this.cvdData=undefined;return;}
-    if(!this.cvdData)this.cvdData=new CvdDataController(this.params.api.id,instance.instanceId,this.feed,this.outputRegistry,instance.settings,this.selection);
+    if(!instance){const pane=this.cvdView?.paneElement();this.cvdView?.dispose();this.cvdView=undefined;if(pane)this.compositionPlacement?.cleanupPaneIfUnshared(pane);this.cvdData?.dispose();this.cvdData=undefined;this.syncHistoryRecovery();return;}
+    if(!this.cvdData){this.cvdData=new CvdDataController(this.params.api.id,instance.instanceId,this.feed,this.outputRegistry,instance.settings,this.selection);this.cvdData.subscribeRecovery(()=>this.syncHistoryRecovery());}
     else this.cvdData.configure(instance.settings,this.selection);
     this.cvdData.setHostCandles(this.candles);
     this.cvdData.setDataDemand(instance.visible||this.demandedCvdProviders.has(instance.instanceId));
-    this.cvdData.setHostVisible(this.visible);
+    this.cvdData.setHostVisible(this.visible);this.syncHistoryRecovery();
     if(!instance.visible){const pane=this.cvdView?.paneElement();this.cvdView?.dispose();this.cvdView=undefined;if(pane)this.compositionPlacement?.cleanupPaneIfUnshared(pane);return;}
     if(!this.cvdView){
       const paneId=instance.paneId??compositionPaneId(instance.instanceId),paneIndex=this.compositionPlacement?.resolveManagedPaneIndex(paneId,instance.instanceId)??-1;
@@ -3688,15 +3690,15 @@ export class CandlePanel implements IContentRenderer {
     if (!instance) {
       const pane = this.openInterestView?.paneElement(); if (this.openInterestView) this.unbindIndicatorHintRoot(this.openInterestView.controls.dialog); this.openInterestView?.dispose(); this.openInterestView = undefined;
       if (pane) this.compositionPlacement?.cleanupPaneIfUnshared(pane);
-      this.openInterestData?.dispose(); this.openInterestData = undefined; this.hiddenOpenInterestControls?.dispose(); this.hiddenOpenInterestControls = undefined;
+      this.openInterestData?.dispose(); this.openInterestData = undefined; this.hiddenOpenInterestControls?.dispose(); this.hiddenOpenInterestControls = undefined;this.syncHistoryRecovery();
       return;
     }
-    if (!this.openInterestData) this.openInterestData = new OpenInterestDataController(this.params.api.id, instance.instanceId,
-      this.feed, this.outputRegistry, instance.settings, this.selection);
+    if (!this.openInterestData){this.openInterestData = new OpenInterestDataController(this.params.api.id, instance.instanceId,
+      this.feed, this.outputRegistry, instance.settings, this.selection);this.openInterestData.subscribe(()=>this.syncHistoryRecovery());}
     else this.openInterestData.configure(instance.settings, this.selection);
     this.openInterestData.setHostCandles(this.candles);
     this.openInterestData.setDataDemand(instance.visible || this.demandedOpenInterestProviders.has(instance.instanceId));
-    this.openInterestData.setHostVisible(this.visible);
+    this.openInterestData.setHostVisible(this.visible);this.syncHistoryRecovery();
     this.updateOpenInterestHistoryViewport();
     if (!instance.visible) {
       const pane = this.openInterestView?.paneElement(); if (this.openInterestView) this.unbindIndicatorHintRoot(this.openInterestView.controls.dialog); this.openInterestView?.dispose(); this.openInterestView = undefined;
@@ -6046,6 +6048,18 @@ export class CandlePanel implements IContentRenderer {
     this.syncPaneLoadingStates();
     if(this.statusNode.parentElement!==this.chartFooter)this.chartFooter.append(this.statusNode);
     this.statusNode.hidden = !text;
+    this.syncChartFooterVisibility();
+  }
+
+  private syncHistoryRecovery(){
+    if(this.dead)return;
+    const states=[this.cvdData?.historyRecovery(),this.openInterestData?.historyRecovery()].filter(s=>s!==undefined);
+    this.historyRecoveryNotice.replaceChildren(...states.map(state=>{
+      const row=document.createElement('div'),text=document.createElement('span');text.textContent=state.message;row.append(text);
+      if(state.run){const button=document.createElement('button');button.type='button';button.textContent=state.label;button.onclick=()=>{state.run?.();this.syncHistoryRecovery();};row.append(button);}return row;
+    }));
+    this.historyRecoveryNotice.hidden=!states.length;
+    this.historyRecoveryNotice.dataset.state=states.some(s=>s.loading)?'loading':'unavailable';
     this.syncChartFooterVisibility();
   }
 

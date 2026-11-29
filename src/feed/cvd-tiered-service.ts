@@ -47,7 +47,7 @@ export class TieredCvdService {
   if(!this.clients.size&&this.timer){clearInterval(this.timer);this.timer=undefined;}
  }
  ack(id:string,generation:number,batchId:number){const c=this.clients.get(id);if(c?.generation===generation&&c.inFlight===batchId){c.inFlight=undefined;this.flush();}}
- retry(id:string){const c=this.clients.get(id);if(!c?.viewport)return;for(const source of c.request.sources){this.polls.delete(source);this.repairs.delete(source);const t=c.tasks.get(source);if(t){t.done=false;t.turns=0;t.started=this.clock();t.bytes=this.received();t.retries=0;t.retryAt=0;}}this.tick();}
+ retry(id:string){const c=this.clients.get(id);if(!c?.viewport)return;if(this.background?.client===c){for(const source of c.request.sources)this.retain(c,source,'awaiting','Retrying history…');this.flush();return;}for(const source of c.request.sources){this.polls.delete(source);this.repairs.delete(source);const t=c.tasks.get(source);if(t){t.done=false;t.turns=0;t.started=this.clock();t.bytes=this.received();t.retries=0;t.retryAt=0;}this.retain(c,source,'awaiting','Retrying history…');}this.flush();this.tick();}
  setOnline(value:boolean){this.online=value;if(!value){this.poll?.abort.abort();this.background?.abort.abort();this.repair?.abort.abort();for(const c of this.clients.values())for(const source of c.request.sources)this.retain(c,source,'stale','Network offline; recorded history retained.');this.flush();}else{for(const s of this.polls.values())s.next=0;this.tick();}}
  private received(){return this.owner.activity().receivedBytes;}
  private active(){return this.owner.activity().active;}

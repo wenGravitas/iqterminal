@@ -138,6 +138,23 @@ export class CvdDataController {
     return '';
   }
 
+  private recoveryListeners=new Set<()=>void>();
+  subscribeRecovery(listener:()=>void){this.recoveryListeners.add(listener);return ()=>this.recoveryListeners.delete(listener);}
+  private notifyRecovery(){for(const listener of this.recoveryListeners)listener();}
+  private retryPending=false;private lastRetry=-Infinity;
+  historyRecovery(){
+    if(this.dead||!this.release||!this.feed.tieredCvdEnabled?.())return;
+    const sources=this.settings.sources.map(id=>this.model.sources.get(id));
+    const message=sources.map(s=>s?.message??'').filter(Boolean).join(' ');
+    const limited=/capacity|limit|conflict|integrity|anchor is after/i.test(message);
+    const loading=this.retryPending||sources.some(s=>s?.status==='awaiting');
+    if(!loading&&!limited&&!this.coverageSummary())return;
+    const generation=this.generation,viewportKey=this.historyViewportKey;
+    return {label:'Retry CVD',loading,message:limited?'CVD history is limited or conflicted. Narrow the range or inspect source coverage.':loading?'CVD history is loading; displayed observations are retained.':this.coverageSummary(),
+      run:limited||loading?undefined:()=>{if(this.dead||generation!==this.generation||viewportKey!==this.historyViewportKey||!this.release||this.retryPending||this.now()-this.lastRetry<1000)return;
+       this.lastRetry=this.now();this.retryPending=true;this.feed.retryCvd(`cvd:${this.chartId}:${this.instanceId}`);}};
+  }
+
   demandDiagnostics() {
     return { demanded: this.dataDemand, hostVisible: this.hostVisible, subscribed: Boolean(this.release), requestKey: this.requestKey,
       sourceCount: this.model.sources.size, outputCount: this.publishedIds.size, contextRevision: this.contextRevision,
@@ -148,7 +165,7 @@ export class CvdDataController {
   dispose() {
     if (this.dead) return;
     this.dead = true;
-    this.release?.(); this.release = undefined; this.listeners.clear();
+    this.release?.(); this.release = undefined; this.listeners.clear();this.recoveryListeners.clear();
     this.registry.releaseOwner(this.instanceId, 'Multi-Venue CVD was removed.');
     this.model.clear();
   }
@@ -160,7 +177,7 @@ export class CvdDataController {
     if (key === this.requestKey) return;
     if(this.release)this.subscriptionStops++;
     this.release?.(); this.release = undefined;
-    this.requestKey = key; const generation = ++this.generation;
+    this.requestKey = key; const generation = ++this.generation;this.retryPending=false;
     this.historyViewportKey='';
     this.model.clear();
     if (!key) {
@@ -179,16 +196,18 @@ export class CvdDataController {
   private syncHistoryViewport(){
     if(!this.release||!this.hostTimes.length||this.hostInterval!==this.series.interval||!this.feed.tieredCvdEnabled?.())return;
     const stepMs=duration[this.series.interval],from=Math.floor(this.hostTimes[0]!/stepMs)*stepMs,to=Math.ceil((this.hostTimes.at(-1)!+stepMs)/stepMs)*stepMs,key=JSON.stringify([from,to,stepMs]);
-    if(key===this.historyViewportKey)return;this.historyViewportKey=key;this.feed.setCvdViewport(`cvd:${this.chartId}:${this.instanceId}`,{from,to,stepMs});
+    if(key===this.historyViewportKey)return;this.historyViewportKey=key;this.retryPending=false;this.feed.setCvdViewport(`cvd:${this.chartId}:${this.instanceId}`,{from,to,stepMs});
   }
 
   private receive(event: CvdEvent) {
-    let full = false, changedFrom = Infinity, changed = false;
+    const retryFinished=this.retryPending&&event.series.some(s=>s.status!=='awaiting');if(retryFinished)this.retryPending=false;
+    let full = false, changedFrom = Infinity, changed = false, recoveryChanged=retryFinished;
     for (const series of event.series) {
       const previous = this.model.sources.get(series.source);
       const stateChanged=!previous||previous.status!==series.status||!sameCvdCoverage(previous.coverage,series.coverage)
         ||previous.removeBefore!==series.removeBefore||previous.stepMs!==series.stepMs;
       const pointsChanged=!previous||changedCvdPoints(previous.points,series.points,series.snapshot);
+      recoveryChanged ||= previous?.message!==series.message;
       if(!stateChanged&&!pointsChanged){
         // Keep source diagnostics current without making an as-of-only or
         // repeated failure poll redraw/project the chart.
@@ -201,10 +220,11 @@ export class CvdDataController {
       if(pointsChanged&&!series.snapshot)changedFrom=Math.min(changedFrom,changedCvdPointStart(previous?.points??[],series.points));
       this.model.update(series);
     }
-    if(!changed)return;
+    if(!changed){if(recoveryChanged)this.notifyRecovery();return;}
     this.dataRevision++;
     this.model.derive(this.settings, this.settings.units);
     this.publishOutputs(full || changedFrom === Infinity, changedFrom);
+    this.notifyRecovery();
     for (const listener of [...this.listeners]) listener(event);
   }
 
