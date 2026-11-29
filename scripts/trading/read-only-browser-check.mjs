@@ -1,24 +1,34 @@
 /** Explicit fixture adapter; exercises Chromium's real loopback CORS boundary. */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {createStagingStaticServer,stagingUpstreams} from '../staging-static-server.mjs';
 import {chromium} from '@playwright/test';
 import {createLighterReadOnlyService} from './testnet-service.mjs';
 import {rehearsalAccounts,simulatedSnapshot} from '../../src/trading/foundation/simulator.ts';
 const directory=await mkdtemp(join(tmpdir(),'iq-read-browser-'));
-const web=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Isolated service boundary check</title>');});
+const compiled=process.env.IQ_READ_BROWSER_COMPILED==='1';
+await writeFile(join(directory,'release.json'),JSON.stringify({fixture:true,source:'local-candidate-check'}));
+const web=compiled?createStagingStaticServer({staticRoot:'dist',releaseFile:join(directory,'release.json'),routes:[],upstreams:stagingUpstreams('pi')}):createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Isolated service boundary check</title>');});
 let service,browser,mutations=0;
 try{
- await new Promise(resolve=>web.listen(0,'127.0.0.1',resolve));
+ await new Promise(resolve=>web.listen(compiled?4173:0,'127.0.0.1',resolve));
  const origin=`http://127.0.0.1:${web.address().port}`;
  const account={...rehearsalAccounts()[2],environment:'mainnet',mode:'read-only'};
  const token='explicit-fixture-browser-boundary-token';
- service=await createLighterReadOnlyService({configuration:{accounts:[account],credentialEnvs:{[account.id]:'FIXTURE_ONLY'}},token,origin,port:19947,ledgerPath:join(directory,'ledger.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>({verifyCredential:async()=>({accountIndex:account.identity.accountIndex,apiKeyIndex:account.identity.apiKeyIndex}),readAccount:async()=>({...simulatedSnapshot(account,Date.now()),permission:'read-only'}),submit:async()=>{mutations++;},dispose(){}})});
+ service=await createLighterReadOnlyService({configuration:{accounts:[account],credentialEnvs:{[account.id]:'FIXTURE_ONLY'}},token,origin,port:compiled?8790:19947,ledgerPath:join(directory,'ledger.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>({verifyCredential:async()=>({accountIndex:account.identity.accountIndex,apiKeyIndex:account.identity.apiKeyIndex,verifiedAt:Date.now(),validUntil:0,marketIds:[0,1],series:[],allowedIps:[]}),readAccount:async()=>({...simulatedSnapshot(account,Date.now()),permission:'read-only',fillsComplete:false}),submit:async()=>{mutations++;},dispose(){}})});
  const endpoint=`http://127.0.0.1:${service.server.address().port}`;
  browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--ozone-platform=headless']});
  const page=await browser.newPage();await page.goto(origin);
+ if(compiled){
+  await page.locator('button#trading-accounts').click();
+  await page.getByText('Lighter authenticated account reads',{exact:true}).click();
+  await page.getByLabel('Lighter read-only service token',{exact:true}).fill(token);
+  await page.getByRole('button',{name:'Connect Lighter account reads',exact:true}).click();
+  await page.getByText('Authenticated Lighter mainnet reads connected · ticket execution remains locked',{exact:true}).waitFor({timeout:10000}).catch(async error=>{console.error(await page.locator('.tf-service').allTextContents());throw error;});
+ }
  const result=await page.evaluate(async({endpoint,token})=>{
   const request=(path,method='GET',auth=token)=>fetch(endpoint+path,{method,headers:{Authorization:`Bearer ${auth}`,'Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})});
   const read=await request('/v1/accounts');const data=await read.json();
@@ -27,5 +37,5 @@ try{
  assert.deepEqual(result,{status:200,environment:'mainnet',enabled:false,permission:'read-only',unauthorized:403,mutation:403});
  await page.goto(origin.replace('127.0.0.1','localhost'));
  assert.equal(await page.evaluate(async endpoint=>{try{await fetch(endpoint+'/v1/accounts',{headers:{Authorization:'Bearer explicit-fixture-browser-boundary-token'}});return false;}catch{return true;}},endpoint),true);
- assert.equal(mutations,0);console.log(JSON.stringify({fixture:true,browser:browser.version(),...result,wrongOriginBlocked:true,mutations}));
+ assert.equal(mutations,0);console.log(JSON.stringify({fixture:true,compiledUI:compiled,browser:browser.version(),...result,wrongOriginBlocked:true,mutations}));
 }finally{await browser?.close();await service?.close();await new Promise(resolve=>web.close(resolve));await rm(directory,{recursive:true,force:true});}
