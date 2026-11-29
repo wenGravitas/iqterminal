@@ -161,6 +161,8 @@ test('private HTTPS origin is checked before REST and WebSocket loopback forward
 test('server and Pi route presets stay loopback-only and retain separate live/history targets', () => {
   const server = stagingUpstreams('server', {}), pi = stagingUpstreams('pi', {});
   assert.equal(new URL(server.current).port, '18780');
+  assert.equal(new URL(server.publicMarkets).port, '18910');
+  assert.equal(new URL(pi.publicMarkets).port, '18780');
   assert.equal(new URL(server.wallHistory).port, '18892');
   assert.equal(new URL(pi.current).port, '18781');
   assert.equal(new URL(pi.history).port, '18780');
