@@ -17,7 +17,7 @@ import Decimal from 'decimal.js';
 import { validateRegistry } from '../../src/trading/foundation/accounts.ts';
 import { accountScope, credentialScope } from '../../src/trading/foundation/domain.ts';
 import { HyperliquidTestnetAdapter, LighterTestnetAdapter, LighterAuthenticatedReadAdapter, PreDispatchRejectedError, lighterModificationTerms, validateNativeProtection } from '../../src/trading/foundation/testnet-adapters.ts';
-import { previewAllocation, validateProtectedIocPrice } from '../../src/trading/foundation/risk.ts';
+import { previewAllocation, allocateUnprotectedEntry, validateProtectedIocPrice } from '../../src/trading/foundation/risk.ts';
 
 export function validateConfiguration(configuration){return validateServiceConfiguration(configuration,'testnet');}
 function validateServiceConfiguration(configuration,profile) {
@@ -163,7 +163,10 @@ async function createExecutionService({ profile, configuration, token, origin = 
   let commandLane = Promise.resolve();
   const host = `127.0.0.1:${port}`;
   async function command(body) {
-    const { operation, accountId, idempotencyKey, plan, orderId } = body;
+    const { operation, accountId, idempotencyKey, orderId } = body;
+    const exclusive=body.entryAuthorization!==undefined;
+    if(exclusive&&(body.plan!==undefined||operation!=='place'||body.reduceOnly===true))throw Error('Exclusive entry cannot mix protected plans or management commands');
+    const plan=exclusive?retainedUnprotectedEntry(body.entryAuthorization):body.plan;
     if (!['place', 'modify', 'cancel'].includes(operation) || body.confirmation !== 'TESTNET'
       || typeof idempotencyKey !== 'string' || !/^[\w:-]{1,100}$/.test(idempotencyKey)) throw Error('A scoped testnet command, confirmation and unique idempotency key are required');
     const account = configuration.accounts.find(a => a.id === accountId), adapter = adapters.get(accountId);
@@ -208,7 +211,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
       if (account.identity.venue === 'lighter' && (!Number.isSafeInteger(body.nativeMarketId) || body.nativeMarketId < 0 || body.nativeMarketId !== market.spec.marketId || body.productKind !== 'perp')) throw Error('Reviewed native instrument does not match current market metadata');
       if (account.identity.venue === 'lighter' && reservationRoot && (reservationRoot.nativeMarketId !== body.nativeMarketId || reservationRoot.productKind !== 'perp')) throw Error('Original reservation lacks matching native instrument identity');
       if ((body.kind ?? (body.reduceOnly === true ? 'ioc' : 'limit')) === 'ioc') {
-        if (plan.stopMode !== 'absolute') throw Error('Protected IOC requires a fixed reviewed price and absolute stop plan');
+        if (!exclusive&&plan.stopMode !== 'absolute') throw Error('Protected IOC requires a fixed reviewed price and absolute stop plan');
         validateProtectedIocPrice(plan.entry, plan.side, plan.slippageBps, market.spec, market.quote);
       }
       if (body.reduceOnly === true) {
@@ -221,8 +224,9 @@ async function createExecutionService({ profile, configuration, token, origin = 
         if (operation === 'modify') snapshot.orders = snapshot.orders.filter(o => o.orderId !== known.orderId);
         // Reserve against all unresolved intents, including timeout/crash before acknowledgment.
         const reservations = Object.values(ledger.intents).filter(x => x.scope === scope && hasEntryReservation(x) && x !== reservationRoot).map(x => ({ id: x.intentId, accountId: x.accountId, scope: x.scope, base: x.base, planId: x.planId, risk: x.risk, margin: x.margin, notional: x.notional, phase: 'unknown' }));
-        allocation = previewAllocation(account, snapshot, market.spec, market.quote, plan, reservations, Date.now(), body.size);
-        if (allocation.status !== 'ready') throw Error(allocation.reasons.join('; '));
+        allocation = exclusive?allocateUnprotectedEntry(account,snapshot,market.spec,market.quote,plan,Object.values(ledger.intents).filter(r=>r.scope===scope&&hasEntryReservation(r)),configuration.allowUnprotectedEntries):previewAllocation(account, snapshot, market.spec, market.quote, plan, reservations, Date.now(), body.size);
+        if(exclusive&&body.size!==undefined&&body.size!==plan.size)throw Error('Reviewed size differs from exclusive authorization');
+        if (!exclusive&&allocation.status !== 'ready') throw Error(allocation.reasons.join('; '));
         if (reservationRoot && new Decimal(allocation.requestedRisk).gt(reservationRoot.authorizedRisk ?? reservationRoot.risk)) throw Error('Modification exceeds the original authorized risk budget; material increases require a new reviewed plan after reconciliation');
         if (!['limit', 'post-only', 'ioc'].includes(body.kind ?? 'limit')) throw Error('Testnet entries support limit, post-only or protected IOC only');
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
@@ -250,7 +254,8 @@ async function createExecutionService({ profile, configuration, token, origin = 
     }
     const record = { intentId: idempotencyKey, accountId, signature, operation, scope: accountScope(account), environment: 'testnet',
       planId: plan?.id ?? null, base: plan?.base ?? known?.symbol, nativeMarketId: intent?.nativeMarketId ?? known?.nativeMarketId, productKind: intent?.productKind ?? known?.productKind, clientOrderId: intent?.clientOrderId ?? known.clientOrderId,
-      entryPlan: operation==='place'&&account.identity.venue==='lighter'&&intent&&!intent.reduceOnly?retainedEntryPlan({...plan,entry:intent.price,stop:allocation.stop}):undefined,
+      reservationKind:exclusive?'unprotected-exclusive':undefined,entryAuthorization:exclusive?plan:undefined,
+      entryPlan: !exclusive&&operation==='place'&&account.identity.venue==='lighter'&&intent&&!intent.reduceOnly?retainedEntryPlan({...plan,entry:intent.price,stop:allocation.stop}):undefined,
       execution: intent ? {side:intent.side,size:intent.size,price:intent.price,kind:intent.kind,reduceOnly:intent.reduceOnly,triggerPrice:intent.triggerPrice,slippageBps:intent.slippageBps,protection:intent.protection,nativeModification:intent.nativeModification,expiresAt:intent.expiresAt} : undefined,
       status: 'unknown', message: 'Persisted before signing; reconcile after crash/timeout', orderId: known?.orderId ?? null,
       risk: reservationRoot ? null : allocation?.executableRisk ?? null, margin: reservationRoot ? null : allocation?.margin ?? null, notional: reservationRoot ? null : allocation?.notional ?? null,

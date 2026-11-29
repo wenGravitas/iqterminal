@@ -402,3 +402,18 @@ test('exclusive ledger restart retains unknown loss and rejects mixed authority'
  const second={...root,intentId:'second',clientOrderId:'124'};
  assert.throws(()=>validateLedger({version:1,intents:{exclusive:root,second}},[a]),/conflicts/);
 });
+
+test('explicit exclusive service admission persists unknown-loss ownership before dispatch and survives restart',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-exclusive-admit-')),a={...rehearsalAccounts()[2],mode:'read-only'},ledgerPath=join(directory,'ledger.json');let service,calls=0;
+ const snapshot={...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',tier:'standard'};
+ const adapter={readAccount:async()=>({...snapshot,asOf:Date.now()}),readMarket:async()=>({spec:{venue:'lighter',environment:'testnet',base:'BTC',quote:'USDC',payoff:'linear',marketId:1,sizeDecimals:5,priceDecimals:1,significantFigures:null,minSize:'0.00001',minNotional:'10',maxLeverage:'1',takerFeeBps:'0'},quote:{venue:'lighter',environment:'testnet',base:'BTC',bid:'100000',ask:'100000',asOf:Date.now()}}),submit:async()=>{calls++;const saved=JSON.parse(await readFile(ledgerPath,'utf8')).intents.exclusive;assert.equal(saved.reservationKind,'unprotected-exclusive');assert.equal(saved.risk,null);throw Error('uncertain');},dispose(){}};
+ const authorization={authorizationKind:'unprotected-exclusive',acknowledgedUnknownLoss:true,id:'ticket-exclusive',version:0,base:'BTC',side:'buy',entry:'100000',size:'0.001',targets:[],slippageBps:'10',maxDriftBps:'50',maxDelayMs:30000,createdAt:Date.now()};
+ const body={operation:'place',confirmation:'TESTNET',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),idempotencyKey:'exclusive',entryAuthorization:authorization,nativeMarketId:1,productKind:'perp',kind:'limit'};
+ const start=async allow=>{const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'},allowUnprotectedEntries:allow},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});return async data=>{const response=await fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(data)});return {status:response.status,data:await response.json()};};};
+ try{
+  let request=await start(false);assert.equal((await request(body)).status,400);assert.equal(calls,0);await service.close();
+  request=await start(true);assert.equal((await request(body)).data.status,'unknown');assert.equal(calls,1);await service.close();
+  request=await start(false);assert.equal((await request(body)).data.status,'unknown');assert.equal(calls,1);
+  assert.equal((await request({...body,idempotencyKey:'second'})).status,400);assert.equal(calls,1);
+ }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
+});
