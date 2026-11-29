@@ -19,14 +19,14 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  });
  try {
  await context.route('**/src/trading/foundation/lighter-quote-stream.ts*',async route=>{
-  const response=await route.fetch();const body=(await response.text()).replace('wss://mainnet.zklighter.elliot.ai/stream',`ws://127.0.0.1:${address.port}`);
+  const response=await route.fetch();const body=(await response.text()).replace('wss://mainnet.zklighter.elliot.ai/stream',`ws://127.0.0.1:${address.port}`).replace('wss://api.testnet.lighter.xyz/stream',`ws://127.0.0.1:${address.port}`);
   await route.fulfill({response,body});
  });
  const owner=`0x${'1'.repeat(40)}`;
  await page.addInitScript(owner=>localStorage.setItem('iq.trading.accounts.v1',JSON.stringify({version:1,groups:[],selectedId:'lighter-a',accounts:[{id:'lighter-a',name:'Lighter scalp',mode:'read-only',environment:'mainnet',identity:{venue:'lighter',owner,accountIndex:123,apiKeyIndex:2},policy:{maxRiskCash:'100',maxGrossNotional:'100000',maxLeverage:'1'}}]})),owner);
- let reads=0;await context.route('https://mainnet.zklighter.elliot.ai/api/v1/**',async route=>{
+ let reads=0;await context.route(/^https:\/\/(?:mainnet\.zklighter\.elliot\.ai|api\.testnet\.lighter\.xyz)\/api\/v1\//,async route=>{
   reads++;const url=route.request().url();let json:any;
-  if(url.includes('/account?'))json={code:200,accounts:[{account_index:123,l1_address:owner,total_asset_value:'10000',available_balance:'10000',positions:[],pending_order_count:0,account_trading_mode:0}]};
+  if(url.includes('/account?'))json={code:200,accounts:[{account_index:url.includes('testnet')?124:123,l1_address:owner,total_asset_value:'10000',available_balance:'10000',positions:[],pending_order_count:0,account_trading_mode:0}]};
   else if(url.includes('/orderBooks'))json={code:200,order_books:[{market_id:1,symbol:'BTC',market_type:'perp',status:'active',supported_size_decimals:5,supported_price_decimals:1,min_base_amount:'0.0001',min_quote_amount:'10',maker_fee:'0',taker_fee:'0'}]};
   else if(url.includes('/orderBookDetails'))json={code:200,order_book_details:[{market_id:1,symbol:'BTC',mark_price:'83500',default_initial_margin_fraction:1000}]};
   else json={code:200,bids:[{price:'83499'}],asks:[{price:'83501'}]};
@@ -79,7 +79,7 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await accountsPanel.getByText('Lighter authenticated account reads',{exact:true}).click();
  await accountsPanel.getByLabel('Lighter read-only service token',{exact:true}).fill(localToken);
  await accountsPanel.getByRole('button',{name:'Connect Lighter account reads',exact:true}).click();
- await expect(accountsPanel.getByText('Authenticated Lighter reads connected · trading remains locked',{exact:true})).toBeVisible();
+ await expect(accountsPanel.getByText('Authenticated Lighter mainnet reads connected · ticket execution remains locked',{exact:true})).toBeVisible();
  await expect(accountsPanel.getByLabel('Lighter read-only service token',{exact:true})).toHaveValue('');
  await expect(ticket.locator('.hl-status')).toContainText('AUTHENTICATED READ-ONLY');
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.equity)).toBe('12000');
@@ -96,6 +96,25 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.ordersComplete)).toBe(false);
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.orders[0].orderId)).toBe('456');
  expect(localRequests).toBeGreaterThan(0);
+ const testToken='fixture-distinct-testnet-token-not-persisted';
+ await context.route('http://127.0.0.1:8789/v1/accounts',async route=>{
+  expect(route.request().headers().authorization).toBe(`Bearer ${testToken}`);
+  const main=await page.evaluate(()=>JSON.parse(localStorage.getItem('iq.trading.accounts.v1')!).accounts[0]);const account={...main,id:'lighter-test',name:'Lighter testnet',environment:'testnet',identity:{...main.identity,accountIndex:124}},now=Date.now();
+  await route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{environment:'testnet',executionEnabled:true,accounts:[{account,verification:{accountIndex:124,apiKeyIndex:2,verifiedAt:now,validUntil:0,marketIds:[1],series:[],allowedIps:[]},snapshot:{accountId:account.id,scope:'lighter:testnet:124',environment:'testnet',venue:'lighter',asOf:now,equity:'9000',availableMargin:'9000',grossNotional:'0',positions:[],orders:[],fills:[],ordersComplete:true,fillsComplete:false,tier:'standard',marginMode:'cross',imposedDelayMs:300,permission:'testnet-authorized'}}]}});
+ });
+ await accountsPanel.getByLabel('Lighter local service environment',{exact:true}).selectOption('testnet');
+ await accountsPanel.getByLabel('Lighter read-only service token',{exact:true}).fill(testToken);
+ await accountsPanel.getByRole('button',{name:'Connect Lighter account reads',exact:true}).click();
+ await expect(accountsPanel.getByText('Authenticated Lighter testnet reads connected · ticket execution remains locked',{exact:true})).toBeVisible();
+ await ticket.getByLabel('Trading account',{exact:true}).focus();
+ await ticket.getByLabel('Trading account',{exact:true}).selectOption('lighter-test');
+ await expect(ticket.locator('.hl-status')).toContainText('TESTNET');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.trading.draft.data?.snapshot.permission)).toBe('testnet-authorized');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.trading.draft.preview.quoteFresh)).toBe(true);
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.scope)).toBe('lighter:testnet:124');
+ expect(await page.evaluate(value=>Object.values(localStorage).some(item=>String(item).includes(value)),testToken)).toBe(false);
+ await expect(ticket.getByRole('button',{name:'Execution locked',exact:true})).toBeDisabled();
+
  await page.setViewportSize({width:720,height:860});
  await ticket.locator('.hl-scroll-body').evaluate(e=>e.scrollTop=0);
  await page.screenshot({path:'artifacts/lighter-trading/draft-ticket-narrow.png'});
@@ -106,6 +125,6 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await expect(ticket.getByRole('button',{name:'Review order',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.account)).toBeNull();
  await expect.poll(()=>server.clients.size).toBe(0);
- expect(reads).toBeGreaterThan(0);expect(socketSubscriptions).toBe(1);
+ expect(reads).toBeGreaterThan(0);expect(socketSubscriptions).toBe(2);
  } finally {for(const socket of server.clients)socket.terminate();await new Promise<void>(resolve=>server.close(()=>resolve()));}
 });

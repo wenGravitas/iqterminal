@@ -271,3 +271,14 @@ test('attached Lighter IOC persists every native child and requires their termin
   const invalid=await request('/v1/commands',{...body,idempotencyKey:'wrong-stop',protection:{stop:{triggerPrice:'98000',price:'97510'}}});assert.equal(invalid.status,400);assert.match((await invalid.json()).error,/risk-plan stop/);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
+
+test('testnet account connection verifies Lighter key identity before exposing an authenticated snapshot',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-testnet-connect-')),a={...rehearsalAccounts()[2],mode:'read-only'};let service,verified=0,reads=0;
+ const adapter={verifyCredential:async()=>{verified++;return {accountIndex:a.identity.accountIndex,apiKeyIndex:a.identity.apiKeyIndex,verifiedAt:Date.now(),validUntil:0,marketIds:[1],series:[],allowedIps:[]};},readAccount:async()=>{reads++;return {...simulatedSnapshot(a,Date.now()),permission:'testnet-authorized',fillsComplete:false};},dispose(){}};
+ try{
+  const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath:join(directory,'ledger.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
+  const request=()=>fetch(`http://127.0.0.1:${selectedPort}/v1/accounts`,{headers:{Origin:origin,Authorization:`Bearer ${token}`}});
+  const response=await request();assert.equal(response.status,200);const value=await response.json();assert.equal(value.environment,'testnet');assert.equal(value.executionEnabled,true);assert.equal(value.accounts[0].snapshot.permission,'testnet-authorized');assert.equal(value.accounts[0].verification.apiKeyIndex,2);assert.equal(verified,1);assert.equal(reads,1);
+  adapter.verifyCredential=async()=>{throw Error('Wrong key slot');};assert.equal((await request()).status,400);assert.equal(reads,1);
+ }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
+});

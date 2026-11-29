@@ -1,4 +1,4 @@
-import {LocalReadClient} from './foundation/local-read-client';
+import {LocalReadClient,type LocalServiceProfile} from './foundation/local-read-client';
 import {validateAccount} from './foundation/accounts';
 import {OrderDraftStore, type DraftData} from './order-draft';
 import {FoundationAccountClient} from './foundation/client';
@@ -32,7 +32,7 @@ export interface VaultState {
 export interface SigningOwnerState { owned: boolean; otherOwner: boolean; supported: boolean }
 
 export interface TradingControllerState {
-  localReadService:{connected:boolean;loading:boolean;error:string|null};
+  localReadService:{profile:LocalServiceProfile;connected:boolean;loading:boolean;error:string|null};
   execution?: {authenticated?:boolean;account:ExecutionAccount;base:BaseAsset;loading:boolean;error:string|null;data:DraftData|null};
   config: TradingConfig;
   snapshot: TradingSnapshot;
@@ -121,10 +121,11 @@ export class TradingController {
   private localReadGeneration=0;
   private localReadLoading=false;private localReadError:string|null=null;
   get localReadAccounts(){return this.localRead.accounts;}
-  async connectLocalRead(token:string){
+  async connectLocalRead(token:string,profile:LocalServiceProfile='mainnet-read-only'){
     if(this.localReadLoading)throw Error('Local connection already in progress');
+    this.disconnectLocalRead();
     const generation=++this.localReadGeneration;this.localReadLoading=true;this.localReadError=null;this.publish();
-    try{const accounts=await this.localRead.connect(token);if(this.dead||generation!==this.localReadGeneration)throw Error('Local account connection changed');if(this.executionValue)await this.refreshExecution();if(generation!==this.localReadGeneration)throw Error('Local account connection changed');return accounts;}
+    try{const accounts=await this.localRead.connect(token,profile);if(this.dead||generation!==this.localReadGeneration)throw Error('Local account connection changed');if(this.executionValue)await this.refreshExecution();if(generation!==this.localReadGeneration)throw Error('Local account connection changed');return accounts;}
     catch(error){this.localReadError=error instanceof Error?error.message:'Local service unavailable';throw error;}
     finally{this.localReadLoading=false;this.publish();}
   }
@@ -231,7 +232,7 @@ export class TradingController {
 
   get state(): TradingControllerState {
     return {
-      localReadService:{connected:this.localRead.connected,loading:this.localReadLoading,error:this.localReadError},execution: this.executionValue, config: { ...this.configValue }, snapshot: this.snapshotValue, vault: { ...this.vaultValue },
+      localReadService:{profile:this.localRead.profile,connected:this.localRead.connected,loading:this.localReadLoading,error:this.localReadError},execution: this.executionValue, config: { ...this.configValue }, snapshot: this.snapshotValue, vault: { ...this.vaultValue },
       owner: { ...this.ownerValue }, attempts: [...this.attemptsValue], busy: this.busyValue + Number(this.ownerTransitionBusy),
       executionDisabled: this.fixtureMode,
     };

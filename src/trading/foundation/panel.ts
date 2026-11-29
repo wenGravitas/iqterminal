@@ -112,10 +112,12 @@ export class TradingFoundationPanel implements IContentRenderer {
   private localReadControls(){
     const root=el('details','','tf-service');root.append(el('summary','Lighter authenticated account reads'));
     const token=input('Lighter read-only service token','','password'),status=el('p','Connect the local read-only service on 127.0.0.1:8790. This does not enable trading.','tf-note');status.setAttribute('role','status');
+    const profile=select('Lighter local service environment',[['mainnet-read-only','Mainnet · read-only · port 8790'],['testnet','Testnet · port 8789']]);
     const controller=this.options.controller,connect=button('Connect Lighter account reads',()=>{void (async()=>{
       if(!controller)return;connect.disabled=true;status.textContent='Verifying local account access…';
       const value=token.value;token.value='';
-      try{const entries=await controller.connectLocalRead(value);if(this.dead)return;
+      let connected=false;
+      try{const entries=await controller.connectLocalRead(value,profile.value as 'mainnet-read-only'|'testnet');connected=true;if(this.dead)return;
         const accounts=[...this.registry.accounts];
         for(const entry of entries){const existing=accounts.find(a=>a.id===entry.account.id||accountScope(a)===accountScope(entry.account));
           if(existing){if(existing.id!==entry.account.id||JSON.stringify(existing.identity)!==JSON.stringify(entry.account.identity))throw Error('Local service account conflicts with a saved identity; reconcile account configuration first');}
@@ -123,12 +125,13 @@ export class TradingFoundationPanel implements IContentRenderer {
         }
         this.registry=validateRegistry({...this.registry,accounts,selectedId:this.registry.selectedId??entries[0]?.account.id??null});this.persist();
         for(const entry of entries){const existing=this.data.get(entry.account.id);if(existing)this.data.set(entry.account.id,{...existing,snapshot:entry.snapshot});}
-        this.render();status.textContent='Authenticated Lighter reads connected · trading remains locked';
-      }catch(error){controller.disconnectLocalRead();if(!this.dead)status.textContent=error instanceof Error?error.message:'Local service unavailable';}
+        this.render();status.textContent=`Authenticated Lighter ${controller.state.localReadService.profile==='testnet'?'testnet':'mainnet'} reads connected · ticket execution remains locked`;
+      }catch(error){if(connected)controller.disconnectLocalRead();if(!this.dead)status.textContent=error instanceof Error?error.message:'Local service unavailable';}
       finally{if(!this.dead)connect.disabled=false;}
     })();},this.abort.signal);
+    profile.addEventListener('change',()=>{controller?.disconnectLocalRead();token.value='';status.textContent=profile.value==='testnet'?'Connect your dedicated testnet service on 127.0.0.1:8789. Mainnet credentials are not accepted.':'Connect the mainnet read-only service on 127.0.0.1:8790. Trading is disabled.';},{signal:this.abort.signal});
     connect.disabled=!controller;
-    root.append(status,field('Session token · never saved',token),connect,button('Disconnect Lighter account reads',()=>{controller?.disconnectLocalRead();token.value='';status.textContent='Local authenticated reads disconnected. Existing venue orders are unchanged.';},this.abort.signal));
+    root.append(status,field('Local service environment',profile),field('Session token · never saved',token),connect,button('Disconnect Lighter account reads',()=>{controller?.disconnectLocalRead();token.value='';status.textContent='Local authenticated reads disconnected. Existing venue orders are unchanged.';},this.abort.signal));
     this.abort.signal.addEventListener('abort',()=>{token.value='';},{once:true});
     return root;
   }

@@ -33,3 +33,25 @@ describe('local authenticated read session',()=>{
   const oversized=new LocalReadClient(async()=>new Response('not consumed',{headers:{'content-length':String(3*1024**2)}}));await expect(oversized.connect(token)).rejects.toThrow('unavailable');expect(oversized.connected).toBe(false);
  });
 });
+
+function testnetResponse(){const value=response();value.environment='testnet';value.executionEnabled=true;value.accounts[0].account={...account,environment:'testnet'} as any;Object.assign(value.accounts[0].snapshot,{environment:'testnet',scope:'lighter:testnet:1',permission:'testnet-authorized'});return value;}
+it('requires explicitly selected testnet profile and keeps the endpoint and snapshot environment separate',async()=>{
+ const fetcher=vi.fn(async()=>new Response(JSON.stringify(testnetResponse()))),client=new LocalReadClient(fetcher as typeof fetch);
+ expect(()=>validateLocalAccounts(testnetResponse())).toThrow();expect(()=>validateLocalAccounts(response(),Date.now(),'testnet')).toThrow();
+ await client.connect(token,'testnet');expect(client.profile).toBe('testnet');expect(client.accounts[0].snapshot.permission).toBe('testnet-authorized');
+ expect(fetcher.mock.calls[0]).toMatchObject(['http://127.0.0.1:8789/v1/accounts',{headers:{Authorization:`Bearer ${token}`},redirect:'error'}]);
+ client.disconnect();expect(client.accounts).toEqual([]);expect(client.connected).toBe(false);
+ const forged=testnetResponse();forged.accounts[0].snapshot.permission='read-only';expect(()=>validateLocalAccounts(forged,Date.now(),'testnet')).toThrow();
+});
+it('does not import legacy Hyperliquid service entries into the named Lighter session',()=>{
+ const value=testnetResponse();const hl={...rehearsalAccounts()[0],mode:'read-only'};value.accounts.unshift({account:hl} as any);
+ expect(validateLocalAccounts(value,Date.now(),'testnet')).toHaveLength(1);
+ value.accounts[0].account.environment='mainnet';expect(()=>validateLocalAccounts(value,Date.now(),'testnet')).toThrow(/environment/);
+});
+it('fences a late mainnet response when replacing it with a testnet session',async()=>{
+ const pending:((response:Response)=>void)[]=[];const client=new LocalReadClient(()=>new Promise<Response>(resolve=>pending.push(resolve)));
+ const old=client.connect(token),current=client.connect(token+'-testnet','testnet');
+ pending[0](new Response(JSON.stringify(response())));await expect(old).rejects.toThrow();
+ pending[1](new Response(JSON.stringify(testnetResponse())));await current;
+ expect(client.profile).toBe('testnet');expect(client.accounts[0].account.environment).toBe('testnet');client.disconnect();
+});
