@@ -73,3 +73,19 @@ Validation, Node 22.22.0 / pnpm 10.18.1:
 - `pnpm exec playwright test --config tests/browser/lighter-trading.playwright.config.ts`: 1 passed (12.0s). Dedicated-worker WebSockets are not intercepted by Playwright's socket routing here, so the test rewrites only its served module endpoint to an isolated loopback fixture server. It verifies continuous quote updates, REST overlap, native chart dragging and account-switch socket cleanup. An intermediate run was interrupted by source edits triggering Vite reload; the unchanged final assertions passed with a stable source tree. Existing ResizeObserver warning remains.
 
 This is public BBO integration only. Mark/account state still follows bounded REST reconciliation; executions, broader orderflow and authenticated account/order streams remain separate unfinished work. No deployment or mainnet execution activation occurred.
+
+## Execution ownership and draining
+
+Reproduced a second service starting for the same native account with a different ledger (`Missing expected rejection` in the new regression). The local service now acquires private, user-owned account and credential locks under `~/.local/state/iqterminal/execution-owners` before creating adapters. Account names and ledger filenames cannot bypass them. A persistent scope-to-ledger binding prevents a subsequent restart from silently choosing fresh history. Environment is part of each identity. The incumbent registry already rejects duplicate account aliases; an additional service check rejects sharing a credential identity across separate execution addresses.
+
+Shutdown rejects new admission, shares one close promise, drains admitted commands and awaits native signer process exit before releasing ownership. Uncertain command reservations remain in the durable ledger. Partial startup failure releases only acquired locks; cleanup refuses to delete a replaced lock. These are local-user ownership guarantees, not distributed coordination across machines. A second host using the same key remains outside this ownership mechanism and must not be run.
+
+Do not delete a stale lock or change a ledger binding to make startup succeed. First verify the prior process has stopped, preserve the bound ledger and reconcile unresolved orders. Ledger migration requires explicit operator review; no automatic stale-lock removal or migration is implemented. The ownership-directory override exists only for explicit fixture adapter injection, not the runtime environment or HTTP API.
+
+Validation on Node 22.22.0:
+
+- `node --experimental-strip-types --experimental-transform-types --test --test-concurrency=1 scripts/trading/execution-ownership.test.mjs scripts/trading/testnet-service.test.mjs`: 22 passed. Includes second-ledger exclusion, persistent binding, environment isolation, partial acquisition cleanup, replaced-lock preservation, duplicate credential rejection and a controlled uncertain-command shutdown barrier.
+- `python3 scripts/trading/lighter-signing-worker.test.py`: 5 passed.
+- `pnpm typecheck` and `pnpm build`: passed; existing bundle-size advisory remains. No UI change required a new browser run in this increment.
+
+Authenticated read integration and mainnet policy remain unfinished. The service still rejects mainnet configuration; no live service was started or real order sent. Native child-exit waiting is implemented but real signer shutdown during an authenticated order remains part of external acceptance.

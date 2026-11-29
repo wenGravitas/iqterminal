@@ -26,10 +26,10 @@ async function harness(options = {}) {
     reconcile: async () => { options.onTerminal?.(snapshot); return options.terminal ? 'terminal' : 'unknown'; }, dispose() {},
   };
   const selectedPort = port++;
-  let service = await createTestnetService({ configuration: activeConfiguration, token, origin, port: selectedPort, ledgerPath, adapterFactory: () => adapter });
+  let service = await createTestnetService({ configuration: activeConfiguration, token, origin, port: selectedPort, ledgerPath, ownershipDirectory:join(directory,'owners'), adapterFactory: () => adapter });
   const request = (path, body, overrides = {}) => fetch(`http://127.0.0.1:${selectedPort}${path}`, { method: body ? 'POST' : 'GET', headers: { Origin: origin, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...overrides }, ...(body ? { body: JSON.stringify(body) } : {}) });
   return { request, ledgerPath, submitted: () => submitted, canceled: () => canceled, modified: () => modified, lastModified: () => lastModified, snapshot,
-    restart: async (nextConfiguration = activeConfiguration) => { await service.close(); activeConfiguration = nextConfiguration; service = await createTestnetService({ configuration: activeConfiguration, token, origin, port: selectedPort, ledgerPath, adapterFactory: () => adapter }); },
+    restart: async (nextConfiguration = activeConfiguration) => { await service.close(); activeConfiguration = nextConfiguration; service = await createTestnetService({ configuration: activeConfiguration, token, origin, port: selectedPort, ledgerPath, ownershipDirectory:join(directory,'owners'), adapterFactory: () => adapter }); },
     close: async () => { await service.close(); await rm(directory, { recursive: true, force: true }); } };
 }
 
@@ -152,4 +152,37 @@ test('account ID cannot be repointed to another native execution scope with unre
     const disk = JSON.parse(await readFile(h.ledgerPath, 'utf8'));
     assert.throws(() => validateLedger(disk, [{ ...account, identity: { ...account.identity, executionAddress: `0x${'9'.repeat(40)}` } }]), /repointed/);
   } finally { await h.close(); }
+});
+
+test('a second ledger cannot create another execution owner and close is idempotent',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-service-owner-')),ownershipDirectory=join(directory,'owners');
+ const adapter={dispose(){}};let first,second;
+ try{
+  first=await createTestnetService({configuration,token,origin,port:port++,ledgerPath:join(directory,'first.json'),ownershipDirectory,adapterFactory:()=>adapter});
+  await assert.rejects(async()=>{second=await createTestnetService({configuration,token,origin,port:port++,ledgerPath:join(directory,'second.json'),ownershipDirectory,adapterFactory:()=>adapter});},/already owned/);
+  await Promise.all([first.close(),first.close()]);first=null;
+ }finally{await second?.close();await first?.close();await rm(directory,{recursive:true,force:true});}
+});
+
+test('configuration rejects aliases that would create multiple signer adapters for one identity',()=>{
+ const alias={...account,id:'second-display-name',name:'Second display name'};
+ assert.throws(()=>validateConfiguration({accounts:[account,alias],credentialEnvs:{[account.id]:'KEY_ONE',[alias.id]:'KEY_TWO'}}),/cannot be registered twice/);
+ const sharedKey={...alias,identity:{...account.identity,executionAddress:`0x${'b'.repeat(40)}`}};
+ assert.throws(()=>validateConfiguration({accounts:[account,sharedKey],credentialEnvs:{[account.id]:'KEY_ONE',[alias.id]:'KEY_TWO'}}),/Duplicate native/);
+});
+
+test('ownership remains held until an admitted uncertain command drains during concurrent close',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'iq-service-drain-')),ownershipDirectory=join(directory,'owners'),ledgerPath=join(directory,'ledger.json');
+ let releaseSubmit,entered;const submitted=new Promise(resolve=>entered=resolve),barrier=new Promise(resolve=>releaseSubmit=resolve);let disposed=false;
+ const snapshot={...simulatedSnapshot(account,Date.now()),permission:'testnet-authorized'};
+ const adapter={readAccount:async()=>({...snapshot,asOf:Date.now()}),readMarket:async()=>({spec:{venue:'hyperliquid',environment:'testnet',base:'BTC',quote:'USDC',payoff:'linear',marketId:0,sizeDecimals:5,priceDecimals:1,significantFigures:null,minSize:'0.00001',minNotional:'10',maxLeverage:'5',makerFeeBps:'0',takerFeeBps:'0'},quote:{venue:'hyperliquid',environment:'testnet',base:'BTC',bid:'100000',ask:'100000',mark:'100000',triggerSource:'Fixture',asOf:Date.now()}}),submit:async()=>{entered();await barrier;throw Error('Uncertain after dispatch');},dispose(){disposed=true;}};
+ let service,closing;
+ try{
+  const selectedPort=port++;service=await createTestnetService({configuration,token,origin,port:selectedPort,ledgerPath,ownershipDirectory,adapterFactory:()=>adapter});
+  const request=fetch(`http://127.0.0.1:${selectedPort}/v1/commands`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'place',accountId:account.id,confirmation:'TESTNET',idempotencyKey:'drain',plan:testPlan()})});
+  await submitted;closing=service.close();assert.equal(service.close(),closing);assert.equal(disposed,false);
+  await assert.rejects(createTestnetService({configuration,token,origin,port:port++,ledgerPath:join(directory,'other.json'),ownershipDirectory,adapterFactory:()=>adapter}),/already owned/);
+  releaseSubmit();assert.equal((await (await request).json()).status,'unknown');await closing;assert.equal(disposed,true);
+  const ledger=JSON.parse(await readFile(ledgerPath,'utf8'));assert.equal(ledger.intents.drain.status,'unknown');assert.ok(ledger.intents.drain.risk);
+ }finally{releaseSubmit?.();await closing;await service?.close();await rm(directory,{recursive:true,force:true});}
 });
