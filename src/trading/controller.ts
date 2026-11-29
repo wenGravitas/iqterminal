@@ -1,7 +1,7 @@
 import Decimal from 'decimal.js';
 import {prepareOrderModification,matchesReviewedOrder,validateOrderEditSource,type OrderEdit,type OrderModificationCommand} from './order-modification';
 import {preparePositionReduction,type CloseAmount,type PositionCloseCommand} from './position-close';
-import {prepareDraftExecution,type DraftExecutionReview} from './draft-execution';
+import {prepareDraftExecution,prepareUnprotectedDraftExecution,type DraftExecutionReview,type UnprotectedDraftExecutionReview} from './draft-execution';
 import {LocalReadClient,type LocalServiceProfile,type LocalIntent} from './foundation/local-read-client';
 import {validateAccount} from './foundation/accounts';
 import {OrderDraftStore, type DraftData} from './order-draft';
@@ -136,7 +136,7 @@ export class TradingController {
   }
   disconnectLocalRead(){this.localReadGeneration++;this.localRead.disconnect();this.localReadError=null;const selected=this.executionValue;if(selected?.authenticated&&selected.data){selected.authenticated=false;selected.error='Local authenticated reads disconnected; showing last observed state';selected.data={...selected.data,snapshot:{...selected.data.snapshot,ordersComplete:false}};this.draft.updateData(this.draft.state.generation,selected.data);}this.publish();}
 
-  private executionReview?:{value:DraftExecutionReview;session:number};
+  private executionReview?:{value:DraftExecutionReview|UnprotectedDraftExecutionReview;session:number};
   get localEntryReason():string|null {
     const selected=this.executionValue,draft=this.draft.state;
     if(this.fixtureMode)return 'Signing is disabled in diagnostic fixture mode';
@@ -147,19 +147,21 @@ export class TradingController {
     const entry=this.localRead.find(selected.account),market=draft.instrument?.marketId;
     if(!entry||Date.now()-entry.verification.verifiedAt>30_000||entry.verification.verifiedAt>Date.now()||entry.verification.validUntil!==0&&entry.verification.validUntil*1000<=Date.now())return 'Refresh authenticated key verification';
     if(market===undefined||(entry.verification.marketIds.length||entry.verification.series.length)&&!entry.verification.marketIds.includes(market))return 'Native market permission is not verified';
-    if(!draft.stop.enabled)return 'This testnet entry policy requires a native stop';
-    try{prepareDraftExecution(draft,this.draft.data,'ticket-preview');return null;}catch(error){return error instanceof Error?error.message:'Execution preview unavailable';}
+    if(!draft.stop.enabled&&!this.localRead.allowUnprotectedEntries)return 'This testnet service requires a native stop; unprotected policy is disabled';
+    try{this.prepareEntry('ticket-preview');return null;}catch(error){return error instanceof Error?error.message:'Execution preview unavailable';}
   }
+  private prepareEntry(id:string){return this.draft.state.stop.enabled?prepareDraftExecution(this.draft.state,this.draft.data,id):prepareUnprotectedDraftExecution(this.draft.state,this.draft.data,id,this.localRead.allowUnprotectedEntries);}
   prepareExecutionReview(){
     const reason=this.localEntryReason;if(reason)throw Error(reason);
-    const value=prepareDraftExecution(this.draft.state,this.draft.data,`ticket-${crypto.randomUUID()}`);
+    const value=this.prepareEntry(`ticket-${crypto.randomUUID()}`);
     this.executionReview={value:structuredClone(value),session:this.localReadGeneration};return structuredClone(value);
   }
   async submitExecutionReview(id:string){
     const prepared=this.executionReview,draft=this.draft.state;
     if(!prepared||prepared.value.command.idempotencyKey!==id||prepared.session!==this.localReadGeneration||prepared.value.generation!==draft.generation||prepared.value.revision!==draft.revision)throw Error('Draft or account changed; review again');
     const reason=this.localEntryReason;if(reason)throw Error(reason);
-    if(prepared.value.command.plan.createdAt+prepared.value.command.plan.maxDelayMs<=Date.now())throw Error('Order review expired; review again');
+    const terms='entryAuthorization' in prepared.value.command?prepared.value.command.entryAuthorization:prepared.value.command.plan;
+    if(terms.createdAt+terms.maxDelayMs<=Date.now())throw Error('Order review expired; review again');
     this.executionReview=undefined;
     const request=this.localRead.submitTestnet(prepared.value.command);this.publish();
     try{return await request;}finally{this.publish();void this.refreshExecution();}

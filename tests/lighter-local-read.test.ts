@@ -184,3 +184,13 @@ it('accepts only current authenticated testnet policy and clears it on failure o
  state.allowUnprotectedEntries=true;await client.refresh();client.disconnect();expect(client.allowUnprotectedEntries).toBe(false);
  const mainnet:any=response();mainnet.allowUnprotectedEntries=true;const forged=new LocalReadClient(async()=>new Response(JSON.stringify(mainnet)));await expect(forged.connect(token)).rejects.toThrow();expect(forged.allowUnprotectedEntries).toBe(false);
 });
+
+it('retains an exclusive dispatch with lost acknowledgment and blocks another instrument',async()=>{
+ const state:any=testnetResponse();state.allowUnprotectedEntries=true;let posts=0;
+ const client=new LocalReadClient(async(_url:any,init:any)=>{if(init?.method==='POST'){posts++;throw Error('ACK lost');}return new Response(JSON.stringify(state));});
+ await client.connect(token,'testnet');const a=client.accounts[0].account;
+ const entryAuthorization={authorizationKind:'unprotected-exclusive',acknowledgedUnknownLoss:true,id:'ticket-exclusive',version:0,base:'BTC',side:'buy',entry:'100000',size:'0.001',targets:[],slippageBps:'10',maxDriftBps:'50',maxDelayMs:30000,createdAt:Date.now()};
+ const command:any={operation:'place',confirmation:'TESTNET',accountId:a.id,idempotencyKey:'exclusive',nativeMarketId:1,productKind:'perp',kind:'limit',size:'0.001',entryAuthorization};
+ expect((await client.submitTestnet(command)).risk).toBeNull();expect(client.activeIntent(a,'ETH')).toMatchObject({reservationKind:'unprotected-exclusive'});
+ await expect(client.submitTestnet({...command,idempotencyKey:'second'})).rejects.toThrow(/exists/);expect(posts).toBe(1);client.disconnect();
+});

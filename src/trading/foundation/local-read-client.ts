@@ -3,7 +3,7 @@ import type {UnprotectedEntryAuthorization} from './domain';
 import {retainedEntryControl,type EntryControl} from './entry-plan';
 import {matchesReviewedOrder,type OrderModificationCommand} from '../order-modification';
 import type {PositionCloseCommand} from '../position-close';
-import type {TestnetEntryCommand} from '../draft-execution';
+import type {TestnetEntryCommand,UnprotectedTestnetEntryCommand} from '../draft-execution';
 import Decimal from 'decimal.js';
 import {readHistoryJson} from '../../feed/history-json';
 import {validateRegistry} from './accounts';
@@ -82,11 +82,13 @@ export class LocalReadClient {
    finally{if(generation===this.generation)this.pending=null;}
   })();this.pending=pending;return pending;
  }
- async submitTestnet(command:TestnetEntryCommand){
+ async submitTestnet(command:TestnetEntryCommand|UnprotectedTestnetEntryCommand){
+  const exclusive='entryAuthorization' in command;const terms=exclusive?command.entryAuthorization:command.plan;
+  if(exclusive&&!this.allowUnprotectedEntries)throw Error('Unprotected service policy is disabled');
   const entry=this.entries.find(e=>e.account.id===command.accountId);
   if(!this.token||this.profileValue!=='testnet'||!entry||entry.account.environment!=='testnet'||this.commandPending)throw Error('Testnet execution session is unavailable or busy');
-  if(this.activeIntent(entry.account,command.plan.base)||this.intents.has(command.idempotencyKey))throw Error('An entry attempt already exists; reconcile it instead of resending');
-  const unknown:LocalIntent={intentId:command.idempotencyKey,accountId:entry.account.id,scope:accountScope(entry.account),base:command.plan.base,nativeMarketId:command.nativeMarketId,status:'unknown',risk:'0',message:'Outcome unknown. Reconcile this attempt; do not resend.'};
+  if(this.activeIntent(entry.account,terms.base)||this.intents.has(command.idempotencyKey))throw Error('An entry attempt already exists; reconcile it instead of resending');
+  const unknown:LocalIntent={intentId:command.idempotencyKey,accountId:entry.account.id,scope:accountScope(entry.account),base:terms.base,nativeMarketId:command.nativeMarketId,status:'unknown',risk:exclusive?null:'0',reservationKind:exclusive?'unprotected-exclusive':undefined,entryAuthorization:exclusive?retainedUnprotectedEntry(command.entryAuthorization):undefined,operation:exclusive?'place':undefined,message:'Outcome unknown. Reconcile this attempt; do not resend.'};
   this.mergeIntents([unknown]);return this.commandRequest('/v1/commands',command,unknown);
  }
  async closeTestnet(command:PositionCloseCommand){
