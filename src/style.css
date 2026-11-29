@@ -1144,3 +1144,12 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 .hl-key-options>summary{padding:6px 0;cursor:pointer}
 .hl-persistent-more[hidden]{display:none}
 .hl-vault-actions[hidden]{display:none!important}
+
+.hl-execution-selection{display:flex;gap:4px;margin-bottom:5px;min-width:0}
+.hl-execution-selection select{min-width:0;flex:1;width:0}
+.hl-draft-protections{display:grid;gap:5px;margin-top:6px}
+.hl-order-controls[hidden],.hl-draft-protections[hidden]{display:none!important}
+.hl-draft-protection{display:grid;grid-template-columns:95px minmax(40px,1fr) 92px;gap:4px;align-items:center}
+.hl-draft-protection input:not([type=checkbox]){min-width:0;width:100%}
+.hl-draft-protection label{display:flex;align-items:center;gap:3px}
+.hl-draft-summary{font-size:10px;line-height:1.4;color:var(--muted);margin:4px 0;overflow-wrap:anywhere}

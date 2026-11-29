@@ -40,3 +40,22 @@ The existing Add Account form now offers **Find my accounts** for Lighter. The e
 - `pnpm typecheck` and `pnpm build`: passed on Node 22.22.0. Existing bundle-size advisory remains.
 - Genuine mainnet public discovery returned 246 markets; BTC perp native ID 1 and ETH perp native ID 0. This is discovery evidence, not authenticated acceptance.
 - New documentation routes listed by Lighter's current `llms.txt` returned errors through direct fetch and browsing; official SDK source is the available contract evidence. Do not infer undocumented permissions from those unavailable pages.
+
+## Shared ticket and chart draft increment
+
+The existing ticket now selects saved read-only accounts and BTC/ETH perpetuals. A controller-owned draft binds the account, environment and native perpetual ID, and drives both ticket fields and the incumbent main-chart overlay. Limit midpoint following, explicit price/drag, market bid/ask indications, independent SL/TP price/cash/percentage units and incumbent risk allocation share one projection. Account changes fence pending reads and discard executable input. Selecting this path locks the incumbent signer and blocks accidental dispatch through the Hyperliquid route. Switching back retains the original Hyperliquid ticket.
+
+This increment is read-only. It does not qualify execution, protection or live order modification. Public account snapshots do not establish authenticated working-order completeness. Quote reads currently refresh with the account reader; continuous worker-owned quote delivery is still required before execution readiness. The new bounded native-nonce book validator is preparatory and is not yet connected to a socket. Analysis overlays currently support matching-base perpetual charts; wider product comparability remains a release review item.
+
+Verification on Raspberry Pi 5, Node 22.22.0 / pnpm 10.18.1:
+
+- `pnpm typecheck` and `pnpm build`: passed after the native-identity change; existing bundle-size advisory remains.
+- `pnpm exec playwright test --config tests/browser/lighter-trading.playwright.config.ts`: 1 passed after the native-identity change (27.7 seconds total). Existing ResizeObserver warning remains.
+- Focused shared-draft/controller/book tests: 21 passed, including native-ID substitution, wrong-asset quote rejection and stale account fencing.
+- Existing trading model/controller/worker/vault/owner/foundation suites plus draft: 141 passed before the additional native-identity regression.
+- Existing trading browser suite: 18 passed initially; three unchanged flows failed because the new summary reused an existing locator class. After assigning the summary its own class, those three passed. No assertions were removed.
+- New isolated browser workflow verifies one ticket, midpoint/explicit/market pricing, real pointer dragging on the native chart, protection fields, account switching and a 720px viewport using mocked public responses. Evidence: `artifacts/lighter-trading/draft-ticket.png` and `draft-ticket-narrow.png`. These are fixture checks, not venue acceptance or foreground frame-rate measurements.
+- Installed the existing locked SDK into a private local virtual environment; `lighter-signing-worker.py --check-install` loaded the official native signer on Linux ARM64 with no keys. The repository SDK pin remains unchanged.
+- A genuine public `order_book/1` subscription supplied a snapshot and subsequent updates. Observed `begin_nonce` chained to the previous `nonce`; offsets were not contiguous. No authenticated account or mutation was involved.
+
+Still required: continuous quotes and feed recovery, authenticated account/order reconciliation, isolated local execution policy and ownership, native execution/protection qualification, performance evidence and release/deployment gates. No mainnet mutation, deployment or acceptance claim is made.

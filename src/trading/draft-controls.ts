@@ -1,0 +1,48 @@
+import {ACCOUNT_REGISTRY_KEY, restoreRegistry} from './foundation/accounts';
+import type {BaseAsset} from './foundation/domain';
+import type {TradingController} from './controller';
+import type {ProtectionUnit} from './order-draft';
+
+/** Common native-DOM controls mounted inside the incumbent order ticket. */
+export class TicketDraftControls {
+  readonly element=document.createElement('div');
+  readonly protections=document.createElement('div');
+  readonly summary=document.createElement('p');
+  readonly advanced=document.createElement('details');
+  private account=document.createElement('select');
+  private instrument=document.createElement('select');
+  private sizing=document.createElement('select');
+  private stop=this.protection('stop');private target=this.protection('target');
+  private abort=new AbortController();private release:()=>void;
+  constructor(private controller:TradingController){
+    this.element.className='hl-execution-selection';this.protections.className='hl-draft-protections';this.summary.className='hl-draft-summary';this.summary.setAttribute('role','status');
+    this.account.setAttribute('aria-label','Trading account');this.instrument.setAttribute('aria-label','Execution instrument');this.sizing.setAttribute('aria-label','Position sizing mode');
+    for(const base of ['BTC','ETH'])this.instrument.add(new Option(`${base} / USDC perpetual`,base));
+    for(const [value,label] of [['base','Base quantity'],['notional','USDC notional'],['fixed-cash','USDC risk'],['equity-percent','Equity risk %']])this.sizing.add(new Option(label,value));
+    const pick=()=>{const account=this.accounts().find(a=>a.id===this.account.value)??null;void controller.selectExecution(account,this.instrument.value as BaseAsset).catch(error=>{this.summary.textContent=error instanceof Error?error.message:'Account selection failed';});};
+    this.account.addEventListener('change',pick,{signal:this.abort.signal});this.instrument.addEventListener('change',pick,{signal:this.abort.signal});
+    this.account.addEventListener('focus',()=>this.refreshAccounts(),{signal:this.abort.signal});
+    this.sizing.addEventListener('change',()=>controller.draft.edit({sizing:this.sizing.value as 'base'|'notional'|'fixed-cash'|'equity-percent',size:''}),{signal:this.abort.signal});
+    window.addEventListener('storage',()=>this.refreshAccounts(),{signal:this.abort.signal});
+    const advancedLabel=document.createElement('summary');advancedLabel.textContent='Advanced';this.advanced.append(advancedLabel,this.sizing);
+    this.element.append(this.account,this.instrument);this.protections.append(this.stop.root,this.target.root,this.advanced,this.summary);
+    this.refreshAccounts();this.release=controller.draft.subscribe(()=>this.render());
+  }
+  private accounts(){try{return restoreRegistry(localStorage.getItem(ACCOUNT_REGISTRY_KEY)).accounts.filter(a=>a.mode==='read-only');}catch{return [];}}
+  private refreshAccounts(){const current=this.account.value;this.account.replaceChildren(new Option('Hyperliquid · existing connection',''));for(const a of this.accounts())this.account.add(new Option(`${a.name} · ${a.identity.venue==='lighter'?'Lighter':'Hyperliquid'} · ${a.environment.toUpperCase()}`,a.id));this.account.value=current;}
+  private protection(key:'stop'|'target'){
+    const root=document.createElement('div'),label=document.createElement('label'),enabled=document.createElement('input'),value=document.createElement('input'),unit=document.createElement('select');
+    root.className='hl-draft-protection';enabled.type='checkbox';value.inputMode='decimal';value.autocomplete='off';
+    const title=key==='stop'?'Stop loss':'Take profit';enabled.setAttribute('aria-label',`${title} enabled`);value.setAttribute('aria-label',`${title} value`);unit.setAttribute('aria-label',`${title} units`);
+    label.append(enabled,document.createTextNode(title));for(const [v,text] of [['price','Price'],['cash','USDC P/L'],['percent','Price move %']])unit.add(new Option(text,v));
+    const change=()=>this.controller.draft.edit({[key]:{enabled:enabled.checked,unit:unit.value as ProtectionUnit,value:value.value}});
+    for(const c of [enabled,value,unit])c.addEventListener(c===value?'input':'change',change);
+    root.append(label,value,unit);return {root,enabled,value,unit};
+  }
+  private render(){const state=this.controller.draft.state;const active=Boolean(state.account);this.instrument.hidden=!active;this.protections.hidden=!active;this.account.value=state.account?.id??'';this.instrument.value=state.base;this.sizing.value=state.sizing;
+    for(const key of ['stop','target'] as const){const controls=this[key],p=state[key];controls.enabled.checked=p.enabled;controls.value.disabled=!p.enabled;controls.unit.disabled=!p.enabled;controls.unit.value=p.unit;if(document.activeElement!==controls.value)controls.value.value=p.value;}
+    const p=this.controller.draft.preview;
+    this.summary.textContent=[p.margin?`Est. margin ${p.margin} USDC`:null,p.loss?`Price loss ${p.loss} USDC`:null,p.reward?`Price reward ${p.reward} USDC`:null,...p.errors].filter(Boolean).join(' · ');
+  }
+  dispose(){this.abort.abort();this.release();this.element.remove();this.protections.remove();}
+}

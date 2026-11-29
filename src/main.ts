@@ -263,6 +263,7 @@ dock = createDockview(root, {
         openWidget: widget => addHyperliquidTradingWidget(widget),
         openTrade: () => addHyperliquidTrading(),
         openSettings: () => openTradingSettings(),
+        openAccounts: addTradingAccounts,
       });
       if (view === 'trade') tradingPanel = panel;
       return panel;
@@ -342,6 +343,13 @@ const releaseTradingStatus = trading.subscribe(state => {
   tradingStatusButton.dataset.compact = state.config.principal ? `${network === 'MAINNET' ? 'HL' : 'HL T'} · ${feed} · ${signing}` : 'HL · off';
   tradingStatusButton.dataset.state = !state.config.principal ? 'disconnected' : state.snapshot.feedState;
   tradingStatusButton.title = state.snapshot.error ?? (state.config.principal ? `${network} · ${state.config.principal} · ${signing} · Open Hyperliquid BTC trading` : 'Select a Hyperliquid principal in the trading panel');
+  if(state.execution){
+    const e=state.execution,venue=e.account.identity.venue==='lighter'?'Lighter':'HL';
+    tradingStatusButton.textContent=`${venue} · ${e.account.environment.toUpperCase()} · READ-ONLY`;
+    tradingStatusButton.dataset.compact=`${venue} · RO`;
+    tradingStatusButton.dataset.state=e.error?'failed':e.loading?'connecting':'live';
+    tradingStatusButton.title=e.error??`${e.account.name} · ${venue} ${e.base} · Execution locked`;
+  }
   if (tradingStatusInitialized) for (const attempt of state.attempts) {
     const key = attempt.cloid.toLowerCase(), previous = previousTradingAttempts.get(key);
     if (previous && previous !== attempt.phase && ['filled', 'rejected', 'canceled'].includes(attempt.phase)) {

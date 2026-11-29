@@ -1,3 +1,7 @@
+import {validateAccount} from './foundation/accounts';
+import {OrderDraftStore, type DraftData} from './order-draft';
+import {FoundationAccountClient} from './foundation/client';
+import type {ExecutionAccount, BaseAsset} from './foundation/domain';
 import {
   isEvmAddress, normalizeAddress, TRADING_DEFAULTS, TRADING_SNAPSHOT_KEY,
   type OrderAttempt, type OrderIntent, type TradingNetwork, type TradingSnapshot,
@@ -27,6 +31,7 @@ export interface VaultState {
 export interface SigningOwnerState { owned: boolean; otherOwner: boolean; supported: boolean }
 
 export interface TradingControllerState {
+  execution?: {account:ExecutionAccount;base:BaseAsset;loading:boolean;error:string|null;data:DraftData|null};
   config: TradingConfig;
   snapshot: TradingSnapshot;
   vault: VaultState;
@@ -109,6 +114,43 @@ function safeOwnerState(owner: SigningOwner): SigningOwnerState { return owner.s
 
 /** Owns the public account worker and serializes access to its in-memory signer. */
 export class TradingController {
+  readonly draft = new OrderDraftStore();
+  private executionClient = new FoundationAccountClient();
+  private executionValue: TradingControllerState['execution'];
+  private executionFreshness?:ReturnType<typeof setInterval>;
+  private executionTimer?: ReturnType<typeof setTimeout>;
+  private executionRead = false;
+  private ticketConsumers = 0;
+  get ticketActive(){return this.ticketConsumers > 0;}
+  retainTicket(){this.ticketConsumers++;this.publish();return()=>{this.ticketConsumers=Math.max(0,this.ticketConsumers-1);this.publish();};}
+  async selectExecution(account:ExecutionAccount|null,base:BaseAsset='BTC'){
+    if(!['BTC','ETH'].includes(base))throw Error('Select a supported execution perpetual');
+    if(account){validateAccount(account);if(account.mode!=='read-only')throw Error('Practice accounts cannot become live execution accounts');}
+    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionClient.dispose();this.executionRead=false;
+    const generation=this.draft.select(account,base);
+    this.executionValue=account?{account:structuredClone(account),base,loading:true,error:null,data:null}:undefined;
+    this.publish();
+    if(!account)return;
+    this.executionFreshness=setInterval(()=>this.draft.refresh(),1000);
+    // Lock the incumbent signer before a different execution identity is shown.
+    await this.lock();
+    if(this.dead||this.draft.state.generation!==generation)return;
+    await this.refreshExecution();
+  }
+  private async refreshExecution(){
+    if(!this.executionValue||this.executionRead||this.dead)return;
+    clearTimeout(this.executionTimer);
+    const selected=this.executionValue,generation=this.draft.state.generation;
+    this.executionRead=true;selected.loading=true;this.publish();
+    try{
+      const data=await this.executionClient.read(selected.account,selected.base);
+      if(this.dead||this.executionValue!==selected||!this.draft.updateData(generation,data))return;
+      selected.data=data;selected.error=null;
+    }catch(error){if(this.executionValue===selected)selected.error=error instanceof Error?error.message:'Execution account unavailable';}
+    finally{
+      if(this.executionValue===selected&&!this.dead){selected.loading=false;this.executionRead=false;this.publish();this.executionTimer=setTimeout(()=>void this.refreshExecution(),12_000);}
+    }
+  }
   private worker: Worker | null = null;
   private readonly workerFactory: () => Worker;
   private readonly owner: SigningOwner;
@@ -151,7 +193,7 @@ export class TradingController {
 
   get state(): TradingControllerState {
     return {
-      config: { ...this.configValue }, snapshot: this.snapshotValue, vault: { ...this.vaultValue },
+      execution: this.executionValue, config: { ...this.configValue }, snapshot: this.snapshotValue, vault: { ...this.vaultValue },
       owner: { ...this.ownerValue }, attempts: [...this.attemptsValue], busy: this.busyValue + Number(this.ownerTransitionBusy),
       executionDisabled: this.fixtureMode,
     };
@@ -227,7 +269,7 @@ export class TradingController {
     if (this.worker) await this.request('set-inactivity-timeout', { minutes: value });
   }
 
-  refresh() { return this.request('refresh'); }
+  refresh() { return this.executionValue ? this.refreshExecution() : this.request('refresh'); }
   generateAgent(passphrase: string) { return this.request('vault-generate', { passphrase }); }
   importAgent(privateKey: string, passphrase: string) { return this.request('vault-import', { privateKey, passphrase }); }
   async removeAgent() { await this.lock(); return this.request('vault-remove'); }
@@ -374,6 +416,7 @@ export class TradingController {
   activity() { this.worker?.postMessage({ type: 'activity' } satisfies TradingWorkerRequest); }
 
   dispose() {
+    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionClient.dispose();this.draft.select(null);
     if (this.dead) return;
     this.dead = true;
     if (this.worker) {
@@ -413,6 +456,7 @@ export class TradingController {
   }
 
   private request(type: TradingWorkerRequest['type'], fields: Record<string, unknown> = {}): Promise<unknown> {
+    if(this.executionValue&&FIXTURE_BLOCKED_REQUESTS.has(type))return Promise.reject(Error('Selected execution account requires the local signing service; no Hyperliquid action was sent'));
     if (this.dead) return Promise.reject(new Error('Trading controller is closed'));
     if (this.fixtureMode && FIXTURE_BLOCKED_REQUESTS.has(type)) return Promise.reject(new Error(FIXTURE_EXECUTION_DISABLED));
     const worker = this.ensureWorker();

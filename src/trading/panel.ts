@@ -1,3 +1,4 @@
+import {TicketDraftControls} from './draft-controls';
 import Decimal from 'decimal.js';
 import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import { closePositionSize, isFreshPrice, marketIocLimit, orderFilledSize, orderIntent, positiveDecimal, validateLeverage, validateOrderNotional, validatePrice, validateSize, type OrderAttempt, type TradingOrder, type TradingPosition, type TradingNetwork } from './model';
@@ -46,12 +47,18 @@ interface TradingPanelOptions {
   openWidget?: (view: Exclude<TradingPanelView, 'trade'>) => void;
   openTrade?: () => void;
   openSettings?: () => void;
+  openAccounts?: () => void;
 }
 
 /** Compact native DOM Hyperliquid BTC perpetual panel. */
 export class TradingPanel implements IContentRenderer {
   readonly element = document.createElement('section');
   private readonly abort = new AbortController();
+  private legacyTitle='';
+  private renderedExecutionGeneration=-1;
+  private draftControls?:TicketDraftControls;
+  private releaseDraft?:()=>void;
+  private releaseTicket?:()=>void;
   private readonly status = document.createElement('div');
   private readonly accountValues = document.createElement('tbody');
   private readonly positions = document.createElement('tbody');
@@ -138,7 +145,7 @@ export class TradingPanel implements IContentRenderer {
       trade: 'Hyperliquid · BTC Perpetual', account: 'Balances · Hyperliquid', positions: 'Positions · HL BTC', 'open-orders': 'Open Orders · HL BTC',
       'order-history': 'Order History · local', 'trade-history': 'Trade History · recent fills',
     };
-    const title = document.createElement('strong'); title.textContent = titles[this.view];
+    const title = document.createElement('strong'); title.textContent = titles[this.view];this.legacyTitle=titles[this.view];
     const refresh = button('↻', 'Refresh public account snapshot', 'hl-icon-button'); refresh.setAttribute('aria-label', 'Refresh account');
     const toolbarActions = document.createElement('div'); toolbarActions.className = 'hl-toolbar-actions';
     if (this.view !== 'trade') {
@@ -155,7 +162,7 @@ export class TradingPanel implements IContentRenderer {
     settingsPath.setAttribute('fill', 'none'); settingsPath.setAttribute('stroke', 'currentColor'); settingsPath.setAttribute('stroke-width', '1.15'); settingsPath.setAttribute('stroke-linejoin', 'round');
     settingsIcon.append(settingsPath); settings.append(settingsIcon);
     if (this.view === 'trade') this.settingsTrigger = settings;
-    settings.addEventListener('click', () => this.view === 'trade' ? this.openSettings() : this.openSettingsCallback(), { signal: this.abort.signal });
+    settings.addEventListener('click', () => this.state?.execution ? options.openAccounts?.() : this.view === 'trade' ? this.openSettings() : this.openSettingsCallback(), { signal: this.abort.signal });
     toolbarActions.append(refresh, settings); header.append(title, toolbarActions);
 
     this.status.className = 'hl-status'; this.status.setAttribute('role', 'status'); this.status.setAttribute('aria-live', 'polite');
@@ -317,7 +324,8 @@ export class TradingPanel implements IContentRenderer {
       this.orderMetrics.querySelectorAll('.hl-metric strong')[0]?.replaceWith(this.orderValue);
       this.orderMetrics.querySelectorAll('.hl-metric strong')[1]?.replaceWith(this.orderMark);
       order = this.section('ORDER ENTRY', orderForm);
-      orderForm.append(contextControls, this.orderTabs, sideGroup, accountContext, this.priceField, this.marketReference, sizeField, this.slippageField, this.proFields, orderControls, this.proNote, this.connectButton, submit, this.orderMetrics);
+      this.draftControls=new TicketDraftControls(this.controller);
+      orderForm.append(this.draftControls.element,contextControls, this.orderTabs, sideGroup, accountContext, this.priceField, this.marketReference, sizeField, this.slippageField, this.proFields, orderControls, this.proNote, this.draftControls.protections,this.connectButton, submit, this.orderMetrics);
       orderForm.id = orderPanelId; orderForm.setAttribute('role', 'tabpanel'); this.orderPanel = orderForm;
 
       orderNav = document.createElement('nav');orderNav.hidden=true; orderNav.className = 'hl-widget-links'; orderNav.setAttribute('aria-label', 'Trading activity');
@@ -385,8 +393,9 @@ export class TradingPanel implements IContentRenderer {
       identity!.querySelector<HTMLButtonElement>('[data-action="disconnect"]')!.addEventListener('click', () => void this.perform(() => this.controller.disconnect(), 'Disconnected · account, attempt history and encrypted agent remain on this device'), { signal });
       this.inactivityMinutes.addEventListener('change', () => void this.changeInactivityTimeout(), { signal });
       orderForm!.addEventListener('submit', event => { event.preventDefault(); void this.reviewOrder(); }, { signal });
+      this.slippage.addEventListener('input',()=>{if(this.state?.execution)this.controller.draft.edit({slippageBps:this.slippage.value});},{signal});
       this.reduceOnly.addEventListener('change', () => { if (!this.triggerMode) this.nonTriggerReduceOnly = this.reduceOnly.checked; }, { signal });
-      for (const control of [this.size, this.price]) control.addEventListener('input', () => this.updateOrderReadouts(this.state), { signal });
+      for (const control of [this.size, this.price]) control.addEventListener('input', () => {if(this.state.execution)this.controller.draft.edit({size:this.size.value,price:this.price.value});this.updateOrderReadouts(this.state);}, { signal });
       agent!.addEventListener('click', event => { const action = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-action]')?.dataset.action; if (action) void this.vaultAction(action); }, { signal });
       settingsDialog!.querySelector<HTMLButtonElement>('[data-settings-close]')!.addEventListener('click', () => settingsDialog!.close('close'), { signal });
       settingsDialog!.addEventListener('click', event => { if (event.target === settingsDialog) settingsDialog!.close('backdrop'); }, { signal });
@@ -405,7 +414,7 @@ export class TradingPanel implements IContentRenderer {
     this.confirmGuard.addEventListener('input', () => this.syncConfirm(), { signal });
     this.element.addEventListener('pointerdown', () => this.controller.activity(), { signal });
     this.element.addEventListener('keydown', () => this.controller.activity(), { signal });
-    if (this.view === 'trade') { this.setOrderKind('limit'); this.setOrderSide('buy'); }
+    if (this.view === 'trade') { this.setOrderKind('limit'); this.setOrderSide('buy');this.releaseTicket=this.controller.retainTicket();this.releaseDraft=this.controller.draft.subscribe(()=>{if(this.state?.execution)this.render(this.controller.state);}); }
   }
 
   init(params: IDockviewPanelProps) {
@@ -468,6 +477,7 @@ export class TradingPanel implements IContentRenderer {
     const isTrigger = kind === 'takeProfit' || kind === 'stopLoss';
     if (!this.triggerMode && isTrigger) this.nonTriggerReduceOnly = this.reduceOnly.checked;
     if (this.triggerMode && !isTrigger) this.reduceOnly.checked = this.nonTriggerReduceOnly;
+    if(this.state?.execution&&(kind==='market'||kind==='limit'))this.controller.draft.edit({kind});
     this.orderKind = kind; this.triggerMode = isTrigger;
     if (isTrigger) this.proKind.value = kind;
     const activeTab = isTrigger ? 'takeProfit' : kind;
@@ -482,6 +492,7 @@ export class TradingPanel implements IContentRenderer {
   }
 
   private setOrderSide(side: 'buy' | 'sell') {
+    if(this.state?.execution)this.controller.draft.edit({side});
     this.orderSide = side;
     for (const control of this.sideButtons) {
       const selected = control.dataset.side === side;
@@ -491,7 +502,7 @@ export class TradingPanel implements IContentRenderer {
 
   private syncEntryFields() {
     const market = this.orderKind === 'market', trigger = this.orderKind === 'takeProfit' || this.orderKind === 'stopLoss';
-    this.price.disabled = market; this.price.required = !market; this.priceField.hidden = market;
+    this.price.disabled = market; this.price.required = !market && !this.state?.execution; this.priceField.hidden = market;
     this.marketReference.hidden = !market;
     this.triggerPrice.disabled = !trigger; this.triggerPrice.required = trigger; this.triggerField.hidden = !trigger;
     this.proFields.hidden = !trigger; this.proNote.hidden = !trigger;
@@ -502,7 +513,10 @@ export class TradingPanel implements IContentRenderer {
 
   private updateOrderReadouts(state: TradingControllerState) {
     if (this.view !== 'trade') return;
+    if(state.execution){this.renderExecution(state);return;}
     const snapshot = state.snapshot;
+    const caption=this.marketReference.querySelector('span');if(caption)caption.textContent='BTC mid · USD';
+    const sizeCaption=this.element.querySelector('.hl-size-field > span');if(sizeCaption)sizeCaption.textContent='Size · BTC';
     this.marketPrice.textContent = format(snapshot.midPrice);
     this.orderMark.textContent = format(snapshot.markPrice);
     this.withdrawableValue.textContent = format(snapshot.withdrawable);
@@ -517,13 +531,76 @@ export class TradingPanel implements IContentRenderer {
   }
 
   private useMidPrice() {
+    if(this.state.execution){this.controller.draft.edit({price:''});return;}
     if (!isFreshPrice(this.state.snapshot)) { this.setMessage('A fresh live BTC midpoint is required to fill the limit price'); return; }
     this.price.value = this.state.snapshot.midPrice!; this.price.setCustomValidity(''); this.updateOrderReadouts(this.state);
   }
 
+  private renderExecution(state:TradingControllerState){
+    const selected=state.execution;if(!selected)return;
+    const {account,base,data}=selected,venue=account.identity.venue==='lighter'?'Lighter':'Hyperliquid';
+    this.element.dataset.executionVenue=account.identity.venue;
+    const viewLabel={trade:'Trading',account:'Balances',positions:'Positions','open-orders':'Open orders','order-history':'Order history','trade-history':'Trade history'}[this.view];
+    const heading=this.element.querySelector('.hl-toolbar strong');if(heading)heading.textContent=`${viewLabel} · ${venue} ${base} · ${account.name}`;
+    const title=`${viewLabel} · ${venue} ${base}`;if(this.params?.api.title!==title)this.params?.api.setTitle(title);
+    const generation=this.controller.draft.state.generation;
+    if(this.renderedExecutionGeneration!==generation){this.renderedExecutionGeneration=generation;if(this.confirmDialog.open)this.confirmDialog.close('cancel');if(this.settingsDialog?.open)this.settingsDialog.close();if(this.leverageDialog?.open)this.leverageDialog.close();}
+    this.status.dataset.state=selected.error?'failed':selected.loading?'loading':'live';
+    this.status.textContent=`${account.environment.toUpperCase()} · ${account.name} · READ-ONLY${selected.loading?' · Refreshing…':''}${selected.error?` · ${selected.error}`:''}`;
+    const snapshot=data?.snapshot;
+    if(this.view==='trade'){
+      const draft=this.controller.draft.state,p=this.controller.draft.preview;
+      this.orderKind=draft.kind;this.orderSide=draft.side;this.triggerMode=false;this.syncEntryFields();
+      for(const tab of this.orderTabButtons){const active=tab.dataset.orderKind===draft.kind;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;}
+      for(const side of this.sideButtons){const active=side.dataset.side===draft.side;side.setAttribute('aria-checked',String(active));side.tabIndex=active?0:-1;}
+      const marketCaption=this.marketReference.querySelector('span');if(marketCaption)marketCaption.textContent=`${venue} ${draft.side==='buy'?'ask':'bid'} · USDC`;
+      const sizeCaption=this.element.querySelector('.hl-size-field > span');if(sizeCaption)sizeCaption.textContent=draft.sizing==='base'?`Size · ${base}`:draft.sizing==='notional'?'Size · USDC':draft.sizing==='fixed-cash'?'Risk · USDC':'Risk · equity %';
+      this.networkReadout.disabled=true;
+      if(document.activeElement!==this.price)this.price.value=draft.price;
+      if(document.activeElement!==this.size)this.size.value=draft.size;
+      if(document.activeElement!==this.slippage)this.slippage.value=draft.slippageBps;
+      this.price.placeholder='Live midpoint';this.price.required=false;
+      this.price.setAttribute('aria-label',`${base} order limit price`);this.size.setAttribute('aria-label',`${base} order size`);
+      this.marketPrice.textContent=format(p.entry);this.orderMark.textContent=format(data?.quote.mark??null);
+      this.orderValue.textContent=format(p.notional);this.withdrawableValue.textContent=format(snapshot?.availableMargin??null);
+      const position=snapshot?.positions.find(p=>p.symbol===base);this.positionValue.textContent=position?`${position.size} ${base}`:snapshot?'FLAT':'—';
+      this.leverageReadout.disabled=true;this.marginReadout.disabled=true;this.leverageReadout.textContent=snapshot?.leverageByInstrument?.[base]?`${snapshot.leverageByInstrument[base]}x leverage`:'Leverage unavailable';this.marginReadout.textContent=snapshot?.marginMode==='cross'?'Cross':snapshot?.marginMode==='unified'?'Unified':'Margin unavailable';this.networkReadout.textContent=account.environment.toUpperCase();
+      this.connectButton!.hidden=true;this.size.placeholder='Amount';this.element.querySelector<HTMLElement>('.hl-order-controls')!.hidden=true;
+      const markCaption=this.orderMark.previousElementSibling;if(markCaption)markCaption.textContent=`${base} mark · USDC`;
+      const notionalCaption=this.orderValue.previousElementSibling;if(notionalCaption)notionalCaption.textContent='Estimated notional · USDC';
+      for(const b of this.orderTabButtons)b.hidden=b.dataset.orderKind==='takeProfit';
+      this.element.querySelector<HTMLButtonElement>('.hl-submit')!.disabled=true;
+      this.element.querySelector<HTMLButtonElement>('.hl-submit')!.textContent='Execution locked';
+      this.message.textContent='Native order submission awaits local service connection and acceptance. Draft lines do not place orders.';
+    }else if(this.view==='account'){
+      this.accountValues.replaceChildren(this.balanceRow('Equity',snapshot?.equity??null),this.balanceRow('Available collateral',snapshot?.availableMargin??null));
+    }else if(this.view==='positions'){
+      this.positions.replaceChildren();for(const p of snapshot?.positions??[]){const row=document.createElement('tr');for(const v of [p.symbol,p.size,p.entryPrice,'—','—',p.unrealizedPnl,'Read-only']){const cell=document.createElement('td');cell.textContent=v;row.append(cell);}this.positions.append(row);}
+      this.message.textContent=snapshot?(snapshot.positions.length?'Positions from public account state':'No open positions'):'Waiting for account state';
+    }else{
+      this.message.textContent='Authenticated orders and fills require the local service. An empty public response does not establish a complete order history.';
+      this.orders.replaceChildren();this.fills.replaceChildren();this.attempts.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
+    }
+  }
+
   private render(state: TradingControllerState) {
     if (this.dead) return;
+    const wasExecution=Boolean(this.state?.execution);
     this.state = state;
+    if(state.execution){this.renderExecution(state);return;}
+    this.element.dataset.executionVenue="hyperliquid";
+    if(wasExecution){
+      this.renderedExecutionGeneration=-1;
+      this.params?.api.setTitle(this.view==='trade'?'Trading · HL BTC':this.legacyTitle);
+      const title=this.element.querySelector('.hl-toolbar strong');if(title)title.textContent=this.legacyTitle;
+      if(this.view==='trade'){
+        this.price.value='';this.size.value='';this.price.placeholder='';this.price.setAttribute('aria-label','BTC order limit price');this.size.setAttribute('aria-label','BTC order size');
+        this.leverageReadout.disabled=false;this.marginReadout.disabled=false;this.networkReadout.disabled=false;
+        for(const tab of this.orderTabButtons)tab.hidden=false;
+        this.element.querySelector<HTMLButtonElement>('.hl-submit')!.textContent='Review order';
+        this.setOrderKind('limit');this.setOrderSide('buy');this.message.textContent='';this.element.querySelector<HTMLElement>('.hl-order-controls')!.hidden=false;
+      }
+    }
     if (this.view === 'trade' && !this.initialGuidanceChecked) {
       this.initialGuidanceChecked = true;
       // Account setup is opened explicitly from Connect account.
@@ -812,6 +889,7 @@ export class TradingPanel implements IContentRenderer {
   }
 
   private async reviewOrder() {
+    if(this.state.execution){this.setMessage('Order preview only. Connect and qualify the local execution service before submitting.');return;}
     const identity = this.actionIdentity();
     const snapshot = this.state.snapshot, kind = this.orderKind;
     const size = this.size.value.trim(), price = this.price.value.trim(), triggerPrice = this.triggerPrice.value.trim();
@@ -968,7 +1046,8 @@ export class TradingPanel implements IContentRenderer {
   private setMessage(value: string) { this.message.textContent = value;const note=this.leverageDialog?.querySelector<HTMLElement>('.hl-leverage-note');if(note&&this.leverageDialog?.open)note.textContent=value; }
 
   dispose() {
-    if (this.dead) return; this.dead = true; this.abort.abort(); this.release?.();
+    if (this.dead) return; this.dead = true;
+    this.releaseDraft?.();this.releaseTicket?.();this.draftControls?.dispose(); this.abort.abort(); this.release?.();
     if (this.confirmDialog.open) this.confirmDialog.close('cancel');
     if(this.settingsDialog?.open)this.settingsDialog.close();if(this.leverageDialog?.open)this.leverageDialog.close();
     this.element.remove();

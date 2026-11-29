@@ -165,3 +165,7 @@ short connection, availability and recovery messages; repeated diagnostics and
 subscription cleanup do not create activity. Liquidation Map failures and missing
 mark coverage publish their own indicator status and a silent toast through the
 shared notification policy, retaining any already loaded map.
+
+### Shared execution draft
+
+The existing trading ticket owns the account selector, execution instrument, size and optional stop/target fields. Advanced sizing stays collapsed. The main chart uses the same draft: dashed entry/protection lines carry the destination venue and actual destination prices, using the incumbent neutral/red/green trading palette. Public account mode is labelled read-only and keeps submission locked; incomplete authenticated orders are described as unavailable rather than an empty account.

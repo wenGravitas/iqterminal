@@ -5260,6 +5260,13 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private syncTradingOverlay() {
+    const execution=this.tradingController?.state.execution;
+    if(execution){
+      const compatible=instrumentOf(this.selection).base===execution.base&&marketOf(this.selection)==='perpetual'&&execution.account.environment==='mainnet';
+      this.tradingOverlayButton.hidden=true;
+      if(compatible&&this.tradingController?.ticketActive)this.tradingChartOverlay?.enable();else this.tradingChartOverlay?.disable();
+      return;
+    }
     const eligible = instrumentKey(this.selection) === 'hyperliquid:perpetual';
     const mainnet = this.tradingController?.state.config.network === 'mainnet';
     this.tradingOverlayButton.hidden = !eligible;

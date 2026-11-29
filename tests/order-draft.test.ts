@@ -1,0 +1,49 @@
+import {describe,it,expect} from 'vitest';
+import {OrderDraftStore,projectDraft,type DraftData} from '../src/trading/order-draft';
+import {accountScope,type ExecutionAccount} from '../src/trading/foundation/domain';
+const account:ExecutionAccount={id:'lighter-a',name:'Lighter',environment:'mainnet',mode:'read-only',identity:{venue:'lighter',owner:`0x${'1'.repeat(40)}`,accountIndex:123,apiKeyIndex:2},policy:{maxRiskCash:'100',maxGrossNotional:'100000',maxLeverage:'1'}};
+function setup(){const store=new OrderDraftStore(),generation=store.select(account,'BTC'),now=Date.now();const data:DraftData={snapshot:{accountId:account.id,scope:accountScope(account),environment:'mainnet',venue:'lighter',asOf:now,equity:'10000',availableMargin:'10000',grossNotional:'0',positions:[],orders:[],fills:[],ordersComplete:true,tier:'standard',marginMode:'cross',imposedDelayMs:300,permission:'read-only'},spec:{venue:'lighter',environment:'mainnet',base:'BTC',quote:'USDC',payoff:'linear',marketId:1,sizeDecimals:3,priceDecimals:1,significantFigures:null,minSize:'0.001',minNotional:'1',maxLeverage:'10',makerFeeBps:'0',takerFeeBps:'0',capabilities:{limit:true,protectedIoc:true,postOnly:true,modify:true,reduceOnly:true,conditionalExits:true,nativeTwap:false,signing:'none'}},quote:{venue:'lighter',environment:'mainnet',base:'BTC',bid:'99',ask:'101',mark:'100',asOf:now,triggerSource:'mark'}};store.updateData(generation,data);store.edit({size:'2',slippageBps:'0'});return {store,data,generation,now};}
+describe('shared execution draft',()=>{
+ it('follows midpoint until explicit edit or drag, clearing resumes following',()=>{
+  const {store,data,generation}=setup();expect(store.preview.entry).toBe('100');expect(store.state.price).toBe('');
+  store.drag('entry',102.04);expect(store.state.price).toBe('102');
+  store.updateData(generation,{...data,quote:{...data.quote,bid:'104',ask:'106'}});expect(store.preview.entry).toBe('102');
+  store.edit({price:''});expect(store.preview.entry).toBe('105');
+ });
+ it('market uses destination ask/bid and cannot be dragged',()=>{
+  const {store}=setup();store.edit({kind:'market'});expect(store.preview.entry).toBe('101');expect(store.drag('entry',80)).toBe(false);
+  store.edit({side:'sell'});expect(store.preview.entry).toBe('99');
+ });
+ it('preserves selected protection unit through size changes and chart dragging',()=>{
+  const {store}=setup();store.edit({stop:{enabled:true,unit:'cash',value:'10'},target:{enabled:true,unit:'percent',value:'10'}});
+  expect(store.preview).toMatchObject({stop:'95',target:'110',loss:'10'});
+  store.edit({size:'4'});expect(store.preview.stop).toBe('97.5');
+  store.drag('stop',96);expect(store.state.stop.value).toBe('16');expect(store.preview.loss).toBe('16');
+  store.edit({stop:{enabled:true,unit:'price',value:'95'},size:'2'});expect(store.preview.stop).toBe('95');
+  store.edit({stop:{...store.state.stop,enabled:false}});expect(store.preview.stop).toBeNull();
+ });
+ it('uses incumbent risk allocation and rejects circular cash-risk sizing',()=>{
+  const {store}=setup();store.edit({sizing:'fixed-cash',size:'50',stop:{enabled:true,unit:'price',value:'95'}});
+  expect(store.preview.size).toBe('10');expect(store.preview.errors).toEqual([]);
+  store.edit({stop:{enabled:true,unit:'cash',value:'50'}});expect(store.preview.errors.join()).toContain('independent stop');
+ });
+ it('rejects stale quotes, wrong-direction stops, missing account coverage and undersized orders',()=>{
+  const {store,data,now}=setup();expect(projectDraft(store.state,data,now+5001).errors.join()).toContain('stale');
+  store.edit({stop:{enabled:true,unit:'price',value:'101'}});expect(store.preview.errors.join()).toContain('loss side');
+  store.edit({stop:{...store.state.stop,enabled:false},size:'0.0001'});expect(store.preview.errors.length).toBeGreaterThan(0);
+  store.edit({size:'2'});expect(projectDraft(store.state,{...data,snapshot:{...data.snapshot,ordersComplete:false}},now).errors.join()).toContain('Authenticated');
+ });
+ it('binds the draft to a native perpetual identity and rejects substituted data',()=>{
+  const {store,data,generation,now}=setup();
+  expect(store.state.instrument).toMatchObject({venue:'lighter',environment:'mainnet',marketId:1,product:'perpetual',quote:'USDC'});
+  expect(projectDraft(store.state,{...data,spec:{...data.spec,marketId:0}},now).errors.join()).toContain('native instrument');
+  expect(()=>store.updateData(generation,{...data,quote:{...data.quote,base:'ETH'}})).toThrow('quote identity');
+  expect(store.preview.entry).toBe('100');
+  store.select(null);expect(store.state.instrument).toBeNull();
+ });
+ it('fences late account reads and rejects native market changes',()=>{
+  const {store,data,generation}=setup();expect(()=>store.updateData(generation,{...data,snapshot:{...data.snapshot,environment:'testnet'}})).toThrow('identity mismatch');expect(()=>store.updateData(generation,{...data,spec:{...data.spec,marketId:99}})).toThrow('Native execution market changed');
+  store.select({...account,id:'other',identity:{...account.identity,accountIndex:124} as ExecutionAccount['identity']},'ETH');
+  expect(store.updateData(generation,data)).toBe(false);expect(store.preview.entry).toBeNull();expect(store.state.size).toBe('');
+ });
+});

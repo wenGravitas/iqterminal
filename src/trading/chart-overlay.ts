@@ -1,3 +1,5 @@
+import {TradingDraftPrimitive} from './draft-overlay';
+import type {OrderDraft} from './order-draft';
 import Decimal from 'decimal.js';
 import type { Chart, ContextMenuEvent, CrosshairMoveEvent, IPrimitive, PrimitiveHost, PrimitiveHit, PrimitiveRenderContext } from 'openalgo-charts';
 import { hyperliquidPriceQuantum, newClientOrderId, orderIntent, validatePrice, validateSize, type OrderIntent, type TradingOrder, type TradingSnapshot } from './model';
@@ -111,6 +113,10 @@ interface Draft {
 /** Owns DOM controls and user actions; it calls public chart and trading APIs only. */
 export class HyperliquidTradingChartOverlay {
   readonly primitive = new HyperliquidTradingPrimitive();
+  private sharedPrimitive:TradingDraftPrimitive;
+  private sharedAttached=false;
+  private sharedRelease?:()=>void;
+  private sharedDrag:{generation:number;field:'entry'|'stop'|'target';original:OrderDraft;revision:number}|null=null;
   private readonly abort = new AbortController();
   private readonly root = document.createElement('div');
   private readonly networkNotice = document.createElement('div');
@@ -139,6 +145,7 @@ export class HyperliquidTradingChartOverlay {
 
   constructor(private readonly chart: Chart, private readonly stage: HTMLElement, private readonly controller: TradingController) {
     this.state = controller.state;
+    this.sharedPrimitive=new TradingDraftPrimitive(controller.draft);
     this.root.className = 'hl-chart-overlay';
     this.networkNotice.className = 'hl-chart-network-notice';
     this.networkNotice.setAttribute('role', 'status');
@@ -203,6 +210,7 @@ export class HyperliquidTradingChartOverlay {
   enable() {
     if (this.dead || this.requested) return;
     this.requested = true;
+    this.sharedRelease=this.controller.draft.subscribe(()=>this.sharedPrimitive.invalidate());
     this.releaseState = this.controller.subscribe(state => {
       this.state = state;
       if (this.overlayAvailable()) this.primitive.setSnapshot(state.snapshot);
@@ -213,14 +221,20 @@ export class HyperliquidTradingChartOverlay {
 
   disable() {
     this.requested = false;
+    this.sharedRelease?.();this.sharedRelease=undefined;
+    if(this.sharedAttached)this.chart.removePrimitive(this.sharedPrimitive);this.sharedAttached=false;this.sharedDrag=null;
     this.releaseState?.(); this.releaseState = undefined; this.chart.removePrimitive(this.primitive);
     this.primitiveAttached = false; this.primitive.setEnabled(false); this.actions.hidden = true;
     this.networkNotice.hidden = true; this.discardDraft('');
   }
 
-  private overlayAvailable() { return this.requested && this.state.config.network === 'mainnet'; }
+  private overlayAvailable() { return this.requested && !this.state.execution && this.state.config.network === 'mainnet'; }
 
   private syncNetworkGate() {
+    const shared=this.requested&&this.state.execution?.account.environment==='mainnet';
+    if(shared&&!this.sharedAttached){this.chart.addPrimitive(this.sharedPrimitive,{anchor:'primary-pane'});this.sharedAttached=true;}
+    if(!shared&&this.sharedAttached){this.chart.removePrimitive(this.sharedPrimitive);this.sharedAttached=false;this.sharedDrag=null;}
+    if(shared)this.sharedPrimitive.invalidate();
     const available = this.overlayAvailable();
     if (available) {
       this.networkNotice.hidden = true;
@@ -230,7 +244,7 @@ export class HyperliquidTradingChartOverlay {
     } else {
       if (this.primitiveAttached) { this.chart.removePrimitive(this.primitive); this.primitiveAttached = false; }
       this.primitive.setEnabled(false); this.actions.hidden = true; this.crosshairPrice = null;
-      this.networkNotice.hidden = !(this.requested && this.state.config.network === 'testnet');
+      this.networkNotice.hidden = !(this.requested && !shared && (this.state.execution?.account.environment??this.state.config.network) === 'testnet');
       if (this.confirmDialog.open) this.confirmDialog.close('cancel');
       if (this.draft) this.discardDraft('Draft discarded because chart prices are mainnet-only');
     }
@@ -305,6 +319,10 @@ export class HyperliquidTradingChartOverlay {
   }
 
   private dragStart(id: string, price: number) {
+    const field=id.replace('execution-draft:','');
+    if(this.sharedAttached&&id.startsWith('execution-draft:')&&['entry','stop','target'].includes(field)){
+      const original=this.controller.draft.state;this.sharedDrag={generation:original.generation,field:field as 'entry'|'stop'|'target',original,revision:original.revision};return;
+    }
     if (!this.overlayAvailable()) return;
     const match = /^hyperliquid-order:(\d+)$/.exec(id), orderId = Number(match?.[1]);
     const order = match && Number.isSafeInteger(orderId) ? this.state.snapshot.orders.find(item => item.id === orderId) : null;
@@ -313,12 +331,19 @@ export class HyperliquidTradingChartOverlay {
   }
 
   private dragMove(id: string, price: number) {
+    if(this.sharedDrag&&id===`execution-draft:${this.sharedDrag.field}`){
+      const current=this.controller.draft.state;
+      if(current.generation!==this.sharedDrag.generation||current.revision!==this.sharedDrag.revision){this.sharedDrag=null;return;}
+      if(this.controller.draft.drag(this.sharedDrag.field,price))this.sharedDrag.revision=this.controller.draft.state.revision;
+      return;
+    }
     if (!this.draft || this.draft.kind !== 'modify' || id !== `hyperliquid-order:${this.draft.orderId}` || this.state.snapshot.szDecimals === null) return;
     try { this.draft.price = roundedPrice(price, this.state.snapshot.szDecimals); this.draftPrice.value = this.draft.price; this.draftStatus.textContent = `Preview ${formatPrice(this.draft.originalPrice ?? '')} → ${formatPrice(this.draft.price)} · snapped to BTC tick`; this.primitive.setPreview(this.draft.orderId!, Number(this.draft.price)); }
     catch { /* invalid out-of-range pointer price; keep the last valid preview */ }
   }
 
   private dragEnd(id: string, price: number) {
+    if(this.sharedDrag){this.dragMove(id,price);this.sharedDrag=null;return;}
     this.dragMove(id, price);
     if (this.draft?.kind === 'modify' && id === `hyperliquid-order:${this.draft.orderId}`) {
       this.draftStatus.textContent = 'Price draft only · review and confirm before the exchange is changed';
@@ -326,7 +351,8 @@ export class HyperliquidTradingChartOverlay {
     }
   }
 
-  private cancelDrag() { if (this.draft?.kind === 'modify') this.discardDraft('Drag canceled · authoritative order price restored'); }
+  private cancelDrag() {
+    if(this.sharedDrag){const drag=this.sharedDrag,current=this.controller.draft.state;this.sharedDrag=null;if(current.generation===drag.generation&&current.revision===drag.revision)this.controller.draft.edit(drag.field==='entry'?{price:drag.original.price}:{[drag.field]:drag.original[drag.field]});return;} if (this.draft?.kind === 'modify') this.discardDraft('Drag canceled · authoritative order price restored'); }
 
   private async submitDraft() {
     const draft = this.draft; if (!draft) return;
