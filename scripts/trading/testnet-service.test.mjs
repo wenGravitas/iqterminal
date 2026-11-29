@@ -198,6 +198,7 @@ test('mainnet read-only service verifies credentials and exposes no mutation rou
   const selectedPort=port++;service=await createLighterReadOnlyService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'}},token,origin,port:selectedPort,ledgerPath:join(directory,'mainnet.json'),ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});
   const request=(path,method='GET')=>fetch(`http://127.0.0.1:${selectedPort}${path}`,{method,headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})});
   const result=await (await request('/v1/accounts')).json();assert.equal(result.environment,'mainnet');assert.equal(result.executionEnabled,false);assert.equal(result.accounts[0].verification.accountIndex,a.identity.accountIndex);assert.equal(result.accounts[0].snapshot.permission,'read-only');assert.equal(verified,1);assert.equal(read,1);
+  const events=await (await request('/v1/account-events?cursor=')).json();assert.equal(events.changed,true);assert.equal(typeof events.cursor,'string');assert.equal(read,1);
   for(const path of ['/v1/commands','/v1/reconcile','/withdraw','/transfer','/keys'])assert.equal((await request(path,'POST')).status,403);
   assert.equal(mutations,0);
   adapter.verifyCredential=async()=>{throw Error('Key restrictions unavailable');};assert.equal((await request('/v1/accounts')).status,400);assert.equal(read,1);

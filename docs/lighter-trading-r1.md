@@ -520,3 +520,7 @@ The Python module is now importable as `lighter_account_stream.py`. A single tas
 ### Signer stream lifecycle regression
 
 A dedicated bridge-level controlled test now runs two verification commands in both testnet and mainnet-read-only profiles. It proves one stream task starts, only scoped invalidation framing is emitted alongside both normal responses, cancellation cleanup completes before SDK close, and fixture credentials never appear in output. No real stream or credential is used. Full foundation gate passed, including 18 signer and four stream tests. Browser/account-read revision consumption and order-channel coverage remain pending; this is not deployed or authenticated venue acceptance.
+
+### Bounded authenticated invalidation channel
+
+The local service now exposes cursor-only `/v1/account-events?cursor=…` behind its existing exact Host/Origin/bearer boundary. Service-lifetime epoch prevents restart cursors being mistaken as current. Maximum 32 independent waiters, 20-second deadline, consumer abort cleanup and shutdown draining are explicit. Private signer events invalidate the cursor; responses contain no financial state, auth token or signing authority. Tests cover independent cancellation/capacity, invalidation coalescing, deadline/close release and authenticated mainnet cursor reads without account-read calls. Full foundation and final service suites passed. No browser consumes this channel yet, and real private stream acceptance remains pending. This dev-only service work is not deployed; mainnet mutation remains rejected.

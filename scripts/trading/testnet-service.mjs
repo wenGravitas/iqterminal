@@ -1,3 +1,4 @@
+import {AccountInvalidations} from './account-invalidations.mjs';
 import {routeSignerMessage} from './signer-messages.mjs';
 import {retainedUnprotectedEntry} from '../../src/trading/foundation/unprotected-entry.ts';
 import {hasEntryReservation,hasExclusiveReservation} from './reservation-state.mjs';
@@ -112,13 +113,13 @@ export function lighterChildEnvironment(account, key, source = process.env) {
   Object.assign(env, { IQ_LIGHTER_PROFILE: account.environment==='mainnet'?'mainnet-read-only':'testnet', IQ_LIGHTER_ACCOUNT_INDEX: String(i.accountIndex), IQ_LIGHTER_API_KEY_INDEX: String(i.apiKeyIndex), IQ_LIGHTER_API_PRIVATE_KEY: key });
   return env;
 }
-function lighterBridge(account, key, python) {
+function lighterBridge(account, key, python, onInvalidation=()=>{}) {
   const env = lighterChildEnvironment(account, key);
   const child = spawn(python, [fileURLToPath(new URL('./lighter-signing-worker.py', import.meta.url))], { env, stdio: ['pipe', 'pipe', 'ignore'] });
   const closed=new Promise(resolve=>child.once('close',resolve));
   let pending = null, dead = false, lane = Promise.resolve(), accountRevision=0, accountStreamStatus='disconnected';
   const lines = createInterface({ input: child.stdout });
-  lines.on('line',line=>{try{routeSignerMessage(line,account.identity,event=>{accountRevision++;accountStreamStatus=event.reason==='disconnected'?'disconnected':'connected';},result=>{const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(result.unknown)p.reject(Error('Signer outcome unknown'));else p.resolve(result);});}catch{fail();child.kill();}});
+  lines.on('line',line=>{try{routeSignerMessage(line,account.identity,event=>{accountRevision++;accountStreamStatus=event.reason==='disconnected'?'disconnected':'connected';onInvalidation();},result=>{const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(result.unknown)p.reject(Error('Signer outcome unknown'));else p.resolve(result);});}catch{fail();child.kill();}});
   const fail = () => { dead = true; if (pending) { clearTimeout(pending.timer); pending.reject(Error('Signer disconnected; outcome unknown')); pending = null; } };
   child.on('error', fail); child.on('exit', fail);
   const send = command => {
@@ -135,6 +136,7 @@ export function createTestnetService(options){return createExecutionService({...
 export function createLighterReadOnlyService(options){return createExecutionService({...options,profile:'mainnet-read-only'});}
 async function createExecutionService({ profile, configuration, token, origin = 'http://127.0.0.1:4173', port = 8789, ledgerPath, adapterFactory, ownershipDirectory, python = process.env.IQ_LIGHTER_PYTHON ?? 'python3' }) {
   configuration = validateServiceConfiguration(configuration,profile);
+  const invalidations=new AccountInvalidations();
   const readOnly=profile==='mainnet-read-only';
   if (typeof token !== 'string' || token.length < 32 || token.length > 512) throw Error('Use a random service token of at least 32 characters');
   const originURL = new URL(origin);
@@ -159,7 +161,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     const key = process.env[configuration.credentialEnvs[account.id]];
     if (!key) throw Error(`Missing configured testnet credential for ${account.name}`);
     if (account.identity.venue === 'hyperliquid') adapters.set(account.id, new HyperliquidTestnetAdapter(account, privateKeyToAccount(key)));
-    else { const bridge = lighterBridge(account, key, python); bridges.push(bridge); adapters.set(account.id, readOnly?new LighterAuthenticatedReadAdapter(account,bridge.send):new LighterTestnetAdapter(account, bridge.send)); }
+    else { const bridge = lighterBridge(account, key, python,()=>invalidations.invalidate()); bridges.push(bridge); adapters.set(account.id, readOnly?new LighterAuthenticatedReadAdapter(account,bridge.send):new LighterTestnetAdapter(account, bridge.send)); }
   } } catch (error) { for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); throw error; }
   let commandLane = Promise.resolve();
   const host = `127.0.0.1:${port}`;
@@ -314,6 +316,13 @@ async function createExecutionService({ profile, configuration, token, origin = 
     if (request.method === 'OPTIONS' && cors) { response.setHeader('Access-Control-Allow-Headers', 'Authorization,Content-Type'); response.setHeader('Access-Control-Allow-Methods', 'GET,POST'); response.writeHead(204); response.end(); return; }
     if (!authorizeRequest(request, token, origin, host)) { response.writeHead(403); response.end(JSON.stringify({ error: 'Loopback host, allowed origin and service authentication required' })); return; }
     try {
+      if(request.method==='GET'&&request.url.startsWith('/v1/account-events?')){
+        const url=new URL(request.url,'http://127.0.0.1'),cursor=url.searchParams.get('cursor');
+        if(url.pathname!=='/v1/account-events'||url.searchParams.size!==1||cursor===null||cursor.length>100)throw Error('Invalid account event cursor');
+        const abort=new AbortController();const release=()=>abort.abort();response.once('close',release);
+        try{const result=await invalidations.wait(cursor,abort.signal);if(!response.destroyed)response.end(JSON.stringify(result));}finally{response.removeListener('close',release);}
+        return;
+      }
       if (request.method === 'GET' && request.url === '/v1/accounts') {
         if(!accountRead)accountRead=Promise.all(configuration.accounts.map(async account => {const adapter=adapters.get(account.id);const verification=account.identity.venue==='lighter'?await adapter.verifyCredential():undefined;const snapshot=await adapter.readAccount();if(account.identity.venue==='lighter'){try{const activity=await adapter.readRecentActivity();snapshot.fills=activity.fills;snapshot.orderHistory=activity.orders;snapshot.historyCoverage=activity.coverage;}catch{snapshot.historyCoverage={fillsMore:true,ordersMore:true,asOf:0,error:'Recent activity unavailable; account and working orders remain separate'};}}return {account,verification,snapshot};})).finally(()=>{accountRead=undefined;});
         const state=await accountRead;
@@ -338,7 +347,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
   });
   try { await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve); }); }
   catch (error) { for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); throw error; }
-  return { server, close: () => {closing=true;return closePromise??=(async()=>{ await new Promise(resolve => server.close(resolve)); await commandLane.catch(() => {});await accountRead?.catch(()=>{}); for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); })();} };
+  return { server, close: () => {closing=true;invalidations.close();return closePromise??=(async()=>{ await new Promise(resolve => server.close(resolve)); await commandLane.catch(() => {});await accountRead?.catch(()=>{}); for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); })();} };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
