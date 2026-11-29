@@ -115,3 +115,11 @@ export function assertIntentScope(account: ExecutionAccount, intent: OrderIntent
 export function assertOrderScope(account: ExecutionAccount, order: VenueOrder) {
   if (order.accountId !== account.id) throw Error('Order belongs to another account');
 }
+
+/** Explicit unknown-loss authority; never interpreted as a stop-based risk plan. */
+export interface UnprotectedEntryAuthorization extends Pick<TradePlan,'id'|'version'|'base'|'side'|'entry'|'targets'|'slippageBps'|'maxDriftBps'|'maxDelayMs'|'createdAt'> {
+  authorizationKind:'unprotected-exclusive';
+  size:string;
+  acknowledgedUnknownLoss:true;
+}
+export type EntryAuthorization=TradePlan|UnprotectedEntryAuthorization;

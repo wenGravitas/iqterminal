@@ -191,3 +191,15 @@ it('does not under-reserve a short IOC notional or margin from its lower price f
  const a=accounts[0],result=previewAllocation(a,simulatedSnapshot(a,now),spec(a),{...quote(a),ask:'100001'},plan({side:'sell',entry:'99000',stop:'101000',targets:[],maxDriftBps:'1000'}),[],now,'0.001');
  expect(result.status).toBe('ready');expect(result.notional).toBe('100.001');expect(result.margin).toBe('100.001');
 });
+
+ describe('exclusive unknown-loss entry authorization',()=>{
+ const authorization={authorizationKind:'unprotected-exclusive',acknowledgedUnknownLoss:true,id:'ticket-unprotected',version:0,base:'BTC',side:'buy',entry:'60000',size:'0.001',targets:[],slippageBps:'10',maxDriftBps:'50',maxDelayMs:30000,createdAt:1000};
+ it('retains exact plain and target-only terms without inventing stop or risk',async()=>{
+  const {retainedUnprotectedEntry}=await import('../src/trading/foundation/unprotected-entry');
+  for(const targets of [[],[{price:'61000',percent:'100'}]]){const value={...authorization,targets};expect(retainedUnprotectedEntry(value)).toEqual(value);expect(retainedUnprotectedEntry(value)).not.toHaveProperty('risk');expect(retainedUnprotectedEntry(value)).not.toHaveProperty('stop');}
+ });
+ it('rejects mixed risk contracts, missing acknowledgment and malformed authority',async()=>{
+  const {retainedUnprotectedEntry}=await import('../src/trading/foundation/unprotected-entry');
+  for(const patch of [{risk:{mode:'fixed-cash',value:'0'}},{stop:'59000'},{acknowledgedUnknownLoss:false},{size:'0'},{size:'1e3'},{slippageBps:'1001'},{maxDelayMs:60001},{targets:[{price:'59000',percent:'100'}]},{targets:[{price:'61000',percent:'50'}]}])expect(()=>retainedUnprotectedEntry({...authorization,...patch})).toThrow();
+ });
+ });
