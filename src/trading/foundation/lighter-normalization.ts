@@ -18,9 +18,12 @@ export function normalizeLighterOrders(account:ExecutionAccount,values:unknown[]
   if(value.type!==undefined&&(typeof value.type!=='string'||value.type.length>64))throw Error('Invalid native order type');
   if(value.trigger_status!==undefined&&(typeof value.trigger_status!=='string'||value.trigger_status.length>64))throw Error('Invalid native trigger state');
   if(value.order_expiry!==undefined&&(!Number.isSafeInteger(value.order_expiry)||value.order_expiry < -1))throw Error('Invalid native order expiry');
+  if(value.order_version!==undefined&&(!Number.isSafeInteger(value.order_version)||value.order_version<0||value.order_version>281474976710655))throw Error('Invalid native order version');
   const conditional=['stop-loss','take-profit','stop-loss-limit','take-profit-limit'].includes(value.type);
   const triggerPrice=conditional?amount(value.trigger_price,true):undefined;
-  const order:VenueOrder={accountId:account.id,symbol:value.market_symbol,orderId,clientOrderId,nativeMarketId:value.market_index,productKind,nativeType:value.type,triggerStatus:value.trigger_status,nativeExpirySeconds:value.order_expiry,nativeTimeInForce:value.time_in_force,size:amount(value.remaining_base_amount),price:amount(value.price,!history&&!conditional),triggerPrice,side:value.is_ask?'sell':'buy',reduceOnly:value.reduce_only,status:value.status};
+  const order:VenueOrder={accountId:account.id,symbol:value.market_symbol,orderId,clientOrderId,nativeMarketId:value.market_index,productKind,nativeType:value.type,nativeVersion:value.order_version,triggerStatus:value.trigger_status,nativeExpirySeconds:value.order_expiry,nativeTimeInForce:value.time_in_force,size:amount(value.remaining_base_amount),price:amount(value.price,!history&&!conditional),triggerPrice,side:value.is_ask?'sell':'buy',reduceOnly:value.reduce_only,status:value.status};
+  if(value.initial_base_amount!==undefined)order.initialSize=amount(value.initial_base_amount);
+  if(value.filled_base_amount!==undefined)order.filledSize=amount(value.filled_base_amount);
   if(history){order.initialSize=amount(value.initial_base_amount);order.filledSize=amount(value.filled_base_amount);if(!Number.isSafeInteger(value.updated_at)||value.updated_at<0)throw Error('Order history timestamp unavailable');order.updatedAt=value.updated_at;}
   return order;
  });

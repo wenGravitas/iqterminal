@@ -48,3 +48,9 @@ it('carries native activation and expiry proof through order normalization',()=>
  expect(value).toMatchObject({triggerStatus:'parent-order',nativeExpirySeconds:-1});
  for(const patch of [{trigger_status:123},{order_expiry:-2},{order_expiry:Number.MAX_SAFE_INTEGER+1}])expect(()=>normalizeLighterOrders(account,[{...order,...patch}],markets,true)).toThrow();
 });
+
+it('retains active-order fill quantities and exact native modification version',()=>{
+ const value=normalizeLighterOrders(account,[{...order,status:'open',initial_base_amount:'2',filled_base_amount:'0.5',remaining_base_amount:'1.5',order_version:7}],markets)[0];
+ expect(value).toMatchObject({initialSize:'2',filledSize:'0.5',size:'1.5',nativeVersion:7});
+ expect(()=>normalizeLighterOrders(account,[{...order,order_version:281474976710656}],markets,true)).toThrow(/version/);
+});

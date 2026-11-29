@@ -43,6 +43,10 @@ class BridgeConformance(unittest.TestCase):
                 calls.append(("group", {**values, "orders": [vars(order) for order in values["orders"]]}))
                 return None, None if missing_response else SimpleNamespace(code=response_code, tx_hash="fixture-transaction"), sdk_error
 
+            async def modify_order(self, **values):
+                calls.append(("modify", values))
+                return None, SimpleNamespace(code=response_code, tx_hash="fixture-transaction"), sdk_error
+
             async def close(self):
                 calls.append(("close", {}))
 
@@ -139,6 +143,16 @@ class BridgeConformance(unittest.TestCase):
     def test_unsupported_order_index_never_reaches_signed_native_integer(self):
         for operation in ("modify", "cancel"):
             calls, result = self.execute(self.command(operation=operation, orderIndex="18446744073709551615"))
+            self.assertEqual(result["code"], 400)
+            self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
+
+    def test_modification_forwards_exact_total_and_version_to_the_configured_key(self):
+        calls, result = self.execute(self.command(operation="modify", orderIndex="12", baseAmount="1766", orderVersion=8))
+        self.assertEqual(calls[1], ("modify", {"market_index": 1, "order_index": 12, "base_amount": 1766,
+                         "price": 1000000, "trigger_price": 0, "order_version": 8, "api_key_index": 2}))
+        self.assertEqual(result["code"], 200)
+        for version in (None, 0, -1, True, 281474976710656):
+            calls, result = self.execute(self.command(operation="modify", orderIndex="12", orderVersion=version))
             self.assertEqual(result["code"], 400)
             self.assertEqual([kind for kind, _ in calls], ["configure", "close"])
 

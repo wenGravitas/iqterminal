@@ -186,6 +186,9 @@ async def run():
                             or len(order_index) > 19 or int(order_index) > 9223372036854775807):
                         print(json.dumps({"code": 400, "message": "Native order ID exceeds verified signer range"}), flush=True)
                         continue
+                if operation == "modify" and (type(command.get("orderVersion")) is not int or not 0 < command["orderVersion"] <= 281474976710655):
+                    print(json.dumps({"code": 400, "message": "Native modification version is required"}), flush=True)
+                    continue
                 market = int(command["marketId"])
                 if "protection" in command:
                     from lighter.signer_client import CreateOrderTxReq
@@ -199,7 +202,8 @@ async def run():
                     _, response, error = await signer.cancel_order(market_index=market, order_index=int(command["orderIndex"]))
                 elif operation == "modify":
                     _, response, error = await signer.modify_order(market_index=market, order_index=int(command["orderIndex"]),
-                        base_amount=int(command["baseAmount"]), price=int(command["price"]), trigger_price=int(command.get("triggerPrice", "0")))
+                        base_amount=int(command["baseAmount"]), price=int(command["price"]), trigger_price=int(command.get("triggerPrice", "0")),
+                        order_version=command["orderVersion"], api_key_index=key_index)
                 else:
                     kind = command["kind"]
                     types = {"limit": signer.ORDER_TYPE_LIMIT, "post-only": signer.ORDER_TYPE_LIMIT,

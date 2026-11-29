@@ -9,7 +9,7 @@ import { validateInstrumentOrder, validateProtectedIocPrice } from './risk.ts';
 
 export interface LighterSignerCommand {
   operation: 'place' | 'modify' | 'cancel' | 'orders' | 'history' | 'verify' | 'activity'; accountIndex: number; apiKeyIndex: number;
-  marketId?: number; clientOrderIndex?: string; orderIndex?: string;
+  orderVersion?:number; marketId?: number; clientOrderIndex?: string; orderIndex?: string;
   baseAmount?: string; price?: string; isAsk?: boolean; kind?: OrderIntent['kind']; reduceOnly?: boolean; triggerPrice?: string;
   expiresAt?: number; protection?: {stop?:{triggerPrice:string;price:string;clientOrderIndex:string};target?:{triggerPrice:string;price:string;clientOrderIndex:string}};
 }
@@ -29,6 +29,17 @@ export function lighterInteger(value: string, decimals: number, max: string): st
   const d = new Decimal(value).mul(new Decimal(10).pow(decimals));
   if (!d.isFinite() || d.lt(0) || !d.isInteger() || d.gt(max)) throw Error('Lighter value cannot be represented exactly at the authoritative instrument scale');
   return d.toFixed(0);
+}
+/** Native modify base_amount is total size, not remaining size; version is a monotonic write fence. */
+export function lighterModificationTerms(order:VenueOrder,intent:OrderIntent,spec:InstrumentSpec){
+  if(order.accountId!==intent.accountId||order.nativeMarketId!==spec.marketId||order.productKind!=='perp'||order.symbol!==intent.base||order.side!==intent.side||order.reduceOnly!==intent.reduceOnly)throw new PreDispatchRejectedError('Native modification account, instrument or reduction scope changed');
+  const ordinary=(v:unknown)=>typeof v==='string'&&v.length<=64&&/^\d+(?:\.\d+)?$/.test(v);
+  if(!ordinary(order.initialSize)||!ordinary(order.filledSize)||!ordinary(order.size)||!Number.isSafeInteger(order.nativeVersion)||order.nativeVersion!<0||order.nativeVersion!>=281474976710655)throw new PreDispatchRejectedError('Native fill quantities and order version are required before modification');
+  const initial=new Decimal(order.initialSize!),filled=new Decimal(order.filledSize!),remaining=new Decimal(order.size);
+  if(!initial.eq(filled.plus(remaining)))throw new PreDispatchRejectedError('Native fill and remaining quantities disagree; refresh the order');
+  const terms={baseAmount:lighterInteger(filled.plus(intent.size).toFixed(),spec.sizeDecimals,'9223372036854775807'),orderVersion:order.nativeVersion!+1};
+  if(intent.nativeModification&&(intent.nativeModification.baseAmount!==terms.baseAmount||intent.nativeModification.orderVersion!==terms.orderVersion))throw new PreDispatchRejectedError('Native modification proof changed before signing');
+  return terms;
 }
 export function validateNativeProtection(intent: OrderIntent, spec: InstrumentSpec) {
   if (!intent.protection) return;
@@ -224,12 +235,13 @@ export class LighterTestnetAdapter extends LighterAuthenticatedReadAdapter {
     assertIoc(intent,spec,quote);
     if (order.symbol !== intent.base || order.productKind !== 'perp' || order.nativeMarketId !== spec.marketId || order.reduceOnly !== intent.reduceOnly || order.side !== intent.side) throw Error('Modification cannot change account, native product, market, direction or reduction scope');
     const nativeKind = order.nativeType === 'limit' ? order.nativeTimeInForce === 'post-only' ? 'post-only' : order.nativeTimeInForce === 'immediate-or-cancel' ? 'ioc' : order.nativeTimeInForce === 'good-till-time' ? 'limit' : null
-      : order.nativeType === 'market' ? 'ioc' : order.nativeType === 'stop-loss' ? 'stop-loss' : order.nativeType === 'take-profit' ? 'take-profit' : null;
+      : order.nativeType === 'market' ? 'ioc' : ['stop-loss','stop-loss-limit'].includes(order.nativeType??'') ? 'stop-loss' : ['take-profit','take-profit-limit'].includes(order.nativeType??'') ? 'take-profit' : null;
     if (nativeKind !== intent.kind) throw Error('Lighter native modification cannot change order kind or time in force');
+    const terms=lighterModificationTerms(order,intent,spec);
     await this.readPublicAccount();
     assertIntentDeadline(intent);
     assertIoc(intent,spec,quote);
-    return this.result(intent.id, await this.signed({ ...this.command(intent, spec), operation: 'modify', orderIndex: order.orderId }), order.orderId);
+    return this.result(intent.id, await this.signed({ ...this.command(intent, spec), ...terms, operation: 'modify', orderIndex: order.orderId }), order.orderId);
   }
   override async cancel(order: VenueOrder, intentId: string) {
     assertOrderScope(this.account, order);this.assertOrderIndex(order); await this.readPublicAccount(undefined, true);

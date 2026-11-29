@@ -33,6 +33,7 @@ export interface VenueOrder {
   accountId: string; symbol: string; orderId: string; clientOrderId: string | null;
   size: string; price: string; side: Side; reduceOnly: boolean; status: string;
   nativeMarketId?: number; productKind?: 'perp' | 'spot';
+  nativeVersion?:number;
   triggerStatus?:string;nativeExpirySeconds?:number;
   nativeType?: string; nativeTimeInForce?: string;triggerPrice?:string;initialSize?:string;filledSize?:string;updatedAt?:number;
 }
@@ -78,6 +79,7 @@ export interface OrderIntent {
   kind: 'limit' | 'ioc' | 'post-only' | 'stop-loss' | 'take-profit';
   reduceOnly: boolean; triggerPrice?: string; clientOrderId: string;
   nativeMarketId?: number; productKind?: 'perp'; slippageBps?: string; protection?: NativeProtection;
+  nativeModification?:{baseAmount:string;orderVersion:number};
   expiresAt: number;
 }
 export interface MutationResult {

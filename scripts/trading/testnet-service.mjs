@@ -11,7 +11,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import Decimal from 'decimal.js';
 import { validateRegistry } from '../../src/trading/foundation/accounts.ts';
 import { accountScope, credentialScope } from '../../src/trading/foundation/domain.ts';
-import { HyperliquidTestnetAdapter, LighterTestnetAdapter, LighterAuthenticatedReadAdapter, PreDispatchRejectedError, validateNativeProtection } from '../../src/trading/foundation/testnet-adapters.ts';
+import { HyperliquidTestnetAdapter, LighterTestnetAdapter, LighterAuthenticatedReadAdapter, PreDispatchRejectedError, lighterModificationTerms, validateNativeProtection } from '../../src/trading/foundation/testnet-adapters.ts';
 import { previewAllocation, validateProtectedIocPrice } from '../../src/trading/foundation/risk.ts';
 
 export function validateConfiguration(configuration){return validateServiceConfiguration(configuration,'testnet');}
@@ -59,6 +59,7 @@ export function validateLedger(ledger, accounts) {
       if (!e || !['buy','sell'].includes(e.side) || !['limit','post-only','ioc','stop-loss','take-profit'].includes(e.kind) || typeof e.reduceOnly !== 'boolean' || !Number.isFinite(e.expiresAt)) throw Error('Invalid persisted execution terms');
       for(const name of ['size','price',...(e.triggerPrice===undefined?[]:['triggerPrice']),...(e.slippageBps===undefined?[]:['slippageBps'])])if(typeof e[name]!=='string'||e[name].length>64||!decimal.test(e[name])||!new Decimal(e[name]).isFinite()||(name==='slippageBps'?new Decimal(e[name]).gt(1000):new Decimal(e[name]).lte(0)))throw Error('Invalid persisted execution amount');
       if(e.kind==='ioc'&&e.slippageBps===undefined)throw Error('Persisted IOC lacks its slippage bound');
+      if(e.nativeModification!==undefined){const m=e.nativeModification;if(record.operation!=='modify'||!record.scope.startsWith('lighter:')||!m||typeof m.baseAmount!=='string'||!/^\d{1,19}$/.test(m.baseAmount)||BigInt(m.baseAmount)>9223372036854775807n||!Number.isSafeInteger(m.orderVersion)||m.orderVersion<=0||m.orderVersion>281474976710655)throw Error('Invalid durable native modification');}
       if(e.protection!==undefined){
         if(!record.scope.startsWith('lighter:')||e.kind!=='ioc'||e.reduceOnly||!e.protection||!Object.keys(e.protection).length||Object.keys(e.protection).some(k=>!['stop','target'].includes(k)))throw Error('Invalid durable attached protection');
         const ids=new Set([record.clientOrderId]);
@@ -193,6 +194,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
         intent = { id: idempotencyKey, planId: plan.id, accountId, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue,
           base: plan.base, nativeMarketId: market.spec.marketId, productKind: 'perp', slippageBps: plan.slippageBps, side: plan.side, size: allocation.size, price: allocation.entry, kind: body.kind ?? 'limit', reduceOnly: false, clientOrderId: known?.clientOrderId ?? clientOrderId(account.identity.venue, idempotencyKey), expiresAt: plan.createdAt + plan.maxDelayMs };
       }
+      if(operation==='modify'&&account.identity.venue==='lighter')intent.nativeModification=lighterModificationTerms(known,intent,market.spec);
       if (body.protection !== undefined) {
         if (operation !== 'place' || account.identity.venue !== 'lighter' || intent.kind !== 'ioc' || intent.reduceOnly || !body.protection || typeof body.protection !== 'object' || !Object.keys(body.protection).length || Object.keys(body.protection).some(k=>!['stop','target'].includes(k))) throw Error('Attached protection requires a new Lighter IOC entry');
         intent.protection={};
@@ -213,7 +215,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     }
     const record = { intentId: idempotencyKey, accountId, signature, operation, scope: accountScope(account), environment: 'testnet',
       planId: plan?.id ?? null, base: plan?.base ?? known?.symbol, nativeMarketId: intent?.nativeMarketId ?? known?.nativeMarketId, productKind: intent?.productKind ?? known?.productKind, clientOrderId: intent?.clientOrderId ?? known.clientOrderId,
-      execution: intent ? {side:intent.side,size:intent.size,price:intent.price,kind:intent.kind,reduceOnly:intent.reduceOnly,triggerPrice:intent.triggerPrice,slippageBps:intent.slippageBps,protection:intent.protection,expiresAt:intent.expiresAt} : undefined,
+      execution: intent ? {side:intent.side,size:intent.size,price:intent.price,kind:intent.kind,reduceOnly:intent.reduceOnly,triggerPrice:intent.triggerPrice,slippageBps:intent.slippageBps,protection:intent.protection,nativeModification:intent.nativeModification,expiresAt:intent.expiresAt} : undefined,
       status: 'unknown', message: 'Persisted before signing; reconcile after crash/timeout', orderId: known?.orderId ?? null,
       risk: reservationRoot ? null : allocation?.executableRisk ?? null, margin: reservationRoot ? null : allocation?.margin ?? null, notional: reservationRoot ? null : allocation?.notional ?? null,
       authorizedRisk: allocation?.requestedRisk ?? null, reservationRootId: reservationRoot?.intentId ?? null, createdAt: Date.now() };

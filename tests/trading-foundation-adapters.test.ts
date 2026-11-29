@@ -28,7 +28,7 @@ function market(account: ExecutionAccount) {
   return { spec, quote: { venue: account.identity.venue, environment: account.environment, base: 'BTC' as const, bid: '100000', ask: '100001', mark: '100000', triggerSource: 'Fixture mark', asOf: Date.now() } };
 }
 function intent(account: ExecutionAccount): OrderIntent { return { id: 'native-entry', nativeMarketId: 1, productKind: 'perp', planId: 'plan', accountId: account.id, scope: accountScope(account), environment: 'testnet', venue: account.identity.venue, base: 'BTC', side: 'buy', size: '0.01234', price: '100000.1', kind: 'limit', reduceOnly: false, clientOrderId: account.identity.venue === 'hyperliquid' ? `0x${'4'.repeat(32)}` : '123456789', expiresAt: Date.now() + 30_000 }; }
-function known(account: ExecutionAccount): VenueOrder { return { accountId: account.id, symbol: 'BTC', orderId: '12', clientOrderId: intent(account).clientOrderId, nativeMarketId: 1, productKind: 'perp', nativeType: 'limit', nativeTimeInForce: 'good-till-time', side: 'buy', size: '0.01234', price: '100000.1', reduceOnly: false, status: 'open' }; }
+function known(account: ExecutionAccount): VenueOrder { return { accountId: account.id, symbol: 'BTC', orderId: '12', clientOrderId: intent(account).clientOrderId, nativeMarketId: 1, productKind: 'perp', nativeType: 'limit', nativeTimeInForce: 'good-till-time', nativeVersion:1, initialSize:'0.01234',filledSize:'0', side: 'buy', size: '0.01234', price: '100000.1', reduceOnly: false, status: 'open' }; }
 function lighterFetch(account: ExecutionAccount): typeof fetch { return async url => new Response(JSON.stringify(String(url).includes('orderBooks')
   ? { code: 200, order_books: [{ market_id: 1, symbol: 'BTC', market_type: 'perp' }, { market_id: 0, symbol: 'ETH', market_type: 'perp' }] }
   : { code: 200, accounts: [{ account_index: (account.identity as any).accountIndex, l1_address: (account.identity as any).owner,
@@ -105,6 +105,21 @@ describe('Lighter native signing representation and identity', () => {
     const result = await adapter.submit({ ...intent(account), kind, ...(kind === 'ioc' ? {price:'100001',slippageBps:'50'} : {}), ...(kind === 'stop-loss' || kind === 'take-profit' ? { reduceOnly: true, triggerPrice: '99000.1' } : {}) });
     expect(sent[0]).toMatchObject({ accountIndex: 1, apiKeyIndex: 2, marketId: 1, baseAmount: '1234', price: kind === 'ioc' ? '1000010' : '1000001', clientOrderIndex: '123456789', kind });
     expect(result).toMatchObject({ status: 'acknowledged', transactionId: 'tx-hash', orderId: null }); expect(result.message).toContain('not a confirmed fill');
+  });
+  it('modifies native total size including prior fills and advances the observed order version',async()=>{
+    const account=real(2),sent:any[]=[],adapter=new LighterTestnetAdapter(account,async command=>{sent.push(command);return {code:200};},lighterFetch(account),new ReadBudget());
+    vi.spyOn(adapter,'readMarket').mockResolvedValue(market(account));
+    await adapter.modify({...intent(account),size:'0.01'},{...known(account),initialSize:'0.02',filledSize:'0.00766',nativeVersion:7} as VenueOrder);
+    expect(sent[0]).toMatchObject({operation:'modify',baseAmount:'1766',orderVersion:8});adapter.dispose();
+  });
+  it('preserves conditional-limit type when editing a known native protective order',async()=>{
+    const account=real(2),sent:any[]=[],adapter=new LighterTestnetAdapter(account,async command=>{sent.push(command);return {code:200};},lighterFetch(account),new ReadBudget());vi.spyOn(adapter,'readMarket').mockResolvedValue(market(account));
+    await adapter.modify({...intent(account),kind:'stop-loss',reduceOnly:true,triggerPrice:'99000.1'},{...known(account),nativeType:'stop-loss-limit',reduceOnly:true,triggerPrice:'99000'});
+    expect(sent[0]).toMatchObject({operation:'modify',orderVersion:2,triggerPrice:'990001'});adapter.dispose();
+  });
+  it.each([{nativeVersion:undefined},{nativeVersion:281474976710655},{filledSize:undefined},{initialSize:'0.02'},{filledSize:'-1'}])('rejects missing or contradictory native modification proof %o',async patch=>{
+    const account=real(2),sent=vi.fn(),adapter=new LighterTestnetAdapter(account,sent,lighterFetch(account),new ReadBudget());vi.spyOn(adapter,'readMarket').mockResolvedValue(market(account));
+    await expect(adapter.modify(intent(account),{...known(account),...patch})).rejects.toThrow();expect(sent).not.toHaveBeenCalled();adapter.dispose();
   });
   it('scopes authenticated orders and modification to configured account/key indices', async () => {
     const account = real(3), sent: any[] = [], adapter = new LighterTestnetAdapter(account, async command => { sent.push(command); return { code: 200, orders: [] }; }, lighterFetch(account), new ReadBudget());
