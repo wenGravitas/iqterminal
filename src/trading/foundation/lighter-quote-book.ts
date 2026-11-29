@@ -11,7 +11,8 @@ export class LighterQuoteBook {
     if(m.channel!==`order_book:${this.marketId}`)throw Error('Lighter order book native market mismatch');
     const snapshot=m.type==='subscribed/order_book';if(!snapshot&&m.type!=='update/order_book')throw Error('Unsupported Lighter order book event');
     const book=m.order_book;
-    if(!book||book.code!==200||!Number.isSafeInteger(book.nonce)||book.nonce<0||!Number.isSafeInteger(book.begin_nonce)||book.begin_nonce<0)throw Error('Lighter order book sequence unavailable');
+    if(!book||![0,200].includes(book.code)||!Number.isSafeInteger(book.nonce)||book.nonce<0||!Number.isSafeInteger(book.begin_nonce)||book.begin_nonce<0)throw Error('Lighter order book sequence unavailable');
+    if(snapshot&&this.nonce!==null&&book.nonce<=this.nonce)return null;
     if(!snapshot){
       if(this.nonce===null)throw Error('Lighter order book requires a snapshot');
       if(book.nonce<=this.nonce)return null;

@@ -120,13 +120,19 @@ export class TradingController {
   private executionFreshness?:ReturnType<typeof setInterval>;
   private executionTimer?: ReturnType<typeof setTimeout>;
   private executionRead = false;
+  private executionQuoteRelease:(()=>void)|undefined;
   private ticketConsumers = 0;
   get ticketActive(){return this.ticketConsumers > 0;}
-  retainTicket(){this.ticketConsumers++;this.publish();return()=>{this.ticketConsumers=Math.max(0,this.ticketConsumers-1);this.publish();};}
+  retainTicket(){
+    this.ticketConsumers++;this.publish();if(this.executionValue)void this.refreshExecution();let released=false;
+    return()=>{if(released)return;released=true;this.ticketConsumers=Math.max(0,this.ticketConsumers-1);
+      if(!this.ticketConsumers){this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;const data=this.draft.data;if(data)this.draft.updateQuote(this.draft.state.generation,data.spec.marketId,{...data.quote,asOf:0});}
+      this.publish();};
+  }
   async selectExecution(account:ExecutionAccount|null,base:BaseAsset='BTC'){
     if(!['BTC','ETH'].includes(base))throw Error('Select a supported execution perpetual');
     if(account){validateAccount(account);if(account.mode!=='read-only')throw Error('Practice accounts cannot become live execution accounts');}
-    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionClient.dispose();this.executionRead=false;
+    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;this.executionClient.dispose();this.executionRead=false;
     const generation=this.draft.select(account,base);
     this.executionValue=account?{account:structuredClone(account),base,loading:true,error:null,data:null}:undefined;
     this.publish();
@@ -144,8 +150,21 @@ export class TradingController {
     this.executionRead=true;selected.loading=true;this.publish();
     try{
       const data=await this.executionClient.read(selected.account,selected.base);
-      if(this.dead||this.executionValue!==selected||!this.draft.updateData(generation,data))return;
+      if(this.dead||this.executionValue!==selected)return;
+      // Once streaming owns BBO, an older REST read cannot refresh or overwrite it.
+      if(this.executionQuoteRelease&&this.draft.data)data.quote=this.draft.data.quote;
+      if(!this.draft.updateData(generation,data))return;
       selected.data=data;selected.error=null;
+      if(selected.account.identity.venue==='lighter'&&this.ticketActive&&!this.executionQuoteRelease){
+        this.draft.updateQuote(generation,data.spec.marketId,{...data.quote,asOf:0});
+        this.executionQuoteRelease=this.executionClient.watchLighterQuote(selected.account.environment,data.spec.marketId,update=>{
+          if(this.dead||this.executionValue!==selected||!this.draft.data)return;
+          if(update.terminal){this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;}
+          const prior=this.draft.data.quote;
+          const quote=update.quote?{...prior,bid:update.quote.bid,ask:update.quote.ask,asOf:update.quote.asOf}:{...prior,asOf:0};
+          if(this.draft.updateQuote(generation,update.marketId,quote))selected.data=this.draft.data;
+        });
+      }
     }catch(error){if(this.executionValue===selected)selected.error=error instanceof Error?error.message:'Execution account unavailable';}
     finally{
       if(this.executionValue===selected&&!this.dead){selected.loading=false;this.executionRead=false;this.publish();this.executionTimer=setTimeout(()=>void this.refreshExecution(),12_000);}
@@ -416,7 +435,7 @@ export class TradingController {
   activity() { this.worker?.postMessage({ type: 'activity' } satisfies TradingWorkerRequest); }
 
   dispose() {
-    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionClient.dispose();this.draft.select(null);
+    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;this.executionClient.dispose();this.draft.select(null);
     if (this.dead) return;
     this.dead = true;
     if (this.worker) {

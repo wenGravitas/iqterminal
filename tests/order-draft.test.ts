@@ -33,6 +33,12 @@ describe('shared execution draft',()=>{
   store.edit({stop:{...store.state.stop,enabled:false},size:'0.0001'});expect(store.preview.errors.length).toBeGreaterThan(0);
   store.edit({size:'2'});expect(projectDraft(store.state,{...data,snapshot:{...data.snapshot,ordersComplete:false}},now).errors.join()).toContain('Authenticated');
  });
+ it('updates streaming quotes without changing account history and fences old generations',()=>{
+  const {store,data,generation}=setup();const snapshot=store.data!.snapshot;
+  expect(store.updateQuote(generation,1,{...data.quote,bid:'103',ask:'105'})).toBe(true);expect(store.preview.entry).toBe('104');expect(store.data!.snapshot).toBe(snapshot);
+  store.updateQuote(generation,1,{...data.quote,asOf:0});expect(store.preview.quoteFresh).toBe(false);
+  expect(store.updateQuote(generation,0,data.quote)).toBe(false);store.select(null);expect(store.updateQuote(generation,1,data.quote)).toBe(false);
+ });
  it('binds the draft to a native perpetual identity and rejects substituted data',()=>{
   const {store,data,generation,now}=setup();
   expect(store.state.instrument).toMatchObject({venue:'lighter',environment:'mainnet',marketId:1,product:'perpetual',quote:'USDC'});

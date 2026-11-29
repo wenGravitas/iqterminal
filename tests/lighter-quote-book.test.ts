@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {LighterQuoteBook} from '../src/trading/foundation/lighter-quote-book';
-const message=(nonce:number,begin_nonce:number,bids:any[],asks:any[],snapshot=false)=>({type:snapshot?'subscribed/order_book':'update/order_book',channel:'order_book:1',order_book:{code:200,nonce,begin_nonce,bids,asks}});
+const message=(nonce:number,begin_nonce:number,bids:any[],asks:any[],snapshot=false)=>({type:snapshot?'subscribed/order_book':'update/order_book',channel:'order_book:1',order_book:{code:0,nonce,begin_nonce,bids,asks}});
 const level=(price:string,size='1')=>({price,size});
 describe('Lighter execution quote book',()=>{
  it('requires snapshot, merges deletion/replacement and ignores duplicates',()=>{
@@ -20,6 +20,7 @@ describe('Lighter execution quote book',()=>{
   expect(()=>book.apply(message(2,1,[level('98')],[]))).toThrow('limit');
   expect(()=>book.apply({...message(2,1,[],[]),channel:'order_book:0'})).toThrow('market mismatch');
   expect(()=>book.apply(message(2,1,[level('NaN')],[]))).toThrow('Malformed');
+  expect(()=>book.apply({...message(2,1,[],[]),order_book:{...message(2,1,[],[]).order_book,code:500}})).toThrow('sequence unavailable');
   book.clear();expect(()=>book.apply(message(2,1,[],[]))).toThrow('snapshot');
  });
 });

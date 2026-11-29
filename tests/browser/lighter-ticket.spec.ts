@@ -1,7 +1,27 @@
+import {createRequire} from 'node:module';
 import {test,expect} from '@playwright/test';
 import {twoChartWorkspaceState} from './workspace-state';
 test.use({storageState:twoChartWorkspaceState('http://127.0.0.1:5188')});
 test('one ticket owns Lighter draft lines and switching back preserves the Hyperliquid ticket',async({page,context})=>{
+ // Playwright does not route WebSockets created in dedicated workers. Use an
+ // isolated loopback server and rewrite only this test's served module endpoint.
+ const {WebSocketServer}=createRequire(import.meta.resolve('viem'))('ws');
+ const server=new WebSocketServer({host:'127.0.0.1',port:0});
+ await new Promise<void>(resolve=>server.once('listening',resolve));
+ const address=server.address();let socketSubscriptions=0;let quoteShift=0;
+ server.on('connection',(socket:any)=>{
+  let timer:ReturnType<typeof setInterval>|undefined;let nonce=10;
+  socket.on('message',(raw:any)=>{const message=JSON.parse(String(raw));if(message.type==='subscribe'){
+   socketSubscriptions++;socket.send(JSON.stringify({type:'subscribed/order_book',channel:'order_book:1',order_book:{code:0,nonce,begin_nonce:0,bids:[{price:'83499',size:'1'}],asks:[{price:'83501',size:'1'}]}}));
+   timer=setInterval(()=>{const previous=nonce++;socket.send(JSON.stringify({type:'update/order_book',channel:'order_book:1',order_book:{code:0,nonce,begin_nonce:previous,bids:[{price:'83499',size:quoteShift?'0':'1'},{price:String(83499+quoteShift),size:'1'}],asks:[{price:'83501',size:quoteShift?'0':'1'},{price:String(83501+quoteShift),size:'1'}]}}));},500);
+  }else if(message.type==='unsubscribe')clearInterval(timer);});
+  socket.on('close',()=>clearInterval(timer));
+ });
+ try {
+ await context.route('**/src/trading/foundation/lighter-quote-stream.ts*',async route=>{
+  const response=await route.fetch();const body=(await response.text()).replace('wss://mainnet.zklighter.elliot.ai/stream',`ws://127.0.0.1:${address.port}`);
+  await route.fulfill({response,body});
+ });
  const owner=`0x${'1'.repeat(40)}`;
  await page.addInitScript(owner=>localStorage.setItem('iq.trading.accounts.v1',JSON.stringify({version:1,groups:[],selectedId:'lighter-a',accounts:[{id:'lighter-a',name:'Lighter scalp',mode:'read-only',environment:'mainnet',identity:{venue:'lighter',owner,accountIndex:123,apiKeyIndex:2},policy:{maxRiskCash:'100',maxGrossNotional:'100000',maxLeverage:'1'}}]})),owner);
  let reads=0;await context.route('https://mainnet.zklighter.elliot.ai/api/v1/**',async route=>{
@@ -17,6 +37,7 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await ticket.getByLabel('Trading account',{exact:true}).selectOption('lighter-a');
  await expect(ticket.locator('.hl-status')).toContainText('READ-ONLY');
  await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83500');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.trading.draft.preview.quoteFresh)).toBe(true);
  await ticket.getByLabel('BTC order size',{exact:true}).fill('0.01');
  await ticket.getByLabel('Stop loss enabled').check();
  await ticket.getByLabel('Stop loss value',{exact:true}).fill('83000');
@@ -39,10 +60,14 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83600');
  await ticket.getByLabel('BTC order limit price',{exact:true}).fill('');
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83500');
+ quoteShift=10;
+ await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83510');
+ await page.evaluate(()=>(window as any).__terminal.trading.refresh());
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83510');
  await ticket.getByRole('tab',{name:'Market',exact:true}).click();
- expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83501');
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83511');
  await ticket.getByRole('radio',{name:'Sell / Short',exact:true}).click();
- expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83499');
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83509');
  await expect(ticket.getByRole('button',{name:'Execution locked',exact:true})).toBeDisabled();
  await page.setViewportSize({width:720,height:860});
  await ticket.locator('.hl-scroll-body').evaluate(e=>e.scrollTop=0);
@@ -53,5 +78,7 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await expect(ticket.getByRole('tab',{name:'TP / SL',exact:true})).toBeVisible();
  await expect(ticket.getByRole('button',{name:'Review order',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.state.account)).toBeNull();
- expect(reads).toBeGreaterThan(0);
+ await expect.poll(()=>server.clients.size).toBe(0);
+ expect(reads).toBeGreaterThan(0);expect(socketSubscriptions).toBe(1);
+ } finally {for(const socket of server.clients)socket.terminate();await new Promise<void>(resolve=>server.close(()=>resolve()));}
 });

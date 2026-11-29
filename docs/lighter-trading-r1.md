@@ -45,7 +45,7 @@ The existing Add Account form now offers **Find my accounts** for Lighter. The e
 
 The existing ticket now selects saved read-only accounts and BTC/ETH perpetuals. A controller-owned draft binds the account, environment and native perpetual ID, and drives both ticket fields and the incumbent main-chart overlay. Limit midpoint following, explicit price/drag, market bid/ask indications, independent SL/TP price/cash/percentage units and incumbent risk allocation share one projection. Account changes fence pending reads and discard executable input. Selecting this path locks the incumbent signer and blocks accidental dispatch through the Hyperliquid route. Switching back retains the original Hyperliquid ticket.
 
-This increment is read-only. It does not qualify execution, protection or live order modification. Public account snapshots do not establish authenticated working-order completeness. Quote reads currently refresh with the account reader; continuous worker-owned quote delivery is still required before execution readiness. The new bounded native-nonce book validator is preparatory and is not yet connected to a socket. Analysis overlays currently support matching-base perpetual charts; wider product comparability remains a release review item.
+This increment is read-only. It does not qualify execution, protection or live order modification. Public account snapshots do not establish authenticated working-order completeness. The initial increment used account-reader quote refreshes. The subsequent continuous-quote increment below replaces that ownership for active Lighter tickets. Analysis overlays currently support matching-base perpetual charts; wider product comparability remains a release review item.
 
 Verification on Raspberry Pi 5, Node 22.22.0 / pnpm 10.18.1:
 
@@ -59,3 +59,17 @@ Verification on Raspberry Pi 5, Node 22.22.0 / pnpm 10.18.1:
 - A genuine public `order_book/1` subscription supplied a snapshot and subsequent updates. Observed `begin_nonce` chained to the previous `nonce`; offsets were not contiguous. No authenticated account or mutation was involved.
 
 Still required: continuous quotes and feed recovery, authenticated account/order reconciliation, isolated local execution policy and ownership, native execution/protection qualification, performance evidence and release/deployment gates. No mainnet mutation, deployment or acceptance claim is made.
+
+## Continuous execution quotes
+
+The existing account worker now owns a shared Lighter WebSocket per environment, with at most eight native books, 32 consumers per book and 8,192 levels per book. Quotes publish at most every 100ms; native sequence gaps, invalid/crossed books, transport failure and ten-second stalls invalidate freshness and reconnect with 500ms–30s backoff. Pings receive pongs. A successful snapshot alone does not reset repeated-failure backoff. Account switching and final ticket release unsubscribe; old worker callbacks are fenced. REST refreshes cannot overwrite streaming BBO or refresh its stale timestamp. These subscriptions never start collectors.
+
+A genuine mainnet public probe on the Pi received BTC native market `1` quotes with advancing nonces `29275583699`, `29275584429`, `29275584604` (bid/ask approximately 59,630). First valid output arrived after 2,163ms including connection and snapshot; this is one connection observation, not a latency benchmark. The probe exposed current WebSocket `order_book.code=0`; the validator now accepts that known success code as well as the previously assumed 200, retaining all sequence and level checks. No authenticated routes or mutations were used.
+
+Validation, Node 22.22.0 / pnpm 10.18.1:
+
+- `pnpm exec vitest run tests/lighter-quote-client.test.ts tests/lighter-quote-stream.test.ts tests/lighter-quote-book.test.ts tests/order-draft.test.ts tests/trading-controller.test.ts tests/trading-foundation.test.ts tests/trading-foundation-adapters.test.ts --maxWorkers=2`: 80 passed. Includes shared ownership, bounded reconnect, heartbeat/stall, wrong native market, stale generations and worker failure fencing.
+- `pnpm typecheck` and `pnpm build`: passed; existing bundle-size advisory remains.
+- `pnpm exec playwright test --config tests/browser/lighter-trading.playwright.config.ts`: 1 passed (12.0s). Dedicated-worker WebSockets are not intercepted by Playwright's socket routing here, so the test rewrites only its served module endpoint to an isolated loopback fixture server. It verifies continuous quote updates, REST overlap, native chart dragging and account-switch socket cleanup. An intermediate run was interrupted by source edits triggering Vite reload; the unchanged final assertions passed with a stable source tree. Existing ResizeObserver warning remains.
+
+This is public BBO integration only. Mark/account state still follows bounded REST reconciliation; executions, broader orderflow and authenticated account/order streams remain separate unfinished work. No deployment or mainnet execution activation occurred.

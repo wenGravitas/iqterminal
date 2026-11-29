@@ -102,6 +102,12 @@ export class OrderDraftStore {
     this.value={...this.value,instrument:{venue,environment,base,quote,payoff,marketId,product:'perpetual'}};
     this.dataValue=structuredClone(data);this.emit();return true;
   }
+  updateQuote(generation:number,marketId:number,quote:ExecutionQuote){
+    if(generation!==this.value.generation||!this.dataValue||this.value.instrument?.marketId!==marketId)return false;
+    const spec=this.dataValue.spec;
+    if(quote.venue!==spec.venue||quote.environment!==spec.environment||quote.base!==spec.base)throw Error('Execution quote identity mismatch');
+    this.dataValue={...this.dataValue,quote:{...quote}};this.emit();return true;
+  }
   edit(patch:Partial<Pick<OrderDraft,'side'|'kind'|'price'|'size'|'sizing'|'slippageBps'|'postOnly'|'stop'|'target'>>){this.value={...this.value,...structuredClone(patch),revision:this.value.revision+1};this.emit();}
   drag(level:'entry'|'stop'|'target',price:number){
     const data=this.dataValue,preview=this.preview;if(!data||!preview.entry||!Number.isFinite(price)||price<=0)return false;
