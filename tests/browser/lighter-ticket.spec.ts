@@ -69,6 +69,28 @@ test('one ticket owns Lighter draft lines and switching back preserves the Hyper
  await ticket.getByRole('radio',{name:'Sell / Short',exact:true}).click();
  expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.preview.entry)).toBe('83509');
  await expect(ticket.getByRole('button',{name:'Execution locked',exact:true})).toBeDisabled();
+ const localToken='fixture-local-read-token-never-saved-to-storage';let localRequests=0;
+ await context.route('http://127.0.0.1:8790/v1/accounts',async route=>{
+  localRequests++;expect(route.request().headers().authorization).toBe(`Bearer ${localToken}`);
+  const account=await page.evaluate(()=>JSON.parse(localStorage.getItem('iq.trading.accounts.v1')!).accounts[0]);const now=Date.now();
+  await route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{environment:'mainnet',executionEnabled:false,accounts:[{account,verification:{accountIndex:123,apiKeyIndex:2,verifiedAt:now,validUntil:0,marketIds:[1],series:[],allowedIps:[]},snapshot:{accountId:account.id,scope:'lighter:mainnet:123',environment:'mainnet',venue:'lighter',asOf:now,equity:'12000',availableMargin:'11000',grossNotional:'0',positions:[],orders:[{accountId:account.id,symbol:'BTC',orderId:'456',clientOrderId:'1234',nativeMarketId:1,productKind:'perp',size:'0.01',price:'83000',side:'buy',reduceOnly:false,status:'open'}],fills:[],ordersComplete:true,fillsComplete:false,tier:'standard',marginMode:'cross',imposedDelayMs:300,permission:'read-only'}}]}});
+ });
+ await page.locator('#trading-accounts').click();const accountsPanel=page.locator('.trading-foundation');
+ await accountsPanel.getByText('Lighter authenticated account reads',{exact:true}).click();
+ await accountsPanel.getByLabel('Lighter read-only service token',{exact:true}).fill(localToken);
+ await accountsPanel.getByRole('button',{name:'Connect Lighter account reads',exact:true}).click();
+ await expect(accountsPanel.getByText('Authenticated Lighter reads connected · trading remains locked',{exact:true})).toBeVisible();
+ await expect(accountsPanel.getByLabel('Lighter read-only service token',{exact:true})).toHaveValue('');
+ await expect(ticket.locator('.hl-status')).toContainText('AUTHENTICATED READ-ONLY');
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.equity)).toBe('12000');
+ const ordersTab=page.locator('.dv-tab').filter({hasText:'Open orders · Lighter BTC'});await ordersTab.click();
+ await expect(page.locator('.hyperliquid-trading[data-view="open-orders"]')).toContainText('#456');
+ expect(await page.evaluate(value=>Object.values(localStorage).some(item=>String(item).includes(value)),localToken)).toBe(false);
+ await page.locator('#trading-accounts').click();
+ await accountsPanel.getByRole('button',{name:'Disconnect Lighter account reads',exact:true}).click();
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.ordersComplete)).toBe(false);
+ expect(await page.evaluate(()=>(window as any).__terminal.trading.draft.data.snapshot.orders[0].orderId)).toBe('456');
+ expect(localRequests).toBeGreaterThan(0);
  await page.setViewportSize({width:720,height:860});
  await ticket.locator('.hl-scroll-body').evaluate(e=>e.scrollTop=0);
  await page.screenshot({path:'artifacts/lighter-trading/draft-ticket-narrow.png'});

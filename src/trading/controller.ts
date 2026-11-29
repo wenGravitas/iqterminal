@@ -1,3 +1,4 @@
+import {LocalReadClient} from './foundation/local-read-client';
 import {validateAccount} from './foundation/accounts';
 import {OrderDraftStore, type DraftData} from './order-draft';
 import {FoundationAccountClient} from './foundation/client';
@@ -31,7 +32,8 @@ export interface VaultState {
 export interface SigningOwnerState { owned: boolean; otherOwner: boolean; supported: boolean }
 
 export interface TradingControllerState {
-  execution?: {account:ExecutionAccount;base:BaseAsset;loading:boolean;error:string|null;data:DraftData|null};
+  localReadService:{connected:boolean;loading:boolean;error:string|null};
+  execution?: {authenticated?:boolean;account:ExecutionAccount;base:BaseAsset;loading:boolean;error:string|null;data:DraftData|null};
   config: TradingConfig;
   snapshot: TradingSnapshot;
   vault: VaultState;
@@ -115,6 +117,19 @@ function safeOwnerState(owner: SigningOwner): SigningOwnerState { return owner.s
 /** Owns the public account worker and serializes access to its in-memory signer. */
 export class TradingController {
   readonly draft = new OrderDraftStore();
+  private localRead=new LocalReadClient();
+  private localReadGeneration=0;
+  private localReadLoading=false;private localReadError:string|null=null;
+  get localReadAccounts(){return this.localRead.accounts;}
+  async connectLocalRead(token:string){
+    if(this.localReadLoading)throw Error('Local connection already in progress');
+    const generation=++this.localReadGeneration;this.localReadLoading=true;this.localReadError=null;this.publish();
+    try{const accounts=await this.localRead.connect(token);if(this.dead||generation!==this.localReadGeneration)throw Error('Local account connection changed');if(this.executionValue)await this.refreshExecution();if(generation!==this.localReadGeneration)throw Error('Local account connection changed');return accounts;}
+    catch(error){this.localReadError=error instanceof Error?error.message:'Local service unavailable';throw error;}
+    finally{this.localReadLoading=false;this.publish();}
+  }
+  disconnectLocalRead(){this.localReadGeneration++;this.localRead.disconnect();this.localReadError=null;const selected=this.executionValue;if(selected?.authenticated&&selected.data){selected.authenticated=false;selected.error='Local authenticated reads disconnected; showing last observed state';selected.data={...selected.data,snapshot:{...selected.data.snapshot,ordersComplete:false}};this.draft.updateData(this.draft.state.generation,selected.data);}this.publish();}
+
   private executionClient = new FoundationAccountClient();
   private executionValue: TradingControllerState['execution'];
   private executionFreshness?:ReturnType<typeof setInterval>;
@@ -149,7 +164,11 @@ export class TradingController {
     const selected=this.executionValue,generation=this.draft.state.generation;
     this.executionRead=true;selected.loading=true;this.publish();
     try{
-      const data=await this.executionClient.read(selected.account,selected.base);
+      const useLocal=this.localRead.connected&&Boolean(this.localRead.find(selected.account));
+      const [data]=await Promise.all([this.executionClient.read(selected.account,selected.base),useLocal?this.localRead.refresh():Promise.resolve()]);
+      if(useLocal){const entry=this.localRead.find(selected.account);if(!entry)throw Error('Selected account is no longer verified by the local service');data.snapshot=structuredClone(entry.snapshot);}
+      else if(selected.data?.snapshot.orders.length)data.snapshot.orders=selected.data.snapshot.orders;
+      selected.authenticated=useLocal;
       if(this.dead||this.executionValue!==selected)return;
       // Once streaming owns BBO, an older REST read cannot refresh or overwrite it.
       if(this.executionQuoteRelease&&this.draft.data)data.quote=this.draft.data.quote;
@@ -165,7 +184,7 @@ export class TradingController {
           if(this.draft.updateQuote(generation,update.marketId,quote))selected.data=this.draft.data;
         });
       }
-    }catch(error){if(this.executionValue===selected)selected.error=error instanceof Error?error.message:'Execution account unavailable';}
+    }catch(error){if(this.executionValue===selected){selected.error=error instanceof Error?error.message:'Execution account unavailable';selected.authenticated=false;if(selected.data){selected.data={...selected.data,snapshot:{...selected.data.snapshot,ordersComplete:false}};this.draft.updateData(generation,selected.data);}}}
     finally{
       if(this.executionValue===selected&&!this.dead){selected.loading=false;this.executionRead=false;this.publish();this.executionTimer=setTimeout(()=>void this.refreshExecution(),12_000);}
     }
@@ -212,7 +231,7 @@ export class TradingController {
 
   get state(): TradingControllerState {
     return {
-      execution: this.executionValue, config: { ...this.configValue }, snapshot: this.snapshotValue, vault: { ...this.vaultValue },
+      localReadService:{connected:this.localRead.connected,loading:this.localReadLoading,error:this.localReadError},execution: this.executionValue, config: { ...this.configValue }, snapshot: this.snapshotValue, vault: { ...this.vaultValue },
       owner: { ...this.ownerValue }, attempts: [...this.attemptsValue], busy: this.busyValue + Number(this.ownerTransitionBusy),
       executionDisabled: this.fixtureMode,
     };
@@ -435,7 +454,7 @@ export class TradingController {
   activity() { this.worker?.postMessage({ type: 'activity' } satisfies TradingWorkerRequest); }
 
   dispose() {
-    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;this.executionClient.dispose();this.draft.select(null);
+    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;this.executionClient.dispose();this.localRead.disconnect();this.draft.select(null);
     if (this.dead) return;
     this.dead = true;
     if (this.worker) {

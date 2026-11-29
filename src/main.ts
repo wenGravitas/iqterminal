@@ -254,7 +254,7 @@ dock = createDockview(root, {
     if(options.name==='liquidation-ticker')return new LiquidationTickerPanel(feed,scheduler,notifications,save,focusLiquidation);
     if(options.name==='level-watch'){watchPanel=new LevelWatchPanel(feed,save,focusWatch);return watchPanel;}
     if(options.name==='order-book'||options.name==='depth-matrix') return new OrderBookPanel(feed,save);
-    if (options.name === 'trading-foundation') return new TradingFoundationPanel({ fixtureMode: fixture, openLegacy: addHyperliquidTrading });
+    if (options.name === 'trading-foundation') return new TradingFoundationPanel({ fixtureMode: fixture, openLegacy: addHyperliquidTrading, controller:trading });
     if (options.name === 'hyperliquid-trading' || options.name.startsWith('hyperliquid-trading-')) {
       const view = options.name === 'hyperliquid-trading' ? 'trade' : options.name.slice('hyperliquid-trading-'.length) as TradingPanelView;
       if (!(view in { trade: true, account:true, positions: true, 'open-orders': true, 'order-history': true, 'trade-history': true })) throw new Error('Unknown trading widget type');

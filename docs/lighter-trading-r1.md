@@ -107,7 +107,7 @@ Local launcher (not started with real credentials in this work):
 - Optional `IQ_TRADING_LIGHTER_READ_ONLY_ORIGIN` defaults to exact `http://127.0.0.1:4173`; port defaults to loopback 8790. Hosted-frontend connectivity is not yet qualified.
 - `IQ_LIGHTER_PYTHON` points to the locked virtualenv Python. With these variables set privately, run supported Node with `--experimental-strip-types --experimental-transform-types scripts/trading/lighter-read-only-service.mjs`.
 
-The normal account/ticket UI is not yet connected to this authenticated service; that integration remains required. No real configuration, keys, account response or token was read or recorded. Mainnet mutations remain unavailable.
+The subsequent normal-UI increment below connects this service to account setup and the ticket. No real configuration, keys, account response or token was read or recorded. Mainnet mutations remain unavailable.
 
 Validation:
 
@@ -119,3 +119,20 @@ Validation:
 Remaining external checks: actual dedicated-key ownership/restrictions/tier/fees, authenticated reads, testnet order lifecycle and production-browser connectivity. No real-money operations, deployment or execution activation occurred.
 
 The updated `pnpm test:trading:foundation` gate includes the new draft, quote, discovery and ownership regressions with bounded concurrency: 76 TypeScript tests, 23 Node service tests and 9 Python bridge tests passed.
+
+## Normal account UI and authenticated working orders
+
+The existing Trading Accounts panel now offers **Lighter authenticated account reads**. Its session token connects only to fixed loopback port 8790, with redirects refused, a 20-second deadline, a 2MiB decoded-body limit and shared in-flight refresh ownership. The controller owns the connection across widgets; closing the account setup does not silently discard the selected account's session. The password input clears immediately and neither token nor account snapshots are persisted. Configured service accounts can be added to the existing registry, but conflicting saved identities are rejected rather than silently redirected.
+
+The selected ticket uses the exact matching verified native account/key snapshot. Balances and working orders flow into the existing bottom tables, and native order lines use the existing chart overlay. Disconnect or failure retains last observed rows, marks coverage unverified and keeps execution locked. Late responses cannot replace a newer session. Fill/order history remains explicitly unavailable in this service increment; no empty complete history is inferred. Public quotes continue through the account worker.
+
+With the read-only service started and its exact allowed origin matching the local frontend, open **Accounts → Lighter authenticated account reads**, enter the service session token and connect. Select that named account in the normal ticket. Inspect **Balances**, **Positions** and **Open orders** in the bottom dock. The token is not the API private key. Use **Disconnect Lighter account reads** to remove this browser session's access; it does not alter venue orders. Hosted HTTPS-to-loopback connectivity is still unqualified.
+
+Verification on Node 22.22.0 / Pi:
+
+- `pnpm test:trading:foundation`: 81 TypeScript, 23 service/ownership and 9 Python tests passed. Added exact response identity, enabled-execution rejection, malformed/stale snapshots, session replacement, coalescing, disconnect cancellation and oversized-body cases.
+- `pnpm typecheck` and `pnpm build`: passed; existing chunk advisory unchanged.
+- `pnpm exec playwright test --config tests/browser/lighter-trading.playwright.config.ts`: passed (18.5s) through normal Accounts controls and the bottom order tab, with mocked authenticated responses and isolated quote socket. Checks token clearing/non-persistence, matching equity, displayed order ID, retained unverified order on disconnect and continuing execution lock. The test caught a browser fetch receiver error, fixed by binding the transport to the browser global. Existing ResizeObserver warning remains.
+- Narrow screenshot inspected; the account section and ticket retain the native compact theme. This is a fixture workflow, not real credential acceptance or a foreground performance measurement.
+
+No real service credentials were supplied or loaded, no deployment occurred, and no mutation was sent. Remaining work includes fills/history, native position identity review, execution/protection lifecycle, production connectivity and release qualification.

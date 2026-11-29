@@ -1,3 +1,4 @@
+import type {TradingController} from '../controller';
 import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import './style.css';
 import Decimal from 'decimal.js';
@@ -51,7 +52,7 @@ export class TradingFoundationPanel implements IContentRenderer {
   private plan?: TradePlan; private preview: AccountAllocation[] = []; private simulation?: GroupSimulator;
   private rehearse: HTMLButtonElement; private submit: HTMLButtonElement;
   private confirm = el('dialog', '', 'tf-confirm');
-  constructor(private options: { fixtureMode?: boolean; openLegacy?(): void } = {}) {
+  constructor(private options: { fixtureMode?: boolean; openLegacy?(): void; controller?:TradingController } = {}) {
     let saved: string | null = null; try { saved = localStorage.getItem(ACCOUNT_REGISTRY_KEY); } catch { /* Session-only registry. */ }
     this.registry = restoreRegistry(saved);
     const signal = this.abort.signal;
@@ -93,7 +94,8 @@ export class TradingFoundationPanel implements IContentRenderer {
     service.append(el('p', 'Connect your locally started service at 127.0.0.1:8789. It holds dedicated testnet keys. Lighter API keys also permit owner withdrawals/transfers; this service only allows scoped trading commands. Session token is never saved.', 'tf-note'), field('Service token · session only', this.serviceToken), button('Connect testnet service', () => { void this.connectService(); }, signal), button('Disconnect service', () => { this.serviceToken.value = ''; this.serviceConnected = false; this.serviceSnapshots.clear(); this.serviceIntents = []; this.preview = []; this.renderAllocations(); this.status.textContent = 'Signing service disconnected from this panel. Venue orders remain authoritative.'; }, signal));
     this.submit = button('Review testnet limit entry', () => this.reviewTestnet(), signal); service.append(this.submit,
       el('p', 'Single-account native limit entry only. This does not arm a copier or an automatic exit manager. Reconcile positions and place protection through your venue before leaving a filled position.', 'tf-note'));
-    const planning=el('details','','tf-section');planning.append(el('summary','Risk planning & practice'),ticket,practice,sim);body.append(scope,service,planning); this.element.append(header, this.status, body, this.confirm);
+    const localRead=this.localReadControls();
+    const planning=el('details','','tf-section');planning.append(el('summary','Risk planning & practice'),ticket,practice,sim);body.append(scope,localRead,service,planning); this.element.append(header, this.status, body, this.confirm);
     try {
       const saved = localStorage.getItem(SIM_KEY);
       if (saved && saved.length < 300_000) { const value = JSON.parse(saved); const selected = groupAccounts(this.registry); if (selected.length && selected.every(a => a.mode === 'simulated') && value.state.children.every((c: any) => selected.some(a => a.id === c.accountId))) {
@@ -105,6 +107,30 @@ export class TradingFoundationPanel implements IContentRenderer {
       } }
     } catch { /* Invalid rehearsal state never restores a signer or real command. */ }
     this.render();
+    if(this.options.controller){const release=this.options.controller.subscribe(()=>this.render());this.abort.signal.addEventListener('abort',release,{once:true});}
+  }
+  private localReadControls(){
+    const root=el('details','','tf-service');root.append(el('summary','Lighter authenticated account reads'));
+    const token=input('Lighter read-only service token','','password'),status=el('p','Connect the local read-only service on 127.0.0.1:8790. This does not enable trading.','tf-note');status.setAttribute('role','status');
+    const controller=this.options.controller,connect=button('Connect Lighter account reads',()=>{void (async()=>{
+      if(!controller)return;connect.disabled=true;status.textContent='Verifying local account access…';
+      const value=token.value;token.value='';
+      try{const entries=await controller.connectLocalRead(value);if(this.dead)return;
+        const accounts=[...this.registry.accounts];
+        for(const entry of entries){const existing=accounts.find(a=>a.id===entry.account.id||accountScope(a)===accountScope(entry.account));
+          if(existing){if(existing.id!==entry.account.id||JSON.stringify(existing.identity)!==JSON.stringify(entry.account.identity))throw Error('Local service account conflicts with a saved identity; reconcile account configuration first');}
+          else accounts.push(entry.account);
+        }
+        this.registry=validateRegistry({...this.registry,accounts,selectedId:this.registry.selectedId??entries[0]?.account.id??null});this.persist();
+        for(const entry of entries){const existing=this.data.get(entry.account.id);if(existing)this.data.set(entry.account.id,{...existing,snapshot:entry.snapshot});}
+        this.render();status.textContent='Authenticated Lighter reads connected · trading remains locked';
+      }catch(error){controller.disconnectLocalRead();if(!this.dead)status.textContent=error instanceof Error?error.message:'Local service unavailable';}
+      finally{if(!this.dead)connect.disabled=false;}
+    })();},this.abort.signal);
+    connect.disabled=!controller;
+    root.append(status,field('Session token · never saved',token),connect,button('Disconnect Lighter account reads',()=>{controller?.disconnectLocalRead();token.value='';status.textContent='Local authenticated reads disconnected. Existing venue orders are unchanged.';},this.abort.signal));
+    this.abort.signal.addEventListener('abort',()=>{token.value='';},{once:true});
+    return root;
   }
   init(_params: IDockviewPanelProps) {}
   private run(action: () => void) { try { action(); } catch (e) { this.status.textContent = e instanceof Error ? e.message : 'Account action failed'; } }
@@ -205,8 +231,9 @@ export class TradingFoundationPanel implements IContentRenderer {
     const body=table.createTBody();
     this.accountDetails.hidden=false;this.accountSummary.textContent='Accounts';
     for(const a of this.registry.accounts){
-      const snapshot=this.data.get(a.id)?.snapshot,row=body.insertRow();row.title=accountScope(a);
-      for(const text of [a.name,a.identity.venue,a.environment.toUpperCase(),a.mode==='simulated'?'Practice':'Read only',snapshot?.equity??'—',snapshot?.availableMargin??'—',this.errors.get(a.id)??(snapshot?'Connected':'Not connected')])row.insertCell().textContent=text;
+      const authenticated=this.options.controller?.localReadAccounts.find(entry=>entry.account.id===a.id&&accountScope(entry.account)===accountScope(a));
+      const snapshot=authenticated?.snapshot??this.data.get(a.id)?.snapshot,row=body.insertRow();row.title=accountScope(a);if(authenticated){const v=authenticated.verification;row.title+=` · Key ${v.apiKeyIndex} verified · ${v.marketIds.length||v.series.length?`${v.marketIds.length} native markets / ${v.series.length} series permitted`:'No market whitelist'} · ${v.validUntil?`Expires ${new Date(v.validUntil*1000).toISOString()}`:'No key expiry'} · Trading locked`;}
+      for(const text of [a.name,a.identity.venue,a.environment.toUpperCase(),a.mode==='simulated'?'Practice':'Read only',snapshot?.equity??'—',snapshot?.availableMargin??'—',this.errors.get(a.id)??(authenticated?(Date.now()-authenticated.snapshot.asOf>15000?'Authenticated snapshot stale':'Authenticated read-only'):snapshot?'Public read-only':'Not connected')])row.insertCell().textContent=text;
     }
     if(!this.registry.accounts.length){const cell=body.insertRow().insertCell();cell.colSpan=7;cell.textContent='No accounts added. Add a wallet address to connect read-only.';}
     this.accountRows.append(table);

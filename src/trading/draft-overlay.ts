@@ -15,8 +15,8 @@ export class TradingDraftPrimitive implements IPrimitive {
     const lines:Line[]=[];
     const position=data.snapshot.positions.find(p=>p.symbol===state.base&&Number(p.size)!==0);
     const orders=data.snapshot.orders.filter(o=>o.symbol===state.base&&o.nativeMarketId===data.spec.marketId&&o.productKind==='perp');
-    if(position&&Number(position.entryPrice)>0)lines.push({id:'position',price:Number(position.entryPrice),text:`${scope} position ${position.size} · P/L ${position.unrealizedPnl}`,color:'#70b5cd',draft:false,editable:false});
-    for(const o of orders.slice(0,128))lines.push({id:`order:${o.orderId}`,price:Number(o.price),text:`${scope} ${o.reduceOnly?'reduce':'order'} ${o.size} · ${o.status}`,color:'#92c5cc',draft:false,editable:false});
+    if(position&&Number(position.entryPrice)>0)lines.push({id:'position',price:Number(position.entryPrice),text:`${scope} position ${position.size} · P/L ${position.unrealizedPnl}${Date.now()-data.snapshot.asOf>15_000?' · stale account':''}`,color:'#70b5cd',draft:false,editable:false});
+    for(const o of orders.slice(0,128))lines.push({id:`order:${o.orderId}`,price:Number(o.price),text:`${scope} ${o.reduceOnly?'reduce':'order'} ${o.size} · ${o.status}${!data.snapshot.ordersComplete?' · last observed / unverified':''}`,color:'#92c5cc',draft:false,editable:false});
     for(const [key,color] of [['entry','#70b5cd'],['stop','#df6d72'],['target','#59b986']] as const){
       if(key==='entry'&&(position||orders.some(o=>!o.reduceOnly)))continue;
       const price=p[key];if(!price||!Number.isFinite(Number(price)))continue;

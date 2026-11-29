@@ -546,7 +546,7 @@ export class TradingPanel implements IContentRenderer {
     const generation=this.controller.draft.state.generation;
     if(this.renderedExecutionGeneration!==generation){this.renderedExecutionGeneration=generation;if(this.confirmDialog.open)this.confirmDialog.close('cancel');if(this.settingsDialog?.open)this.settingsDialog.close();if(this.leverageDialog?.open)this.leverageDialog.close();}
     this.status.dataset.state=selected.error?'failed':selected.loading?'loading':'live';
-    this.status.textContent=`${account.environment.toUpperCase()} · ${account.name} · READ-ONLY${selected.loading?' · Refreshing…':''}${selected.error?` · ${selected.error}`:''}`;
+    this.status.textContent=`${account.environment.toUpperCase()} · ${account.name} · ${selected.authenticated?'AUTHENTICATED READ-ONLY':'PUBLIC READ-ONLY'}${selected.loading?' · Refreshing…':''}${selected.error?` · ${selected.error}`:''}`;
     const snapshot=data?.snapshot;
     if(this.view==='trade'){
       const draft=this.controller.draft.state,p=this.controller.draft.preview;
@@ -571,14 +571,18 @@ export class TradingPanel implements IContentRenderer {
       for(const b of this.orderTabButtons)b.hidden=b.dataset.orderKind==='takeProfit';
       this.element.querySelector<HTMLButtonElement>('.hl-submit')!.disabled=true;
       this.element.querySelector<HTMLButtonElement>('.hl-submit')!.textContent='Execution locked';
-      this.message.textContent='Native order submission awaits local service connection and acceptance. Draft lines do not place orders.';
+      this.message.textContent=selected.authenticated?'Authenticated account reads connected. Execution remains locked pending trading acceptance.':'Native order submission awaits local service connection and acceptance. Draft lines do not place orders.';
     }else if(this.view==='account'){
       this.accountValues.replaceChildren(this.balanceRow('Equity',snapshot?.equity??null),this.balanceRow('Available collateral',snapshot?.availableMargin??null));
     }else if(this.view==='positions'){
       this.positions.replaceChildren();for(const p of snapshot?.positions??[]){const row=document.createElement('tr');for(const v of [p.symbol,p.size,p.entryPrice,'—','—',p.unrealizedPnl,'Read-only']){const cell=document.createElement('td');cell.textContent=v;row.append(cell);}this.positions.append(row);}
-      this.message.textContent=snapshot?(snapshot.positions.length?'Positions from public account state':'No open positions'):'Waiting for account state';
+      this.message.textContent=snapshot?(snapshot.positions.length?(selected.authenticated?'Positions from authenticated account state':'Last observed positions'):'No open positions'):'Waiting for account state';
+    }else if(this.view==='open-orders'){
+      this.orders.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
+      for(const order of snapshot?.orders??[]){const row=document.createElement('tr');for(const value of [`${order.symbol} · ${order.productKind} · ${order.side} ${order.size} @ ${order.price} · #${order.orderId}`,order.status,snapshot?.ordersComplete?'Verified':'Last observed · unverified','Read-only']){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}this.orders.append(row);}
+      this.message.textContent=snapshot?.ordersComplete?(snapshot.orders.length?'Authenticated working orders · trading locked':'No working orders in the authenticated snapshot'):'Authenticated working-order coverage unavailable; retained rows are last observed';
     }else{
-      this.message.textContent='Authenticated orders and fills require the local service. An empty public response does not establish a complete order history.';
+      this.message.textContent=selected.authenticated?'Fill and order history are not yet provided by this authenticated service. Working orders are available in Open orders.':'Authenticated orders and fills require the local service. An empty public response does not establish a complete order history.';
       this.orders.replaceChildren();this.fills.replaceChildren();this.attempts.replaceChildren();this.orderRows.clear();this.ordersKey='\0';
     }
   }
