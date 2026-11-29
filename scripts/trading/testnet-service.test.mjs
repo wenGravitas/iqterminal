@@ -411,8 +411,15 @@ for(const targetOnly of [false,true])test(`exclusive ${targetOnly?'target-only':
  const body={operation:'place',confirmation:'TESTNET',accountId:a.id,scope:accountScope(a),credentialScope:credentialScope(a),idempotencyKey:'exclusive',entryAuthorization:authorization,nativeMarketId:1,productKind:'perp',kind:'limit',...(targetOnly?{protection:{target:{triggerPrice:'102000',price:'101898'}}}:{})};
  const start=async allow=>{const selectedPort=port++;service=await createTestnetService({configuration:{accounts:[a],credentialEnvs:{[a.id]:'FIXTURE_KEY'},allowUnprotectedEntries:allow},token,origin,port:selectedPort,ledgerPath,ownershipDirectory:join(directory,'owners'),adapterFactory:()=>adapter});return async (data,path='/v1/commands')=>{const response=await fetch(`http://127.0.0.1:${selectedPort}${path}`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(data)});return {status:response.status,data:await response.json()};};};
  try{
-  let request=await start(false);assert.equal((await request(body)).status,400);assert.equal(calls,0);await service.close();
-  request=await start(true);assert.equal((await request(body)).data.status,'unknown');assert.equal(calls,1);await service.close();
+  let request=await start(false);assert.equal((await request(body)).status,400);assert.equal(calls,0);
+  const rejectBypasses=async()=>{
+   const bypass={...body,idempotencyKey:'bypass',entryAuthorization:undefined,plan:testPlan(),protection:undefined,size:'0.001'};
+   for(const patch of [{},{protection:{target:{triggerPrice:'102000',price:'101898'}}},{protection:{stop:{price:'98000',triggerPrice:'98000'}}},{plan:{...testPlan(),stopPercent:'50'},protection:{stop:{price:'98505',triggerPrice:'99000'}}}]){
+    const rejected=await request({...bypass,...patch});assert.equal(rejected.status,400);assert.equal(rejected.data.admission,'not-recorded');assert.equal(calls,0);
+   }
+   try{assert.equal(JSON.parse(await readFile(ledgerPath,'utf8')).intents.bypass,undefined);}catch(error){if(error.code!=='ENOENT')throw error;}
+  };await rejectBypasses();await service.close();
+  request=await start(true);await rejectBypasses();assert.equal((await request(body)).data.status,'unknown');assert.equal(calls,1);await service.close();
   request=await start(false);assert.equal((await request(body)).data.status,'unknown');assert.equal(calls,1);
   assert.equal((await request({...body,idempotencyKey:'second'})).status,400);assert.equal(calls,1);
   const reconcile=()=>request({intentId:'exclusive',accountId:a.id},'/v1/reconcile');
