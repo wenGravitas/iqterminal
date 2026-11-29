@@ -37,7 +37,7 @@ export interface SigningOwnerState { owned: boolean; otherOwner: boolean; suppor
 
 export interface TradingControllerState {
   localExecution:{submitting:boolean;reason:string|null;attempt:LocalIntent|null};
-  localReadService:{profile:LocalServiceProfile;connected:boolean;loading:boolean;error:string|null};
+  localReadService:{allowUnprotectedEntries:boolean;profile:LocalServiceProfile;connected:boolean;loading:boolean;error:string|null};
   execution?: {authenticated?:boolean;account:ExecutionAccount;base:BaseAsset;loading:boolean;error:string|null;data:DraftData|null};
   config: TradingConfig;
   snapshot: TradingSnapshot;
@@ -374,7 +374,7 @@ export class TradingController {
 
   get state(): TradingControllerState {
     return {
-      localExecution:{submitting:this.localRead.submitting,reason:this.localEntryReason,attempt:this.executionValue?this.localRead.activeIntent(this.executionValue.account,this.executionValue.base)??null:null},localReadService:{profile:this.localRead.profile,connected:this.localRead.connected,loading:this.localReadLoading,error:this.localReadError},execution: this.executionValue, config: { ...this.configValue }, snapshot: this.snapshotValue, vault: { ...this.vaultValue },
+      localExecution:{submitting:this.localRead.submitting,reason:this.localEntryReason,attempt:this.executionValue?this.localRead.activeIntent(this.executionValue.account,this.executionValue.base)??null:null},localReadService:{allowUnprotectedEntries:this.localRead.allowUnprotectedEntries,profile:this.localRead.profile,connected:this.localRead.connected,loading:this.localReadLoading,error:this.localReadError},execution: this.executionValue, config: { ...this.configValue }, snapshot: this.snapshotValue, vault: { ...this.vaultValue },
       owner: { ...this.ownerValue }, attempts: [...this.attemptsValue], busy: this.busyValue + Number(this.ownerTransitionBusy),
       executionDisabled: this.fixtureMode,
     };

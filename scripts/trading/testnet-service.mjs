@@ -315,7 +315,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
       if (request.method === 'GET' && request.url === '/v1/accounts') {
         if(!accountRead)accountRead=Promise.all(configuration.accounts.map(async account => {const adapter=adapters.get(account.id);const verification=account.identity.venue==='lighter'?await adapter.verifyCredential():undefined;const snapshot=await adapter.readAccount();if(account.identity.venue==='lighter'){try{const activity=await adapter.readRecentActivity();snapshot.fills=activity.fills;snapshot.orderHistory=activity.orders;snapshot.historyCoverage=activity.coverage;}catch{snapshot.historyCoverage={fillsMore:true,ordersMore:true,asOf:0,error:'Recent activity unavailable; account and working orders remain separate'};}}return {account,verification,snapshot};})).finally(()=>{accountRead=undefined;});
         const state=await accountRead;
-        response.end(JSON.stringify({ environment: readOnly?'mainnet':'testnet', executionEnabled:!readOnly, accounts: state, intents: Object.values(ledger.intents) })); return;
+        response.end(JSON.stringify({ environment: readOnly?'mainnet':'testnet', executionEnabled:!readOnly, allowUnprotectedEntries:!readOnly&&configuration.allowUnprotectedEntries===true, accounts: state, intents: Object.values(ledger.intents) })); return;
       }
       if(readOnly){response.writeHead(403);response.end(JSON.stringify({error:'Mainnet service permits authenticated account reads only'}));return;}
       if (request.method !== 'POST' || !['/v1/commands', '/v1/reconcile'].includes(request.url) || !request.headers['content-type']?.startsWith('application/json')) throw Error('Unsupported testnet service route');

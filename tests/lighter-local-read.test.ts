@@ -175,3 +175,12 @@ it('retains exclusive unknown-loss ownership across bases and rejects changed au
  state.intents=[{...record,entryAuthorization:{...authorization,size:'0.002'},execution:{...record.execution,size:'0.002'}}] as any;await expect(client.refresh()).rejects.toThrow();expect(client.activeIntent(a,'ETH')).toBeDefined();
  state.intents=[{...record,reconciledFlat:true}] as any;await client.refresh();expect(client.activeIntent(a,'ETH')).toBeUndefined();client.disconnect();
 });
+
+it('accepts only current authenticated testnet policy and clears it on failure or disconnect',async()=>{
+ const state:any=testnetResponse();const client=new LocalReadClient(async()=>new Response(JSON.stringify(state)));
+ await client.connect(token,'testnet');expect(client.allowUnprotectedEntries).toBe(false);
+ state.allowUnprotectedEntries=true;await client.refresh();expect(client.allowUnprotectedEntries).toBe(true);
+ state.allowUnprotectedEntries='true';await expect(client.refresh()).rejects.toThrow();expect(client.allowUnprotectedEntries).toBe(false);
+ state.allowUnprotectedEntries=true;await client.refresh();client.disconnect();expect(client.allowUnprotectedEntries).toBe(false);
+ const mainnet:any=response();mainnet.allowUnprotectedEntries=true;const forged=new LocalReadClient(async()=>new Response(JSON.stringify(mainnet)));await expect(forged.connect(token)).rejects.toThrow();expect(forged.allowUnprotectedEntries).toBe(false);
+});

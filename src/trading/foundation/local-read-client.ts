@@ -52,6 +52,8 @@ function validateIntents(value:unknown,accounts:LocalAccountRead[]):LocalIntent[
 }
 /** Session token has one controller owner; never persisted or sent outside fixed loopback. */
 export class LocalReadClient {
+ private unprotectedPolicy=false;
+ get allowUnprotectedEntries(){return this.connected&&this.profileValue==='testnet'&&this.unprotectedPolicy;}
  private profileValue:LocalServiceProfile='mainnet-read-only';
  get profile(){return this.profileValue;}
  private token='';private generation=0;private abort=new AbortController();private pending:Promise<LocalAccountRead[]>|null=null;
@@ -74,9 +76,9 @@ export class LocalReadClient {
   const pending=(async()=>{
    try{
     const response=await this.fetcher.call(globalThis,profile==='testnet'?'http://127.0.0.1:8789/v1/accounts':'http://127.0.0.1:8790/v1/accounts',{headers:{Authorization:`Bearer ${this.token}`},credentials:'omit',cache:'no-store',redirect:'error',signal});
-    const {payload}=await readHistoryJson(response,signal,2*1024**2,value=>{const accounts=validateLocalAccounts(value,Date.now(),profile);return {accounts,intents:profile==='testnet'?validateIntents((value as any).intents,accounts):[]};});
-    if(generation!==this.generation)throw Error('Local service session changed');this.mergeIntents(payload.intents);this.entries=payload.accounts;return this.accounts;
-   }catch{throw Error('Local authenticated account read unavailable; check the service and session token');}
+    const {payload}=await readHistoryJson(response,signal,2*1024**2,value=>{const accounts=validateLocalAccounts(value,Date.now(),profile);const policy=(value as any).allowUnprotectedEntries;if(policy!==undefined&&typeof policy!=='boolean'||profile!=='testnet'&&policy===true)throw Error('Invalid service entry policy');return {allowUnprotectedEntries:policy===true,accounts,intents:profile==='testnet'?validateIntents((value as any).intents,accounts):[]};});
+    if(generation!==this.generation)throw Error('Local service session changed');this.mergeIntents(payload.intents);this.entries=payload.accounts;this.unprotectedPolicy=payload.allowUnprotectedEntries;return this.accounts;
+   }catch{if(generation===this.generation)this.unprotectedPolicy=false;throw Error('Local authenticated account read unavailable; check the service and session token');}
    finally{if(generation===this.generation)this.pending=null;}
   })();this.pending=pending;return pending;
  }
@@ -133,5 +135,5 @@ export class LocalReadClient {
   }catch{return {...fallback};}finally{this.commandPending=false;}
  }
  find(account:ExecutionAccount){return this.entries.find(entry=>entry.account.id===account.id&&accountScope(entry.account)===accountScope(account)&&credentialScope(entry.account)===credentialScope(account)&&entry.account.identity.venue==='lighter'&&account.identity.venue==='lighter'&&entry.account.identity.owner===account.identity.owner.toLowerCase());}
- disconnect(){this.generation++;this.abort.abort();this.abort=new AbortController();this.pending=null;this.token='';this.entries=[];}
+ disconnect(){this.generation++;this.abort.abort();this.abort=new AbortController();this.pending=null;this.token='';this.entries=[];this.unprotectedPolicy=false;}
 }
