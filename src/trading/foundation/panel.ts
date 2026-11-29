@@ -116,6 +116,28 @@ export class TradingFoundationPanel implements IContentRenderer {
       network = select('Account environment', [['testnet', 'Testnet · read-only'], ['mainnet', 'Mainnet · read-only']]), principal = input('Principal or L1 owner'), execution = input('Hyperliquid execution subaccount'), index = input('Lighter account index'), key = input('Lighter API-key index', '2');
     const hl = field('HL subaccount address · optional', execution), li = el('div', '', 'tf-grid'); li.append(field('Lighter account index', index), field('Dedicated API-key index', key)); li.hidden = true;
     venue.addEventListener('change', () => { hl.hidden = venue.value !== 'hyperliquid'; li.hidden = venue.value !== 'lighter'; }, { signal: this.abort.signal });
+    const choices = select('Discovered Lighter account', []), discoveryStatus = el('span', '', 'tf-note');
+    choices.hidden = true;
+    let discoveryGeneration = 0, discovering = false;
+    const discover = button('Find my accounts', () => {
+      if (discovering) return;
+      const owner = principal.value.trim(), environment = network.value as 'testnet' | 'mainnet', generation = ++discoveryGeneration;
+      discovering = true; discover.disabled = true; discoveryStatus.textContent = 'Finding accounts…';
+      void this.client.discover(owner, environment).then(accounts => {
+        if (this.dead || generation !== discoveryGeneration) return;
+        choices.replaceChildren(new Option('Choose an account', ''));
+        for (const account of accounts) choices.add(new Option(`Account ${account.accountIndex} · type ${account.accountType} · status ${account.status}`, String(account.accountIndex)));
+        choices.hidden = accounts.length === 0;
+        discoveryStatus.textContent = accounts.length ? 'Owner verified. Select an account; trading stays locked.' : 'No accounts found for this wallet on this network.';
+      }).catch(error => {
+        if (!this.dead && generation === discoveryGeneration) discoveryStatus.textContent = error instanceof Error ? error.message : 'Account discovery failed';
+      }).finally(() => { discovering = false; discover.disabled = false; });
+    }, this.abort.signal);
+    choices.addEventListener('change', () => { index.value = choices.value; }, {signal: this.abort.signal});
+    for (const control of [principal, network, venue]) control.addEventListener('input', () => {
+      discoveryGeneration++; choices.hidden = true; choices.replaceChildren(); discoveryStatus.textContent = '';
+    }, {signal: this.abort.signal});
+    li.append(discover, choices, discoveryStatus);
     const save = el('button', 'Save read-only account'); save.type = 'submit';
     f.append(field('Name', name), field('Venue', venue), field('Environment', network), field('Principal / L1 owner', principal), hl, li, save);
     f.addEventListener('submit', event => { event.preventDefault(); this.run(() => {

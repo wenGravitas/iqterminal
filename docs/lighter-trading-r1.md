@@ -29,3 +29,14 @@ Public catalogue/candle paths already include native Lighter IDs. The existing t
 - [Documentation index](https://docs.lighter.xyz/llms.txt)
 - [Official Python SDK](https://github.com/elliottech/lighter-python)
 - Existing SDK pin: `71dc79cd3cd499825f88b01adede2fe8aa183955`; remote HEAD observed `daf237b7e181b600c2a5fc2743c3a14731b5f2d9`. No upgrade selected yet.
+
+## Account discovery increment
+
+The existing Add Account form now offers **Find my accounts** for Lighter. The existing account worker calls `accountsByL1Address`, verifies the response owner and every account owner/native index, bounds pagination to four pages/100 accounts and rejects conflicting identities or repeated cursors. Network/environment edits fence old results. Worker request timeouts now cancel the individual job without aborting other consumers; disposal still terminates the owner worker. Discovery only saves read-only identities.
+
+- Authoritative schema: official SDK `docs/SubAccounts.md` and `docs/Account.md` at observed upstream commit above (the list uses `index`, not the detail endpoint's `account_index`).
+- `pnpm exec vitest run tests/lighter-account-discovery.test.ts tests/trading-foundation-adapters.test.ts tests/trading-foundation.test.ts --maxWorkers=2`: 57 passed.
+- `pnpm exec playwright test --config tests/browser/trading-layout.playwright.config.ts --grep 'Lighter onboarding'`: 1 passed, isolated mocked venue response, no credentials or execution.
+- `pnpm typecheck` and `pnpm build`: passed on Node 22.22.0. Existing bundle-size advisory remains.
+- Genuine mainnet public discovery returned 246 markets; BTC perp native ID 1 and ETH perp native ID 0. This is discovery evidence, not authenticated acceptance.
+- New documentation routes listed by Lighter's current `llms.txt` returned errors through direct fetch and browsing; official SDK source is the available contract evidence. Do not infer undocumented permissions from those unavailable pages.

@@ -121,3 +121,26 @@ test('compact trading planner fits narrow and desktop panels with accessible lab
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.screenshot({ path: 'artifacts/trading-foundation/desktop.png' });
 });
+
+test('Lighter onboarding discovers owner-verified native accounts without enabling execution', async ({page,context}) => {
+  const owner=`0x${'1'.repeat(40)}`;
+  let requests=0;
+  await context.route('https://api.testnet.lighter.xyz/api/v1/accountsByL1Address?**',async route=>{
+    requests++;
+    await route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{code:200,l1_address:owner,sub_accounts:[{index:123,l1_address:owner,account_type:0,status:1}]}});
+  });
+  await page.goto('/?fixture=1'); await page.locator('#trading-accounts').click();
+  const panel=page.locator('.trading-foundation');
+  await panel.getByText('Add named account',{exact:true}).click();
+  await panel.getByLabel('Account name',{exact:true}).fill('Lighter test');
+  await panel.getByLabel('Account venue',{exact:true}).selectOption('lighter');
+  await panel.getByLabel('Principal or L1 owner',{exact:true}).fill(owner);
+  await panel.getByRole('button',{name:'Find my accounts',exact:true}).click();
+  await expect(panel.getByLabel('Discovered Lighter account')).toBeVisible();
+  await panel.getByLabel('Discovered Lighter account').selectOption('123');
+  await expect(panel.getByLabel('Lighter account index',{exact:true})).toHaveValue('123');
+  await panel.getByRole('button',{name:'Save read-only account',exact:true}).click();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('iq.trading.accounts.v1')!));
+  expect(saved.accounts[0]).toMatchObject({mode:'read-only',environment:'testnet',identity:{venue:'lighter',accountIndex:123,owner}});
+  expect(requests).toBe(1);
+});

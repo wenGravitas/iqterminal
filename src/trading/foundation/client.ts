@@ -1,11 +1,18 @@
-import type { BaseAsset, ExecutionAccount, ExecutionQuote, ExecutionSnapshot, InstrumentSpec } from './domain.ts';
+import type { LighterAccountChoice } from './lighter-discovery.ts';
+import type { Environment, BaseAsset, ExecutionAccount, ExecutionQuote, ExecutionSnapshot, InstrumentSpec } from './domain.ts';
 
 export interface AccountRead { snapshot: ExecutionSnapshot; spec: InstrumentSpec; quote: ExecutionQuote }
 export class FoundationAccountClient {
   private worker: Worker | null = null;
   private sequence = 0;
-  private pending = new Map<number, { resolve(value: AccountRead): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
+  private pending = new Map<number, { resolve(value: any): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
   read(account: ExecutionAccount, base: BaseAsset): Promise<AccountRead> {
+    return this.request({type: 'read', account, base});
+  }
+  discover(owner: string, environment: Environment): Promise<LighterAccountChoice[]> {
+    return this.request({type: 'discover-lighter', owner, environment});
+  }
+  private request<T>(message: object): Promise<T> {
     if (!this.worker) {
       this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'trading-account-reads' });
       this.worker.onmessage = event => {
@@ -18,8 +25,8 @@ export class FoundationAccountClient {
     }
     const id = ++this.sequence;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending.delete(id); reject(Error('Account read timed out; no fixture fallback')); }, 20_000);
-      this.pending.set(id, { resolve, reject, timer }); this.worker!.postMessage({ id, type: 'read', account, base });
+      const timer = setTimeout(() => { this.pending.delete(id); this.worker?.postMessage({id, type: 'cancel'}); reject(Error('Account read timed out; no fixture fallback')); }, 20_000);
+      this.pending.set(id, { resolve, reject, timer }); this.worker!.postMessage({ id, ...message });
     });
   }
   dispose() {
