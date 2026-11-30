@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {localAccountUnit} from './install-local-accounts.mjs';
+test('portable local unit keeps exact loopback launcher and private write scope without credential environment values',()=>{const unit=localAccountUnit({repository:'/home/user/IQ Terminal',node:'/home/user/runtime/node',python:'/home/user/venv/python',home:'/home/user'});assert(unit.includes('"/home/user/IQ Terminal/scripts/local-terminal.mjs"'));assert(unit.includes('ReadWritePaths="/home/user/.local/state/iqterminal"'));assert(unit.includes('ProtectHome=read-only'));assert(!unit.includes('/home/daz'));assert(!unit.includes('PRIVATE_KEY'));assert(!unit.includes('TOKEN='));assert(!unit.includes('Restart=always'));});
+test('rejects line injection and preserves literal systemd percent/dollar path values',()=>{assert.throws(()=>localAccountUnit({repository:'/tmp/repo\nExecStart=unsafe',node:'/node',python:'/python',home:'/home/user'}));const unit=localAccountUnit({repository:'/tmp/100%/$IQ_NODE',node:'/node',python:'/python',home:'/home/user'});assert(unit.includes('/tmp/100%%/$$IQ_NODE'));});
