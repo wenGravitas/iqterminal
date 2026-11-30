@@ -1,0 +1,71 @@
+{
+  "observedAt": "2026-11-30T05:37:03.340Z",
+  "node": "v22.22.0",
+  "environment": "mainnet",
+  "publicOnly": true,
+  "instrument": "lighter:perpetual:0:USDC",
+  "sockets": 1,
+  "subscriptions": [
+    "order_book/0",
+    "trade/0"
+  ],
+  "snapshotBatches": 1,
+  "liveTradeBatches": 4,
+  "liveExecutions": 5,
+  "bookUpdates": 3,
+  "firstBook": {
+    "bid": "1673.89",
+    "ask": "1673.95",
+    "nonce": 29352616695,
+    "asOf": 1796017021174
+  },
+  "lastBook": {
+    "bid": "1673.87",
+    "ask": "1673.93",
+    "nonce": 29352617634,
+    "asOf": 1796017021674
+  },
+  "firstTrade": {
+    "venue": "lighter",
+    "market": "perpetual",
+    "nativeSymbol": "0",
+    "instrumentId": "lighter:perpetual:0:USDC",
+    "base": "ETH",
+    "quote": "USD",
+    "settlement": "USDC",
+    "granularity": "individual-trade",
+    "executionId": "lighter:perpetual:0:USDC:trade:43015691820",
+    "timeMs": 1796017020946,
+    "eventTimeMs": 1796017020946,
+    "receivedAtMs": 1796017021517,
+    "price": 1673.89,
+    "quantity": 0.0463,
+    "priceText": "1673.89",
+    "quantityText": "0.0463",
+    "quoteNotionalText": "77.501107",
+    "side": "sell"
+  },
+  "lastTrade": {
+    "venue": "lighter",
+    "market": "perpetual",
+    "nativeSymbol": "0",
+    "instrumentId": "lighter:perpetual:0:USDC",
+    "base": "ETH",
+    "quote": "USD",
+    "settlement": "USDC",
+    "granularity": "individual-trade",
+    "executionId": "lighter:perpetual:0:USDC:trade:43015691862",
+    "timeMs": 1796017022435,
+    "eventTimeMs": 1796017022435,
+    "receivedAtMs": 1796017022812,
+    "price": 1673.84,
+    "quantity": 0.0164,
+    "priceText": "1673.84",
+    "quantityText": "0.0164",
+    "quoteNotionalText": "27.450976",
+    "side": "sell"
+  },
+  "tradeBatchesAfterBookRelease": 1,
+  "closed": true,
+  "completeHistory": false
+}

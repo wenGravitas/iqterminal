@@ -706,3 +706,47 @@ payload fields. This proves native parsing of real public executions, not normal
 widget integration, complete trade history, private trading or foreground latency.
 Shared socket ownership and the existing ticker's BTC-specific identity/unit
 assumptions still need integration before normal UI qualification.
+
+### Shared native public book/execution owner (development increment)
+
+`LighterQuoteStream.subscribeTrades()` multiplexes native trade and book channels
+on the existing owner connection. The union remains bounded to eight native
+markets and 32 consumers per market across both channel types. Trade delivery is
+coalesced at 100ms, with bounded pending records/batches and an 8,192-ID ledger per
+native market. Conflicting identities and delivery overflow produce an explicit
+session gap and bounded reconnect. Snapshot kind is preserved; a consumer joining
+after receipt does not receive already queued observations. Reconnect snapshots
+are deduplicated against retained IDs. Late old-socket events remain fenced.
+Quiet trade markets can remain connected through server heartbeats; missing
+subscription snapshots and silent transports have separate bounded deadlines.
+Books added to a mature connection receive their own snapshot deadline. Identical
+callback functions still retain independent subscription interests.
+
+The explicit real-public check used the production owner with ETH perpetual
+native `0`: one physical socket, `order_book/0` plus `trade/0`, three book updates,
+four live trade batches/five executions, another trade batch after releasing the
+book consumer, and observed socket close after final release. Command:
+`IQ_SHARED_EVIDENCE=artifacts/lighter-public-shared-live.json node
+--experimental-strip-types --experimental-transform-types
+scripts/trading/lighter-public-shared-check.mjs`. No account route or mutation
+was used. This qualifies the shared owner API; the normal ticker/feed binding and
+its BTC-specific unit/identity assumptions remain unfinished. The widget adapter
+must enforce current catalogue identity and retain worker-owned shared lifetime.
+
+Node 22.22.0: five focused files/22 tests passed; full `pnpm exec vitest run
+--maxWorkers=2` passed 202 files/1,962 tests, with one expected failure and four
+existing skips. Production `pnpm build` passed including typecheck, with the
+existing chunk-size warning. The normal real-public Order Book browser workflow
+passed (37.6s overall). Its evidence under `artifacts/lighter-order-book/` was
+refreshed; it is isolated headless/software rendering, not foreground performance.
+
+Trading browser evidence is composite: the eight-scenario fixture command
+initially passed seven and hit its default 30-second overall timeout near the
+final account-disconnect step of the larger cross-venue workflow. That workflow
+now has a bounded 60-second allowance, like the other long ticket scenarios;
+assertions and application/feed deadlines are unchanged. Focused rerun with
+`pnpm exec playwright test --config tests/browser/lighter-trading.playwright.config.ts
+--grep 'one ticket owns'` passed all steps (26.9s test / 32.1s overall). The earlier
+broader run emitted two Vite ResizeObserver loop warnings in otherwise passing
+fixture scenarios; it is not claimed to be warning-free or genuine venue execution.
+No deployment or mainnet activation occurred in this increment.

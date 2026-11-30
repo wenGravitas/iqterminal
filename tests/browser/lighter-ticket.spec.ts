@@ -3,6 +3,7 @@ import {test,expect} from '@playwright/test';
 import {twoChartWorkspaceState} from './workspace-state';
 test.use({storageState:twoChartWorkspaceState('http://127.0.0.1:5188')});
 test('one ticket owns Lighter draft lines and switching back preserves the Hyperliquid ticket',async({page,context})=>{
+ test.setTimeout(60000); // Full account invalidation/reconfiguration and both venue tickets on the Pi.
  // Playwright does not route WebSockets created in dedicated workers. Use an
  // isolated loopback server and rewrite only this test's served module endpoint.
  const {WebSocketServer}=createRequire(import.meta.resolve('viem'))('ws');
