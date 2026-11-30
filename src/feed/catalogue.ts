@@ -76,7 +76,7 @@ export class CatalogueService {
     if((current.quantityUnit??'base')!==(saved.quantityUnit??'base'))return null;
     return {...current};
   }
-  load(only?:CatalogueSource){for(const source of only?[only]:catalogueSources){const old=this.values.get(source);if(old)this.emit(old);if(!this.pending.has(source)&&Date.now()-(old?.at??0)>15*60_000&&Date.now()>=(this.retryAt.get(source)??0))void this.refresh(source);}}
+  load(only?:CatalogueSource,active=false){for(const source of only?[only]:catalogueSources){const old=this.values.get(source);if(old)this.emit(old);if(!this.pending.has(source)&&(!old||Date.now()-old.at>=(active?10:15)*60_000)&&Date.now()>=(this.retryAt.get(source)??0))void this.refresh(source);}}
   private async refresh(source:CatalogueSource){
     this.pending.add(source);const old=this.values.get(source);this.emit({...old,source,rows:old?.rows??[],at:old?.at??0,state:'loading'});
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),90_000);

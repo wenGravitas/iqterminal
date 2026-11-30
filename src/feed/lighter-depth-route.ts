@@ -21,7 +21,7 @@ export class LighterDepthRoute{
    const settings=depthMatrixSettings(command.settings),viewport=command.type==='depth-matrix-settings'&&command.viewport?command.viewport:previous&&previous.settings.instrument?.id===settings.instrument?.id?previous.viewport:{low:'0',high:String(Number(settings.bucketWidth)*160)};
    if(previous?.active&&settings.instrument&&previous.settings.instrument&&previous.settings.instrument.id===settings.instrument.id&&this.catalogue.resolve(settings.instrument)&&this.catalogue.resolve(previous.settings.instrument)){previous.settings=settings;previous.viewport=viewport;this.owner.viewport(command.id,viewport,settings.bucketWidth);return;}
    this.unsubscribe(command.id);if(this.subscriptions.size>=8){this.unavailable(command.id,'Lighter book limit reached (8). Close another book, then Retry.',{settings,viewport,active:false,lastRetryAt:-Infinity});return;}
-   this.subscriptions.set(command.id,{settings,viewport,active:false,lastRetryAt:-Infinity});if(!this.refreshTimer)this.refreshTimer=setInterval(()=>this.catalogue.load('lighter:all'),10*60_000);this.activate(command.id);return;
+   this.subscriptions.set(command.id,{settings,viewport,active:false,lastRetryAt:-Infinity});if(!this.refreshTimer)this.refreshTimer=setInterval(()=>this.catalogue.load('lighter:all',true),10*60_000);this.activate(command.id);return;
   }
   const sub=this.subscriptions.get(command.id);if(!sub){if(command.type==='depth-matrix-retry'&&command.settings)this.command({type:'depth-matrix-settings',id:command.id,settings:command.settings,viewport:command.viewport});return;}
   if(command.type==='depth-matrix-viewport'){sub.viewport={...command.viewport};if(sub.active)this.owner.viewport(command.id,sub.viewport);return;}

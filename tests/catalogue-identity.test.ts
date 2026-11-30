@@ -26,3 +26,9 @@ it('does not authorize expired discovery or an inactive replacement',async()=>{
  vi.mocked(publicJSON).mockResolvedValue({order_books:[]});service.load('lighter:all');await vi.advanceTimersByTimeAsync(0);
  expect(service.resolve(saved)).toBeNull();
 });
+
+it('refreshes active source metadata before proof expiry without changing idle picker caching or overlapping jobs',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(1_800_000_000_000);vi.mocked(publicJSON).mockResolvedValue(metadata);const updates:CatalogueUpdate[]=[],service=new CatalogueService(update=>updates.push(update));service.load('lighter:all');await vi.advanceTimersByTimeAsync(0);const saved=updates.at(-1)!.rows[0];
+ vi.advanceTimersByTime(10*60_000);service.load('lighter:all');expect(publicJSON).toHaveBeenCalledTimes(1);expect(service.resolve(saved)).not.toBeNull();
+ service.load('lighter:all',true);for(let n=0;n<10;n++)service.load('lighter:all',true);expect(publicJSON).toHaveBeenCalledTimes(2);await vi.advanceTimersByTimeAsync(0);vi.advanceTimersByTime(5*60_000+1);expect(service.resolve(saved)).not.toBeNull();expect(vi.getTimerCount()).toBe(0);
+});

@@ -18,7 +18,7 @@ it('publishes native-unit projections and revokes unavailable identities without
  const s=setup();s.validate();const settings=depthMatrixSettings({instrument,referenceSourceId:instrument.id,bucketWidth:'1'});s.route.command({type:'depth-matrix-subscribe',id:'a',settings});
  s.publish('a',{source:instrument.id,label:'ETH',state:'live',message:'Native depth',rows:[{index:'99',low:'99',high:'100',bidQuantity:2,askQuantity:0,bidNotional:198,askNotional:0,bidCoverage:'observed',askCoverage:'unknown'}],bestBid:'99',bestAsk:'101',mid:'100',quantityUnit:'ETH',notionalUnit:'USD',lastAt:Date.now(),ageMs:0,cursor:10,epoch:1});
  expect(s.emit.mock.lastCall?.[0].orderBook).toMatchObject({quantityUnit:'ETH',notionalUnit:'USD',liveSources:[instrument.id]});
- vi.advanceTimersByTime(10*60_000);expect(s.load).toHaveBeenCalledWith('lighter:all');
+ vi.advanceTimersByTime(10*60_000);expect(s.load).toHaveBeenCalledWith('lighter:all',true);
  s.invalidate();s.route.catalogueUpdated();expect(s.owner.unsubscribe).toHaveBeenCalledWith('a');expect(s.emit.mock.lastCall?.[0].columns[0].state).toBe('unavailable');expect(s.emit.mock.lastCall?.[0].orderBook.liveSources).toEqual([]);expect(s.emit.mock.lastCall?.[0].orderBook.rows[0].bid).toMatchObject({quantity:0,notional:0,coverage:'unknown',contributions:[{quantity:2,live:false}]});
  s.route.command({type:'depth-matrix-unsubscribe',id:'a'});expect(s.route.has('a')).toBe(false);const calls=s.emit.mock.calls.length;s.publish('a',{} as DepthMatrixColumn);expect(s.emit).toHaveBeenCalledTimes(calls);expect(vi.getTimerCount()).toBe(0);s.route.dispose();
 });

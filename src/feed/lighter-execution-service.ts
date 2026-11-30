@@ -8,6 +8,7 @@ interface Consumer {callback:ExecutionConsumer;release:()=>void;revoked:boolean;
 export class LighterExecutionFeed implements ExecutionFeed {
  private consumers=new Map<string,Consumer>();private timer:ReturnType<typeof setInterval>|undefined;private dead=false;
  constructor(private readonly saved:Listing,private readonly resolve:(saved:Listing)=>Listing|null,private readonly stream:LighterQuoteStream,private readonly now=Date.now){this.saved={...saved};}
+ get consumerCount(){return this.consumers.size;}
  subscribeExecutions(id:string,callback:ExecutionConsumer){
   if(this.dead)throw Error('Lighter execution feed disposed');
   this.unsubscribe(id);

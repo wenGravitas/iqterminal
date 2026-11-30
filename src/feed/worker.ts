@@ -1,3 +1,6 @@
+import {LighterExecutionPool} from './lighter-execution-pool';
+import {LighterQuoteStream} from '../trading/foundation/lighter-quote-stream';
+import {LighterDepthService} from './lighter-depth-service';
 import {LighterDepthRoute} from './lighter-depth-route';
 import { CatalogueService } from './catalogue';
 import {packMap} from '../liquidation-map/wire';
@@ -55,8 +58,11 @@ const fixtureOptions = () => ({
   random: () => .5,
 });
 let lighterDepthRoute:LighterDepthRoute;
-const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')lighterDepthRoute?.catalogueUpdated();});
-lighterDepthRoute=new LighterDepthRoute(catalogue,event=>scope.postMessage(event));
+let tickers:TickerService;
+const lighterStream=new LighterQuoteStream('mainnet');
+const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')queueMicrotask(()=>{lighterDepthRoute?.catalogueUpdated();lighterExecutions.revalidate();tickers?.recoverNative(saved=>Boolean(lighterExecutions.current(saved)));});});
+const lighterExecutions=new LighterExecutionPool(catalogue,lighterStream);
+lighterDepthRoute=new LighterDepthRoute(catalogue,event=>scope.postMessage(event),(resolve,publish)=>new LighterDepthService(resolve,publish,lighterStream));
 const stagingMode = import.meta.env.VITE_DATA_MODE === 'staging';
 const emitDirect = (e: Event) => scope.postMessage(stagingMode && e.type === 'status' ? { ...e, status: { ...e.status, message: `Direct venue · ${e.status.message}` } } : e);
 let tpoService: TpoService;
@@ -88,7 +94,7 @@ const footprint=new BinanceFootprintService((e:Event)=>scope.postMessage(e), und
 const spotFootprint=new BinanceFootprintService((e:Event)=>scope.postMessage(e), undefined, {}, import.meta.env.DEV || import.meta.env.VITE_DIAGNOSTICS==='1', 'spot');
 const efforts = new RemoteEffortService(e=>scope.postMessage(e),stagingMode);
 const bybitExecutions = new BybitExecutionService();
-const tickers = new TickerService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e => scope.postMessage(e));
+tickers = new TickerService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e => scope.postMessage(e),Date.now,saved=>fixture?undefined:lighterExecutions.get(saved));
 const tradeBubbles = new TradeBubbleService({perpetual:footprint,spot:spotFootprint}, e => scope.postMessage(e));
 const liquidations = new LiquidationService(e=>scope.postMessage(e),stagingMode);
 const tieredCvdEnabled=stagingMode && import.meta.env.VITE_CVD_TIERED_HISTORY === '1';
@@ -256,6 +262,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='ticker-subscribe'){tickers.subscribe(c.id,c.config,c.configRevision);return;}
   if(c.type==='ticker-update'){tickers.update(c.id,c.config,c.configRevision);return;}
   if(c.type==='ticker-unsubscribe'){tickers.unsubscribe(c.id);return;}
+  if(c.type==='ticker-retry'){tickers.retryNative(c.id);return;}
   if(c.type==='ticker-ack'){tickers.ack(c.id,c.generation,c.batchId);return;}
   if(c.type==='fixture'&&fixture){clearInterval(burst);if(c.rate>0)burst=setInterval(()=>{
     const entries=[...service.entries.values()];if(!entries.length)return;
