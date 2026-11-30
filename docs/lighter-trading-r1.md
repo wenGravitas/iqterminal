@@ -9,6 +9,7 @@ The qualified Lighter native book/ticker market-data increment is merged and dep
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
 - Latest tested production code: `f66901bfca852c13dd69b6a976140dc12deb3e3c`; public-probe/evidence follow-up `ab9ea9b3dd1a1da8d87edb4a59095d150417b934` changes no product code. Full suite: 1,988 passed, one expected failure, four existing skips; both build modes/typechecks passed. Native ticker/book ownership passed genuine direct and staging-backed discovery checks. The previously blocked broader bubble workflow now passes, including a narrow-plot Latest fix; details below.
 - Unreleased native footprint work: core `5fb9d04`, shared worker/client `60f3c17`. Native chart integration now preserves native candle OHLC, labels native units and shows session-only coverage. Genuine normal-UI ETH perpetual checks passed directly and through staging-backed discovery, including hover and reload. Spot loaded native prices but observed no new ordinary executions during its bounded check; spot live footprint acceptance remains incomplete. See the latest increment below; this work is not deployed.
+- Unreleased socket-drain follow-up: controlled regressions cover rapid final-release/reopen, delayed/failed close, backoff and disposal. The full-suite gate is currently red on unchanged vault 5s deadlines under Pi load; this is not a successful release gate. See the final increment for exact attempts and remaining verification.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
 - Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. The user unit remains inactive; browser checks reuse the existing Vite preview on port 4173, serving this dev checkout's explicitly diagnostic test build. It is not the persistent local production service.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
@@ -1323,3 +1324,80 @@ staging-only reader; running the staged fixture in its supported mode passed.
 Failed intermediate attempts are not counted as successful qualification.
 The regenerated legacy screenshots are excluded from this increment; only the
 new native public-data screenshots/evidence are retained.
+
+## Lighter physical socket drain increment
+
+Tested runtime code: `3b6ee33e0fd780d85d070fae5db34c562493c275` on dev.
+This candidate is not merged to main or deployed; the full-suite gate below
+remains outstanding. The subsequent evidence commit changes no runtime code.
+
+A controlled closing-socket regression reproduced 52 constructed sockets after
+50 rapid final-release/reopen cycles while older sockets remained CLOSING.
+The previous mocks transitioned directly to CLOSED, so they did not exercise
+this real lifecycle boundary. Four of the initial five controlled assertions
+failed before the fix; an already-safe early-close/backoff order passed.
+
+`LighterQuoteStream` now retains ownership of its closing socket and starts no
+replacement until CLOSED is observed. Existing reconnect backoff remains in
+force regardless of whether closing completes before or after its delay. An
+error observer adding another consumer cannot bypass backoff. After ten seconds
+an uncompleted close is reported, but the deadline does not abandon the old
+resource or authorize another socket. A failed `close()` call is also not drain
+proof. Final-interest release/disposal cancels application timers, and a late
+close cannot resurrect a disposed owner. Clock-forward expiry cannot orphan a
+notification timer. The bound is one active-or-closing physical socket per
+stream owner, not a claim about all independent browser/execution workers.
+
+No book/trade parsing, nonce validation, trade side, authentication, signing,
+wire format, request budget, market/consumer cap or history retention changed.
+Quotes remain unavailable during recovery; accepted footprint observations keep
+explicit session gaps. The optional public worker drain probe uses genuine
+public ETH executions, three bounded reopen cycles, actual close events and a
+peak physical-socket counter; it does not inject market payloads.
+
+Seven controlled drain regressions, an integrated stale/recovery regression and
+the affected quote/client/depth/native execution/footprint suites passed:
+45 tests / nine files, Node 22.22.0,
+`pnpm exec vitest run tests/lighter-quote-drain.test.ts tests/lighter-quote-stream.test.ts tests/lighter-quote-client.test.ts tests/lighter-depth-service.test.ts tests/lighter-depth-route.test.ts tests/lighter-execution-pool.test.ts tests/lighter-execution-service.test.ts tests/lighter-trades.test.ts tests/native-footprint-service.test.ts --maxWorkers=2`.
+
+The overdue-close signal reaches execution consumers as the existing `stale`
+state, so the chart/ticker recovery UI can expose Retry. It is internal status
+metadata, not a change to exchange frames. Real closure then reopens the source
+and requires a fresh snapshot; the snapshot still contributes no live prints.
+
+Full-suite attempts before that final stale-status follow-up remained red:
+`pnpm test --maxWorkers=2`: 2,015 passed, one failed vault timeout (5.271s),
+one expected failure and four existing skips / 215 files, 197.53s.
+`pnpm test --maxWorkers=1`: 2,013 passed, three failed vault timeouts
+(5.068s, 5.017s, 5.018s), one expected failure and four existing skips,
+295.97s. Vault source/tests were unchanged. A read-only host check reported
+load averages 9.59/8.10/6.66, 712 MiB available memory and 1,837 MiB swap used;
+no abandoned headless test browsers were found. No user browsers were closed,
+no host policy was changed, and no test timeout or crypto parameter was relaxed.
+A passing full run of the final candidate is still required before promotion;
+focused checks cannot substitute for that gate.
+
+`pnpm build` and `VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 pnpm build --mode
+staging` passed, including typecheck, after the final stale-status change.
+Existing chunk-size notices remain. Genuine public ETH worker checks passed
+with three rapid reopen cycles, two sequential sockets opened/closed and a peak
+of one physical socket, both directly (`5173`, 56.3s test) and through staging
+(`5188`, 35.8s test). Fresh ordinary executions arrived after reopening; zero
+BTC footprint-history requests were made. These are actual close-event counts,
+not close-request counts. Evidence:
+[direct](../../artifacts/lighter-native-footprint-worker-drain-public.json),
+[staging](../../artifacts/lighter-native-footprint-worker-drain-staging.json).
+
+```sh
+IQ_NATIVE_FOOTPRINT_PUBLIC=1 IQ_NATIVE_FOOTPRINT_DRAIN=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test tests/browser/native-footprint-worker-public.spec.ts
+IQ_NATIVE_FOOTPRINT_PUBLIC=1 IQ_NATIVE_FOOTPRINT_DRAIN=1 IQ_NATIVE_FOOTPRINT_STAGING=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5188 pnpm exec playwright test tests/browser/native-footprint-worker-public.spec.ts
+```
+
+The normal ETH perpetual chart workflow also passed after this change on the
+staging-backed path (44.5s test): genuine native candle history/update, painted
+session cells with authoritative native OHLC, correct hover units, narrow
+settings and reload. [Chart evidence](../../artifacts/lighter-native-footprint-chart-perpetual-drain-staging.json),
+[desktop](../../artifacts/lighter-native-footprint-perpetual-drain.png),
+[narrow](../../artifacts/lighter-native-footprint-perpetual-drain-narrow.png).
+Earlier chart evidence files are preserved. No testnet/mainnet mutation,
+provider-storage qualification or foreground Pi frame-rate claim is made.

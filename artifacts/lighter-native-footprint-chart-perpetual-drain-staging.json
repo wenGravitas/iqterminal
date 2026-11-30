@@ -1,0 +1,544 @@
+{
+  "checkedAt": "2026-11-30T09:59:58.802Z",
+  "origin": "http://127.0.0.1:5188",
+  "publicOnly": true,
+  "fixture": false,
+  "historyRequests": 0,
+  "errors": [],
+  "history": {
+    "native": "lighter:perpetual:0:USDC",
+    "bars": 500,
+    "last": {
+      "t": 1796032740000,
+      "o": 1648.91,
+      "h": 1649.12,
+      "l": 1648.63,
+      "c": 1648.79,
+      "v": 22.2385
+    }
+  },
+  "observation": {
+    "raw": {
+      "time": 1796032740,
+      "revision": 1,
+      "cells": [
+        {
+          "price": 1648,
+          "bidVol": 0.045,
+          "askVol": 0,
+          "bidNotional": 74.19015,
+          "askNotional": 0
+        }
+      ],
+      "delta": -0.045,
+      "minDelta": -0.045,
+      "maxDelta": 0,
+      "quoteDelta": -74.19015,
+      "minQuoteDelta": -74.19015,
+      "maxQuoteDelta": 0,
+      "rowSize": 1,
+      "open": 1648.67,
+      "high": 1648.67,
+      "low": 1648.67,
+      "close": 1648.67,
+      "aggregateRecordCount": 1,
+      "source": "lighter-trade",
+      "granularity": "individual-trade",
+      "instrumentId": "lighter:perpetual:0:USDC",
+      "nativeSymbol": "0",
+      "base": "ETH",
+      "quote": "USD",
+      "settlement": "USDC",
+      "coverage": "partial",
+      "gapBefore": false
+    },
+    "painted": [
+      {
+        "time": 1796032740,
+        "cells": [
+          {
+            "price": 1648.5,
+            "bidVol": 0.045,
+            "askVol": 0,
+            "bidNotional": 74.19015,
+            "askNotional": 0
+          }
+        ],
+        "delta": -0.045,
+        "minDelta": -0.045,
+        "maxDelta": 0,
+        "rowSize": 1,
+        "open": 1648.91,
+        "high": 1649.12,
+        "low": 1648.63,
+        "close": 1648.64
+      }
+    ],
+    "candles": [
+      {
+        "t": 1796032620000,
+        "o": 1648.94,
+        "h": 1649.9,
+        "l": 1648.36,
+        "c": 1648.9,
+        "v": 919.2740000000003,
+        "revision": 0,
+        "closed": true
+      },
+      {
+        "t": 1796032680000,
+        "o": 1648.99,
+        "h": 1649.41,
+        "l": 1648.26,
+        "c": 1648.91,
+        "v": 102.1923,
+        "revision": 1796032780347,
+        "closed": true
+      },
+      {
+        "t": 1796032740000,
+        "o": 1648.91,
+        "h": 1649.12,
+        "l": 1648.63,
+        "c": 1648.64,
+        "v": 23.715900000000005,
+        "revision": 1796032780347,
+        "closed": false
+      }
+    ],
+    "latest": {
+      "time": 1796032740,
+      "open": 1648.91,
+      "high": 1649.12,
+      "low": 1648.63,
+      "close": 1648.64,
+      "volume": 23.715900000000005
+    },
+    "index": [
+      {
+        "time": 1796032620,
+        "open": 1648.94,
+        "high": 1649.9,
+        "low": 1648.36,
+        "close": 1648.9,
+        "volume": 919.2740000000003
+      },
+      {
+        "time": 1796032680,
+        "open": 1648.99,
+        "high": 1649.41,
+        "low": 1648.26,
+        "close": 1648.91,
+        "volume": 102.1923
+      },
+      {
+        "time": 1796032740,
+        "open": 1648.91,
+        "high": 1649.12,
+        "low": 1648.63,
+        "close": 1648.64,
+        "volume": 23.715900000000005
+      }
+    ],
+    "bars": 500,
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796032783951,
+      "message": "Lighter · ETH · Perp · live session prints only · no backfill · ordinary session trades only; no backfill",
+      "tickSize": 0.01,
+      "rowSize": 1,
+      "collectionStartedAt": 1796032779264,
+      "firstTradeAt": 1796032783460,
+      "lastTradeAt": 1796032783460,
+      "eventTime": 1796032783460,
+      "outages": 0,
+      "capacityDrops": 0,
+      "lateRecords": 0,
+      "unknownSideRecords": 0,
+      "unknownSideVolume": 0,
+      "retentionStart": 1796032740,
+      "coverage": "partial"
+    }
+  },
+  "reloaded": {
+    "id": "chart-365c1746-aabf-425a-abf4-85391b34943d",
+    "visible": true,
+    "bars": 500,
+    "right": 500,
+    "range": {
+      "from": 495.0357142857143,
+      "to": 500
+    },
+    "spacing": 112,
+    "rightOffset": 1,
+    "autoPrice": true,
+    "min": 1625.3125,
+    "max": 1671.6875,
+    "renderer": {
+      "draws": 23,
+      "backend": "canvas2d",
+      "scheduler": {
+        "frames": 21,
+        "draws": 21,
+        "budgetYields": 3,
+        "lastMs": 13,
+        "maxMs": 32.5,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      }
+    },
+    "status": {
+      "state": "live",
+      "message": "Direct venue · Lighter · ETH · Perp · Native candles · polled every 5s",
+      "lastUpdate": 1796032798478,
+      "nativeHistory": {
+        "state": "ready",
+        "loadedBars": 500
+      }
+    },
+    "series": {
+      "venue": "lighter",
+      "market": "perpetual",
+      "interval": "1m",
+      "type": "footprint",
+      "studies": [],
+      "rowPrice": 1,
+      "candleElapsedTimer": true,
+      "tradingOverlay": false,
+      "grid": true,
+      "wheelMode": "tradingview",
+      "drawingMagnet": "weak",
+      "floatingDrawingToolbar": {
+        "visible": false,
+        "tools": [],
+        "x": 0.55,
+        "y": 0.14
+      },
+      "footprintUnits": "btc",
+      "footprint": {
+        "displayMode": "bidask",
+        "cellStyle": "ladder",
+        "statsPosition": "bottom",
+        "opacity": 0.85,
+        "showCandle": true,
+        "showPoc": true,
+        "showValueArea": true,
+        "showDiagonalImbalances": true,
+        "stackedImbalances": false,
+        "imbalanceRatio": 3,
+        "imbalanceThreshold": 0.01
+      },
+      "heatmap": {
+        "enabled": false,
+        "rowPrice": 10,
+        "bucketMs": 500,
+        "mode": "average",
+        "contrast": "enhanced",
+        "opacity": 0.85,
+        "intensity": 100,
+        "minimum": 0.01,
+        "labels": "auto",
+        "bids": true,
+        "asks": true
+      },
+      "indicatorVersion": 1,
+      "indicators": [
+        {
+          "instanceId": "native.footprint",
+          "definitionId": "native.footprint",
+          "settingsVersion": 1,
+          "visible": true,
+          "source": {
+            "kind": "chart"
+          },
+          "placement": "price-presentation",
+          "settings": {
+            "rowPrice": 1,
+            "units": "btc",
+            "view": {
+              "displayMode": "bidask",
+              "cellStyle": "ladder",
+              "statsPosition": "bottom",
+              "opacity": 0.85,
+              "showCandle": true,
+              "showPoc": true,
+              "showValueArea": true,
+              "showDiagonalImbalances": true,
+              "stackedImbalances": false,
+              "imbalanceRatio": 3,
+              "imbalanceThreshold": 0.01
+            }
+          }
+        }
+      ],
+      "composition": {
+        "version": 1,
+        "panes": [],
+        "embeddedBands": [],
+        "plots": [],
+        "scales": [],
+        "opaqueLegacyPanes": []
+      },
+      "paneOrder": [],
+      "basePriceVisible": true,
+      "instrument": {
+        "venue": "lighter",
+        "product": "perpetual",
+        "sector": "Other",
+        "native": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "name": "ETH",
+        "status": "active",
+        "quantityDecimals": 4,
+        "tickSize": 0.01,
+        "deployer": "lighter",
+        "id": "lighter:perpetual:0:USDC"
+      },
+      "historyViewport": {
+        "from": 1796032502000,
+        "to": 1796032800000
+      }
+    },
+    "last": {
+      "t": 1796032740000,
+      "o": 1648.91,
+      "h": 1649.12,
+      "l": 1648.33,
+      "c": 1648.33,
+      "v": 28.811200000000003
+    },
+    "footprint": {
+      "bars": 1,
+      "paint": {
+        "at": 9422.400000000373,
+        "draws": 8,
+        "ms": 1,
+        "times": [
+          1796032740
+        ],
+        "cells": 1
+      },
+      "latest": {
+        "time": 1796032740,
+        "revision": 2,
+        "cellCount": 1,
+        "coverage": "partial",
+        "gapBefore": false,
+        "open": 1648.33,
+        "high": 1648.33,
+        "low": 1648.29,
+        "close": 1648.29,
+        "delta": 0.6975
+      },
+      "status": {
+        "state": "live",
+        "lastUpdate": 1796032798086,
+        "message": "Lighter · ETH · Perp · live session prints only · no backfill · ordinary session trades only; no backfill",
+        "tickSize": 0.01,
+        "rowSize": 1,
+        "collectionStartedAt": 1796032793140,
+        "firstTradeAt": 1796032797398,
+        "lastTradeAt": 1796032797769,
+        "eventTime": 1796032797769,
+        "outages": 0,
+        "capacityDrops": 0,
+        "lateRecords": 0,
+        "unknownSideRecords": 0,
+        "unknownSideVolume": 0,
+        "retentionStart": 1796032740,
+        "coverage": "partial"
+      },
+      "needsSync": false,
+      "initialViewSet": true,
+      "primitiveSets": 6,
+      "surfaceMounted": true,
+      "hover": null
+    },
+    "footprintTotals": [],
+    "tpo": {
+      "mounted": false,
+      "settings": {
+        "tickSize": 0.1,
+        "bracketMinutes": 30,
+        "rowTicks": "auto",
+        "valueAreaPercent": 70,
+        "openingRangeMinutes": 30,
+        "openingRangeMidpoint": false,
+        "initialBalanceMinutes": 60,
+        "initialBalanceCompletedOnly": false,
+        "showProfile": true,
+        "profileMode": "adaptive",
+        "profileWidthPercent": 70,
+        "profileOpacity": 55,
+        "shadeValueArea": true,
+        "highlightPoc": true,
+        "theme": "chart",
+        "profileColor": "#8191a1",
+        "pocColor": "#e1bb62",
+        "valueAreaColor": "#86a4c5",
+        "profileLevelsExtend": true,
+        "pocLineVisible": true,
+        "vahLineVisible": true,
+        "valLineVisible": true,
+        "pocLineStyle": "solid",
+        "vahLineStyle": "dashed",
+        "valLineStyle": "dashed",
+        "levelLineThickness": 1,
+        "openingRangeEnabled": true,
+        "openingRangeShade": true,
+        "openingRangeExtend": true,
+        "openingRangeHighVisible": true,
+        "openingRangeLowVisible": true,
+        "openingRangeLineStyle": "solid",
+        "openingRangeColor": "#57a88b",
+        "openingRangeThickness": 1,
+        "openingRangeOpacity": 62,
+        "initialBalanceEnabled": true,
+        "initialBalanceExtend": true,
+        "initialBalanceMidpoint": false,
+        "initialBalanceShade": false,
+        "initialBalanceHighVisible": true,
+        "initialBalanceLowVisible": true,
+        "initialBalanceLineStyle": "dashed",
+        "initialBalanceColor": "#6299c7",
+        "initialBalanceThickness": 1,
+        "initialBalanceOpacity": 62,
+        "projectionHalf": false,
+        "projectionFull": false,
+        "nakedEnabled": true,
+        "nakedDays": 90,
+        "nakedPoc": true,
+        "nakedVah": true,
+        "nakedVal": true,
+        "nakedActiveOnly": false,
+        "testedLevels": "fade",
+        "nakedLabels": "age-price",
+        "nakedPocColor": "#e1bb62",
+        "nakedVahColor": "#57a88b",
+        "nakedValColor": "#d56b76",
+        "nakedPocLineStyle": "dashed",
+        "nakedVahLineStyle": "dotted",
+        "nakedValLineStyle": "dotted",
+        "nakedLineThickness": 1
+      }
+    },
+    "heatmap": {
+      "mounted": false,
+      "settings": {
+        "enabled": false,
+        "rowPrice": 10,
+        "bucketMs": 500,
+        "mode": "average",
+        "contrast": "enhanced",
+        "opacity": 0.85,
+        "intensity": 100,
+        "minimum": 0.01,
+        "labels": "auto",
+        "bids": true,
+        "asks": true
+      }
+    },
+    "netPositioning": {
+      "panes": [],
+      "request": "",
+      "histories": [],
+      "errors": {}
+    },
+    "positioningRange": {
+      "active": false,
+      "range": null
+    },
+    "executionHoverRay": {
+      "active": false,
+      "executionId": null,
+      "geometry": null
+    },
+    "orderWalls": {
+      "mounted": false,
+      "retainedSegments": 0,
+      "archiveSegments": 0,
+      "directSegments": 0,
+      "valueRuns": 0,
+      "archiveValueRuns": 0,
+      "directValueRuns": 0,
+      "valueHistoryLimited": false,
+      "episodeHistoryLimited": false,
+      "settings": {
+        "enabled": false,
+        "mode": "top-levels",
+        "topLevels": 8,
+        "searchRangePercent": 10,
+        "minimumNotionalEnabled": false,
+        "minimumNotionalUsd": 100000,
+        "highContrast": true,
+        "visibleRangeOnly": true,
+        "strengthThickness": true,
+        "historyEpisodes": 2000,
+        "showHistory": true,
+        "showPriceLines": false,
+        "method": "relative",
+        "thresholdUsd": 500000,
+        "relativeFloorUsd": 250000,
+        "relativePercentile": 95,
+        "exitRatio": 0.85,
+        "minDurationMs": 0,
+        "aggregation": "native",
+        "colorMode": "heat",
+        "opacity": 0.85,
+        "thicknessPx": 3
+      }
+    },
+    "studies": {
+      "context": {
+        "symbol": "0",
+        "exchange": "Lighter Perpetual",
+        "interval": "1m"
+      },
+      "attached": 0,
+      "workers": 0,
+      "compositionWork": {
+        "workerResults": 0,
+        "workerFailures": 0,
+        "dataNotifications": 0,
+        "statusNotifications": 0,
+        "configurationNotifications": 0,
+        "listenerCalls": 0,
+        "dataListenerCalls": 0,
+        "uiListenerCalls": 0,
+        "workers": []
+      },
+      "numericOutputs": {
+        "chartId": "chart-365c1746-aabf-425a-abf4-85391b34943d",
+        "revision": 0,
+        "outputs": [],
+        "consumers": []
+      },
+      "depthBands": [],
+      "statuses": []
+    },
+    "compositionWork": {
+      "indicatorReconciles": 1,
+      "activeIndicatorRenders": 10,
+      "objectRefreshes": 1,
+      "scriptObjectProviderSyncs": 1,
+      "dataCallbacks": 0,
+      "visibleRangeScaleUpdates": 0,
+      "autoscaleValuesScanned": 0,
+      "sma": {
+        "fullCalls": 0,
+        "fullInputValues": 0,
+        "tailCalls": 0,
+        "tailInputValues": 0,
+        "tailValuesProcessed": 0,
+        "registryRevisions": 0,
+        "registryFullValuesProcessed": 0,
+        "registryTailValuesProcessed": 0,
+        "derivedPublications": 0
+      }
+    },
+    "managedPaneResolutions": []
+  }
+}

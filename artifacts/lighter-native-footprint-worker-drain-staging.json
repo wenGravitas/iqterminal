@@ -1,0 +1,135 @@
+{
+  "checkedAt": "2026-11-30T09:53:02.661Z",
+  "origin": "http://127.0.0.1:5188",
+  "publicOnly": true,
+  "fixture": false,
+  "scope": "worker API, not chart UI qualification",
+  "historyRequests": 0,
+  "sockets": {
+    "opened": 2,
+    "closed": 2,
+    "maxPhysical": 1
+  },
+  "rapid": {
+    "cycles": 3,
+    "beforeRecords": 13,
+    "afterRecords": 15
+  },
+  "observation": {
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796032381086,
+      "message": "Lighter · ETH · Perp · live session prints only · no backfill · ordinary session trades only; no backfill",
+      "tickSize": 0.01,
+      "rowSize": 1,
+      "collectionStartedAt": 1796032369274,
+      "firstTradeAt": 1796032372983,
+      "lastTradeAt": 1796032380703,
+      "eventTime": 1796032380703,
+      "outages": 1,
+      "capacityDrops": 0,
+      "lateRecords": 0,
+      "unknownSideRecords": 0,
+      "unknownSideVolume": 0,
+      "retentionStart": 1796032320,
+      "coverage": "gapped"
+    },
+    "key": "lighter:perpetual:0:USDC:0:footprint:1m:p1",
+    "snapshots": [
+      {
+        "count": 0,
+        "records": 0,
+        "generation": 2
+      },
+      {
+        "count": 1,
+        "records": 9,
+        "generation": 3
+      }
+    ],
+    "bars": [
+      {
+        "time": 1796032320,
+        "revision": 10,
+        "cells": [
+          {
+            "price": 1652,
+            "bidVol": 0,
+            "askVol": 0.0343,
+            "bidNotional": 0,
+            "askNotional": 56.665818
+          },
+          {
+            "price": 1651,
+            "bidVol": 0,
+            "askVol": 7.0219000000000005,
+            "bidNotional": 0,
+            "askNotional": 11599.026672999998
+          }
+        ],
+        "delta": 7.0562000000000005,
+        "minDelta": 0,
+        "maxDelta": 7.0562000000000005,
+        "quoteDelta": 11655.692490999998,
+        "minQuoteDelta": 0,
+        "maxQuoteDelta": 11655.692490999998,
+        "rowSize": 1,
+        "open": 1651.84,
+        "high": 1652.1,
+        "low": 1651.78,
+        "close": 1652.1,
+        "aggregateRecordCount": 9,
+        "source": "lighter-trade",
+        "granularity": "individual-trade",
+        "instrumentId": "lighter:perpetual:0:USDC",
+        "nativeSymbol": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "coverage": "gapped",
+        "gapBefore": false
+      },
+      {
+        "time": 1796032380,
+        "revision": 4,
+        "cells": [
+          {
+            "price": 1652,
+            "bidVol": 0,
+            "askVol": 1.5132,
+            "bidNotional": 0,
+            "askNotional": 2499.81867
+          },
+          {
+            "price": 1651,
+            "bidVol": 0.0664,
+            "askVol": 0.1815,
+            "bidNotional": 109.685496,
+            "askNotional": 299.836185
+          }
+        ],
+        "delta": 1.6283,
+        "minDelta": 0,
+        "maxDelta": 1.6947,
+        "quoteDelta": 2689.969359,
+        "minQuoteDelta": 0,
+        "maxQuoteDelta": 2799.654855,
+        "rowSize": 1,
+        "open": 1652,
+        "high": 1652.01,
+        "low": 1651.89,
+        "close": 1651.89,
+        "aggregateRecordCount": 4,
+        "source": "lighter-trade",
+        "granularity": "individual-trade",
+        "instrumentId": "lighter:perpetual:0:USDC",
+        "nativeSymbol": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "coverage": "partial",
+        "gapBefore": true
+      }
+    ]
+  }
+}
