@@ -1,0 +1,186 @@
+{
+  "checkedAt": "2026-11-30T13:32:07.477Z",
+  "origin": "http://127.0.0.1:4187",
+  "frontend": {
+    "repository": "wenGravitas/iqterminal",
+    "commit": "8ce0bcbb3de07b421a8c9edc233edf601d5322e1"
+  },
+  "backend": {
+    "repository": "wenGravitas/iqterminal-server",
+    "commit": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73"
+  },
+  "diagnostics": false,
+  "fixture": false,
+  "errors": [],
+  "policyErrors": [],
+  "btcRequests": 0,
+  "observed": {
+    "cvd": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "status": "live",
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "last": {
+          "time": 1796045580000,
+          "period": 1795996800000,
+          "base": 0.0633,
+          "quote": 104.994444,
+          "observed": false,
+          "available": true,
+          "partial": true,
+          "reset": true,
+          "baseText": "0.0633",
+          "quoteText": "104.994444"
+        }
+      }
+    ],
+    "oi": [
+      {
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "status": {
+          "state": "live",
+          "message": "Reported OI USD notional · session observations only; no backfill",
+          "lastUpdate": 1796045524241
+        },
+        "count": 2,
+        "last": {
+          "instrumentId": "lighter:perpetual:0:USDC",
+          "profileKey": "[\"lighter:perpetual:0:USDC\",\"ETH\",\"USD\",\"USDC\",\"base\",\"lighter\"]",
+          "venue": "lighter",
+          "market": "perpetual",
+          "nativeSymbol": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "units": "USD",
+          "measurement": "reported-usd-notional",
+          "source": "lighter:market_stats:open_interest_usd",
+          "sourceTimeMs": 1796045524057,
+          "observedAtMs": 1796045524241,
+          "sourceTimeQuality": "api-frame-generation-ms",
+          "epoch": 1,
+          "value": 100167055.698116,
+          "valueDecimal": "100167055.698116",
+          "quality": "valid",
+          "gapBefore": false
+        }
+      },
+      {
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "status": {
+          "state": "live",
+          "message": "Reported OI USD notional · session observations only; no backfill",
+          "lastUpdate": 1796045525248
+        },
+        "count": 1,
+        "last": {
+          "instrumentId": "lighter:perpetual:0:USDC",
+          "profileKey": "[\"lighter:perpetual:0:USDC\",\"ETH\",\"USD\",\"USDC\",\"base\",\"lighter\"]",
+          "venue": "lighter",
+          "market": "perpetual",
+          "nativeSymbol": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "units": "USD",
+          "measurement": "reported-usd-notional",
+          "source": "lighter:market_stats:open_interest_usd",
+          "sourceTimeMs": 1796045525057,
+          "observedAtMs": 1796045525248,
+          "sourceTimeQuality": "api-frame-generation-ms",
+          "epoch": 1,
+          "value": 100164640.12786,
+          "valueDecimal": "100164640.12786",
+          "quality": "valid",
+          "gapBefore": false
+        }
+      },
+      {
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "status": {
+          "state": "live",
+          "message": "Reported OI USD notional · session observations only; no backfill",
+          "lastUpdate": 1796045526240
+        },
+        "count": 1,
+        "last": {
+          "instrumentId": "lighter:perpetual:0:USDC",
+          "profileKey": "[\"lighter:perpetual:0:USDC\",\"ETH\",\"USD\",\"USDC\",\"base\",\"lighter\"]",
+          "venue": "lighter",
+          "market": "perpetual",
+          "nativeSymbol": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "units": "USD",
+          "measurement": "reported-usd-notional",
+          "source": "lighter:market_stats:open_interest_usd",
+          "sourceTimeMs": 1796045526060,
+          "observedAtMs": 1796045526240,
+          "sourceTimeQuality": "api-frame-generation-ms",
+          "epoch": 1,
+          "value": 100167659.59068,
+          "valueDecimal": "100167659.59068",
+          "quality": "valid",
+          "gapBefore": false
+        }
+      }
+    ]
+  }
+}
