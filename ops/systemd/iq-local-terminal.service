@@ -1,21 +1,22 @@
 [Unit]
-Description=IQ Terminal local production frontend
+Description=IQ Terminal local production frontend and encrypted account component
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
 EnvironmentFile=%h/.config/iqterminal/local-terminal.env
-WorkingDirectory=/home/daz/workarea/iqterminal
+WorkingDirectory=%h/workarea/iqterminal
 Environment=IQ_TARGET_PRESET=pi
 Environment=IQ_BIND_HOST=127.0.0.1
 Environment=IQ_PORT=4173
-ExecStart=/bin/sh -c 'exec "$IQ_NODE" scripts/staging-static-server.mjs'
+ExecStart=/bin/sh -c 'exec "$IQ_NODE" --experimental-strip-types --experimental-transform-types scripts/local-terminal.mjs'
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
+ReadWritePaths=%h/.local/state/iqterminal
 TimeoutStopSec=120
 Restart=no
 

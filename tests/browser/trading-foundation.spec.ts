@@ -28,6 +28,7 @@ test('signing review names the exact execution identity and supports keyboard ca
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/'); await page.locator('#trading-accounts').click();
   const panel = page.locator('.trading-foundation');
+  await panel.getByText('Advanced legacy service connections',{exact:true}).click();
   await panel.getByText('Testnet signing service', { exact: true }).click();
   await panel.getByLabel('Testnet service token', { exact: true }).fill('fixture-service-token-is-not-a-real-secret');
   await panel.getByRole('button', { name: 'Connect testnet service' }).click();
@@ -92,8 +93,10 @@ test('named account groups calculate independent risk and rehearse protected par
 test('read-only identities stay explicit and diagnostic mode cannot connect the signing service', async ({ page }) => {
   await page.goto('/?fixture=1'); await page.locator('#trading-accounts').click();
   const panel = page.locator('.trading-foundation');
-  await panel.getByText('Add named account', { exact: true }).click();
-  await panel.getByLabel('Account name', { exact: true }).fill('Testnet day account');
+  await panel.getByRole('button',{name:'Add account',exact:true}).click();
+  await panel.getByLabel('Account venue',{exact:true}).selectOption('hyperliquid');
+  await panel.getByLabel('Hyperliquid environment',{exact:true}).selectOption('testnet');
+  await panel.getByLabel('Hyperliquid account name', { exact: true }).fill('Testnet day account');
   await panel.getByLabel('Principal or L1 owner', { exact: true }).fill(`0x${'1'.repeat(40)}`);
   await panel.getByRole('button', { name: 'Save read-only account' }).click();
   await expect(panel.locator('.tf-account-table')).toContainText('TESTNET');
@@ -102,6 +105,7 @@ test('read-only identities stay explicit and diagnostic mode cannot connect the 
   await expect(panel.locator('.tf-allocations')).toContainText('disabled in diagnostic fixture mode');
   await panel.getByText('Risk planning & practice',{exact:true}).evaluate(n=>{(n.parentElement as HTMLDetailsElement).open=true;});
   await expect(panel.getByRole('button', { name: 'Rehearse group plan' })).toBeDisabled();
+  await panel.getByText('Advanced legacy service connections',{exact:true}).click();
   await panel.getByText('Testnet signing service', { exact: true }).click();
   await panel.getByRole('button', { name: 'Connect testnet service' }).click();
   await expect(panel.locator('.tf-status')).toContainText('disabled in diagnostic fixture mode');
@@ -131,15 +135,17 @@ test('Lighter onboarding discovers owner-verified native accounts without enabli
   });
   await page.goto('/?fixture=1'); await page.locator('#trading-accounts').click();
   const panel=page.locator('.trading-foundation');
-  await panel.getByText('Add named account',{exact:true}).click();
-  await panel.getByLabel('Account name',{exact:true}).fill('Lighter test');
-  await panel.getByLabel('Account venue',{exact:true}).selectOption('lighter');
-  await panel.getByLabel('Principal or L1 owner',{exact:true}).fill(owner);
-  await panel.getByRole('button',{name:'Find my accounts',exact:true}).click();
-  await expect(panel.getByLabel('Discovered Lighter account')).toBeVisible();
-  await panel.getByLabel('Discovered Lighter account').selectOption('123');
-  await expect(panel.getByLabel('Lighter account index',{exact:true})).toHaveValue('123');
-  await panel.getByRole('button',{name:'Save read-only account',exact:true}).click();
+  await panel.getByRole('button',{name:'Add account',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'Add trading account'});
+  await dialog.getByLabel('Connection method',{exact:true}).selectOption('watch');
+  await dialog.locator('summary').filter({hasText:/^Environment$/}).click();
+  await dialog.getByLabel('Account environment',{exact:true}).selectOption('testnet');
+  await dialog.getByLabel('Account name',{exact:true}).fill('Lighter test');
+  await dialog.getByText('Use a public wallet address',{exact:true}).click();
+  await dialog.getByLabel('Public wallet address',{exact:true}).fill(owner);
+  await dialog.getByRole('button',{name:'Find accounts',exact:true}).click();
+  await expect(dialog.getByLabel('Lighter account',{exact:true})).toHaveValue('123');
+  await dialog.getByRole('button',{name:'Watch account',exact:true}).click();
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('iq.trading.accounts.v1')!));
   expect(saved.accounts[0]).toMatchObject({mode:'read-only',environment:'testnet',identity:{venue:'lighter',accountIndex:123,owner}});
   expect(requests).toBe(1);

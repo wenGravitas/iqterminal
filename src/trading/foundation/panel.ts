@@ -1,3 +1,6 @@
+import {venueIconPath} from '../../chart/venue-label';
+import {credentialExpiryWarning,type ImportedAccountRecord} from './imported-account';
+import {AccountOnboarding} from './account-onboarding';
 import type {TradingController} from '../controller';
 import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import './style.css';
@@ -14,6 +17,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className 
   const node = document.createElement(tag); node.textContent = text; node.className = className; return node;
 }
 function button(text: string, action: () => void, signal: AbortSignal) { const b = el('button', text); b.type = 'button'; b.addEventListener('click', action, { signal }); return b; }
+function rowButton(text:string,action:()=>void){const b=el('button',text);b.type='button';b.onclick=action;return b;}
 function input(name: string, value = '', type = 'text') { const i = el('input'); i.type = type; i.value = value; i.setAttribute('aria-label', name); i.autocomplete = 'off'; i.spellcheck = false; return i; }
 function select(name: string, options: [string, string][]) { const s = el('select'); s.setAttribute('aria-label', name); for (const [value, label] of options) s.add(new Option(label, value)); return s; }
 function field(name: string, control: HTMLElement) { const l = el('label', '', 'tf-field'); l.append(el('span', name), control); return l; }
@@ -51,6 +55,9 @@ export class TradingFoundationPanel implements IContentRenderer {
   private draftId = `plan-${crypto.randomUUID()}`;
   private plan?: TradePlan; private preview: AccountAllocation[] = []; private simulation?: GroupSimulator;
   private rehearse: HTMLButtonElement; private submit: HTMLButtonElement;
+  private onboarding?:AccountOnboarding;
+  private accountInfo?:HTMLDialogElement;
+  private importedAccounts=new Map<string,ImportedAccountRecord>();
   private confirm = el('dialog', '', 'tf-confirm');
   constructor(private options: { fixtureMode?: boolean; openLegacy?(): void; controller?:TradingController } = {}) {
     let saved: string | null = null; try { saved = localStorage.getItem(ACCOUNT_REGISTRY_KEY); } catch { /* Session-only registry. */ }
@@ -63,7 +70,7 @@ export class TradingFoundationPanel implements IContentRenderer {
     const refresh = button('Refresh & preview', () => { void this.refresh(); }, signal);
     const practice = button('Load practice accounts', () => this.loadPractice(), signal); scope.append(refresh);
     this.selection.addEventListener('change', () => { this.registry.selectedId = this.selection.value || null; this.persist(); this.invalidate(); this.render(); }, { signal });
-    const add = el('details'); add.append(el('summary', 'Add named account')); add.append(this.accountForm()); scope.append(add);
+    scope.append(button('Add account',()=>this.openOnboarding(),signal));
     const group = el('details'); group.append(el('summary', 'Create account group'));
     const groupForm = el('form', '', 'tf-form'); const groupName = input('Group name');
     const saveGroup = el('button', 'Save group'); saveGroup.type = 'submit'; groupForm.append(field('Group name', groupName), this.groupMembers, saveGroup);
@@ -95,7 +102,7 @@ export class TradingFoundationPanel implements IContentRenderer {
     this.submit = button('Review testnet limit entry', () => this.reviewTestnet(), signal); service.append(this.submit,
       el('p', 'Single-account native limit entry only. This does not arm a copier or an automatic exit manager. Reconcile positions and place protection through your venue before leaving a filled position.', 'tf-note'));
     const localRead=this.localReadControls();
-    const planning=el('details','','tf-section');planning.append(el('summary','Risk planning & practice'),ticket,practice,sim);body.append(scope,localRead,service,planning); this.element.append(header, this.status, body, this.confirm);
+    const planning=el('details','','tf-section');planning.append(el('summary','Risk planning & practice'),ticket,practice,sim);const advancedConnections=el('details','','tf-service');advancedConnections.append(el('summary','Advanced legacy service connections'),localRead,service);body.append(scope,this.installedReadControls(),advancedConnections,planning); this.element.append(header, this.status, body, this.confirm);
     try {
       const saved = localStorage.getItem(SIM_KEY);
       if (saved && saved.length < 300_000) { const value = JSON.parse(saved); const selected = groupAccounts(this.registry); if (selected.length && selected.every(a => a.mode === 'simulated') && value.state.children.every((c: any) => selected.some(a => a.id === c.accountId))) {
@@ -108,6 +115,16 @@ export class TradingFoundationPanel implements IContentRenderer {
     } catch { /* Invalid rehearsal state never restores a signer or real command. */ }
     this.render();
     if(this.options.controller){const release=this.options.controller.subscribe(()=>this.render());this.abort.signal.addEventListener('abort',release,{once:true});}
+  }
+  private installedReadControls(){
+    const root=el('section','','tf-section'),status=el('p','Checking installed local account component…','tf-note'),password=input('Local credential vault passphrase','','password'),unlock=button('Unlock accounts',()=>{void action(async()=>{const local=this.options.controller!.installedAccounts,s=await local.vaultStatus();if(!s.exists)throw Error('Use Add account to create your local encrypted vault.');const value=password.value;password.value='';await local.unlockVault(value);await restore();});},this.abort.signal);
+    let busy=false;
+    const restore=async()=>{const local=this.options.controller!.installedAccounts,records=await local.savedAccounts();if(this.dead)return;this.importedAccounts=new Map(records.map(r=>[r.id,r]));this.render();if(records.some(r=>['reconnecting','connected','connecting'].includes(r.state)))await this.restoreInstalledAccounts();status.textContent=records.length?'Local vault unlocked · authenticated reads reconnect automatically · trading locked':'Local vault unlocked. Add an account to connect.';};
+    const action=async(work:()=>Promise<void>)=>{if(busy||this.dead)return;busy=true;unlock.disabled=true;try{await work();}catch(e){if(!this.dead)status.textContent=e instanceof Error?e.message:'Local account connection unavailable.';}finally{busy=false;if(!this.dead)unlock.disabled=false;}};
+    root.append(el('strong','Local account vault'),status,field('Vault passphrase · never saved in the browser',password),unlock,button('Reconnect saved accounts',()=>{void action(restore);},this.abort.signal),button('Lock accounts',()=>{void action(async()=>{this.options.controller?.disconnectLocalRead();await this.options.controller!.installedAccounts.lockVault();password.value='';this.importedAccounts.clear();status.textContent='Local vault locked. Venue orders and positions are unchanged.';this.render();});},this.abort.signal));
+    this.abort.signal.addEventListener('abort',()=>{password.value='';},{once:true});
+    if(this.options.fixtureMode||!this.options.controller){root.hidden=true;return root;}if(location.hostname!=='127.0.0.1'){const link=el('a','Open installed local IQ');link.href='http://127.0.0.1:4173/';link.target='_blank';link.rel='noopener noreferrer';root.append(link);}
+    void action(async()=>{const state=await this.options.controller!.installedAccounts.vaultStatus();if(this.dead)return;if(state.unlocked)await restore();else status.textContent=state.exists?'Unlock your saved accounts. Mainnet trading remains locked.':'Add account creates your encrypted local vault.';});return root;
   }
   private localReadControls(){
     const root=el('details','','tf-service');root.append(el('summary','Lighter authenticated account reads'));
@@ -140,9 +157,16 @@ export class TradingFoundationPanel implements IContentRenderer {
   private persist() { try { localStorage.setItem(ACCOUNT_REGISTRY_KEY, JSON.stringify(this.registry)); } catch { this.status.textContent = 'Storage unavailable; account names last for this session only'; } }
   private editDraft() { this.simulation = undefined; this.draftId = `plan-${crypto.randomUUID()}`; try { localStorage.removeItem(SIM_KEY); } catch { /* Session-only rehearsal is also invalidated. */ } }
   private invalidate() { this.generation++; this.preview = []; this.data.clear(); this.errors.clear(); this.editDraft(); this.status.textContent = 'Destination changed. Refresh account and execution quote to review allocations.'; }
-  private accountForm() {
+  private openOnboarding(record?:ImportedAccountRecord){
+    this.onboarding?.dispose();
+    this.onboarding=new AccountOnboarding({client:this.client,local:()=>{if(this.options.fixtureMode)throw Error('Private account services are unavailable in fixture mode');if(!this.options.controller)throw Error('Trading controller unavailable');return this.options.controller.installedAccounts;},hyperliquidForm:this.accountForm(true),exists:account=>this.registry.accounts.some(a=>accountScope(a)===accountScope(account)),save:account=>{this.registry=validateRegistry({...this.registry,accounts:[...this.registry.accounts,account],selectedId:account.id});this.persist();this.invalidate();this.render();this.status.textContent='Watch-only account saved. Trading remains locked.';},connected:async account=>{await this.restoreInstalledAccounts(account.id);}});
+    this.onboarding.show(this.element);if(record)this.onboarding.resume(record);
+  }
+  private async restoreInstalledAccounts(selectedId?:string){const controller=this.options.controller;if(!controller)return;const entries=await controller.connectInstalledAccounts();this.importedAccounts=new Map((await controller.installedAccounts.savedAccounts()).map(r=>[r.id,r]));const accounts=[...this.registry.accounts];for(const entry of entries){const prior=accounts.find(a=>a.id===entry.account.id||accountScope(a)===accountScope(entry.account));if(prior&&(prior.id!==entry.account.id||JSON.stringify(prior.identity)!==JSON.stringify(entry.account.identity)))throw Error('A saved account already uses this native identity. Review it before connecting another credential.');if(!prior)accounts.push(entry.account);}this.registry=validateRegistry({...this.registry,accounts,selectedId:selectedId??this.registry.selectedId??entries[0]?.account.id??null});this.persist();this.render();this.status.textContent='Authenticated account reads connected. Mainnet trading remains locked.';}
+  private accountForm(onlyHyperliquid=false) {
     const f = el('form', '', 'tf-form'), name = input('Account name'), venue = select('Account venue', [['hyperliquid', 'Hyperliquid'], ['lighter', 'Lighter']]),
       network = select('Account environment', [['testnet', 'Testnet · read-only'], ['mainnet', 'Mainnet · read-only']]), principal = input('Principal or L1 owner'), execution = input('Hyperliquid execution subaccount'), index = input('Lighter account index'), key = input('Lighter API-key index', '2');
+    if(onlyHyperliquid){venue.value='hyperliquid';network.value='mainnet';venue.setAttribute('aria-label','Hyperliquid venue');network.setAttribute('aria-label','Hyperliquid environment');name.setAttribute('aria-label','Hyperliquid account name');}
     const hl = field('HL subaccount address · optional', execution), li = el('div', '', 'tf-grid'); li.append(field('Lighter account index', index), field('Dedicated API-key index', key)); li.hidden = true;
     venue.addEventListener('change', () => { hl.hidden = venue.value !== 'hyperliquid'; li.hidden = venue.value !== 'lighter'; }, { signal: this.abort.signal });
     const choices = select('Discovered Lighter account', []), discoveryStatus = el('span', '', 'tf-note');
@@ -175,8 +199,8 @@ export class TradingFoundationPanel implements IContentRenderer {
           : { venue: 'lighter', owner: principal.value.trim(), accountIndex: Number(index.value), apiKeyIndex: Number(key.value) },
         policy: { maxRiskCash: '100', maxGrossNotional: '100000', maxLeverage: '1' } };
       this.registry = validateRegistry({ ...this.registry, accounts: [...this.registry.accounts, a], selectedId: a.id }); this.persist(); this.invalidate(); this.render();
-      (f.parentElement as HTMLDetailsElement).open = false;
-    }); }, { signal: this.abort.signal }); return f;
+      this.onboarding?.dispose();
+    }); }, { signal: this.abort.signal });if(onlyHyperliquid){venue.parentElement!.hidden=true;}return f;
   }
   private loadPractice() {
     this.run(() => {
@@ -230,17 +254,39 @@ export class TradingFoundationPanel implements IContentRenderer {
     for (const a of this.registry.accounts) { const check = input(a.name, a.id, 'checkbox'); this.groupMembers.append(field(a.name, check)); }
     this.accountRows.replaceChildren();
     const table=el('table','','tf-account-table'),head=table.createTHead().insertRow();
-    for(const title of ['Account','Venue','Network','Access','Equity · USDC','Available margin','Status']){const cell=el('th',title);cell.scope='col';head.append(cell);}
+    for(const title of ['Account','Venue','Network','Access','Equity · USDC','Available margin','Status','Actions']){const cell=el('th',title);cell.scope='col';head.append(cell);}
     const body=table.createTBody();
     this.accountDetails.hidden=false;this.accountSummary.textContent='Accounts';
-    for(const a of this.registry.accounts){
+    const displayed=[...this.registry.accounts];for(const r of this.importedAccounts.values())if(!displayed.some(a=>a.id===r.id))displayed.push({id:r.id,name:r.name,environment:r.environment,mode:'read-only',identity:{venue:'lighter',owner:r.owner,accountIndex:r.accountIndex,apiKeyIndex:r.apiKeyIndex},policy:{maxRiskCash:'100',maxGrossNotional:'100000',maxLeverage:'1'}});
+    for(const a of displayed){
       const authenticated=this.options.controller?.localReadAccounts.find(entry=>entry.account.id===a.id&&accountScope(entry.account)===accountScope(a));
       const snapshot=authenticated?.snapshot??this.data.get(a.id)?.snapshot,row=body.insertRow();row.title=accountScope(a);if(authenticated){const v=authenticated.verification;row.title+=` · Key ${v.apiKeyIndex} verified · ${v.marketIds.length||v.series.length?`${v.marketIds.length} native markets / ${v.series.length} series permitted`:'No market whitelist'} · ${v.validUntil?`Expires ${new Date(v.validUntil*1000).toISOString()}`:'No key expiry'} · Trading locked`;}
-      for(const text of [a.name,a.identity.venue,a.environment.toUpperCase(),a.mode==='simulated'?'Practice':authenticated&&a.environment==='testnet'?'Testnet service':'Read only',snapshot?.equity??'—',snapshot?.availableMargin??'—',this.errors.get(a.id)??(authenticated?(Date.now()-authenticated.snapshot.asOf>15000?'Authenticated snapshot stale':a.environment==='testnet'?'Authenticated testnet':'Authenticated read-only'):snapshot?'Public read-only':'Not connected')])row.insertCell().textContent=text;
+      for(const text of [a.name,a.identity.venue,a.environment.toUpperCase(),a.mode==='simulated'?'Practice':authenticated&&a.environment==='testnet'?'Testnet service':'Read only',snapshot?.equity??'—',snapshot?.availableMargin??'—',this.errors.get(a.id)??(authenticated?(Date.now()-authenticated.snapshot.asOf>15000?'Authenticated snapshot stale':a.environment==='testnet'?'Authenticated testnet':'Authenticated read-only'):this.importedAccounts.get(a.id)?.state.replaceAll('-',' ')??(a.identity.venue==='lighter'&&a.identity.authorization==='watch'?'Watch only':snapshot?'Public read-only':'Not connected'))])row.insertCell().textContent=text;
+      const venueCell=row.cells[1],logo=el('img');logo.src=venueIconPath(a.identity.venue);logo.alt='';logo.width=12;logo.height=12;venueCell.prepend(logo,document.createTextNode(' '));
+      const record=this.importedAccounts.get(a.id);if(record&&this.options.controller?.state.localReadService.error)row.cells[6].textContent='Reconnecting · '+this.options.controller.state.localReadService.error;if(record?.permissions){const warning=credentialExpiryWarning(record.permissions.validUntil);if(warning)row.cells[6].append(document.createTextNode(` · ${warning}`));}const menu=el('details'),summary=el('summary','Options');menu.append(summary);
+      menu.append(rowButton('Account details',()=>this.showAccountDetails(a,record)));
+      if(record)menu.append(rowButton('Reconnect / review permissions',()=>{void (async()=>{try{const review=await this.options.controller!.installedAccounts.reconnectAccount(record.id);if(!this.dead)this.openOnboarding(review);}catch(e){if(!this.dead)this.status.textContent=e instanceof Error?e.message:'Account reconnect unavailable';}})();}),rowButton('Manage key in Lighter',()=>this.showAccountDetails(a,record,'manage')));
+      menu.append(rowButton('Rename',()=>this.showAccountDetails(a,record,'rename')),rowButton('Remove from IQ',()=>this.showAccountDetails(a,record,'remove')));
+      row.insertCell().append(menu);
     }
-    if(!this.registry.accounts.length){const cell=body.insertRow().insertCell();cell.colSpan=7;cell.textContent='No accounts added. Add a wallet address to connect read-only.';}
+    if(!displayed.length){const cell=body.insertRow().insertCell();cell.colSpan=8;cell.textContent='No accounts added. Add a wallet address to connect read-only.';}
     this.accountRows.append(table);
     this.renderAllocations(); this.renderOutcomes();
+  }
+  private showAccountDetails(account:ExecutionAccount,record?:ImportedAccountRecord,mode:'details'|'manage'|'rename'|'remove'='details'){
+    this.accountInfo?.close();this.accountInfo?.remove();const dialog=el('dialog','','tf-confirm');this.accountInfo=dialog;
+    const close=()=>{dialog.close();dialog.remove();if(this.accountInfo===dialog)this.accountInfo=undefined;};
+    dialog.append(el('h3',mode==='manage'?'Manage venue authorization':mode==='rename'?'Rename account':mode==='remove'?'Remove account from IQ':account.name),el('p',`${account.identity.venue} · ${account.environment.toUpperCase()} · ${executionIdentityDescription(account)}`),el('p',record?.permissions?`Expires ${new Date(record.permissions.validUntil*1000).toLocaleString()} · ${record.markets.map(m=>m.symbol).join(', ')} · Mainnet trading locked`:'Public monitoring only; no verified local credential.'));
+    if(mode==='manage'){const link=el('a','Open official Lighter');link.href='https://app.lighter.xyz/';link.target='_blank';link.rel='noopener noreferrer';dialog.append(el('p','Review open positions and working orders before expiration, rotation or revocation. These actions do not cancel orders or close positions. IQ does not replace or revoke venue keys automatically.'),link);}
+    if(mode==='rename'||mode==='remove'){
+      const name=input('New account name',account.name),message=el('p','','tf-note');if(mode==='rename')dialog.append(field('Account name',name));else dialog.append(el('p','Remove this local connection and its saved credential from IQ only. This will not revoke the venue key, cancel orders or close positions. The durable identity and execution ledgers are retained.'));
+      const accept=rowButton(mode==='rename'?'Save name':'Remove local connection',()=>{if(accept.disabled)return;accept.disabled=true;void(async()=>{try{
+        if(mode==='rename'){let nextName=name.value.trim();if(!nextName||nextName.length>80)throw Error('Use an account name of 1–80 characters.');if(record){const updated=await this.options.controller!.installedAccounts.renameAccount(record.id,record.revision,nextName);nextName=updated.name;this.importedAccounts.set(updated.id,updated);}this.registry=validateRegistry({...this.registry,accounts:this.registry.accounts.map(a=>a.id===account.id?{...a,name:nextName}:a)});}
+        else{const controller=this.options.controller;if(controller?.state.execution&&accountScope(controller.state.execution.account)===accountScope(account)){await controller.selectExecution(null);await controller.lock();}if(record){this.options.controller?.disconnectLocalRead();await this.options.controller!.installedAccounts.removeAccount(record.id,record.revision);this.importedAccounts.delete(record.id);}const accounts=this.registry.accounts.filter(a=>a.id!==account.id),groups=this.registry.groups.map(g=>({...g,accountIds:g.accountIds.filter(id=>id!==account.id)})).filter(g=>g.accountIds.length);const selectedId=accounts.some(a=>a.id===this.registry.selectedId)||groups.some(g=>g.id===this.registry.selectedId)?this.registry.selectedId:null;this.registry=validateRegistry({...this.registry,accounts,groups,selectedId});}
+        if(this.dead)return;this.persist();this.render();close();this.status.textContent=mode==='rename'?'Account renamed; native identity is unchanged.':'Local connection removed. Venue keys, orders and positions are unchanged.';
+      }catch(e){if(!this.dead)message.textContent=e instanceof Error?e.message:'Account action did not complete. Refresh its saved state.';}finally{accept.disabled=false;}})();});dialog.append(message,accept);
+    }
+    dialog.append(rowButton('Close',close));dialog.oncancel=close;this.element.append(dialog);dialog.showModal();
   }
   private renderAllocations() {
     this.allocations.replaceChildren(); const accounts = groupAccounts(this.registry);
@@ -326,5 +372,5 @@ export class TradingFoundationPanel implements IContentRenderer {
     } catch { this.status.textContent = 'Testnet command outcome uncertain. Inspect service ledger and authoritative venue orders; do not retry.'; }
     this.busy = false; this.preview = []; this.renderAllocations();
   }
-  dispose() { this.dead = true; this.generation++; this.abort.abort(); this.client.dispose(); this.serviceToken.value = ''; this.serviceSnapshots.clear(); this.confirm.close(); this.confirm.remove(); }
+  dispose() { this.dead = true; this.generation++; this.abort.abort(); this.client.dispose(); this.onboarding?.dispose(); this.accountInfo?.close();this.accountInfo?.remove(); this.serviceToken.value = ''; this.serviceSnapshots.clear(); this.confirm.close(); this.confirm.remove(); }
 }
