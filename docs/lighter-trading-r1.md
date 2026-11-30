@@ -4,6 +4,8 @@ The qualified Lighter native book/ticker market-data increment is merged and dep
 
 ## Current qualification boundary
 
+- Unreleased native OI: code `efe2f0bc0b2355f7d6da646d2402193806c23841` adds exact Lighter reported USD-notional session observations on the existing shared socket/cache. Direct and staging-backed normal-UI ETH perpetual checks, reload, bounded Retry/ownership regressions and legacy OI/CVD browser checks passed. Real authenticated trading remains locked and externally unqualified. Details below.
+
 - Deployed product: `f072a030974fcfa626144ece3bf93be761e07d63`, backend `8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`, diagnostics disabled. The immutable bundle passed loopback and deployed private-HTTPS acceptance with genuine ETH books/prints and 500 historical candles followed by live updates. Rollback target `6062e02` remains running.
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
@@ -1504,7 +1506,7 @@ were restored. No real storage provider was queried by this increment.
 ### Remaining boundary
 
 Native spot CVD currently has deterministic identity/units coverage, not real
-spot-execution qualification. Native OI is still the next unimplemented study.
+spot-execution qualification. Native OI is implemented in the following increment; neither study increment is deployed at this point.
 Real authenticated testnet acceptance, mainnet account/tier/fee/key-restriction
 verification and representative foreground Pi measurements remain outstanding.
 The configured `lighter-read-only.env` and `trading-testnet.env` files were still
@@ -1512,3 +1514,23 @@ absent (existence-only check; no credential values read). No real-money orders,
 modifications or cancellations were sent. Mainnet execution remains locked.
 This increment is implemented and tested locally/publicly, not deployed or
 qualified for real-money execution.
+
+
+## Native Lighter open-interest session observations
+
+Tested product commit: `efe2f0bc0b2355f7d6da646d2402193806c23841`, on shared dev after native CVD code `730f22c`. This section and the public receipts are documentation/evidence only. Backend remains unchanged at `8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`.
+
+The existing Open Interest indicator now binds new Lighter perpetual instances to the exact native chart listing. Saved sources remain fixed across analysis-chart changes; retargeting is explicit in Sources. Native spot/invalid profiles remain unavailable and never select BTC implicitly. The source is `market_stats/{native-id}` on the same worker-owned Lighter socket as books/trades. Its 8-market/32-consumer limits include stats; per-client ACK ownership, one-second coalescing, snapshot deadlines, freshness, actual-close drain and bounded retries remain enforced. Native and legacy observations share the existing 2,000-row/four-hour worker cache. Native USD observations never enter the BTC archive DTO/reader, and no collector or retention change is made.
+
+The official [WebSocket contract](https://docs.lighter.xyz/api/websocket.md), [timestamp contract](https://docs.lighter.xyz/developers/reference/timestamps.md), [REST details schema](https://docs.lighter.xyz/api/orders/orderbookdetails.md) and official SDK were inspected. Genuine public ETH native ID `0` responses show different units for similarly named REST/WS `open_interest` fields. Consequently only the explicit string `open_interest_usd` is admitted, labelled **venue-reported USD notional**, with exact decimal text retained. There is no base-quantity conversion, halving or cross-venue aggregation. The venue whitepaper describes two-sided protocol OI, but this increment does not certify endpoint counting equivalence. API-server frame-generation milliseconds are identified honestly; they are not exchange transaction timestamps. Notional also changes with mark price. Session accumulation has no historical backfill, and unavailable/stale/conflicted intervals remain gaps.
+
+Verification on Raspberry Pi 5 / Bookworm, Node 22.22.0 and pnpm 10.18.1:
+
+- `pnpm exec vitest run --maxWorkers=2`: 2,077 passed, one expected failure, four existing skips, 224 files, 86.64 seconds. This includes the 28 initial new OI regressions. Two additional client/shared-cache tests subsequently passed independently; no product source changed afterward.
+- `pnpm exec vitest run tests/native-open-interest*.test.ts tests/lighter-market-stats.test.ts tests/lighter-stats-stream.test.ts --maxWorkers=2`: 29 passed before the final shared-cache test; that file subsequently passed all five tests. The 30 focused cases cover genuine-shaped decode/identity, exact values, conflicts, shared limits, deadline/reconnect/drain, ACK ownership, metadata discovery, stale callbacks, explicit fixtures, source retargeting, automatic retry exhaustion and bounded manual recovery.
+- `pnpm typecheck`, `pnpm build`, and `VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 VITE_CVD_TIERED_HISTORY=1 VITE_OI_HISTORY=1 pnpm build --mode staging`: passed. Existing bundle-size advisory remains.
+- `VITE_DIAGNOSTICS=1 pnpm build`, then `pnpm exec playwright test tests/browser/open-interest-sma.spec.ts tests/browser/cvd.spec.ts`: seven passed in 43.7 seconds. The first attempted run used the diagnostics-off production bundle, which intentionally exposes no test diagnostic handle; it failed at fixture initialization and was stopped. No application guard or assertion was weakened.
+- `IQ_NATIVE_OI_PUBLIC=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test tests/browser/native-open-interest-public.spec.ts`: passed, 21.2 seconds. Genuine 500 native ETH candles, subsequent OI observations, USD outputs, source settings, 720px viewport and workspace reload, zero BTC-history requests and zero page errors.
+- `IQ_NATIVE_OI_PUBLIC=1 IQ_NATIVE_OI_STAGING=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5188 pnpm exec playwright test tests/browser/native-open-interest-public.spec.ts`: passed, 18.0 seconds. An earlier staging attempt loaded candles but received no OI samples within 40 seconds; a diagnostic rerun passed without a product change. This transient failed attempt is not erased or counted as successful service qualification.
+
+Public observations and screenshots: [direct receipt](../../artifacts/lighter-native-oi-public.json), [direct UI](../../artifacts/lighter-native-oi-public.png), [narrow UI](../../artifacts/lighter-native-oi-public-narrow.png), [staging receipt](../../artifacts/lighter-native-oi-public-staging.json), [staging UI](../../artifacts/lighter-native-oi-public-staging.png). Short checks certify session observations rather than long-duration completeness, normalized counting conventions, historical OI or foreground frame rate. No authenticated account, real order, protection lifecycle, credential permission or provider-storage acceptance is implied. No signing service was enabled and no real-money mutation was attempted.
