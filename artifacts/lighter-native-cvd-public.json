@@ -1,0 +1,284 @@
+{
+  "checkedAt": "2026-11-30T11:23:06.100Z",
+  "origin": "http://127.0.0.1:5173",
+  "fixture": false,
+  "publicOnly": true,
+  "legacyRequests": 0,
+  "errors": [],
+  "observed": {
+    "tiered": false,
+    "settings": {
+      "nativeInstruments": [
+        {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        }
+      ],
+      "sources": [],
+      "groups": [],
+      "mode": "venues",
+      "hidden": [],
+      "anchor": "daily",
+      "origin": 1795432980000,
+      "custom": 1795432980000,
+      "units": "btc",
+      "colors": {},
+      "totalWidth": 2,
+      "componentWidth": 1,
+      "paneWeight": 0.28
+    },
+    "sources": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "points": [
+          {
+            "time": 1796037780000,
+            "period": 1795996800000,
+            "base": -0.0606,
+            "quote": -100.792344,
+            "observed": false,
+            "available": true,
+            "partial": true,
+            "reset": true,
+            "baseText": "-0.0606",
+            "quoteText": "-100.792344"
+          }
+        ],
+        "snapshot": true,
+        "removeBefore": 1795432920000,
+        "coverage": {
+          "from": 1796037775336,
+          "to": 1796037777286,
+          "gaps": [
+            {
+              "from": 1796037775336,
+              "to": 1796037777447,
+              "reason": "Unrepaired native execution gap"
+            }
+          ]
+        },
+        "status": "live",
+        "message": "Lighter · ETH · Perp · live session prints only · no backfill · ordinary session trades only; no historical backfill",
+        "asOf": 1796037777547,
+        "stepMs": 60000
+      }
+    ],
+    "lines": [
+      {
+        "id": "total",
+        "name": "Total",
+        "points": [
+          {
+            "time": 1796037780000,
+            "period": 1795996800000,
+            "value": -0.0606,
+            "partial": true
+          }
+        ],
+        "filtered": false,
+        "stepMs": 60000
+      },
+      {
+        "id": "lighter:perpetual:0:USDC",
+        "name": "LIT[P] ETH/USD",
+        "points": [
+          {
+            "time": 1796037780000,
+            "period": 1795996800000,
+            "value": -0.0606,
+            "partial": true
+          }
+        ],
+        "filtered": false,
+        "stepMs": 60000
+      }
+    ],
+    "outputs": [
+      {
+        "title": "CVD · Total (ETH)",
+        "unit": "ETH",
+        "available": true
+      },
+      {
+        "title": "CVD · LIT[P] ETH/USD (ETH)",
+        "unit": "ETH",
+        "available": true
+      },
+      {
+        "title": "CVD · Total (USD)",
+        "unit": "USD",
+        "available": true
+      },
+      {
+        "title": "CVD · LIT[P] ETH/USD (USD)",
+        "unit": "USD",
+        "available": true
+      }
+    ],
+    "bars": 500
+  },
+  "reloaded": {
+    "tiered": false,
+    "settings": {
+      "nativeInstruments": [
+        {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        }
+      ],
+      "sources": [],
+      "groups": [],
+      "mode": "venues",
+      "hidden": [],
+      "anchor": "daily",
+      "origin": 1795432980000,
+      "custom": 1795432980000,
+      "units": "btc",
+      "colors": {},
+      "totalWidth": 2,
+      "componentWidth": 1,
+      "paneWeight": 0.28
+    },
+    "sources": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "points": [
+          {
+            "time": 1796037840000,
+            "period": 1795996800000,
+            "base": 0.4895,
+            "quote": 814.342872,
+            "observed": false,
+            "available": true,
+            "partial": true,
+            "reset": true,
+            "baseText": "0.4895",
+            "quoteText": "814.342872"
+          }
+        ],
+        "snapshot": false,
+        "removeBefore": 1795432980000,
+        "coverage": {
+          "from": 1796037782103,
+          "to": 1796037785444,
+          "gaps": [
+            {
+              "from": 1796037782103,
+              "to": 1796037785020,
+              "reason": "Unrepaired native execution gap"
+            }
+          ]
+        },
+        "status": "live",
+        "message": "Lighter · ETH · Perp · live session prints only · no backfill · ordinary session trades only; no historical backfill",
+        "asOf": 1796037785820,
+        "stepMs": 60000
+      }
+    ],
+    "lines": [
+      {
+        "id": "total",
+        "name": "Total",
+        "points": [
+          {
+            "time": 1796037840000,
+            "period": 1795996800000,
+            "value": 0.4895,
+            "partial": true
+          }
+        ],
+        "filtered": false,
+        "stepMs": 60000
+      },
+      {
+        "id": "lighter:perpetual:0:USDC",
+        "name": "LIT[P] ETH/USD",
+        "points": [
+          {
+            "time": 1796037840000,
+            "period": 1795996800000,
+            "value": 0.4895,
+            "partial": true
+          }
+        ],
+        "filtered": false,
+        "stepMs": 60000
+      }
+    ],
+    "outputs": [
+      {
+        "title": "CVD · Total (ETH)",
+        "unit": "ETH",
+        "available": true
+      },
+      {
+        "title": "CVD · LIT[P] ETH/USD (ETH)",
+        "unit": "ETH",
+        "available": true
+      },
+      {
+        "title": "CVD · Total (USD)",
+        "unit": "USD",
+        "available": true
+      },
+      {
+        "title": "CVD · LIT[P] ETH/USD (USD)",
+        "unit": "USD",
+        "available": true
+      }
+    ],
+    "bars": 500
+  }
+}

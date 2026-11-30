@@ -9,11 +9,12 @@ The qualified Lighter native book/ticker market-data increment is merged and dep
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
 - Latest tested production code: `f66901bfca852c13dd69b6a976140dc12deb3e3c`; public-probe/evidence follow-up `ab9ea9b3dd1a1da8d87edb4a59095d150417b934` changes no product code. Full suite: 1,988 passed, one expected failure, four existing skips; both build modes/typechecks passed. Native ticker/book ownership passed genuine direct and staging-backed discovery checks. The previously blocked broader bubble workflow now passes, including a narrow-plot Latest fix; details below.
 - Unreleased native footprint work: core `5fb9d04`, shared worker/client `60f3c17`. Native chart integration now preserves native candle OHLC, labels native units and shows session-only coverage. Genuine normal-UI ETH perpetual checks passed directly and through staging-backed discovery, including hover and reload. Spot loaded native prices but observed no new ordinary executions during its bounded check; spot live footprint acceptance remains incomplete. See the latest increment below; this work is not deployed.
-- Unreleased socket-drain follow-up: controlled regressions cover rapid final-release/reopen, delayed/failed close, backoff and disposal. The full-suite gate is currently red on unchanged vault 5s deadlines under Pi load; this is not a successful release gate. See the final increment for exact attempts and remaining verification.
+- Unreleased socket-drain follow-up: controlled regressions cover rapid final-release/reopen, delayed/failed close, backoff and disposal. The earlier vault timeouts cleared after the Pi reboot; the complete native-CVD candidate below passed 2,049 tests with unchanged vault deadlines/crypto settings. This work is not deployed.
+- Unreleased native CVD: tested code `730f22c8ad35acc81519364e6756eead47722974` adds exact ordinary-session observations, shared execution ownership, explicit native units and fixed saved source identities. Genuine ETH perpetual checks passed directly and through staging with tiered CVD enabled, including workspace reload. Native spot is deterministically covered; real spot CVD acceptance remains incomplete. See the final increment for commands and evidence.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
 - Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. The user unit remains inactive; browser checks reuse the existing Vite preview on port 4173, serving this dev checkout's explicitly diagnostic test build. It is not the persistent local production service.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
-- Private deployment: `https://sd-fn-01.tailc14e8b.ts.net:8443/`. Product source is `f072a03`; subsequent production-test/evidence/handoff commits do not alter deployed runtime code. Native footprint chart integration remains on dev. Native CVD/OI remain incomplete; collected depth/Totals still admit Binance BTC only. Do not infer other study capabilities from Lighter books or executions.
+- Private deployment: `https://sd-fn-01.tailc14e8b.ts.net:8443/`. Product source is `f072a03`; subsequent production-test/evidence/handoff commits do not alter deployed runtime code. Native footprint chart integration remains on dev. Native CVD is implemented on dev with the bounded session-only qualification below; native OI remains incomplete. Collected depth/Totals still admit Binance BTC only. Do not infer other study capabilities from Lighter books or executions.
 
 ## Inputs and release boundary
 
@@ -1401,3 +1402,113 @@ settings and reload. [Chart evidence](../../artifacts/lighter-native-footprint-c
 [narrow](../../artifacts/lighter-native-footprint-perpetual-drain-narrow.png).
 Earlier chart evidence files are preserved. No testnet/mainnet mutation,
 provider-storage qualification or foreground Pi frame-rate claim is made.
+
+
+## Native CVD session integration — 30 November 2026
+
+Input dev/origin-dev: `64a8f66d30391c91e005df0430efdc0a48c58849`.
+Tested implementation: **`730f22c8ad35acc81519364e6756eead47722974`**.
+The evidence/handoff follow-up changes no product code. This increment is on
+shared dev; main remains `967693a8b9cf6d0d612c82121569b1537c869861` and the
+private deployment remains `f072a030974fcfa626144ece3bf93be761e07d63`.
+Backend HEAD/github-main are unchanged at
+`8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`; no backend code or runtime was changed.
+
+The incumbent normal and optional tiered CVD coordinators now consume native
+session observations through the existing Lighter execution pool/socket. They
+retain their existing batch/ACK ownership; native data never enters the BTC
+accepted-history owner, archive reader or collectors. New CVD on a Lighter chart
+selects that exact native market. Sources remain explicitly fixed when changing
+analysis charts, rather than silently following a different instrument.
+Legacy configurations without a native profile retain their BTC capability gate.
+
+Exact signed base quantity and executed quote notional use bounded decimal
+arithmetic, including corrections and retained cumulative carry. The strict
+legacy BTC/USDT response validator is unchanged. Native perpetual USD notional
+is distinct from USDC settlement; spot USDC notional stays USDC. Incompatible
+asset/currency totals are unavailable with an explanation, while individual
+numeric outputs retain their actual units. No FX/stablecoin conversion occurs.
+
+Native observations are provisional, ordinary session trades only. Subscription
+snapshots are not backfill. Gaps, outages and unknown pre-anchor flow remain
+partial; no empty minutes or historical candles are fabricated. Conflicting
+execution IDs establish a sticky integrity barrier, preserving admitted values
+through Retry. Whole-batch validation prevents partial admission on conflict.
+IDs outside the bounded retained identity window are excluded with an explicit
+coverage gap rather than risking double counting. These observations are not
+permission to retire any durable source history.
+
+Bounds remain explicit: three total active/resident source owners across legacy
+and native paths (idle native entries yield to legacy admission), eight clients,
+eight anchor configurations per native source, 10,082 minute contributions,
+2,048 observations per batch, 8,192 recent IDs, 512 conservatively compacted gaps
+and 250ms coalescing. Tiered presentation retains its 5,000-point/32MiB limits.
+Final release stops that source's execution interest and timer; one consumer's
+Retry cannot cancel useful shared live work. Fresh catalogue metadata is still
+required to authorize a saved profile. Catalogue recovery initiates the incumbent
+bounded discovery when necessary and rebinds after the proof arrives.
+No retention, ingestion, signing, deployment or feature-gate policy changed.
+
+### Verification and reproduced failures
+
+Raspberry Pi 5 Model B Rev 1.0, Bookworm, Node **22.22.0**, pnpm **10.18.1**,
+Chromium **156.0.8078.79**. Final checks on the implementation above:
+
+| Check | Result |
+| --- | --- |
+| `pnpm exec vitest run --maxWorkers=2` | 2,049 passed; one expected failure; four existing skips; 219 files; 81.81s |
+| `pnpm typecheck` | Passed |
+| `pnpm build` | Passed, including typecheck; existing chunk-size advisory |
+| `VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 VITE_CVD_TIERED_HISTORY=1 pnpm build --mode staging` | Passed, including typecheck; existing chunk-size advisory |
+| `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test tests/browser/cvd.spec.ts` | All six legacy UI workflows passed, 56.4s |
+| `IQ_NATIVE_CVD_PUBLIC=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test tests/browser/native-cvd-public.spec.ts` | Genuine public ETH perpetual UI/reload passed, 18.7s test |
+| `IQ_NATIVE_CVD_PUBLIC=1 IQ_NATIVE_CVD_STAGING=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5188 pnpm exec playwright test tests/browser/native-cvd-public.spec.ts` | Genuine public ETH perpetual UI/reload passed with tiered CVD enabled, 20.1s test |
+
+Focused coverage additionally exercises exact arithmetic rollback, product/unit
+collisions, replay/conflict handling, shared ownership, bounded capacity/Retry,
+stale ACKs/callbacks, offline retention, fixed source identity across charts,
+explicit fixture isolation and native spot units. Native client Retry works with
+tiered history off, targets the current token and rejects stale/unsubscribed or
+fixture actions. Legacy Retry remains behind its existing tiered feature gate.
+
+The live reload regression initially failed: fresh catalogue proof was missing
+on a restored workspace and no native subscription recovered. Demand now starts
+bounded discovery and catalogue readiness rebinds the saved source. The unchanged
+40-second live-observation check then passed. A separate legacy group-save probe
+exposed a needless resubscription caused by absent versus empty native selection.
+A deterministic regression reproduced two subscriptions before the fix and one
+afterward. Empty native selection is now normalized and legacy settings keep
+their original shape. The old browser harness also needed its incumbent
+application-menu helper and a bootstrap-readiness wait after reload; assertions
+and timeouts were retained. Intermediate failed/interrupted runs are not counted
+as passes.
+
+Both genuine public runs loaded **500 native ETH perpetual candles**, then
+received live ordinary executions and produced exact ETH/USD CVD observations
+before and after reload. Native ID: **`lighter:perpetual:0:USDC`**. Each recorded
+zero BTC CVD-history requests and zero page errors. The captured sample is one
+forming source minute; it proves live session values, not historical CVD or a
+long-duration curve. Desktop and 720×860 narrow UI checks ran headlessly on the
+Pi; these are not foreground frame-rate measurements.
+
+- [Direct evidence](../../artifacts/lighter-native-cvd-public.json)
+- [Staging/tiered evidence](../../artifacts/lighter-native-cvd-public-staging.json)
+- [Direct desktop](../../artifacts/lighter-native-cvd-public.png) and [narrow](../../artifacts/lighter-native-cvd-public-narrow.png)
+- [Staging desktop](../../artifacts/lighter-native-cvd-public-staging.png) and [narrow](../../artifacts/lighter-native-cvd-public-staging-narrow.png)
+
+Staging v1/v2 health and both local proxy lanes returned HTTP 200 before the
+check. Only local Vite/tunnel processes were started; no live service was restarted.
+Unrelated existing artifacts were preserved and regenerated legacy screenshots
+were restored. No real storage provider was queried by this increment.
+
+### Remaining boundary
+
+Native spot CVD currently has deterministic identity/units coverage, not real
+spot-execution qualification. Native OI is still the next unimplemented study.
+Real authenticated testnet acceptance, mainnet account/tier/fee/key-restriction
+verification and representative foreground Pi measurements remain outstanding.
+The configured `lighter-read-only.env` and `trading-testnet.env` files were still
+absent (existence-only check; no credential values read). No real-money orders,
+modifications or cancellations were sent. Mainnet execution remains locked.
+This increment is implemented and tested locally/publicly, not deployed or
+qualified for real-money execution.
