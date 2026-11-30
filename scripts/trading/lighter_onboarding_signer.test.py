@@ -42,6 +42,16 @@ class OnboardingSignerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 registration_challenge(key["privateKey"], key["publicKey"], environment, 123, slot, nonce)
 
+    def test_optional_individual_ip_restrictions_use_the_official_exact_json_message(self):
+        public = generate_key()["publicKey"]
+        p = restriction_challenge(public, "mainnet", 123, 4, [1], ["203.0.113.7", "2001:0db8::1"], 1800003600, 1800000000)
+        self.assertEqual(json.loads(p["fields"]["allowed_ips"]), ["2001:db8::1", "203.0.113.7"])
+        self.assertIn('allowed ips: ["2001:db8::1","203.0.113.7"]', p["message"])
+        with self.assertRaises(ValueError):
+            restriction_challenge(public, "mainnet", 123, 4, [1], ["192.0.2.0/24"], 1800003600, 1800000000)
+        with self.assertRaises(ValueError):
+            restriction_challenge(public, "mainnet", 123, 4, list(range(17)), [], 1800003600, 1800000000)
+
 
 if __name__ == "__main__":
     unittest.main()

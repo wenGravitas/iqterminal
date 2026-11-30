@@ -6,6 +6,7 @@ No L1 private key is accepted. No transaction or restriction is submitted here.
 """
 import base64
 import importlib
+import ipaddress
 import json
 import re
 
@@ -72,21 +73,23 @@ def restriction_challenge(public_key, environment, account_index, api_key_index,
     chain_id, _ = checked_scope(environment, account_index, api_key_index)
     if not isinstance(public_key, str) or not re.fullmatch(r"0x[0-9a-fA-F]{80}", public_key):
         raise ValueError("Invalid native public key")
-    if not isinstance(market_ids, list) or not 1 <= len(market_ids) <= 32 or any(type(m) is not int or not 0 <= m < 2048 for m in market_ids) or len(set(market_ids)) != len(market_ids):
+    if not isinstance(market_ids, list) or not 1 <= len(market_ids) <= 16 or any(type(m) is not int or not 0 <= m < 2048 for m in market_ids) or len(set(market_ids)) != len(market_ids):
         raise ValueError("Choose an explicit supported perpetual market whitelist")
-    # This release defaults to no IP restriction. Advanced support can add an
-    # independently validated policy; never accept arbitrary unreviewed strings.
-    if allowed_ips != []:
-        raise ValueError("Optional IP restriction is not enabled in this profile")
+    if not isinstance(allowed_ips, list) or len(allowed_ips) > 16 or any(not isinstance(ip, str) or len(ip) > 45 or '%' in ip for ip in allowed_ips):
+        raise ValueError('Choose at most 16 individual IP addresses')
+    ips = sorted(str(ipaddress.ip_address(ip)) for ip in allowed_ips)
+    if len(set(ips)) != len(ips):
+        raise ValueError('Duplicate IP restrictions are ambiguous')
     if type(timestamp) is not int or timestamp < 1 or type(valid_until) is not int or not timestamp < valid_until <= timestamp + 180 * 86400:
         raise ValueError("Choose a finite expiration no later than 180 days")
     native()
     from lighter.signer_client import api_key_restrictions_json, build_api_key_restrictions_message
     markets = api_key_restrictions_json(market_ids)
+    ip_json = api_key_restrictions_json(ips)
     fields = {"account_index": account_index, "api_key_index": api_key_index,
               "public_key": public_key[2:].lower(), "market_ids": markets, "series": "[]",
-              "allowed_ips": "[]", "valid_until": valid_until, "timestamp": timestamp}
-    message = build_api_key_restrictions_message(account_index, api_key_index, fields["public_key"], markets, "[]", "[]", valid_until, timestamp, chain_id)
+              "allowed_ips": ip_json, "valid_until": valid_until, "timestamp": timestamp}
+    message = build_api_key_restrictions_message(account_index, api_key_index, fields["public_key"], markets, "[]", ip_json, valid_until, timestamp, chain_id)
     return {"environment": environment, "chainId": chain_id, "fields": fields,
             "message": message, "signatureMethod": "personal_sign"}
 
