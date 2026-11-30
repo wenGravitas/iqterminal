@@ -8,11 +8,11 @@ The qualified Lighter native book/ticker market-data increment is merged and dep
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
 - Latest tested production code: `f66901bfca852c13dd69b6a976140dc12deb3e3c`; public-probe/evidence follow-up `ab9ea9b3dd1a1da8d87edb4a59095d150417b934` changes no product code. Full suite: 1,988 passed, one expected failure, four existing skips; both build modes/typechecks passed. Native ticker/book ownership passed genuine direct and staging-backed discovery checks. The previously blocked broader bubble workflow now passes, including a narrow-plot Latest fix; details below.
-- Unreleased native footprint core: `5fb9d048c7997db33a1ad823ef9294903ffa3ac7`, 1,994 tests passed / one expected failure / four existing skips; both build modes and incumbent shared-footprint browser workflow passed. Native worker/client routing now has genuine direct and staging-backed public ETH qualification (see latest increment below). Chart units and authoritative-candle integration remain incomplete, so native footprint chart UI remains gated.
+- Unreleased native footprint work: core `5fb9d04`, shared worker/client `60f3c17`. Native chart integration now preserves native candle OHLC, labels native units and shows session-only coverage. Genuine normal-UI ETH perpetual checks passed directly and through staging-backed discovery, including hover and reload. Spot loaded native prices but observed no new ordinary executions during its bounded check; spot live footprint acceptance remains incomplete. See the latest increment below; this work is not deployed.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
-- Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. Current read-only check reports it inactive and port 4173 unbound; it was not started in this increment.
+- Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. The user unit remains inactive; browser checks reuse the existing Vite preview on port 4173, serving this dev checkout's explicitly diagnostic test build. It is not the persistent local production service.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
-- Private deployment: `https://sd-fn-01.tailc14e8b.ts.net:8443/`. Product source is `f072a03`; subsequent production-test/evidence/handoff commits do not alter runtime code. Remaining implementation includes native footprint/delta/CVD/OI coverage: the incumbent generic chart-depth capability still admits Binance BTC only. Do not infer those study capabilities from the new Lighter book or execution feed.
+- Private deployment: `https://sd-fn-01.tailc14e8b.ts.net:8443/`. Product source is `f072a03`; subsequent production-test/evidence/handoff commits do not alter deployed runtime code. Native footprint chart integration remains on dev. Native CVD/OI remain incomplete; collected depth/Totals still admit Binance BTC only. Do not infer other study capabilities from Lighter books or executions.
 
 ## Inputs and release boundary
 
@@ -1221,3 +1221,105 @@ actual base/quote labels through controls and hover, and retain authoritative
 native candle OHLC beneath partial execution coverage. Native CVD/OI and real
 authenticated trading acceptance remain incomplete. No deployment or trading
 activation is part of this worker increment.
+
+## Native footprint chart increment
+
+Runtime code: `e4ea4d38ed9d94259ddf1befee778107259ff8d3` on `dev`. Browser
+harness follow-up: `0684667e89109ac71d8ed800f61f0d452ea4a30a`, followed by
+successful `pnpm typecheck`; these follow-ups change no runtime code. This increment remains
+unreleased; the deployed frontend is still `f072a03`.
+
+Native footprint UI now admits structurally supported active Lighter linear
+USD-quoted, USDC-settled perpetuals and USDC spot markets with numeric native IDs and
+base quantities. Fresh metadata authorization remains in the shared worker.
+Collected depth capability is unchanged: enabling a Lighter footprint does not
+admit heatmaps, walls, positioning or Footprint Totals. Those source requirements
+remain explicit in the existing indicator UI.
+
+For native footprints, the price index and candle glyph OHLC come from the
+incumbent native candle reader, including corrections and older-history demand.
+Session observations cannot replace those price values or remove native time
+slots when their own bounded cache evicts rows. An observation arriving before
+its matching native candle is retained but waits for authoritative OHLC before
+painting. Native candles do not create footprint cells, delta or backfill.
+The incumbent Binance footprint price-index behaviour remains unchanged.
+
+Settings and cell hovers identify actual base/quote units (ETH/USD for the
+qualified perpetual), independently of USDC settlement. Persisted `btc`/`usdt`
+selectors retain their legacy schema but mean source base/reported quote, with
+no conversion. Global override notices use these same units. Session coverage
+stays visible; empty ranges, waiting for native prices, unavailable feeds and
+Retry retain their distinct meanings. Saved view restoration and deliberate
+navigation fence the first footprint's live-edge focus.
+
+Genuine normal-UI ETH perpetual (`lighter:perpetual:0:USDC`) checks passed:
+
+- Direct `5173`: 500 historical native candles, a subsequent native candle
+  update, three ordinary executions in the recorded footprint, actual painted
+  cells with matching native OHLC, ETH/USD hover, narrow settings and reload.
+- Staging-backed discovery `5188`: the same assertions passed, again with 500
+  historical candles and three recorded executions. Both runs made zero BTC
+  footprint-history requests and reported zero page errors.
+- [Direct evidence](../../artifacts/lighter-native-footprint-chart-perpetual.json),
+  [staging evidence](../../artifacts/lighter-native-footprint-chart-perpetual-staging.json),
+  [desktop hover](../../artifacts/lighter-native-footprint-perpetual.png) and
+  [narrow settings](../../artifacts/lighter-native-footprint-perpetual-narrow.png).
+  The screenshots show the staging-backed run, Dark desktop and Ivory narrow.
+
+Spot (`lighter:spot:2048:`) is **not live-footprint-qualified** by this increment.
+Its normal-UI check loaded native candles and a subsequent update, then failed
+its unchanged 40s new-execution assertion. The UI retained native prices and
+showed “Waiting for session trades”. A bounded public REST check found the
+latest spot trade 1,233 seconds old. No snapshot trades, candle volume or
+synthetic records were admitted as new session executions.
+[Spot recency evidence](../../artifacts/lighter-native-footprint-spot-quiet.json).
+The opt-in spot test remains available and its missing real observation is not
+converted to a fixture pass or a skipped failing assertion.
+
+Public checks use Node 22.22.0 / pnpm 10.18.1 and isolated headless Chromium on
+the Pi. They establish functional/data evidence, not foreground frame rate or
+complete volume coverage. Reproduce perpetual acceptance with:
+
+```sh
+IQ_NATIVE_FOOTPRINT_PUBLIC=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test tests/browser/native-footprint-chart-public.spec.ts --grep 'ETH perpetual'
+IQ_NATIVE_FOOTPRINT_PUBLIC=1 IQ_NATIVE_FOOTPRINT_STAGING=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5188 pnpm exec playwright test tests/browser/native-footprint-chart-public.spec.ts --grep 'ETH perpetual'
+```
+
+Remove the grep to run the separate spot acceptance as well. An initial direct
+attempt was interrupted by a Vite reload during editing; it was not accepted.
+
+The final bounded full suite (`pnpm test --maxWorkers=2`) passed 2,009 tests,
+one expected failure and four existing skips / 210 passed files and four skipped
+files (139.22s). Focused native-index/restore/unit/legacy presentation coverage
+passed before the public checks. Regressions cover native candle corrections,
+late/evicted footprint rows retaining the price index, waiting for genuine OHLC,
+native base/quote hover data, override units and rejecting unsupported profiles.
+`pnpm build` (including typecheck) passed with the existing bundle-size notice.
+`VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 pnpm build --mode staging` also
+passed, including typecheck. No history budget, collector, storage, retention,
+execution policy, credential or signing gate changed.
+
+Incumbent browser checks passed against the explicitly diagnostic staging build
+on local preview `4173` (`VITE_DIAGNOSTICS=1 VITE_DATA_MODE=staging
+VITE_HISTORY_TILES=1 pnpm build --mode staging`):
+
+- `tests/browser/footprint-cell-tooltip.spec.ts`: passed, 27.4s, preserving its
+  original 30s overall limit and all dwell/drag/quote/theme/bounds assertions.
+- `tests/browser/currency-display.spec.ts --grep 'saved quote preference'`:
+  passed, 9.9s, including the unchanged quote-scale assertion of at least 160,000.
+- `tests/browser/currency-display.spec.ts --grep 'global quote override locks'`:
+  passed, 44.0s, preserving its original 90s overall limit and local-choice,
+  disabled-control and reload assertions.
+
+These checks exposed stale harness assumptions that predate this increment:
+the existing range-measure tooltip adds a second `.net-positioning-tooltip`
+with `role=status`, the old Depth Matrix entry/settings names became Order Book,
+quantity controls require Single mode, and Theme moved into the application
+menu. The tests now select the intended `role=tooltip`, use current UI labels,
+explicit Single mode and the incumbent theme helper. Bootstrap readiness is
+awaited before checking panel visibility. No financial expected values or
+timeouts were changed. An initial direct-dev positioning run could not use the
+staging-only reader; running the staged fixture in its supported mode passed.
+Failed intermediate attempts are not counted as successful qualification.
+The regenerated legacy screenshots are excluded from this increment; only the
+new native public-data screenshots/evidence are retained.

@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-11-30T08:42:24.603Z",
+  "source": "https://mainnet.zklighter.elliot.ai/api/v1/recentTrades?market_id=2048&limit=3",
+  "http": 200,
+  "code": 200,
+  "scope": "Public spot recency check; not live footprint acceptance",
+  "browserResult": "Native candles loaded, no new ordinary session trades observed during the 40-second footprint assertion; not passed",
+  "records": [
+    {
+      "market": 2048,
+      "time": 1796026914425,
+      "type": "trade",
+      "price": "1657.04",
+      "size": "0.0065",
+      "ageMs": 1232943
+    },
+    {
+      "market": 2048,
+      "time": 1796026911579,
+      "type": "trade",
+      "price": "1657.81",
+      "size": "0.0066",
+      "ageMs": 1235789
+    },
+    {
+      "market": 2048,
+      "time": 1796026279302,
+      "type": "trade",
+      "price": "1660.34",
+      "size": "0.0065",
+      "ageMs": 1868066
+    }
+  ]
+}
