@@ -22,6 +22,8 @@ export interface NormalizedExecution {
   venue: Venue | 'bybit';
   market: Market;
   nativeSymbol: string;
+  /** Exact dynamic-market identity and native units; legacy BTC feeds may omit these. */
+  instrumentId?:string; base?:string; quote?:string; settlement?:string;
   granularity: ExecutionGranularity;
   /** Venue-scoped stable identity, e.g. binance:perpetual:BTCUSDT:agg:123. */
   executionId: string;

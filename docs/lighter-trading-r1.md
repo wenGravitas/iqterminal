@@ -675,3 +675,34 @@ fresh run above passed. The deployed health endpoint still reports frontend
 been promoted or deployed. Backend source remains unchanged. Staging-backed
 normal-widget qualification, live executions/ticker integration, and the separate
 credential-dependent acceptance gates remain to be completed.
+
+### Native execution normalization (development increment)
+
+The [official WebSocket contract](https://docs.lighter.xyz/api/websocket) was
+retrieved directly from the official site (the web-reader endpoint was unavailable).
+A genuine `trade/0` subscription returned `subscribed/trade`, 50 recent ordinary
+prints and a separate liquidation array. `parseLighterTrades` preserves the
+snapshot/update distinction, exact price/size/notional strings, exact native
+instrument identity and base/quote/settlement metadata. Maker-ask means buyer
+aggression. Lossless native trade-ID strings remain authoritative above the
+JavaScript safe-integer range; contradictory safe numeric IDs, wrong markets,
+ambiguous sides, contract quantities and malformed financial values are rejected.
+The reported nonce is retained without assuming a consecutive trade-batch
+sequence contract. Liquidation payloads are not duplicated as ordinary trades.
+
+`NormalizedExecution` gains optional exact-identity/unit fields; incumbent feeds
+need no migration. This parser is not yet registered as an execution feed and
+has not enabled Lighter footprints, CVD or Trade Ticker selection.
+
+Node 22.22.0: `pnpm exec vitest run tests/lighter-trades.test.ts
+tests/bybit.test.ts tests/ticker.test.ts tests/footprint.test.ts --maxWorkers=2`
+passed 48 tests; `pnpm build` passed including typecheck. Explicit public check:
+`IQ_TRADE_EVIDENCE=artifacts/lighter-public-trades-live.json node
+--experimental-strip-types scripts/trading/lighter-public-trades-check.mjs`
+passed against mainnet public data: 50 snapshot observations, two update batches,
+two distinct subsequent live executions, bounded socket close. It used no account
+credentials or mutations. Evidence excludes public account IDs and unrelated
+payload fields. This proves native parsing of real public executions, not normal
+widget integration, complete trade history, private trading or foreground latency.
+Shared socket ownership and the existing ticker's BTC-specific identity/unit
+assumptions still need integration before normal UI qualification.
