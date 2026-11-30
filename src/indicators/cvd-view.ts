@@ -3,8 +3,8 @@ import type {Chart,IPrimitive,PrimitiveHost,PrimitiveRenderContext,SeriesApi,Pri
 import {InvalidationLevel}from 'openalgo-charts';
 import {CURRENCY_EVENT,effectiveCurrency}from '../currency-display';
 import {MarketPicker}from '../market-picker';
-import {instrumentOf,type Candle,type Series}from '../feed/protocol';
-import {cvdSettings,cvdDefaultColor,cvdAnchorAt,CVD_STEP,type CvdSettings,type CvdSeries,type CvdRequest}from '../feed/cvd';
+import {type Candle,type Series}from '../feed/protocol';
+import {cvdSettings,cvdDefaultColor,cvdAnchorAt,CVD_STEP,cvdIncluded,cvdUnit,type CvdSettings,type CvdSeries,type CvdRequest}from '../feed/cvd';
 import {CvdPlotModel,compactCvd,cvdLowerBound,type CvdLine}from '../chart/cvd-model';
 import type {Scheduler,Drawable}from '../chart/scheduler';
 import {CvdControls}from './cvd-controls';
@@ -68,7 +68,7 @@ export class CvdView implements Drawable {
   private endLabelLayer=document.createElement('div');private endLabelNodes=new Map<string,HTMLElement>();
   private scaleTop=.16;private lastHostTimes='';private hostCandles:readonly Candle[]=[];private lineButtons=new Map<string,HTMLButtonElement>();private assignedScaleId:PriceScaleId;private ownsPaneWeight:boolean;private readonly cvdScaleIds=new Set<PriceScaleId>();
   constructor(private chart:Chart,private scheduler:Scheduler,series:Series,private change:(settings:CvdSettings)=>void,
-    private data:CvdDataController,private scaleIdForUnit:(unit:'BTC'|'USDT')=>PriceScaleId,initialPaneIndex=-1,preservePaneLayout=false){
+    private data:CvdDataController,private scaleIdForUnit:(unit:string)=>PriceScaleId,initialPaneIndex=-1,preservePaneLayout=false){
     this.series=series;this.model=data.model;this.ownsPaneWeight=(initialPaneIndex<0||initialPaneIndex>=chart.panes().length)&&!preservePaneLayout;
     const index=initialPaneIndex>=0&&initialPaneIndex<=chart.panes().length?initialPaneIndex:chart.panes().length;
     this.assignedScaleId=this.scaleIdForUnit('BTC');this.cvdScaleIds.add(this.assignedScaleId);this.cvdScaleIds.add(this.scaleIdForUnit('USDT'));
@@ -100,9 +100,14 @@ export class CvdView implements Drawable {
     },{signal:this.abort.signal});
     this.sourcesButton.addEventListener('click',event=>{
       event.stopPropagation();
-      let sources=[...this.settings.sources];
-      this.picker.open(this.settings.sources,{multiple:true,capability:'executions',allowed:instrumentOf(this.series).base==='BTC'?['binance:spot','binance:perpetual','bybit:perpetual']:[],
-        groups:this.settings.groups,apply:ids=>{sources=ids as typeof sources;},applyGroups:groups=>this.change(cvdSettings({...this.settings,sources,groups}))});
+      const current=this.series.instrument,native=[...(this.settings.nativeInstruments??[])];
+      if(current?.venue==='lighter'&&!native.some(m=>m.id===current.id))native.push(current);
+      let ids=cvdIncluded(this.settings) as import('../feed/protocol').ConnectionKey[];
+      this.picker.open(ids,{multiple:true,capability:'executions',native,maximum:3,
+        groups:this.settings.groups,apply:next=>{ids=next;},applyGroups:groups=>{
+          const selected=native.filter(m=>ids.includes(m.id as import('../feed/protocol').ConnectionKey));
+          this.change(cvdSettings({...this.settings,sources:ids,...(selected.length||this.settings.nativeInstruments?{nativeInstruments:selected}:{}),groups}));
+        }});
     },{signal:this.abort.signal});
     this.releaseDataListener=data.subscribe(()=>this.invalidate());
     this.listeners.push(chart.subscribeCrosshairMove(event=>{
@@ -173,16 +178,21 @@ export class CvdView implements Drawable {
     anchor.priceScale().setOptions({marginTop:this.scaleTop,marginBottom:.12,minMove:0,minPrecision:2});
     return anchor;
   }
+  private unitLabel(unit:string){return cvdUnit(this.settings,unit==='btc'?'btc':'usdt')??'incompatible units';}
+  private syncUnitScale(unit:'btc'|'usdt'){
+    const assigned=this.scaleIdForUnit(cvdUnit(this.settings,unit)??'CVD incompatible units'),index=this.paneIndex();
+    if(this.assignedScaleId===assigned)return;
+    this.chart.setSeriesPriceScale(this.anchor,assigned);if(index>=0)this.chart.panes()[index]?.bindPrimitiveScale(this.primitive,assigned);this.assignedScaleId=assigned;this.cvdScaleIds.add(assigned);this.syncPriceAxisPlacements();
+  }
   private visibleRange(){const range=this.chart.timeScale.visibleRange();return{from:this.chart.dataLayer.indexToTimeFloat(range.from-1)*1000,to:this.chart.dataLayer.indexToTimeFloat(range.to+1)*1000};}
   configure(value:unknown,series:Series){
     const previous=this.settings,previousSeries=this.series;this.settings=cvdSettings(value);this.series=series;
     if(JSON.stringify(previous)!==JSON.stringify(this.settings)||previousSeries.venue!==series.venue||previousSeries.market!==series.market||previousSeries.interval!==series.interval)this.cancelTooltip();
     const unit=effectiveCurrency(this.settings.units);
-    const assigned=this.scaleIdForUnit(this.settings.units.toUpperCase() as 'BTC'|'USDT');
     const index=this.paneIndex();
-    if(this.assignedScaleId!==assigned){this.chart.setSeriesPriceScale(this.anchor,assigned);if(index>=0)this.chart.panes()[index]?.bindPrimitiveScale(this.primitive,assigned);this.assignedScaleId=assigned;this.cvdScaleIds.add(assigned);}
+    this.syncUnitScale(unit);
     this.syncPriceAxisPlacements();
-    this.anchor.priceScale().setPriceFormatter(v=>`${compactCvd(v)} ${unit.toUpperCase()}`);
+    this.anchor.priceScale().setPriceFormatter(v=>`${compactCvd(v)} ${this.unitLabel(unit)}`);
     this.anchor.priceScale().setAutoScale(true);
     for(const button of this.modeButtons)button.setAttribute('aria-pressed',String(button.dataset.mode===this.settings.mode));
     if(this.ownsPaneWeight&&index>=0&&Math.abs(this.chart.paneWeight(index)-this.settings.paneWeight)>.001)this.chart.setPaneWeight(index,this.settings.paneWeight);
@@ -242,10 +252,10 @@ export class CvdView implements Drawable {
     pane.addEventListener('wheel',()=>{this.tooltipBlockedUntilMove=true;this.cancelTooltip();},{capture:true,passive:true,signal});
     pane.addEventListener('click',()=>this.cancelTooltip(),{capture:true,signal});
   }
-  openSettings(){this.cancelTooltip();this.controls.open(this.settings,[{id:'total',name:'Total',color:this.settings.colors.total??getComputedStyle(this.pane).getPropertyValue('--text').trim()},...this.settings.sources.map(id=>({id,name:id,color:this.settings.colors[id]??cvdDefaultColor(id)})),...this.settings.groups.map(g=>({id:g.id,name:g.name,color:this.settings.colors[g.id]??cvdDefaultColor(g.id)}))]);}
+  openSettings(){this.cancelTooltip();this.controls.open(this.settings,[{id:'total',name:'Total',color:this.settings.colors.total??getComputedStyle(this.pane).getPropertyValue('--text').trim()},...cvdIncluded(this.settings).map(id=>({id,name:id,color:this.settings.colors[id]??cvdDefaultColor(id)})),...this.settings.groups.map(g=>({id:g.id,name:g.name,color:this.settings.colors[g.id]??cvdDefaultColor(g.id)}))]);}
   private coverage(){
-    if(!this.settings.sources.length)return 'No sources selected';
-    const sources=this.settings.sources.map(id=>this.model.sources.get(id));
+    if(!cvdIncluded(this.settings).length)return 'No sources selected';
+    const sources=cvdIncluded(this.settings).map(id=>this.model.sources.get(id));
     if(sources.every(source=>!source?.points.at(-1)?.available))return sources.some(source=>source?.status==='unavailable')?'Historical data unavailable':'Awaiting data';
     if(sources.some(source=>source?.status==='stale'))return 'Source stale · total incomplete';
     if(sources.some(source=>source?.status==='unavailable'||!source))return 'Awaiting source · total incomplete';
@@ -254,16 +264,18 @@ export class CvdView implements Drawable {
   private coverageDetail(){
     const quality=this.coverage();
     if(!/Partial|incomplete|stale/.test(quality))return quality;
-    const starts=this.settings.sources.map(id=>this.model.sources.get(id)?.coverage.from).filter((v):v is number=>v!==undefined&&Number.isFinite(v));
+    const starts=cvdIncluded(this.settings).map(id=>this.model.sources.get(id)?.coverage.from).filter((v):v is number=>v!==undefined&&Number.isFinite(v));
     return starts.length?`${quality} · available since ${new Date(Math.max(...starts)).toISOString().slice(0,16).replace('T',' ')} UTC`:quality;
   }
   private conciseCoverageStatus(){
-    if(!this.settings.sources.length)return 'Choose at least one exchange.';
+    if(cvdIncluded(this.settings).length&&!cvdUnit(this.settings,effectiveCurrency(this.settings.units)))return 'Selected sources use different units. Choose matching assets/currencies; no conversion is applied.';
+    if(!cvdIncluded(this.settings).length)return 'Choose at least one exchange.';
     if(this.settings.mode==='aggregations'&&!this.settings.groups.length)return 'Choose an exchange group in Sources.';
-    const sources=this.settings.sources.map(id=>this.model.sources.get(id));
+    const sources=cvdIncluded(this.settings).map(id=>this.model.sources.get(id));
     if(sources.every(source=>!source?.points.at(-1)?.available))return sources.some(source=>source?.status==='unavailable')?'Data unavailable.':'Waiting for data…';
     if(sources.some(source=>source?.status==='stale'))return 'Some exchange data is delayed.';
-    if(sources.some(source=>source?.status==='unavailable'||!source)||sources.some(source=>source?.points.at(-1)?.partial))return 'Some data is missing.';
+    if(sources.some(source=>source?.status==='unavailable'||!source))return 'Some data is missing.';
+    if(sources.some(source=>source?.points.at(-1)?.partial))return this.settings.nativeInstruments?.length?'Session observations only · no historical backfill.':'Some data is missing.';
     return '';
   }
   private lineSampleAtPointer(line:CvdLine,time:number,x:number){
@@ -298,7 +310,7 @@ export class CvdView implements Drawable {
     }
     const stamp=this.tooltip.querySelector<HTMLElement>('.positioning-tooltip-header')!;
     stamp.firstElementChild!.textContent=new Date(target.time).toLocaleString('en-GB',{timeZone:getDisplayTimezone()});
-    stamp.lastElementChild!.textContent=`${this.series.interval} · ${unit.toUpperCase()}`;
+    stamp.lastElementChild!.textContent=`${this.series.interval} · ${this.unitLabel(unit)}`;
     const heading=this.tooltip.querySelector<HTMLElement>('.positioning-tooltip-heading')!;
     heading.firstElementChild!.textContent='Multi-Venue CVD';
     heading.lastElementChild!.textContent=target.name;
@@ -307,7 +319,7 @@ export class CvdView implements Drawable {
       const row=rows[index]!;row.dataset.hovered=String(line.id===target.id);row.dataset.partial=String(sample?.partial??false);
       row.firstElementChild!.textContent=`${line.name}${line.filtered?' [filtered]':''}`;
       const amount=row.lastElementChild as HTMLElement;amount.className='positioning-tooltip-value';
-      amount.textContent=`${sample?compactCvd(sample.value):'—'} ${unit.toUpperCase()}`;
+      amount.textContent=`${sample?compactCvd(sample.value):'—'} ${this.unitLabel(unit)}`;
     });
     const quality=this.tooltip.querySelector<HTMLElement>('.positioning-tooltip-sources + small')!;
     const coverage=this.coverageDetail();
@@ -347,8 +359,8 @@ export class CvdView implements Drawable {
   }
   draw(){
     if(this.dead||!this.visible)return;
-    const unit=effectiveCurrency(this.settings.units);this.model.derive(this.settings,unit);
-    const range=this.visibleRange();this.anchor.priceScale().setPriceFormatter(v=>`${compactCvd(v)} ${unit.toUpperCase()}`);
+    const unit=effectiveCurrency(this.settings.units);this.syncUnitScale(unit);this.model.derive(this.settings,unit);
+    const range=this.visibleRange();this.anchor.priceScale().setPriceFormatter(v=>`${compactCvd(v)} ${this.unitLabel(unit)}`);
     const latest=Math.max(0,...[...this.model.lines.values()].map(line=>line.points.at(-1)?.time??0)),time=this.hoverTime??latest;
     const keys=JSON.stringify([this.settings.mode,[...this.model.lines.keys()],this.settings.hidden,unit]);
     if(keys!==this.lastLegendKey){this.legend.replaceChildren();this.lineButtons.clear();
@@ -362,11 +374,11 @@ export class CvdView implements Drawable {
     for(const line of this.model.lines.values()){
       const button=this.lineButtons.get(line.id)!;const point=this.model.value(line.id,time);
       const value=point?.period===cvdAnchorAt(time-1,this.settings)?point.value:null;
-      button.querySelector('span')!.textContent=`${line.name}${line.filtered?' [filtered]':''} ${compactCvd(value)}${line.id==='total'?' '+unit.toUpperCase():''}`;
+      button.querySelector('span')!.textContent=`${line.name}${line.filtered?' [filtered]':''} ${compactCvd(value)}${line.id==='total'?' '+this.unitLabel(unit):''}`;
       button.style.setProperty('--source-color',this.settings.colors[line.id]??(line.id==='total'?'var(--text)':cvdDefaultColor(line.id)));
       button.setAttribute('aria-pressed',String(!this.settings.hidden.includes(line.id)));
       button.setAttribute('aria-label',`${this.settings.hidden.includes(line.id)?'Show':'Hide'} line: ${line.name}`);
-      button.title=`${line.name}${line.filtered?' · filtered to included markets':''} · ${compactCvd(value)} ${unit.toUpperCase()} · Line visibility only; contribution remains included`;
+      button.title=`${line.name}${line.filtered?' · filtered to included markets':''} · ${compactCvd(value)} ${this.unitLabel(unit)} · Line visibility only; contribution remains included`;
     }
     const plot=this.chart.plotRect(this.paneIndex());
     if(!plot)this.endLabelLayer.hidden=true;
@@ -388,7 +400,7 @@ export class CvdView implements Drawable {
     const header=this.controlRow.closest('.pane-indicator-host')??this.controlRow;
     const top=header instanceof HTMLElement&&!header.hidden?Math.max(0,Math.min(rc.plotHeight,header.getBoundingClientRect().bottom-this.pane.getBoundingClientRect().top)):0;
     this.endLabelLayer.style.top=`${top}px`;this.endLabelLayer.style.left=`${plot.left+plot.width-width}px`;this.endLabelLayer.style.width=`${width}px`;this.endLabelLayer.style.height=`${Math.max(0,rc.plotHeight-top)}px`;
-    const unit=effectiveCurrency(this.settings.units).toUpperCase();
+    const unit=this.unitLabel(effectiveCurrency(this.settings.units));
     const {rows,omitted}=cvdEndLabels(this.model.lines.values(),this.settings.hidden,unit,Math.max(0,rc.plotHeight-top),value=>rc.priceScale.priceToY(value)-top);
     this.endLabelLayer.title=omitted?`${omitted} more line labels · increase pane height`:'';
     const active=new Set(rows.map(row=>row.id));

@@ -3447,7 +3447,7 @@ export class CandlePanel implements IContentRenderer {
         const api = this.compositionApis.get(instance.instanceId);
         const isCvd=instance.definitionId===CVD_ID;
         const isOpenInterest=instance.definitionId===OPEN_INTEREST_ID;
-        const cvdUnit=value.unit==='USDT'?'USDT':'BTC';
+        const cvdUnit=value.unit??'CVD incompatible units';
         const output: NumericOutputDescriptor = {
           kind: value.kind, version: value.version, instanceId: value.instanceId, outputId: value.outputId,
           plotKey: value.plotKey, schemaId: value.schemaId, domain: value.domain, contextId: value.contextId, unit: value.unit,
@@ -3695,7 +3695,7 @@ export class CandlePanel implements IContentRenderer {
     this.cvdView.configure(instance.settings,this.selection);this.cvdView.setHostCandles(this.candles);this.cvdView.setVisible(this.visible);
   }
 
-  private cvdOutputScaleId(instance:IndicatorInstance,unit:'BTC'|'USDT'){
+  private cvdOutputScaleId(instance:IndicatorInstance,unit:string){
     // Output scales are semantic per-unit identities; pane moves are presentation only.
     const paneId=compositionPaneId(instance.instanceId);
     return numericOutputScaleId(paneId,numericOutputId(instance.instanceId,cvdNumericPlotKey('total',unit)),unit);
@@ -4202,7 +4202,7 @@ export class CandlePanel implements IContentRenderer {
         ? netPositioningSettings({ venues: [this.selection.venue === 'hyperliquid' ? 'hyperliquid' as const : 'binance' as const] })
         : definitionId === EFFORT_RESULT_ID ? effortRecord(DEFAULT_EFFORT)
         : definitionId === LIQUIDATIONS_ID ? {...liquidationSettings(undefined)}
-        : definitionId === CVD_ID ? { ...cvdSettings(undefined) }
+        : definitionId === CVD_ID ? { ...cvdSettings(this.selection.venue==='lighter'?{sources:[],nativeInstruments:this.selection.instrument?[this.selection.instrument]:[]}:undefined) }
         : definitionId === TRADE_BUBBLES_ID ? { ...tradeBubbleSettings(undefined) }
         : definitionId === DAILY_VWAP_ID ? { ...DEFAULT_DAILY_VWAP }
         : definitionId === MARKET_CONDITIONS_ID ? { ...DEFAULT_CONDITIONS }
@@ -4941,7 +4941,7 @@ export class CandlePanel implements IContentRenderer {
       if(supportsNativeFootprint(this.selection))return 'Session trades only · no footprint backfill';
     }
     if(instance.definitionId===FOOTPRINT_TOTALS_ID&&!supportsDepth(this.selection))return 'Footprint Totals requires collected Binance BTCUSDT history.'+(supportsNativeFootprint(this.selection)?' Use Footprint for native cells and delta.':'');
-    if(instrumentOf(this.selection).base!=='BTC'&&[OPEN_INTEREST_ID,CVD_ID,LIQUIDATIONS_ID,LIQUIDATION_MAP_ID,EFFORT_RESULT_ID,...NET_POSITIONING_IDS].includes(instance.definitionId))return 'Unavailable for this instrument: configured sources cover BTC only. Source settings are retained.';
+    if(instrumentOf(this.selection).base!=='BTC'&&([OPEN_INTEREST_ID,LIQUIDATIONS_ID,LIQUIDATION_MAP_ID,EFFORT_RESULT_ID,...NET_POSITIONING_IDS].includes(instance.definitionId)||instance.definitionId===CVD_ID&&!cvdSettings(instance.settings).nativeInstruments?.length))return 'Unavailable for this instrument: configured sources cover BTC only. Source settings are retained.';
     if (instance.definitionId === ORDER_WALLS_ID && !supportsDepth(this.selection)) {
       return 'Unavailable on this market. Order Walls supports Binance BTCUSDT spot and USD-M perpetual.';
     }

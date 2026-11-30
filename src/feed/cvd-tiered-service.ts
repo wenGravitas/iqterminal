@@ -1,6 +1,8 @@
 /** Optional chart adapter. The shared owner retains accepted inputs after the
  * last panel leaves; frames and acquisition turns have separate lifetimes. */
-import {compatibleCvdSources,cvdAnchorAt,type CvdRequest,type CvdSource,type CvdSeries,type CvdEvent} from './cvd';
+import {compatibleCvdSources,nativeCvdInstruments,cvdAnchorAt,type CvdRequest,type CvdSource,type CvdDisplaySource,type CvdSeries,type CvdEvent} from './cvd';
+import type {NativeCvdSourcePool} from './native-cvd-source';
+import type {Listing} from '../market-identity';
 import {CvdHistoryOwner,CVD_HISTORY_OWNER_LIMITS,type CvdHistoryReceipt} from './cvd-history-owner';
 import type {CvdProjectionRequest} from './cvd-projection-cache';
 const M=60000,D=86400000;
@@ -8,7 +10,7 @@ export interface CvdViewport {from:number;to:number;stepMs:number}
 export const CVD_TIERED_LIMITS=Object.freeze({clients:8,points:5000,frameBytes:32*1024**2,turns:4096,archiveBytes:512*1024**2,loadMs:30*60000,currentWindowMs:120000,repairSpacingMs:5000,repairSweepPauseMs:60000});
 interface Task {query:CvdProjectionRequest;before:number;turns:number;started:number;bytes:number;done:boolean;retries:number;retryAt:number;restoringDay?:number}
 interface Repair {before:number;next:number;failures:number;blocked:boolean;reason?:string;last?:{from:number;to:number;at:number}}
-interface Client {id:string;request:CvdRequest;generation:number;viewport?:CvdViewport;tasks:Map<CvdSource,Task>;frames:Map<CvdSource,{series:CvdSeries;bytes:number;key:string}>;pending:Map<CvdSource,CvdSeries>;inFlight?:number}
+interface Client {id:string;request:CvdRequest;generation:number;viewport?:CvdViewport;tasks:Map<CvdSource,Task>;frames:Map<CvdDisplaySource,{series:CvdSeries;bytes:number;key:string}>;pending:Map<CvdDisplaySource,CvdSeries>;native:Map<string,()=>void>;lastRetry:number;inFlight?:number}
 const reason=(error:unknown)=>String((error as {reason?:unknown})?.reason??'unavailable');
 const fatal=(r:string)=>['disabled','invalid','conflict','rejoin-unavailable','expired-native-basis'].includes(r);
 export class TieredCvdService {
@@ -18,13 +20,29 @@ export class TieredCvdService {
  private repairs=new Map<CvdSource,Repair>();private repair?:{source:CvdSource;abort:AbortController};private repairNext=0;private lastRepair?:CvdSource;
  private poll?:{source:CvdSource;abort:AbortController};private background?:{client:Client;source:CvdSource;task:Task;abort:AbortController};
  readonly metrics={polls:0,turns:0,frames:0,repairs:0,failures:0};
- constructor(private owner:CvdHistoryOwner,private emit:(event:CvdEvent)=>void,private now=Date.now,private clock=()=>performance.now()){}
+ constructor(private owner:CvdHistoryOwner,private emit:(event:CvdEvent)=>void,private now=Date.now,private clock=()=>performance.now(),private native?:NativeCvdSourcePool){}
  subscribe(id:string,value:CvdRequest){
   if(this.dead)return;this.unsubscribe(id);if(this.clients.size>=CVD_TIERED_LIMITS.clients)return;
   const sources=compatibleCvdSources(value.sources);
   if(!['daily','weekly','continuous','custom'].includes(value.anchor)||![value.origin,value.custom].every(t=>Number.isSafeInteger(t)&&t>=0))return;
-  this.clients.set(id,{id,request:{sources,anchor:value.anchor,origin:value.origin,custom:value.custom},generation:++this.generation,tasks:new Map(),frames:new Map(),pending:new Map()});
+  const c:Client={id,request:{sources:[],anchor:value.anchor,origin:value.origin,custom:value.custom,nativeInstruments:nativeCvdInstruments(value.nativeInstruments)},generation:++this.generation,tasks:new Map(),frames:new Map(),pending:new Map(),native:new Map(),lastRetry:-Infinity};this.clients.set(id,c);
+  const active=new Set([...this.clients.values()].flatMap(v=>v.request.sources));
+  for(const source of sources){if(!active.has(source)&&active.size+(this.native?.activeSources??0)>=3){this.retain(c,source,'unavailable','CVD source capacity reached; close another source, then Retry.');continue;}active.add(source);this.native?.trimIdle(3-active.size);c.request.sources.push(source);}
+  for(const m of c.request.nativeInstruments??[])this.bindNative(c,m);
   if(!this.timer)this.timer=setInterval(()=>this.tick(),250);
+  this.flush();
+ }
+ private bindNative(c:Client,instrument:Listing){
+  const source=instrument.id as CvdDisplaySource,legacy=new Set([...this.clients.values()].flatMap(v=>v.request.sources)).size;
+  if(!this.native||!this.native.hasSource(source)&&legacy+this.native.activeSources>=3){this.retain(c,source,'unavailable','Native CVD source unavailable or at capacity; close another source, then Retry.');return;}
+  const release=this.native.acquire(c.id,instrument,c.request,frame=>{
+   if(this.clients.get(c.id)!==c)return;
+   const old=c.frames.get(source)?.series,points=new Map((frame.snapshot?[]:old?.points??[]).filter(p=>p.time>=frame.removeBefore).map(p=>[p.time,p]));
+   for(const p of frame.points)points.set(p.time,p);
+   const rows=[...points.values()].sort((a,b)=>a.time-b.time).slice(-CVD_TIERED_LIMITS.points);
+   if(!this.install(c,{...frame,points:rows,snapshot:true,removeBefore:rows[0]?.time??frame.removeBefore,status:!this.online?'stale':frame.status})){this.metrics.failures++;this.retain(c,source,'stale','History limit; native observations retained.');}
+   this.flush();
+  });c.native.set(source,release);
  }
  viewport(id:string,value:CvdViewport){
   const c=this.clients.get(id);if(!c)return;
@@ -41,14 +59,14 @@ export class TieredCvdService {
   }
   this.flush();this.tick();
  }
- unsubscribe(id:string){const c=this.clients.get(id);if(!c)return;if(this.background?.client===c)this.background.abort.abort();for(const f of c.frames.values())this.bytes-=f.bytes;this.clients.delete(id);
+ unsubscribe(id:string){const c=this.clients.get(id);if(!c)return;if(this.background?.client===c)this.background.abort.abort();for(const f of c.frames.values())this.bytes-=f.bytes;this.clients.delete(id);for(const release of c.native.values())release();
   if(this.poll&&![...this.clients.values()].some(client=>client.request.sources.includes(this.poll!.source)))this.poll.abort.abort();
   if(this.repair&&![...this.clients.values()].some(client=>client.request.sources.includes(this.repair!.source)))this.repair.abort.abort();
   if(!this.clients.size&&this.timer){clearInterval(this.timer);this.timer=undefined;}
  }
  ack(id:string,generation:number,batchId:number){const c=this.clients.get(id);if(c?.generation===generation&&c.inFlight===batchId){c.inFlight=undefined;this.flush();}}
- retry(id:string){const c=this.clients.get(id);if(!c?.viewport)return;if(this.background?.client===c){for(const source of c.request.sources)this.retain(c,source,'awaiting','Retrying history…');this.flush();return;}for(const source of c.request.sources){this.polls.delete(source);this.repairs.delete(source);const t=c.tasks.get(source);if(t){t.done=false;t.turns=0;t.started=this.clock();t.bytes=this.received();t.retries=0;t.retryAt=0;}this.retain(c,source,'awaiting','Retrying history…');}this.flush();this.tick();}
- setOnline(value:boolean){this.online=value;if(!value){this.poll?.abort.abort();this.background?.abort.abort();this.repair?.abort.abort();for(const c of this.clients.values())for(const source of c.request.sources)this.retain(c,source,'stale','Network offline; recorded history retained.');this.flush();}else{for(const s of this.polls.values())s.next=0;this.tick();}}
+ retry(id:string){const c=this.clients.get(id);if(!c)return;if(this.now()-c.lastRetry>=1000){c.lastRetry=this.now();for(const m of c.request.nativeInstruments??[]){if(this.native?.has(id,m.id))this.native.retry(id);else{c.native.get(m.id)?.();this.bindNative(c,m);}}}if(!c.viewport){this.flush();return;}if(this.background?.client===c){for(const source of c.request.sources)this.retain(c,source,'awaiting','Retrying history…');this.flush();return;}for(const source of c.request.sources){this.polls.delete(source);this.repairs.delete(source);const t=c.tasks.get(source);if(t){t.done=false;t.turns=0;t.started=this.clock();t.bytes=this.received();t.retries=0;t.retryAt=0;}this.retain(c,source,'awaiting','Retrying history…');}this.flush();this.tick();}
+ setOnline(value:boolean){this.online=value;if(!value){this.poll?.abort.abort();this.background?.abort.abort();this.repair?.abort.abort();for(const c of this.clients.values())for(const source of new Set([...c.request.sources,...c.frames.keys()]))this.retain(c,source,'stale','Network offline; recorded history retained.');this.flush();}else{for(const s of this.polls.values())s.next=0;this.tick();}}
  private received(){return this.owner.activity().receivedBytes;}
  private active(){return this.owner.activity().active;}
  private tick(){
@@ -142,7 +160,7 @@ export class TieredCvdService {
   else c.pending.set(series.source,series);
   return true;
  }
- private retain(c:Client,source:CvdSource,status:CvdSeries['status'],message:string){const old=c.frames.get(source)?.series,range=c.viewport;this.install(c,old?{...old,status,message}:{source,points:[],snapshot:true,removeBefore:range?.from??0,coverage:{from:range?.from??0,to:range?.to??0,gaps:[]},status,message,asOf:0,stepMs:range?.stepMs});}
+ private retain(c:Client,source:CvdDisplaySource,status:CvdSeries['status'],message:string){const old=c.frames.get(source)?.series,range=c.viewport;this.install(c,old?{...old,status,message}:{source,points:[],snapshot:true,removeBefore:range?.from??0,coverage:{from:range?.from??0,to:range?.to??0,gaps:[]},status,message,asOf:0,stepMs:range?.stepMs});}
  private flush(){for(const c of this.clients.values())if(!c.inFlight&&c.pending.size){const batchId=++this.batch;c.inFlight=batchId;const series=[...c.pending.values()];c.pending.clear();this.metrics.frames++;this.emit({type:'cvd-batch',ids:[c.id],generation:c.generation,batchId,series});}}
  diagnostics(){return {clients:this.clients.size,online:this.online,disposed:this.dead,polling:!!this.poll,loading:!!this.background,repairing:!!this.repair,repairsBySource:Object.fromEntries([...this.repairs].map(([source,r])=>[source,{before:Number.isFinite(r.before)?r.before:null,next:r.next,failures:r.failures,blocked:r.blocked,reason:r.reason,last:r.last}])),frameBytes:this.bytes,owner:this.owner.diagnostics(),...this.metrics};}
  dispose(){this.dead=true;this.poll?.abort.abort();this.background?.abort.abort();this.repair?.abort.abort();for(const id of [...this.clients.keys()])this.unsubscribe(id);if(this.timer)clearInterval(this.timer);this.timer=undefined;}

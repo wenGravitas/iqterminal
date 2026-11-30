@@ -1,15 +1,29 @@
-import { instruments, type ConnectionKey } from './protocol';
-import {cvdAdd} from './cvd-exact-decimal';
+import { type ConnectionKey } from './protocol';
+import {cvdAdd,cvdDecimal} from './cvd-exact-decimal';
+import {validListing,type Listing} from '../market-identity';
+import {nativeTickerEligible} from '../ticker/model';
 export const CVD_ID='native.multi-venue-cvd', CVD_STEP=60000, CVD_MAX_POINTS=10082;
 export const CVD_SOURCES=['binance:spot','binance:perpetual','bybit:perpetual'] as const;
 export type CvdSource=typeof CVD_SOURCES[number];
+export type CvdDisplaySource=CvdSource|`lighter:${string}`;
+export function nativeCvdSourceId(value:unknown):value is `lighter:${string}`{return typeof value==='string'&&/^lighter:(?:spot:(?:0|[1-9]\d*):|perpetual:(?:0|[1-9]\d*):USDC)$/.test(value)&&Number.isSafeInteger(Number(value.split(':')[2]));}
+/** Saved group membership is a display identity, never authorization to connect. */
+export function cvdMarketMembers(value:unknown):ConnectionKey[]{return [...compatibleCvdSources(value),...(Array.isArray(value)?[...new Set(value.filter(nativeCvdSourceId))].slice(0,3):[])] as ConnectionKey[];}
+export function nativeCvdInstruments(value:unknown):Listing[]{return Array.isArray(value)?value.filter((m):m is Listing=>validListing(m)&&nativeTickerEligible({...m,status:'active'})).filter((m,i,all)=>all.findIndex(other=>other.id===m.id)===i).slice(0,3).map(m=>({...m})):[];}
 export type CvdAnchor='daily'|'weekly'|'continuous'|'custom';
 export interface CvdGroup {id:string;name:string;markets:ConnectionKey[];revision:number}
 export interface CvdSettings {
+  nativeInstruments?:Listing[];
   sources:CvdSource[]; groups:CvdGroup[]; mode:'venues'|'aggregations'; hidden:string[];
   anchor:CvdAnchor; origin:number; custom:number; units:'btc'|'usdt';
   colors:Record<string,string>; totalWidth:number; componentWidth:number; paneWeight:number;
 }
+export function cvdIncluded(s:Pick<CvdSettings,'sources'|'nativeInstruments'>):CvdDisplaySource[]{return [...s.sources,...(s.nativeInstruments??[]).map(m=>m.id as CvdDisplaySource)];}
+export function cvdUnit(s:Pick<CvdSettings,'sources'|'nativeInstruments'>,dimension:'btc'|'usdt',ids:readonly string[]=cvdIncluded(s)){
+ const units=new Set(ids.map(id=>{const m=s.nativeInstruments?.find(m=>m.id===id);return m?(dimension==='btc'?m.base:m.quote):CVD_SOURCES.includes(id as CvdSource)?dimension==='btc'?'BTC':'USDT':undefined;}));
+ return units.size===1?[...units][0]:undefined;
+}
+export function cvdDisplaySourceLabel(id:string,s:Pick<CvdSettings,'nativeInstruments'>){const m=s.nativeInstruments?.find(m=>m.id===id);return m?`LIT[${m.product==='spot'?'S':'P'}] ${m.base}/${m.quote}`:cvdSourceLabel(id);}
 export const cvdSourceLabel=(id:string)=>id==='binance:spot'?'BN[S] BTCUSDT':id==='binance:perpetual'?'BN[P] BTCUSDT':id==='bybit:perpetual'?'BY[P] BTCUSDT':id;
 export function compatibleCvdSources(raw:unknown):CvdSource[]{return Array.isArray(raw)?CVD_SOURCES.filter(id=>raw.includes(id)):[];}
 export function cvdSettings(raw:unknown, now=Date.now()):CvdSettings {
@@ -17,8 +31,8 @@ export function cvdSettings(raw:unknown, now=Date.now()):CvdSettings {
   const time=(x:unknown,fallback:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>0&&x<=8640000000000000?x:fallback;
   const origin=time(v.origin,Math.ceil((now-7*86400000)/CVD_STEP)*CVD_STEP);
   const colors=Object.fromEntries(Object.entries(v.colors&&typeof v.colors==='object'?v.colors:{}).filter(([key,value])=>key.length<100&&typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)).slice(0,32)) as Record<string,string>;
-  const groups:CvdGroup[]=Array.isArray(v.groups)?v.groups.slice(0,16).filter((g:any)=>g&&typeof g.id==='string'&&/^[\w-]{1,80}$/.test(g.id)&&typeof g.name==='string').map((g:any)=>({id:g.id,name:g.name.slice(0,60),markets:compatibleCvdSources(g.markets),revision:time(g.revision,1)})):[];
-  return {sources:Object.hasOwn(v,'sources')?compatibleCvdSources(v.sources):['binance:spot','binance:perpetual'],groups,mode:v.mode==='aggregations'?'aggregations':'venues',
+  const groups:CvdGroup[]=Array.isArray(v.groups)?v.groups.slice(0,16).filter((g:any)=>g&&typeof g.id==='string'&&/^[\w-]{1,80}$/.test(g.id)&&typeof g.name==='string').map((g:any)=>({id:g.id,name:g.name.slice(0,60),markets:cvdMarketMembers(g.markets),revision:time(g.revision,1)})):[];
+  return {...(Object.hasOwn(v,'nativeInstruments')?{nativeInstruments:nativeCvdInstruments(v.nativeInstruments)}:{}),sources:Object.hasOwn(v,'sources')?compatibleCvdSources(v.sources):Object.hasOwn(v,'nativeInstruments')?[]:['binance:spot','binance:perpetual'],groups,mode:v.mode==='aggregations'?'aggregations':'venues',
     hidden:Array.isArray(v.hidden)?[...new Set(v.hidden.filter((s:any)=>typeof s==='string'&&s.length<100))].slice(0,32) as string[]:[],
     anchor:['weekly','continuous','custom'].includes(v.anchor)?v.anchor:'daily',origin,custom:time(v.custom,origin),units:v.units==='usdt'?'usdt':'btc',colors,
     totalWidth:typeof v.totalWidth==='number'&&Number.isFinite(v.totalWidth)?Math.max(2,Math.min(4,v.totalWidth)):2,componentWidth:typeof v.componentWidth==='number'&&Number.isFinite(v.componentWidth)?Math.max(1,Math.min(2,v.componentWidth)):1,paneWeight:typeof v.paneWeight==='number'&&Number.isFinite(v.paneWeight)?Math.max(.08,Math.min(3,v.paneWeight)):.28};
@@ -29,12 +43,14 @@ export function cvdAnchorAt(time:number,s:Pick<CvdSettings,'anchor'|'origin'|'cu
   const day=Math.floor(time/86400000)*86400000;
   return s.anchor==='daily'?day:day-((new Date(day).getUTCDay()+6)%7)*86400000;
 }
-export interface CvdBucket {time:number;base:number;quote:number;revision:number}
+export interface CvdBucket {time:number;base:number;quote:number;revision:number;baseText?:string;quoteText?:string}
 export interface CvdCoverage {from:number;to:number;gaps:{from:number;to:number;reason?:string}[]}
 export interface CvdPayload {version:1;source:string;stepMs:number;from:number;to:number;revision:number;snapshot:boolean;watermark:number;baseUnit:'BTC';quoteUnit:'USDT';buckets:CvdBucket[];coverage:CvdCoverage;status:'live'|'stale'|'awaiting'|'unavailable';asOf:number;message?:string}
+/** Arithmetic input after source-specific validation, not an accepted-history envelope. */
+export type CvdCalculationInput=Pick<CvdPayload,'from'|'to'|'buckets'|'coverage'|'snapshot'|'asOf'>;
 export interface CvdPoint {time:number;period:number;base:number;quote:number;baseText?:string;quoteText?:string;observed:boolean;available:boolean;partial:boolean;reset:boolean}
-export interface CvdSeries {source:CvdSource;points:CvdPoint[];snapshot:boolean;removeBefore:number;coverage:CvdCoverage;status:CvdPayload['status'];message:string;asOf:number;stepMs?:number}
-export interface CvdRequest {sources:CvdSource[];anchor:CvdAnchor;origin:number;custom:number}
+export interface CvdSeries {source:CvdDisplaySource;instrument?:Listing;points:CvdPoint[];snapshot:boolean;removeBefore:number;coverage:CvdCoverage;status:CvdPayload['status'];message:string;asOf:number;stepMs?:number}
+export interface CvdRequest {sources:CvdSource[];nativeInstruments?:Listing[];anchor:CvdAnchor;origin:number;custom:number}
 export type CvdEvent={type:'cvd-batch';ids:string[];generation:number;batchId:number;series:CvdSeries[]};
 export function validateCvdPayload(value:any, source:CvdSource):CvdPayload {
   if(value?.version!==1||value.source!==`${source}:BTCUSDT`||value.stepMs!==CVD_STEP||value.baseUnit!=='BTC'||value.quoteUnit!=='USDT'
@@ -52,8 +68,33 @@ export class CvdCalculation {
   private buckets=new Map<number,CvdBucket>();private points:CvdPoint[]=[];
   private sorted:CvdBucket[]=[];private orderDirty=false;
   private prefix?:CvdPoint;private coverageKey='';private confirmedTo=0;private request:CvdRequest;
-  constructor(request:CvdRequest){this.request=request;}
-  apply(payload:CvdPayload):CvdSeries['points'] {
+  private undo?:Map<number,CvdBucket|undefined>;
+  private readonly exact:boolean;
+  constructor(request:CvdRequest,exact=false){this.request=request;this.exact=exact;}
+  apply(payload:CvdPayload):CvdSeries['points'];
+  apply(payload:CvdCalculationInput):CvdSeries['points'];
+  apply(payload:CvdCalculationInput):CvdSeries['points'] {
+    if(!this.exact)return this.applyInput(payload);
+    if(!Number.isSafeInteger(payload.from)||payload.from<0||!Number.isSafeInteger(payload.to)||payload.to<=payload.from||payload.to-payload.from>CVD_MAX_POINTS*CVD_STEP
+      ||!Number.isSafeInteger(payload.asOf)||payload.asOf<0||payload.buckets.length>CVD_MAX_POINTS||payload.coverage.gaps.length>1024
+      ||![payload.coverage.from,payload.coverage.to].every(t=>Number.isSafeInteger(t)&&t>=0)||payload.coverage.from>payload.coverage.to)throw Error('Invalid exact CVD calculation window');
+    const seen=new Set<number>();
+    for(const b of payload.buckets){
+      if(!Number.isSafeInteger(b.time)||b.time%CVD_STEP||b.time<payload.from||b.time>=payload.to||seen.has(b.time)||!Number.isSafeInteger(b.revision)||b.revision<0
+        ||![b.base,b.quote].every(Number.isFinite)||typeof b.baseText!=='string'||typeof b.quoteText!=='string'
+        ||Number(cvdDecimal(b.baseText))!==b.base||Number(cvdDecimal(b.quoteText))!==b.quote)throw Error('Invalid exact CVD contribution');
+      seen.add(b.time);
+    }
+    for(const gap of payload.coverage.gaps)if(![gap.from,gap.to].every(t=>Number.isSafeInteger(t)&&t>=0)||gap.from>=gap.to)throw Error('Invalid exact CVD gap');
+    const before={points:this.points,sorted:this.sorted,prefix:this.prefix,coverageKey:this.coverageKey,confirmedTo:this.confirmedTo,orderDirty:this.orderDirty};
+    const undo=new Map<number,CvdBucket|undefined>();this.undo=undo;
+    try{return this.applyInput(payload);}catch(error){
+      for(const [time,bar] of undo)if(bar)this.buckets.set(time,bar);else this.buckets.delete(time);
+      Object.assign(this,before);throw error;
+    }finally{this.undo=undefined;}
+  }
+  private remember(time:number){if(this.undo&&!this.undo.has(time))this.undo.set(time,this.buckets.get(time));}
+  private applyInput(payload:CvdCalculationInput):CvdSeries['points'] {
     let first=Infinity;
     if(this.prefix&&payload.from<this.prefix.time)this.prefix=undefined;
     const key=JSON.stringify([Math.ceil(payload.coverage.from/CVD_STEP)*CVD_STEP,payload.coverage.gaps]);
@@ -62,11 +103,11 @@ export class CvdCalculation {
     this.confirmedTo=payload.coverage.to;
     if(payload.snapshot){
       const incoming=new Set(payload.buckets.map(b=>b.time));
-      for(const [time]of this.buckets)if(time>=payload.from&&!incoming.has(time)){this.buckets.delete(time);this.orderDirty=true;first=Math.min(first,time);}
+      for(const [time]of this.buckets)if(time>=payload.from&&!incoming.has(time)){this.remember(time);this.buckets.delete(time);this.orderDirty=true;first=Math.min(first,time);}
     }
-    for(const b of payload.buckets){const old=this.buckets.get(b.time);if(!old||(payload.snapshot||b.revision>=old.revision)&&(b.base!==old.base||b.quote!==old.quote||b.revision!==old.revision)){if(!old)this.orderDirty=true;this.buckets.set(b.time,b);first=Math.min(first,b.time);}}
+    for(const b of payload.buckets){const old=this.buckets.get(b.time);if(!old||(payload.snapshot||b.revision>=old.revision)&&(b.base!==old.base||b.quote!==old.quote||b.revision!==old.revision||this.exact&&(b.baseText!==old.baseText||b.quoteText!==old.quoteText))){if(!old)this.orderDirty=true;this.remember(b.time);this.buckets.set(b.time,this.exact?{...b}:b);first=Math.min(first,b.time);}}
     for(const point of this.points)if(point.time-CVD_STEP<payload.from)this.prefix=point;
-    for(const time of this.buckets.keys())if(time<payload.from){this.buckets.delete(time);this.orderDirty=true;}
+    for(const time of this.buckets.keys())if(time<payload.from){this.remember(time);this.buckets.delete(time);this.orderDirty=true;}
     this.points=this.points.filter(point=>point.time-CVD_STEP>=payload.from);
     if(first===Infinity)return [];
     if(this.orderDirty){this.sorted=[...this.buckets.values()].sort((a,b)=>a.time-b.time);this.orderDirty=false;}
@@ -88,8 +129,9 @@ export class CvdCalculation {
       // A live forming bucket is provisional, not proof of missing past flow.
       const forming=b.time<=payload.asOf&&payload.asOf<b.time+CVD_STEP;
       const partial=(same?previous!.partial:false)||(!same&&b.time!==anchor)||b.time<payload.coverage.from||gap||(!full&&!forming)||(same&&!contiguous);
-      const point={time:b.time+CVD_STEP,period:anchor,base:(same?previous!.base:0)+b.base,quote:(same?previous!.quote:0)+b.quote,
-        observed,available:(same?previous!.available:false)||observed||b.base!==0||b.quote!==0,partial,reset};
+      const baseText=this.exact?cvdAdd(same?previous!.baseText!:'0',b.baseText!):undefined,quoteText=this.exact?cvdAdd(same?previous!.quoteText!:'0',b.quoteText!):undefined;
+      const point:CvdPoint={time:b.time+CVD_STEP,period:anchor,base:baseText===undefined?(same?previous!.base:0)+b.base:Number(baseText),quote:quoteText===undefined?(same?previous!.quote:0)+b.quote:Number(quoteText),
+        observed,available:(same?previous!.available:false)||observed||b.base!==0||b.quote!==0,partial,reset,...(this.exact?{baseText,quoteText}:{})};
       next.push(point);previous=point;
     }
     this.points=next;
@@ -98,7 +140,7 @@ export class CvdCalculation {
   snapshot(){return this.points;}
 }
 /** Visibility never enters membership; overlapping named groups do not enter the total calculation. */
-export function cvdValues(sources:readonly CvdSource[], values:ReadonlyMap<string,{value:number;text?:string;observed:boolean;partial:boolean}>, groups:readonly CvdGroup[]){
+export function cvdValues(sources:readonly string[], values:ReadonlyMap<string,{value:number;text?:string;observed:boolean;partial:boolean}>, groups:readonly CvdGroup[]){
   const included=[...new Set(sources)], sum=(ids:readonly string[])=>{
     let value=0,text='0',exact=true,available=false,partial=false;
     for(const id of [...new Set(ids)]){const p=values.get(id);if(p){value+=p.value;if(p.text!==undefined)text=cvdAdd(text,p.text);else exact=false;available=true;partial||=p.partial||!p.observed;}else partial=true;}

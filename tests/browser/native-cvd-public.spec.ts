@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+import {writeFile} from 'node:fs/promises';
+import {addIndicator} from './indicator-actions';
+test.use({storageState:{cookies:[],origins:[]}});
+test('native Lighter ETH CVD uses ordinary session trades and native units in the normal chart UI',async({page})=>{
+ test.skip(process.env.IQ_NATIVE_CVD_PUBLIC!=='1','Explicit public-mainnet market-data check');test.setTimeout(120000);
+ const suffix=process.env.IQ_NATIVE_CVD_STAGING==='1'?'-staging':'';
+ const id='lighter:perpetual:0:USDC',errors:string[]=[];let legacyRequests=0;
+ page.on('pageerror',error=>errors.push(error.message));page.on('request',r=>{if(/\/market-data\/v\d+\/cvd(?:\?|\/|$)/.test(r.url()))legacyRequests++;});
+ await page.goto('/');await page.waitForFunction(()=>Boolean((window as any).__terminal));
+ const panel=page.locator('.candle-panel').first();await panel.getByRole('button',{name:'Chart market',exact:true}).click();const picker=page.getByRole('dialog',{name:'Chart market',exact:true});
+ await picker.getByRole('combobox',{name:'Venue',exact:true}).selectOption('lighter');await picker.getByRole('combobox',{name:'Product',exact:true}).selectOption('perpetual');await picker.getByRole('combobox',{name:'Search chart markets',exact:true}).fill('ETH');await picker.locator(`[data-market-id="${id}"] .chart-market-pick`).click();
+ await expect.poll(()=>page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].diagnostics().bars),{timeout:30000}).toBeGreaterThanOrEqual(500);
+ await addIndicator(panel,'Multi-Venue CVD');
+ const state=()=>page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return {tiered:p.cvdData.feed.tieredCvdEnabled(),settings:p.cvdData.settingsSnapshot(),sources:[...p.cvdData.model.sources.values()],lines:[...p.cvdData.model.lines.values()],outputs:p.outputRegistry.outputsForOwner(p.cvdData.instanceId).map((o:any)=>({title:o.title,unit:o.unit,available:o.available})),bars:p.candles.length};});
+ await expect.poll(async()=>(await state()).sources[0]?.points.length??0,{timeout:40000}).toBeGreaterThan(0);
+ const observed=await state();expect(observed.tiered).toBe(process.env.IQ_NATIVE_CVD_STAGING==='1');expect(observed.settings.sources).toEqual([]);expect(observed.settings.nativeInstruments[0].id).toBe(id);expect(observed.sources).toHaveLength(1);expect(observed.sources[0]).toMatchObject({source:id,instrument:{base:'ETH',quote:'USD'},status:'live'});expect(observed.sources[0].points.at(-1).baseText).toMatch(/^-?\d/);
+ expect(observed.lines.some((line:any)=>line.name==='LIT[P] ETH/USD')).toBe(true);expect(observed.outputs.some((o:any)=>o.unit==='ETH')).toBe(true);expect(observed.outputs.some((o:any)=>o.unit==='USD')).toBe(true);
+ await panel.getByRole('button',{name:'Multi-Venue CVD settings',exact:true}).click();const settings=panel.getByRole('dialog',{name:'Multi-Venue CVD settings',exact:true});await expect(settings.getByLabel('CVD display unit',{exact:true}).locator('option')).toHaveText(['ETH','USD']);await settings.getByRole('button',{name:'Close',exact:true}).click();
+ await page.screenshot({path:`artifacts/lighter-native-cvd-public${suffix}.png`});await page.setViewportSize({width:720,height:860});await page.screenshot({path:`artifacts/lighter-native-cvd-public${suffix}-narrow.png`});
+ await page.waitForTimeout(400);await page.reload();await page.waitForFunction(()=>Boolean((window as any).__terminal));await expect.poll(async()=>(await state()).settings.nativeInstruments?.[0]?.id).toBe(id);await expect.poll(async()=>(await state()).sources[0]?.points.length??0,{timeout:40000}).toBeGreaterThan(0);
+ expect(legacyRequests).toBe(0);expect(errors).toEqual([]);await writeFile(`artifacts/lighter-native-cvd-public${suffix}.json`,JSON.stringify({checkedAt:new Date().toISOString(),origin:new URL(page.url()).origin,fixture:false,publicOnly:true,legacyRequests,errors,observed,reloaded:await state()},null,2)+'\n');
+});

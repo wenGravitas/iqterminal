@@ -3,6 +3,14 @@ import {FeedClient} from '../src/feed/client';
 import type {CvdHistoryRead} from '../src/feed/cvd-history-owner';
 class WorkerMock {static instance:WorkerMock;onmessage:((event:any)=>void)|null=null;messages:any[]=[];constructor(){WorkerMock.instance=this;}postMessage(command:unknown){this.messages.push(command);}terminate(){} }
 const request:CvdHistoryRead={source:'binance:perpetual',kind:'native',from:60000,to:120000};
+it('routes native Retry without enabling legacy archive features and fences replacement/unsubscribe tokens',()=>{
+ vi.stubEnv('VITE_CVD_TIERED_HISTORY','0');vi.stubGlobal('Worker',WorkerMock);const client=new FeedClient(),worker=WorkerMock.instance;
+ const r={sources:[],anchor:'daily' as const,origin:60000,custom:60000,nativeInstruments:[{id:'lighter:perpetual:0:USDC',venue:'lighter' as const,product:'perpetual' as const,native:'0',base:'ETH',quote:'USD',settlement:'USDC',name:'ETH',status:'active',sector:'Crypto' as const}]};
+ const old=client.subscribeCvd('panel',r,()=>{}),first=worker.messages.at(-1).id;client.retryCvd('panel');expect(worker.messages.at(-1)).toEqual({type:'cvd-retry',id:first});
+ const release=client.subscribeCvd('panel',r,()=>{}),next=worker.messages.at(-1).id;old();client.retryCvd('panel');expect(worker.messages.at(-1)).toEqual({type:'cvd-retry',id:next});release();const count=worker.messages.length;client.retryCvd('panel');expect(worker.messages).toHaveLength(count);
+ client.subscribeCvd('legacy',{...r,nativeInstruments:[],sources:['binance:spot']},()=>{});const before=worker.messages.length;client.retryCvd('legacy');expect(worker.messages).toHaveLength(before);client.dispose();
+ const fixture=new FeedClient(true),mock=WorkerMock.instance;fixture.subscribeCvd('panel',r,()=>{});const fixtureCount=mock.messages.length;fixture.retryCvd('panel');expect(mock.messages).toHaveLength(fixtureCount);fixture.dispose();
+});
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();vi.unstubAllEnvs();});
 it('routes opt-in chart viewports to the current subscription and keeps fixture mode separate',()=>{
  vi.stubEnv('VITE_DATA_MODE','staging');vi.stubEnv('VITE_CVD_TIERED_HISTORY','1');vi.stubGlobal('Worker',WorkerMock);const client=new FeedClient(),worker=WorkerMock.instance,r={sources:['binance:perpetual'],anchor:'daily',origin:60000,custom:60000} as const;

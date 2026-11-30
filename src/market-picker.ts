@@ -2,6 +2,8 @@ import { readMarketGroups, saveMarketGroup } from './market-groups';
 import type { CvdGroup } from './feed/cvd';
 import { markets, marketName } from './markets';
 import type { ConnectionKey } from './feed/protocol';
+import {listingLabel,type Listing} from './market-identity';
+import {nativeTickerEligible} from './ticker/model';
 /** Apply/Cancel drafts never mutate the host selection before Apply. */
 export class MarketPicker {
   readonly element = document.createElement('dialog');
@@ -16,7 +18,7 @@ export class MarketPicker {
   private apply = document.createElement('button');
   private radioName = `market-${crypto.randomUUID()}`;
   private draft = new Set<ConnectionKey>();
-  private options?: { multiple: boolean; capability: 'candles' | 'executions' | 'liquidations'; allowed?: ConnectionKey[]; groups?: CvdGroup[]; applyGroups?: (groups:CvdGroup[])=>void; apply(ids: ConnectionKey[]): void };
+  private options?: { multiple: boolean; capability: 'candles' | 'executions' | 'liquidations'; allowed?: ConnectionKey[]; native?:Listing[]; maximum?:number; groups?: CvdGroup[]; applyGroups?: (groups:CvdGroup[])=>void; apply(ids: ConnectionKey[]): void };
   private abort = new AbortController();
   constructor(parent: HTMLElement) {
     this.element.className = 'market-picker indicator-picker'; this.element.setAttribute('aria-label', 'Select markets');
@@ -43,7 +45,8 @@ export class MarketPicker {
   private render() {
     const o = this.options; if (!o) return;
     const query = this.search.value.toLowerCase().trim(), fragment = document.createDocumentFragment();
-    for (const m of markets) {
+    const native=(o.native??[]).map(m=>({id:m.id as ConnectionKey,native:m.name,venue:'Lighter',marketType:m.product==='spot'?'Spot':'Perpetual',base:m.base,quote:m.quote,settlement:m.settlement,label:listingLabel(m),candles:false,executions:nativeTickerEligible({...m,status:'active'}),liquidations:false}));
+    for (const m of [...markets,...native]) {
       if (!`${m.native} ${m.venue} ${m.marketType} ${m.base}`.toLowerCase().includes(query)) continue;
       const row = document.createElement('label'); row.className = 'market-choice';
       const input = document.createElement('input'); input.type = o.multiple ? 'checkbox' : 'radio'; input.name = this.radioName; input.checked = this.draft.has(m.id);
@@ -52,15 +55,15 @@ export class MarketPicker {
       title.textContent = `${m.venue} · ${m.native} · ${m.marketType}`;
       detail.textContent = input.disabled ? `${o.capability === 'liquidations' ? 'Actual liquidations' : o.capability === 'candles' ? 'Candles' : 'Live executions'} not available for this selection` : `${m.quote} price · ${m.base} quantity${m.settlement ? ` · ${m.settlement} settlement` : ''}`;
       copy.append(title, detail); row.append(input, copy); fragment.append(row);
-      input.onchange = () => { if (!o.multiple) this.draft.clear(); if (input.checked) this.draft.add(m.id); else this.draft.delete(m.id); this.render(); this.list.querySelector<HTMLInputElement>(`input[aria-label="${m.label}"]`)?.focus(); };
+      input.onchange = () => { if (!o.multiple) this.draft.clear(); if (input.checked) this.draft.add(m.id); else this.draft.delete(m.id); this.render(); [...this.list.querySelectorAll<HTMLInputElement>('input')].find(item=>item.getAttribute('aria-label')===m.label)?.focus(); };
     }
     this.list.replaceChildren(fragment);
-    this.selected.textContent = this.draft.size ? `Selected: ${[...this.draft].map(marketName).join(' · ')}` : 'No markets selected';
+    this.selected.textContent = this.draft.size ? `Selected: ${[...this.draft].map(id=>native.find(m=>m.id===id)?.label??marketName(id)).join(' · ')}${o.maximum&&this.draft.size>o.maximum?` · Choose at most ${o.maximum} sources.`:''}` : 'No markets selected';
     this.groupList.hidden=this.groupField.hidden=this.groupStatus.hidden=!o.applyGroups;
     this.groupList.replaceChildren();
     if(o.applyGroups){
       const title=document.createElement('strong');title.textContent='Named aggregations';this.groupList.append(title);
-      const groups=new Map([...readMarketGroups(),...this.draftGroups.values()].map(group=>[group.id,group]));
+      const groups=new Map([...readMarketGroups(),...this.draftGroups.values()].filter(group=>group.markets.every(id=>[...markets,...native].some(m=>m.id===id&&m[o.capability]))).map(group=>[group.id,group]));
       if(!groups.size){const hint=document.createElement('p');hint.className='dialog-status';hint.textContent='No saved aggregations. Select markets and save a named selection below.';this.groupList.append(hint);}
       for(const group of groups.values()){
         const label=document.createElement('label');label.className='market-choice';
@@ -70,7 +73,7 @@ export class MarketPicker {
       }
       const hint=document.createElement('p');hint.className='dialog-status';hint.textContent='Selecting an aggregation adds its markets. Unselecting it keeps market inclusion unchanged. Apply stores independent group copies; only Markets checkboxes remove contributions.';this.groupList.append(hint);
     }
-    this.apply.disabled = !o.multiple && this.draft.size !== 1;
+    this.apply.disabled = !o.multiple && this.draft.size !== 1||!!o.maximum&&this.draft.size>o.maximum;
   }
   dispose() { this.abort.abort(); if (this.element.open) this.element.close(); this.element.remove(); }
 }

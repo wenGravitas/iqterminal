@@ -9,6 +9,7 @@ import {LiquidationMapService} from './liquidation-map-service';
 import { LiquidationService } from './liquidation-service';
 import { BybitExecutionService } from './bybit-service';
 import { CvdService } from './cvd-service';
+import {NativeCvdSourcePool} from './native-cvd-source';
 import {CvdHistoryOwner} from './cvd-history-owner';
 import {TieredCvdService} from './cvd-tiered-service';
 import { RemoteEffortService } from '../effort-result/remote';
@@ -62,7 +63,7 @@ let lighterDepthRoute:LighterDepthRoute;
 let tickers:TickerService;
 let nativeFootprints:NativeFootprintService;
 const lighterStream=new LighterQuoteStream('mainnet');
-const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')queueMicrotask(()=>{lighterDepthRoute?.catalogueUpdated();lighterExecutions.revalidate();nativeFootprints?.catalogueUpdated();tickers?.recoverNative(saved=>Boolean(lighterExecutions.current(saved)));});});
+const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')queueMicrotask(()=>{lighterDepthRoute?.catalogueUpdated();lighterExecutions.revalidate();nativeFootprints?.catalogueUpdated();nativeCvdSources?.catalogueUpdated();tickers?.recoverNative(saved=>Boolean(lighterExecutions.current(saved)));});});
 const lighterExecutions=new LighterExecutionPool(catalogue,lighterStream);
 const createNativeFootprints=()=>new NativeFootprintService({current:saved=>fixture?null:lighterExecutions.current(saved),get:saved=>fixture?undefined:lighterExecutions.get(saved)},event=>scope.postMessage(event));
 nativeFootprints=createNativeFootprints();
@@ -103,8 +104,9 @@ const tradeBubbles = new TradeBubbleService({perpetual:footprint,spot:spotFootpr
 const liquidations = new LiquidationService(e=>scope.postMessage(e),stagingMode);
 const tieredCvdEnabled=stagingMode && import.meta.env.VITE_CVD_TIERED_HISTORY === '1';
 const cvdHistory = new CvdHistoryOwner(tieredCvdEnabled);
-const tieredCvd = new TieredCvdService(cvdHistory,e=>scope.postMessage(e));
-const cvd = new CvdService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e=>scope.postMessage(e), stagingMode);
+const nativeCvdSources=new NativeCvdSourcePool({current:saved=>fixture?null:lighterExecutions.current(saved),get:saved=>fixture?undefined:lighterExecutions.get(saved),refresh:()=>{if(!fixture)catalogue.load('lighter:all',true);}});
+const tieredCvd = new TieredCvdService(cvdHistory,e=>scope.postMessage(e),Date.now,()=>performance.now(),nativeCvdSources);
+const cvd = new CvdService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e=>scope.postMessage(e), stagingMode,undefined,Date.now,nativeCvdSources);
 let comparison = new ComparisonService(e=>scope.postMessage(e));
 const staging = stagingMode ? new StagingFeedService(e => scope.postMessage(e)) : undefined;
 const stagingHeatmap = stagingMode ? new StagingHeatmapService(e=>scope.postMessage(e)) : undefined;
@@ -173,7 +175,7 @@ const watchTransport=new LevelWatchTransport(message=>scope.postMessage(message)
 let burst:ReturnType<typeof setInterval>|undefined;let revision=1;let received=0;
 scope.onmessage=(event:MessageEvent<Command>)=>{
   if((import.meta.env.DEV||import.meta.env.VITE_DIAGNOSTICS==='1')&&(event.data as unknown as {type:string}).type==='initFixture'){
-    fixture=true; nativeFootprints.dispose();nativeFootprints=createNativeFootprints();tieredCvd.dispose(); void cvdHistory.dispose(); cvd.setFixture(true); liquidations.setFixture(true);
+    fixture=true; nativeFootprints.dispose();nativeFootprints=createNativeFootprints();nativeCvdSources.dispose();tieredCvd.dispose(); void cvdHistory.dispose(); cvd.setFixture(true); liquidations.setFixture(true);
     tradeBubbles.setFixture(true);
     stagingNetPositioning.setEnabled(false);
     stagingRawOpenInterest.setFixtureSelected(true); historicalRawOpenInterest.setEnabled(false);
@@ -206,7 +208,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='cvd-unsubscribe'){cvd.unsubscribe(c.id);tieredCvd.unsubscribe(c.id);return;}
   if(c.type==='cvd-ack'){(tieredCvdEnabled&&!fixture?tieredCvd:cvd).ack(c.id,c.generation,c.batchId);return;}
   if(c.type==='cvd-viewport'){if(tieredCvdEnabled&&!fixture)tieredCvd.viewport(c.id,c);return;}
-  if(c.type==='cvd-retry'){if(tieredCvdEnabled&&!fixture)tieredCvd.retry(c.id);return;}
+  if(c.type==='cvd-retry'){(tieredCvdEnabled&&!fixture?tieredCvd:cvd).retry(c.id);return;}
   if(c.type==='cvd-fixture'){if(fixture)cvd.ingest(c.source,c.payload);return;}
   if(c.type==='trade-bubbles-subscribe'){tradeBubbles.subscribe(c.id,c.request,c.configRevision);return;}
   if(c.type==='trade-bubbles-update'){tradeBubbles.update(c.id,c.request,c.configRevision);return;}

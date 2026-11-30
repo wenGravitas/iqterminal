@@ -1,4 +1,4 @@
-import {cvdSettings,CVD_STEP,type CvdSettings}from '../feed/cvd';
+import {cvdSettings,CVD_STEP,cvdUnit,type CvdSettings}from '../feed/cvd';
 import {CURRENCY_EVENT,syncCurrencyControl}from '../currency-display';
 export class CvdControls {
   readonly dialog=document.createElement('dialog');private settings!:CvdSettings;
@@ -19,7 +19,7 @@ export class CvdControls {
     this.dialog.addEventListener('click',event=>{if(event.target===this.dialog)this.dialog.close();},options);
     this.anchor.addEventListener('change',()=>this.sync(),options);
     this.custom.addEventListener('input',()=>this.sync(),options);
-    window.addEventListener(CURRENCY_EVENT,()=>syncCurrencyControl(this.unit,this.settings?.units??'btc'),options);
+    window.addEventListener(CURRENCY_EVENT,()=>this.syncUnits(),options);
     form.addEventListener('submit',event=>{
       event.preventDefault();if(!form.reportValidity())return;
       const custom=this.custom.value?Date.parse(this.custom.value+'Z'):this.settings.custom;if(!Number.isFinite(custom))return;
@@ -27,10 +27,11 @@ export class CvdControls {
       this.apply(cvdSettings({...this.settings,anchor:this.anchor.value,custom,units:this.unit.disabled?this.settings.units:this.unit.value,colors,totalWidth:Number(this.width.value)}));this.dialog.close();
     },options);
   }
+  private syncUnits(){const settings=this.settings;if(!settings)return;const units={base:cvdUnit(settings,'btc')??'Base · incompatible assets',quote:cvdUnit(settings,'usdt')??'Quote · incompatible currencies'};this.unit.options[0]!.textContent=units.base;this.unit.options[1]!.textContent=units.quote;syncCurrencyControl(this.unit,settings.units,units);}
   private sync(){this.custom.disabled=this.anchor.value!=='custom';this.help.textContent=`All lines use the same anchor. Custom anchors round forward to the next supported minute; pre-anchor flow is excluded. Continuous origin: ${new Date(this.settings.origin).toISOString()}. Effective custom boundary: ${new Date(Math.ceil((Date.parse(this.custom.value+'Z')||this.settings.custom)/CVD_STEP)*CVD_STEP).toISOString()}. No source data before retained coverage is assumed. Quote uses signed executed notional, not CVD × current price.`;}
   open(settings:CvdSettings,lines:{id:string;name:string;color:string}[]){
     this.settings=settings;this.anchor.value=settings.anchor;this.custom.value=new Date(settings.custom).toISOString().slice(0,19);this.width.value=String(settings.totalWidth);
-    syncCurrencyControl(this.unit,settings.units);this.colors.replaceChildren();
+    this.syncUnits();this.colors.replaceChildren();
     for(const line of lines){const label=document.createElement('label');label.className='indicator-setting-field';const input=document.createElement('input');input.type='color';input.dataset.key=line.id;input.value=/^#[\da-f]{6}$/i.test(line.color)?line.color:'#92c5cc';input.dataset.initial=input.value;input.setAttribute('aria-label',`${line.name} colour`);label.append(line.name,input);this.colors.append(label);}
     this.sync();if(!this.dialog.open)this.dialog.showModal();
   }

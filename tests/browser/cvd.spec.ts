@@ -1,4 +1,4 @@
-import { selectTheme } from './footer-actions';
+import { selectTheme,openGlobalSettings } from './footer-actions';
 import {test,expect,type Page}from '@playwright/test';
 import {addIndicator}from './indicator-actions';
 import {compactCvd}from '../../src/chart/cvd-model';
@@ -176,7 +176,7 @@ test('CVD pane reuses sources, separates visibility and membership, persists nam
   await expect.poll(()=>page.evaluate(()=>{
     const saved=JSON.parse(((window as any).__terminal?.workspaces ? JSON.stringify({version:8,layout:(window as any).__terminal.workspaces.active.layout}) : localStorage.getItem('basis.layout.v1'))!);return(Object.values(saved.layout.panels)as any[]).find(p=>p.contentComponent==='candle').params.indicators.find((i:any)=>i.definitionId==='native.multi-venue-cvd')?.settings.anchor;
   })).toBe('weekly');
-  await page.reload();await expect.poll(async()=>(await state(page))?.settings.anchor).toBe('weekly');
+  await page.reload();await page.waitForFunction(()=>Boolean((window as any).__terminal?.panels.size));await expect.poll(async()=>(await state(page))?.settings.anchor).toBe('weekly');
   expect((await state(page)).settings.groups[0].name).toBe('My flow basket');
   await page.setViewportSize({width:720,height:860});
   const narrowControls=panel.locator('.pane-indicator-host .pane-indicator-rows > .cvd-controls');
@@ -207,7 +207,7 @@ test('CVD global currency, crosshair, incomplete coverage and corrected history 
   test.setTimeout(90_000);const panel=await setup(page),pane=panel.locator('[data-cvd=true]');
   await expect.poll(async()=>(await state(page))?.segments).toBeGreaterThan(0);
   const subscriptions=await subscribeCount(page);
-  await page.getByRole('button',{name:'Global settings',exact:true}).click();
+  await openGlobalSettings(page);
   const global=page.getByRole('dialog',{name:'Global settings'});
   await global.getByLabel('Override indicator currencies').check();await global.getByLabel('Default display currency').selectOption('quote');await global.getByRole('button',{name:'Apply',exact:true}).click();
   await expect(panel.locator('.pane-indicator-host .cvd-controls .cvd-legend')).toContainText('USDT');expect(await subscribeCount(page)).toBe(subscriptions);
@@ -373,6 +373,7 @@ test('numeric panes show optional value grids, persist toggles and release remov
   await expect.poll(grids).toEqual([0]);expect(await subscribeCount(page)).toBe(subscriptions);
   await expect(panel.getByRole('button',{name:'Show value grid for Multi-Venue CVD',exact:true})).toHaveAttribute('aria-pressed','false');
   await page.reload();
+  await page.waitForFunction(()=>Boolean((window as any).__terminal?.panels.size));
   await expect(panel.getByRole('button',{name:'Show value grid for Multi-Venue CVD',exact:true})).toBeVisible();
   await expect.poll(grids).toEqual([0]);
   await panel.getByRole('button',{name:'Show value grid for Multi-Venue CVD',exact:true}).click();

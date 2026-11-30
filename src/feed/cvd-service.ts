@@ -1,8 +1,10 @@
 import { historyScheduler } from './history-scheduler';
-import { CVD_STEP,CVD_SOURCES,CVD_MAX_POINTS,CvdCalculation,validateCvdPayload,compatibleCvdSources,type CvdBucket,type CvdPayload,type CvdRequest,type CvdSource,type CvdSeries,type CvdEvent } from './cvd';
+import { CVD_STEP,CVD_MAX_POINTS,CvdCalculation,validateCvdPayload,compatibleCvdSources,nativeCvdInstruments,type CvdBucket,type CvdPayload,type CvdRequest,type CvdSource,type CvdDisplaySource,type CvdSeries,type CvdEvent } from './cvd';
 import type { ExecutionFeed } from './bybit-service';
+import type {NativeCvdSourcePool} from './native-cvd-source';
+import type {Listing} from '../market-identity';
 interface Source {payload?:CvdPayload;rows:Map<number,CvdBucket>;revision:number;abort?:AbortController;busy:boolean;next:number;release?:()=>void;recent:Set<string>}
-interface Client {id:string;request:CvdRequest;generation:number;calculations:Map<CvdSource,CvdCalculation>;pending:Map<CvdSource,CvdSeries>;inFlight?:number}
+interface Client {id:string;request:CvdRequest;generation:number;calculations:Map<CvdSource,CvdCalculation>;pending:Map<CvdDisplaySource,CvdSeries>;native:Map<string,()=>void>;lastRetry:number;inFlight?:number}
 function historyFailureMessage(error:unknown){
   const message=error instanceof Error?error.message:String(error);
   return /unexpected end of json input/i.test(message)?'Incomplete JSON response':message;
@@ -12,26 +14,39 @@ export class CvdService {
   private timer?:ReturnType<typeof setInterval>;private generation=0;private batch=0;private online=true;
   private fixture=false;
   constructor(private feeds:Partial<Record<'spot'|'perpetual'|CvdSource,ExecutionFeed>>,private emit:(e:CvdEvent)=>void,
-    private recorded:boolean,private request:typeof fetch=(...args)=>fetch(...args),private now=Date.now){}
+    private recorded:boolean,private request:typeof fetch=(...args)=>fetch(...args),private now=Date.now,private native?:NativeCvdSourcePool){}
   setFixture(value:boolean){this.fixture=value;}
   subscribe(id:string,request:CvdRequest) {
     this.unsubscribe(id);if(this.clients.size>=8)return;
-    const client:Client={id,request:{...request,sources:compatibleCvdSources(request.sources)},generation:++this.generation,calculations:new Map(),pending:new Map()};
+    const client:Client={id,request:{...request,sources:compatibleCvdSources(request.sources),nativeInstruments:nativeCvdInstruments(request.nativeInstruments)},generation:++this.generation,calculations:new Map(),pending:new Map(),native:new Map(),lastRetry:-Infinity};
     this.clients.set(id,client);
     for(const source of client.request.sources){
       client.calculations.set(source,new CvdCalculation(request));
       let state=this.sources.get(source);
-      if(!state){state={rows:new Map(),revision:0,busy:false,next:0,recent:new Set()};this.sources.set(source,state);
+      if(!state&&this.sources.size+(this.native?.activeSources??0)>=3){this.deliver(client,source,{...this.empty(source),status:'unavailable',message:'CVD source capacity reached; close another source, then Retry.'});continue;}
+      if(!state){this.native?.trimIdle(3-this.sources.size-1);state={rows:new Map(),revision:0,busy:false,next:0,recent:new Set()};this.sources.set(source,state);
         if(this.fixture)this.fixtureSource(source,state);
         else if(!this.recorded)this.directSource(source,state);
       }
       if(state.payload)this.deliver(client,source,{...state.payload,snapshot:true,buckets:[...state.rows.values()]});
     }
+    for(const instrument of client.request.nativeInstruments??[])this.bindNative(client,instrument);
     this.start();this.flush();
   }
-  unsubscribe(id:string){this.clients.delete(id);for(const [source,state]of this.sources)if(![...this.clients.values()].some(c=>c.request.sources.includes(source))){state.abort?.abort();state.release?.();this.sources.delete(source);}if(!this.clients.size&&this.timer){clearInterval(this.timer);this.timer=undefined;}}
+  unsubscribe(id:string){const c=this.clients.get(id);this.clients.delete(id);for(const release of c?.native.values()??[])release();for(const [source,state]of this.sources)if(![...this.clients.values()].some(c=>c.request.sources.includes(source))){state.abort?.abort();state.release?.();this.sources.delete(source);}if(!this.clients.size&&this.timer){clearInterval(this.timer);this.timer=undefined;}}
+  private bindNative(c:Client,instrument:Listing){
+    const source=instrument.id as CvdDisplaySource;
+    if(this.fixture||!this.native||!this.native.hasSource(source)&&this.sources.size+this.native.activeSources>=3){c.pending.set(source,{source,instrument:{...instrument},points:[],snapshot:true,removeBefore:0,coverage:{from:0,to:0,gaps:[]},status:'unavailable',message:this.fixture?'Native CVD is not provided by the selected fixture.':'Native CVD source unavailable or at capacity; close another source, then Retry.',asOf:0});return;}
+    const owner=this.native,release=owner.acquire(c.id,instrument,c.request,frame=>{
+      if(this.clients.get(c.id)!==c)return;
+      const next=c.pending.has(source)?owner.snapshot(c.id,source)??frame:frame;c.pending.set(source,!this.online?{...next,status:'stale'}:next);this.flush();
+    });c.native.set(source,release);
+  }
+  retry(id:string){const c=this.clients.get(id);if(!c||this.now()-c.lastRetry<1000)return;c.lastRetry=this.now();for(const m of c.request.nativeInstruments??[]){if(this.native?.has(id,m.id))this.native.retry(id);else{c.native.get(m.id)?.();this.bindNative(c,m);}}this.flush();}
   ack(id:string,generation:number,batch:number){const c=this.clients.get(id);if(c?.generation===generation&&c.inFlight===batch){c.inFlight=undefined;this.flush();}}
-  setOnline(value:boolean){this.online=value;for(const [source,s]of this.sources)if(!value){s.abort?.abort();if(s.payload)this.ingest(source,{...s.payload,snapshot:false,buckets:[],status:'stale',message:'Network offline; known contributions retained',asOf:this.now()});}else s.next=0;}
+  setOnline(value:boolean){this.online=value;for(const [source,s]of this.sources)if(!value){s.abort?.abort();if(s.payload)this.ingest(source,{...s.payload,snapshot:false,buckets:[],status:'stale',message:'Network offline; known contributions retained',asOf:this.now()});}else s.next=0;
+    if(!value)for(const c of this.clients.values())for(const m of c.request.nativeInstruments??[]){const frame=this.native?.snapshot(c.id,m.id);if(frame)c.pending.set(frame.source,{...frame,status:'stale',message:'Network offline; native observations retained.'});}this.flush();
+  }
   private start(){if(!this.timer)this.timer=setInterval(()=>this.tick(),250);this.tick();}
   private tick(){for(const [source,state]of this.sources)if(this.recorded&&!this.fixture&&this.online&&!state.busy&&this.now()>=state.next)void this.poll(source,state);this.flush();}
   private async poll(source:CvdSource,state:Source){

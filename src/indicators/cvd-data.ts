@@ -1,5 +1,5 @@
 import { duration, instrumentOf, type Candle, type Series } from '../feed/protocol';
-import { cvdAnchorAt, cvdDefaultColor, cvdSettings, type CvdEvent, type CvdRequest, type CvdSettings } from '../feed/cvd';
+import { cvdAnchorAt, cvdDefaultColor, cvdSettings, cvdIncluded, cvdUnit, type CvdEvent, type CvdRequest, type CvdSettings } from '../feed/cvd';
 import type { FeedClient } from '../feed/client';
 import { numericOutputContextId, numericOutputId, numericOutputSchemaId } from '../scripts/composition';
 import type { ChartNumericOutputRegistry, ChartNumericOutput } from '../scripts/output-registry';
@@ -58,7 +58,7 @@ export class CvdDataController {
     if (intervalChanged || contextChanged || groupMembershipChanged) this.contextRevision++;
     if (requestChanged) this.contextRevision++;
     const canRetainSourceHistory = contextChanged && !requestChanged
-      && instrumentOf(previousSeries).base === 'BTC' && instrumentOf(series).base === 'BTC';
+      && (!!nextSettings.nativeInstruments?.length||instrumentOf(previousSeries).base==='BTC'&&instrumentOf(series).base==='BTC');
     if (requestChanged || contextChanged && !canRetainSourceHistory) this.model.clear();
     this.model.derive(this.settings, this.settings.units);
     if(requestChanged||contextChanged||intervalChanged||groupsChanged)this.publishOutputs(true);
@@ -112,7 +112,7 @@ export class CvdDataController {
   }
 
   /** Read-only settings snapshot for shared pane chrome; data ownership stays in this controller. */
-  settingsSnapshot() { return { ...this.settings, sources: [...this.settings.sources], groups: this.settings.groups.map(group => ({ ...group, markets: [...group.markets] })), hidden: [...this.settings.hidden], colors: { ...this.settings.colors } }; }
+  settingsSnapshot() { return { ...this.settings, sources: [...this.settings.sources], ...(this.settings.nativeInstruments?{nativeInstruments:this.settings.nativeInstruments.map(m=>({...m}))}:{}), groups: this.settings.groups.map(group => ({ ...group, markets: [...group.markets] })), hidden: [...this.settings.hidden], colors: { ...this.settings.colors } }; }
 
   /** Current candle/execution projection for the shared Order Flow legend and crosshair. */
   readoutAt(time: number) {
@@ -122,19 +122,21 @@ export class CvdDataController {
       const point = this.model.value(line.id, time);
       return { id: line.id, name: line.name, value: point?.period === period ? point.value : null,
         partial: point?.period === period ? point.partial : false, hidden: this.settings.hidden.includes(line.id),
-        filtered: line.filtered, unit: unit.toUpperCase(), color: this.settings.colors[line.id] ?? (line.id === 'total' ? '' : cvdDefaultColor(line.id)) };
+        filtered: line.filtered, unit: cvdUnit(this.settings,unit)??'incompatible units', color: this.settings.colors[line.id] ?? (line.id === 'total' ? '' : cvdDefaultColor(line.id)) };
     });
   }
 
   coverageSummary() {
-    if (!this.settings.sources.length) return 'Choose at least one exchange.';
+    if (!cvdIncluded(this.settings).length) return 'Choose at least one exchange.';
+    if(!cvdUnit(this.settings,effectiveCurrency(this.settings.units)))return 'Selected sources use different units. Choose matching assets/currencies; no conversion is applied.';
     if (this.settings.mode === 'aggregations' && !this.settings.groups.length) return 'Choose an exchange group in Sources.';
-    const sources = this.settings.sources.map(source => this.model.sources.get(source));
+    const sources = cvdIncluded(this.settings).map(source => this.model.sources.get(source));
     if (sources.every(source => !source?.points.at(-1)?.available)) {
       return sources.some(source => source?.status === 'unavailable') ? 'Data unavailable.' : 'Waiting for data…';
     }
     if (sources.some(source => source?.status === 'stale')) return 'Some exchange data is delayed.';
-    if (sources.some(source => source?.status === 'unavailable' || !source) || sources.some(source => source?.points.at(-1)?.partial)) return 'Some data is missing.';
+    if (sources.some(source => source?.status === 'unavailable' || !source)) return 'Some data is missing.';
+    if(sources.some(source=>source?.points.at(-1)?.partial))return this.settings.nativeInstruments?.length?'Session observations only · no historical backfill.':'Some data is missing.';
     return '';
   }
 
@@ -143,11 +145,12 @@ export class CvdDataController {
   private notifyRecovery(){for(const listener of this.recoveryListeners)listener();}
   private retryPending=false;private lastRetry=-Infinity;
   historyRecovery(){
-    if(this.dead||!this.release||!this.feed.tieredCvdEnabled?.())return;
-    const sources=this.settings.sources.map(id=>this.model.sources.get(id));
+    if(this.dead||!this.release||!this.feed.tieredCvdEnabled?.()&&!this.settings.nativeInstruments?.length)return;
+    const sources=cvdIncluded(this.settings).map(id=>this.model.sources.get(id));
+    if(this.settings.nativeInstruments?.length&&!this.feed.tieredCvdEnabled?.()&&sources.every(s=>s?.status==='live'))return;
     const message=sources.map(s=>s?.message??'').filter(Boolean).join(' ');
     const limited=/capacity|limit|conflict|integrity|anchor is after/i.test(message);
-    const loading=this.retryPending||sources.some(s=>s?.status==='awaiting');
+    const loading=this.retryPending||sources.some(s=>!s||s.status==='awaiting');
     if(!loading&&!limited&&!this.coverageSummary())return;
     const generation=this.generation,viewportKey=this.historyViewportKey;
     return {label:'Retry CVD',loading,message:limited?'CVD history is limited or conflicted. Narrow the range or inspect source coverage.':loading?'CVD history is loading; displayed observations are retained.':this.coverageSummary(),
@@ -171,8 +174,10 @@ export class CvdDataController {
   }
 
   private syncSubscription() {
-    const supported = instrumentOf(this.series).base === 'BTC';
-    const key = this.dataDemand && supported && this.settings.sources.length
+    // Explicit native source profiles remain fixed across chart changes. Preserve
+    // the incumbent legacy BTC capability gate for configurations without one.
+    const supported=!!this.settings.nativeInstruments?.length||instrumentOf(this.series).base==='BTC';
+    const key = this.dataDemand && supported && cvdIncluded(this.settings).length
       ? requestKey(this.settings) : '';
     if (key === this.requestKey) return;
     if(this.release)this.subscriptionStops++;
@@ -185,7 +190,7 @@ export class CvdDataController {
       return;
     }
     const request: CvdRequest = { sources: [...this.settings.sources], anchor: this.settings.anchor,
-      origin: this.settings.origin, custom: this.settings.custom };
+      origin: this.settings.origin, custom: this.settings.custom,...(this.settings.nativeInstruments?{nativeInstruments:this.settings.nativeInstruments.map(m=>({...m}))}:{}) };
     this.subscriptionStarts++;
     this.release = this.feed.subscribeCvd(`cvd:${this.chartId}:${this.instanceId}`, request, event => {
       if (this.dead || generation !== this.generation || this.requestKey !== key) return;
@@ -266,7 +271,7 @@ export class CvdDataController {
 
 }
 
-function requestKey(settings: CvdSettings) { return JSON.stringify([settings.sources, settings.anchor, settings.origin, settings.custom]); }
+function requestKey(settings: CvdSettings) { return JSON.stringify([settings.sources, settings.nativeInstruments?.map(m=>[m.id,m.base,m.quote,m.settlement,m.quantityUnit??'base',m.deployer])??[], settings.anchor, settings.origin, settings.custom]); }
 function groupMembershipSignature(groups: CvdSettings['groups']) {
   const entries = groups.map(group => [group.id, [...group.markets].sort()] as const);
   return JSON.stringify(entries.sort((left, right) => left[0].localeCompare(right[0])));

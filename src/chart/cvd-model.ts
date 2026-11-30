@@ -1,16 +1,16 @@
-import { cvdAnchorAt, cvdValues, cvdSourceLabel, CVD_STEP, type CvdPoint,type CvdSeries,type CvdSettings } from '../feed/cvd';
+import { cvdAnchorAt, cvdValues, cvdIncluded, cvdUnit, cvdDisplaySourceLabel, CVD_STEP, type CvdPoint,type CvdSeries,type CvdSettings } from '../feed/cvd';
 import type { Candle } from '../feed/protocol';
 import {cvdAdd} from '../feed/cvd-exact-decimal';
 export interface CvdLinePoint {time:number;period:number;value:number|null;partial:boolean}
 export interface CvdLine {id:string;name:string;points:CvdLinePoint[];filtered:boolean;stepMs?:number}
 export interface CvdNumericProjection {
-  plotKey:string;title:string;unit:'BTC'|'USDT';sourceScope:string;values:(number|null)[];
+  plotKey:string;title:string;unit:string;sourceScope:string;values:(number|null)[];
   resets:{fromTime:number;reason:string}[];quality:'complete'|'partial'|'stale'|'unavailable';available:boolean;
 }
 export function cvdLowerBound<T>(rows:readonly T[],time:number,get:(row:T)=>number){let l=0,h=rows.length;while(l<h){const m=(l+h)>>>1;if(get(rows[m]!)<time)l=m+1;else h=m;}return l;}
 function cvdGroupKey(id:string){let hash=2166136261;for(const char of id)hash=Math.imul(hash^char.charCodeAt(0),16777619);return `${id.replace(/[^A-Za-z0-9]/g,'').slice(0,16)||'Group'}${(hash>>>0).toString(36)}`;}
-export function cvdNumericPlotKey(id:string,unit:'BTC'|'USDT'){
-  const suffix=unit==='BTC'?'Btc':'Usdt';
+export function cvdNumericPlotKey(id:string,unit:string){
+  const suffix=unit==='BTC'?'Btc':unit==='USDT'?'Usdt':`Unit${cvdGroupKey(unit)}`;
   if(id==='total')return `cvdTotal${suffix}`;
   if(id.startsWith('group:'))return `cvdGroup${cvdGroupKey(id.slice(6))}${suffix}`;
   const venue=id==='binance:spot'?'BinanceSpot':id==='binance:perpetual'?'BinancePerpetual':id==='bybit:perpetual'?'BybitPerpetual':`Source${cvdGroupKey(id)}`;
@@ -29,15 +29,16 @@ export class CvdPlotModel {
     this.sources.set(series.source,{...series,points:rows});
   }
   derive(settings:CvdSettings,unit:'btc'|'usdt'){
-    const key=JSON.stringify([settings.sources,settings.groups,settings.mode,settings.anchor,settings.origin,settings.custom,unit]);
+    const included=cvdIncluded(settings),denomination=cvdUnit(settings,unit);
+    const key=JSON.stringify([included,settings.nativeInstruments,settings.groups,settings.mode,settings.anchor,settings.origin,settings.custom,unit]);
     if(key!==this.key){this.first=-Infinity;this.key=key;this.dirtyTimes=true;}
     if(this.first===Infinity)return;
-    if(this.dirtyTimes){this.times=[...new Set(settings.sources.flatMap(source=>this.sources.get(source)?.points.map(p=>p.time)??[]))].sort((a,b)=>a-b);this.dirtyTimes=false;}
-    const wanted=['total',...(settings.mode==='venues'?settings.sources:settings.groups.map(g=>g.id))];
+    if(this.dirtyTimes){this.times=[...new Set(included.flatMap(source=>this.sources.get(source)?.points.map(p=>p.time)??[]))].sort((a,b)=>a-b);this.dirtyTimes=false;}
+    const wanted=['total',...(settings.mode==='venues'?included:settings.groups.map(g=>g.id))];
     for(const id of this.lines.keys())if(!wanted.includes(id))this.lines.delete(id);
     for(const id of wanted){
-      let line=this.lines.get(id);if(!line){line={id,name:id==='total'?'Total':settings.groups.find(g=>g.id===id)?.name??cvdSourceLabel(id),points:[],filtered:false};this.lines.set(id,line);}
-      const members=id==='total'?settings.sources:settings.sources.includes(id as CvdSettings['sources'][number])?[id]:settings.groups.find(g=>g.id===id)?.markets??[];
+      let line=this.lines.get(id);if(!line){line={id,name:id==='total'?'Total':settings.groups.find(g=>g.id===id)?.name??cvdDisplaySourceLabel(id,settings),points:[],filtered:false};this.lines.set(id,line);}
+      const members=id==='total'?included:included.includes(id as CvdSettings['sources'][number])?[id]:settings.groups.find(g=>g.id===id)?.markets??[];
       line.stepMs=Math.min(...members.map(source=>this.sources.get(source)?.stepMs??CVD_STEP));if(!Number.isFinite(line.stepMs))line.stepMs=CVD_STEP;
       line.points.splice(cvdLowerBound(line.points,this.first,p=>p.time));
     }
@@ -45,16 +46,16 @@ export class CvdPlotModel {
     for(let index=start;index<this.times.length;index++){
       const time=this.times[index]!,period=cvdAnchorAt(time-1,settings);
       const values=new Map<string,{value:number;text?:string;observed:boolean;partial:boolean}>();
-      for(const source of settings.sources){
+      for(const source of included){
         const points=this.sources.get(source)?.points??[];let at=cvdLowerBound(points,time,p=>p.time);
         if(points[at]?.time!==time)at--;
-        const p=points[at];if(!p||p.period!==period||!p.available)continue;
+        const p=points[at];if(!denomination||!p||p.period!==period||!p.available)continue;
         const text=unit==='btc'?p.baseText:p.quoteText,observed=(p.observed||text!==undefined&&p.available)&&p.time===time;
         values.set(source,{value:unit==='btc'?p.base:p.quote,text,observed,partial:p.partial});
         if(settings.mode==='venues')this.lines.get(source)?.points.push({time,period,value:observed?(unit==='btc'?p.base:p.quote):null,partial:p.partial});
       }
-      const result=cvdValues(settings.sources,values,settings.groups);
-      const stale=settings.sources.some(id=>{const source=this.sources.get(id);return !source||source.status!=='live'&&time>source.coverage.to;});
+      const result=cvdValues(included,values,settings.groups);
+      const stale=included.some(id=>{const source=this.sources.get(id);return !source||source.status!=='live'&&time>source.coverage.to;});
       this.lines.get('total')!.points.push({time,period,value:result.total.value,partial:result.total.partial||stale});
       if(settings.mode==='aggregations')for(const group of result.groups){
         const line=this.lines.get(group.id)!;line.name=group.name;line.filtered=group.filtered;
@@ -69,25 +70,27 @@ export class CvdPlotModel {
   /** Stable native numeric outputs, projected only onto the host candle timeline. */
   projectNumericOutputs(settings:CvdSettings,candles:readonly Candle[],intervalMs:number,now:number):CvdNumericProjection[]{
     if(!Number.isSafeInteger(intervalMs)||intervalMs<=0)return [];
+    const included=cvdIncluded(settings);
     const host=candles.slice(-5_000);
-    const configured=[{id:'total',name:'Total',markets:[...settings.sources],scope:'cvd:included-sources'},
-      ...settings.sources.map(id=>({id,name:cvdSourceLabel(id),markets:[id],scope:`cvd:venue:${id}`})),
+    const configured=[{id:'total',name:'Total',markets:[...included],scope:'cvd:included-sources'},
+      ...included.map(id=>({id,name:cvdDisplaySourceLabel(id,settings),markets:[id],scope:`cvd:venue:${id}`})),
       ...settings.groups.map(group=>({id:`group:${group.id}`,name:group.name,markets:group.markets,scope:`cvd:group:${group.id}`}))];
     const projections:CvdNumericProjection[]=[];
-    for(const unit of ['BTC','USDT'] as const)for(const line of configured){
+    for(const dimension of ['btc','usdt'] as const)for(const line of configured){
+      const unit=cvdUnit(settings,dimension,line.markets);if(!unit)continue;
       const values:(number|null)[]=Array(host.length).fill(null),resets:{fromTime:number;reason:string}[]=[];
       let previousPeriod:number|undefined,previousPartial=false,partial=false,stale=false,available=false;
       for(let index=0;index<host.length;index++){
         const candle=host[index]!,end=candle.t+intervalMs;
         const samples=new Map<string,{value:number;text?:string;period:number;partial:boolean;stale:boolean}>();
-        for(const source of settings.sources){
-          const series=this.sources.get(source),sample=series&&projectSourcePoint(series,candle,end,now,settings,unit);
+        for(const source of included){
+          const series=this.sources.get(source),sample=series&&projectSourcePoint(series,candle,end,now,settings,dimension);
           if(sample)samples.set(source,sample);
           if(series?.status==='stale')stale=true;
         }
         let value:number|null=null,isPartial=false,period=cvdAnchorAt((candle.closed?end:Math.min(end,now))-1,settings);
         if(line.id==='total'||line.id.startsWith('group:')){
-          const ids=line.markets.filter(id=>settings.sources.includes(id as CvdSettings['sources'][number]));
+          const ids=line.markets.filter(id=>included.includes(id as CvdSettings['sources'][number]));
           let sum=0,text='0',exact=true,hasValue=false;
           for(const id of ids){const sample=samples.get(id);if(!sample){isPartial=true;continue;}
             sum+=sample.value;if(sample.text!==undefined)text=cvdAdd(text,sample.text);else exact=false;hasValue=true;isPartial||=sample.partial;period=sample.period;stale||=sample.stale;}
@@ -106,8 +109,8 @@ export class CvdPlotModel {
         partial||=isPartial;previousPeriod=period;previousPartial=isPartial;
       }
       const configuredHere=line.id==='total'||line.id.startsWith('group:')
-        ? line.markets.some(id=>settings.sources.includes(id as CvdSettings['sources'][number]))
-        : settings.sources.includes(line.id as CvdSettings['sources'][number]);
+        ? line.markets.some(id=>included.includes(id as CvdSettings['sources'][number]))
+        : included.includes(line.id as CvdSettings['sources'][number]);
       projections.push({plotKey:cvdNumericPlotKey(line.id,unit),title:`CVD · ${line.name} (${unit})`,unit,sourceScope:line.scope,
         values,resets,available:available&&configuredHere,
         quality:!available||!configuredHere?'unavailable':stale?'stale':partial?'partial':'complete'});
@@ -118,7 +121,7 @@ export class CvdPlotModel {
   clear(){this.sources.clear();this.lines.clear();this.first=-Infinity;this.times=[];this.dirtyTimes=true;this.key='';}
 }
 
-function projectSourcePoint(series:CvdSeries,candle:Candle,candleEnd:number,now:number,settings:CvdSettings,unit:'BTC'|'USDT'){
+function projectSourcePoint(series:CvdSeries,candle:Candle,candleEnd:number,now:number,settings:CvdSettings,unit:'btc'|'usdt'){
   if(!candle.closed&&now<candle.t)return undefined;
   const end=candle.closed?candleEnd:Math.min(candleEnd,now);
   const upper=cvdLowerBound(series.points,end,p=>p.time);
@@ -134,8 +137,8 @@ function projectSourcePoint(series:CvdSeries,candle:Candle,candleEnd:number,now:
   const from=point.time<=end?point.time:candle.t;
   const gap=series.coverage.gaps.some(item=>item.from<end&&item.to>from);
   const coverageConfirmed=series.status==='live'?series.asOf>=end:series.coverage.to>=end;
-  const text=unit==='BTC'?point.baseText:point.quoteText,partial=point.partial||!point.observed&&text===undefined||gap||!coverageConfirmed;
-  return {value:unit==='BTC'?point.base:point.quote,text,period,partial,stale:series.status==='stale'};
+  const text=unit==='btc'?point.baseText:point.quoteText,partial=point.partial||!point.observed&&text===undefined||gap||!coverageConfirmed;
+  return {value:unit==='btc'?point.base:point.quote,text,period,partial,stale:series.status==='stale'};
 }
 
 function pushReset(resets:{fromTime:number;reason:string}[],fromTime:number,reason:string){
