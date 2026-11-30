@@ -1,0 +1,216 @@
+{
+  "checkedAt": "2026-11-30T07:32:28.171Z",
+  "origin": "https://sd-fn-01.tailc14e8b.ts.net:8443",
+  "releaseId": "f072a030974fcfa626144ece3bf93be761e07d63-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+  "frontend": {
+    "repository": "wenGravitas/iqterminal",
+    "commit": "f072a030974fcfa626144ece3bf93be761e07d63"
+  },
+  "backend": {
+    "repository": "wenGravitas/iqterminal-server",
+    "commit": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73"
+  },
+  "diagnostics": false,
+  "fixture": false,
+  "bookBefore": {
+    "instrument": {
+      "venue": "lighter",
+      "product": "perpetual",
+      "sector": "Other",
+      "native": "0",
+      "base": "ETH",
+      "quote": "USD",
+      "settlement": "USDC",
+      "name": "ETH",
+      "status": "active",
+      "quantityDecimals": 4,
+      "tickSize": 0.01,
+      "deployer": "lighter",
+      "id": "lighter:perpetual:0:USDC"
+    },
+    "columns": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "state": "live",
+        "cursor": 29362549140,
+        "rows": 160,
+        "quantityUnit": "ETH",
+        "notionalUnit": "USD",
+        "bestBid": "1667.08",
+        "bestAsk": "1667.18"
+      }
+    ]
+  },
+  "bookAfter": {
+    "instrument": {
+      "venue": "lighter",
+      "product": "perpetual",
+      "sector": "Other",
+      "native": "0",
+      "base": "ETH",
+      "quote": "USD",
+      "settlement": "USDC",
+      "name": "ETH",
+      "status": "active",
+      "quantityDecimals": 4,
+      "tickSize": 0.01,
+      "deployer": "lighter",
+      "id": "lighter:perpetual:0:USDC"
+    },
+    "columns": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "state": "live",
+        "cursor": 29362549603,
+        "rows": 160,
+        "quantityUnit": "ETH",
+        "notionalUnit": "USD",
+        "bestBid": "1667.09",
+        "bestAsk": "1667.18"
+      }
+    ]
+  },
+  "sockets": {
+    "opened": 1,
+    "closed": 1
+  },
+  "prints": [
+    "10:32:15.440LighterPerpB1667.170.0003 ETH0.500151 USD",
+    "10:32:15.293LighterPerpS1667.050.0005 ETH0.833525 USD",
+    "10:32:15.047LighterPerpB1667.171.1997 ETH2K USD",
+    "10:32:15.047LighterPerpB1667.211.0455 ETH1.7K USD",
+    "10:32:12.550LighterPerpB1667.180.3075 ETH512.65785 USD"
+  ],
+  "history": {
+    "type": "snapshot",
+    "key": "lighter:perpetual:0:USDC:0:1m",
+    "count": 500,
+    "first": {
+      "t": 1795993980000,
+      "o": 1627.4,
+      "h": 1627.51,
+      "l": 1624.96,
+      "c": 1625.56,
+      "v": 121.79870000000008,
+      "revision": 0,
+      "closed": true
+    },
+    "last": {
+      "t": 1796023920000,
+      "o": 1667.09,
+      "h": 1667.46,
+      "l": 1666.06,
+      "c": 1666.17,
+      "v": 76.76879999999998,
+      "revision": 0,
+      "closed": false
+    }
+  },
+  "live": {
+    "type": "patch",
+    "key": "lighter:perpetual:0:USDC:0:1m",
+    "count": 2,
+    "first": {
+      "t": 1796023860000,
+      "o": 1668.18,
+      "h": 1668.19,
+      "l": 1666.92,
+      "c": 1667.08,
+      "v": 113.4015000000001,
+      "revision": 1796023946416,
+      "closed": true
+    },
+    "last": {
+      "t": 1796023920000,
+      "o": 1667.09,
+      "h": 1667.46,
+      "l": 1666.06,
+      "c": 1666.23,
+      "v": 82.54499999999997,
+      "revision": 1796023946416,
+      "closed": false
+    }
+  },
+  "predeploymentQualification": {
+    "origin": "http://127.0.0.1:4186",
+    "releaseId": "f072a030974fcfa626144ece3bf93be761e07d63-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+    "diagnostics": false,
+    "fixture": false,
+    "sockets": {
+      "opened": 1,
+      "closed": 1
+    },
+    "history": {
+      "type": "snapshot",
+      "key": "lighter:perpetual:0:USDC:0:1m",
+      "count": 500,
+      "first": {
+        "t": 1795993800000,
+        "o": 1630.47,
+        "h": 1630.9,
+        "l": 1628.67,
+        "c": 1629.29,
+        "v": 61.12969999999999,
+        "revision": 0,
+        "closed": true
+      },
+      "last": {
+        "t": 1796023740000,
+        "o": 1668.67,
+        "h": 1668.67,
+        "l": 1668.67,
+        "c": 1668.67,
+        "v": 0.0349,
+        "revision": 0,
+        "closed": false
+      }
+    },
+    "live": {
+      "type": "patch",
+      "key": "lighter:perpetual:0:USDC:0:1m",
+      "count": 2,
+      "first": {
+        "t": 1796023680000,
+        "o": 1668.43,
+        "h": 1668.69,
+        "l": 1668.14,
+        "c": 1668.62,
+        "v": 156.2987,
+        "revision": 1796023745619,
+        "closed": true
+      },
+      "last": {
+        "t": 1796023740000,
+        "o": 1668.67,
+        "h": 1668.67,
+        "l": 1668.6,
+        "c": 1668.6,
+        "v": 0.9508000000000001,
+        "revision": 1796023745619,
+        "closed": false
+      }
+    }
+  },
+  "deployment": {
+    "releaseId": "f072a030974fcfa626144ece3bf93be761e07d63-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+    "frontendImage": "iqterminal-staging-web:f072a030974fcfa626144ece3bf93be761e07d63-8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+    "frontendImageId": "sha256:4160ed9d5448648bbc44113411394c563dadc6893132feb1ae0098ae3050a1a7",
+    "backendRuntimeBase": "iqterminal-personal:8a13e9d",
+    "backendRuntimeBaseImageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+    "backendMainSource": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+    "container": "iqterminal-web-f072a030974f-4180",
+    "loopbackPort": 4180,
+    "httpsPort": 8443,
+    "url": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+    "health": "passed",
+    "deployedAt": "2026-11-30T08:30:24+01:00"
+  },
+  "containerPreservation": {
+    "beforeCount": 44,
+    "unchanged": 43,
+    "retiredOlderRollback": "iqterminal-web-62963c291ecc-4181",
+    "retainedPreviousActive": "iqterminal-web-6062e027417a-4185",
+    "beforeInventorySha256": "e4978af390ec5accbd2203faf36d08f45b7b8ff93657c6f16a250c9ac0066cb6",
+    "afterInventorySha256": "5c5234af83ba47cc80956e3e8bcb24aaf1f9313232cf0111644fbfd05868cd57"
+  }
+}

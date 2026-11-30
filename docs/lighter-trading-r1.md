@@ -1,17 +1,17 @@
 # Lighter trading R1 integration
 
-The previously qualified market-data/read-only release is deployed. Later order-book and execution/ticker work remains on dev; real authenticated execution qualification is incomplete.
+The qualified Lighter native book/ticker market-data increment is merged and deployed. Real authenticated execution qualification and native study coverage remain incomplete.
 
 ## Current qualification boundary
 
-- Deployed product: `6062e027417a398af7722fba4ace08dc8af3b321` (includes authenticated stream integration and graceful signer drain, plus `12abe4f` admission fix). Later evidence/documentation commits do not change this artifact.
+- Deployed product: `f072a030974fcfa626144ece3bf93be761e07d63`, backend `8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`, diagnostics disabled. The immutable bundle passed loopback and deployed private-HTTPS acceptance with genuine ETH books/prints and 500 historical candles followed by live updates. Rollback target `6062e02` remains running.
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
 - Latest tested production code: `f66901bfca852c13dd69b6a976140dc12deb3e3c`; public-probe/evidence follow-up `ab9ea9b3dd1a1da8d87edb4a59095d150417b934` changes no product code. Full suite: 1,988 passed, one expected failure, four existing skips; both build modes/typechecks passed. Native ticker/book ownership passed genuine direct and staging-backed discovery checks. The previously blocked broader bubble workflow now passes, including a narrow-plot Latest fix; details below.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
 - Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. Current read-only check reports it inactive and port 4173 unbound; it was not started in this increment.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
-- Latest recorded private deployment is `6062e02`, with unchanged backend `8a13e9d`; subsequent dev work has not been promoted. Earlier release/rollback details below are chronological evidence. Do not enable mainnet execution from fixture results.
+- Private deployment: `https://sd-fn-01.tailc14e8b.ts.net:8443/`. Product source is `f072a03`; subsequent production-test/evidence/handoff commits do not alter runtime code. Remaining implementation includes native footprint/delta/CVD/OI coverage: the incumbent generic chart-depth capability still admits Binance BTC only. Do not infer those study capabilities from the new Lighter book or execution feed.
 
 ## Inputs and release boundary
 
@@ -1009,3 +1009,82 @@ Remaining release work includes the guarded clean-revision/immutable-artifact
 promotion audit. External funded testnet, authenticated mainnet account/fee/key
 checks and foreground Pi acceptance remain unresolved; public widget checks do
 not satisfy those requirements. Mainnet mutation gates remain locked.
+
+
+### Qualified market-data promotion and deployment
+
+Qualified public-data/read-only source was fast-forwarded from main `6062e02` to
+`f072a030974fcfa626144ece3bf93be761e07d63`, without switching the shared dev
+checkout. No open frontend PR existed; the unrelated backend raw-OI PR #1 was
+excluded. Backend main/GitHub main remain `8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`.
+No release tag was created or overwritten.
+
+Nine local artifact files were SHA-256 inventoried and temporarily preserved in
+stash `8f3dfc609bd09e889adb85969e980fcaa789a849` for the clean-build guard. Every
+file was restored byte-for-byte and rechecked after deployment; the backup stash
+was retained. Existing unrelated worktrees/branches were left untouched.
+
+`pnpm build:staging:production -- --backend-sha
+8a13e9da93b895f8f6dc94cb8cd44d09485d2b73` passed its clean-tree, aligned pushed
+main/dev, backend-main and type/build guards under Node 22.22.0 / pnpm 10.18.1.
+The immutable release has 30 assets / 22 precompressed assets, diagnostics false,
+staging data mode and the incumbent history-tile selection. No integrity gate or
+resource bound was relaxed. Product source is unchanged from tested `f66901b`;
+`f072a03` adds only a production acceptance test after the later evidence/docs.
+
+Before deploying, the exact immutable runtime/dist was served on loopback 4186
+against the actual production public-data gateways through isolated 18910/18911
+forwards. The diagnostics-off browser checked that `window.__terminal` was absent,
+then used the normal Add Widget, market filters and chart-header controls. Genuine
+ETH native ID 0 observations verified live books/prints, one shared socket and
+last-consumer cleanup, 500 native historical OHLCV candles and a subsequent live
+candle update. It passed in 46.4s. Initial test setup was corrected to unwrap the
+existing release envelope and select venue/product filters before locating a row
+in the virtualized full catalogue; no production code changed for these fixes.
+
+`pnpm deploy:staging:release <immutable-release-directory>` passed checksum,
+image/runtime ownership, candidate health, exact release and private HTTPS gates.
+The deployed release identity is:
+
+- Frontend: `f072a030974fcfa626144ece3bf93be761e07d63`.
+- Backend: `8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`.
+- Image: `sha256:4160ed9d5448648bbc44113411394c563dadc6893132feb1ae0098ae3050a1a7`.
+- Container: `iqterminal-web-f072a030974f-4180`, loopback 4180 / private HTTPS 8443.
+- Rollback: `6062e02`, retained container `iqterminal-web-6062e027417a-4185`.
+
+The same production public browser test passed against the deployed HTTPS origin
+in 52.1s, including correct ETH/USD book units and all socket lifecycle assertions.
+It loaded 500 candles; the last candle's native close changed from 1666.17 to
+1666.23 and base volume from 76.7688 to 82.545 (normalized Float64 values in the
+receipt). An initial five-second cold-start assertion stopped while the normal
+workspace was opening; the standard bounded 30-second initialization wait then
+passed the unchanged functional/data assertions. This is headless Pi evidence,
+not a foreground latency/FPS acceptance or a five-second startup claim.
+
+Command: `IQ_LIGHTER_PRODUCTION_PUBLIC=1
+PLAYWRIGHT_BASE_URL=https://sd-fn-01.tailc14e8b.ts.net:8443 pnpm exec playwright test
+tests/browser/lighter-production-public.spec.ts`. The opt-in test is skipped in
+ordinary runs; it never supplies fixtures. Typecheck passed again after the test
+setup corrections (`88a372d`); those changes affect no runtime source. Receipts
+and screenshot: [production observations](../../artifacts/lighter-production-public.json),
+[production UI](../../artifacts/lighter-production-public.png).
+
+Post-deployment checks preserved 43 of 44 incumbent container identities. The
+only retired container was the expected older rollback frontend
+`iqterminal-web-62963c291ecc-4181`; the previously active frontend remains running.
+Collection is live, disk pause false, prepared-history backlog empty, error empty,
+and pinned archive caught up. No collector, retention, storage, signing config,
+credentials or live feature flags were changed. The two earlier unrelated failed
+maintenance units remain separately recorded. Temporary qualification server
+4186 and its 18910/18911 forwards were stopped; the existing direct client 5173
+and staging client 5188/split tunnels were preserved.
+
+For public data, refresh the private IQ page. Use the chart header to select
+Lighter/ETH; Add Widget → Order Book → Sources → Select Lighter market; Add Widget
+→ Trade Ticker → Lighter-logo action selects its exact native execution market.
+These are session prints and bounded live depth, not reconstructed historical
+order flow. Native footprint/delta/CVD/OI integration remains uncompleted work
+under the full goal, rather than an external-credential limitation. Both documented
+private credential environment files were still absent when checked by existence
+only. Real testnet acceptance, authenticated mainnet account/tier/fee/key checks
+and foreground Pi measurements remain unqualified. Mainnet mutations stay locked.
