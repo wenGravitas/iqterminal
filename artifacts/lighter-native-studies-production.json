@@ -1,0 +1,234 @@
+{
+  "checkedAt": "2026-11-30T12:25:45.148Z",
+  "origin": "https://sd-fn-01.tailc14e8b.ts.net:8443",
+  "frontend": {
+    "repository": "wenGravitas/iqterminal",
+    "commit": "8ce0bcbb3de07b421a8c9edc233edf601d5322e1"
+  },
+  "backend": {
+    "repository": "wenGravitas/iqterminal-server",
+    "commit": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73"
+  },
+  "diagnostics": false,
+  "fixture": false,
+  "errors": [],
+  "btcRequests": 0,
+  "observed": {
+    "cvd": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "status": "live",
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "last": {
+          "time": 1796041560000,
+          "period": 1795996800000,
+          "base": 0.0908,
+          "quote": 149.909892,
+          "observed": false,
+          "available": true,
+          "partial": true,
+          "reset": true,
+          "baseText": "0.0908",
+          "quoteText": "149.909892"
+        }
+      },
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "status": "live",
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "last": {
+          "time": 1796041560000,
+          "period": 1795996800000,
+          "base": -1.5106,
+          "quote": -2493.905424,
+          "observed": false,
+          "available": true,
+          "partial": true,
+          "reset": true,
+          "baseText": "-1.5106",
+          "quoteText": "-2493.905424"
+        }
+      },
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "status": "live",
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "last": {
+          "time": 1796041560000,
+          "period": 1795996800000,
+          "base": -1.6014,
+          "quote": -2643.811684,
+          "observed": false,
+          "available": true,
+          "partial": true,
+          "reset": true,
+          "baseText": "-1.6014",
+          "quoteText": "-2643.811684"
+        }
+      },
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "status": "live",
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "last": {
+          "time": 1796041560000,
+          "period": 1795996800000,
+          "base": -2.207,
+          "quote": -3643.63306,
+          "observed": false,
+          "available": true,
+          "partial": true,
+          "reset": true,
+          "baseText": "-2.207",
+          "quoteText": "-3643.63306"
+        }
+      }
+    ],
+    "oi": [
+      {
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "status": {
+          "state": "live",
+          "message": "Reported OI USD notional · session observations only; no backfill",
+          "lastUpdate": 1796041542926
+        },
+        "count": 1,
+        "last": {
+          "instrumentId": "lighter:perpetual:0:USDC",
+          "profileKey": "[\"lighter:perpetual:0:USDC\",\"ETH\",\"USD\",\"USDC\",\"base\",\"lighter\"]",
+          "venue": "lighter",
+          "market": "perpetual",
+          "nativeSymbol": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "units": "USD",
+          "measurement": "reported-usd-notional",
+          "source": "lighter:market_stats:open_interest_usd",
+          "sourceTimeMs": 1796041542710,
+          "observedAtMs": 1796041542926,
+          "sourceTimeQuality": "api-frame-generation-ms",
+          "epoch": 1,
+          "value": 98684531.965316,
+          "valueDecimal": "98684531.965316",
+          "quality": "valid",
+          "gapBefore": true
+        }
+      },
+      {
+        "instrument": {
+          "venue": "lighter",
+          "product": "perpetual",
+          "sector": "Other",
+          "native": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "name": "ETH",
+          "status": "active",
+          "quantityDecimals": 4,
+          "tickSize": 0.01,
+          "deployer": "lighter",
+          "id": "lighter:perpetual:0:USDC"
+        },
+        "status": {
+          "state": "live",
+          "message": "Reported OI USD notional · session observations only; no backfill",
+          "lastUpdate": 1796041543382
+        },
+        "count": 1,
+        "last": {
+          "instrumentId": "lighter:perpetual:0:USDC",
+          "profileKey": "[\"lighter:perpetual:0:USDC\",\"ETH\",\"USD\",\"USDC\",\"base\",\"lighter\"]",
+          "venue": "lighter",
+          "market": "perpetual",
+          "nativeSymbol": "0",
+          "base": "ETH",
+          "quote": "USD",
+          "settlement": "USDC",
+          "units": "USD",
+          "measurement": "reported-usd-notional",
+          "source": "lighter:market_stats:open_interest_usd",
+          "sourceTimeMs": 1796041543026,
+          "observedAtMs": 1796041543382,
+          "sourceTimeQuality": "api-frame-generation-ms",
+          "epoch": 1,
+          "value": 98678709.296096,
+          "valueDecimal": "98678709.296096",
+          "quality": "valid",
+          "gapBefore": false
+        }
+      }
+    ]
+  }
+}
