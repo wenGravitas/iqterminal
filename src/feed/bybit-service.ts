@@ -2,7 +2,7 @@ import { parseBybitTrades } from './bybit';
 import type { NormalizedExecution } from './footprint';
 import type { Status } from './protocol';
 export type ExecutionConsumer = (trades: readonly NormalizedExecution[], status: Status, liveSince: number) => void;
-export interface ExecutionFeed { subscribeExecutions(id: string, consumer: ExecutionConsumer): () => void }
+export interface ExecutionFeed { subscribeExecutions(id: string, consumer: ExecutionConsumer): () => void; retry?():void }
 export interface BybitTransport { socket(url:string):WebSocket; now():number }
 /** One demand-owned linear public socket shared by the ticker and direct CVD. */
 export class BybitExecutionService implements ExecutionFeed {

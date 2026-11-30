@@ -1,3 +1,4 @@
+import {publicJSON} from './public-request';
 import { supportsDepth, canonicalFootprintRowPrice, canonicalSeries, duration, footprintTicksForPrice, marketOf, validFootprintRowPrice, type Event, type FootprintBar, type FootprintRowTicks, type FootprintStatus, type Interval, type Market, type Series } from './protocol';
 import { footprintAnalysisSourceKey, type FootprintAnalysisSummary } from './protocol';
 import { directFootprintAnalysisSummary, MAX_FOOTPRINT_ANALYSIS_SUMMARIES } from '../chart/footprint-delta-flips';
@@ -14,8 +15,8 @@ const AGG_TRADE_SOCKET: Record<Market,string> = {
   spot: 'wss://stream.binance.com:9443/ws/btcusdt@aggTrade',
 };
 const EXCHANGE_INFO: Record<Market,string> = {
-  perpetual: 'https://fapi.binance.com/fapi/v1/exchangeInfo?symbol=BTCUSDT',
-  spot: 'https://api.binance.com/api/v3/exchangeInfo?symbol=BTCUSDT',
+  perpetual: '/fapi/v1/exchangeInfo?symbol=BTCUSDT',
+  spot: '/api/v3/exchangeInfo?symbol=BTCUSDT',
 };
 const STALE_AFTER_MS = 15_000;
 const MAX_ACTIVE_GROUPS = 8;
@@ -32,9 +33,7 @@ export interface FootprintTransport {
 
 const browserTransport: FootprintTransport = {
   async metadata(signal, market = 'perpetual') {
-    const response = await fetch(EXCHANGE_INFO[market], { signal });
-    if (!response.ok) throw new Error(`Binance ${market} exchangeInfo HTTP ${response.status}`);
-    return response.json();
+    return publicJSON('binance',market,EXCHANGE_INFO[market],signal);
   },
   socket: url => new WebSocket(url),
   now: Date.now,

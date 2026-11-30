@@ -84,3 +84,11 @@ Bybit BTCUSDT linear perpetual is selectable in ticker markets and alert scope. 
 Ticker hover rays now carry the same price-axis tag styling as saved rays and positioning-zone boundaries. Hover and saved captions use a 12px venue icon and compact venue/market badge (`BN[P]`, `BN[S]`, `HL[P]`, `BY[P]`) near the right end. The saved ray's editable text retains the full execution details.
 
 Automatic ray captions are reduced to the venue icon, badge and execution amount (`BN[P] 0.25 BTC`, for example), using the chart's effective base/quote preference. Saved rays retain base quantity and reported quote notional, so currency changes affect presentation only. Older generated ray text can supply retained amounts when available; full editable execution details stay in the drawing settings.
+
+### Connection recovery
+
+Binance spot/perpetual and Bybit ticker failures now expose the same Retry control as native Lighter tickers. Retry retains displayed prints, restarts only unhealthy selected sources, and is bounded to one attempt per second per widget and shared feed; a healthy source in a combined ticker is left running. The worker uses the incumbent execution feed's retry owner rather than creating another connection. Reconnect gaps remain explicit and session prints are not backfilled.
+
+Binance tick-size discovery uses the existing public-market request routing: development/staging builds use the same-origin public proxy; direct production builds retain public venue routing. Tick-size validation, deadlines, shared execution sockets and transport caps remain intact.
+
+Verification on Pi / Node 22.22.0: the legacy-retry regression failed before the change, then passed; existing ticker/native-pool/footprint suites and a proxy-routing regression passed. Isolated Chromium verified Retry visibility, retained rows and new prints after recovery. An independent diagnostics-off installed-production probe received genuine BTC perpetual prints (500 raw / 100 matching retained), with the existing venue socket. That public-data probe preceded this patch: it demonstrates recovery of the reported connection, not deployment of this change or identification of the user's saved ticker state.

@@ -282,7 +282,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='ticker-subscribe'){tickers.subscribe(c.id,c.config,c.configRevision);return;}
   if(c.type==='ticker-update'){tickers.update(c.id,c.config,c.configRevision);return;}
   if(c.type==='ticker-unsubscribe'){tickers.unsubscribe(c.id);return;}
-  if(c.type==='ticker-retry'){tickers.retryNative(c.id);return;}
+  if(c.type==='ticker-retry'){tickers.retry(c.id);return;}
   if(c.type==='ticker-ack'){tickers.ack(c.id,c.generation,c.batchId);return;}
   if(c.type==='fixture'&&fixture){clearInterval(burst);if(c.rate>0)burst=setInterval(()=>{
     const entries=[...service.entries.values()];if(!entries.length)return;

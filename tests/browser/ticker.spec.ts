@@ -168,3 +168,14 @@ test('hidden prints cannot evict an already printed matching trade',async({page}
   await worker.evaluate(()=>(self as any).__tradeFixture.emit(2));await expect(row).toHaveCount(2);await expect(row.last()).toHaveAttribute('data-execution-id',id!);
   await ticker.getByRole('button',{name:'Pause',exact:true}).click();await worker.evaluate(()=>(self as any).__tradeFixture.emit(3));await page.waitForTimeout(350);await expect(row).toHaveCount(2);await ticker.getByRole('button',{name:'Return to live'}).click();await expect(row).toHaveCount(3);expect(errors).toEqual([]);
 });
+
+test('legacy ticker exposes Retry and retains prints through connection recovery',async({page})=>{
+ const worker=await installTradeFixture(page);await addWidget(page,'Trade Ticker');const ticker=page.locator('.trade-ticker').first(),rows=ticker.locator('.ticker-row');
+ await expect.poll(()=>worker.evaluate(()=>(self as any).__tradeFixture.active)).toBe(1);
+ await worker.evaluate(()=>(self as any).__tradeFixture.emit(1));await expect(rows).toHaveCount(1);
+ await worker.evaluate(()=>(self as any).__tradeFixture.socket.onerror?.());
+ await expect(ticker.getByRole('button',{name:'Retry',exact:true})).toBeVisible();
+ await ticker.getByRole('button',{name:'Retry',exact:true}).click();
+ await expect.poll(()=>worker.evaluate(()=>(self as any).__tradeFixture.sockets)).toBe(2);await expect(rows).toHaveCount(1);
+ await worker.evaluate(()=>(self as any).__tradeFixture.emit(2));await expect(rows).toHaveCount(2);await expect(ticker.locator('.ticker-status')).toContainText('live');
+});

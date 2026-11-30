@@ -88,3 +88,16 @@ it('keeps paused matching rows independent and rebuilds only on explicit display
   // Lowering the filter reuses recent raw history, without duplicate retained overlap.
   const lower={...config,displayMinimum:0};const visible=tape.visible(lower);expect(visible).toHaveLength(100);expect(new Set(visible.map(r=>r.execution.executionId)).size).toBe(100);expect(visible[0]).toBe(next);
 });
+
+it('retries exhausted legacy feeds without clearing retained prints or restarting healthy shared feeds',()=>{
+ vi.useFakeTimers();let clock=now;const callbacks=new Map<string,Function>(),retry=vi.fn(),healthyRetry=vi.fn();
+ const failed={subscribeExecutions:(id:string,cb:Function)=>{callbacks.set(id,cb);cb([],{state:'failed',message:'Automatic retries exhausted',lastUpdate:0},0);return()=>callbacks.delete(id);},retry};
+ const healthy={subscribeExecutions:(_id:string,cb:Function)=>{cb([],{state:'live',message:'live',lastUpdate:clock},0);return()=>{};},retry:healthyRetry};
+ const service=new TickerService({perpetual:failed,spot:healthy},()=>{},()=>clock);
+ service.subscribe('one',{markets:['binance:perpetual','binance:spot']});service.subscribe('two',{markets:['binance:perpetual']});
+ callbacks.get('one:perpetual')!([execution()],{state:'failed',message:'interrupted',lastUpdate:clock},0);
+ const before=service.diagnostics().subscribers.find(s=>s.id==='one')!.retained;
+ expect(before).toBe(1);service.retry('one');service.retry('two');for(let n=0;n<20;n++)service.retry('one');
+ expect(retry).toHaveBeenCalledTimes(1);expect(healthyRetry).not.toHaveBeenCalled();expect(service.diagnostics().subscribers.find(s=>s.id==='one')!.retained).toBe(before);
+ clock+=1000;service.retry('two');expect(retry).toHaveBeenCalledTimes(2);service.dispose();expect(vi.getTimerCount()).toBe(0);
+});

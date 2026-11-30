@@ -9,6 +9,7 @@ interface Subscriber { id: string; configRevision: number; gaps: number; generat
 export class TickerService {
   private subscribers = new Map<string, Subscriber>(); private generation = 0; private batch = 0; private publishedRecords = 0;
   private timer?: ReturnType<typeof setInterval>;
+  private retriedFeeds=new WeakMap<ExecutionFeed,number>();
   constructor(private executions: ExecutionFeeds, private emit: (e: TickerBatch) => void, private now = Date.now,private native?:(listing:Listing)=>{feed:ExecutionFeed;instrument:Listing}|undefined) {}
   subscribe(id: string, value: unknown, configRevision = 0) {
     this.unsubscribe(id); if (this.subscribers.size >= TICKER_MAX_WIDGETS) return;
@@ -39,6 +40,17 @@ export class TickerService {
         }
       }));
     }
+  }
+  retry(id:string){
+    const s=this.subscribers.get(id);if(!s)return;
+    if(s.pipeline.config.instrument){this.retryNative(id);return;}
+    if(this.now()-s.retryAt<1000)return;s.retryAt=this.now();
+    for(const market of s.pipeline.config.markets){
+      if(!['failed','stale','reconnecting'].includes(s.marketStatuses.get(market)?.state??''))continue;
+      const feed=this.executionFeed(market);if(!feed?.retry||this.now()-(this.retriedFeeds.get(feed)??-Infinity)<1000)continue;
+      this.retriedFeeds.set(feed,this.now());feed.retry();
+    }
+    s.status=this.combinedStatus(s);s.dirty=true;this.flush();
   }
   retryNative(id:string){
     const s=this.subscribers.get(id);if(!s?.pipeline.config.instrument||this.now()-s.retryAt<1000)return;
