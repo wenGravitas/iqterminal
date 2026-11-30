@@ -21,6 +21,7 @@ export class LocalCredentialVault{
  }
  #enqueue(work){if(this.#closing)return Promise.reject(Error('Credential vault is closing'));if(this.#pending>=16)return Promise.reject(Error('Credential vault operation capacity reached'));this.#pending++;const next=this.#lane.then(()=>{if(this.#closed)throw Error('Credential vault is closed');return work();});this.#lane=next.then(()=>{this.#pending--;},()=>{this.#pending--;});return next;}
  get unlocked(){return !!this.#key;}
+ status(){return this.#enqueue(async()=>{try{decode(await privateFile(this.#path));return{exists:true,unlocked:this.unlocked};}catch(error){if(error.code==='ENOENT')return{exists:false,unlocked:false};throw error;}});}
  async #persist(value,exclusive=false){
   const clear=Buffer.from(JSON.stringify(value));if(clear.length>MAX/2){clear.fill(0);throw Error('Credential vault capacity reached');}
   const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',this.#key,iv);cipher.setAAD(aad);let ciphertext;try{ciphertext=Buffer.concat([cipher.update(clear),cipher.final()]);}finally{clear.fill(0);}

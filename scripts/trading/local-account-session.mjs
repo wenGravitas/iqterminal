@@ -23,6 +23,7 @@ export class LocalAccountSessions{
  authenticate(request,{mutation=false}={}){this.boundary(request,{mutation});this.#purge();const cookies=String(request.headers.cookie??'').split(';').map(v=>v.trim()).filter(v=>v.startsWith(`${COOKIE}=`));if(cookies.length!==1)throw Error('Reconnect this IQ account session');const s=this.#sessions.get(cookies[0].slice(COOKIE.length+1));if(!s||mutation&&!equal(request.headers['x-iq-csrf'],s.csrf))throw Error('Reconnect this IQ account session');s.until=Math.min(this.now()+15*60000,s.absolute);return{id:s.id,cookie:this.#cookie(s),expiresAt:s.until};}
  revoke(request){const session=this.authenticate(request,{mutation:true});this.#sessions.delete(session.id);this.#purge();return `${COOKIE}=; Path=/local-account; HttpOnly; SameSite=Strict; Max-Age=0`;}
  revokeAll(){this.#sessions.clear();clearInterval(this.#timer);this.#timer=undefined;}
+ get hasSessions(){return this.#sessions.size>0;}
  diagnostics(){this.#purge();return{sessions:this.#sessions.size,timer:!!this.#timer};}
  close(){this.#dead=true;this.revokeAll();}
 }
