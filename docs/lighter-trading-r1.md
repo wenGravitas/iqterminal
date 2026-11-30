@@ -8,6 +8,7 @@ The qualified Lighter native book/ticker market-data increment is merged and dep
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
 - Latest tested production code: `f66901bfca852c13dd69b6a976140dc12deb3e3c`; public-probe/evidence follow-up `ab9ea9b3dd1a1da8d87edb4a59095d150417b934` changes no product code. Full suite: 1,988 passed, one expected failure, four existing skips; both build modes/typechecks passed. Native ticker/book ownership passed genuine direct and staging-backed discovery checks. The previously blocked broader bubble workflow now passes, including a narrow-plot Latest fix; details below.
+- Unreleased native footprint core: `5fb9d048c7997db33a1ad823ef9294903ffa3ac7`, 1,994 tests passed / one expected failure / four existing skips; both build modes and incumbent shared-footprint browser workflow passed. Genuine ordinary ETH executions accumulate with native provenance, but native worker routing, chart units and authoritative-candle integration are not enabled or qualified yet.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
 - Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. Current read-only check reports it inactive and port 4173 unbound; it was not started in this increment.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
@@ -1088,3 +1089,72 @@ under the full goal, rather than an external-credential limitation. Both documen
 private credential environment files were still absent when checked by existence
 only. Real testnet acceptance, authenticated mainnet account/tier/fee/key checks
 and foreground Pi measurements remain unqualified. Mainnet mutations stay locked.
+
+
+### Native footprint accumulation core — not chart-enabled
+
+Input main/dev `967693a`. Tested code
+`5fb9d048c7997db33a1ad823ef9294903ffa3ac7` extends the existing bounded
+`FootprintAccumulator`; it does not add a second accumulator or open a feed.
+An explicit native profile binds Lighter venue/product/native ID, base, quote,
+settlement, ordinary-trade granularity and the metadata tick grid. Native bars
+carry `lighter-trade` provenance and their actual units. The legacy
+`aggregateRecordCount` wire name remains a reported-record count, distinguished
+by the explicit granularity. A native snapshot cannot restore into the legacy
+Binance accumulator or a different native profile. Rejected restores leave
+retained observations intact. First-bar partial coverage, explicit gaps, late
+handling and 300-bar / 18,000-cell / 512-cell-per-bar hard caps are preserved.
+
+Default Binance readers retain the existing compact durable-record contract:
+static identity can come from the already validated stream envelope. Native
+profiles require every identity field and scoped execution ID. An overly strict
+initial default-path check rejected compact durable records; the unchanged
+staging regression suite caught this and passed after preserving that incumbent
+contract. Explicit foreign/native identities still cannot enter the legacy path.
+
+A new regression demonstrated that the old generic footprint key collided for
+native instruments differing in settlement. Keys now use exact `instrumentKey`;
+legacy BTC keys remain unchanged. Six native regressions cover denominations,
+product/identity collisions, gap/capacity behavior, restore and tick/profile
+eligibility. Native-context construction itself is not a fresh-discovery proof;
+the future subscription owner must retain the existing current-catalogue gate.
+
+An [official AgentKit schema example](https://github.com/elliottech/lighter-agent-kit/blob/main/references/schemas-read.md#market-trades)
+contains an aggressor-side annotation opposite to the current parser. No parser
+change was made based on that comment. A bounded public REST/WS correlation
+matched previously observed resting order IDs and unchanged prices to later
+trades: two resting asks had maker-ask true (normalized buy), five resting bids
+had false (normalized sell), and no contradiction appeared in the sample. The
+final probe also rejects conflicting execution IDs and waits for request/socket
+cleanup. It consumed 32 genuine new ordinary ETH executions into one explicitly
+partial ETH/USD native footprint bar. Initial recent-trade snapshots and the
+separate liquidation payload were excluded. This supports the current mapping
+for these observations; it is not exhaustive provider or full-volume qualification.
+Raw owner/account identifiers and raw resting order IDs are not retained.
+[Public side/accumulation evidence](../../artifacts/lighter-native-footprint-side.json).
+
+Node 22.22.0 / pnpm 10.18.1 on the Pi:
+
+- Focused native/direct/durable/client regressions: 79 passed; collision test
+  demonstrated failure with the old key before the final passing run.
+- `pnpm test --maxWorkers=2`: 1,994 passed, one expected failure, four existing
+  skips / 207 passed and four skipped files; 114.16s.
+- `pnpm build` and `VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 pnpm build
+  --mode staging`: passed, including typecheck; existing chunk-size notice.
+- `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test
+  tests/browser/ticker.spec.ts --grep 'ticker reported prints'`: passed, 22.3s,
+  explicit fixtures; covers incumbent shared footprint ownership/persistence.
+- `IQ_SIDE_EVIDENCE=artifacts/lighter-native-footprint-side.json node
+  --experimental-strip-types --experimental-transform-types
+  scripts/trading/lighter-public-side-check.mjs`: passed against public mainnet,
+  12 bounded book reads, 32 new records, both maker-side cases and final close.
+  Explicit `.ts` imports let the existing Node 22 tooling load the shared core;
+  no runtime dependency or new compatibility mode was added. An earlier stricter
+  diagnostic attempt expired because it did not refresh existing order sightings;
+  it was not treated as successful evidence.
+
+This increment remains on dev, not main or the deployed `f072a03` artifact. No
+native footprint control is enabled. Next required work is the bounded shared
+execution owner/publication path, native-unit controls/rendering and keeping
+candle OHLC authoritative; no native footprint UI, CVD or OI qualification is
+claimed. No collectors, storage, retention, trading gates or credentials changed.
