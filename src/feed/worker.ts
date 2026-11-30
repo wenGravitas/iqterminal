@@ -1,3 +1,4 @@
+import {NativeFootprintService} from './native-footprint-service';
 import {LighterExecutionPool} from './lighter-execution-pool';
 import {LighterQuoteStream} from '../trading/foundation/lighter-quote-stream';
 import {LighterDepthService} from './lighter-depth-service';
@@ -59,9 +60,12 @@ const fixtureOptions = () => ({
 });
 let lighterDepthRoute:LighterDepthRoute;
 let tickers:TickerService;
+let nativeFootprints:NativeFootprintService;
 const lighterStream=new LighterQuoteStream('mainnet');
-const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')queueMicrotask(()=>{lighterDepthRoute?.catalogueUpdated();lighterExecutions.revalidate();tickers?.recoverNative(saved=>Boolean(lighterExecutions.current(saved)));});});
+const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')queueMicrotask(()=>{lighterDepthRoute?.catalogueUpdated();lighterExecutions.revalidate();nativeFootprints?.catalogueUpdated();tickers?.recoverNative(saved=>Boolean(lighterExecutions.current(saved)));});});
 const lighterExecutions=new LighterExecutionPool(catalogue,lighterStream);
+const createNativeFootprints=()=>new NativeFootprintService({current:saved=>fixture?null:lighterExecutions.current(saved),get:saved=>fixture?undefined:lighterExecutions.get(saved)},event=>scope.postMessage(event));
+nativeFootprints=createNativeFootprints();
 lighterDepthRoute=new LighterDepthRoute(catalogue,event=>scope.postMessage(event),(resolve,publish)=>new LighterDepthService(resolve,publish,lighterStream));
 const stagingMode = import.meta.env.VITE_DATA_MODE === 'staging';
 const emitDirect = (e: Event) => scope.postMessage(stagingMode && e.type === 'status' ? { ...e, status: { ...e.status, message: `Direct venue · ${e.status.message}` } } : e);
@@ -169,7 +173,7 @@ const watchTransport=new LevelWatchTransport(message=>scope.postMessage(message)
 let burst:ReturnType<typeof setInterval>|undefined;let revision=1;let received=0;
 scope.onmessage=(event:MessageEvent<Command>)=>{
   if((import.meta.env.DEV||import.meta.env.VITE_DIAGNOSTICS==='1')&&(event.data as unknown as {type:string}).type==='initFixture'){
-    fixture=true; tieredCvd.dispose(); void cvdHistory.dispose(); cvd.setFixture(true); liquidations.setFixture(true);
+    fixture=true; nativeFootprints.dispose();nativeFootprints=createNativeFootprints();tieredCvd.dispose(); void cvdHistory.dispose(); cvd.setFixture(true); liquidations.setFixture(true);
     tradeBubbles.setFixture(true);
     stagingNetPositioning.setEnabled(false);
     stagingRawOpenInterest.setFixtureSelected(true); historicalRawOpenInterest.setEnabled(false);
@@ -245,6 +249,19 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
     handleOrderWallCommand(c);
     return;
   }
+  // Native observations have exclusive ownership in both direct and staging
+  // modes. Never pass a native key/viewport into the incumbent BTC collectors.
+  if(c.type==='footprint-subscribe'){
+    if(c.series.venue==='lighter'){nativeFootprints.subscribe(c.id,c.series,c.rowPrice);return;}
+    nativeFootprints.unsubscribe(c.id);
+  }
+  if(c.type==='footprint-unsubscribe'&&(nativeFootprints.has(c.id)||c.id.startsWith('native-footprint:'))){nativeFootprints.unsubscribe(c.id);return;}
+  if(c.type==='footprint-ack'&&(nativeFootprints.hasKey(c.key)||c.key.startsWith('lighter:'))){nativeFootprints.ack(c.key,c.generation,c.batchId);return;}
+  if(c.type==='footprint-viewport'&&(nativeFootprints.has(c.id)||c.id.startsWith('native-footprint:')))return; // Session cache only; no backfill.
+  if(c.type==='footprint-retry'){
+    if(c.id&&(nativeFootprints.has(c.id)||c.id.startsWith('native-footprint:')||c.series?.venue==='lighter')){nativeFootprints.retry(c.id,c.series,c.rowPrice);return;}
+    if(!c.id)nativeFootprints.retry();
+  }
   if (staging && !fixture) {
     // 30m/1d native candles are explicitly direct venue sources: the private backend contract supports the original five intervals.
     if ((c.type === 'subscribe' || c.type === 'footprint-subscribe') && stagingMarket(c.series) && !(c.type === 'subscribe' && (c.series.interval === '30m' || c.series.interval === '1d'))) { stagingClients.add(c.id); staging.command(c); return; }
@@ -286,6 +303,6 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='footprint-retry'){footprint.command(c);spotFootprint.command(c);return;}
   if(c.type==='footprint-ack'){footprint.command(c);spotFootprint.command(c);return;}
   if(c.type==='online'){depth.setOnline(c.online);footprint.setOnline(c.online);spotFootprint.setOnline(c.online);}
-  if(c.type==='diagnostics'){scope.postMessage({type:'diagnostics',data:{...service.diagnostics(),comparison:comparison.diagnostics(),cvd:cvd.diagnostics(),cvdHistory:cvdHistory.diagnostics(),cvdTiered:tieredCvd.diagnostics(),liquidations:liquidations.diagnostics(),tpo:tpoService.diagnostics(),staging:staging?.diagnostics(),depth:depth.diagnostics(),heatmap:stagingMode&&!fixture?stagingHeatmap?.diagnostics():heatmap.diagnostics(),orderWalls:stagingMode&&!fixture?stagingOrderWalls?.diagnostics():directOrderWalls.diagnostics(),orderWallsArchive:archivedOrderWalls.diagnostics(),depthMatrix:fixture?depthMatrixFixtures.diagnostics():stagingDepthMatrix?.diagnostics(),netPositioning:stagingNetPositioning.diagnostics(),rawOpenInterest:stagingRawOpenInterest.diagnostics(),rawOpenInterestHistory:historicalRawOpenInterest.diagnostics(),footprint:footprint.diagnostics(),spotFootprint:spotFootprint.diagnostics(),tickers:tickers.diagnostics(),tradeBubbles:tradeBubbles.diagnostics(),effortResult:efforts.diagnostics(),fixture,networkSockets:fixture?0:service.diagnostics().sockets,syntheticMessages:received}});return;}
+  if(c.type==='diagnostics'){scope.postMessage({type:'diagnostics',data:{...service.diagnostics(),comparison:comparison.diagnostics(),cvd:cvd.diagnostics(),cvdHistory:cvdHistory.diagnostics(),cvdTiered:tieredCvd.diagnostics(),liquidations:liquidations.diagnostics(),tpo:tpoService.diagnostics(),staging:staging?.diagnostics(),depth:depth.diagnostics(),heatmap:stagingMode&&!fixture?stagingHeatmap?.diagnostics():heatmap.diagnostics(),orderWalls:stagingMode&&!fixture?stagingOrderWalls?.diagnostics():directOrderWalls.diagnostics(),orderWallsArchive:archivedOrderWalls.diagnostics(),depthMatrix:fixture?depthMatrixFixtures.diagnostics():stagingDepthMatrix?.diagnostics(),netPositioning:stagingNetPositioning.diagnostics(),rawOpenInterest:stagingRawOpenInterest.diagnostics(),rawOpenInterestHistory:historicalRawOpenInterest.diagnostics(),nativeFootprint:nativeFootprints.diagnostics(),footprint:footprint.diagnostics(),spotFootprint:spotFootprint.diagnostics(),tickers:tickers.diagnostics(),tradeBubbles:tradeBubbles.diagnostics(),effortResult:efforts.diagnostics(),fixture,networkSockets:fixture?0:service.diagnostics().sockets,syntheticMessages:received}});return;}
   service.command(c);
 };

@@ -170,6 +170,22 @@ interface MutableBar {
   gapBefore: boolean;
 }
 
+export function footprintExecutionMatches(m:Listing|undefined,trade:NormalizedExecution){
+    // Durable Binance records inherit static source identity from their already
+    // validated envelope. Preserve that incumbent compact-record contract.
+    if(!m)return trade.instrumentId===undefined
+      &&(trade.venue===undefined||trade.venue==='binance')
+      &&(trade.nativeSymbol===undefined||trade.nativeSymbol==='BTCUSDT')
+      &&(trade.granularity===undefined||trade.granularity==='aggregate-trade');
+    const prefix=`${m.id}:trade:`;
+    return trade.instrumentId===m.id&&trade.venue==='lighter'&&trade.market===m.product
+      &&trade.nativeSymbol===m.native&&trade.base===m.base&&trade.quote===m.quote
+      &&trade.settlement===m.settlement&&trade.granularity==='individual-trade'
+      &&typeof trade.executionId==='string'&&trade.executionId.startsWith(prefix)
+      &&/^[1-9]\d{0,127}$/.test(trade.executionId.slice(prefix.length));
+}
+
+
 /** Bounded integer-grid accumulator; no per-tick cell-array cloning or sorting. */
 export class FootprintAccumulator {
   private bars: MutableBar[] = [];
@@ -220,24 +236,9 @@ export class FootprintAccumulator {
 
   private matchesNativeBar(bar:FootprintBar){const m=this.instrument!;return bar.source==='lighter-trade'&&bar.granularity==='individual-trade'&&bar.instrumentId===m.id&&bar.nativeSymbol===m.native&&bar.base===m.base&&bar.quote===m.quote&&bar.settlement===m.settlement;}
 
-  private acceptsExecution(trade:NormalizedExecution){
-    const m=this.instrument;
-    // Durable Binance records inherit static source identity from their already
-    // validated envelope. Preserve that incumbent compact-record contract.
-    if(!m)return trade.instrumentId===undefined
-      &&(trade.venue===undefined||trade.venue==='binance')
-      &&(trade.nativeSymbol===undefined||trade.nativeSymbol==='BTCUSDT')
-      &&(trade.granularity===undefined||trade.granularity==='aggregate-trade');
-    const prefix=`${m.id}:trade:`;
-    return trade.instrumentId===m.id&&trade.venue==='lighter'&&trade.market===m.product
-      &&trade.nativeSymbol===m.native&&trade.base===m.base&&trade.quote===m.quote
-      &&trade.settlement===m.settlement&&trade.granularity==='individual-trade'
-      &&typeof trade.executionId==='string'&&trade.executionId.startsWith(prefix)
-      &&/^[1-9]\d{0,127}$/.test(trade.executionId.slice(prefix.length));
-  }
 
   ingest(trade: NormalizedExecution): 'applied' | 'late' | 'unknown-side' | 'capacity' | 'invalid-grid' {
-    if(!this.acceptsExecution(trade))return 'invalid-grid';
+    if(!footprintExecutionMatches(this.instrument,trade))return 'invalid-grid';
     if (trade.side === 'unknown') return 'unknown-side';
     if (![trade.timeMs, trade.price, trade.quantity].every(Number.isFinite)
       || trade.timeMs <= 0 || trade.price <= 0 || trade.quantity <= 0
