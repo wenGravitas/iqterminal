@@ -1,6 +1,6 @@
 import { addWidget } from './footer-actions';
 import { expect, test, type Page } from '@playwright/test';
-import { addIndicator, setFootprint } from './indicator-actions';
+import { addIndicator, expectHeatmapLiveQuiet, setFootprint } from './indicator-actions';
 import { installDepthFixture } from './depth-fixture';
 
 async function setup(page: Page) {
@@ -54,13 +54,17 @@ test('Trade Bubbles shares native order-flow charts and keeps collecting through
   if (!panelId) throw new Error('The candle chart panel id is missing');
 
   await addIndicator(panel, 'Order-book Heatmap');
-  await expect(panel.locator('.heatmap-notice')).toBeVisible();
+  await expectHeatmapLiveQuiet(panel);
   await addIndicator(panel, 'Order Walls');
-  await expect(panel.locator('.order-walls-notice')).toBeVisible();
+  // Fixture candles deliberately do not supply wall depth. The current UI
+  // routes this failure to monitored feeds rather than exposing the old footer.
+  await expect(panel.locator('.order-walls-notice')).toHaveAttribute('data-state','unavailable');
+  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.feed.feedStatusSnapshot().find((row:any)=>row.key===`chart:${id}`)?.message,panelId)).toContain('Order-book data unavailable.');
   await setFootprint(panel, true);
   await expect.poll(() => page.evaluate(id => (window as any).__terminal.panels.get(id).diagnostics().footprint.surfaceMounted, panelId)).toBe(true);
   await addIndicator(panel, 'Trade Bubbles');
-  await expect(panel.locator('.trade-bubbles-status')).toContainText('Binance USD-M');
+  await expect(panel.locator('.trade-bubbles-status')).toHaveAttribute('data-state','loading');
+  await expect(panel.locator('.trade-bubbles-status')).toHaveText('Waiting for trades…');
   expect(await page.locator('.trade-ticker').count()).toBe(0);
 
   await page.evaluate(() => (window as any).__terminal.addChart({ venue: 'binance', market: 'perpetual', interval: '5m' }));
@@ -117,12 +121,19 @@ test('Trade Bubbles shares native order-flow charts and keeps collecting through
   await expect.poll(() => page.evaluate(id => (window as any).__terminal.panels.get(id).diagnostics().tradeBubbles?.records, panelId)).toBe(3);
   expect(await page.evaluate(() => (window as any).__tradeBubbleCommands.filter((message: any) => message.type === 'trade-bubbles-subscribe').length)).toBe(sourceSubscriptions);
 
-  const marker = await page.evaluate(({ id, timeMs, price }) => {
-    const panel = (window as any).__terminal.panels.get(id), chart = panel.engine.chart, plot = chart.plotRect(0);
-    const index = chart.dataLayer.timeToIndexFloat(timeMs / 1000), x = chart.timeScale.indexToX(index), y = chart.panes()[0].priceScale.priceToY(price);
-    const bounds = panel.chart.getBoundingClientRect();
-    return { x: bounds.left + plot.left + Math.max(2, Math.min(plot.width - 2, x)), y: bounds.top + plot.top + y };
-  }, { id: panelId, timeMs: second.timeMs, price: second.price });
+  await panel.getByRole('button',{name:'Latest',exact:true}).click();
+  // Dock resizing can move the latest candle outside the current time window.
+  // Point at the actual painted execution, without clamping an offscreen time
+  // into an unrelated location on the chart.
+  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).tradeBubblesView.primitive.geometry.filter((g:any)=>g.x>=0).length,panelId)).toBeGreaterThan(0);
+  const marker = await page.evaluate(id => {
+    const panel = (window as any).__terminal.panels.get(id), chart=panel.engine.chart;
+    const plot=chart.plotRect(chart.primaryPaneIndex()), geometry=panel.tradeBubblesView.primitive.geometry;
+    const hit=geometry.find((item:any)=>item.record.execution.executionId==='browser:perpetual:2');
+    if(!hit)throw Error('Expected execution has no painted bubble geometry');
+    const bounds=panel.chart.getBoundingClientRect();
+    return {x:bounds.left+plot.left+hit.x,y:bounds.top+plot.top+hit.y};
+  }, panelId);
   await page.mouse.move(marker.x, marker.y);
   await expect(panel.locator('.trade-bubbles-tooltip')).toBeVisible();
   await expect(panel.locator('.trade-bubbles-tooltip')).toContainText('UTC');
@@ -136,7 +147,8 @@ test('Trade Bubbles shares native order-flow charts and keeps collecting through
   const objectTree = panel.locator('.chart-objects-panel');
   const bubbleRow = objectTree.locator('.chart-object-row.kind-indicator').filter({ hasText: 'Trade Bubbles' });
   await bubbleRow.getByRole('button', { name: 'Hide object', exact: true }).click();
-  await expect(panel.locator('.trade-bubbles-status')).toContainText('Hidden · still collecting');
+  await expect(panel.locator('.trade-bubbles-status')).toBeHidden();
+  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).diagnostics().series.indicators.find((i:any)=>i.definitionId==='native.trade-bubbles').visible,panelId)).toBe(false);
   await inject(page, panelId, 'perpetual', 4);
   await expect.poll(() => page.evaluate(id => (window as any).__terminal.panels.get(id).diagnostics().tradeBubbles?.records, panelId)).toBe(4);
   await bubbleRow.getByRole('button', { name: 'Show object', exact: true }).click();

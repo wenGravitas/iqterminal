@@ -1113,8 +1113,10 @@ export class OpenAlgoCandleChart {
   }
 
   private applyPresentRightGutter() {
-    const spacing=this.chart.timeScale.barSpacing;
-    if(Number.isFinite(spacing)&&spacing>0)this.chart.timeScale.setRightOffset(PRESENT_RIGHT_GUTTER_PX/spacing);
+    const spacing=this.chart.timeScale.barSpacing,width=this.chart.timeScale.width;
+    // A fixed gutter can push the latest bar left of a narrow dock's plot.
+    // Keep readable space on normal charts while leaving the live edge visible.
+    if(Number.isFinite(spacing)&&spacing>0&&Number.isFinite(width))this.chart.timeScale.setRightOffset(Math.min(PRESENT_RIGHT_GUTTER_PX,Math.max(0,width)/3)/spacing);
   }
 
   /** Start a newly opened Footprint view at the live edge with readable columns. */
