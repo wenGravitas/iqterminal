@@ -8,7 +8,7 @@ The qualified Lighter native book/ticker market-data increment is merged and dep
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
 - Latest tested production code: `f66901bfca852c13dd69b6a976140dc12deb3e3c`; public-probe/evidence follow-up `ab9ea9b3dd1a1da8d87edb4a59095d150417b934` changes no product code. Full suite: 1,988 passed, one expected failure, four existing skips; both build modes/typechecks passed. Native ticker/book ownership passed genuine direct and staging-backed discovery checks. The previously blocked broader bubble workflow now passes, including a narrow-plot Latest fix; details below.
-- Unreleased native footprint core: `5fb9d048c7997db33a1ad823ef9294903ffa3ac7`, 1,994 tests passed / one expected failure / four existing skips; both build modes and incumbent shared-footprint browser workflow passed. Genuine ordinary ETH executions accumulate with native provenance, but native worker routing, chart units and authoritative-candle integration are not enabled or qualified yet.
+- Unreleased native footprint core: `5fb9d048c7997db33a1ad823ef9294903ffa3ac7`, 1,994 tests passed / one expected failure / four existing skips; both build modes and incumbent shared-footprint browser workflow passed. Native worker/client routing now has genuine direct and staging-backed public ETH qualification (see latest increment below). Chart units and authoritative-candle integration remain incomplete, so native footprint chart UI remains gated.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
 - Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. Current read-only check reports it inactive and port 4173 unbound; it was not started in this increment.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
@@ -1158,3 +1158,66 @@ native footprint control is enabled. Next required work is the bounded shared
 execution owner/publication path, native-unit controls/rendering and keeping
 candle OHLC authoritative; no native footprint UI, CVD or OI qualification is
 claimed. No collectors, storage, retention, trading gates or credentials changed.
+
+## Native footprint shared worker increment
+
+Tested code commit: `60f3c175fee325de42483f245ba04ab55f133769` on `dev`.
+The following evidence/documentation commit changes no runtime code.
+
+The worker now routes exact Lighter footprint subscriptions exclusively to a
+session-observation owner over the existing `LighterExecutionPool`. It reuses the
+incumbent accumulator and snapshot/patch/status protocol with generation and ACK
+fencing. Eight configurations (including idle caches), 32 consumers per group,
+300 bars, bounded cells, 8,192 deduplication identities and one outstanding batch
+bound retained work. Only idle configurations can be evicted. Last-consumer
+release stops that group's feed interest and the owner's flush timer; reopening
+retains observations with an explicit gap. Other book/ticker consumers retain
+their useful shared subscription. Retry cannot bypass a conflicting execution
+identity or incompatible financial profile.
+
+The client keeps exact saved scope for Retry of a capacity-rejected subscription
+and fences released tokens. Native viewport commands cannot enter the staging
+BTC footprint-history route. Explicit fixture selection denies native public
+subscription creation; native data is never substituted with BTC fixtures.
+
+Genuine public-mainnet worker checks passed on the Pi through both development
+origins, with normal chart/ticker market selection and explicit diagnostics API
+use for the still-gated footprint subscription:
+
+- Direct `5173`: 20 accepted ordinary ETH executions; one socket opened/closed;
+  zero footprint-history requests; retained/gapped observations after reopen.
+- Staging-backed discovery `5188`: 41 accepted ordinary ETH executions; the same
+  sharing, retention, final-close and no-history-request assertions passed.
+- Evidence: [direct](../../artifacts/lighter-native-footprint-worker-public.json)
+  and [staging](../../artifacts/lighter-native-footprint-worker-staging.json).
+  These are worker API checks, **not native footprint chart UI acceptance**.
+
+Reproduce with Node 22.22.0 / pnpm 10.18.1:
+
+```sh
+IQ_NATIVE_FOOTPRINT_PUBLIC=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test tests/browser/native-footprint-worker-public.spec.ts
+IQ_NATIVE_FOOTPRINT_PUBLIC=1 IQ_NATIVE_FOOTPRINT_STAGING=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5188 pnpm exec playwright test tests/browser/native-footprint-worker-public.spec.ts
+```
+
+Focused owner/core/client/pool regressions initially passed 21 tests; the added
+synchronous identity-failure cleanup regression is included in the final full
+run. `pnpm test --maxWorkers=2` passed 2,003 tests, one expected failure and four
+existing skips / 209 passed files and four skipped files (144.76s). An earlier
+run overlapped a build and public browser work and hit the existing vault
+scrypt test's 5s timeout; it was recorded as failed. The final full run passed
+without that overlap; no timeout, validator or test assertion was relaxed.
+`pnpm typecheck`, `pnpm build` and
+`VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 pnpm build --mode staging` passed
+(existing bundle-size notice).
+The incumbent fixture browser workflow also passed unchanged:
+`PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test
+tests/browser/ticker.spec.ts --grep 'ticker reported prints'` (27.7s test,
+31.2s including setup). Its first attempt reached the final settings-restore
+assertion at the existing overall 30s limit and timed out; the unchanged rerun
+passed. This is functional headless evidence, not foreground Pi performance.
+
+Next, separate native footprint capability from collected Binance depth, carry
+actual base/quote labels through controls and hover, and retain authoritative
+native candle OHLC beneath partial execution coverage. Native CVD/OI and real
+authenticated trading acceptance remain incomplete. No deployment or trading
+activation is part of this worker increment.

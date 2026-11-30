@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-11-30T08:21:16.383Z",
+  "origin": "http://127.0.0.1:5188",
+  "publicOnly": true,
+  "fixture": false,
+  "scope": "worker API, not chart UI qualification",
+  "historyRequests": 0,
+  "sockets": {
+    "opened": 1,
+    "closed": 1
+  },
+  "observation": {
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796026873825,
+      "message": "Lighter · ETH · Perp · live session prints only · no backfill · ordinary session trades only; no backfill",
+      "tickSize": 0.01,
+      "rowSize": 1,
+      "collectionStartedAt": 1796026859109,
+      "firstTradeAt": 1796026862359,
+      "lastTradeAt": 1796026873410,
+      "eventTime": 1796026873410,
+      "outages": 1,
+      "capacityDrops": 0,
+      "lateRecords": 0,
+      "unknownSideRecords": 0,
+      "unknownSideVolume": 0,
+      "retentionStart": 1796026860,
+      "coverage": "gapped"
+    },
+    "key": "lighter:perpetual:0:USDC:0:footprint:1m:p1",
+    "snapshots": [
+      {
+        "count": 0,
+        "records": 0,
+        "generation": 2
+      },
+      {
+        "count": 1,
+        "records": 40,
+        "generation": 3
+      }
+    ],
+    "bars": [
+      {
+        "time": 1796026860,
+        "revision": 42,
+        "cells": [
+          {
+            "price": 1660,
+            "bidVol": 5.061299999999999,
+            "askVol": 3.0978,
+            "bidNotional": 8402.014688000001,
+            "askNotional": 5142.951209999999
+          },
+          {
+            "price": 1659,
+            "bidVol": 6.877700000000001,
+            "askVol": 0.7819,
+            "bidNotional": 11414.768358,
+            "askNotional": 1297.7606509999998
+          }
+        ],
+        "delta": -8.059300000000002,
+        "minDelta": -10.973900000000002,
+        "maxDelta": 0.0775,
+        "quoteDelta": -13376.071184999999,
+        "minQuoteDelta": -18214.897022999998,
+        "maxQuoteDelta": 128.632175,
+        "rowSize": 1,
+        "open": 1659.77,
+        "high": 1660.25,
+        "low": 1659.59,
+        "close": 1660.11,
+        "aggregateRecordCount": 41,
+        "source": "lighter-trade",
+        "granularity": "individual-trade",
+        "instrumentId": "lighter:perpetual:0:USDC",
+        "nativeSymbol": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "coverage": "gapped",
+        "gapBefore": false
+      }
+    ]
+  }
+}

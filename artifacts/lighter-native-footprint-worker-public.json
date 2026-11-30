@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-11-30T08:20:12.458Z",
+  "origin": "http://127.0.0.1:5173",
+  "publicOnly": true,
+  "fixture": false,
+  "scope": "worker API, not chart UI qualification",
+  "historyRequests": 0,
+  "sockets": {
+    "opened": 1,
+    "closed": 1
+  },
+  "observation": {
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796026811310,
+      "message": "Lighter · ETH · Perp · live session prints only · no backfill · ordinary session trades only; no backfill",
+      "tickSize": 0.01,
+      "rowSize": 1,
+      "collectionStartedAt": 1796026800284,
+      "firstTradeAt": 1796026802946,
+      "lastTradeAt": 1796026810997,
+      "eventTime": 1796026810997,
+      "outages": 1,
+      "capacityDrops": 0,
+      "lateRecords": 0,
+      "unknownSideRecords": 0,
+      "unknownSideVolume": 0,
+      "retentionStart": 1796026800,
+      "coverage": "gapped"
+    },
+    "key": "lighter:perpetual:0:USDC:0:footprint:1m:p1",
+    "snapshots": [
+      {
+        "count": 0,
+        "records": 0,
+        "generation": 2
+      },
+      {
+        "count": 1,
+        "records": 19,
+        "generation": 3
+      }
+    ],
+    "bars": [
+      {
+        "time": 1796026800,
+        "revision": 21,
+        "cells": [
+          {
+            "price": 1660,
+            "bidVol": 2.1909,
+            "askVol": 0.7198999999999999,
+            "bidNotional": 3638.323682,
+            "askNotional": 1195.535111
+          }
+        ],
+        "delta": -1.4709999999999999,
+        "minDelta": -1.4709999999999999,
+        "maxDelta": 0.15,
+        "quoteDelta": -2442.788571,
+        "minQuoteDelta": -2442.788571,
+        "maxQuoteDelta": 249.0885,
+        "rowSize": 1,
+        "open": 1660.59,
+        "high": 1660.87,
+        "low": 1660.58,
+        "close": 1660.73,
+        "aggregateRecordCount": 20,
+        "source": "lighter-trade",
+        "granularity": "individual-trade",
+        "instrumentId": "lighter:perpetual:0:USDC",
+        "nativeSymbol": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "coverage": "gapped",
+        "gapBefore": false
+      }
+    ]
+  }
+}
