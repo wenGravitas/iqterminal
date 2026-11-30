@@ -1,6 +1,6 @@
 import type { NormalizedExecution } from '../feed/footprint';
 import { instrumentOf, type ConnectionKey, type FeedState, type Series } from '../feed/protocol';
-import { classify, defaultTiers, tickerConfig, tradeSize, validateTiers, type Tier } from '../ticker/model';
+import { isLegacyTier,classify, defaultTiers, tickerConfig, tradeSize, validateTiers, type Tier } from '../ticker/model';
 
 export const TRADE_BUBBLES_ID = 'native.trade-bubbles';
 export const TRADE_BUBBLES_SETTINGS_VERSION = 1;
@@ -170,7 +170,8 @@ export function makeTradeBubbleRecord(execution: NormalizedExecution, receivedAt
   if (notionalUsdt < settings.minimumNotionalUsdt) return null;
   const market = source as TradeBubbleSource;
   const classification = tickerConfig({ markets: [market], scope: [market], tiers: settings.tiers });
-  const tier = classify(execution, classification);
+  const candidate=classify(execution,classification);
+  const tier=candidate&&isLegacyTier(candidate)?candidate:null;
   if (settings.tierChoice !== 'all' && tier?.id !== settings.tierChoice) return null;
   return { id: execution.executionId, execution, notionalUsdt, tier, receivedAt };
 }

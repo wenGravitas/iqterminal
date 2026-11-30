@@ -1,4 +1,4 @@
-import { tickerConfig, validateTiers, type Tier, type Sound } from '../ticker/model';
+import { defaultTiers, validateTiers, type Tier, type Sound } from '../ticker/model';
 import type { LiquidationVenue, LiquidatedSide } from './model';
 export const LIQUIDATIONS_ID = 'native.liquidations';
 export const LIQUIDATION_COLUMNS = ['time', 'venue', 'side', 'notional', 'price', 'quantity'] as const;
@@ -11,7 +11,7 @@ export interface LiquidationSettings {
 }
 const clamp = (value: unknown, fallback: number, min: number, max: number) => typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
 export function defaultLiquidationTiers(): Tier[] {
-  return tickerConfig({}).tiers.map((t, i) => ({ ...t, id: `liq-tier-${i}`, buyColor: ['#367d94','#4ca7ca','#65c7e3'][i]!, sellColor: ['#995652','#c86b66','#e68a82'][i]!, sound: i === 2 ? 'alarm' : 'silent', toast: i === 2 }));
+  return defaultTiers().map((t, i) => ({ ...t, id: `liq-tier-${i}`, buyColor: ['#367d94','#4ca7ca','#65c7e3'][i]!, sellColor: ['#995652','#c86b66','#e68a82'][i]!, sound: i === 2 ? 'alarm' : 'silent', toast: i === 2 }));
 }
 export function liquidationSettings(value: unknown): LiquidationSettings {
   const v = value && typeof value === 'object' ? value as Record<string, any> : {}, b = v.burst ?? {};

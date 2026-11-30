@@ -1,10 +1,11 @@
 import { button, field } from './ui';
 import { MarketPicker } from '../market-picker';
 import { marketName } from '../markets';
-import { TICKER_COLUMNS, SOUNDS, defaultTiers, validateTiers, type TickerConfig, type Tier, type TickerUnit } from './model';
+import { TICKER_COLUMNS, SOUNDS, defaultTiers, validateTiers, type TickerConfig, type Tier as ConfigTier, type TickerUnit } from './model';
 import type { Notifications } from '../notifications';
 import { tradeRow, tradeText } from './presentation';
 import { getDisplayTimezone } from '../timezone';
+type Tier=ConfigTier<TickerUnit>;
 export class TickerSettings {
   readonly element = document.createElement('dialog'); private picker: MarketPicker; private draft!: TickerConfig;
   private fields = document.createElement('div'); private tiers = document.createElement('div'); private error = document.createElement('p');
@@ -79,7 +80,7 @@ export class TickerSettings {
     this.tiers.append(table);
     if(!this.draft.tiers.length){const empty=document.createElement('p');empty.className='ticker-tiers-empty';empty.textContent='No tiers. Add one before applying.';this.tiers.append(empty);}
   }
-  private valid() { if(!Number.isInteger(this.draft.histogramSeconds)||this.draft.histogramSeconds<5||this.draft.histogramSeconds>300)throw new Error('Bar scale window must be 5–300 whole seconds.');if(!Number.isFinite(this.draft.histogramOpacity)||this.draft.histogramOpacity<0||this.draft.histogramOpacity>.6)throw new Error('Bar opacity must be 0–60%.'); const tiers=validateTiers(this.draft.tiers); if(!Number.isFinite(this.draft.displayMinimum)||this.draft.displayMinimum<0||this.draft.displayMinimum>1e12)throw new Error('Display minimum must be between zero and 1 trillion.'); return tiers; }
+  private valid() { if(!Number.isInteger(this.draft.histogramSeconds)||this.draft.histogramSeconds<5||this.draft.histogramSeconds>300)throw new Error('Bar scale window must be 5–300 whole seconds.');if(!Number.isFinite(this.draft.histogramOpacity)||this.draft.histogramOpacity<0||this.draft.histogramOpacity>.6)throw new Error('Bar opacity must be 0–60%.'); const tiers=validateTiers(this.draft.tiers,this.draft.instrument); if(!Number.isFinite(this.draft.displayMinimum)||this.draft.displayMinimum<0||this.draft.displayMinimum>1e12)throw new Error('Display minimum must be between zero and 1 trillion.'); return tiers; }
   private commit(){try{this.draft.tiers=this.valid();this.apply(this.draft);this.element.close();}catch(e){this.error.textContent=e instanceof Error?e.message:String(e);}}
   private async test(tier: Tier){try{this.valid();this.error.textContent='Test preview only · not a live trade';const quantity=tier.unit==='BTC'?Math.max(tier.minimum,.01):Math.max(tier.minimum,1000)/83000;const record={execution:{venue:'binance' as const,market:'perpetual' as const,nativeSymbol:'BTCUSDT',granularity:'aggregate-trade' as const,executionId:'test',timeMs:Date.now(),eventTimeMs:Date.now(),price:83000,quantity,side:'buy' as const},receivedAt:Date.now(),tier,notify:false};const table=document.createElement('table');table.append(tradeRow(record,true,getDisplayTimezone()));this.preview.replaceChildren(table);const message=await this.notifications.test({eventId:crypto.randomUUID(),ruleId:`${this.owner()}:preview`,owner:this.owner(),timeMs:Date.now(),fresh:true,title:`Test: ${tier.name}`,text:tradeText(record),sound:tier.sound,volume:tier.volume,toast:tier.toast});this.error.textContent=`Test preview only · ${message}`;}catch(e){this.error.textContent=e instanceof Error?e.message:String(e);}}
   dispose(){this.picker.dispose();if(this.element.open)this.element.close();this.element.remove();}

@@ -1,7 +1,6 @@
-import { TICKER_BATCH_LIMIT, TICKER_MAX_WIDGETS, TickerPipeline, tickerConfig, type ClassifiedTrade, type TickerBatch } from '../ticker/model';
+import { TICKER_BATCH_LIMIT, TICKER_MAX_WIDGETS, TickerPipeline, tickerConfig,tickerSourceIdentity,tickerMarketLabel, type ClassifiedTrade, type TickerBatch } from '../ticker/model';
 import type { Status } from './protocol';
 import type { Market, ConnectionKey } from './protocol';
-import { marketName } from '../markets';
 import type { ExecutionFeed } from './bybit-service';
 type ExecutionFeeds = ExecutionFeed | Partial<Record<Market | ConnectionKey, ExecutionFeed>>;
 interface Subscriber { id: string; configRevision: number; gaps: number; generation: number; pipeline: TickerPipeline; pending: ClassifiedTrade[]; status: Status; marketStatuses: Map<ConnectionKey,Status>; dirty: boolean; dropped: number; inFlight?: number; releases: (() => void)[] }
@@ -13,12 +12,12 @@ export class TickerService {
   subscribe(id: string, value: unknown, configRevision = 0) {
     this.unsubscribe(id); if (this.subscribers.size >= TICKER_MAX_WIDGETS) return;
     const config = tickerConfig(value), selectedMarkets = config.markets;
-    const marketStatuses = new Map<ConnectionKey,Status>(selectedMarkets.map(market => [market,{state:'loading',message:`Waiting for ${marketName(market)} prints`,lastUpdate:0}]));
+    const marketStatuses = new Map<ConnectionKey,Status>(selectedMarkets.map(market => [market,{state:'loading',message:`Waiting for ${tickerMarketLabel(config,market)} prints`,lastUpdate:0}]));
     const s: Subscriber = { id, configRevision, gaps: 0, generation: ++this.generation, pipeline: new TickerPipeline(config,this.now()), pending: [], status: { state: 'loading', message: selectedMarkets.length ? 'Collecting reported prints…' : 'Select a supported market', lastUpdate: 0 }, marketStatuses, dirty: true, dropped: 0, releases: [] };
     this.subscribers.set(id,s);
     for (const market of selectedMarkets) {
       const feed = this.executionFeed(market);
-      if (!feed) { marketStatuses.set(market,{state:'failed',message:`${marketName(market)} execution feed is unavailable`,lastUpdate:0});continue; }
+      if (!feed) { marketStatuses.set(market,{state:'failed',message:`${tickerMarketLabel(config,market)} execution feed is unavailable`,lastUpdate:0});continue; }
       const consumerId = selectedMarkets.length === 1 ? id : `${id}:${market.startsWith('binance:')?market.split(':')[1]:market}`;
       s.releases.push(feed.subscribeExecutions(consumerId, (trades,status,liveSince) => {
         if (this.subscribers.get(id) !== s) return;
@@ -44,14 +43,14 @@ export class TickerService {
     const priority:Record<Status['state'],number>={failed:5,stale:4,reconnecting:3,loading:2,live:1};
     statuses.sort((a,b)=>priority[b[1].state]-priority[a[1].state]);const state=statuses[0]![1].state;
     const live=s.marketStatuses.size>0&&[...s.marketStatuses.values()].every(item=>item.state==='live');
-    const markets=[...s.marketStatuses.keys()].map(market=>marketName(market));
+    const markets=[...s.marketStatuses.keys()].map(market=>tickerMarketLabel(s.pipeline.config,market));
     const lastUpdate=Math.max(0,...[...s.marketStatuses.values()].map(item=>item.lastUpdate));
-    const message=live?`Direct venues · ${markets.join(' + ')} session prints · no backfill${s.gaps?` · ${s.gaps} connection gap(s)`:''}`:statuses.map(([market,item])=>`${marketName(market)}: ${item.message}`).join(' · ');
+    const message=live?`Direct venues · ${markets.join(' + ')} session prints · no backfill${s.gaps?` · ${s.gaps} connection gap(s)`:''}`:statuses.map(([market,item])=>`${tickerMarketLabel(s.pipeline.config,market)}: ${item.message}`).join(' · ');
     return {state:live?'live':state,message,lastUpdate};
   }
   update(id: string, value: unknown, configRevision: number) {
     const s = this.subscribers.get(id); if (!s) return; const config = tickerConfig(value);
-    if (JSON.stringify(config.markets) !== JSON.stringify(s.pipeline.config.markets)) { this.subscribe(id,config,configRevision); return; }
+    if (tickerSourceIdentity(config) !== tickerSourceIdentity(s.pipeline.config)) { this.subscribe(id,config,configRevision); return; }
     s.pipeline.config = config; s.configRevision = configRevision; s.generation = ++this.generation; s.inFlight = undefined; s.pending = []; s.dirty = true; this.flush();
   }
   ack(id: string, generation: number, batchId: number) { const s = this.subscribers.get(id); if (s?.generation === generation && s.inFlight === batchId) { s.inFlight = undefined; this.flush(); } }

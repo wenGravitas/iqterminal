@@ -1,17 +1,17 @@
 # Lighter trading R1 integration
 
-Market-data/read-only release deployed; real authenticated execution qualification remains incomplete.
+The previously qualified market-data/read-only release is deployed. Later order-book and execution/ticker work remains on dev; real authenticated execution qualification is incomplete.
 
 ## Current qualification boundary
 
 - Deployed product: `6062e027417a398af7722fba4ace08dc8af3b321` (includes authenticated stream integration and graceful signer drain, plus `12abe4f` admission fix). Later evidence/documentation commits do not change this artifact.
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
-- Latest full frontend run at `5b1d512`: 1,929 passed, one expected failure, four existing skipped tests; 196 passed/four skipped files. Final CLI-only admission fix passed the complete foundation gate. Protected IOC/limit/post-only and plain/TP-only browser workflows passed. Production typecheck/build passed for the matching frontend source.
+- Latest frontend candidate verification: 1,978 tests passed, one expected failure, four existing skips; 204 passed/four skipped files. Production typecheck/build passed. Native ticker identity/unit models are implemented, but normal native ticker selection and worker binding remain unfinished. The incumbent ticker browser workflow passed; the broader trade-bubble browser check has a confirmed input-baseline heatmap-notice assertion failure (details below).
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
-- Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit is installed/running on port 4173, not enabled at login.
+- Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. Current read-only check reports it inactive and port 4173 unbound; it was not started in this increment.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
-- Dev/main product promotion and private deployment completed at `62963c2`, with unchanged backend `8a13e9d`. Previous frontend `9c20863` remains the rollback artifact. Do not enable mainnet execution from fixture results.
+- Latest recorded private deployment is `6062e02`, with unchanged backend `8a13e9d`; subsequent dev work has not been promoted. Earlier release/rollback details below are chronological evidence. Do not enable mainnet execution from fixture results.
 
 ## Inputs and release boundary
 
@@ -801,3 +801,46 @@ introduced to obtain a browser pass. Re-run normal UI qualification when the
 public discovery endpoint is reachable, before promoting this candidate.
 The final production build/typecheck also passed; Vite emitted chunk-size and
 plugin-timing notices. These build diagnostics are not foreground Pi measurements.
+
+
+### Native ticker identity and unit model (development increment)
+
+Ticker configuration can retain an exact Lighter instrument, separately from
+legacy multi-source BTC selections. Native base and quote units are validated
+against that instrument; USD, USDC, USDT, BTC and ETH are not implicitly converted.
+Exact normalized notional text is converted once for threshold comparison, rather
+than multiplying two already rounded binary values. Native venue/product/market,
+base/quote/settlement, granularity and scoped trade IDs must match before dedup or
+notification eligibility. Spot and perpetual identities remain separate. Invalid
+native preferences cannot silently restore BTC selection; incompatible native
+ladders/display filters reset to native defaults with alerts muted for review.
+
+Accepted matching rows remain available after a trading-status change; new
+admission is stopped. Histograms use exact source/denomination matching and exclude
+other assets. Financial source changes rebind feeds, while name, precision and
+status changes do not reset their ownership. Legacy BTC liquidations retain their
+BTC/USDT tier contract. Native ticker profiles are excluded from legacy trade-
+bubble profile copying, preventing cross-currency reinterpretation. These are
+model/interface changes; no native picker button or native worker provider was
+enabled in this increment.
+
+Node 22.22.0: final full `pnpm exec vitest run --maxWorkers=2` passed 204 files /
+1,978 tests, with one expected failure and four existing skips. Focused native,
+legacy ticker, histogram, hover, bubble and liquidation regressions passed;
+production `pnpm build` (including typecheck) passed with the existing chunk-size
+warning. Browser command used explicit development fixtures:
+`PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test
+tests/browser/ticker.spec.ts tests/browser/trade-bubbles.spec.ts --grep
+"ticker reported prints|Trade Bubbles shares native order-flow" --reporter=list`.
+The ticker alert/pause/shared-footprint/persistence workflow passed. The bubble
+workflow failed before its ticker/bubble assertions, expecting a visible healthy
+heatmap notice which was hidden with state live.
+
+That exact bubble failure was reproduced against unchanged input
+`8c87ce6270edd4a11b1f443bad6f19272fc7245d`: eight owned source files were backed
+up, temporarily served at their input HEAD versions from the same dev checkout,
+and then restored byte-for-byte after a guarded baseline check. Unrelated user
+artifacts were preserved. The test assertion remains unchanged; the broader
+browser gate is not claimed green. Resolve the notice-contract/test discrepancy
+before final release qualification. No new genuine-native ticker UI or performance
+acceptance is inferred from fixtures, and no deployment/mainnet activation occurred.

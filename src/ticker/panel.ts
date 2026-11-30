@@ -9,7 +9,7 @@ import type { NormalizedExecution } from '../feed/footprint';
 import { histogramScale, histogramWidth } from './histogram';
 import { MarketPicker } from '../market-picker';
 import { marketName } from '../markets';
-import { TICKER_COLUMNS, displayed, parseDisplayMinimum, tickerConfig, TickerTape, type TickerConfig } from './model';
+import {isLegacyTier, TICKER_COLUMNS, displayed, parseDisplayMinimum, tickerConfig, TickerTape, type TickerConfig } from './model';
 import { TickerSettings } from './settings';
 import { showTradeColumns, updateTradeRow, tradeRow, tradeText, compactSize } from './presentation';
 import { indicatorIcon } from '../indicators/icons';
@@ -113,6 +113,6 @@ export class TradeTickerPanel implements IContentRenderer {
     while(this.pulsed.size>500)this.pulsed.delete(this.pulsed.values().next().value!);
   }
   diagnostics(){return{settings:this.selection,retained:this.tape.rows.length,paused:this.tape.paused,visible:this.visible,draws:this.drawCount,generation:this.generation};}
-  tierSnapshot(){return{id:this.params.api.id,label:`Trade Ticker · ${this.selection.markets.map(marketName).join(' + ')||'No markets'} · panel ${this.params.api.id.slice(-6)}`,tiers:structuredClone(this.selection.tiers)};}
+  tierSnapshot(){if(this.selection.instrument)return null;return{id:this.params.api.id,label:`Trade Ticker · ${this.selection.markets.map(marketName).join(' + ')||'No markets'} · panel ${this.params.api.id.slice(-6)}`,tiers:structuredClone(this.selection.tiers.filter(isLegacyTier))};}
   dispose(){if(this.dead)return;this.pointerHover=null;this.focusHover=null;this.syncHover();this.dead=true;this.generation++;this.release?.();clearInterval(this.timer);this.abort.abort();this.listeners.forEach(l=>l.dispose());this.picker.dispose();this.settings.dispose();this.rowPool=[];this.scheduler.remove(this);this.notifications.release(this.params.api.id);this.register(this.params.api.id,null);}
 }

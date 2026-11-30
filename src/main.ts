@@ -275,7 +275,7 @@ dock = createDockview(root, {
         else {executionHover.registerChart(id,null);panels.delete(id);}
         editor?.refreshTargets();
       }, openEditor, id => executionHover.refreshChart(id), notifications,
-      () => [...tickers.values()].map(panel => panel.tierSnapshot()), trading, journal);
+      () => [...tickers.values()].flatMap(panel => {const snapshot=panel.tierSnapshot();return snapshot?[snapshot]:[];}), trading, journal);
     }
     if (options.name === 'script-editor') {
       editor = new LazyScriptEditorPanel(library, () => [...panels].map(([id, panel]) => ({ id, panel })), save);
