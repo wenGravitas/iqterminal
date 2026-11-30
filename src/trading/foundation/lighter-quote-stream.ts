@@ -3,18 +3,20 @@ import {parseLighterTrades,type LighterTrades} from '../../feed/lighter-trades.t
 import type {Environment} from './domain';
 import {LighterQuoteBook, type LighterBbo} from './lighter-quote-book.ts';
 export interface LighterQuoteUpdate {environment:Environment;marketId:number;quote:(LighterBbo & {asOf:number})|null;error:string|null;terminal?:boolean}
-export interface LighterTradeUpdate {environment:Environment;marketId:number;epoch:number;batch:LighterTrades|null;connected:boolean;liveSince:number;error:string|null}
+export interface LighterTradeUpdate {environment:Environment;marketId:number;epoch:number;batch:LighterTrades|null;connected:boolean;liveSince:number;error:string|null;stale?:boolean}
 type TradeListener=(update:LighterTradeUpdate)=>void;
 interface TradeEntry {listing:Listing;listeners:Map<TradeListener,number>;recent:Map<string,string>;pending:(LighterTrades & {sequence:number})[];sequence:number;pendingCount:number;ready:boolean;liveSince:number;opened:number}
 type Listener=(update:LighterQuoteUpdate)=>void;
 type Socket=Pick<WebSocket,'readyState'|'send'|'close'|'onopen'|'onmessage'|'onclose'|'onerror'>;
 interface Entry {book:LighterQuoteBook;listeners:Set<Listener>;latest:LighterQuoteUpdate['quote'];pending:boolean;received:number}
 const endpoints={mainnet:'wss://mainnet.zklighter.elliot.ai/stream',testnet:'wss://api.testnet.lighter.xyz/stream'};
+const CLOSE_DRAIN_MS=10_000;
 /** One worker-owned connection per environment, with bounded shared native books. */
 export class LighterQuoteStream {
   private entries=new Map<number,Entry>();private trades=new Map<number,TradeEntry>();private lastTraffic=0;private socket:Socket|null=null;
   private retry:ReturnType<typeof setTimeout>|undefined;private tick:ReturnType<typeof setInterval>|undefined;
   private failures=0;private opened=0;private epoch=0;private dead=false;
+  private draining:Socket|null=null;private drainUntil=0;private drainTimer:ReturnType<typeof setTimeout>|undefined;private transitioning=false;
   constructor(readonly environment:Environment,private readonly create:(url:string)=>Socket=url=>new WebSocket(url),private readonly now=Date.now){}
   subscribe(marketId:number,listener:Listener){
     if(this.dead)throw Error('Lighter quote stream disposed');
@@ -73,7 +75,8 @@ export class LighterQuoteStream {
   }
   private send(message:object){try{this.socket?.send(JSON.stringify(message));}catch{this.fail('Lighter quote connection interrupted');}}
   private connect(){
-    if(this.dead||!this.entries.size&&!this.trades.size)return;
+    if(this.dead||this.socket||this.retry||this.transitioning||!this.entries.size&&!this.trades.size)return;
+    if(this.draining){this.watchDrain();return;}
     let socket:Socket;try{socket=this.create(endpoints[this.environment]);}catch{this.fail('Lighter quote connection unavailable');return;}
     this.socket=socket;this.epoch++;this.opened=this.now();this.lastTraffic=this.opened;for(const entry of this.trades.values())entry.opened=this.opened;for(const entry of this.entries.values())if(!entry.latest)entry.received=this.opened;
     this.tick=setInterval(()=>this.flush(),100);
@@ -115,19 +118,47 @@ export class LighterQuoteStream {
     }
   }
   private publish(entry:Entry,update:LighterQuoteUpdate){for(const listener of entry.listeners)listener(update);}
+  private watchDrain(){
+    if(!this.draining||this.dead||!this.entries.size&&!this.trades.size)return;
+    const socket=this.draining;
+    const report=()=>{
+      if(this.draining!==socket)return;
+      clearTimeout(this.drainTimer);this.drainTimer=undefined;if(this.dead)return;
+      const error='Lighter connection close has not drained; waiting before reconnecting';
+      for(const [marketId,entry] of this.entries)this.publish(entry,{environment:this.environment,marketId,quote:null,error});
+      for(const [marketId,entry] of this.trades)for(const listener of entry.listeners.keys())listener({environment:this.environment,marketId,epoch:this.epoch,batch:null,connected:false,liveSince:0,error,stale:true});
+    };
+    if(this.now()>=this.drainUntil)report();
+    else if(!this.drainTimer)this.drainTimer=setTimeout(report,Math.min(CLOSE_DRAIN_MS,this.drainUntil-this.now()));
+  }
   private detach(){
     clearInterval(this.tick);this.tick=undefined;
     const socket=this.socket;this.socket=null;
-    if(socket){socket.onopen=socket.onmessage=socket.onclose=socket.onerror=null;try{socket.close();}catch{/* already closed */}}
+    if(!socket)return;
+    socket.onopen=socket.onmessage=socket.onclose=socket.onerror=null;
+    const closed=():boolean=>socket.readyState===3;
+    if(closed())return;
+    this.draining=socket;this.drainUntil=this.now()+CLOSE_DRAIN_MS;
+    const finish=()=>{
+      if(this.draining!==socket||!closed())return;
+      socket.onclose=null;this.draining=null;clearTimeout(this.drainTimer);this.drainTimer=undefined;
+      if(!this.dead&&!this.retry&&!this.transitioning)this.connect();
+    };
+    socket.onclose=finish;
+    try{socket.close();}catch{/* A failed close request is not evidence of drain. */}
+    if(closed())finish();else this.watchDrain();
   }
   private fail(error:string){
-    this.detach();
-    for(const [marketId,entry] of this.entries){entry.book.clear();entry.latest=null;entry.pending=false;this.publish(entry,{environment:this.environment,marketId,quote:null,error});}
-    for(const [marketId,entry] of this.trades){entry.ready=false;entry.liveSince=0;entry.pending=[];entry.pendingCount=0;for(const listener of entry.listeners.keys())listener({environment:this.environment,marketId,epoch:this.epoch,batch:null,connected:false,liveSince:0,error});}
+    if(this.transitioning||this.dead)return;this.transitioning=true;
+    try{
+      this.detach();
+      for(const [marketId,entry] of this.entries){entry.book.clear();entry.latest=null;entry.pending=false;this.publish(entry,{environment:this.environment,marketId,quote:null,error});}
+      for(const [marketId,entry] of this.trades){entry.ready=false;entry.liveSince=0;entry.pending=[];entry.pendingCount=0;for(const listener of entry.listeners.keys())listener({environment:this.environment,marketId,epoch:this.epoch,batch:null,connected:false,liveSince:0,error});}
+    }finally{this.transitioning=false;}
     if(this.dead||!this.entries.size&&!this.trades.size||this.retry)return;
     const delay=Math.min(30_000,500*2**Math.min(this.failures++,6));
     this.retry=setTimeout(()=>{this.retry=undefined;this.connect();},delay);
   }
-  private stop(){this.detach();clearTimeout(this.retry);this.retry=undefined;this.failures=0;}
+  private stop(){this.detach();clearTimeout(this.retry);this.retry=undefined;clearTimeout(this.drainTimer);this.drainTimer=undefined;this.failures=0;}
   dispose(){this.dead=true;this.stop();this.entries.clear();this.trades.clear();}
 }

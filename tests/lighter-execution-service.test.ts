@@ -12,6 +12,12 @@ class Socket{
 }
 beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(1000)});afterEach(()=>vi.useRealTimers());
 function setup(){let valid=true;const sockets:Socket[]=[],stream=new LighterQuoteStream('mainnet',()=>{const socket=new Socket();sockets.push(socket);return socket;}),resolve=()=>valid?listing:null;const feed=new LighterExecutionFeed(listing,resolve,stream);return {feed,stream,sockets,resolve,invalidate:()=>{valid=false},recover:()=>{valid=true}};}
+it('exposes an overdue physical close as stale and recovers only after actual closure',()=>{
+ const s=setup(),callback=vi.fn();try{s.feed.subscribeExecutions('a',callback);const socket=s.sockets[0];socket.open();socket.trades();vi.advanceTimersByTime(100);socket.close=()=>{socket.closed=true;socket.readyState=2;};socket.onerror({});vi.advanceTimersByTime(10000);
+  expect(callback.mock.lastCall?.[0]).toEqual([]);expect(callback.mock.lastCall?.[1]).toMatchObject({state:'stale',message:expect.stringContaining('close has not drained')});expect(s.sockets).toHaveLength(1);
+  socket.readyState=3;socket.onclose({});expect(s.sockets).toHaveLength(2);s.sockets[1].open();s.sockets[1].trades();vi.advanceTimersByTime(100);expect(callback.mock.lastCall?.[1].state).toBe('live');expect(callback.mock.lastCall?.[0]).toEqual([]);
+ }finally{s.feed.dispose();s.stream.dispose();}expect(vi.getTimerCount()).toBe(0);
+});
 it('excludes subscription snapshots and delivers only validated subsequent session prints',()=>{
  const s=setup(),callback=vi.fn();const release=s.feed.subscribeExecutions('a',callback);s.sockets[0].open();s.sockets[0].trades();vi.advanceTimersByTime(100);
  expect(callback.mock.lastCall?.[0]).toEqual([]);expect(callback.mock.lastCall?.[1]).toMatchObject({state:'live',message:expect.stringContaining('no backfill')});

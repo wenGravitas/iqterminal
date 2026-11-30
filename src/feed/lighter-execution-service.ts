@@ -27,7 +27,7 @@ export class LighterExecutionFeed implements ExecutionFeed {
   if(consumer.revoked)return;
   if(!this.resolve(this.saved)){this.revoke(consumer,'Market identity is unavailable or changed; refresh catalogue and Retry');return;}
   const connected=update.connected,connecting=update.error?.startsWith('Connecting')??false;
-  const state:Status['state']=connected?'live':connecting?'loading':'reconnecting';
+  const state:Status['state']=connected?'live':update.stale?'stale':connecting?'loading':'reconnecting';
   if(connected)consumer.lastUpdate=this.now();
   const status:Status={state,lastUpdate:consumer.lastUpdate,message:`${listingLabel(this.saved)} · ${connected?'live session prints only · no backfill':update.error??'Connecting native executions'}`};
   consumer.callback(connected&&update.batch?.kind==='update'?update.batch.trades:[],status,connected?Math.max(consumer.startedAt,update.liveSince):0);
