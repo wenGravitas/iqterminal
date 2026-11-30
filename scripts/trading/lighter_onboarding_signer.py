@@ -89,3 +89,32 @@ def restriction_challenge(public_key, environment, account_index, api_key_index,
     message = build_api_key_restrictions_message(account_index, api_key_index, fields["public_key"], markets, "[]", "[]", valid_until, timestamp, chain_id)
     return {"environment": environment, "chainId": chain_id, "fields": fields,
             "message": message, "signatureMethod": "personal_sign"}
+
+
+def offline_command(command):
+    if not isinstance(command, dict) or set(command) != {"operation", "params"} or not isinstance(command["params"], dict):
+        raise ValueError("Invalid offline authorization request")
+    operation, params = command["operation"], command["params"]
+    fields = {"generate": set(),
+              "registration": {"private_key", "public_key", "environment", "account_index", "api_key_index", "nonce"},
+              "restrictions": {"public_key", "environment", "account_index", "api_key_index", "market_ids", "allowed_ips", "valid_until", "timestamp"}}
+    if operation not in fields or set(params) != fields[operation]:
+        raise ValueError("Unsupported offline authorization operation")
+    return {"generate": generate_key, "registration": registration_challenge,
+            "restrictions": restriction_challenge}[operation](**params)
+
+
+if __name__ == "__main__":
+    import sys
+    try:
+        if sys.argv[1:] != ["--offline-onboarding"]:
+            raise ValueError("Internal offline authorization profile required")
+        raw = sys.stdin.buffer.read(16385)
+        if len(raw) > 16384:
+            raise ValueError("Authorization request exceeds bound")
+        result = offline_command(json.loads(raw))
+        sys.stdout.write(json.dumps({"ok": True, "result": result}) + "\n")
+    except Exception:
+        # No exception text, request body, key material or SDK diagnostics escape.
+        sys.stdout.write('{"ok":false,"error":"Native authorization preparation failed"}\n')
+        sys.exit(1)
