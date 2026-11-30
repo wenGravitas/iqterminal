@@ -156,11 +156,11 @@ export class HyperliquidTestnetAdapter extends PublicTradingAdapter {
 export class LighterAuthenticatedReadAdapter extends PublicTradingAdapter {
   constructor(account: ExecutionAccount, private transport: LighterSignerTransport, fetcher: typeof fetch = fetch, budget?: ReadBudget) {
     super(account, fetcher, budget);
-    if(account.identity.venue!=='lighter'||account.mode!=='read-only')throw Error('Authenticated reads require a real Lighter account');
+    if(account.identity.venue!=='lighter'||account.identity.authorization==='watch'||account.mode!=='read-only')throw Error('Authenticated reads require a real Lighter account');
   }
   protected scope(): Pick<LighterSignerCommand, 'accountIndex' | 'apiKeyIndex'> {
     const i = this.account.identity;
-    if (i.venue !== 'lighter') throw Error('Account is not Lighter');
+    if (i.venue !== 'lighter'||i.authorization==='watch') throw Error('Account is not Lighter');
     return { accountIndex: i.accountIndex, apiKeyIndex: i.apiKeyIndex };
   }
   protected signed(command: LighterSignerCommand, emergency = false) {

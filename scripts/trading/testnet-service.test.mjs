@@ -432,3 +432,9 @@ for(const targetOnly of [false,true])test(`exclusive ${targetOnly?'target-only':
   foreignExposure=false;await reconcile();const released=JSON.parse(await readFile(ledgerPath,'utf8')).intents.exclusive;assert.equal(released.reconciledFlat,true);assert.equal(released.margin,null);assert.equal(released.risk,null);assert.equal(calls,1);
  }finally{await service?.close();await rm(directory,{recursive:true,force:true});}
 });
+test('watch-only Lighter identities cannot initialize authenticated mainnet or testnet owners',async()=>{
+ const watch={id:'watch-only',name:'Watch',environment:'testnet',mode:'read-only',identity:{venue:'lighter',owner:`0x${'1'.repeat(40)}`,accountIndex:123,apiKeyIndex:null,authorization:'watch'},policy:{maxRiskCash:'100',maxGrossNotional:'10000',maxLeverage:'1'}};
+ const config={accounts:[watch],credentialEnvs:{[watch.id]:'IQ_TEST_WATCH_MUST_NOT_BE_READ'}};
+ assert.throws(()=>validateConfiguration(config),/explicitly allowlisted/);
+ await assert.rejects(createLighterReadOnlyService({configuration:{...config,accounts:[{...watch,environment:'mainnet'}]}}),/explicitly allowlisted/);
+});

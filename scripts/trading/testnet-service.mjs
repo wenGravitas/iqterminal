@@ -28,7 +28,7 @@ function validateServiceConfiguration(configuration,profile) {
   const readOnly=profile==='mainnet-read-only';
   if(configuration.allowUnprotectedEntries!==undefined&&typeof configuration.allowUnprotectedEntries!=='boolean')throw Error('Unprotected entry policy must be an explicit boolean');
   if(readOnly&&configuration.allowUnprotectedEntries===true)throw Error('Mainnet read-only profile cannot authorize unprotected entries');
-  if (!registry.accounts.length || registry.accounts.some(a => a.environment !== (readOnly?'mainnet':'testnet') || a.mode !== 'read-only'||readOnly&&a.identity.venue!=='lighter')) throw Error(readOnly?'Only explicitly allowlisted real mainnet Lighter read-only accounts are accepted':'Only explicitly allowlisted real testnet accounts are accepted');
+  if (!registry.accounts.length || registry.accounts.some(a => a.environment !== (readOnly?'mainnet':'testnet') || a.mode !== 'read-only'||a.identity.venue==='lighter'&&a.identity.authorization==='watch'||readOnly&&a.identity.venue!=='lighter')) throw Error(readOnly?'Only explicitly allowlisted real mainnet Lighter read-only accounts are accepted':'Only explicitly allowlisted real testnet accounts are accepted');
   const identities=new Set();
   for(const account of registry.accounts)for(const identity of [`account:${accountScope(account)}`,`credential:${credentialScope(account)}`]){if(identities.has(identity))throw Error('Duplicate native execution account or credential ownership');identities.add(identity);}
   for (const account of registry.accounts) if (!/^[A-Z][A-Z0-9_]{0,100}$/.test(configuration.credentialEnvs?.[account.id] ?? '')) throw Error('Each testnet account requires a credential environment variable name');

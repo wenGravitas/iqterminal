@@ -5,7 +5,8 @@ export type BaseAsset = 'BTC' | 'ETH';
 export type Side = 'buy' | 'sell';
 export type ExecutionIdentity =
   | { venue: 'hyperliquid'; principal: string; executionAddress: string | null }
-  | { venue: 'lighter'; owner: string; accountIndex: number; apiKeyIndex: number };
+  | { venue: 'lighter'; owner: string; accountIndex: number; apiKeyIndex: number; authorization?:'credential' }
+  | { venue: 'lighter'; owner: string; accountIndex: number; apiKeyIndex: null; authorization:'watch' };
 
 export interface ExecutionAccount {
   id: string;
@@ -105,7 +106,7 @@ export function accountScope(account: ExecutionAccount): string {
 export function credentialScope(account: ExecutionAccount): string {
   const i = account.identity;
   return i.venue === 'hyperliquid' ? `${i.venue}:${account.environment}:${i.principal.toLowerCase()}`
-    : `${accountScope(account)}:key:${i.apiKeyIndex}`;
+    : i.authorization==='watch'?`${accountScope(account)}:watch`:`${accountScope(account)}:key:${i.apiKeyIndex}`;
 }
 export function assertIntentScope(account: ExecutionAccount, intent: OrderIntent) {
   if (intent.accountId !== account.id || intent.scope !== accountScope(account)
