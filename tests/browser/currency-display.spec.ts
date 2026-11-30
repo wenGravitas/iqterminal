@@ -15,14 +15,16 @@ test('global quote override locks currency controls, preserves local choices and
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto('/?fixture=1');
+  await page.waitForFunction(()=>Boolean((window as any).__terminal?.panels.size));
   const panel = page.locator('.candle-panel').first();
   await expect(panel).toBeVisible();
   await addIndicator(panel, 'Footprint');
   await addIndicator(panel, 'Order-book Heatmap');
   await addIndicator(panel, 'Footprint Totals');
-  await addWidget(page, 'Depth Matrix');
+  await addWidget(page, 'Order Book');
   const matrix = page.locator('.depth-matrix-panel');
-  await matrix.getByRole('button', { name: 'Depth Matrix settings' }).click();
+  await matrix.getByRole('combobox',{name:'Mode',exact:true}).selectOption('single');
+  await matrix.getByRole('button', { name: 'Order Book settings' }).click();
   await matrix.getByLabel('Liquidity display unit').selectOption('usdt');
   await globalCurrency(page, true);
   await selectTheme(page, 'dark');
@@ -57,7 +59,7 @@ test('global quote override locks currency controls, preserves local choices and
   await expect(footprint.getByLabel('Footprint volume units')).toHaveValue('btc');
   await expect(footprint.locator('.global-currency-notice')).toBeHidden();
   await footprint.getByRole('button', { name: 'Close', exact: true }).click();
-  await matrix.getByRole('button', { name: 'Depth Matrix settings' }).click();
+  await matrix.getByRole('button', { name: 'Order Book settings' }).click();
   await expect(matrix.getByLabel('Liquidity display unit')).toBeEnabled();
   await expect(matrix.getByLabel('Liquidity display unit')).toHaveValue('usdt');
   await selectTheme(page, 'light');
@@ -82,6 +84,7 @@ test('saved quote preference scales positioning correctly on first load', async 
     await route.fulfill({ json: { version: 1, method: 'price-oi', market: 'perpetual', nativeSymbol: 'BTC', units: 'BTC', venues: ['binance'], intervals: [interval], from: open - 3600000, to: open + 30000, unitVerification: {}, feeds: {}, truncated: false, pendingIntervals: 0, history: 'explicit browser fixture', semantics: 'explicit browser fixture' } });
   });
   await page.goto('/');
+  await page.waitForFunction(()=>Boolean((window as any).__terminal?.panels.size));
   const panel = page.locator('.candle-panel').first();
   await addIndicator(panel, 'Net Longs & Shorts');
   await expect.poll(() => page.evaluate(() => {

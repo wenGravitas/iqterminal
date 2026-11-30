@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { setFootprint, setUnits } from './indicator-actions';
+import { selectTheme } from './footer-actions';
 
 test('footprint cell tooltip dwells, refreshes forming data, cancels on leave and drag, and fits desktop/narrow dark and ivory themes', async ({ page }) => {
   await page.goto('/?fixture=1&fixtureTime=now');
@@ -51,7 +52,7 @@ test('footprint cell tooltip dwells, refreshes forming data, cancels on leave an
     point.x, point.y,
   )?.cell?.bidVol ?? null, { id: fixture.id, point: localPoint })).toBe(0.125);
 
-  const sharedTooltip = panel.locator('.net-positioning-tooltip');
+  const sharedTooltip = panel.locator('.net-positioning-tooltip[role="tooltip"]');
   await page.mouse.move(fixture.point.x, fixture.point.y);
   await expect.poll(() => panel.evaluate(element => {
     const id = (element as HTMLElement).dataset.panelId!;
@@ -100,7 +101,6 @@ test('footprint cell tooltip dwells, refreshes forming data, cancels on leave an
   await expect(sharedTooltip).toBeHidden();
   await expect(panel.locator('.footprint-cell-tooltip')).toHaveCount(0);
 
-  const theme = page.getByRole('combobox', { name: 'Theme', exact: true });
   const moveBack = async () => {
     const point = await panel.evaluate((element, { time, price }) => {
       const id = (element as HTMLElement).dataset.panelId!, engine = (window as any).__terminal.panels.get(id).engine;
@@ -119,9 +119,9 @@ test('footprint cell tooltip dwells, refreshes forming data, cancels on leave an
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.mouse.move(1, 1);
   await moveBack();
-  await theme.selectOption('dark'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await selectTheme(page,'dark'); await moveBack(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.screenshot({ path: 'artifacts/footprint-cell-tooltip-dark-1366x768.png' });
-  await theme.selectOption('light'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await selectTheme(page,'light'); await moveBack(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.screenshot({ path: 'artifacts/footprint-cell-tooltip-ivory-1366x768.png' });
   await page.setViewportSize({ width: 720, height: 860 });
   await page.mouse.move(1, 1); await moveBack();
@@ -132,9 +132,9 @@ test('footprint cell tooltip dwells, refreshes forming data, cancels on leave an
   });
   expect(narrowGeometry.left).toBeGreaterThanOrEqual(-1); expect(narrowGeometry.top).toBeGreaterThanOrEqual(-1);
   expect(narrowGeometry.right).toBeLessThanOrEqual(1); expect(narrowGeometry.bottom).toBeLessThanOrEqual(1);
-  await theme.selectOption('dark'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await selectTheme(page,'dark'); await moveBack(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.screenshot({ path: 'artifacts/footprint-cell-tooltip-dark-720x860.png' });
-  await theme.selectOption('light'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await selectTheme(page,'light'); await moveBack(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.screenshot({ path: 'artifacts/footprint-cell-tooltip-ivory-720x860.png' });
 
   await setUnits(panel, 'usdt');
