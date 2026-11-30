@@ -59,8 +59,8 @@ export interface RawOpenInterestPayload {
 export type RawOpenInterestConflict = Pick<RawOpenInterestObservation, 'venue' | 'market' | 'nativeSymbol' | 'epoch' | 'sourceTimeMs' | 'observedAtMs'>;
 export const RAW_OPEN_INTEREST_RESIDENT_LIMITS = Object.freeze({ observations: 32_000, windows: 16 });
 
-export type RawOpenInterestRequest = { venues: RawOpenInterestVenue[] };
-export type RawOpenInterestEvent = import('./staging-open-interest-history').OiHistoryEvent
+export type RawOpenInterestRequest = { venues: RawOpenInterestVenue[];instrument?:import('../market-identity').Listing|null };
+export type RawOpenInterestEvent = import('./staging-open-interest-history').OiHistoryEvent | import('./native-open-interest-service').NativeOiEvent
   | { type: 'raw-open-interest-snapshot'; ids: string[]; payload: RawOpenInterestPayload; reset?: true; context?: 'fixture' | 'recorder' }
   | { type: 'raw-open-interest-patch'; ids: string[]; payload: Omit<RawOpenInterestPayload, 'observations'> & { observations: RawOpenInterestObservation[]; removeBefore: number } }
   | { type: 'raw-open-interest-error'; ids: string[]; message: string; at: number };
@@ -136,12 +136,14 @@ export function validateRawOpenInterestConflicts(value: unknown, requested: read
 }
 
 interface RetainedWindow { key: string; from: number; to: number; resident: boolean }
-interface RetainedObservation { identity: RawOpenInterestConflict; row?: RawOpenInterestObservation; signature?: string; conflict: boolean }
+export interface OpenInterestMetricObservation {venue:string;market:'perpetual';nativeSymbol:string;profileKey?:string;sourceTimeMs:number;observedAtMs:number;epoch:number;value:number;valueDecimal:string;units:string;source:string;sourceTimeQuality:string;quality:string;gapBefore:boolean}
+type MetricConflict<T extends OpenInterestMetricObservation>=T extends OpenInterestMetricObservation?Pick<T,'venue'|'market'|'nativeSymbol'|'epoch'|'sourceTimeMs'|'observedAtMs'>&{profileKey?:string}:never;
+interface RetainedObservation<T extends OpenInterestMetricObservation> { identity:MetricConflict<T>; row?:T; signature?:string; conflict:boolean }
 export interface RawOpenInterestHistoryOptions { maxObservations?: number; maxWindows?: number }
 /** Loaded windows belong to the cache, independently of request/subscription life.
  * Historical admission is explicit; the ordinary live cache keeps its 4h/2k bound. */
-export class RawOpenInterestHistory {
-  private rows = new Map<string, RetainedObservation>();
+export class RawOpenInterestHistory<T extends OpenInterestMetricObservation=RawOpenInterestObservation> {
+  private rows = new Map<string, RetainedObservation<T>>();
   private windows = new Map<string, RetainedWindow>();
   private liveTo = 0;
   private readonly maxObservations: number;
@@ -153,7 +155,7 @@ export class RawOpenInterestHistory {
     if (!Number.isSafeInteger(this.maxObservations) || this.maxObservations < 1 || this.maxObservations > RAW_OPEN_INTEREST_RESIDENT_LIMITS.observations
       || !Number.isSafeInteger(this.maxWindows) || this.maxWindows < 0 || this.maxWindows > RAW_OPEN_INTEREST_RESIDENT_LIMITS.windows) throw new Error('Invalid raw open-interest resident bounds.');
   }
-  merge(payload: Pick<RawOpenInterestPayload, 'to' | 'observations' | 'conflicts'>, options: { window?: { key: string; from: number; to: number } } = {}) {
+  merge(payload: {to:number;observations:T[];conflicts?:MetricConflict<T>[]}, options: { window?: { key: string; from: number; to: number } } = {}) {
     if (!Number.isSafeInteger(payload.to) || payload.to < 1 || payload.observations.length > RAW_OPEN_INTEREST_MAX_OBSERVATIONS + 1
       || (payload.conflicts?.length ?? 0) > RAW_OPEN_INTEREST_MAX_OBSERVATIONS) throw new Error('Invalid raw open-interest cache input.');
     if (options.window) {
@@ -167,7 +169,7 @@ export class RawOpenInterestHistory {
       while (this.windows.size > this.maxWindows) this.windows.delete(this.windows.keys().next().value!);
     } else this.liveTo = Math.max(this.liveTo, payload.to);
     this.stats.received += payload.observations.length;
-    const changed: RawOpenInterestObservation[] = [];
+    const changed: T[] = [];
     for (const row of payload.observations) {
       const key = observationKey(row), previous = this.rows.get(key), signature = rowSignature(row);
       if (previous && row.observedAtMs < previous.identity.observedAtMs) { this.stats.duplicateRows++; continue; }
@@ -177,7 +179,7 @@ export class RawOpenInterestHistory {
         continue;
       }
       const stored = Object.freeze({ ...row });
-      this.rows.set(key, { identity: conflictIdentity(row), row: stored, signature, conflict: false }); changed.push(stored);
+      this.rows.set(key, { identity: conflictIdentity<T>(row), row: stored, signature, conflict: false }); changed.push(stored);
     }
     for (const notice of payload.conflicts ?? []) {
       const key = observationKey(notice), previous = this.rows.get(key);
@@ -205,28 +207,38 @@ export class RawOpenInterestHistory {
     }
     this.stats.retained = [...this.rows.values()].filter(entry => entry.row && !entry.conflict).length;
   }
-  observations(venues: readonly RawOpenInterestVenue[], from: number, to: number) {
+  observations(venues: readonly T['venue'][], from: number, to: number) {
     const selected = new Set(venues);
     return [...this.rows.values()].filter(entry => entry.row && !entry.conflict).map(entry => entry.row!)
       .filter(row => selected.has(row.venue) && row.sourceTimeMs >= from && row.sourceTimeMs < to)
       .sort((a, b) => a.sourceTimeMs - b.sourceTimeMs || venueOrder(a.venue) - venueOrder(b.venue) || a.epoch - b.epoch);
   }
-  conflicts(venues: readonly RawOpenInterestVenue[], from: number, to: number) { return [...this.rows.values()].filter(entry => entry.conflict && venues.includes(entry.identity.venue) && entry.identity.sourceTimeMs >= from && entry.identity.sourceTimeMs < to).map(entry => ({ ...entry.identity })); }
+  conflicts(venues: readonly T['venue'][], from: number, to: number) { return [...this.rows.values()].filter(entry => entry.conflict && venues.includes(entry.identity.venue) && entry.identity.sourceTimeMs >= from && entry.identity.sourceTimeMs < to).map(entry => ({ ...entry.identity })); }
   retainedWindows() { return [...this.windows.values()].map(window => ({ ...window })); }
-  snapshot(venues: readonly RawOpenInterestVenue[], from: number, to: number) { this.stats.snapshots++; return this.observations(venues, from, to); }
+  snapshot(venues: readonly T['venue'][], from: number, to: number) { this.stats.snapshots++; return this.observations(venues, from, to); }
   diagnostics() { return { ...this.stats, tracked: this.rows.size, conflicts: [...this.rows.values()].filter(entry => entry.conflict).length, windows: this.windows.size, maxObservations: this.maxObservations, maxWindows: this.maxWindows }; }
-  clear() { this.rows.clear(); this.windows.clear(); this.liveTo = 0; this.stats.retained = 0; }
+  clear(venues?:readonly T['venue'][]) {
+    if(venues){
+      // The shared live owner has no archive windows. Do not silently invalidate
+      // another consumer's historical residency if scoped clearing is misused.
+      if(this.windows.size)throw Error('Scoped OI clear requires a live-only cache');
+      const selected=new Set(venues);for(const [key,row]of this.rows)if(selected.has(row.identity.venue))this.rows.delete(key);
+      if(!this.rows.size)this.liveTo=0;this.stats.retained=[...this.rows.values()].filter(row=>row.row&&!row.conflict).length;return;
+    }
+    this.rows.clear(); this.windows.clear(); this.liveTo = 0; this.stats.retained = 0;
+  }
 }
 
-export function observationKey(row: Pick<RawOpenInterestObservation, 'venue' | 'market' | 'nativeSymbol' | 'epoch' | 'sourceTimeMs'>) {
-  return `${row.venue}:${row.market}:${row.nativeSymbol}:${row.epoch}:${row.sourceTimeMs}`;
+export function observationKey(row: Pick<OpenInterestMetricObservation, 'venue' | 'market' | 'nativeSymbol' | 'epoch' | 'sourceTimeMs'|'profileKey'>) {
+  const key=`${row.venue}:${row.market}:${row.nativeSymbol}:${row.epoch}:${row.sourceTimeMs}`;
+  return row.profileKey===undefined?key:`${row.profileKey}:${key}`;
 }
 
-function rowSignature(row: RawOpenInterestObservation) {
+function rowSignature(row: OpenInterestMetricObservation) {
   return JSON.stringify([row.observedAtMs, row.valueDecimal, row.units, row.source, row.sourceTimeQuality, row.quality, row.gapBefore]);
 }
-function conflictIdentity(row: RawOpenInterestConflict): RawOpenInterestConflict { return { venue: row.venue, market: row.market, nativeSymbol: row.nativeSymbol, epoch: row.epoch, sourceTimeMs: row.sourceTimeMs, observedAtMs: row.observedAtMs }; }
-function venueOrder(venue: RawOpenInterestVenue) { return venue === 'binance' ? 0 : venue === 'hyperliquid' ? 1 : 2; }
+function conflictIdentity<T extends OpenInterestMetricObservation>(row:Pick<T,'venue'|'market'|'nativeSymbol'|'epoch'|'sourceTimeMs'|'observedAtMs'>&{profileKey?:string}):MetricConflict<T> { return { venue: row.venue, market: row.market, nativeSymbol: row.nativeSymbol, epoch: row.epoch, sourceTimeMs: row.sourceTimeMs, observedAtMs: row.observedAtMs,...(row.profileKey===undefined?{}:{profileKey:row.profileKey}) } as MetricConflict<T>; }
+function venueOrder(venue: string) { return venue === 'binance' ? 0 : venue === 'hyperliquid' ? 1 : 2; }
 function isRecord(value: unknown): value is Record<string, unknown> { return Boolean(value && typeof value === 'object' && !Array.isArray(value)); }
 function integer(value: unknown): value is number { return Number.isSafeInteger(value) && (value as number) > 0; }
 function isVenue(value: unknown): value is RawOpenInterestVenue { return RAW_OPEN_INTEREST_VENUES.includes(value as RawOpenInterestVenue); }

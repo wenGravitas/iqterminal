@@ -5,14 +5,15 @@ import { PANE_HEADER_ACTION_SPACE, paneHeaderSlots } from '../chart/pane-header'
 import { duration, type Candle, type Series } from '../feed/protocol';
 import type { Scheduler, Drawable } from '../chart/scheduler';
 import { RAW_OPEN_INTEREST_VENUES, type RawOpenInterestVenue } from '../feed/raw-open-interest';
-import { openInterestSettings, type OpenInterestDataController, type OpenInterestFrame, type OpenInterestPoint, type OpenInterestSettings } from './open-interest-data';
+import { openInterestSettings,openInterestSources,openInterestUnit,type OpenInterestDisplayVenue, type OpenInterestDataController, type OpenInterestFrame, type OpenInterestPoint, type OpenInterestSettings } from './open-interest-data';
 import { OpenInterestControls } from './open-interest-controls';
 import { getDisplayTimezone } from '../timezone';
 import { TooltipDwell } from '../tooltip-dwell';
+import type {Listing} from '../market-identity';
 
 const colors: Record<string, string> = { total: '#d6d6d6', binance: '#d9ae63', hyperliquid: '#82a7d8', bybit: '#86b17b' };
-type OpenInterestLineId = 'total' | RawOpenInterestVenue;
-const OPEN_INTEREST_LINE_IDS: readonly OpenInterestLineId[] = ['total', ...RAW_OPEN_INTEREST_VENUES];
+type OpenInterestLineId = 'total' | OpenInterestDisplayVenue;
+const OPEN_INTEREST_LINE_IDS: readonly OpenInterestLineId[] = ['total', ...RAW_OPEN_INTEREST_VENUES,'lighter'];
 const OPEN_INTEREST_ALL_AXES_MIN_WIDTH = 960;
 
 class OpenInterestLine implements IPrimitive {
@@ -83,7 +84,7 @@ export class OpenInterestView implements Drawable {
   private listeners: (() => void)[] = [];
   private releaseDataListener?: () => void;
   private hostCandles: readonly Candle[] = [];
-  private readonly scaleIds: ReadonlyMap<string, PriceScaleId>;
+  private readonly scaleIds: Map<string, PriceScaleId>;
   private ownsPaneWeight: boolean;
   private hoverTime?: number;
   private hoverPaneIndex?: number;
@@ -97,9 +98,9 @@ export class OpenInterestView implements Drawable {
 
   constructor(private readonly chart: Chart, private readonly scheduler: Scheduler, series: Series,
     private readonly change: (settings: OpenInterestSettings) => void, private readonly data: OpenInterestDataController,
-    private readonly scaleIdForLine: (id: OpenInterestLineId) => PriceScaleId, initialPaneIndex = -1, preservePaneLayout = false) {
-    this.series = series;
-    this.scaleIds = new Map(OPEN_INTEREST_LINE_IDS.map(id => [id, scaleIdForLine(id)]));
+    private readonly scaleIdForLine: (id: OpenInterestLineId,instrument?:Listing|null) => PriceScaleId, initialPaneIndex = -1, preservePaneLayout = false) {
+    this.series = series;this.settings=openInterestSettings(data.settingsSnapshot());
+    this.scaleIds = new Map(OPEN_INTEREST_LINE_IDS.map(id => [id, scaleIdForLine(id,this.settings.instrument)]));
     this.ownsPaneWeight = (initialPaneIndex < 0 || initialPaneIndex >= chart.panes().length) && !preservePaneLayout;
     const index = initialPaneIndex >= 0 && initialPaneIndex <= chart.panes().length ? initialPaneIndex : chart.panes().length;
     this.createAnchor('total', index, []);
@@ -180,6 +181,11 @@ export class OpenInterestView implements Drawable {
     if (settingsChanged || previousSeries.venue !== series.venue || previousSeries.market !== series.market || previousSeries.interval !== series.interval) this.cancelTooltip();
     const index = this.paneIndex();
     if (index >= 0) {
+      for(const id of OPEN_INTEREST_LINE_IDS){
+        const old=this.scaleIds.get(id)!,next=this.scaleIdForLine(id,this.settings.instrument);if(old===next)continue;
+        const anchor=this.anchors.get(id),primitive=this.primitives.get(id);if(anchor)this.chart.setSeriesPriceScale(anchor,next);if(primitive)this.chart.panes()[index]?.bindPrimitiveScale(primitive,next);this.scaleIds.set(id,next);
+        if(!this.chart.priceAxisState(index,old)?.active)this.chart.setPriceAxisPlacement(index,old,'hidden',OPEN_INTEREST_LINE_IDS.indexOf(id));
+      }
       this.reconcileScales(index);
       this.syncPriceAxisPlacements();
       if (this.ownsPaneWeight && Math.abs(this.chart.paneWeight(index) - this.settings.paneWeight) > .001) this.chart.setPaneWeight(index, this.settings.paneWeight);
@@ -201,8 +207,8 @@ export class OpenInterestView implements Drawable {
     this.combinedChrome = value; this.toolbar.hidden = value; this.status.hidden = value; this.cancelTooltip();
     if (!value) this.invalidate();
   }
-  openSettings() { this.cancelTooltip(); this.controls.open(this.settings, this.data.viewFrame()); }
-  private desiredLineIds(): OpenInterestLineId[] { return ['total', ...this.settings.venues]; }
+  openSettings() { this.cancelTooltip(); this.controls.open(this.settings, this.data.viewFrame(),this.series); }
+  private desiredLineIds(): OpenInterestLineId[] { return ['total', ...openInterestSources(this.settings)]; }
   private reconcileScales(paneIndex: number) {
     const desired = new Set(this.desiredLineIds());
     for (const id of this.anchors.keys()) if (!desired.has(id as OpenInterestLineId)) this.removeScale(id as OpenInterestLineId);
@@ -271,6 +277,7 @@ export class OpenInterestView implements Drawable {
   }
   draw() {
     if (this.dead || !this.visible) return;
+    const unit=openInterestUnit(this.settings);
     const frame = this.data.viewFrame(), lines = [...frame.lines.values()];
     const key = JSON.stringify([lines.map(line => line.id), this.settings.venues, this.settings.hidden]);
     if (key !== this.lastLegendKey) {
@@ -290,12 +297,12 @@ export class OpenInterestView implements Drawable {
       const point = line.points.at(-1), hidden = this.settings.hidden.includes(line.id);
       const age = point?.ageMs === null || point?.ageMs === undefined ? '' : ` · ${formatAge(point.ageMs)}`;
       const value = formatOpenInterest(point?.value ?? null), label = line.id === 'total' ? 'Total' : line.name;
-      button.querySelector('span')!.textContent = `${label} ${value} BTC`;
+      button.querySelector('span')!.textContent = `${label} ${value} ${unit}`;
       button.setAttribute('aria-pressed', String(!hidden)); button.setAttribute('aria-label', `${hidden ? 'Show' : 'Hide'} line: ${line.name}`);
       button.style.setProperty('--source-color', line.id === 'total' ? 'var(--text)' : colors[line.id] ?? '#9da4ad');
-      button.title = `${line.name} · ${value} BTC${age} · line visibility only; venue inclusion is unchanged`;
+      button.title = `${line.name} · ${value} ${unit}${age} · line visibility only; venue inclusion is unchanged`;
     }
-    const statusText = !this.settings.venues.length ? 'Choose at least one exchange.'
+    const statusText = Object.hasOwn(this.settings,'instrument')?frame.history:!this.settings.venues.length ? 'Choose at least one exchange.'
       : frame.quality === 'complete' ? frame.truncated ? 'Some earlier data may be missing.' : ''
         : frame.quality === 'partial' ? `Some exchange data is missing.${frame.truncated ? ' Earlier data may also be missing.' : ''}`
           : frame.quality === 'stale' ? 'Updates paused.' : 'Data unavailable.';
@@ -307,7 +314,7 @@ export class OpenInterestView implements Drawable {
       stamp.textContent = time ? new Date(time).toLocaleString('en-GB', { timeZone: getDisplayTimezone() }) : 'Waiting for host candles'; this.tooltip.append(stamp);
       for (const line of lines.filter(item => !this.settings.hidden.includes(item.id))) {
         const point = pointAt(line.points, time), row = document.createElement('div'), label = document.createElement('span'), value = document.createElement('span');
-        label.textContent = line.name; value.textContent = `${formatOpenInterest(point?.value ?? null)} BTC${point?.ageMs === null || point?.ageMs === undefined ? '' : ` · ${formatAge(point.ageMs)} old`}`;
+        label.textContent = line.name; value.textContent = `${formatOpenInterest(point?.value ?? null)} ${unit}${point?.ageMs === null || point?.ageMs === undefined ? '' : ` · ${formatAge(point.ageMs)} old`}`;
         row.className = 'open-interest-tooltip-row'; row.append(label, value); this.tooltip.append(row);
       }
       const note = document.createElement('small'); note.textContent = `${frame.quality} · raw source time retained; no interpolation`; this.tooltip.append(note);

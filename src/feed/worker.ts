@@ -63,7 +63,7 @@ let lighterDepthRoute:LighterDepthRoute;
 let tickers:TickerService;
 let nativeFootprints:NativeFootprintService;
 const lighterStream=new LighterQuoteStream('mainnet');
-const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')queueMicrotask(()=>{lighterDepthRoute?.catalogueUpdated();lighterExecutions.revalidate();nativeFootprints?.catalogueUpdated();nativeCvdSources?.catalogueUpdated();tickers?.recoverNative(saved=>Boolean(lighterExecutions.current(saved)));});});
+const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')queueMicrotask(()=>{lighterDepthRoute?.catalogueUpdated();lighterExecutions.revalidate();nativeFootprints?.catalogueUpdated();nativeCvdSources?.catalogueUpdated();stagingRawOpenInterest?.catalogueUpdated();tickers?.recoverNative(saved=>Boolean(lighterExecutions.current(saved)));});});
 const lighterExecutions=new LighterExecutionPool(catalogue,lighterStream);
 const createNativeFootprints=()=>new NativeFootprintService({current:saved=>fixture?null:lighterExecutions.current(saved),get:saved=>fixture?undefined:lighterExecutions.get(saved)},event=>scope.postMessage(event));
 nativeFootprints=createNativeFootprints();
@@ -118,7 +118,7 @@ const orderWallRequests = new Map<string, OrderWallRequest>();
 const stagingDepthMatrix = stagingHeatmap ? new StagingDepthMatrixService(stagingHeatmap, e=>scope.postMessage(e)) : undefined;
 const depthMatrixFixtures = new DepthMatrixFixtureService(e=>scope.postMessage(e));
 const stagingNetPositioning = new StagingNetPositioningService(e => scope.postMessage(e), stagingMode);
-const stagingRawOpenInterest = new StagingRawOpenInterestService(e => scope.postMessage(e), stagingMode);
+const stagingRawOpenInterest = new StagingRawOpenInterestService(e => scope.postMessage(e), stagingMode,undefined,Date.now,{provider:{current:saved=>fixture?null:lighterExecutions.current(saved),refresh:()=>{if(!fixture)catalogue.load('lighter:all',true);}},stream:lighterStream});
 const historicalRawOpenInterest = new StagingOpenInterestHistory(e=>scope.postMessage(e),stagingMode&&import.meta.env.VITE_OI_HISTORY==='1');
 const rawOiSubscribers=new Map<string,import('./raw-open-interest').RawOpenInterestVenue[]>();
 
@@ -228,10 +228,11 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='tpo-retry'){tpoService.retry(c.id);return;}
   if(c.type==='net-positioning-subscribe'){stagingNetPositioning.subscribe(c.id,c.request);return;}
   if(c.type==='net-positioning-unsubscribe'){stagingNetPositioning.unsubscribe(c.id);return;}
-  if(c.type==='raw-open-interest-subscribe'){stagingRawOpenInterest.subscribe(c.id,c.request);if(import.meta.env.VITE_OI_HISTORY==='1'&&rawOiSubscribers.size<32)rawOiSubscribers.set(c.id,compatibleRawOpenInterestVenues(c.request.venues));return;}
+  if(c.type==='raw-open-interest-subscribe'){stagingRawOpenInterest.subscribe(c.id,c.request);if(!Object.hasOwn(c.request,'instrument')&&import.meta.env.VITE_OI_HISTORY==='1'&&rawOiSubscribers.size<32)rawOiSubscribers.set(c.id,compatibleRawOpenInterestVenues(c.request.venues));return;}
+  if(c.type==='raw-open-interest-native-ack'){stagingRawOpenInterest.nativeAck(c.id,c.generation,c.batchId);return;}
   if(c.type==='raw-open-interest-unsubscribe'){stagingRawOpenInterest.unsubscribe(c.id);rawOiSubscribers.delete(c.id);historicalRawOpenInterest.unsubscribe(c.id);return;}
   if(c.type==='raw-open-interest-history-viewport'){const venues=rawOiSubscribers.get(c.id);if(venues&&!fixture)try{historicalRawOpenInterest.setViewport(c.id,{from:c.from,to:c.to,venues},c.known);}catch{}return;}
-  if(c.type==='raw-open-interest-history-retry'){if(rawOiSubscribers.has(c.id)&&!fixture)historicalRawOpenInterest.retry(c.id);return;}
+  if(c.type==='raw-open-interest-history-retry'){if(!fixture)stagingRawOpenInterest.retryNative(c.id);if(rawOiSubscribers.has(c.id)&&!fixture)historicalRawOpenInterest.retry(c.id);return;}
   if(c.type==='raw-open-interest-fixture'){if(fixture)stagingRawOpenInterest.setFixture(c.payload);return;}
   if(c.type.startsWith('depth-matrix-')){
     if(fixture){depthMatrixFixtures.command(c as Extract<Command,{type:'depth-matrix-subscribe'|'depth-matrix-settings'|'depth-matrix-viewport'|'depth-matrix-unsubscribe'|'depth-matrix-retry'}>);return;}

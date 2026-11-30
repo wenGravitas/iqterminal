@@ -1,4 +1,4 @@
-export type MonitoredFeedKind = 'chart' | 'candles' | 'cvd' | 'ticker' | 'comparison';
+export type MonitoredFeedKind = 'chart' | 'candles' | 'cvd' | 'open-interest' | 'ticker' | 'comparison';
 export type MonitoredFeedMode = 'direct' | 'recorded' | 'fixture';
 
 /** A feed or chart status tied to an active client owner. */

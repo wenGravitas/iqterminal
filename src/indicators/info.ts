@@ -38,7 +38,7 @@ export function indicatorInfoText(instance: Pick<IndicatorInstance, 'definitionI
       explanation = 'Shows estimated changes in long and short positions in one pane. The sides use separate signed scales; estimates do not reveal actual position counts or whether activity opened or closed risk.';
       break;
     case OPEN_INTEREST_ID:
-      explanation = 'Tracks the size of open futures positions at selected exchanges, in BTC. It does not separate longs from shorts.';
+      explanation = Object.hasOwn(settings,'instrument')?'Shows Lighter’s reported OI notional in USD. Its value also changes with the mark price. Observations begin when connected; no historical OI is reconstructed.':'Tracks the size of open futures positions at selected exchanges, in BTC. It does not separate longs from shorts.';
       break;
     case CVD_ID:
       explanation = 'Tracks buying and selling pressure from completed trades on selected exchanges.';

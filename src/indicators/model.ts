@@ -124,7 +124,7 @@ export const NATIVE_DEFINITIONS: readonly IndicatorDefinition[] = [
   {id:CVD_ID,name:'Multi-Venue CVD',description:'Executed aggressor-side cumulative volume delta · historical/live · Spot and Perpetual',category:'Order Flow',implementation:'builtin',
    settingsVersion:1,defaults:{...cvdSettings(undefined)},settingsSchema:[{key:'anchor',label:'Reset mode',kind:'select',defaultValue:'daily'},{key:'units',label:'Quantity unit',kind:'select',defaultValue:'btc'}],
    placements:['pane'],dataRequirements:['signed-executions'],sourceBinding:'chart',multiplicity:'single',capabilities:{editScript:false,duplicate:false}},
-  {id:OPEN_INTEREST_ID,name:'Open Interest',description:'Observed BTC-denominated perpetual open-interest levels; raw venue observations with sample age and partial coverage',category:'Order Flow',implementation:'builtin',
+  {id:OPEN_INTEREST_ID,name:'Open Interest',description:'Perpetual open interest · verified BTC venue levels or selected Lighter reported USD notional · observed coverage',category:'Order Flow',implementation:'builtin',
    settingsVersion:1,defaults:{...openInterestSettings(undefined)},settingsSchema:[{key:'venues',label:'Perpetual venues',kind:'native',defaultValue:['binance','hyperliquid','bybit']}],
    placements:['pane'],dataRequirements:['observed-perpetual-open-interest-levels'],sourceBinding:'chart',multiplicity:'single',capabilities:{editScript:false,duplicate:false}},
   {id:TRADE_BUBBLES_ID,name:'Trade Bubbles',description:'Size-scaled BTCUSDT executions · independent shared-feed overlay',category:'Order Flow',implementation:'builtin',settingsVersion:1,defaults:{...TRADE_BUBBLE_DEFAULT_SETTINGS,tiers:TRADE_BUBBLE_DEFAULT_SETTINGS.tiers.map(tier=>({...tier}))},settingsSchema:[

@@ -1,3 +1,7 @@
+import {validListing,type Listing} from '../market-identity';
+import {nativeTickerEligible} from '../ticker/model';
+import {lighterStatsProfileKey,type LighterOpenInterestObservation} from '../feed/lighter-market-stats';
+import type {NativeOiEvent} from '../feed/native-open-interest-service';
 import { duration, instrumentOf, marketOf, type Candle, type Series } from '../feed/protocol';
 import type { FeedClient } from '../feed/client';
 import {OI_HISTORY_CLIENT_LIMITS,oiHistoryKey,type OiHistoryRange} from '../feed/raw-open-interest-history';
@@ -12,13 +16,16 @@ import {
   type RawOpenInterestPayload,
   type RawOpenInterestVenue,
   type RawOpenInterestHistoryOptions,
+  type OpenInterestMetricObservation,
+  type RawOpenInterestUnitVerification,
 } from '../feed/raw-open-interest';
 import { numericOutputContextId, numericOutputId, numericOutputSchemaId } from '../scripts/composition';
 import type { ChartNumericOutput, ChartNumericOutputRegistry, NumericResetSegment } from '../scripts/output-registry';
 
 export const OPEN_INTEREST_ID = 'native.raw-open-interest';
 export const OPEN_INTEREST_TOTAL_KEY = 'openInterestTotalBtc';
-export type OpenInterestSettings = { venues: RawOpenInterestVenue[]; hidden: string[]; paneWeight: number };
+export type OpenInterestDisplayVenue=RawOpenInterestVenue|'lighter';
+export type OpenInterestSettings = { instrument?:Listing|null;venues: RawOpenInterestVenue[]; hidden: string[]; paneWeight: number };
 export interface OpenInterestPoint {
   time: number;
   value: number | null;
@@ -37,29 +44,39 @@ export interface OpenInterestFrame {
   lines: Map<string, OpenInterestLine>;
   quality: 'complete' | 'partial' | 'stale' | 'unavailable';
   truncated: boolean;
-  feeds: Partial<Record<RawOpenInterestVenue, RawOpenInterestFeedStatus>>;
+  feeds: Partial<Record<OpenInterestDisplayVenue, RawOpenInterestFeedStatus>>;
   asOfMs: number;
   history: string;
 }
-interface Projection { plotKey: string; title: string; unit: 'BTC'; sourceScope: string; values: (number | null)[]; resets: NumericResetSegment[]; quality: ChartNumericOutput['quality']; available: boolean }
+interface Projection { plotKey: string; title: string; unit: string; sourceScope: string; values: (number | null)[]; resets: NumericResetSegment[]; quality: ChartNumericOutput['quality']; available: boolean }
 
 export function openInterestSettings(value: unknown): OpenInterestSettings {
   const raw = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
   const venues = compatibleRawOpenInterestVenues(raw.venues);
   const hidden = Array.isArray(raw.hidden) ? [...new Set(raw.hidden.filter((value): value is string => typeof value === 'string' && value.length <= 80))].slice(0, 8) : [];
   const paneWeight = typeof raw.paneWeight === 'number' && Number.isFinite(raw.paneWeight) ? Math.max(.08, Math.min(3, raw.paneWeight)) : .2;
-  return { venues: venues.length ? venues : [...RAW_OPEN_INTEREST_VENUES], hidden, paneWeight };
+  const native=Object.hasOwn(raw,'instrument'),instrument=validListing(raw.instrument)&&nativeTickerEligible({...raw.instrument,status:'active'})&&raw.instrument.product==='perpetual'?{...raw.instrument}:null;
+  return {...(native?{instrument}:{}),venues:native?[]:venues.length ? venues : [...RAW_OPEN_INTEREST_VENUES], hidden, paneWeight };
+}
+export const openInterestSources=(s:OpenInterestSettings):OpenInterestDisplayVenue[]=>Object.hasOwn(s,'instrument')?s.instrument?['lighter']:[]:s.venues;
+export const openInterestUnit=(s:OpenInterestSettings)=>Object.hasOwn(s,'instrument')?'USD':'BTC';
+function oiSourceKey(s:OpenInterestSettings){return Object.hasOwn(s,'instrument')?s.instrument?lighterStatsProfileKey(s.instrument):'native-unavailable':'legacy-btc';
 }
 
 /** Project as-of source states onto the host candle timeline without interpolation or synthetic bars. */
 export function projectOpenInterest(history: RawOpenInterestHistory, payload: RawOpenInterestPayload | undefined,
   venues: readonly RawOpenInterestVenue[], times: readonly number[], intervalMs: number, now: number, coverage:readonly {from:number;to:number;partial:boolean}[] = []) {
-  const lines = new Map<string, OpenInterestLine>(), selected = compatibleRawOpenInterestVenues(venues);
+  const selected = compatibleRawOpenInterestVenues(venues);
   const payloadFrom = Math.max(1, (times[0] ?? now) - RAW_OPEN_INTEREST_MAX_AGE_MS);
   const payloadTo = Math.min(now, (times.at(-1) ?? now) + intervalMs);
   const rows = history.observations(selected, payloadFrom, payloadTo);
   const conflicts = history.conflicts(selected, payloadFrom, payloadTo).sort((a, b) => a.sourceTimeMs - b.sourceTimeMs);
-  const perVenue = new Map<RawOpenInterestVenue, OpenInterestPoint[]>();
+  return projectOiLevels(rows,conflicts,payload,selected,times,intervalMs,now,coverage,'BTC');
+}
+interface OiProjectionMetadata{truncated:boolean;invalidRows:number;feeds:Partial<Record<OpenInterestDisplayVenue,RawOpenInterestFeedStatus>>;unitVerification:Partial<Record<OpenInterestDisplayVenue,RawOpenInterestUnitVerification>>;asOfMs:number;history:string}
+function projectOiLevels(rows:readonly OpenInterestMetricObservation[],conflicts:readonly Pick<OpenInterestMetricObservation,'venue'|'sourceTimeMs'>[],payload:OiProjectionMetadata|undefined,selected:readonly OpenInterestDisplayVenue[],times:readonly number[],intervalMs:number,now:number,coverage:readonly {from:number;to:number;partial:boolean}[],unit:'BTC'|'USD',nativeLabel?:string){
+  const lines=new Map<string,OpenInterestLine>();
+  const perVenue = new Map<OpenInterestDisplayVenue, OpenInterestPoint[]>();
   let anyStale = false, anyPartial = Boolean(payload?.truncated || payload?.invalidRows), anyAvailable = false;
   const feeds = payload?.feeds ?? {};
   for (const venue of selected) {
@@ -67,8 +84,8 @@ export function projectOpenInterest(history: RawOpenInterestHistory, payload: Ra
     const barriers = conflicts.filter(row => row.venue === venue);
     const verification = payload?.unitVerification[venue];
     const points: OpenInterestPoint[] = [];
-    let sampleIndex = 0, previousKey = '', previousSample: RawOpenInterestObservation | undefined;
-    let lastConsumedSample: RawOpenInterestObservation | undefined, sawUsableSample = false;
+    let sampleIndex = 0, previousKey = '', previousSample: OpenInterestMetricObservation | undefined;
+    let lastConsumedSample: OpenInterestMetricObservation | undefined, sawUsableSample = false;
     let barrierIndex = 0, barrierTime = -1;
     let previousPartialHistory = false;
     for (let index = 0; index < times.length; index++) {
@@ -88,17 +105,17 @@ export function projectOpenInterest(history: RawOpenInterestHistory, payload: Ra
       }
       const blocked = barrierTime >= (sample?.sourceTimeMs ?? Infinity);
       const ageMs = sample ? Math.max(0, asOf - sample.sourceTimeMs) : null;
-      const verified = verification?.status === 'verified' && verification.units === 'BTC';
+      const verified = verification?.status === 'verified' && verification.units === unit;
       const currentKey = sample ? `${sample.epoch}:${sample.sourceTimeMs}` : '';
       const changedSample = Boolean(sample && currentKey !== previousKey);
-      const usable = Boolean(sample && !blocked && sample.units === 'BTC' && verified && sample.quality === 'valid'
+      const usable = Boolean(sample && !blocked && sample.units === unit && verified && sample.quality === 'valid'
         && ageMs !== null && ageMs <= RAW_OPEN_INTEREST_MAX_AGE_MS && sample.sourceTimeMs <= now);
       const historyReset = Boolean(usable && !sawUsableSample && (payload?.truncated || (payload?.invalidRows ?? 0) > 0));
       const reset = Boolean(sourceReset || historyReset || partialHistory && !previousPartialHistory || sample && changedSample && (sample.gapBefore || previousSample && (previousSample.epoch !== sample.epoch
         || sample.sourceTimeMs - previousSample.sourceTimeMs > RAW_OPEN_INTEREST_MAX_AGE_MS)));
       const stale = Boolean(sample && ageMs !== null && ageMs > RAW_OPEN_INTEREST_MAX_AGE_MS);
       const quality: OpenInterestPoint['quality'] = usable ? (reset || payload?.truncated || partialHistory ? 'partial' : 'complete')
-        : blocked ? 'partial' : stale ? 'stale' : sample && (!verified || sample.units !== 'BTC' || sample.quality !== 'valid') ? 'partial' : 'unavailable';
+        : blocked ? 'partial' : stale ? 'stale' : sample && (!verified || sample.units !== unit || sample.quality !== 'valid') ? 'partial' : 'unavailable';
       points.push({ time, value: usable ? sample!.value : null, sourceTimeMs: sample?.sourceTimeMs ?? null,
         observedAtMs: sample?.observedAtMs ?? null, ageMs, epoch: sample?.epoch ?? null, unit: sample?.units ?? null,
         quality, reset, source: sample?.source ?? null, sourceTimeQuality: sample?.sourceTimeQuality ?? null });
@@ -108,14 +125,14 @@ export function projectOpenInterest(history: RawOpenInterestHistory, payload: Ra
       previousPartialHistory = partialHistory;
     }
     perVenue.set(venue, points);
-    lines.set(venue, { id: venue, name: venueLabel(venue), points });
+    lines.set(venue, { id: venue, name: venue==='lighter'?nativeLabel??'Lighter':venueLabel(venue), points });
   }
   const totalPoints: OpenInterestPoint[] = [];
   const resets: NumericResetSegment[] = [];
   let previousPartial = false, firstHistoryReset = false;
   for (let index = 0; index < times.length; index++) {
     const points = selected.map(venue => perVenue.get(venue)![index]!);
-    const used = points.filter(point => point.value !== null && point.unit === 'BTC');
+    const used = points.filter(point => point.value !== null && point.unit === unit);
     const missing = used.length !== selected.length;
     // A total must keep the same venue membership. Drawing a subtotal when a
     // source goes stale turns a coverage loss into an apparent market move.
@@ -124,10 +141,10 @@ export function projectOpenInterest(history: RawOpenInterestHistory, payload: Ra
     const partial = missing || points.some(point => point.quality === 'partial') || Boolean(payload?.truncated || payload?.invalidRows);
     const point: OpenInterestPoint = { time: times[index]!, value, sourceTimeMs: maxNullable(used.map(p => p.sourceTimeMs)),
       observedAtMs: maxNullable(used.map(p => p.observedAtMs)), ageMs: maxNullable(used.map(p => p.ageMs)),
-      epoch: null, unit: used.length ? 'BTC' : null,
+      epoch: null, unit: used.length ? unit : null,
       quality: value === null ? used.length ? 'partial' : points.some(p => p.quality === 'stale') ? 'stale' : 'unavailable' : partial ? 'partial' : 'complete',
-      reset, source: used.length ? 'verified perpetual venues' : null,
-      sourceTimeQuality: used.some(p => p.sourceTimeQuality === 'collector-sampled') ? 'collector-sampled' : used.length ? 'exchange-event' : null };
+      reset, source: used.length ? unit==='USD'?'lighter:market_stats:open_interest_usd':'verified perpetual venues' : null,
+      sourceTimeQuality: unit==='USD'&&used.length?'api-frame-generation-ms':used.some(p => p.sourceTimeQuality === 'collector-sampled') ? 'collector-sampled' : used.length ? 'exchange-event' : null };
     totalPoints.push(point);
     if (reset) pushReset(resets, point.time, 'Open interest source epoch or observation gap');
     if ((payload?.truncated || (payload?.invalidRows ?? 0) > 0) && !firstHistoryReset && value !== null) {
@@ -137,10 +154,19 @@ export function projectOpenInterest(history: RawOpenInterestHistory, payload: Ra
     if (partial && !previousPartial && value !== null) pushReset(resets, point.time, 'Partial or interrupted venue coverage');
     previousPartial = partial;
   }
-  lines.set('total', { id: 'total', name: 'Total · selected verified venues', points: totalPoints });
+  lines.set('total', { id: 'total', name: unit==='USD'?'Total · reported USD notional':'Total · selected verified venues', points: totalPoints });
   const quality = !anyAvailable ? anyStale ? 'stale' : 'unavailable' : anyPartial ? 'partial' : 'complete';
   return { lines, quality, truncated: Boolean(payload?.truncated), feeds, asOfMs: payload?.asOfMs ?? now,
     history: payload?.history ?? 'Waiting for persisted raw open-interest observations.' } satisfies OpenInterestFrame;
+}
+
+export function projectNativeOpenInterest(history:RawOpenInterestHistory<LighterOpenInterestObservation>,event:NativeOiEvent|undefined,instrument:Listing|null,times:readonly number[],intervalMs:number,now:number){
+  const key=instrument?lighterStatsProfileKey(instrument):'',from=Math.max(1,(times[0]??now)-RAW_OPEN_INTEREST_MAX_AGE_MS),to=Math.min(now+1,(times.at(-1)??now)+intervalMs);
+  const rows=history.observations(['lighter'],from,to).filter(r=>r.profileKey===key),conflicts=history.conflicts(['lighter'],from,to).filter(r=>r.profileKey===key).sort((a,b)=>a.sourceTimeMs-b.sourceTimeMs);
+  const verification:RawOpenInterestUnitVerification={status:'verified',units:'USD',evidence:'Venue-reported market_stats.open_interest_usd; no base or counting-convention conversion.'};
+  const metadata:OiProjectionMetadata={truncated:event?.truncated??false,invalidRows:0,unitVerification:{lighter:verification},feeds:{lighter:{state:event?.status.state??'loading',source:'lighter:market_stats:open_interest_usd',lastError:event?.status.state==='live'?null:event?.status.message,lastObservedAt:event?.status.lastUpdate??null,expectedIntervalMs:1000,stale:event?.status.state!=='live',unitVerification:verification}},asOfMs:event?.to?event.to-1:now,history:'Venue-reported OI notional (USD), affected by mark price. Session observations only; no archive/backfill.'};
+  const frame=projectOiLevels(rows,conflicts,metadata,instrument?['lighter']:[],times,intervalMs,now,[],'USD',instrument?`Lighter · ${instrument.base} · reported notional`:'Lighter');
+  if(event&&event.status.state!=='live'&&rows.length)frame.quality='stale';return frame;
 }
 
 /** Data ownership and scalar outputs live independently of the optional pane view. */
@@ -158,7 +184,8 @@ export class OpenInterestDataController {
   private dataDemand = false;
   private hostVisible = true;
   private generation = 0;
-  private subscribed = false;
+  private subscribed = false;private subscribedKey='';
+  private nativeHistory?:RawOpenInterestHistory<LighterOpenInterestObservation>;private nativeEvent?:NativeOiEvent;private nativeGeneration=0;
   private payload?: RawOpenInterestPayload;
   private rawContext?: 'fixture' | 'recorder';
   private historyCoverage = new Map<string,{from:number;to:number;partial:boolean;retryable:boolean;publication?:{checkpoint:string;generation:number};hotAsOfMs?:number}>();
@@ -178,7 +205,7 @@ export class OpenInterestDataController {
   constructor(private readonly chartId: string, private readonly instanceId: string, private readonly feed: FeedClient,
     private readonly registry: ChartNumericOutputRegistry, settings: unknown, series: Series, private readonly now = Date.now, historyOptions: RawOpenInterestHistoryOptions = {}, private readonly historyEnabled = import.meta.env.VITE_OI_HISTORY === '1') {
     this.history = new RawOpenInterestHistory({...(historyEnabled?{maxObservations:32_000,maxWindows:OI_HISTORY_CLIENT_LIMITS.windows}:{}),...historyOptions});
-    this.settings = openInterestSettings(settings); this.series = series; this.contextId = numericOutputContextId(series);
+    this.settings = openInterestSettings(settings);if(Object.hasOwn(this.settings,'instrument'))this.nativeHistory=new RawOpenInterestHistory<LighterOpenInterestObservation>(); this.series = series; this.contextId = numericOutputContextId(series);
     document.addEventListener('visibilitychange', this.visibilityListener);
     this.publishOutputs(true);
   }
@@ -186,7 +213,7 @@ export class OpenInterestDataController {
   configure(value: unknown, series: Series) {
     if (this.dead) return;
     const nextSettings = openInterestSettings(value), nextContext = numericOutputContextId(series);
-    const previousSeries = this.series;
+    const previousSeries = this.series,sourceChanged=oiSourceKey(this.settings)!==oiSourceKey(nextSettings);
     const settingsChanged = JSON.stringify(this.settings) !== JSON.stringify(nextSettings), contextChanged = this.contextId !== nextContext;
     const selectionChanged = JSON.stringify(previousSeries) !== JSON.stringify(series);
     const intervalChanged = previousSeries.interval !== series.interval;
@@ -194,18 +221,19 @@ export class OpenInterestDataController {
       || this.settings.venues.some((venue, index) => venue !== nextSettings.venues[index]);
     if (!settingsChanged && !selectionChanged) return;
     this.settings = nextSettings; this.series = series;
+    if(sourceChanged){this.history.clear();this.nativeHistory=Object.hasOwn(nextSettings,'instrument')?new RawOpenInterestHistory<LighterOpenInterestObservation>():undefined;this.nativeEvent=undefined;this.nativeGeneration=0;this.payload=undefined;this.rawContext=undefined;this.historyCoverage.clear();this.historyStatuses.clear();this.viewportRequestKey='';this.frameCache=undefined;this.contextRevision++;}
     if (contextChanged) {
       this.contextId = nextContext; this.contextRevision++;
-      const canRetainPerpetualHistory = marketOf(previousSeries) === 'perpetual' && marketOf(series) === 'perpetual'
+      const canRetainPerpetualHistory = !sourceChanged&&!!nextSettings.instrument||marketOf(previousSeries) === 'perpetual' && marketOf(series) === 'perpetual'
         && instrumentOf(previousSeries).base === 'BTC' && instrumentOf(series).base === 'BTC';
       if (!canRetainPerpetualHistory) { this.history.clear(); this.payload = undefined; this.historyCoverage.clear(); this.historyStatuses.clear(); this.viewport = undefined; this.viewportRequestKey = ''; }
       this.frameCache = undefined; this.hostKey = '';
-    } else if (venuesChanged || intervalChanged) { this.contextRevision++; this.frameCache = undefined; }
+    } else if (venuesChanged || intervalChanged || sourceChanged) { this.contextRevision++; this.frameCache = undefined; }
     if (intervalChanged) { this.hostKey = ''; this.hostTimes = []; }
     // The panel supplies the new timeframe's candle timeline immediately after
     // configure. Publish from that timeline in setHostCandles; the raw OI feed
     // itself is timeframe-independent and remains subscribed.
-    if ((contextChanged || venuesChanged) && !intervalChanged) this.publishOutputs(true);
+    if ((contextChanged || venuesChanged || sourceChanged) && !intervalChanged) this.publishOutputs(true);
     this.syncSubscription();
   }
 
@@ -234,7 +262,7 @@ export class OpenInterestDataController {
   get historicalEnabled(){return this.historyEnabled;}
   setDataDemand(demanded: boolean) { if (this.dead || this.dataDemand === demanded) return; this.dataDemand = demanded; this.syncSubscription(); }
   setViewport(from:number,to:number) {
-    if(!this.historyEnabled||this.dead||!Number.isFinite(from)||!Number.isFinite(to)||from>=to)return;
+    if(Object.hasOwn(this.settings,'instrument')||!this.historyEnabled||this.dead||!Number.isFinite(from)||!Number.isFinite(to)||from>=to)return;
     from=Math.max(1,Math.floor(from));to=Math.ceil(to);if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to))return;
     if(this.viewport?.from!==from||this.viewport.to!==to){this.historyStatuses.clear();this.retryPending=false;}this.viewport={from,to};
     if(!this.subscribed)return;
@@ -245,20 +273,26 @@ export class OpenInterestDataController {
   }
   setHostVisible(visible: boolean) { if (this.dead || this.hostVisible === visible) return; this.hostVisible = visible; this.syncSubscription(); }
   subscribe(listener: (event: RawOpenInterestEvent) => void) { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }
-  settingsSnapshot() { return { ...this.settings, venues: [...this.settings.venues], hidden: [...this.settings.hidden] }; }
+  settingsSnapshot() { return { ...this.settings,...(this.settings.instrument?{instrument:{...this.settings.instrument}}:{}), venues: [...this.settings.venues], hidden: [...this.settings.hidden] }; }
   readoutAt(time: number) {
     const frame = this.viewFrame();
     return { frame, lines: [...frame.lines.values()].map(line => {
       const point = pointAtTime(line.points, time);
       return { id: line.id, name: line.name, value: point?.value ?? null, ageMs: point?.ageMs ?? null,
         quality: point?.quality ?? 'unavailable', sourceTimeMs: point?.sourceTimeMs ?? null,
-        hidden: this.settings.hidden.includes(line.id), unit: point?.unit ?? 'BTC' };
+        hidden: this.settings.hidden.includes(line.id), unit: point?.unit ?? openInterestUnit(this.settings) };
     }) };
   }
   viewFrame() { return this.frameCache ?? this.buildFrame(); }
 
   private retryPending=false;private lastRetry=-Infinity;
   historyRecovery(){
+    if(Object.hasOwn(this.settings,'instrument')){
+      if(this.dead||!this.subscribed)return;const status=this.nativeEvent?.status,message=this.feedError||status?.message||'Connecting native OI';
+      if(status?.state==='live'&&!this.feedError)return;
+      const limited=/capacity|conflict|identity|clock|profile|fixture|unsupported|invalid/i.test(message),loading=this.retryPending||!status&&!this.feedError||status?.state==='loading'||status?.state==='reconnecting',generation=this.generation,key=this.subscribedKey;
+      return {label:'Retry OI',loading,message:loading?'Connecting native OI; known observations are retained.':message,run:limited||loading?undefined:()=>{if(this.dead||!this.subscribed||generation!==this.generation||key!==this.subscribedKey||this.retryPending||this.now()-this.lastRetry<1000)return;this.lastRetry=this.now();this.retryPending=true;this.feed.retryRawOpenInterestHistory(`raw-open-interest:${this.chartId}:${this.instanceId}`);}};
+    }
     if(this.dead||!this.subscribed||!this.historyEnabled||!this.viewport)return;
     const range=this.viewport,statuses=[...this.historyStatuses.values()].filter(s=>s.range.from<range.to&&s.range.to>range.from);
     const limited=this.history.conflicts(this.settings.venues,range.from,range.to).length>0||statuses.some(s=>/capacity|limit|conflict|integrity|invalid/i.test(s.reason??''));
@@ -273,26 +307,27 @@ export class OpenInterestDataController {
 
   diagnostics() {
     return { demanded: this.dataDemand, hostVisible: this.hostVisible, subscribed: this.subscribed, feedError: this.feedError,
-      retainedObservations: this.history.diagnostics().retained, contextRevision: this.contextRevision, dataRevision: this.dataRevision,
+      retainedObservations: (this.nativeHistory??this.history).diagnostics().retained, contextRevision: this.contextRevision, dataRevision: this.dataRevision,
       outputPublications: this.outputPublications, subscriptionStarts: this.subscriptionStarts, subscriptionStops: this.subscriptionStops,
-      historyEnabled:this.historyEnabled,history:this.history.diagnostics(),historyCoverage:[...this.historyCoverage].map(([key,value])=>({key,...value})),historyStatuses:[...this.historyStatuses.values()],
+      historyEnabled:this.historyEnabled&&!Object.hasOwn(this.settings,'instrument'),history:this.history.diagnostics(),...(Object.hasOwn(this.settings,'instrument')?{native:{instrument:this.settings.instrument,status:this.nativeEvent?.status,history:this.nativeHistory?.diagnostics()}}:{}),historyCoverage:[...this.historyCoverage].map(([key,value])=>({key,...value})),historyStatuses:[...this.historyStatuses.values()],
       outputRevisions: Object.fromEntries([...this.publishedIds].map(id => [id, this.registry.get(id)?.revision ?? 0])) };
   }
 
   dispose() {
     if (this.dead) return; this.dead = true; document.removeEventListener('visibilitychange', this.visibilityListener);
-    this.release?.(); this.release = undefined; this.listeners.clear(); this.registry.releaseOwner(this.instanceId, 'Open Interest was removed.'); this.history.clear();this.historyCoverage.clear();this.historyStatuses.clear(); this.frameCache = undefined;
+    this.release?.(); this.release = undefined; this.listeners.clear(); this.registry.releaseOwner(this.instanceId, 'Open Interest was removed.'); this.history.clear();this.nativeHistory?.clear();this.historyCoverage.clear();this.historyStatuses.clear(); this.frameCache = undefined;
   }
 
   private syncSubscription() {
-    const supported = marketOf(this.series) === 'perpetual' && instrumentOf(this.series).base === 'BTC';
+    const native=Object.hasOwn(this.settings,'instrument'),sourceKey=oiSourceKey(this.settings);
+    const supported = native||marketOf(this.series) === 'perpetual' && instrumentOf(this.series).base === 'BTC';
     const desired = this.dataDemand && this.hostVisible && !document.hidden && supported;
-    if (desired === this.subscribed) return;
+    if (desired === this.subscribed&&(!desired||this.subscribedKey===sourceKey)) return;
     if (this.release) { this.subscriptionStops++; this.release(); }
-    this.release = undefined; this.subscribed = desired; const generation = ++this.generation;this.retryPending=false;
+    this.release = undefined; this.subscribed = desired;this.subscribedKey=desired?sourceKey:'';this.nativeGeneration=0; const generation = ++this.generation;this.retryPending=false;
     if (!desired) { this.feedError = ''; this.registry.markUnavailable(this.instanceId, 'Open Interest data demand is paused.'); this.frameCache = undefined; return; }
     this.subscriptionStarts++;
-    this.release = this.feed.subscribeRawOpenInterest(`raw-open-interest:${this.chartId}:${this.instanceId}`, { venues: [...RAW_OPEN_INTEREST_VENUES] }, event => {
+    this.release = this.feed.subscribeRawOpenInterest(`raw-open-interest:${this.chartId}:${this.instanceId}`, { venues: native?[]:[...RAW_OPEN_INTEREST_VENUES],...(native?{instrument:this.settings.instrument?{...this.settings.instrument}:null}:{}) }, event => {
       if (this.dead || generation !== this.generation) return;
       this.receive(event);
     });
@@ -300,6 +335,8 @@ export class OpenInterestDataController {
   }
 
   private receive(event: RawOpenInterestEvent) {
+    if(event.type==='raw-open-interest-native'){this.receiveNative(event);return;}
+    if(Object.hasOwn(this.settings,'instrument')&&event.type!=='raw-open-interest-error')return;
     if(event.type==='raw-open-interest-history'||event.type==='raw-open-interest-history-status'&&event.state!=='loading')this.retryPending=false;
     if(event.type==='raw-open-interest-history-status') {
       if(!this.historyEnabled)return;this.historyStatuses.set(oiHistoryKey(event.range),{range:event.range,state:event.state,reason:event.reason});
@@ -326,9 +363,20 @@ export class OpenInterestDataController {
     this.publishOutputs(event.type === 'raw-open-interest-snapshot'); this.notify(event);
   }
 
+  private receiveNative(event:NativeOiEvent){
+    const instrument=this.settings.instrument;if(!instrument||!this.nativeHistory||event.generation<this.nativeGeneration)return;
+    const key=lighterStatsProfileKey(instrument),now=this.now();
+    if(lighterStatsProfileKey(event.instrument)!==key||!Number.isSafeInteger(event.to)||event.to<1||event.to>now+5000||event.observations.length>2000||event.conflicts.length>2000||event.observations.some(r=>r.profileKey!==key||r.instrumentId!==instrument.id||r.units!=='USD'||r.measurement!=='reported-usd-notional')||event.conflicts.some(r=>r.profileKey!==key||r.nativeSymbol!==instrument.native)){
+      this.feedError='Native OI response identity mismatch; known observations retained.';this.frameCache=undefined;this.registry.markUnavailable(this.instanceId,this.feedError,'stale');this.notify(event);return;
+    }
+    this.nativeGeneration=event.generation;this.retryPending=false;if(event.reset)this.nativeHistory.clear();
+    this.nativeHistory.merge({to:event.to,observations:event.observations,conflicts:event.conflicts});this.nativeEvent={...event,instrument:{...event.instrument},status:{...event.status},observations:[],conflicts:[]};this.feedError='';this.frameCache=undefined;this.dataRevision++;this.publishOutputs(event.snapshot);this.notify(event);
+  }
+
   private notify(event: RawOpenInterestEvent) { for (const listener of [...this.listeners]) listener(event); }
 
   private buildFrame(): OpenInterestFrame {
+    if(Object.hasOwn(this.settings,'instrument')){const frame=projectNativeOpenInterest(this.nativeHistory??new RawOpenInterestHistory<LighterOpenInterestObservation>(),this.nativeEvent,this.settings.instrument??null,this.hostTimes,duration[this.series.interval],this.now());if(this.feedError)frame.quality='stale';this.frameCache=frame;return frame;}
     const frame = projectOpenInterest(this.history, this.payload, this.settings.venues, this.hostTimes, duration[this.series.interval], this.now(),[...this.historyCoverage.values()]);
     const range=this.viewport,concerns=[...this.historyStatuses.values()].filter(s=>range&&s.range.from<range.to&&s.range.to>range.from&&s.state!=='ready');
     if(concerns.length){if(frame.quality==='complete')frame.quality='partial';frame.history=concerns.some(s=>s.state==='loading')?'Historical observations are loading.':'Historical observations are unavailable for part of this view.';}
@@ -340,12 +388,13 @@ export class OpenInterestDataController {
   private publishOutputs(full: boolean) {
     if (this.dead) return;
     const frame = this.buildFrame(), outputs: ChartNumericOutput[] = [];
+    if(this.settings.instrument){for(const id of ['lighter','total'] as const){const line=frame.lines.get(id);if(line)outputs.push(this.toOutput(openInterestNumericPlotKey(id,this.settings.instrument),line.name,`open-interest:native:${lighterStatsProfileKey(this.settings.instrument)}:reported-usd-notional`,line.points.map(p=>p.value),line.points,full,'USD'));}}
     for (const venue of this.settings.venues) {
       const line = frame.lines.get(venue); if (!line) continue;
       outputs.push(this.toOutput(venueOutputKey(venue), line.name, `open-interest:venue:${venue}`, line.points.map(point => point.value), line.points, full));
     }
     const total = frame.lines.get('total');
-    if (total) outputs.push(this.toOutput(OPEN_INTEREST_TOTAL_KEY, total.name, 'open-interest:verified-perpetual-btc-venues', total.points.map(point => point.value), total.points, full));
+    if (total&&!Object.hasOwn(this.settings,'instrument')) outputs.push(this.toOutput(OPEN_INTEREST_TOTAL_KEY, total.name, 'open-interest:verified-perpetual-btc-venues', total.points.map(point => point.value), total.points, full));
     const nextIds = new Set(outputs.map(output => output.outputId));
     for (const outputId of this.publishedIds) if (!nextIds.has(outputId)) this.registry.releaseOutput(this.instanceId, outputId, 'The selected Open Interest venue was removed.');
     const changed = outputs.filter(output => !samePublishedOutput(this.registry.get(output.outputId), output));
@@ -355,7 +404,7 @@ export class OpenInterestDataController {
     } catch (error) { this.registry.markUnavailable(this.instanceId, `Open Interest output publication failed: ${error instanceof Error ? error.message : String(error)}`); }
   }
 
-  private toOutput(plotKey: string, title: string, sourceScope: string, values: (number | null)[], points: OpenInterestPoint[], full: boolean): ChartNumericOutput {
+  private toOutput(plotKey: string, title: string, sourceScope: string, values: (number | null)[], points: OpenInterestPoint[], full: boolean,unit:'BTC'|'USD'='BTC'): ChartNumericOutput {
     const outputId = numericOutputId(this.instanceId, plotKey), previous = this.registry.get(outputId);
     const resets: NumericResetSegment[] = [];
     for (const point of points) if (point.reset) pushReset(resets, point.time, 'Open Interest source epoch or observation gap');
@@ -367,14 +416,14 @@ export class OpenInterestDataController {
     const timesChanged = Boolean(previous && (previous.times.length !== this.hostTimes.length || this.hostTimes.some((time, index) => previous.times[index] !== time)));
     const changedRange = { from: full || !previous || timesChanged || previous.values.length !== values.length ? 0 : firstChangedIndex(previous.values, values), to: values.length };
     return { kind: 'indicator-output', version: 1, instanceId: this.instanceId, outputId, plotKey,
-      schemaId: numericOutputSchemaId(plotKey, 'BTC'), domain: 'chart-candles-v1', contextId: this.contextId, unit: 'BTC', title,
+      schemaId: numericOutputSchemaId(plotKey, unit), domain: 'chart-candles-v1', contextId: this.contextId, unit, title,
       revision: (previous?.revision ?? 0) + 1, contextRevision: this.contextRevision, available,
       times: this.hostTimes, values, quantity: 'level', marketScope: this.contextId, sourceScope,
       timestampConvention: 'candle-open', quality, resets, changedRange };
   }
 }
 
-export function openInterestNumericPlotKey(id: 'total' | RawOpenInterestVenue) { return id === 'total' ? OPEN_INTEREST_TOTAL_KEY : venueOutputKey(id); }
+export function openInterestNumericPlotKey(id:'total'|OpenInterestDisplayVenue,instrument?:Listing|null){return instrument&&(id==='total'||id==='lighter')?`openInterestLighterMarket${instrument.native}${id==='total'?'Total':'Venue'}ReportedUsd`:id==='total'?OPEN_INTEREST_TOTAL_KEY:id==='lighter'?'openInterestLighterUnavailable':venueOutputKey(id);}
 export function openInterestVenueLabel(venue: RawOpenInterestVenue) { return venueLabel(venue); }
 
 function venueOutputKey(venue: RawOpenInterestVenue) {

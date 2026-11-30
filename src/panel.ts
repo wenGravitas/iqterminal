@@ -26,7 +26,7 @@ import { CVD_ID, cvdSettings } from './feed/cvd';
 import { CvdView } from './indicators/cvd-view';
 import { CvdDataController } from './indicators/cvd-data';
 import { cvdNumericPlotKey } from './chart/cvd-model';
-import { OpenInterestDataController, OPEN_INTEREST_ID, OPEN_INTEREST_TOTAL_KEY, openInterestNumericPlotKey, openInterestSettings } from './indicators/open-interest-data';
+import { OpenInterestDataController, OPEN_INTEREST_ID, OPEN_INTEREST_TOTAL_KEY, openInterestNumericPlotKey, openInterestSettings,openInterestSources } from './indicators/open-interest-data';
 import { OpenInterestView } from './indicators/open-interest-view';
 import { OpenInterestControls } from './indicators/open-interest-controls';
 import { OrderFlowPaneView, type OrderFlowPaneState, type OrderFlowRow } from './indicators/order-flow-pane-view';
@@ -3728,7 +3728,7 @@ export class CandlePanel implements IContentRenderer {
       const preservePaneLayout=this.selection.composition.panes.some(pane=>pane.id===paneId);
       this.openInterestView = new OpenInterestView(this.engine.chart, this.scheduler, this.selection,
         settings => this.changeIndicator(instance.instanceId, { settings: { ...settings } }), this.openInterestData,
-        id => this.openInterestOutputScaleId(instance, openInterestNumericPlotKey(id)),paneIndex,preservePaneLayout);
+        (id,instrument) => this.openInterestOutputScaleId(instance, openInterestNumericPlotKey(id,instrument)),paneIndex,preservePaneLayout);
       this.bindIndicatorHintRoot(this.openInterestView.controls.dialog, true);
     }
     this.openInterestView.configure(instance.settings, this.selection); this.openInterestView.setHostCandles(this.candles); this.openInterestView.setVisible(this.visible);
@@ -3795,7 +3795,7 @@ export class CandlePanel implements IContentRenderer {
 
   private openInterestOutputScaleId(instance: IndicatorInstance, plotKey: string) {
     const outputId = numericOutputId(instance.instanceId, plotKey);
-    return numericOutputScaleId(compositionPaneId(instance.instanceId), outputId, plotKey === OPEN_INTEREST_TOTAL_KEY ? 'BTC' : null);
+    return numericOutputScaleId(compositionPaneId(instance.instanceId), outputId, plotKey.endsWith('TotalReportedUsd')?'USD':plotKey === OPEN_INTEREST_TOTAL_KEY ? 'BTC' : null);
   }
 
   private syncOrderFlowPane() {
@@ -3893,7 +3893,7 @@ export class CandlePanel implements IContentRenderer {
         color: venueColors[line.id] ?? 'var(--text)', scale: 'R', hidden: line.hidden, canToggle: true,
         detail: `${line.ageMs === null ? 'No current observation' : `${formatAge(line.ageMs)} old`} · raw level${line.quality === 'partial' ? ' · partial' : ''}`,
         quality: line.quality });
-      const oiStatus = !settings.venues.length ? 'Choose at least one exchange.'
+      const oiStatus = Object.hasOwn(settings,'instrument')?readout.frame.history:!settings.venues.length ? 'Choose at least one exchange.'
         : readout.frame.quality === 'complete' ? readout.frame.truncated ? 'Some earlier data may be missing.' : ''
           : readout.frame.quality === 'partial' ? `Some exchange data is missing.${readout.frame.truncated ? ' Earlier data may also be missing.' : ''}`
             : readout.frame.quality === 'stale' ? 'Updates paused.' : 'Data unavailable.';
@@ -4197,7 +4197,7 @@ export class CandlePanel implements IContentRenderer {
     const existing = this.selection.indicators.find(i => i.definitionId === definitionId);
     if (!existing) {
       const settings = definitionId === LIQUIDATION_MAP_ID ? {...mapSettings(undefined)}
-        : definitionId === OPEN_INTEREST_ID ? { ...openInterestSettings(undefined) }
+        : definitionId === OPEN_INTEREST_ID ? { ...openInterestSettings(this.selection.venue==='lighter'?{instrument:this.selection.instrument??null}:undefined) }
         : NET_POSITIONING_IDS.includes(definitionId as typeof NET_POSITIONING_IDS[number])
         ? netPositioningSettings({ venues: [this.selection.venue === 'hyperliquid' ? 'hyperliquid' as const : 'binance' as const] })
         : definitionId === EFFORT_RESULT_ID ? effortRecord(DEFAULT_EFFORT)
@@ -4253,7 +4253,7 @@ export class CandlePanel implements IContentRenderer {
         const controls = new OpenInterestControls(settings => this.changeIndicator(instance.instanceId, { settings: { ...settings } }), this.abort.signal);
         this.hiddenOpenInterestControls = controls; this.element.append(controls.dialog);
         controls.dialog.addEventListener('close', () => { controls.dispose(); if (this.hiddenOpenInterestControls === controls) this.hiddenOpenInterestControls = undefined; }, { once: true });
-        controls.open(openInterestSettings(instance.settings));
+        controls.open(openInterestSettings(instance.settings),this.openInterestData?.viewFrame(),this.selection);
       }
       return;
     }
@@ -4941,7 +4941,7 @@ export class CandlePanel implements IContentRenderer {
       if(supportsNativeFootprint(this.selection))return 'Session trades only · no footprint backfill';
     }
     if(instance.definitionId===FOOTPRINT_TOTALS_ID&&!supportsDepth(this.selection))return 'Footprint Totals requires collected Binance BTCUSDT history.'+(supportsNativeFootprint(this.selection)?' Use Footprint for native cells and delta.':'');
-    if(instrumentOf(this.selection).base!=='BTC'&&([OPEN_INTEREST_ID,LIQUIDATIONS_ID,LIQUIDATION_MAP_ID,EFFORT_RESULT_ID,...NET_POSITIONING_IDS].includes(instance.definitionId)||instance.definitionId===CVD_ID&&!cvdSettings(instance.settings).nativeInstruments?.length))return 'Unavailable for this instrument: configured sources cover BTC only. Source settings are retained.';
+    if(instrumentOf(this.selection).base!=='BTC'&&([LIQUIDATIONS_ID,LIQUIDATION_MAP_ID,EFFORT_RESULT_ID,...NET_POSITIONING_IDS].includes(instance.definitionId)||instance.definitionId===OPEN_INTEREST_ID&&!Object.hasOwn(openInterestSettings(instance.settings),'instrument')||instance.definitionId===CVD_ID&&!cvdSettings(instance.settings).nativeInstruments?.length))return 'Unavailable for this instrument: configured sources cover BTC only. Source settings are retained.';
     if (instance.definitionId === ORDER_WALLS_ID && !supportsDepth(this.selection)) {
       return 'Unavailable on this market. Order Walls supports Binance BTCUSDT spot and USD-M perpetual.';
     }
