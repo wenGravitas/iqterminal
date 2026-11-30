@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-30T12:25:45.148Z",
+  "checkedAt": "2026-11-30T12:29:59.225Z",
   "origin": "https://sd-fn-01.tailc14e8b.ts.net:8443",
   "frontend": {
     "repository": "wenGravitas/iqterminal",
@@ -34,109 +34,16 @@
           "id": "lighter:perpetual:0:USDC"
         },
         "last": {
-          "time": 1796041560000,
+          "time": 1796041800000,
           "period": 1795996800000,
-          "base": 0.0908,
-          "quote": 149.909892,
+          "base": 0.0906,
+          "quote": 149.959308,
           "observed": false,
           "available": true,
           "partial": true,
           "reset": true,
-          "baseText": "0.0908",
-          "quoteText": "149.909892"
-        }
-      },
-      {
-        "source": "lighter:perpetual:0:USDC",
-        "status": "live",
-        "instrument": {
-          "venue": "lighter",
-          "product": "perpetual",
-          "sector": "Other",
-          "native": "0",
-          "base": "ETH",
-          "quote": "USD",
-          "settlement": "USDC",
-          "name": "ETH",
-          "status": "active",
-          "quantityDecimals": 4,
-          "tickSize": 0.01,
-          "deployer": "lighter",
-          "id": "lighter:perpetual:0:USDC"
-        },
-        "last": {
-          "time": 1796041560000,
-          "period": 1795996800000,
-          "base": -1.5106,
-          "quote": -2493.905424,
-          "observed": false,
-          "available": true,
-          "partial": true,
-          "reset": true,
-          "baseText": "-1.5106",
-          "quoteText": "-2493.905424"
-        }
-      },
-      {
-        "source": "lighter:perpetual:0:USDC",
-        "status": "live",
-        "instrument": {
-          "venue": "lighter",
-          "product": "perpetual",
-          "sector": "Other",
-          "native": "0",
-          "base": "ETH",
-          "quote": "USD",
-          "settlement": "USDC",
-          "name": "ETH",
-          "status": "active",
-          "quantityDecimals": 4,
-          "tickSize": 0.01,
-          "deployer": "lighter",
-          "id": "lighter:perpetual:0:USDC"
-        },
-        "last": {
-          "time": 1796041560000,
-          "period": 1795996800000,
-          "base": -1.6014,
-          "quote": -2643.811684,
-          "observed": false,
-          "available": true,
-          "partial": true,
-          "reset": true,
-          "baseText": "-1.6014",
-          "quoteText": "-2643.811684"
-        }
-      },
-      {
-        "source": "lighter:perpetual:0:USDC",
-        "status": "live",
-        "instrument": {
-          "venue": "lighter",
-          "product": "perpetual",
-          "sector": "Other",
-          "native": "0",
-          "base": "ETH",
-          "quote": "USD",
-          "settlement": "USDC",
-          "name": "ETH",
-          "status": "active",
-          "quantityDecimals": 4,
-          "tickSize": 0.01,
-          "deployer": "lighter",
-          "id": "lighter:perpetual:0:USDC"
-        },
-        "last": {
-          "time": 1796041560000,
-          "period": 1795996800000,
-          "base": -2.207,
-          "quote": -3643.63306,
-          "observed": false,
-          "available": true,
-          "partial": true,
-          "reset": true,
-          "baseText": "-2.207",
-          "quoteText": "-3643.63306"
+          "baseText": "0.0906",
+          "quoteText": "149.959308"
         }
       }
     ],
@@ -160,9 +67,9 @@
         "status": {
           "state": "live",
           "message": "Reported OI USD notional · session observations only; no backfill",
-          "lastUpdate": 1796041542926
+          "lastUpdate": 1796041797354
         },
-        "count": 1,
+        "count": 2,
         "last": {
           "instrumentId": "lighter:perpetual:0:USDC",
           "profileKey": "[\"lighter:perpetual:0:USDC\",\"ETH\",\"USD\",\"USDC\",\"base\",\"lighter\"]",
@@ -175,14 +82,14 @@
           "units": "USD",
           "measurement": "reported-usd-notional",
           "source": "lighter:market_stats:open_interest_usd",
-          "sourceTimeMs": 1796041542710,
-          "observedAtMs": 1796041542926,
+          "sourceTimeMs": 1796041797155,
+          "observedAtMs": 1796041797354,
           "sourceTimeQuality": "api-frame-generation-ms",
           "epoch": 1,
-          "value": 98684531.965316,
-          "valueDecimal": "98684531.965316",
+          "value": 98910184.401032,
+          "valueDecimal": "98910184.401032",
           "quality": "valid",
-          "gapBefore": true
+          "gapBefore": false
         }
       },
       {
@@ -204,7 +111,7 @@
         "status": {
           "state": "live",
           "message": "Reported OI USD notional · session observations only; no backfill",
-          "lastUpdate": 1796041543382
+          "lastUpdate": 1796041798344
         },
         "count": 1,
         "last": {
@@ -219,12 +126,12 @@
           "units": "USD",
           "measurement": "reported-usd-notional",
           "source": "lighter:market_stats:open_interest_usd",
-          "sourceTimeMs": 1796041543026,
-          "observedAtMs": 1796041543382,
+          "sourceTimeMs": 1796041798151,
+          "observedAtMs": 1796041798344,
           "sourceTimeQuality": "api-frame-generation-ms",
           "epoch": 1,
-          "value": 98678709.296096,
-          "valueDecimal": "98678709.296096",
+          "value": 98904209.687692,
+          "valueDecimal": "98904209.687692",
           "quality": "valid",
           "gapBefore": false
         }

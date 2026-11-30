@@ -97,7 +97,7 @@
         },
         "status": {
           "state": "live",
-          "message": "Reported OI USD notional · session observations only; no backfill",
+          "message": "Reported OI USD notional \u00b7 session observations only; no backfill",
           "lastUpdate": 1796041655272
         },
         "count": 2,
@@ -141,7 +141,7 @@
         },
         "status": {
           "state": "live",
-          "message": "Reported OI USD notional · session observations only; no backfill",
+          "message": "Reported OI USD notional \u00b7 session observations only; no backfill",
           "lastUpdate": 1796041656292
         },
         "count": 2,
@@ -168,5 +168,6 @@
         }
       }
     ]
-  }
+  },
+  "requestCounterLimitation": "This earlier run used a matcher omitting raw-open-interest routes; no raw-OI exclusion claim is based on this local receipt. Corrected direct, staging and deployed HTTPS runs are recorded separately."
 }

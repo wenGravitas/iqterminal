@@ -6,7 +6,7 @@ test('native Lighter ETH OI reports live USD notional and survives workspace rel
  test.skip(process.env.IQ_NATIVE_OI_PUBLIC!=='1','Explicit public-mainnet market-data check');test.setTimeout(120000);
  const suffix=process.env.IQ_NATIVE_OI_STAGING==='1'?'-staging':'';
  const id='lighter:perpetual:0:USDC',errors:string[]=[];let legacyRequests=0;
- page.on('pageerror',error=>errors.push(error.message));page.on('request',r=>{if(/\/market-data\/v\d+\/open-interest(?:\?|\/|$)/.test(r.url()))legacyRequests++;});
+ page.on('pageerror',error=>errors.push(error.message));page.on('request',r=>{if(/\/market-data\/v\d+\/(?:history\/)?raw-open-interest(?:\?|\/|$)/.test(r.url()))legacyRequests++;});
  await page.goto('/');await page.waitForFunction(()=>Boolean((window as any).__terminal));
  const panel=page.locator('.candle-panel').first();await panel.getByRole('button',{name:'Chart market',exact:true}).click();const picker=page.getByRole('dialog',{name:'Chart market',exact:true});
  await picker.getByRole('combobox',{name:'Venue',exact:true}).selectOption('lighter');await picker.getByRole('combobox',{name:'Product',exact:true}).selectOption('perpetual');await picker.getByRole('combobox',{name:'Search chart markets',exact:true}).fill('ETH');await picker.locator(`[data-market-id="${id}"] .chart-market-pick`).click();

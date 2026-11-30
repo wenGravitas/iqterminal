@@ -6,7 +6,7 @@ test.use({storageState:{cookies:[],origins:[]}});
 test('diagnostics-off production chart receives native Lighter CVD and reported OI',async({page})=>{
  test.skip(process.env.IQ_LIGHTER_PRODUCTION_PUBLIC!=='1','Explicit immutable production/public-data acceptance');test.setTimeout(120000);
  const response=await page.request.get('/__staging/release.json');expect(response.ok()).toBe(true);const {release}=await response.json();expect(release.configuration.diagnostics).toBe(false);
- const errors:string[]=[];let btcRequests=0;page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/\/market-data\/v\d+\/(?:cvd|open-interest)(?:\?|\/|$)/.test(r.url()))btcRequests++;});
+ const errors:string[]=[];let btcRequests=0;page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/\/market-data\/v\d+\/(?:history\/)?(?:cvd|raw-open-interest)(?:\?|\/|$)/.test(r.url()))btcRequests++;});
  await page.goto('/');await expect(page.getByRole('button',{name:'Add Widget',exact:true})).toBeVisible({timeout:30000});expect(await page.evaluate(()=>typeof (window as any).__terminal)).toBe('undefined');await selectTheme(page,'dark');
  const worker=page.workers()[0];await worker.evaluate(()=>{
   const s=self as any,p=s.__nativeStudiesProbe={cvd:[] as any[],oi:[] as any[]},post=s.postMessage.bind(s);
