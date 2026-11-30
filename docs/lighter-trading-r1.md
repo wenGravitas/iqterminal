@@ -7,7 +7,7 @@ The previously qualified market-data/read-only release is deployed. Later order-
 - Deployed product: `6062e027417a398af7722fba4ace08dc8af3b321` (includes authenticated stream integration and graceful signer drain, plus `12abe4f` admission fix). Later evidence/documentation commits do not change this artifact.
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
-- Latest tested frontend code: `ab80e769147d812aa4a4d307ff45c8a1521f38f1`. Full suite: 1,986 passed, one expected failure, four existing skips; 206 passed/four skipped files. Direct and staging-configured production builds/typechecks passed. Native Lighter ticker selection, shared worker routing and native-unit presentation are implemented; normal-UI loopback and genuine public ETH print checks passed. The broader trade-bubble browser gate still has the confirmed input-baseline heatmap-notice assertion failure documented below.
+- Latest tested production code: `f66901bfca852c13dd69b6a976140dc12deb3e3c`; public-probe/evidence follow-up `ab9ea9b3dd1a1da8d87edb4a59095d150417b934` changes no product code. Full suite: 1,988 passed, one expected failure, four existing skips; both build modes/typechecks passed. Native ticker/book ownership passed genuine direct and staging-backed discovery checks. The previously blocked broader bubble workflow now passes, including a narrow-plot Latest fix; details below.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
 - Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. Current read-only check reports it inactive and port 4173 unbound; it was not started in this increment.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
@@ -923,3 +923,89 @@ Mainnet signing remains locked; collectors, retention, storage and live flags
 were unchanged. Remaining release gates include the known bubble browser notice
 contract, staging-backed native widget checks and the external account/performance
 acceptance listed at the top of this handoff.
+
+
+### Release checks, shared public widgets and narrow plots
+
+Input `72a3a08`. Production correction committed as
+`f66901bfca852c13dd69b6a976140dc12deb3e3c`; public-probe and evidence follow-up
+`ab9ea9b3dd1a1da8d87edb4a59095d150417b934` contains no further product changes.
+The handoff-only commit follows these revisions. Main/deployed artifact remains
+`6062e02`; no promotion or deployment took place in this increment.
+
+The earlier bubble workflow stopped first at retired status expectations. The
+current UI deliberately hides healthy heatmap messages and routes unavailable
+fixture wall data to monitored feeds. Assertions now require healthy live state,
+the explicit unavailable wall state and the actual monitored error message;
+hidden collection still requires the admitted record count to advance. Source
+identity, tier, tooltip financial content, retention and teardown assertions were
+retained.
+
+Further diagnosis found a product defect: after dock resizing, an 86.328125px
+footprint plot still reserved a 112px right gutter. Latest put its last execution
+at x=-25.671875; the old test clamped that offscreen position onto the drawing
+sidebar. Two focused regressions failed before the fix (candle and footprint).
+Latest now bounds right space to one-third of the available plot, capped at the
+existing 112px; normal-width spacing is preserved. The browser uses the real
+Latest button and then targets the expected execution's painted geometry rather
+than an artificial clamped position. The complete workflow passed, including
+hover financial details, ticker pause/close independence, hidden collection,
+panning, explicit source changes and disposal. Fixture screenshot:
+[order-flow hover](../../artifacts/trade-bubbles-order-flow-1600x1000.png).
+This resolves the previously recorded baseline browser gate; it is not evidence
+of foreground Pi performance or real order-flow completeness.
+
+The opt-in public probe now opens an ETH ticker and a native ETH book through the
+normal Add Widget and picker controls. It counts genuine native WebSocket
+construction/close events without replacing the transport. Both client modes
+verified advancing new ticker prints, advancing book cursors, exactly one shared
+native socket, continuing ticker updates after closing the book, and socket close
+after the final consumer release:
+
+| Client path | Native identity | Book cursor before → after | Shared socket |
+|---|---|---|---|
+| Direct development | `lighter:perpetual:0:USDC` | 29360837124 → 29360837351 | 1 opened / 1 closed |
+| Staging-backed discovery | `lighter:perpetual:0:USDC` | 29360756907 → 29360758041 | 1 opened / 1 closed |
+
+Both books had 160 projected viewport rows; quote USD, base ETH, settlement USDC.
+WebSocket data is direct public mainnet in both cases; staging is the discovery
+proxy path, not a durable Lighter collector. Evidence:
+[direct](../../artifacts/lighter-ticker-public.json),
+[staging](../../artifacts/lighter-ticker-staging-public.json).
+Unused paint/layout diagnostic arrays were omitted from these compact receipts;
+identity, rows, all source/cursor observations and socket counts were preserved.
+
+Node 22.22.0 / pnpm 10.18.1, on the Pi, with the pinned Node directory in PATH:
+
+- `pnpm exec vitest run tests/chart-present-view.test.ts --maxWorkers=1`:
+  four passed after the two demonstrated pre-fix failures.
+- `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test
+  tests/browser/trade-bubbles.spec.ts --grep 'Trade Bubbles shares native order-flow'`:
+  passed, 26.7s, explicit fixtures.
+- `IQ_LIGHTER_PUBLIC=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec
+  playwright test tests/browser/lighter-ticker-public.spec.ts`: passed, 38.8s,
+  genuine public data.
+- Same public command with `IQ_LIGHTER_PUBLIC_STAGING=1` and base URL
+  `http://127.0.0.1:5188`: passed, 42.9s. It also requires the proxied prepared-
+  history health endpoint to be enabled. No fixture fallback.
+- `pnpm test --maxWorkers=2`: 1,988 passed, one expected failure, four existing
+  skips / 206 passed and four skipped files; 114.47s, no concurrent browser test.
+- `pnpm build` and `VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 pnpm build
+  --mode staging`: both passed, including typecheck. Existing chunk/timing notices.
+- `pnpm typecheck`: passed again after limiting the evidence summary fields.
+
+Before the staging client started, remote Compose services were healthy,
+collection was live, materializer backlog empty, archive lanes caught up, and
+filesystem headroom about 148 GiB. Two unrelated failed maintenance units remain:
+`aide-check.service` exit 7 and `staging-restore-test.service` exit 3. Their causes
+were not remediated or inferred from the exit codes. No remote unit was restarted.
+The existing direct Vite client on 5173 was preserved; a separate loopback staging
+client on 5188 used the existing supervised split-tunnel script (18780/18781 and
+prepared-wall lanes 18882/18883). Local proxy readiness was checked before browser
+use. No collector, retention, storage, signing or live-feature configuration was
+changed. Backend remains unchanged at `8a13e9d`.
+
+Remaining release work includes the guarded clean-revision/immutable-artifact
+promotion audit. External funded testnet, authenticated mainnet account/fee/key
+checks and foreground Pi acceptance remain unresolved; public widget checks do
+not satisfy those requirements. Mainnet mutation gates remain locked.
