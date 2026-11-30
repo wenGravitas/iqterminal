@@ -6,18 +6,20 @@ interface Consumer {listing:Listing;viewport:DepthMatrixViewport;width:string;re
 /** Feed-worker adapter over the existing bounded native book owner. No collector admission. */
 export class LighterDepthService {
  private consumers=new Map<string,Consumer>();
- private timer:ReturnType<typeof setInterval>|undefined;
- constructor(private readonly resolve:(saved:Listing)=>Listing|null,private readonly emit:(id:string,column:DepthMatrixColumn)=>void,private readonly stream=new LighterQuoteStream('mainnet'),private readonly now=Date.now){}
+ private timer:ReturnType<typeof setInterval>|undefined;private dead=false;
+ private readonly stream:LighterQuoteStream;private readonly ownsStream:boolean;
+ constructor(private readonly resolve:(saved:Listing)=>Listing|null,private readonly emit:(id:string,column:DepthMatrixColumn)=>void,stream?:LighterQuoteStream,private readonly now=Date.now){this.stream=stream??new LighterQuoteStream('mainnet');this.ownsStream=stream===undefined;}
  subscribe(id:string,saved:Listing,viewport:DepthMatrixViewport,width:string){
+  if(this.dead)throw Error('Lighter depth service disposed');
   this.unsubscribe(id);
   if(this.consumers.size>=32)throw Error('Lighter depth consumer limit reached');
   const listing=this.resolve(saved);
   if(!listing||listing.venue!=='lighter'||!['BTC','ETH'].includes(listing.base)||listing.quantityUnit==='contracts'||!/^\d+$/.test(listing.native)||!(listing.product==='perpetual'?listing.quote==='USD'&&listing.settlement==='USDC':listing.quote==='USDC'&&listing.settlement===undefined))throw Error('Lighter depth requires current supported catalogue identity');
   const consumer:Consumer={listing:{...listing},viewport:{...viewport},width,release:()=>{},column:null,revoked:false};
   this.consumers.set(id,consumer);
-  try{consumer.release=this.stream.subscribe(Number(listing.native),()=>{if(this.consumers.get(id)===consumer)this.publish(id,consumer);});if(consumer.revoked)consumer.release();}
+  try{consumer.release=this.stream.subscribe(Number(listing.native),()=>{if(this.consumers.get(id)===consumer)this.publish(id,consumer);});if(consumer.revoked||this.dead||this.consumers.get(id)!==consumer)consumer.release();}
   catch(error){this.consumers.delete(id);throw error;}
-  if(!this.timer)this.timer=setInterval(()=>{for(const [key,value] of this.consumers){if(value.column?.state==='live'&&this.now()-value.column.lastAt>5000)this.publish(key,value);}},250);
+  if(!this.dead&&this.consumers.size&&!this.timer)this.timer=setInterval(()=>{for(const [key,value] of this.consumers){if(value.column?.state==='live'&&this.now()-value.column.lastAt>5000)this.publish(key,value);}},250);
  }
  viewport(id:string,viewport:DepthMatrixViewport,width?:string){const consumer=this.consumers.get(id);if(!consumer)return;consumer.viewport={...viewport};if(width!==undefined)consumer.width=width;this.publish(id,consumer);}
  /** Call after discovery refresh to revoke changed or delisted native contracts. */
@@ -35,5 +37,5 @@ export class LighterDepthService {
   consumer.column=column;this.emit(id,column);
  }
  unsubscribe(id:string){const consumer=this.consumers.get(id);if(!consumer)return;this.consumers.delete(id);consumer.release();if(!this.consumers.size){clearInterval(this.timer);this.timer=undefined;}}
- dispose(){for(const id of [...this.consumers.keys()])this.unsubscribe(id);this.stream.dispose();}
+ dispose(){if(this.dead)return;this.dead=true;for(const id of [...this.consumers.keys()])this.unsubscribe(id);if(this.ownsStream)this.stream.dispose();}
 }

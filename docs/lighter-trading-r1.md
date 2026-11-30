@@ -750,3 +750,54 @@ assertions and application/feed deadlines are unchanged. Focused rerun with
 broader run emitted two Vite ResizeObserver loop warnings in otherwise passing
 fixture scenarios; it is not claimed to be warning-free or genuine venue execution.
 No deployment or mainnet activation occurred in this increment.
+
+### Existing ExecutionFeed adapter and shared lifetime (development increment)
+
+`LighterExecutionFeed` implements the incumbent public `ExecutionFeed` interface
+on an injected worker-owned stream. It requires the current catalogue identity
+and a mainnet public transport. Subscription snapshots contribute no executions;
+only subsequent validated update prints reach consumers. Each consumer has a
+separate session boundary, token fence and release. Metadata revocation removes
+that consumer's interest and reports an explicit failed state without fabricating
+history; recovery requires an explicit resubscribe. Cached metadata checks are
+bounded and stop when no active consumer remains. Connection gaps retain the
+last observed status time. No collector, account route or archive read is started.
+
+Depth adapters now distinguish privately owned streams from injected shared
+streams. Disposal releases their own consumers, without disposing a foreign
+owner. Disposed adapters cannot resurrect. Tests cover synchronous disposal during
+the initial callback, expiry during admission, old release callbacks after reopen,
+mainnet/testnet mismatch, snapshot exclusion, gaps and independent adapter cleanup.
+Forty-one focused regressions passed; production build/typecheck passed on Node
+22.22.0 (existing chunk-size warning).
+
+The shared public probe now runs the actual execution adapter as well as book and
+trade observers. One genuine ETH connection emitted four adapter executions
+while excluding its subscription snapshot. A foreign trade observer continued
+with another batch after adapter disposal; final socket close was observed. The
+updated `artifacts/lighter-public-shared-live.json` records this public-only
+result. The probe command remains the one above. This is not normal ticker UI,
+private execution, full trade history or foreground performance qualification.
+Native ticker identity/unit configuration and the final worker/widget binding
+remain to be completed; this increment does not deploy or unlock mainnet trading.
+
+Final full frontend run: `pnpm exec vitest run --maxWorkers=2` passed 203 files /
+1,970 tests, with one expected failure and four existing skips. Focused command:
+`pnpm exec vitest run tests/lighter-execution-service.test.ts
+tests/lighter-depth-service.test.ts tests/lighter-depth-route.test.ts
+tests/lighter-trade-stream.test.ts tests/ticker.test.ts --maxWorkers=2` (41 passed).
+
+The subsequent real-public normal Order Book browser recheck did **not** pass:
+it timed out waiting 45 seconds for ETH discovery while the picker still showed
+Discovering. A separate local proxy request received no bytes in 20 seconds;
+a fresh direct connection to `mainnet.zklighter.elliot.ai:443` timed out after
+five seconds and another proxy request received no bytes in 12 seconds. This
+establishes failed endpoint reachability from this host, not a global venue outage
+or its underlying cause. That run was blocked before selecting/subscribing to the
+book; it is retained as a failed/externally blocked check. The earlier genuine
+execution-adapter probe succeeded before this reachability failure, and remains
+separate evidence. No deadline/assertion was relaxed and no fixture fallback was
+introduced to obtain a browser pass. Re-run normal UI qualification when the
+public discovery endpoint is reachable, before promoting this candidate.
+The final production build/typecheck also passed; Vite emitted chunk-size and
+plugin-timing notices. These build diagnostics are not foreground Pi measurements.
