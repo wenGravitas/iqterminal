@@ -1,0 +1,143 @@
+{
+  "observedAt": "2026-11-30T07:51:55.952Z",
+  "node": "v22.22.0",
+  "publicOnly": true,
+  "instrument": {
+    "venue": "lighter",
+    "product": "perpetual",
+    "native": "0",
+    "base": "ETH",
+    "quote": "USD",
+    "settlement": "USDC",
+    "name": "ETH",
+    "status": "active",
+    "sector": "Other",
+    "tickSize": 0.01,
+    "id": "lighter:perpetual:0:USDC"
+  },
+  "bookReads": 12,
+  "counts": {
+    "makerAskTrue": 2,
+    "makerBidFalse": 5,
+    "contradictions": 0,
+    "ambiguous": 0
+  },
+  "samples": [
+    {
+      "tradeId": "lighter:perpetual:0:USDC:trade:43015843627",
+      "restingSide": "bid",
+      "isMakerAsk": false,
+      "normalizedSide": "sell",
+      "price": "1664.38",
+      "observedAt": 1796025102140,
+      "tradeAt": 1796025102293,
+      "orderIdSha256": "4e583c729819e2d4208e670673a008436591c32b11a76409a378277ca241dcf9"
+    },
+    {
+      "tradeId": "lighter:perpetual:0:USDC:trade:43015843707",
+      "restingSide": "ask",
+      "isMakerAsk": true,
+      "normalizedSide": "buy",
+      "price": "1664.41",
+      "observedAt": 1796025108012,
+      "tradeAt": 1796025108048,
+      "orderIdSha256": "efb7311c1f190f838f647e4ce0775245ca2cd27f5af906c5f62100bffe596da2"
+    },
+    {
+      "tradeId": "lighter:perpetual:0:USDC:trade:43015843755",
+      "restingSide": "bid",
+      "isMakerAsk": false,
+      "normalizedSide": "sell",
+      "price": "1664.33",
+      "observedAt": 1796025112276,
+      "tradeAt": 1796025112288,
+      "orderIdSha256": "df344cd47dd942757b2c9104b92686a072d11b0d355d5ce64afbba3b09885883"
+    },
+    {
+      "tradeId": "lighter:perpetual:0:USDC:trade:43015843764",
+      "restingSide": "bid",
+      "isMakerAsk": false,
+      "normalizedSide": "sell",
+      "price": "1664.33",
+      "observedAt": 1796025112276,
+      "tradeAt": 1796025112706,
+      "orderIdSha256": "df344cd47dd942757b2c9104b92686a072d11b0d355d5ce64afbba3b09885883"
+    },
+    {
+      "tradeId": "lighter:perpetual:0:USDC:trade:43015843772",
+      "restingSide": "bid",
+      "isMakerAsk": false,
+      "normalizedSide": "sell",
+      "price": "1664.33",
+      "observedAt": 1796025112276,
+      "tradeAt": 1796025112888,
+      "orderIdSha256": "df344cd47dd942757b2c9104b92686a072d11b0d355d5ce64afbba3b09885883"
+    },
+    {
+      "tradeId": "lighter:perpetual:0:USDC:trade:43015843773",
+      "restingSide": "bid",
+      "isMakerAsk": false,
+      "normalizedSide": "sell",
+      "price": "1664.33",
+      "observedAt": 1796025112276,
+      "tradeAt": 1796025112888,
+      "orderIdSha256": "df344cd47dd942757b2c9104b92686a072d11b0d355d5ce64afbba3b09885883"
+    },
+    {
+      "tradeId": "lighter:perpetual:0:USDC:trade:43015843806",
+      "restingSide": "ask",
+      "isMakerAsk": true,
+      "normalizedSide": "buy",
+      "price": "1664.41",
+      "observedAt": 1796025114049,
+      "tradeAt": 1796025114970,
+      "orderIdSha256": "efb7311c1f190f838f647e4ce0775245ca2cd27f5af906c5f62100bffe596da2"
+    }
+  ],
+  "liveRecords": 32,
+  "footprint": [
+    {
+      "time": 1796025060,
+      "revision": 32,
+      "cells": [
+        {
+          "price": 1665,
+          "bidVol": 0.1407,
+          "askVol": 0,
+          "bidNotional": 234.268314,
+          "askNotional": 0
+        },
+        {
+          "price": 1664,
+          "bidVol": 3.4016,
+          "askVol": 1.3171,
+          "bidNotional": 5661.660700999999,
+          "askNotional": 2192.296189
+        }
+      ],
+      "delta": -2.2252,
+      "minDelta": -2.3904,
+      "maxDelta": 0,
+      "quoteDelta": -3703.632826,
+      "minQuoteDelta": -3978.592008,
+      "maxQuoteDelta": 0,
+      "rowSize": 1,
+      "open": 1665.02,
+      "high": 1665.02,
+      "low": 1664.25,
+      "close": 1664.41,
+      "aggregateRecordCount": 32,
+      "source": "lighter-trade",
+      "granularity": "individual-trade",
+      "instrumentId": "lighter:perpetual:0:USDC",
+      "nativeSymbol": "0",
+      "base": "ETH",
+      "quote": "USD",
+      "settlement": "USDC",
+      "coverage": "partial",
+      "gapBefore": false
+    }
+  ],
+  "completeHistory": false,
+  "scope": "ordinary session trades only; excludes liquidation payloads"
+}

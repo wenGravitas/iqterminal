@@ -1,4 +1,4 @@
-import { validListing, listingLabel, type Listing, type MarketVenue } from '../market-identity';
+import { validListing, listingLabel, type Listing, type MarketVenue } from '../market-identity.ts';
 import type { HeatmapResolution, HeatmapStatus, LiquidityBucket } from './heatmap-model';
 import type { OrderWallPatch, OrderWallRequest, OrderWallSegment, OrderWallsSettings, OrderWallStatus } from './order-walls';
 import type { NetPositioningEvent, NetPositioningRequest } from './net-positioning';
@@ -68,7 +68,7 @@ export function canonicalSeries(value: unknown): CanonicalSeries | null {
 export function supportsDepth(s: Series) { return s.venue === 'binance' && instrumentOf(s).native === 'BTCUSDT'; }
 /** Incumbent collectors and script books only cover the exact original BTC markets. */
 export function supportsScriptDepth(s: Series) { return supportsDepth(s) && marketOf(s) === 'perpetual'; }
-// All times are UTC epoch milliseconds; volume is cumulative base BTC, never a delta.
+// All times are UTC epoch milliseconds; volume is cumulative native base, never a delta.
 export interface Candle { t: number; o: number; h: number; l: number; c: number; v: number; revision: number; closed: boolean }
 export type FeedState = 'loading' | 'live' | 'reconnecting' | 'stale' | 'failed';
 export interface Status { state: FeedState; message: string; lastUpdate: number; nativeHistory?: { state:'loading'|'ready'|'failed'; error?:string; loadedBars:number; viewport?:import('./native-candle-history').NativeCandleViewProgress } }
@@ -109,7 +109,7 @@ export function footprintTicksForPrice(rowPrice: number, tickSize: number): numb
   return Number.isSafeInteger(nearest) && nearest > 0 && Math.abs(count - nearest) <= tolerance ? nearest : null;
 }
 export const footprintKeyOf = (series: Series, rowPrice: number) =>
-  `${connectionKey(series)}:${instrumentOf(series).native}:footprint:${series.interval}:p${canonicalFootprintRowPrice(rowPrice)}`;
+  `${instrumentKey(series)}:${instrumentOf(series).native}:footprint:${series.interval}:p${canonicalFootprintRowPrice(rowPrice)}`;
 /** Stable semantic identity shared by direct, durable and prepared aggTrade summaries. */
 export const footprintAnalysisSourceKey = (market: Market, interval: Interval) =>
   `binance:${market}:BTCUSDT:aggregate-trade:${interval}`;
@@ -120,28 +120,30 @@ export interface FootprintCell {
   /** Exact observed sum of execution price * base quantity, not bucket price * volume. */
   bidNotional?: number; askNotional?: number;
 }
-/** Live classified Binance aggTrade observations only; there is no classified history. */
+/** Classified execution observations. Native session sources carry exact identity and units. */
 export interface FootprintBar {
   /** UTC interval opening time in seconds; normalized execution timeMs stays milliseconds. */
   time: number;
   revision: number;
   cells: FootprintCell[];
   delta: number;
-  /** Extremes along the received aggregate-observation path; not intrafill extrema. */
+  /** Extremes along the received execution-observation path; not intrafill extrema. */
   minDelta: number;
   maxDelta: number;
   quoteDelta?: number;
   minQuoteDelta?: number;
   maxQuoteDelta?: number;
   rowSize: number;
-  source: 'binance-usdm-aggtrade' | 'binance-spot-aggtrade';
-  granularity: 'aggregate-trade';
+  source: 'binance-usdm-aggtrade' | 'binance-spot-aggtrade' | 'lighter-trade';
+  granularity: 'aggregate-trade' | 'individual-trade';
+  instrumentId?:string; nativeSymbol?:string; base?:string; quote?:string; settlement?:string;
   coverage: 'partial' | 'observed' | 'gapped' | 'capacity-limited';
   gapBefore: boolean;
   open: number;
   high: number;
   low: number;
   close: number;
+  /** Reported record count; legacy wire name. See granularity for aggregate versus ordinary trades. */
   aggregateRecordCount: number;
 }
 /** Cell-free coverage evidence retained for stable, bounded Totals analysis. */

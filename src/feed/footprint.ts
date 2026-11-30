@@ -1,6 +1,7 @@
-import { multiplyDecimalText } from './decimal';
-import { duration, type FootprintBar, type FootprintCell, type FootprintRowTicks, type Interval } from './protocol';
-import type { Market, Venue } from './protocol';
+import {validListing,type Listing} from '../market-identity.ts';
+import { multiplyDecimalText } from './decimal.ts';
+import { duration, type FootprintBar, type FootprintCell, type FootprintRowTicks, type Interval } from './protocol.ts';
+import type { Market, Venue } from './protocol.ts';
 
 export const FOOTPRINT_MAX_BARS = 300;
 export const FOOTPRINT_MAX_CELLS = 18_000;
@@ -180,10 +181,15 @@ export class FootprintAccumulator {
   private nextGapBefore = false;
   private nextPartial = true;
   private readonly limits: FootprintLimits;
+  private readonly instrument?:Listing;
 
-  constructor(readonly interval: Interval, readonly tickSize: number, readonly rowTicks: FootprintRowTicks, limits: Partial<FootprintLimits> = {}) {
+  constructor(readonly interval: Interval, readonly tickSize: number, readonly rowTicks: FootprintRowTicks, limits: Partial<FootprintLimits> = {}, instrument?:Listing) {
     if (!Number.isFinite(tickSize) || tickSize <= 0) throw new RangeError('Footprint tick size must be positive and finite');
     if (!Number.isInteger(rowTicks) || rowTicks <= 0) throw new RangeError('Footprint row ticks must be a positive integer');
+    if(instrument){
+      if(!validListing(instrument)||instrument.venue!=='lighter'||instrument.quantityUnit==='contracts'||instrument.status!=='active'||!Number.isSafeInteger(Number(instrument.native))||!/^(0|[1-9]\d*)$/.test(instrument.native)||instrument.tickSize!==tickSize||instrument.base===instrument.quote||!(instrument.product==='perpetual'?instrument.quote==='USD'&&instrument.settlement==='USDC':instrument.quote==='USDC'&&instrument.settlement===undefined))throw Error('Invalid native footprint profile');
+      this.instrument={...instrument};
+    }
     this.limits = {
       maxBars: boundedLimit(limits.maxBars, FOOTPRINT_MAX_BARS),
       maxCells: boundedLimit(limits.maxCells, FOOTPRINT_MAX_CELLS),
@@ -198,19 +204,40 @@ export class FootprintAccumulator {
   get drops() { return this.capacityDrops; }
   get latestTime() { return this.current?.time ?? null; }
   get oldestTime() { return this.bars[0]?.time ?? null; }
-  get latest() { return this.current ? freezeBar(this.current, this.tickSize * this.rowTicks) : null; }
+  get latest() { return this.current ? freezeBar(this.current, this.tickSize * this.rowTicks,this.instrument) : null; }
 
   /** Restore a validated bounded durable snapshot before cursor replay. */
   restore(bars: FootprintBar[]) {
+    if(this.instrument&&bars.some(bar=>!this.matchesNativeBar(bar)))throw Error('Footprint snapshot identity mismatch');
+    if(!this.instrument&&bars.some(bar=>bar.source==='lighter-trade'||bar.instrumentId!==undefined))throw Error('Native footprint snapshot requires its profile');
     if (bars.length > this.limits.maxBars || bars.reduce((n, b) => n + b.cells.length, 0) > this.limits.maxCells
       || bars.some((b, i) => b.rowSize !== this.tickSize * this.rowTicks || b.cells.length > this.limits.maxCellsPerBar || (i > 0 && b.time <= bars[i - 1]!.time))) throw new Error('Invalid footprint snapshot bounds');
     this.dispose();
-    this.bars = bars.map(b => ({ ...b, market: b.source === 'binance-spot-aggtrade' ? 'spot' : 'perpetual', quoteDelta: b.quoteDelta ?? 0, minQuoteDelta: b.minQuoteDelta ?? 0, maxQuoteDelta: b.maxQuoteDelta ?? 0,
+    this.bars = bars.map(b => ({ ...b, market: this.instrument?.product??(b.source === 'binance-spot-aggtrade' ? 'spot' : 'perpetual'), quoteDelta: b.quoteDelta ?? 0, minQuoteDelta: b.minQuoteDelta ?? 0, maxQuoteDelta: b.maxQuoteDelta ?? 0,
       cells: new Map(b.cells.map(c => { const row = Math.round(c.price / b.rowSize); return [row, { row, bidVol: c.bidVol, askVol: c.askVol, bidNotional: c.bidNotional ?? 0, askNotional: c.askNotional ?? 0 }]; })) }));
     this.current = this.bars.at(-1); this.cells = bars.reduce((n, b) => n + b.cells.length, 0); this.nextPartial = !this.current;
   }
 
-  ingest(trade: AggTradeObservation): 'applied' | 'late' | 'unknown-side' | 'capacity' | 'invalid-grid' {
+  private matchesNativeBar(bar:FootprintBar){const m=this.instrument!;return bar.source==='lighter-trade'&&bar.granularity==='individual-trade'&&bar.instrumentId===m.id&&bar.nativeSymbol===m.native&&bar.base===m.base&&bar.quote===m.quote&&bar.settlement===m.settlement;}
+
+  private acceptsExecution(trade:NormalizedExecution){
+    const m=this.instrument;
+    // Durable Binance records inherit static source identity from their already
+    // validated envelope. Preserve that incumbent compact-record contract.
+    if(!m)return trade.instrumentId===undefined
+      &&(trade.venue===undefined||trade.venue==='binance')
+      &&(trade.nativeSymbol===undefined||trade.nativeSymbol==='BTCUSDT')
+      &&(trade.granularity===undefined||trade.granularity==='aggregate-trade');
+    const prefix=`${m.id}:trade:`;
+    return trade.instrumentId===m.id&&trade.venue==='lighter'&&trade.market===m.product
+      &&trade.nativeSymbol===m.native&&trade.base===m.base&&trade.quote===m.quote
+      &&trade.settlement===m.settlement&&trade.granularity==='individual-trade'
+      &&typeof trade.executionId==='string'&&trade.executionId.startsWith(prefix)
+      &&/^[1-9]\d{0,127}$/.test(trade.executionId.slice(prefix.length));
+  }
+
+  ingest(trade: NormalizedExecution): 'applied' | 'late' | 'unknown-side' | 'capacity' | 'invalid-grid' {
+    if(!this.acceptsExecution(trade))return 'invalid-grid';
     if (trade.side === 'unknown') return 'unknown-side';
     if (![trade.timeMs, trade.price, trade.quantity].every(Number.isFinite)
       || trade.timeMs <= 0 || trade.price <= 0 || trade.quantity <= 0
@@ -343,10 +370,10 @@ export class FootprintAccumulator {
     return true;
   }
 
-  snapshot(): FootprintBar[] { return this.bars.map(bar => freezeBar(bar, this.tickSize * this.rowTicks)); }
+  snapshot(): FootprintBar[] { return this.bars.map(bar => freezeBar(bar, this.tickSize * this.rowTicks,this.instrument)); }
 
   drainDirty(): FootprintBar[] {
-    const changed = [...this.dirty].sort((a, b) => a.time - b.time).map(bar => freezeBar(bar, this.tickSize * this.rowTicks));
+    const changed = [...this.dirty].sort((a, b) => a.time - b.time).map(bar => freezeBar(bar, this.tickSize * this.rowTicks,this.instrument));
     this.dirty.clear();
     return changed;
   }
@@ -378,7 +405,7 @@ export class FootprintAccumulator {
   }
 }
 
-function freezeBar(bar: MutableBar, rowSize: number): FootprintBar {
+function freezeBar(bar: MutableBar, rowSize: number,instrument?:Listing): FootprintBar {
   const cells: FootprintCell[] = [...bar.cells.values()]
     .sort((a, b) => b.row - a.row)
     .map(cell => ({ price: cell.row * rowSize, bidVol: cell.bidVol, askVol: cell.askVol,
@@ -387,7 +414,7 @@ function freezeBar(bar: MutableBar, rowSize: number): FootprintBar {
     time: bar.time, revision: bar.revision, cells, delta: bar.delta, minDelta: bar.minDelta, maxDelta: bar.maxDelta,
     quoteDelta: bar.quoteDelta, minQuoteDelta: bar.minQuoteDelta, maxQuoteDelta: bar.maxQuoteDelta,
     rowSize, open: bar.open, high: bar.high, low: bar.low, close: bar.close, aggregateRecordCount: bar.aggregateRecordCount,
-    source: bar.market === 'spot' ? 'binance-spot-aggtrade' : 'binance-usdm-aggtrade', granularity: 'aggregate-trade',
+    ...(instrument?{source:'lighter-trade' as const,granularity:'individual-trade' as const,instrumentId:instrument.id,nativeSymbol:instrument.native,base:instrument.base,quote:instrument.quote,settlement:instrument.settlement}:{source:bar.market === 'spot' ? 'binance-spot-aggtrade' as const : 'binance-usdm-aggtrade' as const,granularity:'aggregate-trade' as const}),
     coverage: bar.coverage, gapBefore: bar.gapBefore,
   };
 }
