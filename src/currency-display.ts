@@ -24,7 +24,7 @@ export function setCurrencyPreference(value: CurrencyPreference): boolean {
   return saved;
 }
 /** Keep the local value separate: disabling the override restores it without a layout write. */
-export function syncCurrencyControl(select: HTMLSelectElement, local: QuantityCurrency) {
+export function syncCurrencyControl(select: HTMLSelectElement, local: QuantityCurrency, units={base:'BTC',quote:'USDT'}) {
   const preference = getCurrencyPreference();
   select.value = effectiveCurrency(local); select.disabled = preference.enabled;
   let notice = select.parentElement?.querySelector<HTMLElement>('.global-currency-notice');
@@ -34,7 +34,7 @@ export function syncCurrencyControl(select: HTMLSelectElement, local: QuantityCu
     select.parentElement?.append(notice); select.setAttribute('aria-describedby', notice.id);
   }
   notice.hidden = !preference.enabled;
-  notice.textContent = `Global currency setting is set to ${effectiveCurrency(local).toUpperCase()}. Disable the override in Global settings to change this indicator.`;
+  notice.textContent = `Global currency setting is set to ${effectiveCurrency(local)==='btc'?units.base:units.quote}. Disable the override in Global settings to change this indicator.`;
 }
 let noticeId = 0;
 
@@ -51,7 +51,7 @@ export class CurrencyDisplaySettings {
     title.textContent = 'Global settings'; close.type = 'button'; close.textContent = 'Close'; header.append(title, close);
     this.enabled.type = 'checkbox'; this.enabled.setAttribute('aria-label', 'Override indicator currencies');
     const enabledLabel = document.createElement('label'); enabledLabel.className = 'indicator-setting-field'; enabledLabel.append('Override indicator currencies', this.enabled);
-    this.currency.setAttribute('aria-label', 'Default display currency'); this.currency.add(new Option('Quote · USDT / USD', 'quote')); this.currency.add(new Option('Base · BTC', 'base'));
+    this.currency.setAttribute('aria-label', 'Default display currency'); this.currency.add(new Option('Quote · source currency', 'quote')); this.currency.add(new Option('Base · source asset', 'base'));
     const currencyLabel = document.createElement('label'); currencyLabel.className = 'indicator-setting-field'; currencyLabel.append('Default display currency', this.currency);
     const hint = document.createElement('p'); hint.className = 'dialog-status'; hint.textContent = 'Overrides quantity displays across charts, Depth Matrix and ticker volume bars. Positioning bar hovers show both currencies. Prices, calculation thresholds and trade filters keep their own units. Turn off the override to restore saved indicator choices.';
     this.status.className = 'dialog-status'; this.status.setAttribute('role', 'status');

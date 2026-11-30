@@ -1,7 +1,8 @@
 import type { FootprintBar } from '../feed/protocol';
+/** Persisted legacy names mean native base / reported quote, with no FX conversion. */
 export type FootprintUnits = 'btc' | 'usdt';
 
-/** Display projection only; canonical volumes, execution OHLC and subscription identity stay in BTC. */
+/** Display projection only; canonical native base volumes and source identity stay unchanged. */
 export function footprintForUnits(bar: FootprintBar, units: FootprintUnits): FootprintBar | null {
   if (units === 'btc') return bar;
   if (![bar.quoteDelta, bar.minQuoteDelta, bar.maxQuoteDelta].every(value => typeof value === 'number' && Number.isFinite(value))

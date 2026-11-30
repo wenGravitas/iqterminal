@@ -80,7 +80,7 @@ import { NetPositioningHistory, type NetPositioningMethod, type NetPositioningVe
 import type { NormalizedExecution } from './feed/footprint';
 import { executionMatchesSeries } from './ticker/hover';
 import { executionRayLabel } from './ticker/execution-drawing';
-import { canonicalFootprintRowPrice, canonicalSeries, FOOTPRINT_DEFAULT_ROW_PRICE, FOOTPRINT_MAX_ROW_PRICE, footprintTicksForPrice, instrumentKey, instrumentOf, instrumentLabel, instruments, intervals, chartIntervals, legacyFootprintRowTicks, marketOf, seriesForInstrument, supportsDepth, supportsScriptDepth, validFootprintRowPrice, tpoSourceKey, type CanonicalSeries, type FootprintAnalysisSummary, type FootprintBar, type FootprintStatus, type Interval, type Status, type TpoStatus } from './feed/protocol';
+import { canonicalFootprintRowPrice, canonicalSeries, FOOTPRINT_DEFAULT_ROW_PRICE, FOOTPRINT_MAX_ROW_PRICE, footprintTicksForPrice, instrumentKey, instrumentOf, instrumentLabel, instruments, intervals, chartIntervals, legacyFootprintRowTicks, marketOf, seriesForInstrument, supportsDepth, supportsFootprint, supportsNativeFootprint, supportsScriptDepth, validFootprintRowPrice, tpoSourceKey, type CanonicalSeries, type FootprintAnalysisSummary, type FootprintBar, type FootprintStatus, type Interval, type Status, type TpoStatus } from './feed/protocol';
 import { OpenAlgoCandleChart } from './chart/openalgo';
 import { FolderIconPicker, folderSidebarGlyph } from './chart/folder-icon-picker';
 import type { Scheduler } from './chart/scheduler';
@@ -217,7 +217,7 @@ function legacyConfig(value: unknown) {
     : Object.hasOwn(source, 'rowPrice') ? FOOTPRINT_DEFAULT_ROW_PRICE
       : legacyRowPrice(source.rowTicks);
   const drawingMagnet: MagnetMode = source.drawingMagnet === 'off' || source.drawingMagnet === 'strong' ? source.drawingMagnet : 'weak';
-  const wantsFootprint = source.type === 'footprint' && supportsDepth(series);
+  const wantsFootprint = source.type === 'footprint' && supportsFootprint(series);
   return { ...series, type: wantsFootprint ? 'footprint' as const : 'candle' as const, rowPrice,
     candleElapsedTimer: source.candleElapsedTimer !== false,
     tradingOverlay: source.tradingOverlay === true && instrumentKey(series) === 'hyperliquid:perpetual',
@@ -247,7 +247,7 @@ export function config(value: unknown, restorePlotPresentation = false): PanelCo
     paneOrder,
     historyViewport: validHistoryViewport(source.historyViewport),
     basePriceVisible: source.basePriceVisible !== false,
-    type: footprint?.visible && supportsDepth(normalized) ? 'footprint' : 'candle',
+    type: footprint?.visible && supportsFootprint(normalized) ? 'footprint' : 'candle',
     heatmap: { ...normalized.heatmap, enabled: Boolean(heatmap?.visible) }, studies: studyPins(presentedIndicators) };
 }
 
@@ -963,7 +963,7 @@ export class CandlePanel implements IContentRenderer {
     this.indicators.addEventListener('click', () => void this.openPicker(), options);
     this.retry.addEventListener('click', () => {
       const footprintFailed=this.footprintDataWanted()&&(this.footprintStatus.history?.error||['failed','stale'].includes(this.footprintStatus.state)||this.selection.type==='footprint');
-      const nativeFailed=this.selection.type!=='footprint'&&(this.status.nativeHistory?.error||this.status.nativeHistory?.viewport?.state==='failed');
+      const nativeFailed=(this.selection.type!=='footprint'||supportsNativeFootprint(this.selection))&&(this.status.nativeHistory?.error||this.status.nativeHistory?.viewport?.state==='failed'||['failed','stale'].includes(this.status.state));
       // A partial native range must not hide a failed Totals job. Retry actual
       // failures first; a remaining partial native view keeps its own action.
       if(footprintFailed)this.feed.retryFootprint(params.api.id);
@@ -1114,6 +1114,7 @@ export class CandlePanel implements IContentRenderer {
     );
     this.engine.onCandleViewport=(from,to)=>this.requestNativeCandleViewport(from,to);
     this.engine.onFootprintViewport=(from,to,analysis)=>{
+      if(supportsNativeFootprint(this.selection))this.syncPaneLoadingStates();
       const view=this.pendingHistoryView??{from,to};
       this.feed.requestFootprintViewport(this.params.api.id,view.from,view.to,this.pendingHistoryView?{...analysis,candidateFrom:view.from}:analysis);
       if(this.selection.type!=='footprint'||!this.footprintHasInitialView||this.pendingHistoryView)return;
@@ -1243,7 +1244,7 @@ export class CandlePanel implements IContentRenderer {
     this.syncChartFooterVisibility();
     this.subscriptions.push(onWorkspaceVisibilityChange(params.api, () => this.visibility()));
     document.addEventListener('visibilitychange', () => this.syncNetPositioning(), { signal: this.abort.signal });
-    window.addEventListener(CURRENCY_EVENT, () => { this.cancelIndicatorTooltip(); this.applyFootprintOptions(); this.syncFootprintTotals(); this.syncNetPositioning(); syncCurrencyControl(this.footprintUnits, this.selection.footprintUnits); this.renderActiveIndicators(); this.updateStatus(); this.engine?.refreshCaptionCurrency(); }, { signal: this.abort.signal });
+    window.addEventListener(CURRENCY_EVENT, () => { this.cancelIndicatorTooltip(); this.applyFootprintOptions(); this.syncFootprintTotals(); this.syncNetPositioning(); syncCurrencyControl(this.footprintUnits, this.selection.footprintUnits, this.footprintUnitLabels()); this.updateFootprintMetadata(); this.renderActiveIndicators(); this.updateStatus(); this.engine?.refreshCaptionCurrency(); }, { signal: this.abort.signal });
     window.addEventListener(TIMEZONE_EVENT, () => this.cancelIndicatorTooltip(), { signal: this.abort.signal });
     this.subscriptions.push(params.api.onDidActiveChange(({ isActive }) => {
       if (!isActive) return;
@@ -1385,7 +1386,7 @@ export class CandlePanel implements IContentRenderer {
     cells.addEventListener('change', reconcilePreset, { signal: this.abort.signal });
     const settingsHint = document.createElement('p');
     settingsHint.className = 'footprint-settings-hint';
-    settingsHint.textContent = 'Rows start at fixed price multiples and include their lower bound, excluding their upper bound. Diagonal imbalances color dominant buy or sell rows. Optional brackets mark runs of two adjacent rows. Both use classified aggregate observations only. ' + (import.meta.env.VITE_DATA_MODE === 'staging' ? 'Changing interval or row size reloads the bounded retained staging history; ' : 'Changing interval or row size starts a fresh collection unless another chart retains that exact stream; ') + 'OpenScript studies use native candle OHLCV.';
+    settingsHint.textContent = this.footprintSettingsHint();
     const footprintFooter = document.createElement('footer');
     footprintFooter.append(this.dialogButton('Cancel', 'close-footprint'), this.dialogButton('Apply', 'apply-footprint', true));
     this.footprintForm.append(footprintHeader, this.footprintFields, settingsHint, footprintFooter);
@@ -1514,7 +1515,7 @@ export class CandlePanel implements IContentRenderer {
   private setIndicatorObjectVisible(definitionId: string, visible: boolean) {
     const instance = this.nativeIndicator(definitionId); if (!instance) return;
     this.cancelIndicatorTooltip(); this.indicatorTitleHints.clear();
-    if ((definitionId === FOOTPRINT_ID || definitionId === FOOTPRINT_TOTALS_ID) && visible && !supportsDepth(this.selection)) return;
+    if (visible && (definitionId === FOOTPRINT_ID ? !supportsFootprint(this.selection) : definitionId === FOOTPRINT_TOTALS_ID && !supportsDepth(this.selection))) return;
     const change: Partial<Pick<IndicatorInstance, 'visible' | 'settings'>> = { visible };
     if (definitionId === HEATMAP_ID || definitionId === ORDER_WALLS_ID) change.settings = { ...instance.settings, enabled: visible };
     if (definitionId === FOOTPRINT_ID) this.selection = config({ ...this.selection, type: visible ? 'footprint' : 'candle', indicators: this.selection.indicators.map(item => item.instanceId === instance.instanceId ? { ...item, visible } : item) });
@@ -1906,11 +1907,11 @@ export class CandlePanel implements IContentRenderer {
   private setTreeIndicatorsVisible(ids: readonly string[], visible: boolean) {
     const selected = new Set(ids);
     const footprint = this.selection.indicators.find(item => selected.has(item.instanceId) && item.definitionId === FOOTPRINT_ID);
-    const type = footprint && (!visible || supportsDepth(this.selection)) ? (visible ? 'footprint' as const : 'candle' as const) : this.selection.type;
+    const type = footprint && (!visible || supportsFootprint(this.selection)) ? (visible ? 'footprint' as const : 'candle' as const) : this.selection.type;
     let changed = type !== this.selection.type;
     const indicators = this.selection.indicators.map(instance => {
       if (!selected.has(instance.instanceId)) return instance;
-      if (visible && (instance.definitionId === FOOTPRINT_ID || instance.definitionId === FOOTPRINT_TOTALS_ID) && !supportsDepth(this.selection)) return instance;
+      if (visible && (instance.definitionId === FOOTPRINT_ID ? !supportsFootprint(this.selection) : instance.definitionId === FOOTPRINT_TOTALS_ID && !supportsDepth(this.selection))) return instance;
       const settings = instance.definitionId === HEATMAP_ID || instance.definitionId === ORDER_WALLS_ID ? { ...instance.settings, enabled: visible } : instance.settings;
       if (instance.visible === visible && settings === instance.settings) return instance;
       changed = true; return { ...instance, visible, settings };
@@ -2903,6 +2904,13 @@ export class CandlePanel implements IContentRenderer {
     return label;
   }
 
+  private footprintUnitLabels() { const info=instrumentOf(this.selection);return {base:info.base,quote:info.quote}; }
+
+  private footprintSettingsHint(native=false) {
+    if(native)return 'Classified individual session trades only. Native candles supply OHLC; rows, delta and value area describe observed trades, not full candle volume. No footprint backfill. Changing interval or row size starts or reuses a separately bounded session.';
+    return 'Rows start at fixed price multiples and include their lower bound, excluding their upper bound. Diagonal imbalances color dominant buy or sell rows. Optional brackets mark runs of two adjacent rows. Both use classified aggregate observations only. ' + (import.meta.env.VITE_DATA_MODE === 'staging' ? 'Changing interval or row size reloads the bounded retained staging history; ' : 'Changing interval or row size starts a fresh collection unless another chart retains that exact stream; ') + 'OpenScript studies use native candle OHLCV.';
+  }
+
   private selectControl(key: string, options: [string, string][]) {
     const select = document.createElement('select');
     select.dataset.footprintOption = key;
@@ -2931,6 +2939,14 @@ export class CandlePanel implements IContentRenderer {
   private openFootprintSettings() {
     if (!this.nativeIndicator(FOOTPRINT_ID)) return;
     const view = this.selection.footprint;
+    const {base,quote}=this.footprintUnitLabels();
+    this.footprintDialog.querySelector('.footprint-settings-hint')!.textContent=this.footprintSettingsHint(supportsNativeFootprint(this.selection));
+    this.rowPrice.setAttribute('aria-label', `Price level (${quote})`);
+    this.rowPriceControl.querySelector('span')!.textContent=`Price level (${quote})`;
+    this.footprintUnits.options[0].textContent=`${base} base quantity`;
+    this.footprintUnits.options[1].textContent=`${quote} execution notional`;
+    this.footprintFields.querySelector('[data-footprint-option="imbalanceThreshold"]')!.parentElement!.querySelector('span')!.textContent=`Minimum dominant volume (${base})`;
+    this.footprintFields.querySelector('[data-footprint-option="showCandle"]')!.parentElement!.querySelector('span')!.textContent=supportsNativeFootprint(this.selection)?'Show native candle':'Show execution candle';
     const mode = this.footprintFields.querySelector<HTMLSelectElement>('[data-footprint-option="displayMode"]')!;
     const style = this.footprintFields.querySelector<HTMLSelectElement>('[data-footprint-option="cellStyle"]')!;
     const poc = this.footprintFields.querySelector<HTMLInputElement>('[data-footprint-option="showPoc"]')!;
@@ -2939,7 +2955,7 @@ export class CandlePanel implements IContentRenderer {
     const ratio = this.footprintFields.querySelector<HTMLSelectElement>('[data-footprint-option="imbalanceRatio"]')!;
     const threshold = this.footprintFields.querySelector<HTMLInputElement>('[data-footprint-option="imbalanceThreshold"]')!;
     this.footprintFields.querySelector<HTMLInputElement>('[data-footprint-option="opacity"]')!.value = String(Math.round(view.opacity * 100));
-    this.rowPrice.value = String(this.selection.rowPrice); this.rowPrice.setCustomValidity(''); syncCurrencyControl(this.footprintUnits, this.selection.footprintUnits);
+    this.rowPrice.value = String(this.selection.rowPrice); this.rowPrice.setCustomValidity(''); syncCurrencyControl(this.footprintUnits, this.selection.footprintUnits, this.footprintUnitLabels());
     this.footprintFields.querySelector<HTMLInputElement>('[data-footprint-option="showCandle"]')!.checked = view.showCandle;
     this.footprintFields.querySelector<HTMLInputElement>('[data-footprint-option="showValueArea"]')!.checked = view.showValueArea;
     mode.value = view.displayMode === 'delta' && view.cellStyle === 'profile' ? 'delta-profile' : view.displayMode === 'bidask' && view.cellStyle === 'profile' && view.statsPosition === 'bar' ? 'volume-delta-candle' : view.displayMode;
@@ -2977,6 +2993,7 @@ export class CandlePanel implements IContentRenderer {
 
   private applyFootprintOptions() {
     const view = this.selection.footprint;
+    this.engine?.setFootprintNativeCandles(supportsNativeFootprint(this.selection));
     this.engine?.setFixedProfileStep(this.selection.type === 'footprint' ? this.selection.rowPrice : this.selection.market === 'spot' ? .01 : .1);
     this.engine?.setFootprintUnits(this.displayFootprintUnits);
     this.heatmapControls.setUnits(this.displayFootprintUnits);
@@ -3968,11 +3985,10 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private footprintDataWanted() {
-    return supportsDepth(this.selection) && Boolean(
-      this.nativeIndicator(FOOTPRINT_ID)?.visible && this.selection.type === 'footprint'
-      || this.nativeIndicator(FOOTPRINT_TOTALS_ID)?.visible
-      || this.visible && !document.hidden && this.selection.indicators.some(i=>i.visible&&i.settingsVersion===1&&i.source.kind==='chart'&&NET_POSITIONING_IDS.includes(i.definitionId as typeof NET_POSITIONING_IDS[number])),
-    );
+    return Boolean(supportsFootprint(this.selection) && this.nativeIndicator(FOOTPRINT_ID)?.visible && this.selection.type === 'footprint'
+      || supportsDepth(this.selection) && (this.nativeIndicator(FOOTPRINT_TOTALS_ID)?.visible
+      || this.visible && !document.hidden && this.selection.indicators.some(i=>i.visible&&i.settingsVersion===1&&i.source.kind==='chart'&&NET_POSITIONING_IDS.includes(i.definitionId as typeof NET_POSITIONING_IDS[number]))
+    ));
   }
 
   private syncFootprintTotals() {
@@ -4667,10 +4683,16 @@ export class CandlePanel implements IContentRenderer {
       Object.assign(loader.element.style, { left: `${plot.left}px`, top: `${plot.top + 32}px`, width: `${plot.width}px`, height: `${Math.max(0, plot.height - 36)}px` });
     };
     const footprint = this.selection.type === 'footprint';
-    const mainHasData = footprint ? this.footprintBars.length > 0 : this.candles.length > 0;
+    const nativeFootprint=footprint&&supportsNativeFootprint(this.selection),range=nativeFootprint?this.engine.visibleTimeRange():null;
+    const nativeObservationsInView=nativeFootprint&&this.footprintBars.some(bar=>!range||bar.time>=range.from&&bar.time<=range.to);
+    const mainHasData = nativeFootprint ? this.footprintBars.some(bar=>(!range||bar.time>=range.from&&bar.time<=range.to)&&this.candles[lowerBoundCandle(this.candles,bar.time*1000)]?.t===bar.time*1000) : footprint ? this.footprintBars.length > 0 : this.candles.length > 0;
     const mainStatus = footprint ? this.footprintStatus : this.status;
     const mainUnavailable = mainStatus.state === 'failed' || mainStatus.state === 'stale';
-    place('@price', this.engine.chart.primaryPaneIndex(), mainHasData || mainUnavailable ? null : {
+    place('@price', this.engine.chart.primaryPaneIndex(), nativeFootprint&&!mainHasData?{
+      kind: mainUnavailable||['failed','stale'].includes(this.status.state)?'error':mainStatus.state==='loading'||nativeObservationsInView?'loading':'empty',
+      title: ['failed','stale'].includes(this.status.state)?'Native candles unavailable':mainUnavailable?'Session trades unavailable':nativeObservationsInView?'Waiting for native candle prices…':this.footprintBars.length?'No collected trades in this range':'Waiting for session trades…',
+      detail:'Lighter · native candle prices · no footprint backfill',
+    }:mainHasData || mainUnavailable ? null : {
       kind: mainStatus.state === 'loading' ? 'loading' : 'empty',
       title: 'Waiting for data…',
     });
@@ -4904,16 +4926,21 @@ export class CandlePanel implements IContentRenderer {
     const provider = ref && this.selection.indicators.find(item => item.instanceId === ref.instanceId);
     const knownScript = provider?.script && ['builtin.ema-overlay', 'builtin.volume-histogram', 'builtin.binance-depth-band'].includes(provider.script.scriptId);
     const inputOutput = ref && provider && (!provider.script || knownScript) ? this.outputRegistry.resolve(ref).output : undefined;
-    const needsDepth = [FOOTPRINT_ID, FOOTPRINT_TOTALS_ID, HEATMAP_ID, ORDER_WALLS_ID].includes(instance.definitionId as typeof FOOTPRINT_ID);
+    const needsDepth = [FOOTPRINT_TOTALS_ID, HEATMAP_ID, ORDER_WALLS_ID].includes(instance.definitionId as typeof FOOTPRINT_TOTALS_ID);
     const availabilityNote = needsDepth && !supportsDepth(this.selection)
       ? 'Use Binance BTCUSDT spot or futures charts to use it.'
       : instance.definitionId === ORDER_WALLS_ID && !supportsDepth(this.selection)
         ? 'Available on Binance BTCUSDT charts.' : undefined;
-    return indicatorInfoText(instance, { inputName: inputOutput?.title, unavailable, availabilityNote });
+    return indicatorInfoText(instance, { inputName: inputOutput?.title, unavailable, availabilityNote:instance.definitionId===FOOTPRINT_ID?(supportsNativeFootprint(this.selection)?'Native candle prices with observed session trades only; no footprint backfill.':!supportsFootprint(this.selection)?'Available on Binance BTCUSDT and supported Lighter markets.':undefined):availabilityNote });
   }
 
   private indicatorWarning(instance: IndicatorInstance, unavailable: boolean, study?: import('./scripts/host').StudyView) {
     if (unavailable) return 'Unavailable in this chart.';
+    if(instance.definitionId===FOOTPRINT_ID){
+      if(!supportsFootprint(this.selection))return 'Footprint unavailable for this market. Use Binance BTCUSDT or a supported Lighter market.';
+      if(supportsNativeFootprint(this.selection))return 'Session trades only · no footprint backfill';
+    }
+    if(instance.definitionId===FOOTPRINT_TOTALS_ID&&!supportsDepth(this.selection))return 'Footprint Totals requires collected Binance BTCUSDT history.'+(supportsNativeFootprint(this.selection)?' Use Footprint for native cells and delta.':'');
     if(instrumentOf(this.selection).base!=='BTC'&&[OPEN_INTEREST_ID,CVD_ID,LIQUIDATIONS_ID,LIQUIDATION_MAP_ID,EFFORT_RESULT_ID,...NET_POSITIONING_IDS].includes(instance.definitionId))return 'Unavailable for this instrument: configured sources cover BTC only. Source settings are retained.';
     if (instance.definitionId === ORDER_WALLS_ID && !supportsDepth(this.selection)) {
       return 'Unavailable on this market. Order Walls supports Binance BTCUSDT spot and USD-M perpetual.';
@@ -5287,7 +5314,8 @@ export class CandlePanel implements IContentRenderer {
    * it honestly, but let an explicit gesture supersede pending restoration. */
   private takeNativeHistoryViewControl(){
     this.nativeStartupView.release();
-    if(this.selection.type==='candle'&&this.pendingHistoryView&&this.candles.length){
+    if(supportsNativeFootprint(this.selection)&&this.candles.length)this.footprintHasInitialView=true;
+    if((this.selection.type==='candle'||supportsNativeFootprint(this.selection))&&this.pendingHistoryView&&this.candles.length){
       this.pendingHistoryView=undefined;this.resetViewOnSnapshot=false;
     }
   }
@@ -5304,11 +5332,14 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private restorePendingNativeHistoryView(){
-    if(this.selection.type==='candle'&&this.pendingHistoryView&&this.candles.length&&this.engine?.restoreHistoryTimeRange(this.pendingHistoryView))this.pendingHistoryView=undefined;
+    if((this.selection.type==='candle'||supportsNativeFootprint(this.selection))&&this.pendingHistoryView&&this.candles.length&&this.engine?.restoreHistoryTimeRange(this.pendingHistoryView)){
+      this.pendingHistoryView=undefined;
+      if(this.selection.type==='footprint')this.footprintHasInitialView=true;
+    }
   }
 
   private requestNativeCandleViewport(from?:number,to?:number){
-    if(this.selection.type!=='candle'||!this.engine)return;
+    if((this.selection.type!=='candle'&&!supportsNativeFootprint(this.selection))||!this.engine)return;
     const saved=this.pendingHistoryView,visible=from===undefined||to===undefined?this.engine.visibleTimeRange():undefined;
     const rawFrom=saved?.from??from??(visible?visible.from*1000:NaN),rawTo=saved?.to??to??(visible?visible.to*1000:NaN);
     if(!Number.isFinite(rawFrom)||!Number.isFinite(rawTo)||rawFrom>=rawTo)return;
@@ -5346,7 +5377,7 @@ export class CandlePanel implements IContentRenderer {
       if(event.type==='snapshot'||event.type==='patch'){
         const step=duration[this.selection.interval],closed=Math.floor(Date.now()/step)*step;
         const recentNative=event.nativeVersion?.request!==0&&event.candles.some(c=>c.t>=closed-step);
-        const visible=this.selection.type==='candle'?this.engine?.visibleTimeRange():undefined;
+        const visible=this.selection.type==='candle'||supportsNativeFootprint(this.selection)?this.engine?.visibleTimeRange():undefined;
         // Adding closed-bootstrap and forming knots can each shift logical
         // indices. Preserve an actually historical time window on every such
         // arrival, including views only one candle back. A prior closed candle
@@ -5369,7 +5400,7 @@ export class CandlePanel implements IContentRenderer {
         this.engine?.setSnapshot(this.candles, !this.resetViewOnSnapshot || Boolean(this.pendingHistoryView) || (this.selection.type === 'footprint' && this.footprintHasInitialView));
         this.studyHost?.setSnapshot(this.candles); this.cvdData?.setHostCandles(this.candles); this.cvdView?.setHostCandles(this.candles); this.openInterestData?.setHostCandles(this.candles); this.openInterestView?.setHostCandles(this.candles); this.liquidationsView?.setHostCandles(this.candles); this.orderFlowPaneView?.invalidate();
         this.schedulePaneIndicatorLayout();
-        if(this.selection.type==='candle'){
+        if(this.selection.type==='candle'||supportsNativeFootprint(this.selection)){
           if(this.pendingHistoryView)this.restorePendingNativeHistoryView();
           else if(this.resetViewOnSnapshot)this.engine?.resetView();
         }
@@ -5596,7 +5627,7 @@ export class CandlePanel implements IContentRenderer {
     const epoch = this.selectionEpoch;
     const selection = this.selection;
     this.footprintStatus = {
-      state: 'loading', message: `Connecting to ${instrumentLabel(selection)} aggregate trades…`, lastUpdate: 0,
+      state: 'loading', message: `Connecting to ${instrumentLabel(selection)} ${supportsNativeFootprint(selection)?'session':'aggregate'} trades…`, lastUpdate: 0,
       tickSize: null, rowSize: null, collectionStartedAt: null, firstTradeAt: null, lastTradeAt: null, eventTime: null,
       outages: 0, lateRecords: 0, capacityDrops: 0, unknownSideRecords: 0, unknownSideVolume: 0,
       coverage: 'waiting', retentionStart: null,
@@ -5823,7 +5854,7 @@ export class CandlePanel implements IContentRenderer {
     let hint=this.positioningTooltip.querySelector<HTMLElement>('[data-positioning-range-hint]');
     if(!hint){hint=document.createElement('div');hint.dataset.positioningRangeHint='true';hint.className='positioning-tooltip-muted positioning-tooltip-status';this.positioningTooltip.append(hint);}
     hint.textContent=range?`${positioningRangeLabel(range)} · VAL ${range.low.toLocaleString('en-US')} / VAH ${range.high.toLocaleString('en-US')} · Double-click bar to save zone`
-      :this.footprintStatus.state==='loading'&&supportsDepth(this.selection)?'Loading candle VAH/VAL…':'Candle VAH/VAL unavailable · no entry-price range inferred';
+      :this.footprintStatus.state==='loading'&&supportsFootprint(this.selection)?'Loading candle VAH/VAL…':'Candle VAH/VAL unavailable · no entry-price range inferred';
     if(range){if(!range.aggregate){const icon=document.createElement('img');icon.src=venueIconPath(range.venue);icon.alt='';icon.width=12;icon.height=12;icon.style.verticalAlign='middle';hint.prepend(icon,document.createTextNode(' '));}const ref=document.createElement('img');ref.src=venueIconPath(this.selection.venue);ref.alt='';ref.width=12;ref.height=12;ref.style.verticalAlign='middle';hint.append(document.createTextNode(' · Chart candle '),ref,document.createTextNode(` ${venueBadge(this.selection.venue,marketOf(this.selection))}`));}
   }
   private rangeForPositioningHit(hit:{timeMs:number;intervalMs:number;side:'longs'|'shorts';method:import('./feed/net-positioning').NetPositioningMethod;hoveredVenue:import('./feed/net-positioning').NetPositioningVenue|null;sources:{sourceId:string;baseValue:number|null;quoteValue:number|null}[]}):PositioningRange|null {
@@ -5919,7 +5950,7 @@ export class CandlePanel implements IContentRenderer {
     const data = bar ? footprintCellTooltipData(bar, hover, this.displayFootprintUnits, {
       interval: this.selection.interval, timezone: getDisplayTimezone(),
       quoteUnavailableHint: getCurrencyPreference().enabled
-        ? 'USDT unavailable · switch Global settings to Base (BTC)' : 'USDT unavailable · select BTC',
+        ? `${instrumentOf(this.selection).quote} unavailable · switch Global settings to Base (${instrumentOf(this.selection).base})` : `${instrumentOf(this.selection).quote} unavailable · select ${instrumentOf(this.selection).base}`,
     }) : null;
     if (!data) {
       this.positioningTooltip.hidden = true;
@@ -5974,7 +6005,8 @@ export class CandlePanel implements IContentRenderer {
     if(this.selection.type!=='footprint'){this.updateInstrumentMetadata();return;}
     const info = instrumentOf(this.selection);
     const row = this.footprintStatus.rowSize;
-    const text = `Price level (USDT) · $${formatFootprintPrice(this.selection.rowPrice)}${row === null || Math.abs(row - this.selection.rowPrice) < 1e-8 ? '' : ` · aligned to $${formatFootprintPrice(row)}`}`;
+    const text = `Price level (${info.quote}) · $${formatFootprintPrice(this.selection.rowPrice)}${row === null || Math.abs(row - this.selection.rowPrice) < 1e-8 ? '' : ` · aligned to $${formatFootprintPrice(row)}`}`
+      +(supportsNativeFootprint(this.selection)?` · ${this.displayFootprintUnits==='btc'?info.base:info.quote} · session only · ${this.footprintStatus.coverage}`:'');
     const title = `${this.footprintStatus.message}; ${this.footprintStatus.coverage} coverage; `
       + `${this.footprintStatus.collectionStartedAt ? `collection began ${new Date(this.footprintStatus.collectionStartedAt).toISOString()}` : 'waiting for the collection subscription to start'}`;
     if (this.metadata.textContent !== text) this.metadata.textContent = text;
@@ -6025,9 +6057,10 @@ export class CandlePanel implements IContentRenderer {
     const latestFootprint = isFootprint ? this.footprintBars.at(-1) : undefined;
     const quoteUnavailable = this.displayFootprintUnits === 'usdt' && latestFootprint !== undefined
       && !hasCompleteFootprintQuote(latestFootprint);
+    const info=instrumentOf(this.selection);
     const quoteHint = getCurrencyPreference().enabled
-      ? 'USDT notional unavailable · switch Global settings to Base (BTC)'
-      : 'USDT notional unavailable · select BTC';
+      ? `${info.quote} notional unavailable · switch Global settings to Base (${info.base})`
+      : `${info.quote} notional unavailable · select ${info.base}`;
     const history = this.footprintDataWanted() ? this.footprintStatus.history : undefined;
     const progress = history?.ranges?.flatMap(range => range.progress ? [range.progress] : []);
     const unavailableSlots = progress?.reduce((n,p)=>n+p.slots.filter(slot=>slot.state==='absent'||slot.state==='gapped').length,0) ?? 0;
@@ -6037,9 +6070,9 @@ export class CandlePanel implements IContentRenderer {
     const liveText = status.state === 'failed' ? 'Live data unavailable' : status.state === 'stale' ? 'Live updates paused'
       : status.state === 'loading' ? 'Connecting live data…' : quoteUnavailable ? quoteHint : '';
     const totalsLive = !isFootprint && this.nativeIndicator(FOOTPRINT_TOTALS_ID)?.visible ? this.footprintStatus.state === 'loading' ? 'Connecting live totals…' : ['failed','stale'].includes(this.footprintStatus.state) ? 'Live totals unavailable' : '' : '';
-    const nativeHistory = !isFootprint ? this.status.nativeHistory : undefined;
+    const nativeHistory = !isFootprint||supportsNativeFootprint(this.selection) ? this.status.nativeHistory : undefined;
     const displayedNativeBars=this.nativeCandleDataEpoch===this.selectionEpoch?this.candles.length:0;
-    const nativeHistoryText = nativeHistory?.error ? `Candle history incomplete · ${nativeHistory.error}` : nativeHistory?.state === 'loading' ? `Candle history loading · ${displayedNativeBars} bar${displayedNativeBars===1?'':'s'} displayed` : '';
+    const nativeHistoryText = isFootprint&&supportsNativeFootprint(this.selection)&&['failed','stale'].includes(this.status.state)?`Native candles unavailable · ${this.status.message}`:nativeHistory?.error ? `Candle history incomplete · ${nativeHistory.error}` : nativeHistory?.state === 'loading' ? `Candle history loading · ${displayedNativeBars} bar${displayedNativeBars===1?'':'s'} displayed` : '';
     const nativeView=nativeHistory?.viewport;
     const nativeRange=nativeView?`${new Date(nativeView.from).toISOString().slice(5,16).replace('T',' ')}–${new Date(nativeView.to).toISOString().slice(5,16).replace('T',' ')} UTC`:'';
     const nativeViewText=nativeView?`Native prices ${nativeView.state==='ready'?'loaded':nativeView.state==='capacity-limited'?'capacity limited':nativeView.state} · ${nativeView.loadedSlots}/${nativeView.requestedSlots} closed bars${nativeView.cachedSlots?` · ${nativeView.cachedSlots} cached (${nativeView.state==='loading'?'validating':'unvalidated'})`:''} · ${nativeRange}${nativeView.error?` · ${nativeView.error}`:''}`:'';
@@ -6048,6 +6081,7 @@ export class CandlePanel implements IContentRenderer {
     if (this.statusNode.dataset.state !== status.state) this.statusNode.dataset.state = status.state;
     this.statusNode.dataset.quoteAvailability = quoteUnavailable ? 'unavailable' : 'available';
     const showRetry = status.state === 'failed' || status.state === 'stale' || Boolean(history?.error)
+      || Boolean(isFootprint&&supportsNativeFootprint(this.selection)&&['failed','stale'].includes(this.status.state))
       || Boolean(nativeHistory?.error)||Boolean(nativeView?.retryable&&nativeView.state!=='loading') || Boolean(totalsLive && ['failed', 'stale'].includes(this.footprintStatus.state));
     if (this.statusText.parentElement !== this.statusNode || (this.retry.parentElement === this.statusNode) !== showRetry) {
       this.statusNode.replaceChildren(this.statusText, ...(showRetry ? [this.retry] : []));

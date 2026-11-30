@@ -25,6 +25,8 @@ export interface FootprintCellTooltipData {
   priceLow: number;
   priceHigh: number;
   units: FootprintUnits;
+  base: string;
+  quote: string;
   bid: FootprintCellTooltipSide;
   ask: FootprintCellTooltipSide;
   total: number | null;
@@ -67,6 +69,8 @@ export function footprintCellTooltipData(
     priceLow: cell.price,
     priceHigh: cell.price + bar.rowSize,
     units,
+    base: bar.base??'BTC',
+    quote: bar.quote??'USDT',
     bid,
     ask,
     total,
@@ -85,15 +89,15 @@ export function renderFootprintCellTooltip(element: HTMLElement, data: Footprint
     result.textContent = text;
     return result;
   };
-  const unit = data.units.toUpperCase();
-  const otherUnit = data.units === 'btc' ? 'USDT' : 'BTC';
+  const unit = data.units==='btc'?data.base:data.quote;
+  const otherUnit = data.units === 'btc' ? data.quote : data.base;
   const header = node('div', 'positioning-tooltip-header');
   header.append(node('span', '', data.stamp), node('span', 'positioning-tooltip-muted', data.interval));
 
   const heading = node('div', 'positioning-tooltip-heading');
   heading.append(node('strong', '', 'Footprint cell'), node('span', 'positioning-tooltip-muted', unit));
   const price = node('div', 'positioning-tooltip-muted positioning-tooltip-status',
-    `${formatPrice(data.priceLow)}–${formatPrice(data.priceHigh)} USDT · upper bound excluded`);
+    `${formatPrice(data.priceLow)}–${formatPrice(data.priceHigh)} ${data.quote} · upper bound excluded`);
 
   const rows = node('div', 'positioning-tooltip-sources');
   const maximum = Math.max(data.bid.value ?? 0, data.ask.value ?? 0, 0);
@@ -138,7 +142,7 @@ function finiteNonNegative(value: number | undefined): number | null {
 
 function formatAmount(value: number | null, unit: string): string {
   if (value === null || !Number.isFinite(value)) return `N/A ${unit}`;
-  const digits = unit === 'BTC' ? 6 : 2;
+  const digits = ['USD','USDC','USDT'].includes(unit) ? 2 : value!==0&&Math.abs(value)<.000001?8:6;
   return `${value.toLocaleString('en-US', { maximumFractionDigits: digits })} ${unit}`;
 }
 

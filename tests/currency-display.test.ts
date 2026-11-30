@@ -3,6 +3,14 @@ import { currencyPreference } from '../src/currency-display';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 describe('global display currency', () => {
+  it('labels a native source override without converting it to the legacy currency names',async()=>{
+    vi.stubGlobal('localStorage',{getItem:()=>null,setItem:()=>{}});vi.stubGlobal('window',new EventTarget());
+    const currency=await import('../src/currency-display'),notice={textContent:'',hidden:true},select={value:'',disabled:false,parentElement:{querySelector:()=>notice}} as unknown as HTMLSelectElement;
+    currency.setCurrencyPreference({enabled:true,currency:'base'});currency.syncCurrencyControl(select,'usdt',{base:'ETH',quote:'USD'});
+    expect(select.value).toBe('btc');expect(select.disabled).toBe(true);expect(notice.textContent).toContain('ETH');expect(notice.textContent).not.toContain('BTC');
+    currency.setCurrencyPreference({enabled:true,currency:'quote'});currency.syncCurrencyControl(select,'btc',{base:'ETH',quote:'USD'});expect(select.value).toBe('usdt');expect(notice.textContent).toContain('USD.');expect(notice.textContent).not.toContain('USDT');
+    currency.setCurrencyPreference({enabled:false,currency:'base'});currency.syncCurrencyControl(select,'usdt',{base:'ETH',quote:'USD'});expect(select.disabled).toBe(false);expect(select.value).toBe('usdt');expect(notice.hidden).toBe(true);
+  });
   it('defaults the opt-in override to quote and validates saved choices', () => {
     expect(currencyPreference(null)).toEqual({ enabled: false, currency: 'quote' });
     expect(currencyPreference({ enabled: 'true', currency: 'EUR' })).toEqual({ enabled: false, currency: 'quote' });

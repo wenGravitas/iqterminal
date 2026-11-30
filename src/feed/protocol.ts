@@ -66,6 +66,15 @@ export function canonicalSeries(value: unknown): CanonicalSeries | null {
   return { venue: s.venue!, market, interval: s.interval as Interval };
 }
 export function supportsDepth(s: Series) { return s.venue === 'binance' && instrumentOf(s).native === 'BTCUSDT'; }
+/** Structural UI eligibility only; the worker still requires fresh catalogue proof. */
+export function supportsNativeFootprint(s: Series) {
+  const m=s.instrument;
+  return s.venue==='lighter'&&Boolean(m&&validListing(m)&&m.venue===s.venue&&m.product===marketOf(s)
+    &&m.status==='active'&&m.quantityUnit!=='contracts'&&m.tickSize&&Number.isFinite(m.tickSize)&&m.tickSize>0
+    &&/^(0|[1-9]\d*)$/.test(m.native)&&Number.isSafeInteger(Number(m.native))&&m.base!==m.quote
+    &&(m.product==='spot'?m.quote==='USDC'&&m.settlement===undefined:m.quote==='USD'&&m.settlement==='USDC'));
+}
+export function supportsFootprint(s: Series) { return supportsDepth(s)||supportsNativeFootprint(s); }
 /** Incumbent collectors and script books only cover the exact original BTC markets. */
 export function supportsScriptDepth(s: Series) { return supportsDepth(s) && marketOf(s) === 'perpetual'; }
 // All times are UTC epoch milliseconds; volume is cumulative native base, never a delta.
@@ -85,7 +94,7 @@ export interface DepthObservation {
   bidCovered: boolean;
   askCovered: boolean;
 }
-/** Row widths are quoted directly in USDT and aligned to the exchange PRICE_FILTER grid. */
+/** Row widths use the native quote currency and align to the venue tick grid. */
 export const FOOTPRINT_DEFAULT_ROW_PRICE = 25;
 export const FOOTPRINT_MAX_ROW_PRICE = 10_000;
 /** Prior UI presets, retained only for persisted-layout migration. */

@@ -79,4 +79,9 @@ describe('footprint cell tooltip data', () => {
     expect(footprintCellTooltipData(rawBar, hover(67_000, rawBar.time + 60), 'btc', { interval: '1m', timezone: 'UTC' })).toBeNull();
     expect(footprintCellTooltipData(rawBar, hover(67_002), 'btc', { interval: '1m', timezone: 'UTC' })).toBeNull();
   });
+  it('carries native base and quote labels without currency conversion or settlement substitution',()=>{
+    const native={...rawBar,source:'lighter-trade' as const,granularity:'individual-trade' as const,base:'ETH',quote:'USD',settlement:'USDC'};
+    const data=footprintCellTooltipData(native,hover(67_000),'usdt',{interval:'1m',timezone:'UTC'});
+    expect(data).toMatchObject({base:'ETH',quote:'USD',bid:{value:13401.25,otherValue:.2},ask:{value:20103.5,otherValue:.3}});
+  });
 });

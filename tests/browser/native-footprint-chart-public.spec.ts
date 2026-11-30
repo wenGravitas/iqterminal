@@ -1,0 +1,30 @@
+import {test,expect} from '@playwright/test';
+import {writeFile} from 'node:fs/promises';
+import {setFootprint} from './indicator-actions';
+test.use({storageState:{cookies:[],origins:[]}});
+for(const product of ['perpetual','spot'] as const)test(`native Lighter ETH ${product} footprint uses genuine candle prices and session-only observations`,async({page})=>{
+ test.skip(process.env.IQ_NATIVE_FOOTPRINT_PUBLIC!=='1','Explicit public-mainnet chart qualification');test.setTimeout(150000);
+ const native=product==='spot'?'2048':'0',id=`lighter:${product}:${native}:${product==='spot'?'':'USDC'}`,quote=product==='spot'?'USDC':'USD';
+ let historyRequests=0;const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/\/v[12]\/footprints(?:\?|\/|$)/.test(r.url()))historyRequests++;});
+ await page.emulateMedia({colorScheme:'dark'});await page.goto('/');await page.waitForFunction(()=>Boolean((window as any).__terminal));
+ const panel=page.locator('.candle-panel').first();await panel.getByRole('button',{name:'Chart market',exact:true}).click();const picker=page.getByRole('dialog',{name:'Chart market',exact:true});
+ await picker.getByRole('combobox',{name:'Venue',exact:true}).selectOption('lighter');await picker.getByRole('combobox',{name:'Product',exact:true}).selectOption(product);await picker.getByRole('combobox',{name:'Search chart markets',exact:true}).fill('ETH');await picker.locator(`[data-market-id="${id}"] .chart-market-pick`).click();
+ const target=()=>page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].diagnostics());
+ await expect.poll(async()=>(await target()).bars,{timeout:30000}).toBeGreaterThanOrEqual(500);
+ const history=await target();await expect.poll(async()=>JSON.stringify((await target()).last),{timeout:40000}).not.toBe(JSON.stringify(history.last));
+ await setFootprint(panel,true);await expect.poll(async()=>(await target()).series.type).toBe('footprint');
+ await panel.getByRole('button',{name:'Footprint settings',exact:true}).click();const settings=panel.getByRole('dialog',{name:'Footprint display settings',exact:true});
+ await expect(settings.getByLabel(`Price level (${quote})`,{exact:true})).toBeVisible();await expect(settings.getByLabel(`Minimum dominant volume (ETH)`,{exact:true})).toBeVisible();await expect(settings.getByLabel('Footprint volume units',{exact:true}).locator('option')).toHaveText(['ETH base quantity',`${quote} execution notional`]);await settings.getByLabel(`Price level (${quote})`,{exact:true}).fill('1');await settings.getByRole('button',{name:'Apply',exact:true}).click();
+ await expect.poll(async()=>(await target()).footprint.latest?.cellCount??0,{timeout:40000}).toBeGreaterThan(0);
+ await expect.poll(async()=>(await target()).footprint.paint?.cells??0,{timeout:10000}).toBeGreaterThan(0);
+ const observation=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return {raw:p.footprintBars.at(-1),painted:p.engine.footprint.bars,candles:p.candles.slice(-3),latest:p.engine.latestCandle(),index:p.engine.footprintIndexSeries.getData().slice(-3),bars:p.engine.barCount,status:p.footprintStatus};});
+ expect(observation.raw).toMatchObject({instrumentId:id,base:'ETH',quote,source:'lighter-trade',granularity:'individual-trade'});expect(observation.bars).toBeGreaterThanOrEqual(500);
+ expect(observation.latest.close).toBe(observation.candles.at(-1).c);expect(observation.index.at(-1).close).toBe(observation.candles.at(-1).c);
+ for(const painted of observation.painted){const candle=observation.candles.find((c:any)=>c.t===painted.time*1000);expect(candle).toBeDefined();expect([painted.open,painted.high,painted.low,painted.close]).toEqual([candle.o,candle.h,candle.l,candle.c]);}
+ expect(observation.painted.length).toBeGreaterThan(0);expect(['partial','gapped','capacity-limited']).toContain(observation.status.coverage);expect(historyRequests).toBe(0);
+ const point=await panel.evaluate(element=>{const p=(window as any).__terminal.panels.get((element as HTMLElement).dataset.panelId),bar=p.engine.footprint.bars.at(-1),cell=bar.cells.at(-1),rect=element.querySelector('.chart-stage')!.getBoundingClientRect();return {x:rect.left+p.engine.chart.timeToCoordinate(bar.time)-p.engine.chart.timeScale.barSpacing*.96/4,y:rect.top+p.engine.chart.priceToCoordinate(cell.price,0)};});
+ await page.mouse.move(point.x,point.y);const tooltip=panel.locator('.footprint-cell-tooltip');await expect(tooltip).toBeVisible();await expect(tooltip).toContainText('ETH');await expect(tooltip).toContainText(quote);await expect(tooltip).not.toContainText('BTC');await expect(tooltip).not.toContainText('USDT');
+ await page.screenshot({path:`artifacts/lighter-native-footprint-${product}.png`});await page.mouse.move(10,10);await page.setViewportSize({width:720,height:860});await page.emulateMedia({colorScheme:'light'});await panel.getByRole('button',{name:'Footprint settings',exact:true}).click();await expect(settings.getByLabel(`Price level (${quote})`,{exact:true})).toBeVisible();await expect(settings.locator('.footprint-settings-hint')).toContainText('individual session trades');await page.screenshot({path:`artifacts/lighter-native-footprint-${product}-narrow.png`});await settings.getByRole('button',{name:'Close',exact:true}).click();
+ await page.waitForTimeout(400);await page.reload();await page.waitForFunction(()=>Boolean((window as any).__terminal));await expect.poll(async()=>(await target()).series.type).toBe('footprint');await expect.poll(async()=>(await target()).series.instrument.id).toBe(id);await expect.poll(async()=>(await target()).footprint.latest?.cellCount??0,{timeout:40000}).toBeGreaterThan(0);
+ expect(errors).toEqual([]);await writeFile(`artifacts/lighter-native-footprint-chart-${product}${process.env.IQ_NATIVE_FOOTPRINT_STAGING==='1'?'-staging':''}.json`,JSON.stringify({checkedAt:new Date().toISOString(),origin:new URL(page.url()).origin,publicOnly:true,fixture:false,historyRequests,errors,history:{native:id,bars:history.bars,last:history.last},observation,reloaded:await target()},null,2)+'\n');
+});

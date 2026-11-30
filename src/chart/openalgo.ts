@@ -165,6 +165,7 @@ export class OpenAlgoCandleChart {
   private footprintUnits: FootprintUnits = 'btc';
   private pendingView: ViewAnchor | null = null;
   private mode: 'candle' | 'footprint' = 'candle';
+  private nativeFootprintCandles = false;
   private footprint: TerminalFootprint | null = null;
   private footprintOptions: FootprintOptions = {
     ...DEFAULT_FOOTPRINT_OPTIONS,
@@ -952,12 +953,28 @@ export class OpenAlgoCandleChart {
     this.candleTimes = bars.map(bar => bar.time);
     this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? bars : [], this.dailyVwapInterval);
     for (const view of this.netPositioningPanes.values()) view.primitive.setHostSnapshot(candles.slice(-MAX_BARS));
-    if (this.mode === 'candle') {
+    if (this.mode === 'candle' || this.nativeFootprintCandles) {
       this.times = this.candleTimes;
       this.latestBar = bars.at(-1) ?? null;
       this.latestTime = this.latestBar?.time ?? -Infinity;
     }
+    if (this.mode === 'footprint' && this.nativeFootprintCandles) this.syncNativeFootprintIndex();
     this.restoreView(view);
+  }
+
+  /** Session executions never replace authoritative native candle OHLC or time slots. */
+  setFootprintNativeCandles(enabled: boolean) {
+    if (this.nativeFootprintCandles === enabled) return;
+    this.nativeFootprintCandles = enabled;
+    if (enabled && this.mode === 'footprint') this.syncNativeFootprintIndex();
+  }
+
+  private syncNativeFootprintIndex() {
+    const bars = this.series.getData();
+    this.footprintIndexSeries?.setData(bars, { confirmation: 'forming' });
+    this.footprintTimes = this.candleTimes.slice(); this.times = this.footprintTimes;
+    this.latestBar = bars.at(-1) ?? null; this.latestTime = this.latestBar?.time ?? -Infinity;
+    this.footprintSliceKey = ''; this.enqueueFootprintRefresh();
   }
 
   private basePriceVisible = true;
@@ -981,6 +998,7 @@ export class OpenAlgoCandleChart {
       const latest = this.footprintBars.at(-1);
       this.latestBar = latest ? toExecutionBar(latest) : null;
       this.latestTime = this.latestBar?.time ?? -Infinity;
+      if (this.nativeFootprintCandles) this.syncNativeFootprintIndex();
     } else {
       this.removeFootprintSurface();
       if (!this.footprintTotalsPanes.size) this.footprintBars = [];
@@ -998,7 +1016,7 @@ export class OpenAlgoCandleChart {
     const indexSeries = this.footprintIndexSeries;
     if (this.disposed || !this.footprint || (this.mode !== 'footprint' && !this.footprintTotalsPanes.size)) return;
     if (!bars.length && this.pendingView && this.mode === 'footprint' && !this.footprintTotalsPanes.size) return;
-    if (this.mode !== 'footprint' || !indexSeries) {
+    if (this.mode !== 'footprint' || !indexSeries || this.nativeFootprintCandles) {
       this.footprintBars = bars.slice(-MAX_BARS).sort((a, b) => a.time - b.time);
       this.footprintSliceKey = '';
       this.enqueueFootprintRefresh();
@@ -1022,7 +1040,7 @@ export class OpenAlgoCandleChart {
   applyFootprintPatch(patches: FootprintBar[], retentionStart?: number | null) {
     const indexSeries = this.footprintIndexSeries;
     if (this.disposed || !patches.length || (this.mode !== 'footprint' && !this.footprintTotalsPanes.size)) return;
-    const useSeries = this.mode === 'footprint' && indexSeries !== null;
+    const useSeries = this.mode === 'footprint' && indexSeries !== null && !this.nativeFootprintCandles;
     const view=useSeries?this.captureView():null;let remapped=false;
     let trimmed = false;
     if (retentionStart !== undefined) {
@@ -1086,22 +1104,27 @@ export class OpenAlgoCandleChart {
         source,
         confirmation: candle.closed ? 'confirmed' : 'forming',
       });
+      if (this.mode === 'footprint' && this.nativeFootprintCandles) this.footprintIndexSeries?.update(bar, { source, confirmation: candle.closed ? 'confirmed' : 'forming' });
       if (!isKnown) {
         this.candleTimes.splice(at, 0, bar.time);
         trim ||= this.candleTimes.length > MAX_BARS;
       }
-      if (this.mode === 'candle' && bar.time >= this.latestTime) { this.latestTime = bar.time; this.latestBar = bar; }
+      if ((this.mode === 'candle' || this.nativeFootprintCandles) && bar.time >= this.latestTime) { this.latestTime = bar.time; this.latestBar = bar; }
     }
     for (const view of this.netPositioningPanes.values()) view.primitive.patchHostCandles(candles);
     if (trim) {
       const bounded = this.series.getData().slice(-MAX_BARS);
       this.series.setData(bounded);
       this.candleTimes = bounded.map(bar => bar.time);
-      if (this.mode === 'candle') {
+      if (this.mode === 'candle' || this.nativeFootprintCandles) {
         this.times = this.candleTimes;
         this.latestBar = bounded.at(-1) ?? null;
         this.latestTime = this.latestBar?.time ?? -Infinity;
       }
+    }
+    if (this.mode === 'footprint' && this.nativeFootprintCandles) {
+      if (trim) this.syncNativeFootprintIndex();
+      else { this.footprintTimes = this.candleTimes.slice(); this.times = this.footprintTimes; this.footprintSliceKey = ''; this.enqueueFootprintRefresh(); }
     }
     if(footprintView&&(axisChanged||trim))this.restoreView(footprintView);
     this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? this.series.getData() : [], this.dailyVwapInterval);
@@ -1194,7 +1217,15 @@ export class OpenAlgoCandleChart {
     const threshold = this.footprintOptions.imbalanceThreshold;
     this.footprint.setOptions({ imbalanceThreshold: this.footprintUnits === 'usdt' && threshold < Number.MAX_VALUE
       ? Math.min(Number.MAX_VALUE, threshold * (this.latestBar?.close ?? 1)) : threshold });
-    this.footprint.setBars(selected.map(bar => footprintForUnits(bar, this.footprintUnits)).filter(bar => bar !== null).map(toFootprintBar));
+    const nativeCandles = this.nativeFootprintCandles ? new Map(this.series.getData().map(bar => [bar.time, bar])) : null;
+    this.footprint.setBars(selected.map(bar => {
+      const projected = footprintForUnits(bar, this.footprintUnits);
+      if (!projected || !nativeCandles) return projected;
+      const candle = nativeCandles.get(bar.time);
+      // A footprint can precede its venue candle. Retain its observations but
+      // wait for genuine OHLC before painting an execution-derived candle.
+      return candle ? {...projected, open:candle.open, high:candle.high, low:candle.low, close:candle.close} : null;
+    }).filter(bar => bar !== null).map(toFootprintBar));
     const stats = this.footprint.stats();
     for (const view of this.footprintTotalsPanes.values()) view.primitive.setStats(stats);
     this.stats.footprintSets++;
@@ -1327,7 +1358,7 @@ export class OpenAlgoCandleChart {
     const visibleCallbacks = [...this.visibleCallbacks.values()];
     this.visibleCallbacks.clear();
     for (const callback of visibleCallbacks) callback();
-    if(this.mode==='candle'&&this.onCandleViewport&&this.candleTimes.length){
+    if((this.mode==='candle'||this.nativeFootprintCandles)&&this.onCandleViewport&&this.candleTimes.length){
       const visible=this.visibleTimeRange(),logical=this.chart.getVisibleLogicalRange();
       // A viewport beyond loaded bars still expresses a real history demand.
       // Extrapolate only outside the native domain; never synthesize candles.

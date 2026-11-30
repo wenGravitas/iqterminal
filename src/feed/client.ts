@@ -272,7 +272,7 @@ export class FeedClient {
   retryDepth(){this.send({type:'depth-retry'});}
   subscribeFootprint(id:string,series:Series,rowPrice:number,callback:(e:Event)=>void) {
     if(series.venue!=='binance'&&(series.venue!=='lighter'||!series.instrument))return ()=>{};
-    if(!validFootprintRowPrice(rowPrice))throw new RangeError('Price level must be greater than $0 and no more than $10,000 USDT');
+    if(!validFootprintRowPrice(rowPrice))throw new RangeError(`Price level must be greater than $0 and no more than $10,000 ${instrumentOf(series).quote}`);
     const previous=this.currentFootprint.get(id);if(previous){this.footprintListeners.delete(previous);this.send({type:'footprint-unsubscribe',id:previous});}
     const token=`${series.venue==='lighter'?'native-footprint':'footprint'}:${id}:${++this.sequence}`;const key=footprintKeyOf(series,rowPrice);this.currentFootprint.set(id,token);this.footprintListeners.set(token,{key,callback,series:structuredClone(series),rowPrice});this.send({type:'footprint-subscribe',id:token,series,rowPrice});
     return ()=>{this.footprintListeners.delete(token);if(this.currentFootprint.get(id)===token)this.currentFootprint.delete(id);this.send({type:'footprint-unsubscribe',id:token});};
