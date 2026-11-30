@@ -8,6 +8,8 @@ async function add(page:Page,name:string){
 }
 async function pick(page:Page,title:string){
  const picker=page.getByRole('dialog',{name:title,exact:true});
+ await picker.getByRole('combobox',{name:'Venue',exact:true}).selectOption('lighter');
+ await picker.getByRole('combobox',{name:'Product',exact:true}).selectOption('perpetual');
  await picker.getByRole('combobox',{name:'Search chart markets'}).fill('ETH');
  await picker.locator('[data-market-id="lighter:perpetual:0:USDC"] .chart-market-pick').click();
 }
@@ -16,8 +18,8 @@ test('immutable production UI receives genuine Lighter books, prints and native 
  test.skip(process.env.IQ_LIGHTER_PRODUCTION_PUBLIC!=='1','Explicit immutable production/public-data acceptance only');
  test.setTimeout(150000);
  const response=await page.request.get('/__staging/release.json');expect(response.ok()).toBe(true);
- const release=await response.json();expect(release.configuration.diagnostics).toBe(false);expect(release.configuration.dataMode).toBe('staging');
- await page.goto('/');await expect(page.getByRole('button',{name:'Add Widget',exact:true})).toBeVisible();
+ const envelope=await response.json();expect(envelope.ok).toBe(true);const release=envelope.release;expect(release.configuration.diagnostics).toBe(false);expect(release.configuration.dataMode).toBe('staging');
+ await page.goto('/');await expect(page.getByRole('button',{name:'Add Widget',exact:true})).toBeVisible({timeout:30000});
  expect(await page.evaluate(()=>typeof (window as any).__terminal)).toBe('undefined');
  await selectTheme(page,'dark');
  // Observation only: retain real transport and normal worker delivery. Public
@@ -49,6 +51,7 @@ test('immutable production UI receives genuine Lighter books, prints and native 
  await expect.poll(()=>worker.evaluate(()=>(self as any).__productionPublicProbe.books.at(-1).columns[0].cursor),{timeout:30000}).toBeGreaterThan(before.columns[0].cursor);
  const after=await worker.evaluate(()=>(self as any).__productionPublicProbe.books.at(-1));expect(after.columns[0].quantityUnit).toBe('ETH');expect(after.columns[0].notionalUnit).toBe('USD');
  expect(await worker.evaluate(()=>(self as any).__productionPublicProbe.opened)).toBe(1);
+ await page.screenshot({path:'artifacts/lighter-production-public.png'});
  const print=await ticker.locator('.ticker-row').first().getAttribute('data-execution-id');await page.getByRole('button',{name:'Close Order Book',exact:true}).click();
  await expect.poll(()=>ticker.locator('.ticker-row').first().getAttribute('data-execution-id'),{timeout:30000}).not.toBe(print);
  const rows=await ticker.locator('.ticker-row').allTextContents();await page.getByRole('button',{name:'Close Trade Ticker · ETH',exact:true}).click();
@@ -60,5 +63,5 @@ test('immutable production UI receives genuine Lighter books, prints and native 
  const history=await worker.evaluate(()=>(self as any).__productionPublicProbe.candles.find((c:any)=>c.type==='snapshot'&&c.count>5));
  await expect.poll(()=>worker.evaluate((last:any)=>(self as any).__productionPublicProbe.candles.some((c:any)=>c.type==='patch'&&c.last&&['t','o','h','l','c','v'].some(k=>c.last[k]!==last[k])),history.last),{timeout:40000}).toBe(true);
  const live=await worker.evaluate(()=>(self as any).__productionPublicProbe.candles.filter((c:any)=>c.type==='patch').at(-1));
- await writeFile('artifacts/lighter-production-public.json',JSON.stringify({checkedAt:new Date().toISOString(),releaseId:release.releaseId,frontend:release.frontend,backend:release.backend,diagnostics:false,fixture:false,bookBefore:before,bookAfter:after,sockets:socketPhase,prints:rows.slice(0,5),history,live},null,2)+'\n');
+ await writeFile('artifacts/lighter-production-public.json',JSON.stringify({checkedAt:new Date().toISOString(),origin:new URL(page.url()).origin,releaseId:release.releaseId,frontend:release.frontend,backend:release.backend,diagnostics:false,fixture:false,bookBefore:before,bookAfter:after,sockets:socketPhase,prints:rows.slice(0,5),history,live},null,2)+'\n');
 });
