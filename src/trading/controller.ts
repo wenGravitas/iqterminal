@@ -1,4 +1,5 @@
 import Decimal from 'decimal.js';
+import {LocalAccountClient} from './foundation/local-account-client';
 import {prepareOrderModification,matchesReviewedOrder,validateOrderEditSource,type OrderEdit,type OrderModificationCommand} from './order-modification';
 import {preparePositionReduction,type CloseAmount,type PositionCloseCommand} from './position-close';
 import {prepareDraftExecution,prepareUnprotectedDraftExecution,type DraftExecutionReview,type UnprotectedDraftExecutionReview} from './draft-execution';
@@ -126,11 +127,15 @@ export class TradingController {
   private localReadGeneration=0;
   private localReadLoading=false;private localReadError:string|null=null;
   get localReadAccounts(){return this.localRead.accounts;}
-  async connectLocalRead(token:string,profile:LocalServiceProfile='mainnet-read-only'){
+  private installedAccountClient?:LocalAccountClient;
+  get installedAccounts(){return this.installedAccountClient??=new LocalAccountClient();}
+  connectInstalledAccounts(){return this.connectReadTransport(()=>this.localRead.connectPaired(this.installedAccounts));}
+  connectLocalRead(token:string,profile:LocalServiceProfile='mainnet-read-only'){return this.connectReadTransport(()=>this.localRead.connect(token,profile));}
+  private async connectReadTransport(connect:()=>ReturnType<LocalReadClient['connect']>){
     if(this.localReadLoading)throw Error('Local connection already in progress');
     this.disconnectLocalRead();
     const generation=++this.localReadGeneration;this.localReadLoading=true;this.localReadError=null;this.publish();
-    try{const accounts=await this.localRead.connect(token,profile);if(this.dead||generation!==this.localReadGeneration)throw Error('Local account connection changed');if(this.executionValue)await this.refreshExecution();if(generation!==this.localReadGeneration)throw Error('Local account connection changed');this.localRead.watchInvalidations(()=>{void this.refreshLocalInvalidation(generation);});return accounts;}
+    try{const accounts=await connect();if(this.dead||generation!==this.localReadGeneration)throw Error('Local account connection changed');if(this.executionValue)await this.refreshExecution();if(generation!==this.localReadGeneration)throw Error('Local account connection changed');this.localRead.watchInvalidations(()=>{void this.refreshLocalInvalidation(generation);});return accounts;}
     catch(error){if(!this.dead&&generation===this.localReadGeneration)this.localReadError=error instanceof Error?error.message:'Local service unavailable';throw error;}
     finally{this.localReadLoading=false;this.publish();}
   }
@@ -616,7 +621,7 @@ export class TradingController {
   activity() { this.worker?.postMessage({ type: 'activity' } satisfies TradingWorkerRequest); }
 
   dispose() {
-    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;this.executionClient.dispose();this.localRead.disconnect();this.draft.select(null);
+    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;this.executionClient.dispose();this.localRead.disconnect();this.installedAccountClient?.dispose();this.draft.select(null);
     if (this.dead) return;
     this.dead = true;
     if (this.worker) {

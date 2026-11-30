@@ -43,6 +43,10 @@ export class PublicTradingAdapter implements TradingAdapter {
     if(markets.some(m=>!Number.isSafeInteger(m.market_id)||m.market_id<0||typeof m.symbol!=='string'||!m.symbol||!['perp','spot'].includes(m.market_type))||new Set(markets.map(m=>m.market_id)).size!==markets.length)throw Error('Ambiguous Lighter native catalogue');
     this.lighterMetadata={at:Date.now(),markets};return markets;
   }
+  async lighterAuthorizationMarkets(signal?:AbortSignal){
+    if(this.account.identity.venue!=='lighter')throw Error('Lighter authorization metadata requires a Lighter account');
+    return (await this.lighterMarkets(signal)).filter(m=>m.market_type==='perp'&&m.status==='active'&&m.market_id<2048).map(m=>({marketId:m.market_id as number,symbol:m.symbol as string}));
+  }
   constructor(readonly account: ExecutionAccount, private fetcher: typeof fetch = fetch, private budget?: ReadBudget) {
     validateAccount(account);
     if (account.mode !== 'read-only') throw Error('Public adapter requires an explicitly read-only account');

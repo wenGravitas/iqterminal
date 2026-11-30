@@ -14,13 +14,15 @@ const validProvider=(p:any):p is WalletProvider=>p&&typeof p.request==='function
 export class WalletConnection {
  private entries=new Map<string,Entry>();private listeners=new Set<(state:WalletConnectionState)=>void>();private releaseProvider?:()=>void;private cancelAttempt?:()=>void;
  private selected:string|null=null;private owner:string|null=null;private state:WalletConnectionState['state']='idle';private message='Choose your wallet.';private generation=0;private pending=false;private dead=false;
- constructor(private surface:Pick<Window,'addEventListener'|'removeEventListener'|'dispatchEvent'>&{ethereum?:unknown}=window,private timeoutMs=15000){
+ constructor(private surface:Pick<Window,'addEventListener'|'removeEventListener'|'dispatchEvent'>&{ethereum?:unknown}=window,private timeoutMs=60000){
+  if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>120000)throw Error('Wallet approval deadline must be bounded');
   this.surface.addEventListener('eip6963:announceProvider',this.announce as EventListener);
   this.surface.dispatchEvent(new Event('eip6963:requestProvider'));
  }
  private announce=(event:Event)=>{if(this.dead)return;try{
   const {info,provider}=(event as CustomEvent).detail??{};
-  if(!info||typeof info.uuid!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(info.uuid)||typeof info.name!=='string'||!info.name.trim()||info.name.length>64||typeof info.rdns!=='string'||info.rdns.length>255||!/^[a-z0-9.-]+$/i.test(info.rdns)||!validProvider(provider)||this.entries.size>=16||this.entries.has(info.uuid)||[...this.entries.values()].some(e=>e.provider===provider))return;
+  if(!info||typeof info.uuid!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(info.uuid)||typeof info.name!=='string'||!info.name.trim()||info.name.length>64||typeof info.rdns!=='string'||info.rdns.length>255||!/^[a-z0-9.-]+$/i.test(info.rdns)||!validProvider(provider)||this.entries.has(info.uuid))return;
+  const previous=[...this.entries.values()].find(e=>e.provider===provider);if(previous){if(previous.choice.id!=='injected')return;this.entries.delete('injected');if(this.selected==='injected')this.selected=info.uuid;}if(this.entries.size>=16)return;
   this.entries.set(info.uuid,{choice:{id:info.uuid,name:info.name.trim(),rdns:info.rdns},provider});this.notify();
  }catch{/* An untrusted extension announcement cannot break account setup. */}};
  discover(){if(this.dead)return;this.surface.dispatchEvent(new Event('eip6963:requestProvider'));}
@@ -53,7 +55,7 @@ export class WalletConnection {
    if(this.dead||generation!==this.generation)throw Error('Wallet selection changed; connect again.');
    if(!Array.isArray(result)||!result.length||result.length>100||result.some(a=>typeof a!=='string'||!address.test(a)))throw Error('The wallet returned an invalid public account');
    if(announcedOwner!==undefined&&announcedOwner!==result[0].toLowerCase())throw Error('Wallet account changed during connection. Connect again.');
-   this.owner=result[0].toLowerCase();this.state='connected';this.message='Wallet connected. Select your Lighter account.';this.notify();return this.owner;
+   this.owner=result[0].toLowerCase();this.state='connected';this.message='Wallet connected. Select your Lighter account.';this.notify();if(!this.owner||generation!==this.generation)throw Error('Wallet changed during connection. Connect again.');return this.owner;
   }catch(error){if(!this.dead&&generation===this.generation){this.owner=null;this.state='failed';this.message=(error as {code?:number})?.code===4001?'Wallet connection declined. You can try again.':error instanceof Error?error.message:'Wallet connection failed.';this.notify();}throw Error(this.message);}
   finally{clearTimeout(timer);if(generation===this.generation)this.cancelAttempt=undefined;}
  }
