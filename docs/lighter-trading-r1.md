@@ -7,7 +7,7 @@ The previously qualified market-data/read-only release is deployed. Later order-
 - Deployed product: `6062e027417a398af7722fba4ace08dc8af3b321` (includes authenticated stream integration and graceful signer drain, plus `12abe4f` admission fix). Later evidence/documentation commits do not change this artifact.
 - Public mainnet candles: genuine normal-UI direct/staging evidence for BTC/ETH perpetuals and ETH spot, 500 historical candles each plus updates. Genuine public BTC/ETH book snapshots, nonce chains and controlled reconnect also passed.
 - Local trading: protected and explicit opt-in unprotected testnet paths implemented; plain/TP-only confirmation and unknown-outcome recovery verified with fixtures. Mainnet remains read-only/locked in controller, HTTP service and Python bridge. `allowUnprotectedEntries` defaults false.
-- Latest frontend candidate verification: 1,978 tests passed, one expected failure, four existing skips; 204 passed/four skipped files. Production typecheck/build passed. Native ticker identity/unit models are implemented, but normal native ticker selection and worker binding remain unfinished. The incumbent ticker browser workflow passed; the broader trade-bubble browser check has a confirmed input-baseline heatmap-notice assertion failure (details below).
+- Latest tested frontend code: `ab80e769147d812aa4a4d307ff45c8a1521f38f1`. Full suite: 1,986 passed, one expected failure, four existing skips; 206 passed/four skipped files. Direct and staging-configured production builds/typechecks passed. Native Lighter ticker selection, shared worker routing and native-unit presentation are implemented; normal-UI loopback and genuine public ETH print checks passed. The broader trade-bubble browser gate still has the confirmed input-baseline heatmap-notice assertion failure documented below.
 - Backend unchanged `8a13e9d`: 1,903 passed, zero failed, seven existing S3-emulator skips; typecheck/build passed. No real-provider qualification inferred.
 - Local compiled UI and real Chromium loopback boundary passed with explicit fixture adapters, including user-unit sandbox, reload/token clearing, reconnect and wrong-origin/token/mutation rejection. Persistent credential-bearing units remain templates. The local compiled frontend unit was installed and qualified, not enabled at login. Current read-only check reports it inactive and port 4173 unbound; it was not started in this increment.
 - Remaining external acceptance: funded real testnet credentials/funds; authenticated mainnet account/tier/fee/key restrictions; foreground representative Pi measurements. Recorded headless local-account timings are not foreground FPS or venue latency.
@@ -844,3 +844,82 @@ artifacts were preserved. The test assertion remains unchanged; the broader
 browser gate is not claimed green. Resolve the notice-contract/test discrepancy
 before final release qualification. No new genuine-native ticker UI or performance
 acceptance is inferred from fixtures, and no deployment/mainnet activation occurred.
+
+### Native ticker worker and normal UI integration
+
+Builds on `e2e30e7`. Add Widget → Trade Ticker now offers the Lighter-logo
+market action, reusing the searchable market picker for one exact native market.
+The incumbent BTC multi-source picker remains available. Source changes reset
+incompatible display/alert units with alerts muted; selecting a market does not
+create a collector or private trading connection. Native rows, columns, settings,
+notifications, hover cards and drawing rays use the actual base/quote currencies.
+Perpetual USD prices/notionals remain distinct from USDC settlement.
+
+The public-data worker injects one mainnet `LighterQuoteStream` into both the
+native book route and a bounded execution-adapter pool. Eight cached native
+profiles maximum, idle-only eviction, existing eight-market and 32-consumer
+stream limits, batch/backpressure limits and per-consumer release ownership are
+preserved. Idle profile lookup starts no I/O. Active metadata refresh starts at
+ten minutes, before the existing fifteen-minute successful-proof expiry; a
+failed refresh does not extend proof authority. Deferred catalogue callbacks
+avoid reentrant subscription setup. Native ticker subscriptions require current
+metadata and never fall through to a BTC provider. Snapshot prints establish
+readiness but never become new ticker observations or alerts. No backfill is
+claimed.
+
+Native Retry targets the current worker subscription token, fences released
+provider callbacks and preserves the admitted ticker ledger/dedup state. Both
+UI and worker impose a one-second cooldown; teardown clears UI timers and the
+last consumer releases native subscriptions and refresh timers. Fixtures must be
+explicitly selected and cannot serve as connectivity fallback.
+
+Focused checks cover proof refresh, idle ownership/caps, late callbacks after
+Retry, retained observations, native labels/rays/chart identity and stale client
+releases after reopen. The loopback browser workflow exercises the normal Add
+Widget and market-picker controls, ETH/USD rows and logo, exclusion of snapshot
+prints, narrow viewport and workspace reload. This is deterministic fixture
+evidence. The stale browser helper using the retired radio-button chart picker
+was updated to select exact identities through the current searchable picker;
+the independent/hidden-ticker/teardown workflow then passed. The initial full
+run caught a legacy monitored-feed label regression, which was corrected without
+changing its assertions. A concurrent vault test timeout passed in an isolated
+rerun with its original five-second limit. No vault implementation changed.
+
+
+Verification for tested code `ab80e769147d812aa4a4d307ff45c8a1521f38f1`
+(`2e8403d` worker + `ab80e76` UI; later handoff-only commit distinguished):
+Node **22.22.0**, pnpm **10.18.1**, Raspberry Pi ARM64. Commands used the pinned
+Node directory at the front of PATH.
+
+- `pnpm test --maxWorkers=2`: **1,986 passed**, one expected failure, four existing
+  skips / 206 passed and four skipped files. Final run 139.89s, without concurrent
+  browser work. The initial run's legacy label failure and contended vault timeout
+  are described above; isolated original-limit vault/client checks passed.
+- `pnpm build`: passed, including typecheck.
+- `VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 pnpm build --mode staging`:
+  passed, including typecheck. Both builds emitted existing chunk-size/plugin-
+  timing notices. This is a build check, not staging-backed runtime acceptance.
+- Diagnostics preview browser: chart-tab logo/reload check and ten incumbent
+  ticker workflows passed on the first rebuilt run. The eleventh ticker workflow
+  passed after the obsolete picker helper was corrected, using Vite on 5173.
+- `PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test
+  tests/browser/lighter-ticker.spec.ts`: passed (20.4s), explicit loopback fixture.
+  A missing fixture nonce was corrected to satisfy the unchanged parser; reload
+  now waits for normal workspace initialization before checking restored rows.
+- `IQ_LIGHTER_PUBLIC=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec
+  playwright test tests/browser/lighter-ticker-public.spec.ts`: passed (23.6s),
+  **genuine public mainnet**, no fixture transport. Discovery returned HTTP 200
+  with 246 records (220 active, 26 inactive) in the bounded check. Normal UI selected
+  ETH perpetual, native ID **0**, identity `lighter:perpetual:0:USDC`, base ETH,
+  quote USD, settlement USDC; successive newly observed trade IDs were
+  `43015778849` and `43015778860`. Evidence:
+  [public ticker observations](../../artifacts/lighter-ticker-public.json).
+
+No new private account, real testnet mutation, mainnet authenticated read,
+foreground performance, staging-backed ticker runtime or deployment qualification
+is claimed. Backend remains clean at `8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`;
+its existing qualification was not rerun for this frontend-only increment.
+Mainnet signing remains locked; collectors, retention, storage and live flags
+were unchanged. Remaining release gates include the known bubble browser notice
+contract, staging-backed native widget checks and the external account/performance
+acceptance listed at the top of this handoff.
