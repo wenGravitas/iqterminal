@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {readFile,mkdir,lstat,writeFile,rename,open,unlink} from 'node:fs/promises';
-import {homedir} from 'node:os';
+import {readFile,mkdir,lstat,writeFile,rename,open,unlink,mkdtemp,rm} from 'node:fs/promises';
+import {homedir,tmpdir} from 'node:os';
 import {join,resolve,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomBytes} from 'node:crypto';
 const execute=promisify(execFile);
 function pathValue(value){if(typeof value!=='string'||!isAbsolute(value)||value.length>2048||/[\x00-\x1f\x7f]/.test(value))throw Error('Use trusted absolute installation paths');return value;}
-function quote(value){return '"'+pathValue(value).replaceAll('\\','\\\\').replaceAll('"','\\"').replaceAll('%','%%').replaceAll('$',()=> '$$')+'"';}
+function literalPath(value){return pathValue(value).replaceAll('%','%%');}
+function quote(value,command=false){let text=literalPath(value).replaceAll('\\','\\\\').replaceAll('"','\\"');if(command)text=text.replaceAll('$',()=> '$$');return '"'+text+'"';}
+function environment(name,value){return '"'+name+'='+quote(value).slice(1,-1)+'"';}
 export function localAccountUnit({repository,node,python,home=homedir()}){for(const value of [repository,node,python,home])pathValue(value);return`[Unit]
 Description=IQ Terminal local application and encrypted account component
 After=network-online.target
@@ -17,9 +19,9 @@ Wants=network-online.target
 [Service]
 Type=simple
 EnvironmentFile=%h/.config/iqterminal/local-terminal.env
-Environment=IQ_LIGHTER_PYTHON=${quote(python)}
-WorkingDirectory=${quote(repository)}
-ExecStart=${quote(node)} --experimental-strip-types --experimental-transform-types ${quote(join(repository,'scripts/local-terminal.mjs'))}
+Environment=${environment('IQ_LIGHTER_PYTHON',python)}
+WorkingDirectory=${literalPath(repository)}
+ExecStart=${quote(node,true)} --experimental-strip-types --experimental-transform-types ${quote(join(repository,'scripts/local-terminal.mjs'),true)}
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
@@ -42,6 +44,7 @@ export async function installLocalAccounts({repository,node=process.execPath,pyt
  await execute(python,[join(repository,'scripts/trading/lighter-signing-worker.py'),'--check-install'],{timeout:30000,maxBuffer:4096});
  const envPath=join(home,'.config/iqterminal/local-terminal.env'),envStat=await lstat(envPath);if(!envStat.isFile()||envStat.isSymbolicLink()||envStat.uid!==process.getuid()||(envStat.mode&0o077))throw Error('Existing private local production artifact configuration is required');
  const unit=localAccountUnit({repository,node,python,home}),path=join(home,'.config/systemd/user/iq-local-terminal.service');
+ const verification=await mkdtemp(join(tmpdir(),'iq-local-unit-verify-'));try{const candidate=join(verification,'iq-local-terminal.service');await writeFile(candidate,unit,{mode:0o600});await execute('systemd-analyze',['--user','verify',candidate],{timeout:15000,maxBuffer:4096});}finally{await rm(verification,{recursive:true,force:true});}
  if(!apply)return{verified:true,changed:false,applied:false};
  await mkdir(join(home,'.local/state/iqterminal'),{recursive:true,mode:0o700});await mkdir(join(home,'.config/systemd/user'),{recursive:true,mode:0o700});
  let previous;try{const stat=await lstat(path);if(!stat.isFile()||stat.isSymbolicLink()||stat.uid!==process.getuid())throw Error('Existing unit requires ownership review');previous=await readFile(path,'utf8');}catch(e){if(e.code!=='ENOENT')throw e;}
