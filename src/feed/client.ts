@@ -247,7 +247,7 @@ export class FeedClient {
   }
   updateDepthMatrixSettings(id:string,settings:DepthMatrixSettings,viewport?:DepthMatrixViewport){const token=this.currentDepthMatrix.get(id);if(token)this.send({type:'depth-matrix-settings',id:token,settings,...(viewport?{viewport}:{})});}
   updateDepthMatrixViewport(id:string,viewport:DepthMatrixViewport){const token=this.currentDepthMatrix.get(id);if(token)this.send({type:'depth-matrix-viewport',id:token,viewport});}
-  retryDepthMatrix(){this.send({type:'depth-matrix-retry',id:'depth-matrix-retry'});}
+  retryDepthMatrix(id?:string,settings?:DepthMatrixSettings,viewport?:DepthMatrixViewport){const token=id?this.currentDepthMatrix.get(id):'depth-matrix-retry';if(token)this.send({type:'depth-matrix-retry',id:token,...(settings?.instrument?.venue==='lighter'?{settings,...(viewport?{viewport}:{})}:{})});}
   subscribeTpo(id:string,series:Series,settings:TpoIndicatorSettings,callback:(event:Extract<Event,{type:'tpo-snapshot'|'tpo-patch'|'tpo-status'}>)=>void){
     const previous=this.currentTpo.get(id);if(previous){this.tpoListeners.delete(previous);this.send({type:'tpo-unsubscribe',id:previous});}
     const token=`tpo:${id}:${++this.sequence}`;const key=`${connectionKey(series)}:${instrumentOf(series).native}:tpo:1m`;this.currentTpo.set(id,token);this.tpoListeners.set(token,{key,callback});

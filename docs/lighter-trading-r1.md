@@ -613,3 +613,65 @@ passed 37 tests. `pnpm build` passed (including typecheck; existing chunk-size
 warning). An initial typecheck caught an overly broad fake socket readyState type;
 the fixture now uses the browser's exact readyState union. No real-service or
 foreground-performance evidence is claimed for these deterministic checks.
+
+### Normal Order Book integration (development candidate)
+
+The existing Order Book now offers **Sources → Select Lighter market**, reusing
+the searchable chart market picker. Native BTC/ETH spot and USDC-settled linear
+perpetual books use their exact discovered identities. Choosing one replaces the
+incumbent selected books; the Add source control returns to incumbent sources.
+There is no implicit cross-currency aggregation. Legacy source keys and saved
+settings remain valid.
+
+The worker has an exclusive Lighter route before staging dispatch. Its source
+must pass completed-discovery identity validation before any subscription opens;
+metadata refresh is bounded and shared per source. Group/reference changes reuse
+the existing native subscription. Initial price centering uses the selected
+instrument, and saved viewport/identity restore without substituting BTC.
+Unavailable/stale metadata retains displayed geometry but excludes it from live
+financial totals. Native depth is bounded and incomplete; unobserved levels and
+cumulative data without a proof remain explicitly unavailable. It never starts
+trade/depth recording, a collector, or a private account subscription.
+
+Real public browser evidence (isolated headless Chromium on the Pi, not foreground
+FPS): ETH perpetual native ID `0`, `lighter:perpetual:0:USDC`, USD price / USDC
+settlement, displayed live depth and cursor advancement, workspace reload,
+720px viewport, and return to Binance selection. Evidence is under
+`artifacts/lighter-order-book/`. An initial cursor-only check missed a miscentered
+empty viewport. Screenshot inspection exposed it; the stronger check now requires
+nonzero displayed liquidity and an in-range reference price. This does not qualify
+private execution, historical depth, or foreground performance.
+
+Additional checks cover coalesced rapid Retry (one replacement per second per
+widget), preservation of other widget owners, native mixed-row layout, and the
+identity-expiry boundary during synchronous subscription notification. That
+boundary releases the newly acquired interest rather than leaving an escaped
+socket. A later successful discovery can reactivate a revoked route. Incumbent
+browser checks passed for modes/preferences/hover/reload, independent hidden
+instances, legacy workspace migration and removal of every source with a late
+old-source batch. The public Lighter browser check also exercises keyboard market
+selection and Single/Compact mode switching after reload.
+
+Qualification of this integration uses Node 22.22.0 and pnpm 10.18.1 on Linux
+ARM64/Bookworm. Final `pnpm exec vitest run --maxWorkers=2`: 200 files passed,
+1,951 tests passed, one expected failure and four existing skips. `pnpm build`
+and `VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 VITE_DIAGNOSTICS=1 pnpm build
+--mode staging` passed, including typecheck (existing chunk-size warning).
+`IQ_LIGHTER_PUBLIC_BOOK=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec
+playwright test tests/browser/lighter-order-book.spec.ts
+tests/browser/order-book.spec.ts --reporter=list`: five passed with Chromium
+156.0.8078.79, isolated headless/software rendering. The real-public workflow now
+also uses the normal Retry button. Its client API targets the current widget token,
+including after replacement; departed tokens cannot retry. An eight-widget
+capacity rejection produces an explicit unavailable result, retains no extra
+subscription, and can be admitted by Retry after another owner leaves. Frontend
+routing keeps this retry out of the incumbent hot reader.
+
+An earlier interrupted final-suite attempt lost its process and temporary log
+when the execution environment was replaced; it is not counted as a pass. The
+fresh run above passed. The deployed health endpoint still reports frontend
+`6062e027417a398af7722fba4ace08dc8af3b321` / backend
+`8a13e9da93b895f8f6dc94cb8cd44d09485d2b73`, healthy; this integration has not yet
+been promoted or deployed. Backend source remains unchanged. Staging-backed
+normal-widget qualification, live executions/ticker integration, and the separate
+credential-dependent acceptance gates remain to be completed.

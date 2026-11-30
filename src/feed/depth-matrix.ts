@@ -1,3 +1,4 @@
+import {validListing,listingLabel,type Listing} from '../market-identity';
 export type MatrixCoverage = 'observed' | 'known-empty' | 'partial' | 'unknown' | 'stale' | 'disconnected' | 'syncing';
 export type MatrixState = 'syncing' | 'live' | 'gap' | 'stale' | 'disconnected';
 /** Opaque registry key: a rendered column can represent one instrument or a future aggregate. */
@@ -11,6 +12,8 @@ export interface MatrixCumulative {
   rows: {index:string;bid:MatrixCumulativeValue|null;ask:MatrixCumulativeValue|null}[];
 }
 export interface DepthMatrixSettings {
+  /** Exact native market for the live venue adapter; never a collector key. */
+  instrument?:Listing;
   sources: DepthMatrixSource[]; bucketWidth: string;
   referenceSourceId: DepthMatrixSource | null;
   columnWidth: number; unit: DepthMatrixUnit; scale: DepthMatrixScale;
@@ -40,7 +43,7 @@ export interface DepthMatrixColumn {
 }
 export interface DepthMatrixSourceDefinition {
   label: string; venue: string; instrument: string; base?:'BTC'|'ETH'; quote?:'USDT'|'USDC'|'USD'; market?: 'spot' | 'perpetual';
-  /** Raw resting quantity multiplied by this factor is the common BTC quantity. */
+  /** Raw resting quantity factor for the declared native base unit (legacy default BTC). */
   quantityToBtc: number; supported: boolean;
 }
 export const DEPTH_MATRIX_SOURCE_REGISTRY: Readonly<Record<string, DepthMatrixSourceDefinition>> = Object.freeze({
@@ -54,11 +57,12 @@ export const DEPTH_MATRIX_SOURCES: readonly DepthMatrixSource[] = Object.freeze(
 export const DEPTH_MATRIX_SOURCE_LABELS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(
   Object.entries(DEPTH_MATRIX_SOURCE_REGISTRY).map(([id, value]) => [id, value.label])));
 export const DEPTH_MATRIX_MAX_SOURCES = 8;
-export function depthMatrixSourceDefinition(source: DepthMatrixSource): DepthMatrixSourceDefinition | undefined {
+export function depthMatrixSourceDefinition(source: DepthMatrixSource,instrument?:Listing): DepthMatrixSourceDefinition | undefined {
+  if(instrument&&instrument.id===source&&validListing(instrument)&&instrument.venue==='lighter'&&['BTC','ETH'].includes(instrument.base)&&instrument.status==='active'&&instrument.quantityUnit!=='contracts'&&/^\d+$/.test(instrument.native)&&(instrument.product==='perpetual'?instrument.quote==='USD'&&instrument.settlement==='USDC':instrument.quote==='USDC'&&instrument.settlement===undefined))return {label:listingLabel(instrument),venue:'Lighter',instrument:instrument.name,base:instrument.base as 'BTC'|'ETH',quote:instrument.quote as 'USD'|'USDC',market:instrument.product,quantityToBtc:1,supported:true};
   return DEPTH_MATRIX_SOURCE_REGISTRY[source];
 }
-export function depthMatrixSourceLabel(source: DepthMatrixSource) {
-  return depthMatrixSourceDefinition(source)?.label ?? `Unconfigured · ${source}`;
+export function depthMatrixSourceLabel(source: DepthMatrixSource,instrument?:Listing) {
+  return depthMatrixSourceDefinition(source,instrument)?.label ?? `Unconfigured · ${source}`;
 }
 export const DEFAULT_DEPTH_MATRIX_SETTINGS: Readonly<DepthMatrixSettings> = Object.freeze({
   sources: ['binance-spot', 'binance-perpetual'] as DepthMatrixSource[], referenceSourceId: 'binance-spot', bucketWidth: '100', columnWidth: 95, unit: 'btc', scale: 'per-source', wallMode: 'relative', wallThreshold: 2.5,
@@ -67,16 +71,17 @@ export const DEFAULT_DEPTH_MATRIX_SETTINGS: Readonly<DepthMatrixSettings> = Obje
 export function depthMatrixSettings(value: unknown): DepthMatrixSettings {
   const raw = value && typeof value === 'object' ? value as Record<string, unknown> : {};
   const available = Array.isArray(raw.sources) ? raw.sources.filter((x): x is DepthMatrixSource => typeof x === 'string' && /^[a-z0-9][a-z0-9:-]{0,63}$/i.test(x)) : [...DEFAULT_DEPTH_MATRIX_SETTINGS.sources];
-  const sources = [...new Set(available)].slice(0, DEPTH_MATRIX_MAX_SOURCES);
+  const instrument=validListing(raw.instrument)?{...raw.instrument}:undefined;
+  const sources = instrument?.venue==='lighter'?[instrument.id]:[...new Set(available)].slice(0, DEPTH_MATRIX_MAX_SOURCES);
   const parsedWidth = typeof raw.bucketWidth === 'string' || typeof raw.bucketWidth === 'number' ? normalizedPrice(raw.bucketWidth) : null;
   const validWidth = parsedWidth !== null && decimal(parsedWidth)!.coefficient > 0n;
   const columnWidth = typeof raw.columnWidth === 'number' && Number.isFinite(raw.columnWidth) ? Math.max(65, Math.min(150, Math.round(raw.columnWidth))) : 95;
   // Missing legacy fields migrate once from saved order; explicit null never falls back.
   const referenceSourceId = Object.prototype.hasOwnProperty.call(raw, 'referenceSourceId')
-    ? typeof raw.referenceSourceId === 'string' && sources.includes(raw.referenceSourceId) && DEPTH_MATRIX_SOURCE_REGISTRY[raw.referenceSourceId]?.supported ? raw.referenceSourceId : null
-    : sources.find(source => DEPTH_MATRIX_SOURCE_REGISTRY[source]?.supported) ?? null;
+    ? typeof raw.referenceSourceId === 'string' && sources.includes(raw.referenceSourceId) && depthMatrixSourceDefinition(raw.referenceSourceId,instrument)?.supported ? raw.referenceSourceId : null
+    : sources.find(source => depthMatrixSourceDefinition(source,instrument)?.supported) ?? null;
   const anchor = validMatrixReference(raw.referenceAnchor, referenceSourceId) ? raw.referenceAnchor : undefined;
-  return { sources, referenceSourceId, bucketWidth: validWidth ? parsedWidth! : DEFAULT_DEPTH_MATRIX_SETTINGS.bucketWidth,
+  return { ...(instrument?{instrument}:{}),sources, referenceSourceId, bucketWidth: validWidth ? parsedWidth! : DEFAULT_DEPTH_MATRIX_SETTINGS.bucketWidth,
     columnWidth, unit: raw.unit === 'usdt' ? 'usdt' : 'btc', scale: raw.scale === 'shared' ? 'shared' : 'per-source',
     wallMode: raw.wallMode === 'off' ? 'off' : raw.wallMode === 'absolute' ? 'absolute' : 'relative',
     wallThreshold: typeof raw.wallThreshold === 'number' && Number.isFinite(raw.wallThreshold) ? Math.max(.1, Math.min(1000, raw.wallThreshold)) : 2.5,

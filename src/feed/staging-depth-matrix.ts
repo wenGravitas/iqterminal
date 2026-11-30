@@ -19,7 +19,7 @@ interface MatrixSubscription { id:string; settings:DepthMatrixSettings; viewport
 
 const MAX_ACTIVE_WIDGETS=8, MAX_PAGES_PER_MARKET=4, SUPPORTED_MARKETS=2;
 const MAX_CACHED_GRIDS=MAX_ACTIVE_WIDGETS*MAX_PAGES_PER_MARKET*SUPPORTED_MARKETS, PUBLISH_INTERVAL_MS=160, STALE_AFTER_MS=5_000;
-const marketOfSource=(source:DepthMatrixSource):Market|null=>{const definition=depthMatrixSourceDefinition(source);return definition?.supported?definition.market??null:null;};
+const marketOfSource=(source:DepthMatrixSource):Market|null=>{const definition=depthMatrixSourceDefinition(source);return definition?.supported&&definition.venue==='Binance'?definition.market??null:null;};
 
 /** Current visible book snapshots only. Historical reconstruction remains under the existing heatmap/order-wall APIs. */
 export class StagingDepthMatrixService {

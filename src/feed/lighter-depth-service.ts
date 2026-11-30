@@ -2,7 +2,7 @@ import type {Listing} from '../market-identity';
 import {LighterQuoteStream} from '../trading/foundation/lighter-quote-stream';
 import {lighterDepthColumn} from './lighter-depth-column';
 import type {DepthMatrixColumn,DepthMatrixViewport} from './depth-matrix';
-interface Consumer {listing:Listing;viewport:DepthMatrixViewport;width:string;release:()=>void;column:DepthMatrixColumn|null}
+interface Consumer {listing:Listing;viewport:DepthMatrixViewport;width:string;release:()=>void;column:DepthMatrixColumn|null;revoked:boolean}
 /** Feed-worker adapter over the existing bounded native book owner. No collector admission. */
 export class LighterDepthService {
  private consumers=new Map<string,Consumer>();
@@ -13,17 +13,17 @@ export class LighterDepthService {
   if(this.consumers.size>=32)throw Error('Lighter depth consumer limit reached');
   const listing=this.resolve(saved);
   if(!listing||listing.venue!=='lighter'||!['BTC','ETH'].includes(listing.base)||listing.quantityUnit==='contracts'||!/^\d+$/.test(listing.native)||!(listing.product==='perpetual'?listing.quote==='USD'&&listing.settlement==='USDC':listing.quote==='USDC'&&listing.settlement===undefined))throw Error('Lighter depth requires current supported catalogue identity');
-  const consumer:Consumer={listing:{...listing},viewport:{...viewport},width,release:()=>{},column:null};
+  const consumer:Consumer={listing:{...listing},viewport:{...viewport},width,release:()=>{},column:null,revoked:false};
   this.consumers.set(id,consumer);
-  try{consumer.release=this.stream.subscribe(Number(listing.native),()=>{if(this.consumers.get(id)===consumer)this.publish(id,consumer);});}
+  try{consumer.release=this.stream.subscribe(Number(listing.native),()=>{if(this.consumers.get(id)===consumer)this.publish(id,consumer);});if(consumer.revoked)consumer.release();}
   catch(error){this.consumers.delete(id);throw error;}
   if(!this.timer)this.timer=setInterval(()=>{for(const [key,value] of this.consumers){if(value.column?.state==='live'&&this.now()-value.column.lastAt>5000)this.publish(key,value);}},250);
  }
  viewport(id:string,viewport:DepthMatrixViewport,width?:string){const consumer=this.consumers.get(id);if(!consumer)return;consumer.viewport={...viewport};if(width!==undefined)consumer.width=width;this.publish(id,consumer);}
  /** Call after discovery refresh to revoke changed or delisted native contracts. */
- revalidate(){for(const [id,consumer] of this.consumers)if(!this.resolve(consumer.listing)){consumer.release();consumer.release=()=>{};this.unavailable(id,consumer,'unavailable','Lighter market identity is unavailable; refresh and reselect the market');}}
+ revalidate(){for(const [id,consumer] of this.consumers)if(!this.resolve(consumer.listing)){consumer.revoked=true;consumer.release();consumer.release=()=>{};this.unavailable(id,consumer,'unavailable','Lighter market identity is unavailable; refresh and reselect the market');}}
  private publish(id:string,consumer:Consumer){
-  if(!this.resolve(consumer.listing)){consumer.release();consumer.release=()=>{};this.unavailable(id,consumer,'unavailable','Lighter market metadata requires refresh');return;}
+  if(consumer.revoked||!this.resolve(consumer.listing)){consumer.revoked=true;consumer.release();consumer.release=()=>{};this.unavailable(id,consumer,'unavailable','Lighter market metadata requires refresh');return;}
   const depth=this.stream.depth(Number(consumer.listing.native));
   if(!depth){this.unavailable(id,consumer,'stale','Lighter native book is connecting or stale');return;}
   try{const column=lighterDepthColumn(consumer.listing,depth,consumer.viewport,consumer.width,this.now());consumer.column=column;this.emit(id,column);}

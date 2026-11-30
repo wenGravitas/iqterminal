@@ -10,9 +10,9 @@ export class ChartMarketPicker {
   private favourites=document.createElement('button');private status=document.createElement('p');
   private onlyFavourites=false;private rows:Listing[]=[];private active=0;private saved?:Listing;private apply?:(m:Listing)=>void;
   private abort=new AbortController();private release:()=>void;private frame=0;
-  constructor(parent:HTMLElement,private feed:FeedClient){
-    this.element.className='chart-market-picker indicator-picker';this.element.setAttribute('aria-label','Chart market');
-    const header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button');title.textContent='Chart market';close.textContent='Close';close.onclick=()=>this.element.close();header.append(title,close);
+  constructor(parent:HTMLElement,private feed:FeedClient,private options:{title?:string;eligible?:(listing:Listing)=>boolean}={}){
+    this.element.className='chart-market-picker indicator-picker';this.element.setAttribute('aria-label',this.options.title??'Chart market');
+    const header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button');title.textContent=this.options.title??'Chart market';close.textContent='Close';close.onclick=()=>this.element.close();header.append(title,close);
     this.search.type='search';this.search.placeholder='Symbol, pair, market name or deployer';this.search.setAttribute('aria-label','Search chart markets');this.search.setAttribute('role','combobox');this.search.setAttribute('aria-expanded','true');this.search.setAttribute('aria-controls','chart-market-results');this.search.setAttribute('aria-autocomplete','list');
     const filters=document.createElement('div');filters.className='chart-market-filters';this.favourites.textContent='Favourites';this.favourites.setAttribute('aria-pressed','false');
     this.venue.setAttribute('aria-label','Venue');this.venue.add(new Option('All venues',''));for(const v of venues)this.venue.add(new Option(venueName(v),v));
@@ -38,7 +38,7 @@ export class ChartMarketPicker {
   private filter(reset=true){
     const all=new Map(catalogueRows().map(m=>[m.id,m]));for(const m of [...readFavourites(),...(this.saved?[this.saved]:[])])if(!all.has(m.id))all.set(m.id,{...m,status:listingAvailability(m)});
     const stars=new Set(readFavourites().map(m=>m.id));
-    this.rows=searchMarkets([...all.values()].filter(m=>(!this.venue.value||m.venue===this.venue.value)&&(!this.product.value||m.product===this.product.value)&&(!this.sector.value||m.sector===this.sector.value)&&(!this.onlyFavourites||stars.has(m.id))&&(m.status==='active'||stars.has(m.id)||m.id===this.saved?.id)),this.search.value);
+    this.rows=searchMarkets([...all.values()].filter(m=>(!this.options.eligible||this.options.eligible(m))&&(!this.venue.value||m.venue===this.venue.value)&&(!this.product.value||m.product===this.product.value)&&(!this.sector.value||m.sector===this.sector.value)&&(!this.onlyFavourites||stars.has(m.id))&&(m.status==='active'||stars.has(m.id)||m.id===this.saved?.id)),this.search.value);
     if(reset){this.active=0;this.viewport.scrollTop=0;}else this.active=Math.min(this.active,Math.max(0,this.rows.length-1));
     this.list.style.height=`${this.rows.length*48}px`;
     const states=catalogueStates(),errors=states.filter(s=>s.error);this.status.textContent=`${this.rows.length.toLocaleString()} markets${states.some(s=>s.state==='loading')?' · Discovering…':''}${errors.length?` · ${errors.map(s=>`${s.source}: ${s.state}`).join(' · ')}`:''}${!this.rows.length?' · No matching markets':''}`;this.status.title=errors.map(s=>`${s.source}: ${s.error}`).join('\n');this.paint();

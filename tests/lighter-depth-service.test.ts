@@ -29,3 +29,9 @@ it('retains visible rows as stale, revokes metadata identity and fences departed
 it('rejects unresolved identity before opening a socket',()=>{
  const {owner,sockets,invalidate}=setup();invalidate();expect(()=>owner.subscribe('a',listing,{low:'98',high:'103'},'1')).toThrow('catalogue');expect(sockets).toHaveLength(0);owner.dispose();expect(vi.getTimerCount()).toBe(0);
 });
+
+it('releases subscription when identity expires during the synchronous first notification',()=>{
+ vi.useFakeTimers();vi.setSystemTime(1000);const sockets:Socket[]=[];const stream=new LighterQuoteStream('mainnet',()=>{const socket=new Socket();sockets.push(socket);return socket;});
+ let calls=0;const emit=vi.fn();const owner=new LighterDepthService(()=>++calls===1?listing:null,emit,stream);
+ owner.subscribe('a',listing,{low:'98',high:'103'},'1');expect(sockets).toHaveLength(1);expect(sockets[0].closed).toBe(true);expect(emit.mock.lastCall?.[1].state).toBe('unavailable');owner.dispose();expect(vi.getTimerCount()).toBe(0);
+});

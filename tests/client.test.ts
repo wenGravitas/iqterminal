@@ -25,3 +25,14 @@ it('routes Order Walls history retry only to the active panel subscription',()=>
   client.retryOrderWallsHistory('panel');
   expect(worker.messages).toHaveLength(count);
 });
+
+it('targets Order Book Retry at the current widget token and ignores departed owners',()=>{
+ vi.stubGlobal('Worker',WorkerMock);const client=new FeedClient(),worker=WorkerMock.instance;
+ const instrument={id:'lighter:perpetual:0:USDC',venue:'lighter',product:'perpetual',native:'0',base:'ETH',quote:'USD',settlement:'USDC',name:'ETH',status:'active',sector:'Other'} as const;
+ const settings={instrument,sources:[instrument.id],bucketWidth:'1',referenceSourceId:instrument.id,columnWidth:95,unit:'btc',scale:'per-source',wallMode:'off',wallThreshold:2} as const;
+ const release=client.subscribeDepthMatrix('book',{...settings,sources:[instrument.id]},()=>{}),old=worker.messages.at(-1).id;
+ client.subscribeDepthMatrix('book',{...settings,sources:[instrument.id]},()=>{});const current=worker.messages.at(-1).id;expect(current).not.toBe(old);release();
+ client.retryDepthMatrix('book',{...settings,sources:[instrument.id]},{low:'99',high:'102'});
+ expect(worker.messages.at(-1)).toMatchObject({type:'depth-matrix-retry',id:current,settings:{instrument},viewport:{low:'99',high:'102'}});
+ client.dispose();const count=worker.messages.length;client.retryDepthMatrix('book');expect(worker.messages).toHaveLength(count);
+});

@@ -31,4 +31,4 @@ export const SOURCE_MARKS:Readonly<Record<string,{code:string;name:string;dark:s
  'binance-spot':{code:'BIN-S',name:'Binance Spot',dark:'#7db6e8',light:'#216494'},
  'binance-perpetual':{code:'BIN-P',name:'Binance Perp',dark:'#e7b471',light:'#895517'},
 };
-export const sourceMark=(id:string)=>SOURCE_MARKS[id]??{code:id.slice(0,6).toUpperCase(),name:id,dark:'#b0a6dc',light:'#63568e'};
+export const sourceMark=(id:string)=>SOURCE_MARKS[id]??(/^lighter:(spot|perpetual):/.test(id)?{code:id.startsWith('lighter:spot:')?'LIT-S':'LIT-P',name:id.startsWith('lighter:spot:')?'Lighter Spot':'Lighter Perp',dark:'#b0a6dc',light:'#63568e'}:null)??{code:id.slice(0,6).toUpperCase(),name:id,dark:'#b0a6dc',light:'#63568e'};

@@ -19,7 +19,7 @@ function metric(label: string, primary: string, secondary?: string, direction = 
   const element = node('div', 'market-tooltip-metric'); element.append(node('span', '', label), amount(primary, secondary, direction)); return element;
 }
 export function renderDepthMatrixCard(element: HTMLElement, data: { low: string; high: string; units: QuantityCurrency; column?: DepthMatrixColumn; row?: MatrixRow; age: string; midpoint?: string | null; reference?: boolean }) {
-  const header = node('div', 'positioning-tooltip-header'); header.append(node('span', '', `$${data.low}–$${data.high}`), node('span', 'positioning-tooltip-muted', 'USDT'));
+  const header = node('div', 'positioning-tooltip-header'); header.append(node('span', '', `$${data.low}–$${data.high}`), node('span', 'positioning-tooltip-muted', data.column?.notionalUnit??'USDT'));
   const heading = node('div', 'positioning-tooltip-heading'); heading.append(node('strong', '', 'Depth Matrix'), node('span', 'positioning-tooltip-muted', data.column?.state === 'live' && data.column.message.startsWith('Fixture:') ? 'FIXTURE' : data.column?.state.toUpperCase() ?? 'NO BOOK'));
   const source = node('div', 'positioning-tooltip-muted positioning-tooltip-status', data.column?.label ?? 'No synchronized source');
   const rows = node('div', 'positioning-tooltip-sources');
@@ -32,7 +32,7 @@ export function renderDepthMatrixCard(element: HTMLElement, data: { low: string;
     const color = side === 'bid' ? 'var(--up)' : 'var(--down)';
     const swatch = node('span', 'positioning-tooltip-swatch'); swatch.style.background = color;
     const track = node('span', 'positioning-tooltip-track'), fill = node('span', 'positioning-tooltip-fill'); fill.style.background = color; fill.style.width = `${available ? quantity / maximum * 100 : 0}%`; track.append(fill);
-    const base = `${matrixDetailValue(quantity, 8, false)} BTC`, quote = `${matrixDetailValue(notional, 2)} USDT`;
+    const base = `${matrixDetailValue(quantity, 8, false)} ${data.column?.quantityUnit??'BTC'}`, quote = `${matrixDetailValue(notional, 2)} ${data.column?.notionalUnit??'USDT'}`;
     row.append(swatch, node('span', 'positioning-tooltip-label', side.toUpperCase()), track, amount(available ? data.units === 'btc' ? base : quote : 'Not observed', available ? data.units === 'btc' ? quote : base : undefined));
     rows.append(row, node('div', 'positioning-tooltip-quality', `${side.toUpperCase()} · ${coverageLabels[coverage]}`));
   }

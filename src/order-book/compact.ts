@@ -11,9 +11,10 @@ export interface CompactPalette {background:string;text:string;muted:string;divi
 export class CompactOrderBook {
  private text=new TextMeasurements();private ranking=new LiquidityRanking();private hits:HitRow[]=[];
  private scale=0;private cumulativeScale=0;private venueScale=0;private scaleAt=0;private projection?:OrderBookProjection;
- private ranked:string[]=[];
+ private ranked:string[]=[];private unitsKey='';
  paint(canvas:HTMLCanvasElement,projection:OrderBookProjection|undefined,rows:readonly MatrixRow[],layout:MatrixRowLayout,
   first:number,last:number,width:number,settings:OrderBookSettings,p:CompactPalette,now=performance.now()){
+  const unitsKey=`${projection?.quantityUnit??'BTC'}:${projection?.notionalUnit??'USDT'}`;if(unitsKey!==this.unitsKey){this.scale=this.cumulativeScale=this.venueScale=0;this.unitsKey=unitsKey;this.ranking=new LiquidityRanking();}
   this.hits=[];this.projection=projection;if(!projection||!rows.length){canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);return {label:projection?.sources.length===0?'No selected sources':'Waiting for depth',balance:displayedBalance([]),lines:[] as string[]};}
   const map=new Map(projection.rows.map(row=>[row.index,row])),visible=rows.slice(first,last).map(r=>map.get(r.index)).filter((r):r is BookRow=>!!r);
   const target=Math.max(0,...visible.flatMap(r=>[r.bid.notional,r.ask.notional]));
@@ -91,7 +92,8 @@ export class CompactOrderBook {
   }
   ctx.fillStyle=p.text;ctx.textAlign='left';for(const label of labels)ctx.fillText(label.text,label.x,label.y);
   ctx.strokeStyle=p.divider;ctx.beginPath();ctx.moveTo(67,start);ctx.lineTo(67,end);ctx.moveTo(barX-2,start);ctx.lineTo(barX-2,end);ctx.stroke();
-  const label=`Level ${formatDepthMatrixCellValue(this.scale,'usdt')} · Σ ${formatDepthMatrixCellValue(this.cumulativeScale,'usdt')} · Lines ${formatDepthMatrixCellValue(this.venueScale,'usdt')} USDT/full width`;
+  const hasCumulative=visible.some(row=>[row.bid,row.ask].some(side=>side.cumulative&&side.cumulative.coverage!=='unknown'));
+  const label=`Level ${formatDepthMatrixCellValue(this.scale,'usdt')} · Σ ${hasCumulative?formatDepthMatrixCellValue(this.cumulativeScale,'usdt'):'unavailable'} · Lines ${this.ranked.length&&hasCumulative?formatDepthMatrixCellValue(this.venueScale,'usdt'):'unavailable'} ${projection.notionalUnit??'USDT'}/full width`;
   return {label,balance:displayedBalance(visible),lines:this.ranked};
  }
  tooltip(x:number,y:number){
@@ -99,15 +101,15 @@ export class CompactOrderBook {
   const side=hit.row[hit.side],piece=pieceAt(hit.pieces,x),selected=piece?.id?[piece.id]:piece?piece.merged.map(m=>m.id):side.contributions.map(c=>c.source);
   const amounts=side.contributions.filter(c=>selected.includes(c.source));
   const coverage=(c:string)=>c==='lower-bound'?'incomplete lower bound':c;
-  const cumulative=side.cumulative;
-  return [`${hit.row.low} ≤ price < ${hit.row.high} USDT · ${hit.side.toUpperCase()}`,
+  const cumulative=side.cumulative,base=this.projection?.quantityUnit??'BTC',quote=this.projection?.notionalUnit??'USDT';
+  return [`${hit.row.low} ≤ price < ${hit.row.high} ${quote} · ${hit.side.toUpperCase()}`,
    piece?.id?sourceMark(piece.id).name:piece?'Other — merged contributors':'Selected sources',
-   ...amounts.map(c=>`${sourceMark(c.source).code}: ${c.quantity} BTC · ${c.notional} USDT · ${c.live?'live':'retained / excluded'} · ${c.coverage} · age ${c.ageMs===null?'unknown':(c.ageMs/1000).toFixed(2)+'s'} · cursor ${c.cursor} / epoch ${c.epoch} · cumulative ${c.cumulative&&c.cumulative.coverage!=='unknown'?c.cumulative.notional+' USDT ('+c.cumulative.coverage+')':'unavailable'}`),
-   `Live aggregate: ${side.coverage==='unknown'?'unavailable':side.notional+' USDT · '+coverage(side.coverage)}`,
-   `Cumulative: ${!cumulative||cumulative.coverage==='unknown'?'unavailable':cumulative.notional+' USDT · '+coverage(cumulative.coverage)}`,
-   `Origin: ${this.projection?.anchor?sourceMark(this.projection.anchor.source).code+' @ '+this.projection.anchor.price+' USDT (pinned)':'waiting for live reference'}`,
-   `Level full width: ${this.scale} USDT · immediate rise, 5s decay`,
-   `Cumulative full width: ${this.cumulativeScale} USDT · venue lines: ${this.venueScale} USDT`,
+   ...amounts.map(c=>`${sourceMark(c.source).code}: ${c.quantity} ${base} · ${c.notional} ${quote} · ${c.live?'live':'retained / excluded'} · ${c.coverage} · age ${c.ageMs===null?'unknown':(c.ageMs/1000).toFixed(2)+'s'} · cursor ${c.cursor} / epoch ${c.epoch} · cumulative ${c.cumulative&&c.cumulative.coverage!=='unknown'?c.cumulative.notional+' '+quote+' ('+c.cumulative.coverage+')':'unavailable'}`),
+   `Live aggregate: ${side.coverage==='unknown'?'unavailable':side.notional+' '+quote+' · '+coverage(side.coverage)}`,
+   `Cumulative: ${!cumulative||cumulative.coverage==='unknown'?'unavailable':cumulative.notional+' '+quote+' · '+coverage(cumulative.coverage)}`,
+   `Origin: ${this.projection?.anchor?sourceMark(this.projection.anchor.source).code+' @ '+this.projection.anchor.price+' '+quote+' (pinned)':'waiting for live reference'}`,
+   `Level full width: ${this.scale} ${quote} · immediate rise, 5s decay`,
+   `Cumulative full width: ${this.cumulativeScale} ${quote} · venue lines: ${this.venueScale} ${quote}`,
    'Lines: Top N by displayed live liquidity; ranking held 30s. Dashed = incomplete lower bound.'].join('\n');
  }
  diagnostics(){return {levelScale:this.scale,cumulativeScale:this.cumulativeScale,venueScale:this.venueScale,ranked:[...this.ranked],textMeasurements:this.text.size};}

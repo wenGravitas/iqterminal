@@ -1,3 +1,4 @@
+import {MatrixRowExpansion,usableMatrixMid} from '../src/depth-matrix-presentation';
 import {it,expect} from 'vitest';
 import {lighterDepthColumn} from '../src/feed/lighter-depth-column';
 import {listingId,type Listing} from '../src/market-identity';
@@ -18,4 +19,11 @@ it('keeps spot USDC quote separate from perpetual USD price and USDC settlement'
   const changed={...market,...patch};changed.id=listingId(changed);
   expect(()=>lighterDepthColumn(changed,depth,{low:'98',high:'103'},'1',1100)).toThrow();
  }
+});
+
+it('uses qualified native identity for midpoint and mixed-row presentation',()=>{
+ const native={...market,quote:'USD'};const c=lighterDepthColumn(native,depth,{low:'98',high:'103'},'10',1100);
+ expect(usableMatrixMid(c)).toBe(false);expect(usableMatrixMid(c,native)).toBe(true);
+ const mixed={...c,rows:[{index:'9',low:'90',high:'100',bidQuantity:2,askQuantity:3,bidNotional:198,askNotional:303,bidCoverage:'partial' as const,askCoverage:'partial' as const}]};
+ const layout=new MatrixRowExpansion().layout(mixed.rows,[mixed],1100,native);expect(layout.positions[0].height).toBe(36);
 });

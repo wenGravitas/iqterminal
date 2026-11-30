@@ -1,3 +1,4 @@
+import {ChartMarketPicker} from './chart-market-picker';
 import { workspacePanelVisible, onWorkspaceVisibilityChange } from './workspaces/visibility';
 import {orderBookSettings,serializeOrderBookSettings,ORDER_BOOK_GROUPS,type OrderBookSettings} from './order-book/settings';
 import {CompactOrderBook} from './order-book/compact';
@@ -9,7 +10,7 @@ import { CURRENCY_EVENT, effectiveCurrency, syncCurrencyControl } from './curren
 import { PaneLoading } from './pane-loading';
 import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import type { FeedClient } from './feed/client';
-import { DEPTH_MATRIX_SOURCE_REGISTRY, depthMatrixBarWidth, depthMatrixScaleTarget, depthMatrixSettings, depthMatrixSourceLabel,
+import { DEPTH_MATRIX_SOURCE_REGISTRY, depthMatrixBarWidth, depthMatrixScaleTarget, depthMatrixSettings, depthMatrixSourceLabel,depthMatrixSourceDefinition,
   formatDepthMatrixCellValue,
   matrixBucketBounds, matrixBucketIndex, smoothDepthMatrixScale,
   type DepthMatrixColumn, type DepthMatrixSettings, type MatrixCoverage, type MatrixRow } from './feed/depth-matrix';
@@ -52,6 +53,7 @@ export class OrderBookPanel implements IContentRenderer {
   private pageVisible = !document.hidden;
   private dead = false;
   private settingsOpen = false;
+  private marketPicker:ChartMarketPicker;
   private viewport?: { low: string; high: string };
   private gridSignature = '';
   private grid = document.createElement('div');
@@ -102,6 +104,7 @@ export class OrderBookPanel implements IContentRenderer {
   constructor(private feed: FeedClient, private save: () => void) {
     this.element.className = 'depth-matrix-panel order-book-panel';
     this.element.style.setProperty('--depth-matrix-row-height', `${ROW_HEIGHT}px`);
+    this.marketPicker=new ChartMarketPicker(this.element,this.feed,{title:'Order Book market',eligible:m=>!!depthMatrixSourceDefinition(m.id,m)});
     this.build();
   }
 
@@ -161,10 +164,15 @@ export class OrderBookPanel implements IContentRenderer {
     addSource.addEventListener('click', () => {
       const source = this.sourceSelect.value;
       if (!source || this.settings.sources.includes(source) || this.settings.sources.length >= 8) return;
-      this.applySettings({ ...this.settings, sources: [...this.settings.sources, source] });
+      this.applySettings({ ...this.settings, instrument:undefined,sources: this.settings.instrument?[source]:[...this.settings.sources, source] });
     }, { signal: this.abort.signal });
     sourceField.append(sourceLabel, this.sourceSelect, addSource);
-    this.settingsPane.append(sourceField, this.sourceList);
+    const market=document.createElement('button');market.type='button';market.textContent='Select Lighter market';market.title='Replace selected books with one native Lighter market';
+    market.addEventListener('click',()=>this.marketPicker.open(this.settings.instrument?{venue:'lighter',market:this.settings.instrument.product,instrument:this.settings.instrument,interval:'1m'}:{venue:'binance',market:'perpetual',interval:'1m'},instrument=>{
+      this.columns=[];this.rows=[];this.book=undefined;this.viewport=undefined;this.pendingViewport=undefined;this.centeringViewport=undefined;this.centerPending=true;this.gridSignature='';
+      this.applySettings({...this.settings,instrument,sources:[instrument.id],referenceSourceId:instrument.id,referenceAnchor:undefined,grouping:instrument.base==='ETH'?'1':'10',bucketWidth:instrument.base==='ETH'?'1':'10',priceAnchor:undefined,viewport:undefined});
+    }),{signal:this.abort.signal});
+    this.settingsPane.append(sourceField,market,this.sourceList);
     this.referenceSelect.setAttribute('aria-label', 'Reference midpoint source');
     this.referenceSelect.addEventListener('change', () => this.applySettings({ ...this.settings, referenceSourceId: this.referenceSelect.value || null }), { signal: this.abort.signal });
     const referenceField = this.settingField('Reference mid'); referenceField.append(this.referenceSelect); referenceField.classList.add('order-book-reference');toolbar.append(referenceField);
@@ -224,7 +232,7 @@ export class OrderBookPanel implements IContentRenderer {
       this.setSettingsButton.setAttribute('aria-expanded', String(this.settingsOpen));
     }, { signal: this.abort.signal });
     this.recenterButton.addEventListener('click', () => this.recenter(), { signal: this.abort.signal });
-    retry.addEventListener('click', () => this.feed.retryDepthMatrix(), { signal: this.abort.signal });
+    retry.addEventListener('click', () => this.feed.retryDepthMatrix(this.params.api.id,this.settings,this.viewport), { signal: this.abort.signal });
     this.scroll.addEventListener('scroll', () => this.onScroll(), { signal: this.abort.signal, passive: true });
     window.addEventListener('resize', () => { this.markVisibleRows(); this.draw(); }, { signal: this.abort.signal });
   }
@@ -240,13 +248,19 @@ export class OrderBookPanel implements IContentRenderer {
     this.showSelect.value=this.settings.compact.show;this.linesSelect.value=String(this.settings.compact.venueLines);
     this.balance.hidden=this.settings.mode!=='compact';
     this.referenceSelect.replaceChildren(new Option('Choose reference', ''));
-    for (const source of this.settings.sources) if (DEPTH_MATRIX_SOURCE_REGISTRY[source]?.supported)
-      this.referenceSelect.add(new Option(depthMatrixSourceLabel(source), source));
+    for (const source of this.settings.sources) if (depthMatrixSourceDefinition(source,this.settings.instrument)?.supported)
+      this.referenceSelect.add(new Option(depthMatrixSourceLabel(source,this.settings.instrument), source));
     this.referenceSelect.value = this.settings.referenceSourceId ?? '';
     this.bucketInput.value = this.settings.bucketWidth; this.columnSlider.value = String(this.settings.columnWidth);
     syncCurrencyControl(this.unitSelect, this.settings.unit); this.scaleSelect.value = this.settings.scale;
     this.wallSelect.value = this.settings.wallMode; this.wallThreshold.value = String(this.settings.wallThreshold);
     this.sourceSelect.disabled = this.settings.sources.length >= 8;
+    const base=this.settings.instrument?.base??'BTC',quote=this.settings.instrument?.quote??'USDT';
+    this.unitSelect.options[0].text=base;this.unitSelect.options[1].text=quote;
+    const notice=this.unitSelect.parentElement?.querySelector<HTMLElement>('.global-currency-notice');if(notice&&!notice.hidden&&this.settings.instrument)notice.textContent=`Global display override: ${effectiveCurrency(this.settings.unit)==='btc'?base:quote}.`;
+    this.wallSelect.options[2].text=`Absolute ${base}`;
+    this.bucketInput.setAttribute('aria-label',`Bucket width in ${quote}`);this.bucketInput.title=`Exact decimal bucket width in ${quote}`;
+    const bucketLabel=this.bucketInput.closest('label')?.querySelector('span');if(bucketLabel)bucketLabel.textContent=`Bucket · ${quote}`;
     const preset = this.settingsPane.querySelector<HTMLSelectElement>('[aria-label="Bucket width preset"]');
     if (preset) preset.value = BUCKET_PRESETS.includes(this.settings.bucketWidth) ? this.settings.bucketWidth : 'custom';
   }
@@ -255,15 +269,15 @@ export class OrderBookPanel implements IContentRenderer {
     this.sourceList.replaceChildren();
     for (const [index, source] of this.settings.sources.entries()) {
       const item = document.createElement('div'); item.className = 'depth-matrix-source-setting';
-      const label = document.createElement('span'); label.textContent = depthMatrixSourceLabel(source);
-      const definition = DEPTH_MATRIX_SOURCE_REGISTRY[source];
+      const label = document.createElement('span'); label.textContent = depthMatrixSourceLabel(source,this.settings.instrument);
+      const definition = depthMatrixSourceDefinition(source,this.settings.instrument);
       if (!definition?.supported) { item.dataset.state = 'unavailable'; label.title = 'No synchronized live BTC source is configured'; }
       const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.title = 'Move column left'; up.disabled = index === 0;
       up.addEventListener('click', () => this.moveSource(index, -1), { signal: this.abort.signal });
       const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.title = 'Move column right'; down.disabled = index === this.settings.sources.length - 1;
       down.addEventListener('click', () => this.moveSource(index, 1), { signal: this.abort.signal });
       const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.title = 'Remove source'; remove.setAttribute('aria-label', `Remove ${label.textContent}`);
-      remove.addEventListener('click', () => this.applySettings({ ...this.settings, sources: this.settings.sources.filter((_, at) => at !== index) }), { signal: this.abort.signal });
+      remove.addEventListener('click', () => this.applySettings({ ...this.settings, instrument:undefined,sources: this.settings.sources.filter((_, at) => at !== index) }), { signal: this.abort.signal });
       item.append(label, up, down, remove); this.sourceList.append(item);
     }
     this.syncSettingsControls();
@@ -300,9 +314,10 @@ export class OrderBookPanel implements IContentRenderer {
       this.pendingViewport={...replacement,anchor:{index:String(index),offset:old?.offset??0}};this.pendingPageAccepted=false;
       this.centeringViewport=undefined;this.centerPending=false;this.pendingSettings=true;
     }
+    if(previous.instrument?.id!==this.settings.instrument?.id){replacement=undefined;this.viewport=undefined;this.pendingViewport=undefined;this.centeringViewport=undefined;this.restoreAnchor=undefined;this.centerPending=true;}
     const sourceChanged=previous.sources.join(',')!==this.settings.sources.join(',');
     if(previous.referenceSourceId!==this.settings.referenceSourceId){
-      const column=this.referenceColumn();this.settings={...this.settings,referenceAnchor:usableMatrixMid(column)?{price:column!.mid!,source:column!.source,cursor:column!.cursor,epoch:column!.epoch!,at:column!.lastAt}:undefined};
+      const column=previous.instrument?.id===this.settings.instrument?.id?this.referenceColumn():undefined;this.settings={...this.settings,referenceAnchor:usableMatrixMid(column,this.settings.instrument)?{price:column!.mid!,source:column!.source,cursor:column!.cursor,epoch:column!.epoch!,at:column!.lastAt}:undefined};
     }
     const anchorChanged=previous.referenceAnchor?.price!==this.settings.referenceAnchor?.price;
     this.markAllRows();this.persist();this.renderSources();
@@ -337,7 +352,7 @@ export class OrderBookPanel implements IContentRenderer {
         });
         this.draw(); return;
       }
-      if(this.pendingSettings&&!event.columns.filter(c=>this.settings.sources.includes(c.source)&&DEPTH_MATRIX_SOURCE_REGISTRY[c.source]?.supported).every(c=>c.rows.length>0))return;
+      if(this.pendingSettings&&!event.columns.filter(c=>this.settings.sources.includes(c.source)&&depthMatrixSourceDefinition(c.source,this.settings.instrument)?.supported).every(c=>c.rows.length>0))return;
       this.pendingSettings=false;this.paintedWidth=event.settings.bucketWidth;this.book=event.orderBook;
       this.trackRowChanges(this.columns, event.columns);
       this.columns = event.columns;
@@ -354,7 +369,7 @@ export class OrderBookPanel implements IContentRenderer {
           this.restoreAnchor = this.pendingViewport.anchor; this.pendingPageAccepted = true;
         }
       }
-      if(!this.settings.referenceAnchor){const reference=this.referenceColumn();if(usableMatrixMid(reference)){
+      if(!this.settings.referenceAnchor){const reference=this.referenceColumn();if(usableMatrixMid(reference,this.settings.instrument)){
         this.settings={...this.settings,referenceAnchor:{price:reference!.mid!,source:reference!.source,cursor:reference!.cursor,epoch:reference!.epoch!,at:reference!.lastAt}};
         this.pendingSettings=true;this.feed.updateDepthMatrixSettings(this.params.api.id,this.settings);this.persist();
       }}
@@ -383,7 +398,7 @@ export class OrderBookPanel implements IContentRenderer {
   private recenter() {
     this.interactionAt=performance.now();
     const column = this.referenceColumn();
-    if (!usableMatrixMid(column)) return;
+    if (!usableMatrixMid(column,this.settings.instrument)) return;
     const reference = column!.mid!;
     const center = BigInt(matrixBucketIndex(reference, this.settings.bucketWidth) ?? '0');
     const first = center > BigInt(RANGE_ROWS / 2) ? center - BigInt(RANGE_ROWS / 2) : 0n;
@@ -463,7 +478,7 @@ export class OrderBookPanel implements IContentRenderer {
       if (old.mid !== column.mid && dirty !== null) {
         dirty ??= new Set<string>();
         for (const changed of [old, column]) {
-          const bucket = matrixCurrentBucket(changed, this.settings.bucketWidth);
+          const bucket = matrixCurrentBucket(changed, this.settings.bucketWidth,this.settings.instrument);
           if (bucket !== null) dirty.add(bucket);
         }
         this.dirtyRows.set(column.source, dirty);
@@ -517,7 +532,7 @@ export class OrderBookPanel implements IContentRenderer {
     const displayRows = [...first].reverse();
     const nextLayout = this.settings.mode==='compact'
       ? new MatrixRowLayout(displayRows,new Set((this.book?.rows??[]).filter(row=>row.bid.contributions.some(c=>c.quantity>0)&&row.ask.contributions.some(c=>c.quantity>0)).map(row=>row.index)),18,30)
-      : this.expansion.layout(displayRows, this.columns.filter(column => this.settings.sources.includes(column.source)), Date.now());
+      : this.expansion.layout(displayRows, this.columns.filter(column => this.settings.sources.includes(column.source)), Date.now(),this.settings.instrument);
     const geometryChanged = nextLayout.signature !== this.rowLayout.signature;
     const anchor = (this.pendingPageAccepted ? this.pendingViewport?.anchor : undefined) ?? this.restoreAnchor ?? this.rowLayout.anchor(this.scroll.scrollTop);
     this.restoreAnchor = undefined;
@@ -565,7 +580,7 @@ export class OrderBookPanel implements IContentRenderer {
     if(this.settings.mode==='compact'){
       this.gridSignature=signature;this.grid.replaceChildren(this.compactHead);this.grid.style.gridTemplateColumns='minmax(0,1fr)';this.grid.style.width='100%';
       this.headers.clear();this.canvases.clear();this.axis=null;this.axisHead=null;this.hoveredIndex=-1;this.hoverTip.hidden=true;
-      const canvas=document.createElement('canvas');canvas.className='order-book-compact-canvas';canvas.setAttribute('aria-label','Compact Order Book; levels and cumulative USDT depth');
+      const canvas=document.createElement('canvas');canvas.className='order-book-compact-canvas';canvas.setAttribute('aria-label',`Compact Order Book; levels and cumulative ${this.settings.instrument?.quote??'USDT'} depth`);
       canvas.style.gridRow='2';canvas.style.height=`${this.rowLayout.height}px`;
       canvas.addEventListener('pointermove',event=>{const rect=canvas.getBoundingClientRect();this.hoverX=event.clientX-rect.left;this.hoverY=event.clientY-rect.top;
         this.setHover(this.rowLayout.at(this.hoverY),'__compact__',{left:event.clientX,top:event.clientY,right:event.clientX,bottom:event.clientY});});
@@ -578,12 +593,12 @@ export class OrderBookPanel implements IContentRenderer {
     this.grid.style.gridTemplateColumns = `${AXIS_WIDTH}px repeat(${this.settings.sources.length}, ${this.settings.columnWidth}px)`;
     this.grid.replaceChildren();
     this.headers.clear(); this.canvases.clear(); this.hoveredIndex = -1; this.hoverTip.hidden = true;
-    this.axisHead = document.createElement('div'); this.axisHead.className = 'depth-matrix-price-head'; this.axisHead.textContent = 'PRICE'; this.axisHead.title = 'Each row is labeled by its low edge; bucket range is [low, high) USDT';
+    this.axisHead = document.createElement('div'); this.axisHead.className = 'depth-matrix-price-head'; this.axisHead.textContent = 'PRICE'; this.axisHead.title = `Each row is labeled by its low edge; bucket range is [low, high) ${this.settings.instrument?.quote??'USDT'}`;
     this.grid.append(this.axisHead);
     const columnsBySource = new Map(this.columns.map(column => [column.source, column]));
     for (const source of this.settings.sources) {
       const column = columnsBySource.get(source);
-      const header = document.createElement('div'); header.className = 'depth-matrix-column-head'; header.title = column ? `${column.label}\n${column.message}` : depthMatrixSourceLabel(source);
+      const header = document.createElement('div'); header.className = 'depth-matrix-column-head'; header.title = column ? `${column.label}\n${column.message}` : depthMatrixSourceLabel(source,this.settings.instrument);
       header.dataset.state = column?.state ?? 'syncing';
       const name = document.createElement('span'); name.textContent = shortName[source] ?? source;
       const state = document.createElement('small'); state.textContent = column ? columnStateLabel(column) : 'SYNCING';
@@ -602,7 +617,7 @@ export class OrderBookPanel implements IContentRenderer {
     for (const source of this.settings.sources) {
       const canvas = document.createElement('canvas'); canvas.className = 'depth-matrix-book'; canvas.dataset.source = source;
       canvas.style.gridRow = '2'; canvas.style.width = `${this.settings.columnWidth}px`; canvas.style.height = `${Math.max(1, this.rowLayout.height)}px`;
-      canvas.setAttribute('aria-label', `${depthMatrixSourceLabel(source)} depth histogram`);
+      canvas.setAttribute('aria-label', `${depthMatrixSourceLabel(source,this.settings.instrument)} depth histogram`);
       canvas.addEventListener('pointermove', event => {
         const rect = canvas.getBoundingClientRect(), index = this.rowLayout.at(event.clientY - rect.top);
         this.setHover(index, source, { left: event.clientX, top: event.clientY, right: event.clientX, bottom: event.clientY });
@@ -620,7 +635,7 @@ export class OrderBookPanel implements IContentRenderer {
     for (const [source, header] of this.headers) {
       const column = this.columns.find(value => value.source === source);
       header.dataset.state = column?.state ?? 'syncing';
-      header.title = column ? `${column.label}\n${column.message}${column.ageMs === null ? '' : `\nBook age ${ageLabel(column.ageMs)}`}` : depthMatrixSourceLabel(source);
+      header.title = column ? `${column.label}\n${column.message}${column.ageMs === null ? '' : `\nBook age ${ageLabel(column.ageMs)}`}` : depthMatrixSourceLabel(source,this.settings.instrument);
       const state = header.querySelector('small');
       if (state) setText(state,column ? columnStateLabel(column) : 'SYNCING');
     }
@@ -632,17 +647,17 @@ export class OrderBookPanel implements IContentRenderer {
     const source = this.settings.referenceSourceId, reference = this.referenceColumn();
     const currentMid = reference?.mid;
     const mid = currentMid != null && Number.isFinite(Number(currentMid)) && Number(currentMid) > 0 ? currentMid : source ? this.referencePrices.get(source) : undefined;
-    const usable = usableMatrixMid(reference);
+    const usable = usableMatrixMid(reference,this.settings.instrument);
     this.recenterButton.disabled = !usable;
     const state = reference ? reference.state === 'live' ? usable ? columnStateLabel(reference) : 'UNAVAILABLE' : reference.state.toUpperCase() : 'UNAVAILABLE';
-    const short = source === 'binance-spot' ? 'SPOT' : source === 'binance-perpetual' ? 'PERP' : source;
+    const short = source === 'binance-spot' ? 'SPOT' : source === 'binance-perpetual' ? 'PERP' : this.settings.instrument?`Lighter ${this.settings.instrument.name}`:source;
     const degraded = this.columns.filter(column => column.state !== 'live' && column.source !== source).map(column => `${shortName[column.source] ?? column.source} ${column.state.toUpperCase()}`).join(' · ');
     let statusText = !source ? 'Choose reference'
       : `${short} MID ${mid === null || mid === undefined ? '—' : referencePriceLabel(mid)}${usable ? reference?.message.startsWith('Fixture:') ? ' · FIXTURE' : '' : ` · ${state}`}`;
     if (degraded) statusText += ` · ${degraded}`;
     this.status.dataset.state = usable ? 'live' : reference?.state === 'live' ? 'unavailable' : reference?.state ?? 'unavailable';
     const detail = !source ? 'Choose a reference midpoint source in SET.'
-      : `${depthMatrixSourceLabel(source)} reference midpoint${mid == null ? ': unavailable' : ` $${exactReferencePriceLabel(mid)}; compact display rounded to $${referencePriceLabel(mid)}`}. ${state}. ${reference?.message ?? 'Source unavailable'}`;
+      : `${depthMatrixSourceLabel(source,this.settings.instrument)} reference midpoint${mid == null ? ': unavailable' : ` $${exactReferencePriceLabel(mid)}; compact display rounded to $${referencePriceLabel(mid)}`}. ${state}. ${reference?.message ?? 'Source unavailable'}`;
     this.status.setAttribute('aria-label', detail);
     if(this.pendingSettings||this.pendingViewport||this.centeringViewport)statusText+=' · pending';
     setText(this.status,statusText);
@@ -652,7 +667,7 @@ export class OrderBookPanel implements IContentRenderer {
   }
 
   private updatePriceAxis() {
-    const reference = this.referenceColumn(), bucket = matrixCurrentBucket(reference, this.settings.bucketWidth);
+    const reference = this.referenceColumn(), bucket = matrixCurrentBucket(reference, this.settings.bucketWidth,this.settings.instrument);
     this.axis?.querySelectorAll<HTMLElement>('.depth-matrix-price-row').forEach((element, index) => {
       const row = this.rows[index]; if (!row) return;
       setText(element,priceLabel(row.low));
@@ -664,10 +679,10 @@ export class OrderBookPanel implements IContentRenderer {
 
   private centerOnMid() {
     const column = this.referenceColumn(), mid = column?.mid;
-    if (!usableMatrixMid(column) || mid == null) return;
+    if (!usableMatrixMid(column,this.settings.instrument) || mid == null) return;
     const index = matrixBucketIndex(mid, this.settings.bucketWidth);
     const row = index === null ? -1 : this.rows.findIndex(value => value.index === index);
-    if (row < 0) return;
+    if (row < 0) {if(!this.centeringViewport)this.recenter();return;}
     this.scroll.scrollTop = Math.max(0, Math.min(this.scroll.scrollHeight - this.scroll.clientHeight,
       HEADER_HEIGHT + this.rowLayout.positions[row]!.top + this.rowLayout.positions[row]!.height / 2 - this.scroll.clientHeight / 2));
     this.lastScrollTop = this.scroll.scrollTop; this.centerPending = false;
@@ -692,7 +707,7 @@ export class OrderBookPanel implements IContentRenderer {
       const style=getComputedStyle(this.element),[first,last]=this.rowLayout.visible(this.scroll.scrollTop-HEADER_HEIGHT,this.scroll.scrollTop+this.scroll.clientHeight-HEADER_HEIGHT);
       const result=this.compact.paint(canvas,this.book,this.rows,this.rowLayout,first,last,Math.max(260,this.scroll.clientWidth),this.settings,{
         background:style.getPropertyValue('--chart').trim(),text:style.getPropertyValue('--text').trim(),muted:style.getPropertyValue('--muted').trim(),divider:style.getPropertyValue('--border-soft').trim(),bid:style.getPropertyValue('--up').trim(),ask:style.getPropertyValue('--down').trim(),accent:style.getPropertyValue('--accent').trim(),light:['light','ios'].includes(document.documentElement.dataset.theme??'')});
-      setText(this.compactHead,'PRICE · LEVEL USDT   '+result.label);this.compactHead.title=result.label;
+      setText(this.compactHead,`PRICE · LEVEL ${this.book?.notionalUnit??'USDT'}   `+result.label);this.compactHead.title=result.label;
       setText(this.balance,`BID ${result.balance.bidShare===null?'—':Math.round(result.balance.bidShare*100)+'%'} / ASK ${result.balance.bidShare===null?'—':Math.round((1-result.balance.bidShare)*100)+'%'} · selected live books, displayed range${result.balance.complete?'':' · INCOMPLETE'}`);
       this.balance.style.setProperty('--bid-share',`${(result.balance.bidShare??.5)*100}%`);this.balance.dataset.available=String(result.balance.bidShare!==null);
       this.balance.title='Denominator: selected live books within displayed rows; stale retained depth excluded. Missing coverage is not empty. '+result.lines.map(id=>sourceMark(id).code).join(', ')+' lines: Top N by displayed live liquidity.';
@@ -710,7 +725,7 @@ export class OrderBookPanel implements IContentRenderer {
       const canvas = this.canvases.get(source), column = this.columns.find(value => value.source === source);
       const pending = this.dirtyRows.get(source);
       if (!canvas || pending === undefined) continue;
-      canvas.setAttribute('aria-label', `${column?.label ?? depthMatrixSourceLabel(source)} depth histogram; bar widths use BTC; cell labels use ${effectiveCurrency(this.settings.unit).toUpperCase()}`);
+      canvas.setAttribute('aria-label', `${column?.label ?? depthMatrixSourceLabel(source,this.settings.instrument)} depth histogram; bar widths use ${column?.quantityUnit??'BTC'}; cell labels use ${effectiveCurrency(this.settings.unit)==='btc'?(column?.quantityUnit??'BTC'):(column?.notionalUnit??'USDT')}`);
       const width = this.settings.columnWidth, height = Math.max(1, this.rowLayout.height);
       if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) { canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr); }
       const context = canvas.getContext('2d'); if (!context) continue;
@@ -775,7 +790,7 @@ export class OrderBookPanel implements IContentRenderer {
           context.font = '11px ui-monospace,SFMono-Regular,Menlo,monospace';
           context.fillText(fullyKnownEmpty ? '0' : '—', width / 2, y + rowHeight / 2, availableWidth - 5);
         }
-        if (row.index === matrixCurrentBucket(column, this.settings.bucketWidth)) {
+        if (row.index === matrixCurrentBucket(column, this.settings.bucketWidth,this.settings.instrument)) {
           context.fillStyle = rootStyle.getPropertyValue('--accent').trim();
           context.fillRect(width - 3, y + rowHeight / 2 - 3, 3, 6);
         }
@@ -812,7 +827,7 @@ export class OrderBookPanel implements IContentRenderer {
   diagnostics() { return { mode:this.settings.mode,paints:[...this.paints],interactions:[...this.interactions],compact:this.compact.diagnostics(),referenceAnchor:this.settings.referenceAnchor,pendingSettings:this.pendingSettings,visible: this.visible, settings: this.settings, rows: this.rows.length, columns: this.columns.map(column => ({ source: column.source, state: column.state, ageMs: column.ageMs, cursor: column.cursor })), rowLayout: this.rowLayout.positions, referenceSourceId: this.settings.referenceSourceId, viewport: this.viewport, pendingViewport: this.pendingViewport, centeringViewport: this.centeringViewport, scrollTop: this.scroll.scrollTop }; }
 
   dispose() {
-    clearTimeout(this.saveTimer);this.compact.dispose();clearTimeout(this.collapseTimer); if (this.dead) return; this.dead = true; if (this.renderFrame) cancelAnimationFrame(this.renderFrame); this.unsubscribe(); this.abort.abort(); this.listeners.forEach(listener => listener.dispose()); this.canvases.clear(); this.columns = []; }
+    clearTimeout(this.saveTimer);this.marketPicker.dispose();this.compact.dispose();clearTimeout(this.collapseTimer); if (this.dead) return; this.dead = true; if (this.renderFrame) cancelAnimationFrame(this.renderFrame); this.unsubscribe(); this.abort.abort(); this.listeners.forEach(listener => listener.dispose()); this.canvases.clear(); this.columns = []; }
 }
 
 function sameViewport(a: { low: string; high: string }, b: { low: string; high: string }) { return a.low === b.low && a.high === b.high; }

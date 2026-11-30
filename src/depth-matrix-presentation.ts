@@ -1,4 +1,5 @@
-import { DEPTH_MATRIX_SOURCE_REGISTRY, matrixBucketIndex, type DepthMatrixColumn, type DepthMatrixSettings, type MatrixRow } from './feed/depth-matrix';
+import type {Listing} from './market-identity';
+import { depthMatrixSourceDefinition, matrixBucketIndex, type DepthMatrixColumn, type DepthMatrixSettings, type MatrixRow } from './feed/depth-matrix';
 
 export const MATRIX_ROW_HEIGHT = 28;
 export const MATRIX_MIXED_ROW_HEIGHT = 36;
@@ -43,8 +44,8 @@ export class MatrixRowLayout {
 export class MatrixRowExpansion {
   private until = new Map<string, number>();
   nextExpiry?: number;
-  layout(rows: readonly MatrixRow[], columns: readonly DepthMatrixColumn[], now: number) {
-    const mixed = new Set(columns.filter(column => DEPTH_MATRIX_SOURCE_REGISTRY[column.source]?.supported)
+  layout(rows: readonly MatrixRow[], columns: readonly DepthMatrixColumn[], now: number,instrument?:Listing) {
+    const mixed = new Set(columns.filter(column => depthMatrixSourceDefinition(column.source,instrument)?.supported)
       .flatMap(column => column.rows.filter(row => row.bidQuantity > 0 && row.askQuantity > 0).map(row => row.index)));
     const current = new Set(rows.map(row => row.index));
     for (const [index, expiry] of this.until) {
@@ -61,12 +62,12 @@ export class MatrixRowExpansion {
   }
 }
 
-export function usableMatrixMid(column: DepthMatrixColumn | undefined) {
-  return !!column && !!DEPTH_MATRIX_SOURCE_REGISTRY[column.source]?.supported && column.state === 'live'
+export function usableMatrixMid(column: DepthMatrixColumn | undefined,instrument?:Listing) {
+  return !!column && !!depthMatrixSourceDefinition(column.source,instrument)?.supported && column.state === 'live'
     && column.mid !== null && Number.isFinite(Number(column.mid)) && Number(column.mid) > 0;
 }
-export function matrixCurrentBucket(column: DepthMatrixColumn | undefined, width: string) {
-  return usableMatrixMid(column) ? matrixBucketIndex(column!.mid!, width) : null;
+export function matrixCurrentBucket(column: DepthMatrixColumn | undefined, width: string,instrument?:Listing) {
+  return usableMatrixMid(column,instrument) ? matrixBucketIndex(column!.mid!, width) : null;
 }
 export function matrixSideWall(quantity: number, typical: number, settings: Pick<DepthMatrixSettings, 'wallMode' | 'wallThreshold'>) {
   return quantity > 0 && (settings.wallMode === 'absolute' ? quantity >= settings.wallThreshold

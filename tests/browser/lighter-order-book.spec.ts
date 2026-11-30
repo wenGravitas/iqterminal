@@ -1,0 +1,25 @@
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {test,expect} from '@playwright/test';
+import {addWidget} from './footer-actions';
+test.skip(process.env.IQ_LIGHTER_PUBLIC_BOOK!=='1','Explicit real-public-data selection required');
+test('normal Order Book selects native Lighter ETH, updates, restores and switches back',async({page})=>{
+ test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/');await addWidget(page,'Order Book');const panel=page.locator('.order-book-panel');
+ await panel.getByRole('button',{name:'Order Book settings'}).click();await panel.getByRole('button',{name:'Select Lighter market',exact:true}).click();
+ const picker=page.getByRole('dialog',{name:'Order Book market',exact:true});await picker.getByLabel('Venue',{exact:true}).selectOption('lighter');await picker.getByLabel('Product',{exact:true}).selectOption('perpetual');await picker.getByRole('combobox',{name:'Search chart markets'}).fill('ETH');
+ await picker.locator('[data-market-id="lighter:perpetual:0:USDC"] .chart-market-pick').waitFor({timeout:45000});await picker.getByRole('combobox',{name:'Search chart markets'}).press('Enter');
+ const inspect=()=>page.evaluate(()=>{const t=(window as any).__terminal;return t.dock.panels.find((p:any)=>p.view.contentComponent==='order-book').view.content.diagnostics();});
+ await expect.poll(async()=>((await inspect()).columns[0]?.state),{timeout:30000}).toBe('live');
+ await expect.poll(async()=>((await inspect()).compact.levelScale),{timeout:15000}).toBeGreaterThan(0);
+ await expect(panel.getByRole('button',{name:'CENTER',exact:true})).toBeEnabled();
+ const first=await inspect();expect(Number(first.viewport.low)).toBeLessThan(Number(first.referenceAnchor.price));expect(Number(first.viewport.high)).toBeGreaterThan(Number(first.referenceAnchor.price));expect(first.settings.instrument).toMatchObject({native:'0',base:'ETH',quote:'USD',settlement:'USDC'});expect(first.rows).toBeGreaterThan(0);
+ await expect.poll(async()=>((await inspect()).columns[0]?.cursor),{timeout:15000}).toBeGreaterThan(first.columns[0].cursor);
+ await panel.getByRole('button',{name:'RETRY',exact:true}).click();await expect.poll(async()=>((await inspect()).columns[0]?.state),{timeout:15000}).toBe('live');await expect.poll(async()=>((await inspect()).columns[0]?.cursor),{timeout:15000}).toBeGreaterThan(first.columns[0].cursor);
+ await expect(panel.locator('.order-book-compact-head')).toContainText('LEVEL USD');
+ mkdirSync('artifacts/lighter-order-book',{recursive:true});writeFileSync('artifacts/lighter-order-book/public-live.json',JSON.stringify({device:'Raspberry Pi 5',browser:'isolated headless Chromium; software rendering',source:'real public Lighter WebSocket',first,subsequent:await inspect()},null,2));
+ await page.screenshot({path:'artifacts/lighter-order-book/eth-desktop.png'});
+ await page.setViewportSize({width:720,height:860});await page.screenshot({path:'artifacts/lighter-order-book/eth-narrow.png'});await page.waitForTimeout(400);await page.reload();await page.waitForFunction(()=>!!(window as any).__terminal);await expect.poll(async()=>((await inspect()).columns[0]?.state),{timeout:30000}).toBe('live');expect((await inspect()).settings.instrument.id).toBe('lighter:perpetual:0:USDC');
+ await panel.getByLabel('Mode',{exact:true}).selectOption('single');await expect(panel.locator('.depth-matrix-book')).toHaveCount(1);await panel.getByLabel('Mode',{exact:true}).selectOption('compact');
+ await panel.getByRole('button',{name:'Order Book settings'}).click();await panel.getByLabel('Depth source',{exact:true}).selectOption('binance-spot');await panel.getByRole('button',{name:'ADD',exact:true}).click();
+ await expect.poll(async()=>((await inspect()).settings.sources)).toEqual(['binance-spot']);expect((await inspect()).settings.instrument).toBeUndefined();expect(errors).toEqual([]);
+});

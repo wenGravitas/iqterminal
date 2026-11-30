@@ -1,19 +1,20 @@
+import type {Listing} from '../market-identity';
 import {depthMatrixSourceDefinition,matrixBucketIndex,type DepthMatrixColumn,type MatrixCoverage,type MatrixCumulativeValue,type MatrixReferenceAnchor} from '../feed/depth-matrix';
 export type AmountCoverage='exact'|'lower-bound'|'unknown';
 export interface BookAmount {quantity:number;notional:number;coverage:AmountCoverage}
 export interface BookContribution {source:string;quantity:number;notional:number;coverage:MatrixCoverage;live:boolean;cursor:number;epoch:number|string|null;at:number;ageMs:number|null;cumulative:MatrixCumulativeValue|null}
 export interface BookSide extends BookAmount {contributions:BookContribution[];cumulative:BookAmount|null}
 export interface BookRow {index:string;low:string;high:string;bid:BookSide;ask:BookSide}
-export interface OrderBookProjection {width:string;anchor?:MatrixReferenceAnchor;sources:string[];liveSources:string[];rows:BookRow[];at:number}
+export interface OrderBookProjection {width:string;anchor?:MatrixReferenceAnchor;sources:string[];liveSources:string[];rows:BookRow[];at:number;quantityUnit?:DepthMatrixColumn['quantityUnit'];notionalUnit?:DepthMatrixColumn['notionalUnit']}
 export const knownCoverage=(coverage:MatrixCoverage)=>coverage==='observed'||coverage==='known-empty';
 const admissible=(coverage:MatrixCoverage)=>knownCoverage(coverage)||coverage==='partial';
 /** No implicit atomic cross-source head: every contribution carries its own fence.
  * Only live, fresh, covered source amounts enter a combined number. */
-export function projectOrderBook(columns:readonly DepthMatrixColumn[],selected:readonly string[],width:string,anchor:MatrixReferenceAnchor|undefined,now:number):OrderBookProjection {
+export function projectOrderBook(columns:readonly DepthMatrixColumn[],selected:readonly string[],width:string,anchor:MatrixReferenceAnchor|undefined,now:number,instrument?:Listing):OrderBookProjection {
  const sources=[...new Set(selected)].slice(0,8),bySource=new Map(columns.map(c=>[c.source,c]));
- const reference=depthMatrixSourceDefinition(anchor?.source??sources[0]??'');
+ const reference=depthMatrixSourceDefinition(anchor?.source??sources[0]??'',instrument);
  const base=reference?.base??'BTC',quote=reference?.quote??'USDT';
- const live=(c:DepthMatrixColumn|undefined)=>{const definition=c&&depthMatrixSourceDefinition(c.source);return !!c&&!!definition?.supported&&c.quantityUnit===(definition.base??'BTC')&&c.notionalUnit===(definition.quote??'USDT')&&c.quantityUnit===base&&c.notionalUnit===quote&&c.state==='live'&&c.lastAt>0&&now-c.lastAt<=5000&&now-c.lastAt>=-1000;};
+ const live=(c:DepthMatrixColumn|undefined)=>{const definition=c&&depthMatrixSourceDefinition(c.source,instrument);return !!c&&!!definition?.supported&&c.quantityUnit===(definition.base??'BTC')&&c.notionalUnit===(definition.quote??'USDT')&&c.quantityUnit===base&&c.notionalUnit===quote&&c.state==='live'&&c.lastAt>0&&now-c.lastAt<=5000&&now-c.lastAt>=-1000;};
  const grids=new Map(sources.map(id=>[id,new Map((bySource.get(id)?.rows??[]).map(r=>[r.index,r]))]));
  const cumulative=new Map(sources.map(id=>{
   const c=bySource.get(id),p=c?.cumulative;
@@ -41,7 +42,7 @@ export function projectOrderBook(columns:readonly DepthMatrixColumn[],selected:r
   };
   return {index:row.index,low:row.low,high:row.high,bid:side('bid'),ask:side('ask')};
  });
- return {width,...(anchor?{anchor}:{}),sources,liveSources:sources.filter(s=>live(bySource.get(s))),rows:projected,at:now};
+ return {width,quantityUnit:base,notionalUnit:quote,...(anchor?{anchor}:{}),sources,liveSources:sources.filter(s=>live(bySource.get(s))),rows:projected,at:now};
 }
 /** The denominator is selected live books within these displayed rows, both sides
  * independently even when source midpoints diverge. Unknown is never zero %. */

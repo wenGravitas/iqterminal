@@ -1,3 +1,4 @@
+import {LighterDepthRoute} from './lighter-depth-route';
 import { CatalogueService } from './catalogue';
 import {packMap} from '../liquidation-map/wire';
 import {LiquidationMapService} from './liquidation-map-service';
@@ -53,7 +54,9 @@ const fixtureOptions = () => ({
   now: Date.now,
   random: () => .5,
 });
-const catalogue=new CatalogueService(update=>scope.postMessage({type:'catalogue-update',update}));
+let lighterDepthRoute:LighterDepthRoute;
+const catalogue=new CatalogueService(update=>{scope.postMessage({type:'catalogue-update',update});if(update.source==='lighter:all'&&update.state!=='loading')lighterDepthRoute?.catalogueUpdated();});
+lighterDepthRoute=new LighterDepthRoute(catalogue,event=>scope.postMessage(event));
 const stagingMode = import.meta.env.VITE_DATA_MODE === 'staging';
 const emitDirect = (e: Event) => scope.postMessage(stagingMode && e.type === 'status' ? { ...e, status: { ...e.status, message: `Direct venue · ${e.status.message}` } } : e);
 let tpoService: TpoService;
@@ -220,6 +223,12 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='raw-open-interest-fixture'){if(fixture)stagingRawOpenInterest.setFixture(c.payload);return;}
   if(c.type.startsWith('depth-matrix-')){
     if(fixture){depthMatrixFixtures.command(c as Extract<Command,{type:'depth-matrix-subscribe'|'depth-matrix-settings'|'depth-matrix-viewport'|'depth-matrix-unsubscribe'|'depth-matrix-retry'}>);return;}
+    const nativeCommand=c as Extract<Command,{type:'depth-matrix-subscribe'|'depth-matrix-settings'|'depth-matrix-viewport'|'depth-matrix-unsubscribe'|'depth-matrix-retry'}>;
+    if(c.type==='depth-matrix-retry'&&c.settings?.instrument?.venue==='lighter'){lighterDepthRoute.command(nativeCommand);return;}
+    if(c.type==='depth-matrix-subscribe'||c.type==='depth-matrix-settings'){
+      if(c.settings.instrument?.venue==='lighter'||c.settings.sources.some(source=>source.startsWith('lighter:'))){stagingDepthMatrix?.command({type:'depth-matrix-unsubscribe',id:c.id});lighterDepthRoute.command(nativeCommand);return;}
+      lighterDepthRoute.unsubscribe(c.id);
+    }else if(lighterDepthRoute.has(nativeCommand.id)){lighterDepthRoute.command(nativeCommand);return;}
     if(stagingDepthMatrix){stagingDepthMatrix.command(c as Extract<Command,{type:'depth-matrix-subscribe'|'depth-matrix-settings'|'depth-matrix-viewport'|'depth-matrix-unsubscribe'|'depth-matrix-retry'}>);return;}
     if(c.type==='depth-matrix-subscribe'||c.type==='depth-matrix-settings')scope.postMessage({type:'depth-matrix-batch',ids:[c.id],settings:c.settings,
       columns:c.settings.sources.map(source=>({source,label:depthMatrixSourceLabel(source),
