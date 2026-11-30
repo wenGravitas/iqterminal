@@ -288,5 +288,37 @@ class KeyVerification(unittest.IsolatedAsyncioTestCase):
             await bridge.verify_key(SimpleNamespace(check_client=lambda: "mismatch"), None, 123, 2)
 
 
+class ImportedCredentialProof(unittest.TestCase):
+    def test_exact_owner_and_public_key_are_required_for_import_metadata(self):
+        public = "a" * 80
+        restrictions = SimpleNamespace(to_dict=lambda: {"market_ids": [1], "series": [], "allowed_ips": [], "valid_until": 0})
+        key = SimpleNamespace(account_index=123, api_key_index=4, public_key=public, restrictions=restrictions)
+        class Signer:
+            def check_client(self): return None
+            def create_auth_token_with_expiry(self, *args, **kwargs): return "private-auth-token", None
+        class Api:
+            async def apikeys(self, **kwargs): return SimpleNamespace(code=200, api_keys=[key])
+            async def account(self, **kwargs): return SimpleNamespace(code=200, accounts=[SimpleNamespace(index=123,l1_address="0x" + "1" * 40)])
+        proof = asyncio.run(bridge.verify_key(Signer(),Api(),123,4,expected_owner="0x" + "1" * 40,expected_public_key="0x" + public))
+        self.assertEqual(proof["publicKey"], "0x" + public)
+        self.assertEqual(proof["owner"], "0x" + "1" * 40)
+        self.assertNotIn("private-auth-token", json.dumps(proof))
+        for owner, pub in [("0x" + "2" * 40, "0x" + public),("0x" + "1" * 40,"0x" + "b" * 80)]:
+            with self.assertRaises(RuntimeError):
+                asyncio.run(bridge.verify_key(Signer(),Api(),123,4,expected_owner=owner,expected_public_key=pub))
+
+    def test_import_profile_refuses_nonverification_operations_even_on_testnet(self):
+        class Signer:
+            api_client = None
+            def __init__(self, **kwargs): pass
+            async def close(self): pass
+        for operation in ("place","cancel","modify","orders","activity"):
+            output = io.StringIO()
+            command = {"operation": operation,"accountIndex":123,"apiKeyIndex":4}
+            with patch.object(bridge,"verify_install"), patch.dict("sys.modules",{"lighter":SimpleNamespace(SignerClient=Signer)}), patch.dict(bridge.os.environ,{"IQ_LIGHTER_ACCOUNT_INDEX":"123","IQ_LIGHTER_API_KEY_INDEX":"4","IQ_LIGHTER_API_PRIVATE_KEY":"fixture-only","IQ_LIGHTER_PROFILE":"testnet","IQ_LIGHTER_VERIFY_ONLY":"1"},clear=True), patch.object(bridge.sys,"stdin",io.StringIO(json.dumps(command)+"\n")), patch.object(bridge.sys,"stdout",output):
+                asyncio.run(bridge.run())
+            self.assertEqual(json.loads(output.getvalue())["code"],403)
+
+
 if __name__ == "__main__":
     unittest.main()

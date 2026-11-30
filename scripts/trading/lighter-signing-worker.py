@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import platform
+import re
 import sys
 import time
 
@@ -36,7 +37,7 @@ def exact_ids(row, names):
     return result
 
 
-async def verify_key(signer, api, account, key_index):
+async def verify_key(signer, api, account, key_index, expected_owner=None, expected_public_key=None):
     # Native CheckClient compares the configured private key's public key with
     # the exact venue account/key slot. Never return an auth token or key.
     if signer.check_client() is not None:
@@ -52,6 +53,19 @@ async def verify_key(signer, api, account, key_index):
     key = keys[0]
     if key.account_index != account or key.api_key_index != key_index or key.restrictions is None:
         raise RuntimeError("Authenticated key restrictions unavailable")
+    public_metadata = {}
+    if expected_owner is not None or expected_public_key is not None:
+        if (not isinstance(expected_owner, str) or not re.fullmatch(r"0x[0-9a-f]{40}", expected_owner)
+                or not isinstance(expected_public_key, str) or not re.fullmatch(r"0x[0-9a-f]{80}", expected_public_key)):
+            raise RuntimeError("Exact import identity is required")
+        public_key = getattr(key, "public_key", None)
+        if not isinstance(public_key, str) or "0x" + public_key.removeprefix("0x").lower() != expected_public_key:
+            raise RuntimeError("Imported key public identity changed")
+        response_owner = await api.account(by="index", value=str(account), _request_timeout=10.0)
+        if (response_owner.code != 200 or not isinstance(response_owner.accounts, list) or len(response_owner.accounts) != 1
+                or response_owner.accounts[0].index != account or response_owner.accounts[0].l1_address.lower() != expected_owner):
+            raise RuntimeError("Imported key account owner is unverified")
+        public_metadata = {"publicKey": expected_public_key, "owner": expected_owner}
     restrictions = key.restrictions.to_dict()
     markets, series, ips, expiry = (restrictions.get(name) for name in ("market_ids", "series", "allowed_ips", "valid_until"))
     if (not isinstance(markets, list) or len(markets) > 4096
@@ -66,7 +80,7 @@ async def verify_key(signer, api, account, key_index):
                 or item["creator_account_index"] < 0 or not isinstance(item.get("tag"), str) or len(item["tag"]) > 128):
             raise RuntimeError("Invalid market series restriction")
     return {"accountIndex": account, "apiKeyIndex": key_index, "verifiedAt": int(time.time() * 1000),
-            "marketIds": markets, "series": series, "allowedIps": ips, "validUntil": expiry}
+            "marketIds": markets, "series": series, "allowedIps": ips, "validUntil": expiry, **public_metadata}
 
 
 def grouped_entry(command, signer, order_type):
@@ -140,6 +154,9 @@ async def run():
     signer = lighter.SignerClient(url=endpoint, account_index=account,
                                   api_private_keys={key_index: os.environ["IQ_LIGHTER_API_PRIVATE_KEY"]}, chain_id=chain_id)
     os.environ.pop("IQ_LIGHTER_API_PRIVATE_KEY", None)
+    verification_only = os.environ.pop("IQ_LIGHTER_VERIFY_ONLY", "") == "1"
+    expected_owner = os.environ.pop("IQ_LIGHTER_EXPECTED_OWNER", None)
+    expected_public_key = os.environ.pop("IQ_LIGHTER_EXPECTED_PUBLIC_KEY", None)
     stream_task = None
     try:
         while True:
@@ -151,12 +168,19 @@ async def run():
                 if command.get("accountIndex") != account or command.get("apiKeyIndex") != key_index:
                     raise ValueError("Signer account scope mismatch")
                 operation = command.get("operation")
+                if verification_only and operation != "verify":
+                    print(json.dumps({"code": 403, "message": "Credential import permits verification only"}), flush=True)
+                    continue
                 if read_only and operation not in ("verify", "orders", "history", "activity"):
                     print(json.dumps({"code": 403, "message": "Mainnet profile permits authenticated reads only"}), flush=True)
                     continue
                 if operation == "verify":
-                    result = await verify_key(signer, lighter.AccountApi(signer.api_client), account, key_index)
-                    if stream_task is None:
+                    if verification_only or expected_owner is not None or expected_public_key is not None:
+                        result = await verify_key(signer, lighter.AccountApi(signer.api_client), account, key_index,
+                                                  expected_owner=expected_owner, expected_public_key=expected_public_key)
+                    else:
+                        result = await verify_key(signer, lighter.AccountApi(signer.api_client), account, key_index)
+                    if not verification_only and stream_task is None:
                         from lighter_account_stream import watch_account
                         def invalidate(reason):
                             print(json.dumps({"event": "account-invalidation", "accountIndex": account,

@@ -1,3 +1,4 @@
+import {nativePublicKey} from './lighter-authorization-contract.mjs';
 import {drainSignerChild} from './signer-shutdown.mjs';
 import {AccountInvalidations} from './account-invalidations.mjs';
 import {routeSignerMessage} from './signer-messages.mjs';
@@ -114,8 +115,9 @@ export function lighterChildEnvironment(account, key, source = process.env) {
   Object.assign(env, { IQ_LIGHTER_PROFILE: account.environment==='mainnet'?'mainnet-read-only':'testnet', IQ_LIGHTER_ACCOUNT_INDEX: String(i.accountIndex), IQ_LIGHTER_API_KEY_INDEX: String(i.apiKeyIndex), IQ_LIGHTER_API_PRIVATE_KEY: key });
   return env;
 }
-function lighterBridge(account, key, python, onInvalidation=()=>{}) {
+function lighterBridge(account, key, python, onInvalidation=()=>{},verificationScope) {
   const env = lighterChildEnvironment(account, key);
+  if(verificationScope)Object.assign(env,{IQ_LIGHTER_VERIFY_ONLY:verificationScope.readOnly?'0':'1',IQ_LIGHTER_EXPECTED_OWNER:account.identity.owner,IQ_LIGHTER_EXPECTED_PUBLIC_KEY:verificationScope.publicKey});
   const child = spawn(python, [fileURLToPath(new URL('./lighter-signing-worker.py', import.meta.url))], { env, stdio: ['pipe', 'pipe', 'ignore'] });
   const closed=new Promise(resolve=>child.once('close',resolve));
   let pending = null, dead = false, lane = Promise.resolve(), accountRevision=0, accountStreamStatus='disconnected';
@@ -133,9 +135,21 @@ function lighterBridge(account, key, python, onInvalidation=()=>{}) {
   };
   return { send, get accountRevision(){return accountRevision;},get accountStreamStatus(){return accountStreamStatus;},close: async () => { await drainSignerChild(child,closed);lines.close(); } };
 }
+/** Read-only credential proof under the incumbent native owner lease. No stream
+ * or command route is exposed, even for a testnet key. */
+export async function verifyImportedLighterCredential({account,key,publicKey,python,ledgerPath,ownershipDirectory,fixtureMode=false}){
+ if(ownershipDirectory!==undefined&&(!fixtureMode||process.env.IQ_ONBOARDING_OFFLINE_FIXTURE!=='1'))throw Error('Ownership directory override requires explicit offline fixture selection');
+ account=validateRegistry({version:1,accounts:[account],groups:[],selectedId:null}).accounts[0];
+ if(account.identity.venue!=='lighter'||account.identity.authorization==='watch'||account.identity.apiKeyIndex<4||account.mode!=='read-only'||typeof key!=='string'||!/^(?:0x)?[0-9a-fA-F]{80}$/.test(key)||typeof python!=='string'||!python.startsWith('/')||typeof ledgerPath!=='string'||!ledgerPath.startsWith('/'))throw Error('Imported dedicated credential identity is invalid');
+ publicKey=nativePublicKey(publicKey);key='0x'+key.replace(/^0x/i,'').toLowerCase();await mkdir(dirname(ledgerPath),{recursive:true,mode:0o700});
+ const release=await acquireExecutionOwnership([account],ledgerPath,ownershipDirectory);let bridge;
+ try{bridge=lighterBridge(account,key,python,()=>{},{publicKey});const response=await bridge.send({operation:'verify',accountIndex:account.identity.accountIndex,apiKeyIndex:account.identity.apiKeyIndex}),v=response.verification;
+  if(response.code!==200||!v||v.accountIndex!==account.identity.accountIndex||v.apiKeyIndex!==account.identity.apiKeyIndex||v.owner!==account.identity.owner||nativePublicKey(v.publicKey)!==publicKey||!Number.isSafeInteger(v.verifiedAt)||v.verifiedAt>Date.now()||Date.now()-v.verifiedAt>15000)throw Error('Imported credential proof is unavailable or changed');return{...v,environment:account.environment};
+ }finally{if(bridge)await bridge.close();await release();}
+}
 export function createTestnetService(options){return createExecutionService({...options,profile:'testnet'});}
 export function createLighterReadOnlyService(options){return createExecutionService({...options,profile:'mainnet-read-only'});}
-async function createExecutionService({ profile, configuration, token, origin = 'http://127.0.0.1:4173', port = 8789, ledgerPath, adapterFactory, ownershipDirectory, python = process.env.IQ_LIGHTER_PYTHON ?? 'python3', credentialReader }) {
+async function createExecutionService({ profile, configuration, token, origin = 'http://127.0.0.1:4173', port = 8789, ledgerPath, adapterFactory, ownershipDirectory, python = process.env.IQ_LIGHTER_PYTHON ?? 'python3', credentialReader, credentialExpectations }) {
   configuration = validateServiceConfiguration(configuration,profile);
   const invalidations=new AccountInvalidations();
   const readOnly=profile==='mainnet-read-only';
@@ -163,7 +177,7 @@ async function createExecutionService({ profile, configuration, token, origin = 
     const key=privateCredentials.get(account.id);
     if (!key) throw Error(`Missing configured testnet credential for ${account.name}`);
     if (account.identity.venue === 'hyperliquid') adapters.set(account.id, new HyperliquidTestnetAdapter(account, privateKeyToAccount(key)));
-    else { const bridge = lighterBridge(account, key, python,()=>invalidations.invalidate()); bridges.push(bridge); adapters.set(account.id, readOnly?new LighterAuthenticatedReadAdapter(account,bridge.send):new LighterTestnetAdapter(account, bridge.send)); }
+    else { const expected=credentialExpectations?.[account.id];if(expected&&(!readOnly||nativePublicKey(expected.publicKey)!==expected.publicKey))throw Error('Managed credential proof requires a canonical read-only public key');const bridge = lighterBridge(account, key, python,()=>invalidations.invalidate(),expected?{publicKey:expected.publicKey,readOnly:true}:undefined); bridges.push(bridge); adapters.set(account.id, readOnly?new LighterAuthenticatedReadAdapter(account,bridge.send):new LighterTestnetAdapter(account, bridge.send)); }
   } } catch (error) { for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); throw error; }finally{privateCredentials.clear();}
   let commandLane = Promise.resolve();
   const host = `127.0.0.1:${port}`;
