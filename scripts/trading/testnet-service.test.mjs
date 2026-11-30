@@ -438,3 +438,14 @@ test('watch-only Lighter identities cannot initialize authenticated mainnet or t
  assert.throws(()=>validateConfiguration(config),/explicitly allowlisted/);
  await assert.rejects(createLighterReadOnlyService({configuration:{...config,accounts:[{...watch,environment:'mainnet'}]}}),/explicitly allowlisted/);
 });
+test('encrypted credential references preserve native identity and require the trusted vault owner before startup',async()=>{
+ const lighter={...account,id:'encrypted-lighter',identity:{venue:'lighter',owner:`0x${'1'.repeat(40)}`,accountIndex:123,apiKeyIndex:4}};
+ const config={accounts:[lighter],credentialRefs:{[lighter.id]:'vault-credential-reference'}};
+ assert.equal(validateConfiguration(config).accounts[0].identity.apiKeyIndex,4);
+ assert.throws(()=>validateConfiguration({...config,credentialEnvs:{[lighter.id]:'IQ_AMBIGUOUS_KEY'}}),/unambiguous/);
+ assert.throws(()=>validateConfiguration({...config,accounts:[{...lighter,identity:account.identity}]}),/unambiguous/);
+ await assert.rejects(createTestnetService({configuration:config,token,origin,ledgerPath:'/unused/never-opened-ledger.json'}),/vault owner/);
+ let observed;
+ await assert.rejects(createTestnetService({configuration:config,token,origin,ledgerPath:'/unused/never-opened-ledger.json',credentialReader:async(ref,a)=>{observed={ref,account:a};return '0x'+'a'.repeat(64);}}),/unavailable/);
+ assert.equal(observed.ref,'vault-credential-reference');assert.deepEqual(observed.account.identity,lighter.identity);
+});

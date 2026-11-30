@@ -31,7 +31,7 @@ function validateServiceConfiguration(configuration,profile) {
   if (!registry.accounts.length || registry.accounts.some(a => a.environment !== (readOnly?'mainnet':'testnet') || a.mode !== 'read-only'||a.identity.venue==='lighter'&&a.identity.authorization==='watch'||readOnly&&a.identity.venue!=='lighter')) throw Error(readOnly?'Only explicitly allowlisted real mainnet Lighter read-only accounts are accepted':'Only explicitly allowlisted real testnet accounts are accepted');
   const identities=new Set();
   for(const account of registry.accounts)for(const identity of [`account:${accountScope(account)}`,`credential:${credentialScope(account)}`]){if(identities.has(identity))throw Error('Duplicate native execution account or credential ownership');identities.add(identity);}
-  for (const account of registry.accounts) if (!/^[A-Z][A-Z0-9_]{0,100}$/.test(configuration.credentialEnvs?.[account.id] ?? '')) throw Error('Each testnet account requires a credential environment variable name');
+  for(const account of registry.accounts){const ref=configuration.credentialRefs?.[account.id];if(ref!==undefined){if(account.identity.venue!=='lighter'||typeof ref!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(ref)||configuration.credentialEnvs?.[account.id]!==undefined)throw Error('Each account requires one unambiguous credential reference');}else if(!/^[A-Z][A-Z0-9_]{0,100}$/.test(configuration.credentialEnvs?.[account.id]??''))throw Error('Each testnet account requires a credential environment variable name');}
   return { ...configuration, allowUnprotectedEntries:configuration.allowUnprotectedEntries===true, accounts: registry.accounts };
 }
 export function authorizeRequest(request, token, origin, host) {
@@ -135,7 +135,7 @@ function lighterBridge(account, key, python, onInvalidation=()=>{}) {
 }
 export function createTestnetService(options){return createExecutionService({...options,profile:'testnet'});}
 export function createLighterReadOnlyService(options){return createExecutionService({...options,profile:'mainnet-read-only'});}
-async function createExecutionService({ profile, configuration, token, origin = 'http://127.0.0.1:4173', port = 8789, ledgerPath, adapterFactory, ownershipDirectory, python = process.env.IQ_LIGHTER_PYTHON ?? 'python3' }) {
+async function createExecutionService({ profile, configuration, token, origin = 'http://127.0.0.1:4173', port = 8789, ledgerPath, adapterFactory, ownershipDirectory, python = process.env.IQ_LIGHTER_PYTHON ?? 'python3', credentialReader }) {
   configuration = validateServiceConfiguration(configuration,profile);
   const invalidations=new AccountInvalidations();
   const readOnly=profile==='mainnet-read-only';
@@ -145,7 +145,8 @@ async function createExecutionService({ profile, configuration, token, origin = 
   if (!Number.isSafeInteger(port) || port < 1024 || port > 65535) throw Error('Invalid loopback service port');
   if(ownershipDirectory!==undefined&&!adapterFactory)throw Error('Ownership directory override is only available with explicit fixture adapters');
   if (!ledgerPath) throw Error('A private durable intent ledger path is required');
-  if (!adapterFactory) for (const account of configuration.accounts) if (!process.env[configuration.credentialEnvs[account.id]]) throw Error(`Missing configured testnet credential for ${account.name}`);
+  const privateCredentials=new Map();
+  if(!adapterFactory){try{for(const account of configuration.accounts){const ref=configuration.credentialRefs?.[account.id];if(ref!==undefined&&typeof credentialReader!=='function')throw Error('Encrypted credentials require the installed local vault owner');const key=ref!==undefined?await credentialReader(ref,account):process.env[configuration.credentialEnvs[account.id]];if(typeof key!=='string'||!key.length||key.length>512||ref!==undefined&&!/^(?:0x)?[0-9a-fA-F]{80}$/.test(key))throw Error('Configured account credential is unavailable; unlock the local vault');privateCredentials.set(account.id,key);}}catch(error){privateCredentials.clear();throw error;}}
   await mkdir(dirname(ledgerPath), { recursive: true, mode: 0o700 });
   const lock = await open(`${ledgerPath}.lock`, 'wx', 0o600); await lock.writeFile(String(process.pid));
   let ledger;
@@ -159,11 +160,11 @@ async function createExecutionService({ profile, configuration, token, origin = 
   const bridges = [], adapters = new Map();
   try { for (const account of configuration.accounts) {
     if (adapterFactory) { adapters.set(account.id, adapterFactory(account)); continue; }
-    const key = process.env[configuration.credentialEnvs[account.id]];
+    const key=privateCredentials.get(account.id);
     if (!key) throw Error(`Missing configured testnet credential for ${account.name}`);
     if (account.identity.venue === 'hyperliquid') adapters.set(account.id, new HyperliquidTestnetAdapter(account, privateKeyToAccount(key)));
     else { const bridge = lighterBridge(account, key, python,()=>invalidations.invalidate()); bridges.push(bridge); adapters.set(account.id, readOnly?new LighterAuthenticatedReadAdapter(account,bridge.send):new LighterTestnetAdapter(account, bridge.send)); }
-  } } catch (error) { for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); throw error; }
+  } } catch (error) { for (const a of adapters.values()) a.dispose(); await Promise.all(bridges.map(b=>b.close())); await releaseLocks(); throw error; }finally{privateCredentials.clear();}
   let commandLane = Promise.resolve();
   const host = `127.0.0.1:${port}`;
   async function command(body) {
