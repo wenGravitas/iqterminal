@@ -1,0 +1,191 @@
+{
+  "checkedAt": "2026-11-30T07:10:56.524Z",
+  "mode": "genuine public mainnet; no fixture transport",
+  "settings": {
+    "version": 1,
+    "instrument": {
+      "venue": "lighter",
+      "product": "perpetual",
+      "sector": "Other",
+      "native": "0",
+      "base": "ETH",
+      "quote": "USD",
+      "settlement": "USDC",
+      "name": "ETH",
+      "status": "active",
+      "quantityDecimals": 4,
+      "tickSize": 0.01,
+      "deployer": "lighter",
+      "id": "lighter:perpetual:0:USDC"
+    },
+    "columns": [
+      "venueIcon",
+      "venue",
+      "marketType",
+      "side",
+      "price",
+      "quantity",
+      "notional"
+    ],
+    "markets": [
+      "lighter:perpetual:0:USDC"
+    ],
+    "scope": [
+      "lighter:perpetual:0:USDC"
+    ],
+    "tiers": [
+      {
+        "id": "tier-0",
+        "name": "Small",
+        "minimum": 0,
+        "unit": "USD",
+        "buyColor": "#426b4a",
+        "sellColor": "#79534e",
+        "bold": false,
+        "pulse": false,
+        "sound": "silent",
+        "volume": 0.5,
+        "toast": false
+      },
+      {
+        "id": "tier-1",
+        "name": "Large",
+        "minimum": 100000,
+        "unit": "USD",
+        "buyColor": "#65b873",
+        "sellColor": "#d17872",
+        "bold": true,
+        "pulse": false,
+        "sound": "silent",
+        "volume": 0.5,
+        "toast": false
+      },
+      {
+        "id": "tier-2",
+        "name": "Very large",
+        "minimum": 1000000,
+        "unit": "USD",
+        "buyColor": "#85d894",
+        "sellColor": "#e8a29c",
+        "bold": true,
+        "pulse": true,
+        "sound": "silent",
+        "volume": 0.5,
+        "toast": false
+      }
+    ],
+    "displayMinimum": 0,
+    "displayUnit": "USD",
+    "side": "both",
+    "muted": true,
+    "histogram": true,
+    "histogramSeconds": 60,
+    "histogramOpacity": 0.18
+  },
+  "retained": 34,
+  "paused": false,
+  "visible": true,
+  "draws": 23,
+  "generation": 1,
+  "rows": [
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015792930",
+      "text": "10:10:55.342LighterPerpS1670.530.0314 ETH52.454642 USD"
+    },
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015792838",
+      "text": "10:10:49.325LighterPerpS1670.624.9095 ETH8.2K USD"
+    },
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015792839",
+      "text": "10:10:49.325LighterPerpS1670.620.1482 ETH247.585884 USD"
+    },
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015792840",
+      "text": "10:10:49.325LighterPerpS1670.613.4330 ETH5.7K USD"
+    },
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015792841",
+      "text": "10:10:49.325LighterPerpS1670.593.8458 ETH6.4K USD"
+    }
+  ],
+  "bookBefore": {
+    "rows": 160,
+    "columns": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "state": "live",
+        "ageMs": 24,
+        "cursor": 29360756907
+      }
+    ],
+    "viewport": {
+      "low": "1590",
+      "high": "1750"
+    },
+    "referenceSourceId": "lighter:perpetual:0:USDC",
+    "settings": {
+      "instrument": {
+        "venue": "lighter",
+        "product": "perpetual",
+        "sector": "Other",
+        "native": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "name": "ETH",
+        "status": "active",
+        "quantityDecimals": 4,
+        "tickSize": 0.01,
+        "deployer": "lighter",
+        "id": "lighter:perpetual:0:USDC"
+      },
+      "sources": [
+        "lighter:perpetual:0:USDC"
+      ],
+      "bucketWidth": "1"
+    }
+  },
+  "bookAfter": {
+    "rows": 160,
+    "columns": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "state": "live",
+        "ageMs": 14,
+        "cursor": 29360758041
+      }
+    ],
+    "viewport": {
+      "low": "1590",
+      "high": "1750"
+    },
+    "referenceSourceId": "lighter:perpetual:0:USDC",
+    "settings": {
+      "instrument": {
+        "venue": "lighter",
+        "product": "perpetual",
+        "sector": "Other",
+        "native": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "name": "ETH",
+        "status": "active",
+        "quantityDecimals": 4,
+        "tickSize": 0.01,
+        "deployer": "lighter",
+        "id": "lighter:perpetual:0:USDC"
+      },
+      "sources": [
+        "lighter:perpetual:0:USDC"
+      ],
+      "bucketWidth": "1"
+    }
+  },
+  "sockets": {
+    "opened": 1,
+    "closed": 1
+  },
+  "path": "staging-backed discovery; direct public native WebSocket"
+}

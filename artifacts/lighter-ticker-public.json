@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-30T06:58:40.469Z",
+  "checkedAt": "2026-11-30T07:11:58.199Z",
   "mode": "genuine public mainnet; no fixture transport",
   "settings": {
     "version": 1,
@@ -82,19 +82,110 @@
     "histogramSeconds": 60,
     "histogramOpacity": 0.18
   },
-  "retained": 2,
+  "retained": 9,
   "paused": false,
   "visible": true,
-  "draws": 17,
+  "draws": 22,
   "generation": 1,
   "rows": [
     {
-      "id": "lighter:perpetual:0:USDC:trade:43015778860",
-      "text": "09:58:39.953LighterPerpS1672.440.0343 ETH57.364692 USD"
+      "id": "lighter:perpetual:0:USDC:trade:43015793945",
+      "text": "10:11:57.237LighterPerpB1670.980.8957 ETH1.5K USD"
     },
     {
-      "id": "lighter:perpetual:0:USDC:trade:43015778849",
-      "text": "09:58:39.215LighterPerpB1672.590.0005 ETH0.836295 USD"
+      "id": "lighter:perpetual:0:USDC:trade:43015793930",
+      "text": "10:11:56.621LighterPerpB1670.950.0300 ETH50.1285 USD"
+    },
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015793931",
+      "text": "10:11:56.621LighterPerpB1670.980.0040 ETH6.68392 USD"
+    },
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015793769",
+      "text": "10:11:45.436LighterPerpB1670.840.0003 ETH0.501252 USD"
+    },
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015793767",
+      "text": "10:11:45.232LighterPerpS1670.750.0006 ETH1.00245 USD"
     }
-  ]
+  ],
+  "bookBefore": {
+    "rows": 160,
+    "columns": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "state": "live",
+        "ageMs": 4,
+        "cursor": 29360837124
+      }
+    ],
+    "viewport": {
+      "low": "1590",
+      "high": "1750"
+    },
+    "referenceSourceId": "lighter:perpetual:0:USDC",
+    "settings": {
+      "instrument": {
+        "venue": "lighter",
+        "product": "perpetual",
+        "sector": "Other",
+        "native": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "name": "ETH",
+        "status": "active",
+        "quantityDecimals": 4,
+        "tickSize": 0.01,
+        "deployer": "lighter",
+        "id": "lighter:perpetual:0:USDC"
+      },
+      "sources": [
+        "lighter:perpetual:0:USDC"
+      ],
+      "bucketWidth": "1"
+    }
+  },
+  "bookAfter": {
+    "rows": 160,
+    "columns": [
+      {
+        "source": "lighter:perpetual:0:USDC",
+        "state": "live",
+        "ageMs": 12,
+        "cursor": 29360837351
+      }
+    ],
+    "viewport": {
+      "low": "1590",
+      "high": "1750"
+    },
+    "referenceSourceId": "lighter:perpetual:0:USDC",
+    "settings": {
+      "instrument": {
+        "venue": "lighter",
+        "product": "perpetual",
+        "sector": "Other",
+        "native": "0",
+        "base": "ETH",
+        "quote": "USD",
+        "settlement": "USDC",
+        "name": "ETH",
+        "status": "active",
+        "quantityDecimals": 4,
+        "tickSize": 0.01,
+        "deployer": "lighter",
+        "id": "lighter:perpetual:0:USDC"
+      },
+      "sources": [
+        "lighter:perpetual:0:USDC"
+      ],
+      "bucketWidth": "1"
+    }
+  },
+  "sockets": {
+    "opened": 1,
+    "closed": 1
+  },
+  "path": "direct development public discovery and WebSocket"
 }
