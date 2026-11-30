@@ -1,0 +1,18 @@
+{
+  "frontendSha": "7c5a4659fa918cf8d6aec656ac0a181f18bc121e",
+  "platform": "Raspberry Pi Linux arm64",
+  "browser": "isolated Chromium headless with sandbox enabled",
+  "productionDiagnostics": false,
+  "documentCsp": true,
+  "cspViolations": 0,
+  "unauthenticatedVaultStatus": 401,
+  "csrfRejectionStatus": 401,
+  "httpOnlySameSiteStrictCookie": true,
+  "genuinePublicAccounts": 6,
+  "nativeAccountZeroPresent": true,
+  "vaultExists": false,
+  "vaultUnlocked": false,
+  "walletProvider": "not qualified with a real extension",
+  "authenticatedAccount": false,
+  "venueMutations": 0
+}
