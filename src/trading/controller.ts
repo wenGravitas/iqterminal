@@ -311,9 +311,10 @@ export class TradingController {
     return()=>{if(released)return;released=true;this.ticketConsumers=Math.max(0,this.ticketConsumers-1);release();this.publish();};
   }
   async selectExecution(account:ExecutionAccount|null,base:BaseAsset='BTC'){
+    if(this.dead)throw Error('Trading controller is disposed');
     if(!['BTC','ETH'].includes(base))throw Error('Select a supported execution perpetual');
     if(account){validateAccount(account);if(account.mode!=='read-only')throw Error('Practice accounts cannot become live execution accounts');}
-    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;this.executionClient.dispose();this.executionRead=false;
+    clearTimeout(this.executionTimer);clearInterval(this.executionFreshness);this.executionQuoteRelease?.();this.executionQuoteRelease=undefined;this.executionClient.dispose();this.executionClient=new FoundationAccountClient();this.executionRead=false;
     const generation=this.draft.select(account,base);
     this.executionValue=account?{account:structuredClone(account),base,loading:true,error:null,data:null}:undefined;
     this.publish();
