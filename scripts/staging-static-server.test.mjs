@@ -28,7 +28,7 @@ async function close(server) {
   server.close(); await once(server, 'close');
 }
 
-async function fixture(maxProxyBodyBytes) {
+async function fixture(maxProxyBodyBytes,localAccountHandler) {
   const root = mkdtempSync(join(tmpdir(), 'iqterminal-static-server-'));
   const dist = join(root, 'dist'); mkdirSync(join(dist, 'assets'), { recursive: true });
   writeFileSync(join(dist, 'index.html'), '<!doctype html><title>IQTerminal</title>');
@@ -68,7 +68,7 @@ async function fixture(maxProxyBodyBytes) {
   const [liveAddress, wallAddress] = await Promise.all([listening(live), listening(wall)]);
   const server = createStagingStaticServer({ staticRoot: dist, releaseFile, routes,
     upstreams: { current: `http://127.0.0.1:${liveAddress.port}`, history: `http://127.0.0.1:${wallAddress.port}`,
-      wallHistory: `http://127.0.0.1:${wallAddress.port}`, liquidationStream: `http://127.0.0.1:${liveAddress.port}` }, port: 0, maxProxyBodyBytes });
+      wallHistory: `http://127.0.0.1:${wallAddress.port}`, liquidationStream: `http://127.0.0.1:${liveAddress.port}` }, port: 0, maxProxyBodyBytes,localAccountHandler });
   const address = await listening(server);
   return { root, dist, server, live, wall, upgrades, upgradedSockets, origins, get liveRequests() { return liveRequests; }, base: `http://127.0.0.1:${address.port}` };
 }
@@ -182,4 +182,18 @@ test('production manifest routes current, wall, history, liquidations, and watch
   assert.equal(route('/market-data/v2/history/walls/preparation').upstream, 'wallControl');
   assert.equal(route('/market-data/v2/history/walls/part').upstream, 'wallHistory');
   assert.equal(route('/market-data/v1/raw-open-interest').upstream, 'history');
+});
+
+test('hosted static server never exposes local credential routes or serves an SPA fallback for them',async t=>{
+ const f=await fixture();t.after(async()=>{await close(f.server);await close(f.live);await close(f.wall);rmSync(f.root,{recursive:true,force:true});});
+ const result=await fetch(`${f.base}/local-account/session`,{method:'POST'});assert.equal(result.status,404);assert.match(result.headers.get('content-type'),/application\/json/);assert.equal(f.liveRequests,0);
+});
+test('installed loopback application can attach a narrow handler independently of market-data routing',async t=>{
+ let requests=0;const f=await fixture(undefined,async(request,response,url)=>{requests++;assert.equal(url.pathname,'/local-account/health');response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});response.end(JSON.stringify({local:true}));});t.after(async()=>{await close(f.server);await close(f.live);await close(f.wall);rmSync(f.root,{recursive:true,force:true});});
+ assert.deepEqual(await(await fetch(`${f.base}/local-account/health`)).json(),{local:true});assert.equal(requests,1);assert.equal(f.liveRequests,0);
+ assert.throws(()=>createStagingStaticServer({bindHost:'0.0.0.0',localAccountHandler:()=>{}}),/loopback-only/);
+});
+test('only installed local account mode adds a document CSP without enabling inline script or unsafe eval',async t=>{
+ const local=await fixture(undefined,(_req,res)=>res.end()),hosted=await fixture();t.after(async()=>{for(const f of [local,hosted]){await close(f.server);await close(f.live);await close(f.wall);rmSync(f.root,{recursive:true,force:true});}});
+ const localResponse=await fetch(local.base),policy=localResponse.headers.get('content-security-policy');await localResponse.arrayBuffer();assert.match(policy,/script-src 'self'/);assert.match(policy,/script-src-attr 'none'/);assert.match(policy,/frame-ancestors 'none'/);assert(!/script-src[^;]*'unsafe-inline'/.test(policy));assert(!policy.includes('unsafe-eval'));const hostedResponse=await fetch(hosted.base);assert.equal(hostedResponse.headers.get('content-security-policy'),null);await hostedResponse.arrayBuffer();
 });

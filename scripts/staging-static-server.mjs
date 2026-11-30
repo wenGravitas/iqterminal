@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import http from 'node:http';
+import {createHash} from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -99,10 +100,13 @@ function logProxy(fields) {
 }
 
 export function createStagingStaticServer({ staticRoot, releaseFile, routes, upstreams, bindHost = '127.0.0.1', port = 4180,
-  maxProxyBodyBytes = MAX_PROXY_BODY_BYTES } = {}) {
+  maxProxyBodyBytes = MAX_PROXY_BODY_BYTES, localAccountHandler } = {}) {
+  if(localAccountHandler!==undefined&&(typeof localAccountHandler!=='function'||bindHost!=='127.0.0.1'))throw Error('Local account gateway requires an explicit loopback-only application handler');
   if (!staticRoot || !releaseFile || !Array.isArray(routes) || !upstreams) throw new Error('Static root, release metadata, routes, and upstream map are required');
   const root = resolve(staticRoot), indexPath = resolve(root, 'index.html');
   const release = JSON.parse(readFileSync(releaseFile, 'utf8'));
+  const inlineHashes=localAccountHandler?[...readFileSync(indexPath,'utf8').matchAll(/<script(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>`'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`):[];
+  const localCsp=localAccountHandler?`default-src 'self'; script-src 'self' ${inlineHashes.join(' ')}; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:8789 http://127.0.0.1:8790; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'`:undefined;
   const agents = {
     current: new http.Agent({ keepAlive: true, maxSockets: 4, maxFreeSockets: 4, timeout: 15_000 }),
     history: new http.Agent({ keepAlive: true, maxSockets: 2, maxFreeSockets: 2, timeout: 60_000 }),
@@ -195,6 +199,7 @@ export function createStagingStaticServer({ staticRoot, releaseFile, routes, ups
       'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     };
+    if(localCsp&&originalPath==='/index.html')headers['Content-Security-Policy']=localCsp;
     if (existsSync(`${candidate}.br`) || existsSync(`${candidate}.gz`)) headers.Vary = 'Accept-Encoding';
     if (request.headers['if-none-match'] === etag || request.headers['if-none-match'] === '*') {
       delete headers['Content-Length']; response.writeHead(304, headers); return response.end();
@@ -213,6 +218,10 @@ export function createStagingStaticServer({ staticRoot, releaseFile, routes, ups
 
   const server = http.createServer({ maxHeaderSize: 16 * 1024 }, (request, response) => {
     const url = new URL(request.url ?? '/', 'http://iqterminal.local');
+    if(url.pathname==='/local-account'||url.pathname.startsWith('/local-account/')){
+      if(!localAccountHandler){request.resume();return sendJson(response,404,{error:'Account authorization is available only in the installed local IQ application'});}
+      void Promise.resolve().then(()=>localAccountHandler(request,response,url)).catch(()=>{if(!response.headersSent)sendJson(response,503,{error:'Local account connection unavailable; retry from Trading Accounts'});else response.destroy();});return;
+    }
     if (['/__staging/health', '/__staging/release.json'].includes(url.pathname) && ['GET', 'HEAD'].includes(request.method ?? '')) {
       const body = Buffer.from(JSON.stringify({ ok: true, service: 'iqterminal-staging-web', release }));
       response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': body.length,

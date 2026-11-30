@@ -6,7 +6,7 @@ test.use({storageState:{cookies:[],origins:[]}});
 test('diagnostics-off production chart receives native Lighter CVD and reported OI',async({page})=>{
  test.skip(process.env.IQ_LIGHTER_PRODUCTION_PUBLIC!=='1','Explicit immutable production/public-data acceptance');test.setTimeout(120000);
  const response=await page.request.get('/__staging/release.json');expect(response.ok()).toBe(true);const {release}=await response.json();expect(release.configuration.diagnostics).toBe(false);
- const errors:string[]=[];let btcRequests=0;page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/\/market-data\/v\d+\/(?:history\/)?(?:cvd|raw-open-interest)(?:\?|\/|$)/.test(r.url()))btcRequests++;});
+ const errors:string[]=[],policyErrors:string[]=[];page.on('console',m=>{if(m.type()==='error'&&/Content Security Policy|Refused to (?:load|execute|connect)/i.test(m.text()))policyErrors.push(m.text());});if(process.env.IQ_LOCAL_ACCOUNT_CSP==='1'){const shell=await page.request.get('/');expect(shell.headers()['content-security-policy']).toContain("script-src 'self'");}let btcRequests=0;page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/\/market-data\/v\d+\/(?:history\/)?(?:cvd|raw-open-interest)(?:\?|\/|$)/.test(r.url()))btcRequests++;});
  await page.goto('/');await expect(page.getByRole('button',{name:'Add Widget',exact:true})).toBeVisible({timeout:30000});expect(await page.evaluate(()=>typeof (window as any).__terminal)).toBe('undefined');await selectTheme(page,'dark');
  const worker=page.workers()[0];await worker.evaluate(()=>{
   const s=self as any,p=s.__nativeStudiesProbe={cvd:[] as any[],oi:[] as any[]},post=s.postMessage.bind(s);
@@ -21,6 +21,6 @@ test('diagnostics-off production chart receives native Lighter CVD and reported 
  const read=()=>worker.evaluate(()=>(self as any).__nativeStudiesProbe);
  await expect.poll(async()=>(await read()).cvd.length,{timeout:40000}).toBeGreaterThan(0);await expect.poll(async()=>(await read()).oi.length,{timeout:40000}).toBeGreaterThan(1);
  const observed=await read();expect(observed.cvd.at(-1).status).toBe('live');expect(observed.cvd.at(-1).instrument.base).toBe('ETH');expect(observed.oi.at(-1).last).toMatchObject({units:'USD',measurement:'reported-usd-notional',nativeSymbol:'0'});
- await expect(panel.locator('.cvd-end-labels')).toContainText('ETH');await expect(panel.locator('[data-open-interest=true]')).toContainText('USD');expect(errors).toEqual([]);expect(btcRequests).toBe(0);
- await page.screenshot({path:'artifacts/lighter-native-studies-production.png'});await writeFile('artifacts/lighter-native-studies-production.json',JSON.stringify({checkedAt:new Date().toISOString(),origin:new URL(page.url()).origin,frontend:release.frontend,backend:release.backend,diagnostics:false,fixture:false,errors,btcRequests,observed},null,2)+'\n');
+ await expect(panel.locator('.cvd-end-labels')).toContainText('ETH');await expect(panel.locator('[data-open-interest=true]')).toContainText('USD');expect(errors).toEqual([]);expect(policyErrors).toEqual([]);expect(btcRequests).toBe(0);
+ await page.screenshot({path:'artifacts/lighter-native-studies-production.png'});await writeFile('artifacts/lighter-native-studies-production.json',JSON.stringify({checkedAt:new Date().toISOString(),origin:new URL(page.url()).origin,frontend:release.frontend,backend:release.backend,diagnostics:false,fixture:false,errors,policyErrors,btcRequests,observed},null,2)+'\n');
 });
