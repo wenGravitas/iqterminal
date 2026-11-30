@@ -145,6 +145,7 @@ export class TradingController {
     try{
       await this.localRead.refresh();
       if(this.dead||session!==this.localReadGeneration||selected!==this.executionValue)return;
+      this.localReadError=null;
       if(selected?.data){
         const entry=this.localRead.find(selected.account);if(!entry)throw Error('Selected local account is unavailable');
         if(entry.snapshot.asOf<selected.data.snapshot.asOf)return;
@@ -154,7 +155,7 @@ export class TradingController {
         if(this.draft.updateData(generation,data)){selected.data=data;selected.authenticated=true;selected.error=null;}
       }
       this.publish();
-    }catch(error){if(!this.dead&&session===this.localReadGeneration&&selected===this.executionValue&&selected?.data){selected.authenticated=false;selected.error=error instanceof Error?error.message:'Account stream reconciliation unavailable';selected.data={...selected.data,snapshot:{...selected.data.snapshot,ordersComplete:false}};this.draft.updateData(generation,selected.data);this.publish();}}
+    }catch(error){if(!this.dead&&session===this.localReadGeneration&&selected===this.executionValue){this.localReadError=error instanceof Error?error.message:'Account stream reconciliation unavailable';if(selected?.data){selected.authenticated=false;selected.error=this.localReadError;selected.data={...selected.data,snapshot:{...selected.data.snapshot,ordersComplete:false}};this.draft.updateData(generation,selected.data);}this.publish();}}
   }
   disconnectLocalRead(){this.localReadGeneration++;this.localRead.disconnect();this.localReadError=null;const selected=this.executionValue;if(selected?.authenticated&&selected.data){selected.authenticated=false;selected.error='Local authenticated reads disconnected; showing last observed state';selected.data={...selected.data,snapshot:{...selected.data.snapshot,ordersComplete:false}};this.draft.updateData(this.draft.state.generation,selected.data);}this.publish();}
 

@@ -9,6 +9,7 @@ export interface WalletProvider {
 export interface WalletChoice{id:string;name:string;rdns:string}
 export interface WalletConnectionState{wallets:WalletChoice[];selected:string|null;owner:string|null;state:'idle'|'connecting'|'connected'|'disconnected'|'failed';message:string}
 interface Entry{choice:WalletChoice;provider:WalletProvider}
+const providerRequests=new WeakSet<WalletProvider>();
 const address=/^0x[0-9a-f]{40}$/i;
 const validProvider=(p:any):p is WalletProvider=>p&&typeof p.request==='function'&&typeof p.on==='function'&&typeof p.removeListener==='function';
 export class WalletConnection {
@@ -36,7 +37,7 @@ export class WalletConnection {
  private invalidate(message:string){this.generation++;this.cancelAttempt?.();this.owner=null;this.state='disconnected';this.message=message;this.notify();}
  async connect(id:string){
   if(this.dead)throw Error('Wallet connection is closed');if(this.pending)throw Error('A wallet approval is still open. Complete or reject it in your wallet.');
-  const entry=this.entries.get(id);if(!entry)throw Error('Choose an available wallet');
+  const entry=this.entries.get(id);if(!entry)throw Error('Choose an available wallet');if(providerRequests.has(entry.provider))throw Error('A wallet approval is still open. Complete or reject it in your wallet.');
   this.releaseProvider?.();this.releaseProvider=undefined;this.owner=null;this.selected=id;this.state='connecting';this.message='Approve the connection in your wallet.';const generation=++this.generation;
   let announcedOwner:string|undefined;
   const accountChanged=(value:unknown)=>{if(this.state==='connecting'&&generation===this.generation){announcedOwner=Array.isArray(value)&&typeof value[0]==='string'&&address.test(value[0])?value[0].toLowerCase():'';return;}this.invalidate('Wallet account changed. Connect again to review this account.');};
@@ -44,13 +45,13 @@ export class WalletConnection {
   const disconnected=()=>this.invalidate('Wallet disconnected. Reconnect to continue.');
   const handlers=[['accountsChanged',accountChanged],['chainChanged',chainChanged],['disconnect',disconnected]] as const;
   try{for(const [event,handler]of handlers)entry.provider.on(event,handler);}catch{for(const [event,handler]of handlers)try{entry.provider.removeListener(event,handler);}catch{}throw Error('This wallet does not support account-change notifications');}
-  this.releaseProvider=()=>{for(const [event,handler]of handlers)try{entry.provider.removeListener(event,handler);}catch{}};this.pending=true;this.notify();
+  this.releaseProvider=()=>{for(const [event,handler]of handlers)try{entry.provider.removeListener(event,handler);}catch{}};this.pending=true;providerRequests.add(entry.provider);this.notify();
   let timer:ReturnType<typeof setTimeout>|undefined;
   try{
    const result=await new Promise<unknown>((resolve,reject)=>{
     this.cancelAttempt=()=>reject(Error('Wallet selection changed; connect again.'));
     timer=setTimeout(()=>reject(Error('Wallet approval timed out. Complete or reject the open request in your wallet.')),this.timeoutMs);
-    Promise.resolve().then(()=>entry.provider.request({method:'eth_requestAccounts'})).then(resolve,reject).finally(()=>{this.pending=false;});
+    Promise.resolve().then(()=>{if(this.dead||generation!==this.generation)throw Error('Wallet connection changed');return entry.provider.request({method:'eth_requestAccounts'});}).then(resolve,reject).finally(()=>{this.pending=false;providerRequests.delete(entry.provider);});
    });
    if(this.dead||generation!==this.generation)throw Error('Wallet selection changed; connect again.');
    if(!Array.isArray(result)||!result.length||result.length>100||result.some(a=>typeof a!=='string'||!address.test(a)))throw Error('The wallet returned an invalid public account');

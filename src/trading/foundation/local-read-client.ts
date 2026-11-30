@@ -30,7 +30,7 @@ export class LocalReadClient {
  get allowUnprotectedEntries(){return this.connected&&this.profileValue==='testnet'&&this.unprotectedPolicy;}
  private profileValue:LocalServiceProfile='mainnet-read-only';
  get profile(){return this.profileValue;}
- private pairedReader?:{readAccounts(signal:AbortSignal):Promise<unknown>};private token='';private generation=0;private abort=new AbortController();private pending:Promise<LocalAccountRead[]>|null=null;
+ private pairedReader?:{readAccounts(signal:AbortSignal):Promise<unknown>;readEvents?(cursor:string,signal:AbortSignal):Promise<{cursor:string;changed:boolean}>};private token='';private generation=0;private abort=new AbortController();private pending:Promise<LocalAccountRead[]>|null=null;
  private entries:LocalAccountRead[]=[];private intents=new Map<string,LocalIntent>();private commandPending=false;
  get submitting(){return this.commandPending;}
  activeIntent(account:ExecutionAccount,base:string){return [...this.intents.values()].find(r=>r.scope===accountScope(account)&&(r.base===base||r.reservationKind==='unprotected-exclusive')&&r.status!=='rejected'&&(r.reservationKind==='unprotected-exclusive'&&!r.reconciledFlat||r.risk!==null||r.reduction&&!r.orderTerminal&&!r.reconciledFlat||r.status==='unknown'&&!r.reconciledFlat&&!r.modificationObserved&&!((r.operation==='cancel'||r.operation==='modify'||r.reduction)&&r.orderTerminal)));}
@@ -41,23 +41,23 @@ export class LocalReadClient {
  private mergeIntents(rows:LocalIntent[]){for(const r of rows){const old=this.intents.get(r.intentId);if(old&&(old.reservationKind!==r.reservationKind||old.entryAuthorization&&JSON.stringify(old.entryAuthorization)!==JSON.stringify(r.entryAuthorization)||old.scope!==r.scope||old.accountId!==r.accountId||old.base!==r.base||old.nativeMarketId!==undefined&&old.nativeMarketId!==r.nativeMarketId||old.operation!==undefined&&old.operation!==r.operation||old.orderId!=null&&old.orderId!==r.orderId||old.entryControl&&r.entryControl&&JSON.stringify(old.entryControl)!==JSON.stringify(r.entryControl)))throw Error('Local intent identity changed');}if(new Set([...this.intents.keys(),...rows.map(r=>r.intentId)]).size>10000)throw Error('Local intent capacity reached');for(let r of rows){const old=this.intents.get(r.intentId);r={...r,entryControl:r.entryControl??old?.entryControl};this.intents.set(r.intentId,old?.orderTerminal?{...r,orderTerminal:true,message:'Native order is terminal; check fills and position.'}:old?.modificationObserved?{...r,modificationObserved:true,message:'Reviewed modification was observed; refresh current order state.'}:r);}}
  private eventRelease?:()=>void;
  watchInvalidations(listener:()=>void){
-  this.eventRelease?.();if(this.pairedReader){const generation=this.generation;let dead=false;const timer=setInterval(()=>{if(!dead&&generation===this.generation)listener();},6000);const release=()=>{dead=true;clearInterval(timer);if(this.eventRelease===release)this.eventRelease=undefined;};this.eventRelease=release;return release;}if(!this.token)throw Error('Local account session is disconnected');
-  const abort=new AbortController(),generation=this.generation,profile=this.profileValue,token=this.token;
+  this.eventRelease?.();if(this.pairedReader&&!this.pairedReader.readEvents){const generation=this.generation;let dead=false;const timer=setInterval(()=>{if(!dead&&generation===this.generation)listener();},6000);const release=()=>{dead=true;clearInterval(timer);if(this.eventRelease===release)this.eventRelease=undefined;};this.eventRelease=release;return release;}if(!this.connected)throw Error('Local account session is disconnected');
+  const abort=new AbortController(),generation=this.generation,profile=this.profileValue,token=this.token,paired=this.pairedReader;
   let dead=false,timer:ReturnType<typeof setTimeout>|undefined,wake:(()=>void)|undefined;
   const delay=(ms:number)=>new Promise<void>(resolve=>{wake=resolve;timer=setTimeout(()=>{wake=undefined;resolve();},ms);});
   const release=()=>{if(dead)return;dead=true;abort.abort();clearTimeout(timer);wake?.();wake=undefined;if(this.eventRelease===release)this.eventRelease=undefined;};
   this.eventRelease=release;
-  void (async()=>{let cursor='',failures=0;while(!dead&&generation===this.generation){const started=Date.now();try{
-   const response=await this.fetcher.call(globalThis,`http://127.0.0.1:${profile==='testnet'?8789:8790}/v1/account-events?cursor=${encodeURIComponent(cursor)}`,{headers:{Authorization:`Bearer ${token}`},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(25000)])});
+  void (async()=>{let cursor='',failures=0,lastReconcile=Date.now();while(!dead&&generation===this.generation){const started=Date.now();try{
+   const response=paired?.readEvents?Response.json(await paired.readEvents(cursor,abort.signal)):await this.fetcher.call(globalThis,`http://127.0.0.1:${profile==='testnet'?8789:8790}/v1/account-events?cursor=${encodeURIComponent(cursor)}`,{headers:{Authorization:`Bearer ${token}`},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(25000)])});
    const {payload}=await readHistoryJson(response,abort.signal,1024,value=>{const v=value as any;if(!v||typeof v.cursor!=='string'||v.cursor.length>100||typeof v.changed!=='boolean')throw Error('Invalid account event cursor');return {cursor:v.cursor,changed:v.changed};});
    if(dead||generation!==this.generation)break;const initial=!cursor;cursor=payload.cursor;failures=0;
-   if(payload.changed&&!initial){await delay(6000);if(!dead&&generation===this.generation)listener();}else await delay(Math.max(0,1000-(Date.now()-started)));
-  }catch{if(dead||generation!==this.generation)break;failures=Math.min(failures+1,6);await delay(Math.min(30000,1000*2**(failures-1)));}}})().finally(release);
+   if(payload.changed&&!initial||paired&&Date.now()-lastReconcile>=30000){if(payload.changed&&!initial)await delay(6000);if(!dead&&generation===this.generation){lastReconcile=Date.now();listener();}}else await delay(Math.max(0,1000-(Date.now()-started)));
+  }catch{if(dead||generation!==this.generation)break;if(paired&&failures===0)listener();failures=Math.min(failures+1,6);await delay(Math.min(30000,1000*2**(failures-1)));}}})().finally(release);
   return release;
  }
  constructor(private readonly fetcher:typeof fetch=fetch){}
  get connected(){return Boolean(this.token||this.pairedReader);}
- async connectPaired(reader:{readAccounts(signal:AbortSignal):Promise<unknown>}){this.disconnect();this.profileValue='mainnet-read-only';this.pairedReader=reader;const generation=this.generation;try{return await this.refresh();}catch(error){if(generation===this.generation)this.disconnect();throw error;}}
+ async connectPaired(reader:{readAccounts(signal:AbortSignal):Promise<unknown>;readEvents?(cursor:string,signal:AbortSignal):Promise<{cursor:string;changed:boolean}>}){this.disconnect();this.profileValue='mainnet-read-only';this.pairedReader=reader;const generation=this.generation;try{return await this.refresh();}catch(error){if(generation===this.generation)this.disconnect();throw error;}}
  get accounts(){return this.entries.map(entry=>structuredClone(entry));}
  async connect(token:string,profile:LocalServiceProfile='mainnet-read-only'){if(!['mainnet-read-only','testnet'].includes(profile))throw Error('Unknown local service profile');if(token.length<32||token.length>512)throw Error('Enter the local service session token (32–512 characters)');this.disconnect();this.profileValue=profile;this.token=token;const generation=this.generation;try{return await this.refresh();}catch(error){if(generation===this.generation)this.disconnect();throw error;}}
  refresh(){
