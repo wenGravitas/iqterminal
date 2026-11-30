@@ -1,7 +1,7 @@
 import { button, field } from './ui';
 import { MarketPicker } from '../market-picker';
 import { marketName } from '../markets';
-import { TICKER_COLUMNS, SOUNDS, defaultTiers, validateTiers, type TickerConfig, type Tier as ConfigTier, type TickerUnit } from './model';
+import { TICKER_COLUMNS,tickerColumns,tickerUnits, SOUNDS, defaultTiers, validateTiers, type TickerConfig, type Tier as ConfigTier, type TickerUnit } from './model';
 import type { Notifications } from '../notifications';
 import { tradeRow, tradeText } from './presentation';
 import { getDisplayTimezone } from '../timezone';
@@ -26,27 +26,28 @@ export class TickerSettings {
   }
   private select(parent: HTMLElement, name: string, values: string[], current: string, change: (v: string)=>void) { const s = document.createElement('select'); for (const v of values) s.add(new Option(v,v)); s.value=current; s.onchange=()=>change(s.value); field(parent,name,s); return s; }
   private render() {
-    this.fields.replaceChildren(); const c=this.draft;
+    this.fields.replaceChildren(); const c=this.draft,units=tickerUnits(c.instrument);
     const filters=document.createElement('div');filters.className='ticker-filter-strip';this.fields.append(filters);
     this.input(filters,'Minimum displayed size','displayMinimum',c.displayMinimum,'number',v=>c.displayMinimum=v);
-    this.select(filters,'Size filter unit',['BTC','USDT'],c.displayUnit,v=>c.displayUnit=v as TickerUnit);
+    this.select(filters,'Size filter unit',[units.base,units.quote],c.displayUnit,v=>c.displayUnit=v as TickerUnit);
     this.select(filters,'Aggressor side',['both','buy','sell','unknown'],c.side,v=>c.side=v as TickerConfig['side']);
     this.input(filters,'Mute this ticker','muted',c.muted,'checkbox',v=>c.muted=v);
     const hint=document.createElement('p'); hint.className='footprint-settings-hint'; hint.textContent='Size and side filters apply to rows and live alerts. Unknown side shows ?. Reported prints may aggregate executions.'; this.fields.append(hint);
     const columns=document.createElement('fieldset');columns.className='ticker-column-options';const legend=document.createElement('legend');legend.textContent='Display columns';columns.append(legend);
     const time=this.input(columns,'Time (display zone, required)','time',true,'checkbox');time.disabled=true;
-    for(const col of TICKER_COLUMNS)this.input(columns,col.label+' column',col.id,c.columns.includes(col.id),'checkbox',enabled=>{c.columns=TICKER_COLUMNS.filter(item=>item.id===col.id?enabled:c.columns.includes(item.id)).map(item=>item.id);});
+    for(const col of tickerColumns(c))this.input(columns,col.label+' column',col.id,c.columns.includes(col.id),'checkbox',enabled=>{c.columns=TICKER_COLUMNS.filter(item=>item.id===col.id?enabled:c.columns.includes(item.id)).map(item=>item.id);});
     this.fields.append(columns);
     const bars=document.createElement('fieldset');bars.className='ticker-histogram-options';const barsTitle=document.createElement('legend');barsTitle.textContent='Background volume bars';bars.append(barsTitle);
     this.input(bars,'Show volume bars','histogram',c.histogram,'checkbox',v=>c.histogram=v);
     const window=this.input(bars,'Scale window (seconds)','histogramSeconds',c.histogramSeconds,'number',v=>c.histogramSeconds=v);window.min='5';window.max='300';window.step='1';
     const opacity=this.input(bars,'Bar opacity (%)','histogramOpacity',c.histogramOpacity*100,'number',v=>c.histogramOpacity=v/100);opacity.max='60';opacity.step='1';
-    const barHint=document.createElement('small');barHint.textContent='Sell bars enter from left; buy bars from right. Shared linear maximum from all selected-market prints in the window, up to 500 retained; follows the global display currency when enabled, otherwise the BTC/USDT filter unit. Pause freezes the scale.';bars.append(barHint);this.fields.append(bars);
-    this.scope=button(`Tier scope: ${c.scope.map(marketName).join(' · ') || 'none'}`,()=>this.picker.open(c.scope,{multiple:true,capability:'executions',apply:ids=>{c.scope=ids;this.scope.textContent=`Tier scope: ${ids.map(marketName).join(' · ') || 'none'}`;}})); this.scope.className='ticker-scope'; this.fields.append(this.scope);
-    const scopeHint=document.createElement('small'); scopeHint.textContent='Ladder scope intersects ticker markets. Adding a market does not change this scope.'; this.fields.append(scopeHint);
+    const barHint=document.createElement('small');barHint.textContent='Sell bars enter from left; buy bars from right. Shared linear maximum from all selected-market prints in the window, up to 500 retained; follows the global display currency when enabled, otherwise the selected base/quote filter unit. Pause freezes the scale.';bars.append(barHint);this.fields.append(bars);
+    if(c.instrument){this.input(this.fields,`Apply ladder to ${c.instrument.name} ${c.instrument.product}`,'nativeScope',c.scope.includes(c.markets[0]),'checkbox',enabled=>c.scope=enabled?[...c.markets]:[]);}
+    else {this.scope=button(`Tier scope: ${c.scope.map(marketName).join(' · ') || 'none'}`,()=>this.picker.open(c.scope,{multiple:true,capability:'executions',apply:ids=>{c.scope=ids;this.scope.textContent=`Tier scope: ${ids.map(marketName).join(' · ') || 'none'}`;}}));this.scope.className='ticker-scope';this.fields.append(this.scope);}
+    const scopeHint=document.createElement('small');scopeHint.textContent=c.instrument?'Ladder applies only to this exact native market. Spot and perpetual scopes are separate.':'Ladder scope intersects ticker markets. Adding a market does not change this scope.';this.fields.append(scopeHint);
     const heading=document.createElement('div');heading.className='ticker-tier-heading';const title=document.createElement('h3');title.textContent='Size tiers';heading.append(title);
     this.ladderUnit=c.tiers[0].unit;
-    this.select(heading,'Ladder unit',['USDT','BTC'],this.ladderUnit,v=>{this.ladderUnit=v as TickerUnit;for(const t of c.tiers)t.unit=this.ladderUnit;});
+    this.select(heading,'Ladder unit',[units.quote,units.base],this.ladderUnit,v=>{this.ladderUnit=v as TickerUnit;for(const t of c.tiers)t.unit=this.ladderUnit;});
     this.addTier=button('+ Add tier',()=>{if(c.tiers.length>=12)return;c.tiers.push({...defaultTiers()[0],id:crypto.randomUUID(),name:'New tier',minimum:Math.max(0,...c.tiers.map(t=>t.minimum))+1,unit:this.ladderUnit});this.renderTiers();this.tiers.querySelector<HTMLInputElement>('tbody tr:last-child input[data-key=name]')?.focus();});heading.append(this.addTier);this.fields.append(heading);
     this.tiers=document.createElement('div'); this.tiers.className='ticker-tiers'; this.fields.append(this.tiers); this.renderTiers();
     const rule=document.createElement('small');rule.className='ticker-tier-rule';rule.textContent='Highest matching minimum wins · thresholds are inclusive · Apply saves changes';this.fields.append(rule,this.preview);
@@ -82,6 +83,6 @@ export class TickerSettings {
   }
   private valid() { if(!Number.isInteger(this.draft.histogramSeconds)||this.draft.histogramSeconds<5||this.draft.histogramSeconds>300)throw new Error('Bar scale window must be 5–300 whole seconds.');if(!Number.isFinite(this.draft.histogramOpacity)||this.draft.histogramOpacity<0||this.draft.histogramOpacity>.6)throw new Error('Bar opacity must be 0–60%.'); const tiers=validateTiers(this.draft.tiers,this.draft.instrument); if(!Number.isFinite(this.draft.displayMinimum)||this.draft.displayMinimum<0||this.draft.displayMinimum>1e12)throw new Error('Display minimum must be between zero and 1 trillion.'); return tiers; }
   private commit(){try{this.draft.tiers=this.valid();this.apply(this.draft);this.element.close();}catch(e){this.error.textContent=e instanceof Error?e.message:String(e);}}
-  private async test(tier: Tier){try{this.valid();this.error.textContent='Test preview only · not a live trade';const quantity=tier.unit==='BTC'?Math.max(tier.minimum,.01):Math.max(tier.minimum,1000)/83000;const record={execution:{venue:'binance' as const,market:'perpetual' as const,nativeSymbol:'BTCUSDT',granularity:'aggregate-trade' as const,executionId:'test',timeMs:Date.now(),eventTimeMs:Date.now(),price:83000,quantity,side:'buy' as const},receivedAt:Date.now(),tier,notify:false};const table=document.createElement('table');table.append(tradeRow(record,true,getDisplayTimezone()));this.preview.replaceChildren(table);const message=await this.notifications.test({eventId:crypto.randomUUID(),ruleId:`${this.owner()}:preview`,owner:this.owner(),timeMs:Date.now(),fresh:true,title:`Test: ${tier.name}`,text:tradeText(record),sound:tier.sound,volume:tier.volume,toast:tier.toast});this.error.textContent=`Test preview only · ${message}`;}catch(e){this.error.textContent=e instanceof Error?e.message:String(e);}}
+  private async test(tier: Tier){try{this.valid();this.error.textContent='Test preview only · not a live trade';const units=tickerUnits(this.draft.instrument),m=this.draft.instrument;const quantity=tier.unit===units.base?Math.max(tier.minimum,.01):Math.max(tier.minimum,1000)/83000;const record={execution:{venue:m?.venue??'binance',market:m?.product??'perpetual',nativeSymbol:m?.native??'BTCUSDT',...(m?{instrumentId:m.id,base:m.base,quote:m.quote,settlement:m.settlement}:{}),granularity:(m?'individual-trade':'aggregate-trade') as import('../feed/footprint').NormalizedExecution['granularity'],executionId:'test',timeMs:Date.now(),eventTimeMs:Date.now(),price:83000,quantity,side:'buy' as const},receivedAt:Date.now(),tier,notify:false};const table=document.createElement('table');table.append(tradeRow(record,true,getDisplayTimezone()));this.preview.replaceChildren(table);const message=await this.notifications.test({eventId:crypto.randomUUID(),ruleId:`${this.owner()}:preview`,owner:this.owner(),timeMs:Date.now(),fresh:true,title:`Test: ${tier.name}`,text:tradeText(record),sound:tier.sound,volume:tier.volume,toast:tier.toast});this.error.textContent=`Test preview only · ${message}`;}catch(e){this.error.textContent=e instanceof Error?e.message:String(e);}}
   dispose(){this.picker.dispose();if(this.element.open)this.element.close();this.element.remove();}
 }

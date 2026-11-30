@@ -1,4 +1,4 @@
-import {validListing,listingLabel,type Listing} from '../market-identity';
+import {validListing,listingLabel,venueName,type Listing} from '../market-identity';
 import { marketName,executionMarkets } from '../markets';
 import type { ConnectionKey, Status } from '../feed/protocol';
 import type { NormalizedExecution } from '../feed/footprint';
@@ -77,6 +77,9 @@ export function tradeSize(e: NormalizedExecution, unit: TickerUnit) {
  const base=e.base??(legacy?'BTC':undefined),quote=e.quote??(legacy?'USDT':undefined);
  return unit===base?e.quantity:unit===quote?(e.instrumentId&&e.quoteNotionalText!==undefined?Number(e.quoteNotionalText):e.quantity*e.price):NaN;
 }
+export function executionUnits(e:NormalizedExecution){return e.instrumentId||e.venue==='lighter'?{base:e.base??'unknown-base',quote:e.quote??'unknown-quote'}:{base:e.base??'BTC',quote:e.quote??(e.venue==='hyperliquid'?'USD':'USDT')};}
+export function executionMarketLabel(e:NormalizedExecution){const units=executionUnits(e);return e.instrumentId?`${venueName(e.venue)} · ${units.base}/${units.quote} · ${e.market==='spot'?'Spot':'Perpetual'}`:marketName(`${e.venue}:${e.market}`);}
+export function tickerColumns(config:TickerConfig){const units=tickerUnits(config.instrument);return TICKER_COLUMNS.map(column=>({...column,...(column.id==='price'?{title:`Price ${units.quote}`,label:'Price'}:column.id==='quantity'?{title:`Size ${units.base}`,label:`Size ${units.base}`}:column.id==='notional'?{title:`Notional ${units.quote}`,label:`Notional ${units.quote}`}:{})}));}
 export function tickerExecutionKey(e:NormalizedExecution){return (e.instrumentId??`${e.venue}:${e.market}`) as ConnectionKey;}
 export function tickerExecutionMatches(e:NormalizedExecution,config:TickerConfig){
  const m=config.instrument;

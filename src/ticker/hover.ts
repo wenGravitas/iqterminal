@@ -8,6 +8,7 @@ export interface ExecutionHoverTarget {
 }
 
 export function executionMatchesSeries(execution: NormalizedExecution, series: CanonicalSeries) {
+  if(execution.instrumentId)return execution.instrumentId===series.instrument?.id&&execution.venue===series.venue&&execution.market===series.market&&execution.nativeSymbol===series.instrument.native&&execution.base===series.instrument.base&&execution.quote===series.instrument.quote&&execution.settlement===series.instrument.settlement;
   return instrumentKey(execution) === instrumentKey(series) && execution.nativeSymbol === instrumentOf(series).native;
 }
 

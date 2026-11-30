@@ -1,0 +1,100 @@
+{
+  "checkedAt": "2026-11-30T06:58:40.469Z",
+  "mode": "genuine public mainnet; no fixture transport",
+  "settings": {
+    "version": 1,
+    "instrument": {
+      "venue": "lighter",
+      "product": "perpetual",
+      "sector": "Other",
+      "native": "0",
+      "base": "ETH",
+      "quote": "USD",
+      "settlement": "USDC",
+      "name": "ETH",
+      "status": "active",
+      "quantityDecimals": 4,
+      "tickSize": 0.01,
+      "deployer": "lighter",
+      "id": "lighter:perpetual:0:USDC"
+    },
+    "columns": [
+      "venueIcon",
+      "venue",
+      "marketType",
+      "side",
+      "price",
+      "quantity",
+      "notional"
+    ],
+    "markets": [
+      "lighter:perpetual:0:USDC"
+    ],
+    "scope": [
+      "lighter:perpetual:0:USDC"
+    ],
+    "tiers": [
+      {
+        "id": "tier-0",
+        "name": "Small",
+        "minimum": 0,
+        "unit": "USD",
+        "buyColor": "#426b4a",
+        "sellColor": "#79534e",
+        "bold": false,
+        "pulse": false,
+        "sound": "silent",
+        "volume": 0.5,
+        "toast": false
+      },
+      {
+        "id": "tier-1",
+        "name": "Large",
+        "minimum": 100000,
+        "unit": "USD",
+        "buyColor": "#65b873",
+        "sellColor": "#d17872",
+        "bold": true,
+        "pulse": false,
+        "sound": "silent",
+        "volume": 0.5,
+        "toast": false
+      },
+      {
+        "id": "tier-2",
+        "name": "Very large",
+        "minimum": 1000000,
+        "unit": "USD",
+        "buyColor": "#85d894",
+        "sellColor": "#e8a29c",
+        "bold": true,
+        "pulse": true,
+        "sound": "silent",
+        "volume": 0.5,
+        "toast": false
+      }
+    ],
+    "displayMinimum": 0,
+    "displayUnit": "USD",
+    "side": "both",
+    "muted": true,
+    "histogram": true,
+    "histogramSeconds": 60,
+    "histogramOpacity": 0.18
+  },
+  "retained": 2,
+  "paused": false,
+  "visible": true,
+  "draws": 17,
+  "generation": 1,
+  "rows": [
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015778860",
+      "text": "09:58:39.953LighterPerpS1672.440.0343 ETH57.364692 USD"
+    },
+    {
+      "id": "lighter:perpetual:0:USDC:trade:43015778849",
+      "text": "09:58:39.215LighterPerpB1672.590.0005 ETH0.836295 USD"
+    }
+  ]
+}

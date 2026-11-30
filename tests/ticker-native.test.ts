@@ -52,3 +52,10 @@ it('rebinds native financial identity changes while retaining bindings for displ
  service.update('native',{instrument:{...instrument,name:'Ethereum',tickSize:.01},displayMinimum:123},1);expect(subscriptions).toBe(1);expect(releases).toBe(0);
  service.update('native',{instrument:{...instrument,base:'BTC',name:'BTC'}},2);expect(subscriptions).toBe(2);expect(releases).toBe(1);const count=service.diagnostics().publishedRecords;callback!([execution],{state:'live',message:'wrong old base',lastUpdate:now},now-1);service.flush();expect(service.diagnostics().publishedRecords).toBe(count);service.dispose();
 });
+
+it('labels native prints, columns and drawing rays in the actual base and quote currencies',async()=>{
+ const {tradeText}=await import('../src/ticker/presentation');const {executionRayLabel}=await import('../src/ticker/execution-drawing');const {tickerColumns}=await import('../src/ticker/model');const {executionMatchesSeries}=await import('../src/ticker/hover');const record={execution,notify:false,receivedAt:now,tier:null};
+ expect(tradeText(record)).toContain('Lighter');expect(tradeText(record)).toContain('2.5 ETH');expect(tradeText(record)).toContain('250.025 USD');expect(tradeText(record)).not.toContain('USDT');
+ expect(executionRayLabel(execution)).toContain('2.5 ETH @ 100.01 USD');expect(JSON.stringify(tickerColumns(tickerConfig({instrument})))).toContain('ETH');
+ const series={venue:'lighter' as const,market:'perpetual' as const,interval:'1m' as const,instrument};expect(executionMatchesSeries(execution,series)).toBe(true);expect(executionMatchesSeries(execution,{...series,instrument:{...instrument,base:'BTC'}})).toBe(false);expect(executionMatchesSeries(execution,{...series,market:'spot'})).toBe(false);
+});

@@ -1,3 +1,4 @@
+import {executionUnits,executionMarketLabel} from './ticker/model';
 import { matrixDetailValue, matrixExactPrice } from './depth-matrix-presentation';
 import type { DepthMatrixColumn, MatrixCoverage, MatrixRow } from './feed/depth-matrix';
 import type { ClassifiedTrade } from './ticker/model';
@@ -45,17 +46,17 @@ export function renderDepthMatrixCard(element: HTMLElement, data: { low: string;
 
 export interface TickerCardContext { timezone: string; units: QuantityCurrency; paused: boolean; histogram?: { maximum: number; seconds: number; start: number } }
 export function renderTickerCard(element: HTMLElement, record: ClassifiedTrade, context: TickerCardContext) {
-  const execution = record.execution, quoteUnit = instrumentOf(execution).quote;
+  const execution = record.execution,units=executionUnits(execution),quoteUnit=units.quote;
   const header = node('div', 'positioning-tooltip-header'); header.append(node('span', '', formatCalendarDate(execution.timeMs, context.timezone)), node('span', '', formatTickerTime(execution.timeMs, context.timezone)));
   const direction = execution.side === 'buy' ? 'positive' : execution.side === 'sell' ? 'negative' : '';
   const heading = node('div', 'positioning-tooltip-heading'); heading.append(node('strong', '', 'Trade Ticker'), node('strong', `positioning-tooltip-value ${direction}`, execution.side === 'unknown' ? 'Unknown side' : execution.side === 'buy' ? 'Buy' : 'Sell'));
-  const source = node('div', 'positioning-tooltip-muted positioning-tooltip-status', marketName(`${execution.venue}:${execution.market}`));
+  const source = node('div', 'positioning-tooltip-muted positioning-tooltip-status', executionMarketLabel(execution));
   const rows = node('div', 'positioning-tooltip-sources');
-  rows.append(metric('Price', `${number(execution.price, 2)} ${quoteUnit}`));
-  const base = `${number(execution.quantity, 8)} BTC`, quote = `${number(execution.quantity * execution.price, 2)} ${quoteUnit}`;
+  rows.append(metric('Price', `${execution.instrumentId?execution.priceText??String(execution.price):number(execution.price,2)} ${quoteUnit}`));
+  const base = `${execution.instrumentId?execution.quantityText??String(execution.quantity):number(execution.quantity,8)} ${units.base}`, quote = `${execution.instrumentId?execution.quoteNotionalText??String(execution.quantity*execution.price):number(execution.quantity*execution.price,2)} ${quoteUnit}`;
   rows.append(metric('Size', context.units === 'btc' ? base : quote, context.units === 'btc' ? quote : base, direction));
   if (record.tier) rows.append(metric('Tier', record.tier.name));
-  if (context.histogram) rows.append(metric(`${context.histogram.seconds}s bar scale`, `${number(context.histogram.maximum, context.units === 'btc' ? 8 : 2)} ${context.units === 'btc' ? 'BTC' : quoteUnit}`, `${context.paused ? 'Frozen' : 'Rolling maximum'}${execution.timeMs < context.histogram.start ? ' · older visible print included' : ''}`));
+  if (context.histogram) rows.append(metric(`${context.histogram.seconds}s bar scale`, `${number(context.histogram.maximum, context.units === 'btc' ? 8 : 2)} ${context.units === 'btc' ? units.base : quoteUnit}`, `${context.paused ? 'Frozen' : 'Rolling maximum'}${execution.timeMs < context.histogram.start ? ' · older visible print included' : ''}`));
   const footer = node('div', 'positioning-tooltip-total positioning-tooltip-muted', `${context.timezone} · ${execution.granularity} (reported print)`);
   const hint = node('div', 'positioning-tooltip-status positioning-tooltip-muted', 'Hover previews matching charts. Double-click or Enter saves a ray.');
   element.replaceChildren(header, heading, source, rows, footer, hint);

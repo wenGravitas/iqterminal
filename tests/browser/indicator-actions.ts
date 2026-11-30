@@ -1,3 +1,5 @@
+import {instruments} from '../../src/feed/protocol';
+import {listingId,type MarketVenue,type Product} from '../../src/market-identity';
 import { expect, type Locator } from '@playwright/test';
 export async function expectHeatmapLiveQuiet(panel: Locator) {
   const notice = panel.locator('.heatmap-notice');
@@ -25,6 +27,8 @@ export async function setUnits(panel: Locator, value: string) {
 }
 export async function chooseChartMarket(panel: Locator, label: string) {
   await panel.getByRole('button',{name:'Chart market',exact:true}).click();
-  const picker=panel.locator('.market-picker');await picker.getByRole('radio',{name:label,exact:true}).check();
-  await picker.getByRole('button',{name:'Apply',exact:true}).click();
+  const entry=Object.entries(instruments).find(([,info])=>info.label===label);if(!entry)throw Error(`Unknown fixture chart market: ${label}`);
+  const [venue,product]=entry[0].split(':') as [MarketVenue,Product],info=entry[1],picker=panel.locator('.chart-market-picker');
+  await picker.getByRole('combobox',{name:'Search chart markets',exact:true}).fill(info.native);
+  await picker.locator(`[data-market-id="${listingId({venue,product,native:info.native,settlement:info.settlement})}"] .chart-market-pick`).click();
 }
