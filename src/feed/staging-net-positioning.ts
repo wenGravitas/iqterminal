@@ -53,32 +53,40 @@ export class StagingNetPositioningService {
   }
   private async historyPage(){
     const step=3*60*60_000;
+    const now=this.now();
+    const jobs=new Map<string,{id:string;sub:Subscription;method:PositioningMethod;from:number;to:number;key:string}>();
     for(const [id,view]of this.viewports){const sub=this.subscriptions.get(id);if(!sub)continue;
-      for(const method of sub.request.methods)for(let from=Math.floor(view.from/step)*step;from<view.to;from+=step){
-        const to=from+step;if(to>this.now()||from>=this.now()-MAX_RANGE_MS)continue;
-        const key=JSON.stringify([method,sub.request.venues,from,to]);const cached=this.pages.get(key);
-        if(cached||this.completed.has(key))continue;
-        this.activeRange={method,venues:sub.request.venues,from,to};let expired=false;
-        const abort=this.activeAbort=new AbortController(),timer=setTimeout(()=>{expired=true;abort.abort();},12000);
-        try{
-          const params=new URLSearchParams({from:String(from),to:String(to),method,venues:sub.request.venues.join(',')});this.stats.requests++;
-          const response=await this.request(`/market-data/v1/net-positioning?${params}`,{signal:abort.signal});const body=await response.json();
-          if(abort.signal.aborted){if(expired)throw Error('Positioning history request timed out; retaining data and retrying.');return true;}
-          if(!response.ok)throw Error('Positioning history is busy or unavailable; retaining data and retrying.');
-          const payload=parsePayload(body,method,sub.request.venues,from,to);
-          if(!isRecord(body)||!Array.isArray(body.intervals)||body.intervals.length!==payload.intervals.length||payload.intervals.length>MAX_INTERVALS)throw Error('Positioning history contains invalid observations or exceeds its page limit.');
-          if(payload.intervals.some(row=>!sub.request.venues.includes(row.venue)||row.endTimeMs<from||row.endTimeMs>=to||row.market!=='perpetual'))throw Error('Positioning history returned a mismatched interval or source.');
-          if(payload.truncated)throw Error('Positioning history page exceeded coverage capacity; retained data is incomplete.');
-          if(this.dead||!this.enabled)return;
-          this.stats.rowsReceived+=payload.intervals.length;
-          this.completed.add(key);while(this.completed.size>256)this.completed.delete(this.completed.values().next().value!);
-          const size=JSON.stringify(payload).length*2;this.pageBytes+=size-(this.pageSizes.get(key)??0);this.pageSizes.set(key,size);this.pages.set(key,payload);
-          while(this.pages.size>128||this.pageBytes>32*1024*1024){const first=this.pages.keys().next().value!;this.pageBytes-=this.pageSizes.get(first)!;this.pageSizes.delete(first);this.pages.delete(first);}
-          for(const [consumer,range]of this.viewports){const wanted=this.subscriptions.get(consumer);if(wanted?.request.methods.includes(method)&&JSON.stringify(wanted.request.venues)===JSON.stringify(sub.request.venues)&&range.from<to&&range.to>from)this.emit({type:'net-positioning-patch',ids:[consumer],payload,intervals:payload.intervals});}
-          return true;
-        }catch(error){if(abort.signal.aborted&&!expired)return true;throw error;}finally{clearTimeout(timer);if(this.activeAbort===abort){this.activeAbort=undefined;this.activeRange=undefined;}}
+      for(const method of sub.request.methods){
+        for(let to=Math.ceil(view.to/step)*step;to>view.from;to-=step){
+          const from=to-step;if(to>now||from>=now-MAX_RANGE_MS)continue;
+          const key=JSON.stringify([method,sub.request.venues,from,to]);
+          if(this.pages.has(key)||this.completed.has(key)||jobs.has(key))continue;
+          jobs.set(key,{id,sub,method,from,to,key});
+        }
       }
     }
+    const job=[...jobs.values()].sort((a,b)=>b.to-a.to||b.from-a.from||a.method.localeCompare(b.method)||a.sub.request.venues.join(',').localeCompare(b.sub.request.venues.join(','))||a.id.localeCompare(b.id))[0];
+    if(!job)return false;
+    const {sub,method,from,to,key}=job;
+    this.activeRange={method,venues:sub.request.venues,from,to};let expired=false;
+    const abort=this.activeAbort=new AbortController(),timer=setTimeout(()=>{expired=true;abort.abort();},12000);
+    try{
+      const params=new URLSearchParams({from:String(from),to:String(to),method,venues:sub.request.venues.join(',')});this.stats.requests++;
+      const response=await this.request(`/market-data/v1/net-positioning?${params}`,{signal:abort.signal});const body=await response.json();
+      if(abort.signal.aborted){if(expired)throw Error('Positioning history request timed out; retaining data and retrying.');return true;}
+      if(!response.ok)throw Error('Positioning history is busy or unavailable; retaining data and retrying.');
+      const payload=parsePayload(body,method,sub.request.venues,from,to);
+      if(!isRecord(body)||!Array.isArray(body.intervals)||body.intervals.length!==payload.intervals.length||payload.intervals.length>MAX_INTERVALS)throw Error('Positioning history contains invalid observations or exceeds its page limit.');
+      if(payload.intervals.some(row=>!sub.request.venues.includes(row.venue)||row.endTimeMs<from||row.endTimeMs>=to||row.market!=='perpetual'))throw Error('Positioning history returned a mismatched interval or source.');
+      if(payload.truncated)throw Error('Positioning history page exceeded coverage capacity; retained data is incomplete.');
+      if(this.dead||!this.enabled)return;
+      this.stats.rowsReceived+=payload.intervals.length;
+      this.completed.add(key);while(this.completed.size>256)this.completed.delete(this.completed.values().next().value!);
+      const size=JSON.stringify(payload).length*2;this.pageBytes+=size-(this.pageSizes.get(key)??0);this.pageSizes.set(key,size);this.pages.set(key,payload);
+      while(this.pages.size>128||this.pageBytes>32*1024*1024){const first=this.pages.keys().next().value!;this.pageBytes-=this.pageSizes.get(first)!;this.pageSizes.delete(first);this.pages.delete(first);}
+      for(const [consumer,range]of this.viewports){const wanted=this.subscriptions.get(consumer);if(wanted?.request.methods.includes(method)&&JSON.stringify(wanted.request.venues)===JSON.stringify(sub.request.venues)&&range.from<to&&range.to>from)this.emit({type:'net-positioning-patch',ids:[consumer],payload,intervals:payload.intervals});}
+      return true;
+    }catch(error){if(abort.signal.aborted&&!expired)return true;throw error;}finally{clearTimeout(timer);if(this.activeAbort===abort){this.activeAbort=undefined;this.activeRange=undefined;}}
   }
   private pollQueued = false;
   private dead = false;

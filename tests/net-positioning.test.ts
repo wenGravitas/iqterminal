@@ -152,6 +152,18 @@ describe('StagingNetPositioningService', () => {
 
 describe('viewport positioning history',()=>{
  afterEach(()=>vi.useRealTimers());
+ it('loads missing history pages from the newest visible interval back toward older data',async()=>{
+  vi.useFakeTimers();const queries:URL[]=[];
+  const request=vi.fn(async(input:any)=>{const u=new URL(String(input),'http://localhost');queries.push(u);const to=Number(u.searchParams.get('to'));return new Response(JSON.stringify(payload([observation(to-30000)],to,['binance'])));});
+  const service=new StagingNetPositioningService(()=>{},true,request as typeof fetch,()=>base);
+  service.subscribe('chart',{methods:['price-oi'],venues:['binance']});
+  service.viewport('chart',base-20*60*minute,base-8*60*minute);
+  await vi.advanceTimersByTimeAsync(6000);
+  const history=queries.filter(query=>Number(query.searchParams.get('to'))<base-4*60*minute).map(query=>Number(query.searchParams.get('to')));
+  expect(history.length).toBeGreaterThanOrEqual(3);
+  expect(history).toEqual([...history].sort((a,b)=>b-a));
+  service.dispose();expect(vi.getTimerCount()).toBe(0);
+ });
  it('pages an older viewport once across matching consumers with bounded serialized reads',async()=>{
   vi.useFakeTimers();const queries:URL[]=[],events:any[]=[];let active=0,maximum=0;
   const request=vi.fn(async(input:any)=>{active++;maximum=Math.max(maximum,active);const u=new URL(String(input),'http://localhost');queries.push(u);await Promise.resolve();active--;return new Response(JSON.stringify(payload([observation(Number(u.searchParams.get('to'))-30000)],Number(u.searchParams.get('to')),['binance'])));});
