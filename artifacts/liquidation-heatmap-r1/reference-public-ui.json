@@ -1,0 +1,1159 @@
+{
+  "kind": "public-reference-headless-Pi-observation",
+  "text": "Main\nBTCUSDT.P 1m\nBTCUSDT.P\n1m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 89.5M · 10X 78.8M · 25X 64.4M · 50X 48.0M · 75X 30.2M · 100X 22.7M · Total 333.6M\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 1m · Bybit\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nLondon\n4h 16m\n12:43:58\nUTC\n%\nlog\nauto",
+  "requests": [
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/api/market/sources-all",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 597,
+        "responseBodySize": 1303,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/api/orderflow/registry",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 597,
+        "responseBodySize": 102443,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/ex/map.json",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 587,
+        "responseBodySize": 3292,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/tv/coins.json",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 591,
+        "responseBodySize": 5975,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/tv/map.json",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 587,
+        "responseBodySize": 289191,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/bandz/Bandz-Intraday.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 603,
+        "responseBodySize": 70799,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/api/orderflow/venues",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 593,
+        "responseBodySize": 34727,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://dmcharts.com/pine-mcp/.well-known/oauth-protected-resource",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 659,
+        "responseBodySize": 533,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/api/orderflow/last-bars",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 633,
+        "responseBodySize": 13378,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/econ/events",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 575,
+        "responseBodySize": 41355,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/pepperstone/health",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 589,
+        "responseBodySize": 34979,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/fxcom/health",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 577,
+        "responseBodySize": 1967,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/icmarkets/health",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 585,
+        "responseBodySize": 24308,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/mt5/health",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 573,
+        "responseBodySize": 7385,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/india/health",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 577,
+        "responseBodySize": 577,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/cryptocap/health",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 585,
+        "responseBodySize": 879,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/blackbull/health",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 585,
+        "responseBodySize": 43591,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/vantage/health",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 581,
+        "responseBodySize": 23717,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/forex/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 598,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/bse/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 575,
+        "responseBodySize": 4615,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/stocks/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 581,
+        "responseBodySize": 295,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/szse/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 577,
+        "responseBodySize": 38649,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://api.bybit.com/v5/market/time",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 621,
+        "responseBodySize": 549,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/krx/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 575,
+        "responseBodySize": 70281,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/sse/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 575,
+        "responseBodySize": 48506,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/pepperstone/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 591,
+        "responseBodySize": 24533,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/fxcom/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 1496,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/icmarkets/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 587,
+        "responseBodySize": 143982,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/india/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 33655,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/cryptocap/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 587,
+        "responseBodySize": 735,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/blackbull/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 587,
+        "responseBodySize": 35400,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/vantage/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 583,
+        "responseBodySize": 25583,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/mt5/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 575,
+        "responseBodySize": 5928,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/api/orderflow/candles",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 642,
+        "responseBodySize": 39534,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://api.bybit.com/v5/market/kline",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 630,
+        "responseBodySize": 799,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/optchart/symbols",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 585,
+        "responseBodySize": 297997,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://api.bybit.com/v5/market/kline",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 632,
+        "responseBodySize": 19966,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/BTC.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 287,
+        "responseBodySize": -904,
+        "responseHeadersSize": 904
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/ETH.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 767,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/SOL.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 1087,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/HYPE.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 581,
+        "responseBodySize": 736,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/XRP.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 597,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/LIT.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 1111,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/DOGE.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 581,
+        "responseBodySize": 11604,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/LINK.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 581,
+        "responseBodySize": 602,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/BNB.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 834,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/logos/SUI.svg",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 579,
+        "responseBodySize": 875,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/bandz/Bandz-Sessions.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 603,
+        "responseBodySize": 86237,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/api/orderflow/spot-pairs",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 601,
+        "responseBodySize": 80193,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/api/orderflow/candles",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 633,
+        "responseBodySize": 1069525,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/alert-relay/state",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 637,
+        "responseBodySize": 408,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/optchart/bars",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 634,
+        "responseBodySize": 415,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/optchart/bars",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 634,
+        "responseBodySize": 410,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/bandz/Bandz-SMT.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 593,
+        "responseBodySize": 78930,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://api.bybit.com/v5/market/instruments-info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 629,
+        "responseBodySize": 103176,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "initial",
+      "ms": null,
+      "url": "https://live.dmcharts.com/optchart/strat/quote",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 678,
+        "responseBodySize": 1010,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 414,
+      "url": "https://live.dmcharts.com/bandz/Bandz-HTF.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 593,
+        "responseBodySize": 79481,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 444,
+      "url": "https://live.dmcharts.com/optchart/strat/quote",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 678,
+        "responseBodySize": 733,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 454,
+      "url": "https://live.dmcharts.com/api/orderflow/tick-bars",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 664,
+        "responseBodySize": 46328,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 2555,
+      "url": "https://live.dmcharts.com/bandz/Bandz-Levels.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 599,
+        "responseBodySize": 71780,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 2565,
+      "url": "https://live.dmcharts.com/alert-relay/watch",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 103,
+        "requestHeadersSize": 690,
+        "responseBodySize": 427,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 2578,
+      "url": "https://api.hyperliquid.xyz/info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 26,
+        "requestHeadersSize": 573,
+        "responseBodySize": 5268,
+        "responseHeadersSize": 508
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 2579,
+      "url": "https://api.hyperliquid.xyz/info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 28,
+        "requestHeadersSize": 573,
+        "responseBodySize": 5346,
+        "responseHeadersSize": 508
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 2579,
+      "url": "https://live.dmcharts.com/api/orderflow/oi",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 619,
+        "responseBodySize": 21830,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 2579,
+      "url": "https://api.hyperliquid.xyz/info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 15,
+        "requestHeadersSize": 573,
+        "responseBodySize": 17693,
+        "responseHeadersSize": 509
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 2580,
+      "url": "https://api.hyperliquid.xyz/info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 28,
+        "requestHeadersSize": 573,
+        "responseBodySize": 8441,
+        "responseHeadersSize": 508
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 2580,
+      "url": "https://www.okx.com/api/v5/public/time",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 627,
+        "responseBodySize": 791,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 3185,
+      "url": "https://api.hyperliquid.xyz/info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 19,
+        "requestHeadersSize": 573,
+        "responseBodySize": 145076,
+        "responseHeadersSize": 510
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 3193,
+      "url": "https://api.hyperliquid.xyz/info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 33,
+        "requestHeadersSize": 573,
+        "responseBodySize": 18097,
+        "responseHeadersSize": 509
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 3193,
+      "url": "https://api.hyperliquid.xyz/info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 15,
+        "requestHeadersSize": 573,
+        "responseBodySize": 17693,
+        "responseHeadersSize": 509
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 3203,
+      "url": "https://api.hyperliquid.xyz/info",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 27,
+        "requestHeadersSize": 573,
+        "responseBodySize": 31557,
+        "responseHeadersSize": 509
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 3297,
+      "url": "https://live.dmcharts.com/bandz/Bandz-STDV-Flow.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 605,
+        "responseBodySize": 127877,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 3798,
+      "url": "https://live.dmcharts.com/bandz/Bandz-All-in-One.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 607,
+        "responseBodySize": 220046,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 4431,
+      "url": "https://live.dmcharts.com/bandz/HTF_Statistical_Zones.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 617,
+        "responseBodySize": 149988,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 4519,
+      "url": "https://live.dmcharts.com/zz4jcf8/ga/g/c",
+      "status": 204,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 289,
+        "responseBodySize": 0,
+        "responseHeadersSize": 17
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 4848,
+      "url": "https://live.dmcharts.com/bandz/Bandz_Po3_Profiler.pine",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 749,
+        "responseBodySize": 112187,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 6124,
+      "url": "https://api.exchange.coinbase.com/time",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 613,
+        "responseBodySize": 1107,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 6503,
+      "url": "https://api.exchange.coinbase.com/time",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 613,
+        "responseBodySize": 633,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 6958,
+      "url": "https://api.exchange.coinbase.com/time",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 613,
+        "responseBodySize": 660,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 9317,
+      "url": "https://dmcharts.com/cdn-cgi/rum",
+      "status": 204,
+      "sizes": {
+        "requestBodySize": 850,
+        "requestHeadersSize": 772,
+        "responseBodySize": 422,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 9571,
+      "url": "https://live.dmcharts.com/zz4jcf8/ga/g/c",
+      "status": 204,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 289,
+        "responseBodySize": 0,
+        "responseHeadersSize": 17
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 9623,
+      "url": "https://clerk.dmcharts.com/v1/environment",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 776,
+        "responseBodySize": 3781,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 9913,
+      "url": "https://clerk.dmcharts.com/v1/client",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 766,
+        "responseBodySize": 1647,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 14492,
+      "url": "https://1-clo4y6qusf7poouyrpyujkai2i-at3etnrfgbgmwck7pwrux6oo7a-p.client.protect.clerk.com/ins_3MborRhsEt71OpZxzvrLjlViB5t/probe",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 736,
+        "responseBodySize": 713,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 14802,
+      "url": "https://1-clo4y6qusf7poouyrpyujkai2i-at3etnrfgbgmwck7pwrux6oo7a-p.client.protect.clerk.com/ins_3MborRhsEt71OpZxzvrLjlViB5t/probe",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 736,
+        "responseBodySize": 39,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 15091,
+      "url": "https://1-clo4y6qusf7poouyrpyujkai2i-at3etnrfgbgmwck7pwrux6oo7a-p.client.protect.clerk.com/ins_3MborRhsEt71OpZxzvrLjlViB5t/probe",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 736,
+        "responseBodySize": 39,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 15463,
+      "url": "https://1-clo4y6qusf7poouyrpyujkai2i-at3etnrfgbgmwck7pwrux6oo7a-p.client.protect.clerk.com/ins_3MborRhsEt71OpZxzvrLjlViB5t/probe",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 736,
+        "responseBodySize": 39,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 15649,
+      "url": "https://live.dmcharts.com/k3v9p/",
+      "status": 204,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 667,
+        "responseBodySize": 0,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "indicator",
+      "ms": 15870,
+      "url": "https://1-clo4y6qusf7poouyrpyujkai2i-at3etnrfgbgmwck7pwrux6oo7a-p.client.protect.clerk.com/ins_3MborRhsEt71OpZxzvrLjlViB5t/probe",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 736,
+        "responseBodySize": 39,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "pan",
+      "ms": 18852,
+      "url": "https://1-clo4y6qusf7poouyrpyujkai2i-at3etnrfgbgmwck7pwrux6oo7a-p.client.protect.clerk.com/ins_3MborRhsEt71OpZxzvrLjlViB5t/c/1-clo4y6qusf7poouyrpyujkai2i-at3etnrfgbgmwck7pwrux6oo7a/probe",
+      "status": 204,
+      "sizes": {
+        "requestBodySize": 2993,
+        "requestHeadersSize": 916,
+        "responseBodySize": 0,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "pan",
+      "ms": 19012,
+      "url": "https://api.bybit.com/v5/market/kline",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 651,
+        "responseBodySize": 40355,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "pan",
+      "ms": 19454,
+      "url": "https://api.bybit.com/v5/market/kline",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 651,
+        "responseBodySize": 38992,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "pan",
+      "ms": 19575,
+      "url": "https://api.bybit.com/v5/market/kline",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 651,
+        "responseBodySize": 39161,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "pan",
+      "ms": 20054,
+      "url": "https://live.dmcharts.com/api/orderflow/oi",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 798,
+        "responseBodySize": 42917,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "zoom",
+      "ms": 26035,
+      "url": "https://live.dmcharts.com/version.json",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 815,
+        "responseBodySize": 371,
+        "responseHeadersSize": 0
+      }
+    },
+    {
+      "phase": "zoom",
+      "ms": 27471,
+      "url": "https://dmcharts.com/chart/",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 760,
+        "responseBodySize": 7621,
+        "responseHeadersSize": 0
+      }
+    }
+  ],
+  "limitations": "Wait-based screenshots do not measure exact complete heatmap paint or model equivalence."
+}

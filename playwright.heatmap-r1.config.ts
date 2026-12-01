@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({globalSetup:'./scripts/test-browser-i3-setup.mjs',testDir:'tests/browser',testMatch:'heatmap-r1-live.spec.ts',workers:1,timeout:360000,use:{baseURL:process.env.IQ_HEATMAP_BASE_URL??'http://127.0.0.1:4187',viewport:{width:1920,height:1080},headless:true,launchOptions:{executablePath:'/usr/bin/chromium',chromiumSandbox:true,args:['--ozone-platform=headless','--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']}},reporter:'list'});
