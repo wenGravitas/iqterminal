@@ -1,0 +1,1812 @@
+{
+  "kind": "real-Pi-production-build-staging",
+  "firstMs": 3637,
+  "completeMs": 8632,
+  "last": {
+    "diagnostics": {
+      "draws": 31,
+      "lastMs": 5.299999997019768,
+      "maxMs": 68,
+      "cells": 2457,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 7663.5,
+        "requests": 11,
+        "bytes": 692888,
+        "decodeMs": 39.099999994039536
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "through": 1796135653451,
+        "tiles": 11,
+        "generation": 561
+      }
+    },
+    "status": "Partial recorded history · missing periods remain blank",
+    "prepared": {
+      "complete": true,
+      "through": 1796135653451,
+      "from": 1796064942857,
+      "to": 1796135729391,
+      "tiles": 11
+    },
+    "columns": 0,
+    "memory": 21505018
+  },
+  "initialRequests": 13,
+  "live": {
+    "generation": 562,
+    "through": 1796135653545,
+    "profileAt": 1796135653545,
+    "profileCells": 3457,
+    "status": "Partial recorded history · missing periods remain blank",
+    "diagnostics": {
+      "draws": 46,
+      "lastMs": 11,
+      "maxMs": 68,
+      "cells": 2998,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 7663.5,
+        "requests": 11,
+        "bytes": 692888,
+        "decodeMs": 39.099999994039536
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796064942857,
+        "to": 1796135737843,
+        "through": 1796135653545,
+        "tiles": 12,
+        "generation": 562
+      }
+    }
+  },
+  "requests": 16,
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/manifest?from=1796064000000&to=1796136960000&priceFrom=51200&priceTo=76800&resolution=60000&priceWidth=100",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 444,
+        "responseBodySize": 313829,
+        "responseHeadersSize": 356
+      },
+      "timing": "heatmap-manifest;dur=149.07, upstream;dur=848.5"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/4a54f879ecc8f068bc16d9daad61a22c75cc8cf565e97d338fd366886420681e",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 19816,
+        "responseHeadersSize": 437
+      },
+      "timing": "heatmap-file;dur=0.68, upstream;dur=1486.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/19b33056bdf052f20c58e4719de7a317f8499c0e7a2800b9710b046ebaaacd7d",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 30619,
+        "responseHeadersSize": 437
+      },
+      "timing": "heatmap-file;dur=1.71, upstream;dur=1518.7"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/b1ad13ecfc00d815c8fbe601a5ebc85edb6b3814f065544e2abb805b464adf66",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 4037,
+        "responseHeadersSize": 436
+      },
+      "timing": "heatmap-file;dur=3.28, upstream;dur=1518.2"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/3fffeecc0e35e5ae3f2450d14fd167543ebd408283c63b10f20d86f1cacdbbad",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 15250,
+        "responseHeadersSize": 437
+      },
+      "timing": "heatmap-file;dur=0.12, upstream;dur=1486.5"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/ce5cee6b54bde5ea01ca6f01c02fc48a3eaf547b7b861e4b16987a141bd9ffc2",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 17243,
+        "responseHeadersSize": 437
+      },
+      "timing": "heatmap-file;dur=0.10, upstream;dur=1500.9"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/c49ed6a5b24b0ee7f779de246c9971419d8f93183b95752ca3fa1746a72cdd1d",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 19272,
+        "responseHeadersSize": 437
+      },
+      "timing": "heatmap-file;dur=0.10, upstream;dur=1596.9"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/087b9ace38a5e30c09d56591b13ea43ec1eccaa4240774c21d77492ee9b3298a",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 14240,
+        "responseHeadersSize": 436
+      },
+      "timing": "heatmap-file;dur=0.58, upstream;dur=903.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/b84600d3eae4e7f528448d4f39752dba804153c70499dfdd4b448428a403d35d",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 20602,
+        "responseHeadersSize": 436
+      },
+      "timing": "heatmap-file;dur=0.61, upstream;dur=911.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/c287f52a879b3598f2f1fb99f433be19b0f85ef5c2b26e04605c9fbedf718306",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 24576,
+        "responseHeadersSize": 437
+      },
+      "timing": "heatmap-file;dur=0.43, upstream;dur=2090.6"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 443,
+        "responseBodySize": 1661374,
+        "responseHeadersSize": 255
+      },
+      "timing": "upstream;dur=1381.6"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/5439bd0cf08b7b105820ac255f9c851d731be40267df22fbf29c7bfcf8c39fcc",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 29675,
+        "responseHeadersSize": 439
+      },
+      "timing": "heatmap-file;dur=144.98, upstream;dur=1937.0"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/a51175a4fb482378b59c50cea051ae6c9a5f18d1aa5b5f148f83f762d0963a2a",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 36802,
+        "responseHeadersSize": 439
+      },
+      "timing": "heatmap-file;dur=145.06, upstream;dur=2429.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 502,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 443,
+        "responseBodySize": 61,
+        "responseHeadersSize": 238
+      }
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=561&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 440,
+        "responseBodySize": 2061,
+        "responseHeadersSize": 251
+      },
+      "timing": "upstream;dur=902.8"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/tiles/3bde98d7059b8aa01f90cefbb005b2b8a1579822a5c8a73114c3f813841f28b1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 506,
+        "responseBodySize": 3602,
+        "responseHeadersSize": 436
+      },
+      "timing": "heatmap-file;dur=0.78, upstream;dur=1151.2"
+    }
+  ],
+  "samples": [
+    {
+      "ms": 1167,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13733057
+    },
+    {
+      "ms": 1291,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13773457
+    },
+    {
+      "ms": 1414,
+      "diagnostics": {
+        "draws": 4,
+        "lastMs": 0.29999999701976776,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13961846
+    },
+    {
+      "ms": 1524,
+      "diagnostics": {
+        "draws": 4,
+        "lastMs": 0.29999999701976776,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13978190
+    },
+    {
+      "ms": 1647,
+      "diagnostics": {
+        "draws": 5,
+        "lastMs": 0.29999999701976776,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 12642666
+    },
+    {
+      "ms": 1755,
+      "diagnostics": {
+        "draws": 5,
+        "lastMs": 0.29999999701976776,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 12658962
+    },
+    {
+      "ms": 1880,
+      "diagnostics": {
+        "draws": 5,
+        "lastMs": 0.29999999701976776,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 12674238
+    },
+    {
+      "ms": 2000,
+      "diagnostics": {
+        "draws": 5,
+        "lastMs": 0.29999999701976776,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 12689514
+    },
+    {
+      "ms": 2135,
+      "diagnostics": {
+        "draws": 7,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13045414
+    },
+    {
+      "ms": 2252,
+      "diagnostics": {
+        "draws": 7,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13077678
+    },
+    {
+      "ms": 2366,
+      "diagnostics": {
+        "draws": 7,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13093318
+    },
+    {
+      "ms": 2475,
+      "diagnostics": {
+        "draws": 8,
+        "lastMs": 0.4000000059604645,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13291163
+    },
+    {
+      "ms": 2587,
+      "diagnostics": {
+        "draws": 8,
+        "lastMs": 0.4000000059604645,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13307467
+    },
+    {
+      "ms": 2702,
+      "diagnostics": {
+        "draws": 8,
+        "lastMs": 0.4000000059604645,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13322751
+    },
+    {
+      "ms": 2820,
+      "diagnostics": {
+        "draws": 9,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13525383
+    },
+    {
+      "ms": 2931,
+      "diagnostics": {
+        "draws": 9,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13541687
+    },
+    {
+      "ms": 3047,
+      "diagnostics": {
+        "draws": 10,
+        "lastMs": 0.8000000044703484,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13722027
+    },
+    {
+      "ms": 3167,
+      "diagnostics": {
+        "draws": 10,
+        "lastMs": 0.8000000044703484,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13738331
+    },
+    {
+      "ms": 3283,
+      "diagnostics": {
+        "draws": 10,
+        "lastMs": 0.8000000044703484,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13764879
+    },
+    {
+      "ms": 3390,
+      "diagnostics": {
+        "draws": 11,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13965984
+    },
+    {
+      "ms": 3517,
+      "diagnostics": {
+        "draws": 11,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 6.199999995529652,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13991840
+    },
+    {
+      "ms": 3637,
+      "diagnostics": {
+        "draws": 12,
+        "lastMs": 11,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 14510239
+    },
+    {
+      "ms": 3766,
+      "diagnostics": {
+        "draws": 13,
+        "lastMs": 0.7000000029802322,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 14688555
+    },
+    {
+      "ms": 3879,
+      "diagnostics": {
+        "draws": 13,
+        "lastMs": 0.7000000029802322,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 14767627
+    },
+    {
+      "ms": 4000,
+      "diagnostics": {
+        "draws": 14,
+        "lastMs": 3.600000001490116,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 14938719
+    },
+    {
+      "ms": 4111,
+      "diagnostics": {
+        "draws": 14,
+        "lastMs": 3.600000001490116,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 14974067
+    },
+    {
+      "ms": 4230,
+      "diagnostics": {
+        "draws": 15,
+        "lastMs": 1.5999999940395355,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 15143711
+    },
+    {
+      "ms": 4346,
+      "diagnostics": {
+        "draws": 15,
+        "lastMs": 1.5999999940395355,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 15169419
+    },
+    {
+      "ms": 4465,
+      "diagnostics": {
+        "draws": 16,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 15343616
+    },
+    {
+      "ms": 4609,
+      "diagnostics": {
+        "draws": 16,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 15369312
+    },
+    {
+      "ms": 4731,
+      "diagnostics": {
+        "draws": 16,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 15396032
+    },
+    {
+      "ms": 4851,
+      "diagnostics": {
+        "draws": 17,
+        "lastMs": 3.5999999940395355,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 15563572
+    },
+    {
+      "ms": 4993,
+      "diagnostics": {
+        "draws": 17,
+        "lastMs": 3.5999999940395355,
+        "maxMs": 11,
+        "cells": 239,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 2592,
+          "requests": 3,
+          "bytes": 57992,
+          "decodeMs": 9.399999998509884
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 1,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 1
+      },
+      "columns": 0,
+      "memory": 15590288
+    },
+    {
+      "ms": 5200,
+      "diagnostics": {
+        "draws": 18,
+        "lastMs": 27.19999999552965,
+        "maxMs": 27.19999999552965,
+        "cells": 889,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 4162.89999999851,
+          "requests": 6,
+          "bytes": 208384,
+          "decodeMs": 21.19999999552965
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 4,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 4
+      },
+      "columns": 0,
+      "memory": 14785230
+    },
+    {
+      "ms": 5337,
+      "diagnostics": {
+        "draws": 19,
+        "lastMs": 10.200000002980232,
+        "maxMs": 27.19999999552965,
+        "cells": 889,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 4162.89999999851,
+          "requests": 6,
+          "bytes": 208384,
+          "decodeMs": 21.19999999552965
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 4,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 4
+      },
+      "columns": 0,
+      "memory": 14996574
+    },
+    {
+      "ms": 5526,
+      "diagnostics": {
+        "draws": 20,
+        "lastMs": 8.400000005960464,
+        "maxMs": 27.19999999552965,
+        "cells": 889,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 4162.89999999851,
+          "requests": 6,
+          "bytes": 208384,
+          "decodeMs": 21.19999999552965
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 4,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 4
+      },
+      "columns": 0,
+      "memory": 15203587
+    },
+    {
+      "ms": 5649,
+      "diagnostics": {
+        "draws": 20,
+        "lastMs": 8.400000005960464,
+        "maxMs": 27.19999999552965,
+        "cells": 889,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 4162.89999999851,
+          "requests": 6,
+          "bytes": 208384,
+          "decodeMs": 21.19999999552965
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 4,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 4
+      },
+      "columns": 0,
+      "memory": 15244727
+    },
+    {
+      "ms": 5765,
+      "diagnostics": {
+        "draws": 21,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 889,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 4162.89999999851,
+          "requests": 6,
+          "bytes": 208384,
+          "decodeMs": 21.19999999552965
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 4,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 4
+      },
+      "columns": 0,
+      "memory": 15429775
+    },
+    {
+      "ms": 5905,
+      "diagnostics": {
+        "draws": 22,
+        "lastMs": 2.7000000029802322,
+        "maxMs": 27.19999999552965,
+        "cells": 889,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 4162.89999999851,
+          "requests": 6,
+          "bytes": 208384,
+          "decodeMs": 21.19999999552965
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 4,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 4
+      },
+      "columns": 0,
+      "memory": 15621375
+    },
+    {
+      "ms": 6092,
+      "diagnostics": {
+        "draws": 22,
+        "lastMs": 2.7000000029802322,
+        "maxMs": 27.19999999552965,
+        "cells": 889,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 4162.89999999851,
+          "requests": 6,
+          "bytes": 208384,
+          "decodeMs": 21.19999999552965
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 4,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 4
+      },
+      "columns": 0,
+      "memory": 15648103
+    },
+    {
+      "ms": 6244,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15279653
+    },
+    {
+      "ms": 6380,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15332877
+    },
+    {
+      "ms": 6510,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15363862
+    },
+    {
+      "ms": 6639,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15389162
+    },
+    {
+      "ms": 6766,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15414462
+    },
+    {
+      "ms": 6894,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15439762
+    },
+    {
+      "ms": 7012,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15465062
+    },
+    {
+      "ms": 7126,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15490362
+    },
+    {
+      "ms": 7263,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 2.600000001490116,
+        "maxMs": 27.19999999552965,
+        "cells": 1494,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 5134.19999999553,
+          "requests": 9,
+          "bytes": 361904,
+          "decodeMs": 32.600000001490116
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 7,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 7
+      },
+      "columns": 0,
+      "memory": 15526094
+    },
+    {
+      "ms": 7498,
+      "diagnostics": {
+        "draws": 25,
+        "lastMs": 68,
+        "maxMs": 68,
+        "cells": 2069,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 6356.19999999553,
+          "requests": 11,
+          "bytes": 496472,
+          "decodeMs": 33.99999999254942
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 9,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 9
+      },
+      "columns": 0,
+      "memory": 17906531
+    },
+    {
+      "ms": 7615,
+      "diagnostics": {
+        "draws": 26,
+        "lastMs": 8.299999997019768,
+        "maxMs": 68,
+        "cells": 2069,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 6356.19999999553,
+          "requests": 11,
+          "bytes": 496472,
+          "decodeMs": 33.99999999254942
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 9,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 9
+      },
+      "columns": 0,
+      "memory": 17458196
+    },
+    {
+      "ms": 7731,
+      "diagnostics": {
+        "draws": 27,
+        "lastMs": 39.79999999701977,
+        "maxMs": 68,
+        "cells": 2069,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 6356.19999999553,
+          "requests": 11,
+          "bytes": 496472,
+          "decodeMs": 33.99999999254942
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 9,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 9
+      },
+      "columns": 0,
+      "memory": 17148746
+    },
+    {
+      "ms": 7867,
+      "diagnostics": {
+        "draws": 28,
+        "lastMs": 3.899999998509884,
+        "maxMs": 68,
+        "cells": 2069,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 6356.19999999553,
+          "requests": 11,
+          "bytes": 496472,
+          "decodeMs": 33.99999999254942
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 9,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 9
+      },
+      "columns": 0,
+      "memory": 17469114
+    },
+    {
+      "ms": 7983,
+      "diagnostics": {
+        "draws": 28,
+        "lastMs": 3.899999998509884,
+        "maxMs": 68,
+        "cells": 2069,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 6356.19999999553,
+          "requests": 11,
+          "bytes": 496472,
+          "decodeMs": 33.99999999254942
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 9,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 9
+      },
+      "columns": 0,
+      "memory": 17495434
+    },
+    {
+      "ms": 8135,
+      "diagnostics": {
+        "draws": 29,
+        "lastMs": 13,
+        "maxMs": 68,
+        "cells": 2457,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 7130.5999999940395,
+          "requests": 11,
+          "bytes": 584120,
+          "decodeMs": 35.29999998956919
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 10,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 10
+      },
+      "columns": 0,
+      "memory": 19371947
+    },
+    {
+      "ms": 8273,
+      "diagnostics": {
+        "draws": 30,
+        "lastMs": 6,
+        "maxMs": 68,
+        "cells": 2457,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 7130.5999999940395,
+          "requests": 11,
+          "bytes": 584120,
+          "decodeMs": 35.29999998956919
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 10,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 10
+      },
+      "columns": 0,
+      "memory": 19664623
+    },
+    {
+      "ms": 8389,
+      "diagnostics": {
+        "draws": 30,
+        "lastMs": 6,
+        "maxMs": 68,
+        "cells": 2457,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 7130.5999999940395,
+          "requests": 11,
+          "bytes": 584120,
+          "decodeMs": 35.29999998956919
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 10,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 10
+      },
+      "columns": 0,
+      "memory": 19714431
+    },
+    {
+      "ms": 8510,
+      "diagnostics": {
+        "draws": 31,
+        "lastMs": 5.299999997019768,
+        "maxMs": 68,
+        "cells": 2457,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 7130.5999999940395,
+          "requests": 11,
+          "bytes": 584120,
+          "decodeMs": 35.29999998956919
+        },
+        "prepared": {
+          "complete": false,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 10,
+          "generation": 561
+        }
+      },
+      "status": "Loading prepared heatmap…",
+      "prepared": {
+        "complete": false,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 10
+      },
+      "columns": 0,
+      "memory": 19998023
+    },
+    {
+      "ms": 8632,
+      "diagnostics": {
+        "draws": 31,
+        "lastMs": 5.299999997019768,
+        "maxMs": 68,
+        "cells": 2457,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 7663.5,
+          "requests": 11,
+          "bytes": 692888,
+          "decodeMs": 39.099999994039536
+        },
+        "prepared": {
+          "complete": true,
+          "from": 1796064942857,
+          "to": 1796135729391,
+          "through": 1796135653451,
+          "tiles": 11,
+          "generation": 561
+        }
+      },
+      "status": "Partial recorded history · missing periods remain blank",
+      "prepared": {
+        "complete": true,
+        "through": 1796135653451,
+        "from": 1796064942857,
+        "to": 1796135729391,
+        "tiles": 11
+      },
+      "columns": 0,
+      "memory": 21505018
+    }
+  ]
+}

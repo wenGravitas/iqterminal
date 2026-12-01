@@ -1,0 +1,30 @@
+/** Transport only: each member remains an independently verified IHM1 tile. */
+export class HeatmapRevisionExpired extends Error {}
+export interface BatchMember {hash:string;bytes:number}
+async function bounded(stream:ReadableStream<Uint8Array>,maximum:number,signal:AbortSignal){
+ const reader=stream.getReader(),chunks:Uint8Array[]=[];let size=0;
+ const cancel=()=>void reader.cancel(signal.reason).catch(()=>{});signal.addEventListener('abort',cancel,{once:true});
+ try{for(;;){signal.throwIfAborted();const part=await reader.read();if(part.done)break;size+=part.value.length;if(size>maximum){await reader.cancel();throw Error('Heatmap batch body capacity');}chunks.push(part.value);}signal.throwIfAborted();}
+ finally{signal.removeEventListener('abort',cancel);reader.releaseLock();}
+ const bytes=new Uint8Array(size);let offset=0;for(const part of chunks){bytes.set(part,offset);offset+=part.length;}return bytes;
+}
+export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],signal:AbortSignal):Promise<Map<string,ArrayBuffer>>{
+ if(!refs.length||refs.length>16||new Set(refs.map(r=>r.hash)).size!==refs.length||refs.some(r=>!/^[a-f0-9]{64}$/.test(r.hash)||!Number.isSafeInteger(r.bytes)||r.bytes<24||r.bytes>8*1024*1024)||refs.reduce((n,r)=>n+r.bytes,0)>32*1024*1024)throw Error('Invalid heatmap batch references');
+ const response=await fetcher.call(globalThis,'/market-data/v2/liquidation-map/batch?tiles='+refs.map(r=>r.hash).join(','),{signal});
+ if(response.status===404)throw new HeatmapRevisionExpired('Prepared tile revision expired');
+ if(!response.ok)throw Error(`Prepared heatmap batch unavailable (${response.status})`);
+ if(!response.headers.get('content-type')?.startsWith('application/vnd.iq.heatmap-batch-v1')||!response.body)throw Error('Invalid heatmap batch response');
+ const bytes=await bounded(response.body,8*1024*1024+8192,signal);if(bytes.length<24)throw Error('Truncated heatmap batch');
+ const header=new DataView(bytes.buffer),offset=header.getUint32(16,true);
+ if(header.getUint32(0,true)!==0x31424849||header.getUint32(4,true)!==1||header.getUint32(12,true)!==refs.length||header.getUint32(20,true)!==bytes.length||header.getUint32(8,true)>8192||offset!==24+header.getUint32(8,true)||offset>bytes.length)throw Error('Invalid heatmap batch header');
+ const entries=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(24,offset))) as Array<BatchMember&{length:number}>;
+ if(!Array.isArray(entries)||entries.length!==refs.length)throw Error('Invalid heatmap batch members');
+ let cursor=offset;const result=new Map<string,ArrayBuffer>();
+ for(let i=0;i<entries.length;i++){
+  const entry=entries[i],ref=refs[i];if(entry.hash!==ref.hash||entry.bytes!==ref.bytes||!Number.isSafeInteger(entry.length)||entry.length<1||cursor+entry.length>bytes.length)throw Error('Heatmap batch member mismatch');
+  const stream=new Blob([bytes.slice(cursor,cursor+entry.length)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const decoded=await bounded(stream,ref.bytes,signal);if(decoded.length!==ref.bytes)throw Error('Heatmap batch decoded length mismatch');
+  result.set(ref.hash,decoded.buffer as ArrayBuffer);cursor+=entry.length;
+ }
+ if(cursor!==bytes.length)throw Error('Trailing heatmap batch bytes');return result;
+}

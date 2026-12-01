@@ -1,4 +1,5 @@
-export class HeatmapRevisionExpired extends Error {}
+import{fetchHeatmapBatch,HeatmapRevisionExpired}from'./tile-batch';
+export{HeatmapRevisionExpired}from'./tile-batch';
 import{HistoryScheduler}from'../feed/history-scheduler';
 import{decodeHeatmapTile,HEATMAP_MAX_BYTES,type HeatmapTile}from'./tile-format';
 export interface TileReference {validFrom?:number;validTo?:number;hash:string;bytes:number;from:number;to:number;resolution:number;priceWidth:number;priceTile:number;sourceHead:number}
@@ -9,6 +10,7 @@ const hashBytes=async(bytes:ArrayBuffer)=>Array.from(new Uint8Array(await crypto
  * Cancellation releases only the caller's interest, and the final cancellation
  * drains the fetch/body deadline before that concurrency slot is reused. */
 export class HeatmapTileCache {
+ private batches=new Map<string,{key:string;refs:TileReference[];users:number}>();private nextBatch=0;
  private bounds=new WeakMap<HeatmapTile,{from:number;to:number}>();
  private cache=new Map<string,CachedTile>();private bytes=0;private closed=false;
  private abort=new AbortController();
@@ -28,6 +30,33 @@ export class HeatmapTileCache {
  private async validate(reference:TileReference,dataset:string,bytes:ArrayBuffer):Promise<CachedTile>{
   if(bytes.byteLength!==reference.bytes||await hashBytes(bytes)!==reference.hash)throw Error('Heatmap tile integrity mismatch');
   const start=performance.now(),tile=decodeHeatmapTile(bytes);this.metrics.decodeMs+=performance.now()-start;this.identity(reference,dataset,tile);return{hash:reference.hash,buffer:bytes,tile};
+ }
+ /** Reserve missing members synchronously, so overlapping charts join the
+  * same consumer-owned batch even when their complete viewports differ. */
+ async prime(refs:TileReference[],dataset:string,signal:AbortSignal):Promise<void>{
+  if(this.closed||signal.aborted)throw new DOMException('Aborted','AbortError');
+  if(refs.length>512)throw Error('Heatmap batch queue capacity');
+  const key=(hash:string)=>dataset+':'+hash,groups=new Set<{key:string;refs:TileReference[];users:number}>(),missing:TileReference[]=[];
+  for(const ref of refs){const hit=this.cache.get(ref.hash);if(hit){this.identity(ref,dataset,hit.tile);continue;}const existing=this.batches.get(key(ref.hash));if(existing)groups.add(existing);else if(!missing.some(r=>r.hash===ref.hash))missing.push(ref);}
+  if(this.batches.size+missing.length>512)throw Error('Heatmap batch queue capacity');
+  let group:{key:string;refs:TileReference[];users:number}|undefined,total=0;
+  for(const ref of missing){
+   if(!group||group.refs.length>=16||total+ref.bytes>7*1024*1024){group={key:'heatmap-batch:'+ ++this.nextBatch,refs:[],users:0};groups.add(group);total=0;}
+   group.refs.push(ref);total+=ref.bytes;this.batches.set(key(ref.hash),group);
+  }
+  const cancel=new AbortController(),interest=AbortSignal.any([signal,this.abort.signal,cancel.signal]);
+  try{await Promise.all([...groups].map(batch=>{
+   batch.users++;
+   return this.scheduler.read(batch.key,'heatmap',interest,async shared=>{
+    const deadline=new AbortController(),timer=setTimeout(()=>deadline.abort(new DOMException('Heatmap batch deadline','TimeoutError')),10000),requestSignal=AbortSignal.any([shared,deadline.signal]);
+    try{
+     this.metrics.requests++;const bodies=await fetchHeatmapBatch(this.fetcher,batch.refs,requestSignal),values:CachedTile[]=[];
+     // Validate the entire batch before admitting any member.
+     for(const ref of batch.refs){requestSignal.throwIfAborted();values.push(await this.validate(ref,dataset,bodies.get(ref.hash)!));}
+     requestSignal.throwIfAborted();for(const value of values){this.metrics.bytes+=value.buffer.byteLength;this.admit(value);void this.persistence?.write(value.hash,value.buffer).catch(()=>{});}
+    }finally{clearTimeout(timer);}
+   }).finally(()=>{if(--batch.users===0)for(const ref of batch.refs)if(this.batches.get(key(ref.hash))===batch)this.batches.delete(key(ref.hash));});
+  }));}catch(error){cancel.abort();throw error;}
  }
  read(reference:TileReference,dataset:string,signal:AbortSignal,priority=0):Promise<CachedTile>{
   if(this.closed||signal.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));

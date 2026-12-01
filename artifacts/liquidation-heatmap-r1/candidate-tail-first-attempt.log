@@ -1,0 +1,25 @@
+
+Running 1 test using 1 worker
+
+(node:420647) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/heatmap-r1-live.spec.ts:5:1 › production build real staging historical paint baseline (1.1m)
+
+
+  1) tests/browser/heatmap-r1-live.spec.ts:5:1 › production build real staging historical paint baseline 
+
+    TimeoutError: page.waitForFunction: Timeout 45000ms exceeded.
+
+      22 |  const initialRequests=responses.length;let liveResult:any;
+      23 |  if(live&&completeMs!==undefined){const generation=last.diagnostics.prepared.generation;
+    > 24 |   await page.waitForFunction(g=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p?.liquidationMapView;return v?.tileView?.manifest.generation>g&&v.primitive.profile!==undefined;},generation,{timeout:45000});
+         |              ^
+      25 |   liveResult=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView;return{generation:v.tileView.manifest.generation,through:v.tileView.manifest.through,profileAt:v.primitive.profile.availableAt,profileCells:v.primitive.profile.cells.length,status:v.status.textContent,diagnostics:v.diagnostics()};});
+      26 |  }
+      27 |  const result={kind:'real-Pi-production-build-staging',firstMs,completeMs,last,initialRequests,live:liveResult,requests:responses.length,responses,samples};
+        at /home/daz/workarea/iqterminal-heatmap-r1/tests/browser/heatmap-r1-live.spec.ts:24:14
+
+    Error Context: test-results/heatmap-r1-live-production-8df6f-g-historical-paint-baseline/error-context.md
+
+  1 failed
+    tests/browser/heatmap-r1-live.spec.ts:5:1 › production build real staging historical paint baseline 
