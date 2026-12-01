@@ -4558,13 +4558,13 @@ export class CandlePanel implements IContentRenderer {
       if (contentWidth < 120) return null;
       const rowWidth = Math.max(0, contentWidth - 84);
       return { left: paneLeft, top: paneRect.top - chartRect.top, width: headerRight - paneLeft, paddingLeft: contentLeft - paneLeft,
-        paddingRight: headerRightPadding, rowWidth, height: Math.min(30, Math.max(22, paneRect.height)), nativeChrome, inlineNativeControls, reservedControls: false };
+        paddingRight: headerRightPadding, rowWidth, height: Math.min(24, Math.max(22, paneRect.height)), nativeChrome, inlineNativeControls, reservedControls: false };
     }
     if (!plot || plot.width < 120 || plot.height < 36) return null;
     const contentLeft = plot.left, contentRight = headerRight - headerRightPadding;
     const rowWidth = Math.max(0, contentRight - contentLeft - 84);
     return { left: paneLeft, top: plot.top, width: headerRight - paneLeft, paddingLeft: contentLeft - paneLeft,
-      paddingRight: headerRightPadding, rowWidth, height: 30, nativeChrome, inlineNativeControls, reservedControls: false };
+      paddingRight: headerRightPadding, rowWidth, height: 24, nativeChrome, inlineNativeControls, reservedControls: false };
   }
 
   private setNativePaneControlsHost(paneIndex: number, home: HTMLElement | null) {
