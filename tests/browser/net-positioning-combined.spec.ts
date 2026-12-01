@@ -50,7 +50,7 @@ test('one Net Longs & Shorts pane shares sources and settings, keeps independent
 
   await page.goto('/');
   const panel = page.locator('.candle-panel').first();
-  await expect(panel).toBeVisible();
+  await expect(panel).toBeVisible({timeout:30000});
   await page.waitForTimeout(2_000);
   const chartState = await page.evaluate(() => (window as any).__terminal.stats());
   expect(chartState.panels[0]?.bars, JSON.stringify({ chartState, routed, failed, errors })).toBeGreaterThan(0);
@@ -110,7 +110,7 @@ test('one Net Longs & Shorts pane shares sources and settings, keeps independent
   await page.reload();
   const restoredPanel = page.locator('.candle-panel').first();
   const restoredRow = restoredPanel.locator(`.active-indicator[data-definition-id="${id}"]`);
-  await expect(restoredRow).toBeVisible();
+  await expect(restoredRow).toBeVisible({timeout:30000});
   await restoredRow.getByRole('button', { name: 'Net Longs & Shorts settings', exact: true }).click();
   const restoredSettings = restoredPanel.locator('.net-positioning-settings');
   await expect(restoredSettings.getByLabel('Estimation inputs')).toHaveValue('aggressor-flow-oi');

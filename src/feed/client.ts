@@ -229,6 +229,7 @@ export class FeedClient {
   updateOrderWalls(id:string,settings:OrderWallsSettings){const token=this.currentOrderWalls.get(id);if(token)this.send({type:'order-wall-settings',id:token,settings});}
   updateOrderWallsViewport(id:string,from:number,to:number,autoPriceWidth?:number){const token=this.currentOrderWalls.get(id);if(token&&Number.isFinite(from)&&Number.isFinite(to)&&from<to)this.send({type:'order-wall-viewport',id:token,from,to,...(Number.isFinite(autoPriceWidth)?{autoPriceWidth}:{})});}
   retryOrderWallsHistory(id:string){const token=this.currentOrderWalls.get(id);if(token)this.send({type:'order-wall-retry',id:token});}
+  updateNetPositioningViewport(id:string,from:number,to:number){const token=this.currentNetPositioning.get(id);if(token)this.send({type:'net-positioning-viewport',id:token,from,to});}
   subscribeNetPositioning(id:string,request:NetPositioningRequest,callback:(event:NetPositioningEvent)=>void){
     const previous=this.currentNetPositioning.get(id);if(previous){this.netPositioningListeners.delete(previous);this.send({type:'net-positioning-unsubscribe',id:previous});}
     const token=`net-positioning:${id}:${++this.sequence}`;this.currentNetPositioning.set(id,token);this.netPositioningListeners.set(token,callback);

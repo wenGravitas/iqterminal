@@ -1112,8 +1112,9 @@ export class CandlePanel implements IContentRenderer {
       { dispose: this.engine.chart.on('drawing:select', () => this.syncDrawingActions()) },
       { dispose: this.engine.chart.on('drawing:change', () => this.syncDrawingActions()) },
     );
-    this.engine.onCandleViewport=(from,to)=>this.requestNativeCandleViewport(from,to);
+    this.engine.onCandleViewport=(from,to)=>{this.requestNativeCandleViewport(from,to);this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));};
     this.engine.onFootprintViewport=(from,to,analysis)=>{
+      this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));
       if(supportsNativeFootprint(this.selection))this.syncPaneLoadingStates();
       const view=this.pendingHistoryView??{from,to};
       this.feed.requestFootprintViewport(this.params.api.id,view.from,view.to,this.pendingHistoryView?{...analysis,candidateFrom:view.from}:analysis);
@@ -4165,6 +4166,7 @@ export class CandlePanel implements IContentRenderer {
       }
       if (wasLoading) this.renderActiveIndicators();
     });
+    const range=this.engine?.visibleTimeRange();if(range)this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(range.from*1000),Math.ceil(range.to*1000));
   }
 
   private renderNetPositioningMethod(method: NetPositioningMethod, changed: ReturnType<NetPositioningHistory['snapshot']>, snapshot: boolean) {
@@ -4173,7 +4175,7 @@ export class CandlePanel implements IContentRenderer {
     for (const instance of this.selection.indicators) {
       if (!instance.visible || instance.settingsVersion !== 1 || instance.source.kind !== 'chart' || !NET_POSITIONING_IDS.includes(instance.definitionId as typeof NET_POSITIONING_IDS[number])) continue;
       if (netPositioningSettings(instance.settings).method !== method) continue;
-      const error = this.netPositioningErrors.get(method) ?? '';
+      const error = this.netPositioningErrors.get(method) ?? (payload?.truncated?'Some positioning history is missing because the client history capacity was reached.':'');
       if (snapshot) this.engine.setNetPositioningSnapshot(instance.instanceId, changed, feeds, units, pending, error);
       else this.engine.patchNetPositioning(instance.instanceId, changed, feeds, units, pending, error);
     }

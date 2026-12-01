@@ -29,6 +29,57 @@ export class StagingNetPositioningService {
   private readonly signatures = new Map<PositioningMethod, Map<string, string>>();
   private timer?: ReturnType<typeof setInterval>;
   private polling = false;
+  private viewports=new Map<string,{from:number;to:number}>();
+  private pages=new Map<string,NetPositioningPayload>();
+  private completed=new Set<string>();
+  private pageBytes=0;
+  private pageSizes=new Map<string,number>();
+  private historyTimer?:ReturnType<typeof setTimeout>;
+  private activeAbort?:AbortController;
+  private activeRange?:{method:PositioningMethod;venues:Venue[];from:number;to:number};
+  private releaseUnusedHistory(){const job=this.activeRange;if(!job)return;const useful=[...this.viewports].some(([id,r])=>{const sub=this.subscriptions.get(id);return sub?.request.methods.includes(job.method)&&JSON.stringify(sub.request.venues)===JSON.stringify(job.venues)&&r.from<job.to&&r.to>job.from;});if(!useful)this.activeAbort?.abort();}
+  private lastLive=-Infinity;
+  private retryAt=0;
+  viewport(id:string,from:number,to:number){
+    if(this.dead||!this.enabled||!this.subscriptions.has(id)||!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from>=to)return;
+    const step=3*60*60_000,end=Math.ceil(Math.min(to,this.now())/step)*step,start=Math.floor(Math.max(from,this.now()-7*86400000)/step)*step;
+    if(start>=end){this.viewports.delete(id);this.releaseUnusedHistory();this.errorFor(id,this.subscriptions.get(id)!.request.methods,'Positioning history is limited to the last seven days of collected observations.');return;}
+    const prior=this.viewports.get(id);if(prior?.from===start&&prior.to===end)return;
+    this.completed.clear();
+    this.viewports.set(id,{from:start,to:end});this.releaseUnusedHistory();
+    const wanted=this.subscriptions.get(id)!.request;
+    for(const payload of this.pages.values())if(wanted.methods.includes(payload.method)&&JSON.stringify(wanted.venues)===JSON.stringify(payload.venues)&&payload.from<end&&payload.to>start)this.emit({type:'net-positioning-patch',ids:[id],payload,intervals:payload.intervals});
+    this.queuePoll();
+  }
+  private async historyPage(){
+    const step=3*60*60_000;
+    for(const [id,view]of this.viewports){const sub=this.subscriptions.get(id);if(!sub)continue;
+      for(const method of sub.request.methods)for(let from=Math.floor(view.from/step)*step;from<view.to;from+=step){
+        const to=from+step;if(to>this.now()||from>=this.now()-MAX_RANGE_MS)continue;
+        const key=JSON.stringify([method,sub.request.venues,from,to]);const cached=this.pages.get(key);
+        if(cached||this.completed.has(key))continue;
+        this.activeRange={method,venues:sub.request.venues,from,to};let expired=false;
+        const abort=this.activeAbort=new AbortController(),timer=setTimeout(()=>{expired=true;abort.abort();},12000);
+        try{
+          const params=new URLSearchParams({from:String(from),to:String(to),method,venues:sub.request.venues.join(',')});this.stats.requests++;
+          const response=await this.request(`/market-data/v1/net-positioning?${params}`,{signal:abort.signal});const body=await response.json();
+          if(abort.signal.aborted){if(expired)throw Error('Positioning history request timed out; retaining data and retrying.');return true;}
+          if(!response.ok)throw Error('Positioning history is busy or unavailable; retaining data and retrying.');
+          const payload=parsePayload(body,method,sub.request.venues,from,to);
+          if(!isRecord(body)||!Array.isArray(body.intervals)||body.intervals.length!==payload.intervals.length||payload.intervals.length>MAX_INTERVALS)throw Error('Positioning history contains invalid observations or exceeds its page limit.');
+          if(payload.intervals.some(row=>!sub.request.venues.includes(row.venue)||row.endTimeMs<from||row.endTimeMs>=to||row.market!=='perpetual'))throw Error('Positioning history returned a mismatched interval or source.');
+          if(payload.truncated)throw Error('Positioning history page exceeded coverage capacity; retained data is incomplete.');
+          if(this.dead||!this.enabled)return;
+          this.stats.rowsReceived+=payload.intervals.length;
+          this.completed.add(key);while(this.completed.size>256)this.completed.delete(this.completed.values().next().value!);
+          const size=JSON.stringify(payload).length*2;this.pageBytes+=size-(this.pageSizes.get(key)??0);this.pageSizes.set(key,size);this.pages.set(key,payload);
+          while(this.pages.size>128||this.pageBytes>32*1024*1024){const first=this.pages.keys().next().value!;this.pageBytes-=this.pageSizes.get(first)!;this.pageSizes.delete(first);this.pages.delete(first);}
+          for(const [consumer,range]of this.viewports){const wanted=this.subscriptions.get(consumer);if(wanted?.request.methods.includes(method)&&JSON.stringify(wanted.request.venues)===JSON.stringify(sub.request.venues)&&range.from<to&&range.to>from)this.emit({type:'net-positioning-patch',ids:[consumer],payload,intervals:payload.intervals});}
+          return true;
+        }catch(error){if(abort.signal.aborted&&!expired)return true;throw error;}finally{clearTimeout(timer);if(this.activeAbort===abort){this.activeAbort=undefined;this.activeRange=undefined;}}
+      }
+    }
+  }
   private pollQueued = false;
   private dead = false;
   private enabled: boolean;
@@ -44,6 +95,7 @@ export class StagingNetPositioningService {
   }
 
   subscribe(id: string, request: NetPositioningRequest) {
+    if(!this.subscriptions.has(id)&&this.subscriptions.size>=8){this.errorFor(id,request.methods,'Positioning chart capacity reached; close an unused chart.');return;}
     this.subscriptions.set(id, { id, request: normalizeRequest(request) });
     this.stats.subscribers = this.subscriptions.size;
     if (!this.enabled) {
@@ -56,9 +108,11 @@ export class StagingNetPositioningService {
   }
 
   unsubscribe(id: string) {
-    this.subscriptions.delete(id);
+    this.viewports.delete(id);
+    this.subscriptions.delete(id);this.releaseUnusedHistory();
     this.stats.subscribers = this.subscriptions.size;
     if (!this.subscriptions.size) {
+      this.activeAbort?.abort();clearTimeout(this.historyTimer);
       if (this.timer) clearInterval(this.timer);
       this.timer = undefined;
     }
@@ -67,6 +121,7 @@ export class StagingNetPositioningService {
   setEnabled(enabled: boolean) {
     this.enabled = enabled;
     if (!enabled) {
+      this.activeAbort?.abort();clearTimeout(this.historyTimer);
       if (this.timer) clearInterval(this.timer);
       this.timer = undefined;
       for (const sub of this.subscriptions.values()) this.errorFor(sub.id, sub.request.methods, 'Development fixtures are selected; net-positioning history remains disabled.');
@@ -89,9 +144,13 @@ export class StagingNetPositioningService {
   private async poll() {
     if (!this.enabled || this.dead || this.polling || !this.subscriptions.size) return;
     this.polling = true;
+    let moreHistory=false;
     const started = this.now();
     const pollTo = this.now();
+    if(pollTo<this.retryAt){this.polling=false;return;}
     try {
+      if(pollTo-this.lastLive>=REFRESH_MS){
+      this.lastLive=pollTo;
       const wanted = new Map<PositioningMethod, Set<Venue>>();
       for (const sub of this.subscriptions.values()) for (const method of sub.request.methods) {
         let venues = wanted.get(method); if (!venues) wanted.set(method, venues = new Set());
@@ -108,10 +167,14 @@ export class StagingNetPositioningService {
         }
         for (const [from, venues] of groups) {
           try { await this.read(method, venues, from, pollTo); }
-          catch (error) { this.stats.errors++; this.errorForMethod(method, errorText(error)); }
+          catch (error) { if(this.dead||!this.enabled)return;this.stats.errors++; this.retryAt=this.now()+30000;this.errorForMethod(method, 'Positioning data is busy or unavailable; retaining observations and retrying.');return; }
         }
       }
+      }
+      moreHistory=await this.historyPage()??false;
+    } catch(error){this.retryAt=this.now()+30000;for(const sub of this.subscriptions.values())this.errorFor(sub.id,sub.request.methods,errorText(error));
     } finally {
+      clearTimeout(this.historyTimer);if(!this.dead&&this.enabled&&this.viewports.size&&moreHistory)this.historyTimer=setTimeout(()=>this.queuePoll(),1000);
       this.stats.lastPollMs = Math.max(0, this.now() - started);
       this.stats.cachedIntervals = [...this.cache.values()].reduce((total, item) => total + item.rows.size, 0);
       this.polling = false;
@@ -125,6 +188,7 @@ export class StagingNetPositioningService {
     let body: unknown;
     try { body = await response.json(); } catch { throw new Error(`Net-positioning HTTP ${response.status} returned invalid JSON`); }
     if (!response.ok) throw new Error(isRecord(body) && typeof body.error === 'string' ? body.error : `Net-positioning HTTP ${response.status}`);
+    if(this.dead||!this.enabled)return;
     const payload = parsePayload(body, method, venues, from, to);
     const changed = this.merge(method, payload, from, to);
     this.stats.rowsReceived += payload.intervals.length;
@@ -209,14 +273,14 @@ export class StagingNetPositioningService {
     }
   }
 
-  diagnostics() { return { ...this.stats, cache: [...this.cache].map(([method, item]) => ({ method, intervals: item.rows.size, venues: [...item.loaded] })) }; }
-  dispose() { this.dead = true; if (this.timer) clearInterval(this.timer); this.timer = undefined; this.subscriptions.clear(); this.cache.clear(); this.signatures.clear(); }
+  diagnostics() { return { ...this.stats, historyPages:this.pages.size,historyBytes:this.pageBytes,viewports:this.viewports.size,activeHistory:Boolean(this.activeAbort),retryAt:this.retryAt, cache: [...this.cache].map(([method, item]) => ({ method, intervals: item.rows.size, venues: [...item.loaded] })) }; }
+  dispose() { this.dead = true;this.activeAbort?.abort();clearTimeout(this.historyTimer);this.pages.clear();this.pageSizes.clear();this.pageBytes=0;this.completed.clear();this.viewports.clear(); if (this.timer) clearInterval(this.timer); this.timer = undefined; this.subscriptions.clear(); this.cache.clear(); this.signatures.clear(); }
 }
 
 function normalizeRequest(request: NetPositioningRequest): NetPositioningRequest {
   const methods = [...new Set((Array.isArray(request.methods) ? request.methods : []).filter(isMethod))].slice(0, 2);
   const venues = [...new Set((Array.isArray(request.venues) ? request.venues : []).filter(isVenue))].slice(0, 3);
-  return { methods, venues };
+  return { methods:methods.sort(), venues:venues.sort((a,b)=>venueOrder(a)-venueOrder(b)) };
 }
 
 function isMethod(value: unknown): value is PositioningMethod { return value === 'price-oi' || value === 'aggressor-flow-oi'; }

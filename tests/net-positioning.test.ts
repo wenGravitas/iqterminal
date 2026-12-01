@@ -64,7 +64,7 @@ describe('NetPositioningHistory', () => {
     const before = observation(base + minute - 1, { netLongsBtcDecimal: '0.1' });
     const atBoundary = observation(base + minute, { netLongsBtcDecimal: '0.2' });
     const retained = observation(base + minute + 20_000, { netLongsBtcDecimal: '0.25' });
-    history.replace(payload([old, before, atBoundary, retained], cutoff + 4 * 60 * minute), ['binance']);
+    history.replace(payload([old, before, atBoundary, retained], cutoff + 7 * 86400000), ['binance']);
 
     expect(history.diagnostics().historyIntervals).toBe(3);
     expect(history.snapshot()).toHaveLength(2);
@@ -148,4 +148,38 @@ describe('StagingNetPositioningService', () => {
     expect(latest?.intervals.map(row => row.venue)).toEqual(['hyperliquid']);
     service.dispose();
   });
+});
+
+describe('viewport positioning history',()=>{
+ afterEach(()=>vi.useRealTimers());
+ it('pages an older viewport once across matching consumers with bounded serialized reads',async()=>{
+  vi.useFakeTimers();const queries:URL[]=[],events:any[]=[];let active=0,maximum=0;
+  const request=vi.fn(async(input:any)=>{active++;maximum=Math.max(maximum,active);const u=new URL(String(input),'http://localhost');queries.push(u);await Promise.resolve();active--;return new Response(JSON.stringify(payload([observation(Number(u.searchParams.get('to'))-30000)],Number(u.searchParams.get('to')),['binance'])));});
+  const service=new StagingNetPositioningService(e=>events.push(e),true,request as typeof fetch,()=>base);
+  service.subscribe('a',{methods:['price-oi'],venues:['binance']});service.subscribe('b',{methods:['price-oi'],venues:['binance']});
+  service.viewport('a',base-24*60*minute,base-23*60*minute);service.viewport('b',base-24*60*minute,base-23*60*minute);await vi.advanceTimersByTimeAsync(2500);
+  const older=queries.filter(q=>Number(q.searchParams.get('to'))<base-4*60*minute);expect(older.length).toBeGreaterThan(0);expect(new Set(older.map(q=>q.href)).size).toBe(older.length);expect(maximum).toBe(1);
+  for(const q of older)expect(Number(q.searchParams.get('to'))-Number(q.searchParams.get('from'))).toBeLessThanOrEqual(4*60*minute);
+  expect(events.some(e=>e.type==='net-positioning-patch'&&e.ids.includes('a')&&e.payload.to<base-4*60*minute)).toBe(true);expect(events.some(e=>e.ids.includes('b')&&e.payload?.to<base-4*60*minute)).toBe(true);
+  service.dispose();expect(vi.getTimerCount()).toBe(0);
+ });
+ it('retains older observations across live updates and refuses older revisions',()=>{
+  const history=new NetPositioningHistory('price-oi',minute),old=observation(base-24*60*minute,{version:3});history.apply(payload([old],base-24*60*minute),[old],['binance']);history.apply(payload([],base),[],['binance']);expect(history.snapshot()).toHaveLength(1);
+  history.apply(payload([],base),[{...old,version:1,netLongsBtcDecimal:'999'}],['binance']);expect(history.snapshot()[0].venues.binance!.netLongsBtc).toBe(.1);
+ });
+});
+
+it('keeps a shared history request useful after one consumer leaves and fences late old-view delivery',async()=>{
+ vi.useFakeTimers();let finish:((r:Response)=>void)|undefined;const events:any[]=[];let historySignal:AbortSignal|undefined;
+ const request=vi.fn((input:any,init:any)=>{const u=new URL(String(input),'http://localhost'),to=Number(u.searchParams.get('to'));if(to<base-4*60*minute){historySignal=init.signal;return new Promise<Response>(resolve=>finish=resolve);}return Promise.resolve(new Response(JSON.stringify(payload([],to))));});
+ const service=new StagingNetPositioningService(e=>events.push(e),true,request as typeof fetch,()=>base);for(const id of ['a','b']){service.subscribe(id,{methods:['price-oi'],venues:['binance']});service.viewport(id,base-24*60*minute,base-23*60*minute);}await vi.advanceTimersByTimeAsync(0);expect(finish).toBeDefined();service.unsubscribe('a');expect(historySignal!.aborted).toBe(false);service.viewport('b',base-48*60*minute,base-47*60*minute);finish!(new Response(JSON.stringify(payload([observation(base-24*60*minute)],base-23*60*minute))));await vi.advanceTimersByTimeAsync(0);expect(events.some(e=>e.type==='net-positioning-patch'&&e.payload.to<base-4*60*minute)).toBe(false);service.dispose();expect(vi.getTimerCount()).toBe(0);vi.useRealTimers();
+});
+it('backs off capacity failures without discarding displayed data or issuing a request storm',async()=>{
+ vi.useFakeTimers();let now=base;const request=vi.fn(async()=>new Response(JSON.stringify({error:'Too many simultaneous queries'}),{status:500}));const events:any[]=[];const service=new StagingNetPositioningService(e=>events.push(e),true,request as typeof fetch,()=>now);service.subscribe('a',{methods:['price-oi'],venues:['binance']});await vi.advanceTimersByTimeAsync(0);for(let n=0;n<20;n++)service.viewport('a',base-24*60*minute,base-23*60*minute);await vi.advanceTimersByTimeAsync(10000);expect(request).toHaveBeenCalledTimes(1);expect(events.some(e=>e.type==='net-positioning-error'&&e.message.includes('retaining'))).toBe(true);now+=30000;await vi.advanceTimersByTimeAsync(5000);expect(request).toHaveBeenCalledTimes(2);service.dispose();vi.useRealTimers();
+});
+it('retains more than the legacy 2000 observations within the new seven-day history budget',()=>{
+ const history=new NetPositioningHistory('price-oi',minute),rows=Array.from({length:2100},(_,i)=>observation(base-i*30000));history.replace(payload(rows,base+1),['binance']);expect(history.diagnostics().historyIntervals).toBe(2100);expect(history.diagnostics().bytes).toBeLessThan(32*1024*1024);
+});
+it('does not admit viewport history in explicit fixture mode',async()=>{
+ vi.useFakeTimers();const request=vi.fn();const service=new StagingNetPositioningService(()=>{},false,request,()=>base);service.subscribe('a',{methods:['price-oi'],venues:['binance']});service.viewport('a',base-24*60*minute,base-23*60*minute);await vi.advanceTimersByTimeAsync(20000);expect(request).not.toHaveBeenCalled();service.dispose();expect(vi.getTimerCount()).toBe(0);vi.useRealTimers();
 });

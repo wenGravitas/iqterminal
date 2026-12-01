@@ -226,6 +226,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='tpo-settings'){tpoService.updateSettings(c.id,c.settings);return;}
   if(c.type==='tpo-unsubscribe'){tpoService.unsubscribe(c.id);return;}
   if(c.type==='tpo-retry'){tpoService.retry(c.id);return;}
+  if(c.type==='net-positioning-viewport'){stagingNetPositioning.viewport(c.id,c.from,c.to);return;}
   if(c.type==='net-positioning-subscribe'){stagingNetPositioning.subscribe(c.id,c.request);return;}
   if(c.type==='net-positioning-unsubscribe'){stagingNetPositioning.unsubscribe(c.id);return;}
   if(c.type==='raw-open-interest-subscribe'){stagingRawOpenInterest.subscribe(c.id,c.request);if(!Object.hasOwn(c.request,'instrument')&&import.meta.env.VITE_OI_HISTORY==='1'&&rawOiSubscribers.size<32)rawOiSubscribers.set(c.id,compatibleRawOpenInterestVenues(c.request.venues));return;}

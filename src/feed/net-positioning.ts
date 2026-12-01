@@ -166,7 +166,7 @@ export class NetPositioningHistory {
     this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.stats.bytes = 0; this.latest = payload;
     this.stats.snapshots++;
     const changed = this.upsert(payload.intervals, requestedVenues);
-    changed.push(...this.prune(payload.to - 4 * 60 * 60_000));
+    changed.push(...this.prune(payload.to - 7 * 86400000));
     this.updateStats();
     return changed;
   }
@@ -175,7 +175,7 @@ export class NetPositioningHistory {
     if (payload.method !== this.method) return [];
     this.latest = payload; this.stats.patches++;
     const changed = this.upsert(changedRows, requestedVenues);
-    changed.push(...this.prune(payload.to - 4 * 60 * 60_000));
+    changed.push(...this.prune(payload.to - 7 * 86400000));
     this.updateStats();
     return changed;
   }
@@ -189,6 +189,7 @@ export class NetPositioningHistory {
         || !Number.isSafeInteger(row.startTimeMs) || row.startTimeMs >= row.endTimeMs) continue;
       const key = `${row.venue}:${row.endTimeMs}`;
       const previous = this.intervals.get(key);
+      if(previous&&previous.version>row.version)continue;
       if (previous && shallowSignature(previous) === shallowSignature(row)) continue;
       const signature = shallowSignature(row);
       this.stats.bytes += signature.length - (this.intervalByteSize.get(key) ?? 0);
@@ -230,9 +231,11 @@ export class NetPositioningHistory {
       if (!rows.size) venues.delete(venue);
       if (!venues.size) this.byCandle.delete(timeMs);
     }
-    while (this.intervals.size > 2_000) {
-      const first = [...this.intervals.entries()].reduce<[string, NetPositioningObservation] | undefined>((oldest, item) =>
-        !oldest || item[1].endTimeMs < oldest[1].endTimeMs ? item : oldest, undefined);
+    const eviction=(this.intervals.size>64_000||this.stats.bytes>32*1024*1024)?[...this.intervals.entries()].sort((a,b)=>a[1].endTimeMs-b[1].endTimeMs):[];
+    let evicted=0;
+    while (this.intervals.size > 64_000 || this.stats.bytes > 32*1024*1024) {
+      if(this.latest)this.latest={...this.latest,truncated:true,history:'Client history capacity reached; earlier observations may be missing.'};
+      const first = eviction[evicted++];
       if (!first) break;
       const [key, row] = first; this.intervals.delete(key);
       this.stats.bytes -= this.intervalByteSize.get(key) ?? 0; this.intervalByteSize.delete(key);
