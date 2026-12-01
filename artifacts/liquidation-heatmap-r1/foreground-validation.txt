@@ -1,0 +1,46 @@
+Product code: fb4af627716ef9f6671fc6464b9be1453612531f
+Node 22.22.0; pnpm 10.18.1
+
+
+ RUN  v5.0.3 /home/daz/workarea/iqterminal-heatmap-r1
+
+
+ Test Files  14 passed (14)
+      Tests  59 passed (59)
+   Start at  22:07:30
+   Duration  7.28s (tests 80%, transform 10%, import 8%, worker 2%)
+
+    Isolate  14 workers spawned · ~156ms startup each (spawn + environment, per file)
+             at least ~2.03s faster with isolate: false — reuses workers across files instead of one per file
+
+
+Default-off production build:
+
+> terminal-t0@0.1.0 build /home/daz/workarea/iqterminal-heatmap-r1
+> tsc --noEmit && vite build --outDir /tmp/iq-heatmap-r1-default-off-foreground
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 260 modules transformed.
+
+(!) outDir /tmp/iq-heatmap-r1-default-off-foreground is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../tmp/iq-heatmap-r1-default-off-foreground/index.html                    12.82 kB │ gzip:   3.82 kB
+../../../../tmp/iq-heatmap-r1-default-off-foreground/assets/worker-eYeYbNLQ.js     68.48 kB
+../../../../tmp/iq-heatmap-r1-default-off-foreground/assets/worker-BKSmN_Bs.js    319.80 kB
+../../../../tmp/iq-heatmap-r1-default-off-foreground/assets/worker-DaWyXJKB.js    362.17 kB
+../../../../tmp/iq-heatmap-r1-default-off-foreground/assets/worker-xAwjfVBL.js    671.55 kB
+../../../../tmp/iq-heatmap-r1-default-off-foreground/assets/main-nPBzzeAj.css     303.42 kB │ gzip:  40.34 kB
+../../../../tmp/iq-heatmap-r1-default-off-foreground/assets/editor-C1Wd9M7k.js     16.16 kB │ gzip:   4.65 kB
+../../../../tmp/iq-heatmap-r1-default-off-foreground/assets/index-LPScAacS.js      75.19 kB │ gzip:  22.93 kB
+../../../../tmp/iq-heatmap-r1-default-off-foreground/assets/main-CXam23eG.js    2,706.04 kB │ gzip: 740.07 kB
+
+✓ built in 1.84s
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

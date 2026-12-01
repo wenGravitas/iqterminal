@@ -1,0 +1,451 @@
+{
+  "kind": "real-Pi-fixed-viewport-production-build",
+  "browser": "sandboxed foreground Chromium on Pi",
+  "httpCache": "disabled",
+  "data": "genuine staging; no fixtures; unrecorded intervals remain missing",
+  "days": 1,
+  "interval": "5m",
+  "fixed": {
+    "from": 1796065500000,
+    "to": 1796151900000,
+    "range": {
+      "from": 710,
+      "to": 998
+    },
+    "prices": {
+      "min": 57466.2,
+      "max": 61843.8
+    },
+    "bars": 289
+  },
+  "bareFrames": [
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.600000000000364,
+    16.699999999999818,
+    16.699999999999818,
+    33.30000000000018,
+    33.399999999999636,
+    50,
+    33.900000000000546,
+    16,
+    50,
+    34,
+    49.399999999999636,
+    33.899999999999636,
+    49.400000000000546,
+    17.300000000000182,
+    49.399999999999636,
+    34,
+    16
+  ],
+  "cold": {
+    "elapsedMs": 60094,
+    "diagnostics": {
+      "draws": 122,
+      "lastMs": 0.09999999403953552,
+      "maxMs": 3.7999999970197678,
+      "cells": 0,
+      "columns": 0
+    },
+    "status": "Data request timed out. Retrying…",
+    "memory": 13860830
+  },
+  "initialRequests": 4,
+  "error": "TimeoutError: page.waitForFunction: Timeout 60000ms exceeded.",
+  "requests": [
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/manifest?from=1796064000000&to=1796160000000&priceFrom=51200&priceTo=64000&resolution=300000&priceWidth=25",
+      "at": 1796152464589
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=21dcb8ee32072eee7f5913c2943506e2b9b5591358651c8eda202421486de685,c59282d0342b533146f3fd41a5e8e2f3f5fe17fff46ad63e8a0013d0a5305c63,0cf2da9520e735ead0b1fee30b0304d1df0de6ed1bf0f7fad2cd810fd69ed8cd,c32f2b93d1a5ab08dcb6c8930d491670e2de30b5cba001553c9c7660019441b7,8b792e502ffcc439c23b540d482c0c9f7952fb6cca818395c304fa3403c44cbf,9999c215c983cedf63d41bf09c1c94fb419b3a9ce7229ea60174f9130c15bbc8,3c812bfc121070e872dc52602585551935bdf4049a9af488faa25e3c4ece15e5,8ee2e4a959632c3208ee2dd4f9784221190f8429419ad636ba3d10c3babae80a&packed=1",
+      "at": 1796152465955
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=21dcb8ee32072eee7f5913c2943506e2b9b5591358651c8eda202421486de685,c59282d0342b533146f3fd41a5e8e2f3f5fe17fff46ad63e8a0013d0a5305c63,0cf2da9520e735ead0b1fee30b0304d1df0de6ed1bf0f7fad2cd810fd69ed8cd,c32f2b93d1a5ab08dcb6c8930d491670e2de30b5cba001553c9c7660019441b7,8b792e502ffcc439c23b540d482c0c9f7952fb6cca818395c304fa3403c44cbf,9999c215c983cedf63d41bf09c1c94fb419b3a9ce7229ea60174f9130c15bbc8,3c812bfc121070e872dc52602585551935bdf4049a9af488faa25e3c4ece15e5,8ee2e4a959632c3208ee2dd4f9784221190f8429419ad636ba3d10c3babae80a&packed=1",
+      "at": 1796152480687
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=21dcb8ee32072eee7f5913c2943506e2b9b5591358651c8eda202421486de685,c59282d0342b533146f3fd41a5e8e2f3f5fe17fff46ad63e8a0013d0a5305c63,0cf2da9520e735ead0b1fee30b0304d1df0de6ed1bf0f7fad2cd810fd69ed8cd,c32f2b93d1a5ab08dcb6c8930d491670e2de30b5cba001553c9c7660019441b7,8b792e502ffcc439c23b540d482c0c9f7952fb6cca818395c304fa3403c44cbf,9999c215c983cedf63d41bf09c1c94fb419b3a9ce7229ea60174f9130c15bbc8,3c812bfc121070e872dc52602585551935bdf4049a9af488faa25e3c4ece15e5,8ee2e4a959632c3208ee2dd4f9784221190f8429419ad636ba3d10c3babae80a&packed=1",
+      "at": 1796152495456
+    }
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/manifest?from=1796064000000&to=1796160000000&priceFrom=51200&priceTo=64000&resolution=300000&priceWidth=25",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 436,
+        "responseBodySize": 31816,
+        "responseHeadersSize": 404
+      },
+      "timing": {
+        "startTime": 1796152464587.307,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.463,
+        "responseStart": 1350.4,
+        "responseEnd": 1354.194
+      },
+      "server": "heatmap-manifest;dur=14.05, upstream;dur=1348.6"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16335,
+        "responseHeadersSize": 300
+      },
+      "timing": {
+        "startTime": 1796152466586.582,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.302,
+        "responseStart": 1150.314,
+        "responseEnd": 1152.526
+      },
+      "server": "upstream;dur=1147.7"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16334,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152469749.125,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.429,
+        "responseStart": 542.97,
+        "responseEnd": 545.281
+      },
+      "server": "upstream;dur=540.0"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16345,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152472303.0532,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.353,
+        "responseStart": 784.3,
+        "responseEnd": 794.9
+      },
+      "server": "upstream;dur=782.3"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16342,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152475105.994,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.286,
+        "responseStart": 722.293,
+        "responseEnd": 724.094
+      },
+      "server": "upstream;dur=720.9"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=21dcb8ee32072eee7f5913c2943506e2b9b5591358651c8eda202421486de685,c59282d0342b533146f3fd41a5e8e2f3f5fe17fff46ad63e8a0013d0a5305c63,0cf2da9520e735ead0b1fee30b0304d1df0de6ed1bf0f7fad2cd810fd69ed8cd,c32f2b93d1a5ab08dcb6c8930d491670e2de30b5cba001553c9c7660019441b7,8b792e502ffcc439c23b540d482c0c9f7952fb6cca818395c304fa3403c44cbf,9999c215c983cedf63d41bf09c1c94fb419b3a9ce7229ea60174f9130c15bbc8,3c812bfc121070e872dc52602585551935bdf4049a9af488faa25e3c4ece15e5,8ee2e4a959632c3208ee2dd4f9784221190f8429419ad636ba3d10c3babae80a&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 433,
+        "responseBodySize": 555766,
+        "responseHeadersSize": 398
+      },
+      "timing": {
+        "startTime": 1796152465952.226,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.403,
+        "responseStart": 1163.604,
+        "responseEnd": 10003.102
+      },
+      "server": "heatmap-batch;dur=0.86, upstream;dur=1162.2"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16344,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152477838.21,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.372,
+        "responseStart": 835.785,
+        "responseEnd": 837.552
+      },
+      "server": "upstream;dur=834.3"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16338,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152480684.224,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.336,
+        "responseStart": 469.949,
+        "responseEnd": 472.3
+      },
+      "server": "upstream;dur=465.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=21dcb8ee32072eee7f5913c2943506e2b9b5591358651c8eda202421486de685,c59282d0342b533146f3fd41a5e8e2f3f5fe17fff46ad63e8a0013d0a5305c63,0cf2da9520e735ead0b1fee30b0304d1df0de6ed1bf0f7fad2cd810fd69ed8cd,c32f2b93d1a5ab08dcb6c8930d491670e2de30b5cba001553c9c7660019441b7,8b792e502ffcc439c23b540d482c0c9f7952fb6cca818395c304fa3403c44cbf,9999c215c983cedf63d41bf09c1c94fb419b3a9ce7229ea60174f9130c15bbc8,3c812bfc121070e872dc52602585551935bdf4049a9af488faa25e3c4ece15e5,8ee2e4a959632c3208ee2dd4f9784221190f8429419ad636ba3d10c3babae80a&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 539,
+        "responseBodySize": 555766,
+        "responseHeadersSize": 398
+      },
+      "timing": {
+        "startTime": 1796152480686.036,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.387,
+        "responseStart": 3449.714,
+        "responseEnd": 10000.834
+      },
+      "server": "heatmap-batch;dur=0.38, upstream;dur=3446.9"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16342,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152492686.543,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.402,
+        "responseStart": 753.123,
+        "responseEnd": 755.445
+      },
+      "server": "upstream;dur=750.6"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16356,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152495452.996,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.645,
+        "responseStart": 626.469,
+        "responseEnd": 631.311
+      },
+      "server": "upstream;dur=623.7"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16327,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152507454.1777,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.302,
+        "responseStart": 767.773,
+        "responseEnd": 769.637
+      },
+      "server": "upstream;dur=765.8"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16326,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152510229.03,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.294,
+        "responseStart": 616.516,
+        "responseEnd": 619.911
+      },
+      "server": "upstream;dur=613.8"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16329,
+        "responseHeadersSize": 300
+      },
+      "timing": {
+        "startTime": 1796152512860.7249,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 1.415,
+        "responseStart": 1064.252,
+        "responseEnd": 1068.009
+      },
+      "server": "upstream;dur=1061.8"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16325,
+        "responseHeadersSize": 300
+      },
+      "timing": {
+        "startTime": 1796152515931.562,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.35,
+        "responseStart": 1341.149,
+        "responseEnd": 1342.935
+      },
+      "server": "upstream;dur=1339.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 16326,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152519280.059,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.348,
+        "responseStart": 673.509,
+        "responseEnd": 676.138
+      },
+      "server": "upstream;dur=671.7"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 435,
+        "responseBodySize": 15753,
+        "responseHeadersSize": 299
+      },
+      "timing": {
+        "startTime": 1796152521965.699,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.614,
+        "responseStart": 559.604,
+        "responseEnd": 562.072
+      },
+      "server": "upstream;dur=556.3"
+    }
+  ]
+}

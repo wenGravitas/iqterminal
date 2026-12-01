@@ -1,0 +1,115 @@
+{
+  "kind": "synthetic-populated-production-browser-capacity",
+  "notRealHistory": true,
+  "days": 7,
+  "browser": "sandboxed foreground Chromium on Pi",
+  "runs": 825000,
+  "canonicalBytes": 39606952,
+  "residentBytes": 22281952,
+  "compressedBytes": 3301295,
+  "coldMs": 3454,
+  "cold": {
+    "diagnostics": {
+      "draws": 6,
+      "lastMs": 0.9000000059604645,
+      "maxMs": 1423.3999999985099,
+      "cells": 825000,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1261.7999999970198,
+        "requests": 6,
+        "bytes": 39606952,
+        "decodeMs": 683
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1795536000000,
+        "to": 1796140800000,
+        "through": 1796140800000,
+        "tiles": 11,
+        "generation": 1
+      }
+    },
+    "renderer": {
+      "draws": 2,
+      "cells": 825000,
+      "lastMs": 0.6000000014901161,
+      "maxMs": 1422,
+      "projections": 11,
+      "geometryBuilds": 11
+    },
+    "requested": {
+      "from": 1795536000000,
+      "to": 1796140800000,
+      "priceFrom": 57600,
+      "priceTo": 64000,
+      "width": 1736,
+      "height": 832
+    },
+    "tiles": 11,
+    "memory": 107924095
+  },
+  "initialRequests": [
+    "/market-data/v2/liquidation-map/manifest",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch"
+  ],
+  "navigationRequests": [],
+  "after": {
+    "draws": 23,
+    "cells": 675000,
+    "lastMs": 0.30000000447034836,
+    "maxMs": 1422,
+    "projections": 11,
+    "geometryBuilds": 11
+  },
+  "bareFrames": [
+    99.9380000000001,
+    16.699999999999818,
+    16.600000000000364,
+    16.699999999999818,
+    16.600000000000364,
+    16.800000000000182,
+    16.599999999999454,
+    16.699999999999818,
+    50,
+    16.700000000000728,
+    33.29999999999927,
+    16.600000000000364,
+    33.399999999999636,
+    33.30000000000018,
+    50,
+    34,
+    33.30000000000018,
+    16.699999999999818,
+    32.69999999999982,
+    16.600000000000364
+  ],
+  "frames": [
+    33.400000000001455,
+    16.69999999999891,
+    16.700000000000728,
+    33.29999999999927,
+    33.399999999999636,
+    16.600000000000364,
+    33.399999999999636,
+    33.30000000000109,
+    33.29999999999927,
+    50,
+    33.30000000000109,
+    50.099999999998545,
+    33.20000000000073,
+    33.399999999999636,
+    33.30000000000109,
+    50.69999999999891,
+    33.30000000000109,
+    66,
+    50.69999999999891,
+    50
+  ],
+  "errors": []
+}

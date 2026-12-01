@@ -1,0 +1,153 @@
+{
+  "kind": "synthetic-density-renderer-only",
+  "notRealHistory": true,
+  "notForegroundFps": true,
+  "sha": "fb4af627716ef9f6671fc6464b9be1453612531f",
+  "bundleSha256": "136f27e189dc5e3aa835cab4ffc4a3b58f09c3fc22f9f720289250fec241465e",
+  "browser": "156.0.8078.79",
+  "results": {
+    "syntheticRuns": 900000,
+    "residentBytes": 24307280,
+    "days": 30,
+    "priceWidth": 500,
+    "samples": [
+      {
+        "stage": "cold",
+        "drawMs": 1482.4000000059605,
+        "readbackMs": 105,
+        "completeMs": 1587.4000000059605,
+        "newProjections": 12,
+        "newGeometry": 12,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "cached",
+        "drawMs": 0.6000000014901161,
+        "readbackMs": 27.399999998509884,
+        "completeMs": 28,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "pan",
+        "drawMs": 7.699999995529652,
+        "readbackMs": 33.30000000447035,
+        "completeMs": 41,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "opacity",
+        "drawMs": 10.300000004470348,
+        "readbackMs": 61.69999999552965,
+        "completeMs": 72,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "return",
+        "drawMs": 7,
+        "readbackMs": 54.30000000447035,
+        "completeMs": 61.30000000447035,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "zoom",
+        "drawMs": 8.299999997019768,
+        "readbackMs": 71.10000000149012,
+        "completeMs": 79.39999999850988,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 825000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "zoom-return",
+        "drawMs": 10.099999994039536,
+        "readbackMs": 60,
+        "completeMs": 70.09999999403954,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      }
+    ],
+    "retirementChecks": [
+      {
+        "variant": "ReferenceRenderer",
+        "pan": 0,
+        "zoom": 1,
+        "boundary": 1200,
+        "after": 0,
+        "before": 838600
+      },
+      {
+        "variant": "ReferenceRenderer",
+        "pan": 0.25,
+        "zoom": 1,
+        "boundary": 1190.625,
+        "after": 0,
+        "before": 832300
+      },
+      {
+        "variant": "ReferenceRenderer",
+        "pan": 0.25,
+        "zoom": 1.1,
+        "boundary": 1309.6875,
+        "after": 0,
+        "before": 915600
+      },
+      {
+        "variant": "ReferenceRenderer",
+        "pan": 0,
+        "zoom": 1,
+        "boundary": 1200,
+        "after": 0,
+        "before": 838600
+      },
+      {
+        "variant": "HeatmapTileRenderer",
+        "pan": 0,
+        "zoom": 1,
+        "boundary": 1200,
+        "after": 0,
+        "before": 838600
+      },
+      {
+        "variant": "HeatmapTileRenderer",
+        "pan": 0.25,
+        "zoom": 1,
+        "boundary": 1190.625,
+        "after": 0,
+        "before": 832300
+      },
+      {
+        "variant": "HeatmapTileRenderer",
+        "pan": 0.25,
+        "zoom": 1.1,
+        "boundary": 1309.6875,
+        "after": 0,
+        "before": 915600
+      },
+      {
+        "variant": "HeatmapTileRenderer",
+        "pan": 0,
+        "zoom": 1,
+        "boundary": 1200,
+        "after": 0,
+        "before": 838600
+      }
+    ],
+    "heap": 119094514
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "productSha": "fb4af627716ef9f6671fc6464b9be1453612531f",
+  "environment": "foreground Raspberry Pi 5 native V3D Chromium",
+  "percentile": "nearest rank; failed loads retained as censored observations, never dropped from qualification",
+  "groups": {
+    "foreground-real-24h": {
+      "files": [
+        "foreground-real-24h-1.json",
+        "foreground-real-24h-2.json",
+        "foreground-real-24h-3.json",
+        "foreground-real-24h-4.json",
+        "foreground-real-24h-5.json"
+      ],
+      "coldMs": [
+        2485,
+        4979,
+        10018,
+        2566,
+        3425
+      ],
+      "coldCompleteStats": {
+        "n": 5,
+        "median": 3425,
+        "p95": 10018,
+        "max": 10018
+      },
+      "failed": [],
+      "warmMs": [
+        300,
+        322,
+        376,
+        326,
+        265
+      ],
+      "warmStats": {
+        "n": 5,
+        "median": 322,
+        "p95": 376,
+        "max": 376
+      },
+      "navigationFrameMs": {
+        "n": 95,
+        "median": 67.39999999999964,
+        "p95": 116.60000000000036,
+        "max": 116.80000000000109
+      },
+      "bareFrameMs": null,
+      "historyNavigationRequests": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "foreground-dense-7d": {
+      "files": [
+        "foreground-dense-7d-1.json",
+        "foreground-dense-7d-2.json",
+        "foreground-dense-7d-3.json",
+        "foreground-dense-7d-4.json",
+        "foreground-dense-7d-5.json"
+      ],
+      "coldMs": [
+        2146,
+        2278,
+        2151,
+        2180,
+        2132
+      ],
+      "coldCompleteStats": {
+        "n": 5,
+        "median": 2151,
+        "p95": 2278,
+        "max": 2278
+      },
+      "failed": [],
+      "warmMs": [],
+      "warmStats": null,
+      "navigationFrameMs": {
+        "n": 95,
+        "median": 33.29999999999927,
+        "p95": 333.3000000000011,
+        "max": 366
+      },
+      "bareFrameMs": null,
+      "historyNavigationRequests": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "foreground-dense-30d": {
+      "files": [
+        "foreground-dense-30d-1.json",
+        "foreground-dense-30d-2.json",
+        "foreground-dense-30d-3.json",
+        "foreground-dense-30d-4.json",
+        "foreground-dense-30d-5.json"
+      ],
+      "coldMs": [
+        2284,
+        2315,
+        2297,
+        2285,
+        2346
+      ],
+      "coldCompleteStats": {
+        "n": 5,
+        "median": 2297,
+        "p95": 2346,
+        "max": 2346
+      },
+      "failed": [],
+      "warmMs": [],
+      "warmStats": null,
+      "navigationFrameMs": {
+        "n": 95,
+        "median": 33.20000000000073,
+        "p95": 400,
+        "max": 433.39999999999964
+      },
+      "bareFrameMs": null,
+      "historyNavigationRequests": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "foreground-final-real-24h": {
+      "files": [
+        "foreground-final-real-24h-1.json",
+        "foreground-final-real-24h-2.json",
+        "foreground-final-real-24h-3.json",
+        "foreground-final-real-24h-4.json",
+        "foreground-final-real-24h-5.json"
+      ],
+      "coldMs": [
+        20691,
+        60094,
+        11302,
+        4440,
+        17675
+      ],
+      "coldCompleteStats": null,
+      "failed": [
+        {
+          "file": "foreground-final-real-24h-2.json",
+          "error": "TimeoutError: page.waitForFunction: Timeout 60000ms exceeded.",
+          "elapsedMs": 60094
+        }
+      ],
+      "warmMs": [
+        332,
+        260,
+        431,
+        306
+      ],
+      "warmStats": {
+        "n": 4,
+        "median": 319.0,
+        "p95": 431,
+        "max": 431
+      },
+      "navigationFrameMs": {
+        "n": 80,
+        "median": 33.39999999999873,
+        "p95": 66.59999999999854,
+        "max": 83.29999999999927
+      },
+      "bareFrameMs": {
+        "n": 100,
+        "median": 33.30000000000018,
+        "p95": 66.60000000000036,
+        "max": 83.39999999999964
+      },
+      "historyNavigationRequests": [
+        0,
+        null,
+        0,
+        0,
+        0
+      ]
+    },
+    "foreground-final-dense-7d": {
+      "files": [
+        "foreground-final-dense-7d-1.json",
+        "foreground-final-dense-7d-2.json",
+        "foreground-final-dense-7d-3.json",
+        "foreground-final-dense-7d-4.json",
+        "foreground-final-dense-7d-5.json"
+      ],
+      "coldMs": [
+        3506,
+        2319,
+        3454,
+        2138,
+        2214
+      ],
+      "coldCompleteStats": {
+        "n": 5,
+        "median": 2319,
+        "p95": 3506,
+        "max": 3506
+      },
+      "failed": [],
+      "warmMs": [],
+      "warmStats": null,
+      "navigationFrameMs": {
+        "n": 100,
+        "median": 33.399999999999636,
+        "p95": 66,
+        "max": 83.19999999999891
+      },
+      "bareFrameMs": {
+        "n": 100,
+        "median": 32.94999999999982,
+        "p95": 67.30000000000018,
+        "max": 100
+      },
+      "historyNavigationRequests": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "foreground-final-dense-30d": {
+      "files": [
+        "foreground-final-dense-30d-1.json",
+        "foreground-final-dense-30d-2.json",
+        "foreground-final-dense-30d-3.json",
+        "foreground-final-dense-30d-4.json",
+        "foreground-final-dense-30d-5.json"
+      ],
+      "coldMs": [
+        2261,
+        2223,
+        2256,
+        2355,
+        2236
+      ],
+      "coldCompleteStats": {
+        "n": 5,
+        "median": 2256,
+        "p95": 2355,
+        "max": 2355
+      },
+      "failed": [],
+      "warmMs": [],
+      "warmStats": null,
+      "navigationFrameMs": {
+        "n": 100,
+        "median": 33.350000000000364,
+        "p95": 50.600000000000364,
+        "max": 66.69999999999891
+      },
+      "bareFrameMs": {
+        "n": 100,
+        "median": 33.19999999999982,
+        "p95": 50.100000000000364,
+        "max": 67.39999999999964
+      },
+      "historyNavigationRequests": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "baselineProductSha": "6192f8f613368e01d03ea3899f2d65fd5a11c667",
+  "liveArtifact": "foreground-final-live-real.json",
+  "functionalFinalBrowserResults": {
+    "passed": 15,
+    "failed": 1,
+    "total": 16
+  },
+  "desktopCleanup": {
+    "leaseReleased": true,
+    "restoredWorkspace": "3",
+    "allFinalEnvironmentRecordsVerified": 16
+  },
+  "verification": {
+    "runtime": "Node 22.22.0 / pnpm 10.18.1",
+    "focusedRegressionTests": 59,
+    "typecheck": "passed",
+    "defaultOffProductionBuild": "passed",
+    "candidateProductionBuild": "passed",
+    "retirementPixelCheck": "passed; renderer-foreground-fix-retirement.json",
+    "ordinaryBrowserGuard": "unchanged, passed",
+    "realColdLoadReleaseGate": "FAILED"
+  }
+}
