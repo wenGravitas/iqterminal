@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,foregroundSelected} from './heatmap-r1-test';
 import {writeFile} from 'node:fs/promises';
 import {addIndicator} from './indicator-actions';
 /** Explicit real-service acceptance; never substituted into fixture coverage. */
@@ -26,7 +26,7 @@ test('production build real staging historical paint baseline',async({page})=>{
   try{await page.waitForFunction(g=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p?.liquidationMapView;return v?.tileView?.manifest.generation>g&&v.primitive.profile!==undefined;},generation,{timeout:45000});}catch(error){liveError=String(error);}
   liveResult=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView;return{generation:v.tileView.manifest.generation,through:v.tileView.manifest.through,profileAt:v.primitive.profile?.availableAt,profileCells:v.primitive.profile?.cells.length,status:v.status.textContent,diagnostics:v.diagnostics()};});
  }
- const result={injectedFailure,liveError,kind:'real-Pi-production-build-staging',firstMs,completeMs,last,initialRequests,live:liveResult,requests:responses.length,responses,samples};
+ const result={injectedFailure,liveError,kind:'real-Pi-production-build-staging',browser:foregroundSelected()?'sandboxed foreground Chromium on Pi':'sandboxed headless Chromium',firstMs,completeMs,last,initialRequests,live:liveResult,requests:responses.length,responses,samples};
  await writeFile(`artifacts/liquidation-heatmap-r1/${artifact}-real.json`,JSON.stringify(result,null,2));await page.screenshot({path:`artifacts/liquidation-heatmap-r1/${artifact}-real.png`});
  console.log(JSON.stringify({firstMs,completeMs,last,live:liveResult,requests:responses.length}));expect(firstMs).toBeDefined();expect(completeMs).toBeDefined();expect(liveError).toBeUndefined();
  if(live){expect(responses.filter(r=>r.url.includes('/v2/liquidation-map/manifest?'))).toHaveLength(injectedFailure?2:1);expect(responses.some(r=>r.url.includes('/v2/liquidation-map/edge?')&&r.status===200)).toBe(true);}

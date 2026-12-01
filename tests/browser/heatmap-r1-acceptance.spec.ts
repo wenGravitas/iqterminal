@@ -1,4 +1,4 @@
-import{test,expect}from'@playwright/test';import{writeFile}from'node:fs/promises';import{addIndicator}from'./indicator-actions';
+import{test,expect,foregroundSelected,navigationFrames}from'./heatmap-r1-test';import{writeFile}from'node:fs/promises';import{addIndicator}from'./indicator-actions';
 /** Real data, fixed viewport. Application setup is not included in load timings.
  * Historical requests are distinguished from the independent current profile. */
 test('fixed real 24-hour history, cached navigation and workspace reopening',async({page})=>{
@@ -24,6 +24,7 @@ test('fixed real 24-hour history, cached navigation and workspace reopening',asy
   c.setAutoScale(false);c.panes()[c.primaryPaneIndex()].priceScale.setPriceRange({min:prices.min-pad,max:prices.max+pad});const range={from:c.dataLayer.timeToIndexFloat(from/1000),to:c.dataLayer.timeToIndexFloat(to/1000)};p.engine.setRange(range);
   return{from,to,range,prices:c.panes()[c.primaryPaneIndex()].priceScale.priceRange(),bars:bars.length};
  },{through:health.through,days});
+ const bareFrames=foregroundSelected()?await navigationFrames(page,fixed.range):undefined;if(bareFrames)await page.evaluate(r=>([...(window as any).__terminal.panels.values()][0] as any).engine.setRange(r),fixed.range);
  await page.waitForTimeout(250);expect(requests).toHaveLength(0);
  const start=Date.now();await panel.getByRole('button',{name:'Show Liquidation Map',exact:true}).click();let cold:any,error:string|undefined;
  const capture=()=>page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView,d=v.tileView;return{diagnostics:v.diagnostics(),status:v.status.textContent,requested:d?.requested,manifest:d?{dataset:d.manifest.dataset,generation:d.manifest.generation,resolution:d.manifest.resolution,priceWidth:d.manifest.priceWidth,through:d.manifest.through,coverage:d.manifest.coverage}:undefined,memory:(performance as any).memory?.usedJSHeapSize};});
@@ -32,7 +33,7 @@ test('fixed real 24-hour history, cached navigation and workspace reopening',asy
  let navigation:any,visual:any,warm:any;
  if(!error){
   const before=await capture(),count=requests.length;
-  const frameIntervals=await page.evaluate(async range=>{const p=[...(window as any).__terminal.panels.values()][0] as any,frames:number[]=[];let previous=performance.now();for(let i=0;i<20;i++){const trim=1+i%5;p.engine.setRange({from:range.from+trim,to:range.to-trim});await new Promise<void>(resolve=>requestAnimationFrame(at=>{frames.push(at-previous);previous=at;resolve();}));}return frames;},fixed.range);await page.waitForTimeout(200);navigation={requests:requests.length-count,frameIntervals,before,after:await capture()};
+  const frameIntervals=await navigationFrames(page,fixed.range);await page.waitForTimeout(200);navigation={requests:requests.length-count,frameIntervals,before,after:await capture()};
   await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();const settings=panel.getByRole('dialog',{name:'Liquidation Map settings'});await settings.getByLabel('Opacity',{exact:true}).fill('.35');const visualStart=Date.now(),visualRequests=requests.length;await settings.getByRole('button',{name:'Apply',exact:true}).click();await page.waitForTimeout(200);visual={elapsedMs:Date.now()-visualStart,requests:requests.length-visualRequests};
   await panel.getByRole('button',{name:'Hide Liquidation Map',exact:true}).click();
   const original=await page.evaluate(()=>{const w=(window as any).__terminal.workspaces;w.saveCurrent(true);const id=w.active.id;w.create('Heatmap acceptance alternate',false);return id;});await page.waitForTimeout(100);
@@ -44,6 +45,6 @@ test('fixed real 24-hour history, cached navigation and workspace reopening',asy
   warm={elapsedMs:Date.now()-warmStart,workspaceReadyMs,workspaceElapsedMs:Date.now()-workspaceStart,requests:requests.length-warmRequests,...await capture()};
 
  }
- const result={kind:'real-Pi-fixed-viewport-production-build',browser:'sandboxed headless Chromium',httpCache:'disabled',data:'genuine staging; no fixtures; unrecorded intervals remain missing',days,interval,fixed,cold,initialRequests,navigation,visual,warm,error,requests,responses};await writeFile(`artifacts/liquidation-heatmap-r1/${name}.json`,JSON.stringify(result,null,2));await page.screenshot({path:`artifacts/liquidation-heatmap-r1/${name}.png`});console.log(JSON.stringify({fixed,cold:cold&&{elapsedMs:cold.elapsedMs,diagnostics:cold.diagnostics},initialRequests,navigation:navigation&&{requests:navigation.requests},visual,warm:warm&&{elapsedMs:warm.elapsedMs,requests:warm.requests,diagnostics:warm.diagnostics},error}));
+ const result={kind:'real-Pi-fixed-viewport-production-build',browser:foregroundSelected()?'sandboxed foreground Chromium on Pi':'sandboxed headless Chromium',httpCache:'disabled',data:'genuine staging; no fixtures; unrecorded intervals remain missing',days,interval,fixed,bareFrames,cold,initialRequests,navigation,visual,warm,error,requests,responses};await writeFile(`artifacts/liquidation-heatmap-r1/${name}.json`,JSON.stringify(result,null,2));await page.screenshot({path:`artifacts/liquidation-heatmap-r1/${name}.png`});console.log(JSON.stringify({fixed,cold:cold&&{elapsedMs:cold.elapsedMs,diagnostics:cold.diagnostics},initialRequests,navigation:navigation&&{requests:navigation.requests},visual,warm:warm&&{elapsedMs:warm.elapsedMs,requests:warm.requests,diagnostics:warm.diagnostics},error}));
  expect(error).toBeUndefined();expect(cold.manifest.resolution).toBeGreaterThanOrEqual(300000);expect(Math.abs(cold.requested.from-fixed.from)).toBeLessThan(1000);expect(Math.abs(cold.requested.to-fixed.to)).toBeLessThan(1000);expect(navigation.requests).toBe(0);expect(visual.requests).toBe(0);expect(warm.requests).toBe(0);expect(Math.abs(warm.requested.from-fixed.from)).toBeLessThan(1000);
 });

@@ -1,4 +1,4 @@
-import{test,expect}from'@playwright/test';
+import{test,expect,foregroundSelected,navigationFrames}from'./heatmap-r1-test';
 import{createHash}from'node:crypto';
 import{gzipSync}from'node:zlib';
 import{writeFile}from'node:fs/promises';
@@ -49,14 +49,15 @@ test('populated binary history through the production browser pipeline',async({p
  await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();const dialog=panel.getByRole('dialog',{name:'Liquidation Map settings'});
  await dialog.getByLabel('Time resolution (ms)',{exact:true}).fill(String(resolution));await dialog.getByLabel('Price grouping (native quote)',{exact:true}).fill('25');await dialog.getByLabel('Cell labels',{exact:true}).uncheck();await dialog.getByRole('button',{name:'Apply',exact:true}).click();
  const range=await page.evaluate(({from,to})=>{const p=[...(window as any).__terminal.panels.values()][0] as any,c=p.engine.chart;c.setAutoScale(false);c.panes()[c.primaryPaneIndex()].priceScale.setPriceRange({min:57600,max:64000});const r={from:c.dataLayer.timeToIndexFloat(from/1000),to:c.dataLayer.timeToIndexFloat(to/1000)};p.engine.setRange(r);return r;},{from:through-days*86400000,to:through});
+ const bareFrames=foregroundSelected()?await navigationFrames(page,range):undefined;if(bareFrames)await page.evaluate(r=>([...(window as any).__terminal.panels.values()][0] as any).engine.setRange(r),range);
  await page.waitForTimeout(250);requests.length=0;
  const started=Date.now();await panel.getByRole('button',{name:'Show Liquidation Map',exact:true}).click();
  await page.waitForFunction(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView;return v.tileView?.complete&&v.diagnostics().cells>0;},{},{timeout:60000});
  const coldMs=Date.now()-started,cold=await page.evaluate(()=>{const v=([...(window as any).__terminal.panels.values()][0] as any).liquidationMapView;return{diagnostics:v.diagnostics(),renderer:{...v.primitive.tileRenderer.metrics},requested:v.tileView.requested,tiles:v.tileView.tiles.length,memory:(performance as any).memory?.usedJSHeapSize};});
  const initialRequests=[...requests];requests.length=0;
- const frames=await page.evaluate(async r=>{const p=[...(window as any).__terminal.panels.values()][0] as any,result:number[]=[];let previous=performance.now();for(let i=0;i<20;i++){const trim=1+i%5;p.engine.setRange({from:r.from+trim,to:r.to-trim});await new Promise<void>(resolve=>requestAnimationFrame(at=>{result.push(at-previous);previous=at;resolve();}));}return result;},range);
+ const frames=await navigationFrames(page,range);
  await page.waitForTimeout(250);const navigationRequests=[...requests],after=await page.evaluate(()=>({...([...(window as any).__terminal.panels.values()][0] as any).liquidationMapView.primitive.tileRenderer.metrics}));
- const result={kind:'synthetic-populated-production-browser-capacity',notRealHistory:true,days,browser:'sandboxed headless Chromium on Pi; not foreground FPS',runs,canonicalBytes,residentBytes,compressedBytes:[...bodies.values()].reduce((n,b)=>n+b.length,0),coldMs,cold,initialRequests,navigationRequests,after,frames,errors};
+ const result={kind:'synthetic-populated-production-browser-capacity',notRealHistory:true,days,browser:foregroundSelected()?'sandboxed foreground Chromium on Pi':'sandboxed headless Chromium on Pi; not foreground FPS',runs,canonicalBytes,residentBytes,compressedBytes:[...bodies.values()].reduce((n,b)=>n+b.length,0),coldMs,cold,initialRequests,navigationRequests,after,bareFrames,frames,errors};
  await writeFile(`artifacts/liquidation-heatmap-r1/${artifact}.json`,JSON.stringify(result,null,2));await page.evaluate(()=>{const label=document.createElement('div');label.textContent='SYNTHETIC CAPACITY FIXTURE — not market history';label.style.cssText='position:fixed;right:20px;top:80px;z-index:99999;background:#201b05;color:#ffe48a;padding:8px;font:12px monospace';document.body.append(label);});await page.screenshot({path:`artifacts/liquidation-heatmap-r1/${artifact}.png`});
  console.log(JSON.stringify(result));expect(cold.tiles).toBe(count);expect(navigationRequests).toEqual([]);expect(after.projections).toBe(cold.renderer.projections);expect(after.geometryBuilds).toBe(cold.renderer.geometryBuilds);expect(errors).toEqual([]);expect(cold.requested.to-cold.requested.from).toBeCloseTo(days*86400000,0);
 });
