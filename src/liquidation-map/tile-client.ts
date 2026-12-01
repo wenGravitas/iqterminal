@@ -1,3 +1,4 @@
+import{heatmapValues}from'./tile-resident';
 import{heatmapHttpError}from'./tile-batch';
 import{readHeatmapJson}from'./tile-json';
 import{HistoryScheduler}from'../feed/history-scheduler';
@@ -47,7 +48,7 @@ export class HeatmapTileClient {
     const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) as HeatmapManifestView;
     if(m.version!==1||m.timeSemantics!=='exact-stock-runs'||typeof m.dataset!=='string'||m.dataset.length>300||!Number.isSafeInteger(m.sourceHead)||!Number.isSafeInteger(m.generation)||m.from!==range.from||m.to!==range.to||m.resolution!==range.resolution||m.priceWidth!==range.priceWidth||!Array.isArray(m.tiles)||m.tiles.length>4096||!Array.isArray(m.coverage)||!Array.isArray(m.scenarioCatalog))throw Error('Invalid prepared heatmap manifest');
     const seen=new Set<string>(),intervals=new Map<string,Array<{from:number;to:number}>>();for(const tile of m.tiles){const id=[tile.from,tile.priceTile].join(':'),from=tile.validFrom??tile.from,to=tile.validTo??tile.to;
-     if(seen.has(tile.hash)||tile.resolution!==range.resolution||tile.priceWidth!==range.priceWidth||tile.sourceHead>m.sourceHead||!Number.isSafeInteger(tile.from)||!Number.isSafeInteger(tile.to)||tile.from>=range.to||tile.to<=range.from||tile.to-tile.from!==tile.resolution*64||!Number.isSafeInteger(tile.bytes)||tile.bytes<24||tile.bytes>8*1024*1024||!/^[a-f0-9]{64}$/.test(tile.hash)||!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<tile.from||to>tile.to||from>=to)throw Error('Invalid heatmap tile descriptor');seen.add(tile.hash);let spans=intervals.get(id);if(!spans){spans=[];intervals.set(id,spans);}spans.push({from,to});
+     if(seen.has(tile.hash)||tile.resolution!==range.resolution||tile.priceWidth!==range.priceWidth||tile.sourceHead>m.sourceHead||!Number.isSafeInteger(tile.from)||!Number.isSafeInteger(tile.to)||tile.from>=range.to||tile.to<=range.from||tile.to-tile.from!==tile.resolution*64||!Number.isSafeInteger(tile.bytes)||tile.bytes<24||tile.bytes>8*1024*1024||tile.residentBytes!==undefined&&(!Number.isSafeInteger(tile.residentBytes)||tile.residentBytes<24||tile.residentBytes>tile.bytes)||!/^[a-f0-9]{64}$/.test(tile.hash)||!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<tile.from||to>tile.to||from>=to)throw Error('Invalid heatmap tile descriptor');seen.add(tile.hash);let spans=intervals.get(id);if(!spans){spans=[];intervals.set(id,spans);}spans.push({from,to});
     }
     for(const spans of intervals.values()){spans.sort((a,b)=>a.from-b.from);for(let i=1;i<spans.length;i++)if(spans[i].from<spans[i-1].to)throw Error('Prepared heatmap stock intervals overlap');}
 
@@ -59,12 +60,13 @@ export class HeatmapTileClient {
  async read(view:HeatmapViewport,preferred:HeatmapSelection,signal:AbortSignal,progress?:(view:HeatmapViewData)=>void,refresh=false):Promise<HeatmapViewData>{
   if(this.closed)throw Error('Heatmap tile client closed');const begin=performance.now(),before={...this.cache.metrics},cancel=new AbortController(),interest=AbortSignal.any([signal,this.abort.signal,cancel.signal]);
   let selection=selectHeatmapTier(view,preferred),manifest:HeatmapManifestView;
+  const visible=(m:HeatmapManifestView)=>m.tiles.filter(t=>(t.validFrom??t.from)<view.to&&(t.validTo??t.to)>view.from&&t.priceTile*256*t.priceWidth<view.priceTo&&(t.priceTile+1)*256*t.priceWidth>view.priceFrom);
   try{
-   for(;;){manifest=await this.manifest(heatmapManifestRange(view,selection),interest,refresh);const bytes=manifest.tiles.reduce((n,t)=>n+t.bytes,0);
-    if(bytes<=this.cache.capacity&&manifest.tiles.length<=512)break;
+   for(;;){manifest=await this.manifest(heatmapManifestRange(view,selection),interest,refresh);const selected=visible(manifest),bytes=selected.reduce((n,t)=>n+(t.residentBytes??t.bytes),0);
+    if(bytes<=this.cache.capacity&&selected.length<=512)break;
     const next=HEATMAP_PRICE_TIERS.find(p=>p>selection.priceWidth);if(next===undefined)throw Error('Requested heatmap exceeds prepared tile memory budget');selection={...selection,priceWidth:next};
    }
-   const selected=manifest.tiles.filter(t=>(t.validFrom??t.from)<view.to&&(t.validTo??t.to)>view.from&&t.priceTile*256*t.priceWidth<view.priceTo&&(t.priceTile+1)*256*t.priceWidth>view.priceFrom).sort((a,b)=>b.from-a.from),tiles:CachedTile[]=[];
+   const selected=visible(manifest).sort((a,b)=>(b.validFrom??b.from)-(a.validFrom??a.from)),tiles:CachedTile[]=[];
    const result=(complete:boolean):HeatmapViewData=>({manifest,tiles:[...tiles],requested:view,complete,metrics:{elapsedMs:performance.now()-begin,requests:this.cache.metrics.requests-before.requests,bytes:this.cache.metrics.bytes-before.bytes,decodeMs:this.cache.metrics.decodeMs-before.decodeMs}});
    // Bounded pending queue; newest visible tiles first, with shared ownership.
    if(manifest.batchVersion===1)await this.cache.prime(selected,manifest.dataset,interest,manifest.packedVersion===1);
@@ -89,10 +91,10 @@ export class HeatmapTileClient {
   for(const c of edge.coverage){if(!Number.isSafeInteger(c.from)||!Number.isSafeInteger(c.to)||c.from<end||c.to<=c.from||c.to>edge.to||!Number.isSafeInteger(c.state)||stateMap[c.state]===undefined)throw Error('Invalid edge coverage');end=c.to;const previous=coverage.at(-1),state=stateMap[c.state];if(previous&&c.from<previous.to)throw Error('Edge coverage overlaps history');if(previous&&previous.to===c.from&&previous.state===state)previous.to=c.to;else coverage.push({from:c.from,to:c.to,state});}
   const refs=edge.tiles as Array<TileReference&{deltaFrom:number;deltaTo:number}>,intervals=new Map<string,number>();
   for(const tile of refs){const key=tile.from+':'+tile.priceTile;if(tile.resolution!==m.resolution||tile.priceWidth!==m.priceWidth||tile.sourceHead<=m.sourceHead||tile.sourceHead>edge.sourceHead||!Number.isSafeInteger(tile.deltaFrom)||!Number.isSafeInteger(tile.deltaTo)||tile.deltaFrom<(edge.from??0)||tile.deltaTo<=tile.deltaFrom||tile.deltaTo>edge.to||tile.deltaFrom<(intervals.get(key)??-Infinity))throw Error('Invalid edge tile identity/overlap');intervals.set(key,tile.deltaTo);}
-  const retained=data.tiles.filter(t=>t.tile.header.to>view.from&&t.tile.header.from<view.to),budget=retained.reduce((n,t)=>n+t.buffer.byteLength,0)+refs.reduce((n,t)=>n+t.bytes,0);
+  const retained=data.tiles.filter(t=>(t.tile.header.validTo??t.tile.header.to)>view.from&&(t.tile.header.validFrom??t.tile.header.from)<view.to),budget=retained.reduce((n,t)=>n+t.buffer.byteLength,0)+refs.reduce((n,t)=>n+(t.residentBytes??t.bytes),0);
   if(!Number.isFinite(budget)||budget>this.cache.capacity||retained.length+refs.length>512)return this.read(view,m,interest,undefined,true);
   const additions:CachedTile[]=[];let cursor=0;const cancel=new AbortController(),reading=AbortSignal.any([interest,cancel.signal]);
-  try{if(m.batchVersion===1)await this.cache.prime(refs,m.dataset,reading,m.packedVersion===1);await Promise.all(Array.from({length:Math.min(3,refs.length)},async()=>{while(cursor<refs.length){reading.throwIfAborted();const ref=refs[cursor++],tile=await this.cache.read(ref,m.dataset,reading,-1);for(let i=0;i<tile.tile.values.length;i+=6)if(tile.tile.values[i]<ref.deltaFrom||tile.tile.values[i+1]>ref.deltaTo)throw Error('Edge stock overlaps historical prefix');additions.push(tile);}}));}
+  try{if(m.batchVersion===1)await this.cache.prime(refs,m.dataset,reading,m.packedVersion===1);await Promise.all(Array.from({length:Math.min(3,refs.length)},async()=>{while(cursor<refs.length){reading.throwIfAborted();const ref=refs[cursor++],tile=await this.cache.read(ref,m.dataset,reading,-1);const value=heatmapValues(tile.tile);for(let i=0;i<tile.tile.values.length;i+=6)if(value(i)<ref.deltaFrom||value(i+1)>ref.deltaTo)throw Error('Edge stock overlaps historical prefix');additions.push(tile);}}));}
   catch(error){cancel.abort();if(error instanceof HeatmapRevisionExpired&&!signal.aborted)return this.read(view,m,signal,undefined,true);throw error;}
   interest.throwIfAborted();const hashes=new Set(retained.map(t=>t.hash));for(const tile of additions){if(hashes.has(tile.hash))throw Error('Duplicate edge stock tile');hashes.add(tile.hash);retained.push(tile);}
   return{...data,requested:view,tiles:retained,manifest:{...m,generation:edge.generation,sourceHead:edge.sourceHead,through:edge.to,qualityStates,coverage},complete:true};

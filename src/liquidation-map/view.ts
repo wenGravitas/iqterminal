@@ -135,7 +135,8 @@ export class LiquidationMapView {
       this.primitive.settings={...this.settings,priceWidth:next.manifest.priceWidth,resolution:next.manifest.resolution};this.primitive.displayPriceWidth=next.manifest.priceWidth;
       const hasCells=this.tileView.tiles.some(t=>t.tile.values.length),recorded=next.manifest.coverage.some(c=>c.from<next.requested.to&&c.to>next.requested.from);
       const coverage=heatmapCoverage(next.manifest,next.requested.from,next.requested.to);
-      const message=!next.complete?'Loading prepared heatmap…':!recorded?'No recorded heatmap history in this range':!coverage.complete?'Partial recorded history · missing periods remain blank':!hasCells?'No located exposure recorded in this range':'';
+      const historyMessage=!next.complete?'Loading prepared heatmap…':!recorded?'No recorded heatmap history in this range':!coverage.complete?'Partial recorded history · missing periods remain blank':!hasCells?'No located exposure recorded in this range':'';
+      const grouping=next.complete&&next.manifest.priceWidth!==this.settings.priceWidth?`Overview uses ${next.manifest.priceWidth.toLocaleString()} ${this.primitive.quote} price bands`:'';const message=[historyMessage,grouping].filter(Boolean).join(' · ');
       this.status.textContent=message;this.status.hidden=!this.shown||!message;this.report(next.complete?(recorded?(coverage.complete?'live':'partial'):'empty'):'loading',message||'Recorded heatmap loaded');this.primitive.update();
     }
     setVisible(value: boolean) { if (this.shown === value)

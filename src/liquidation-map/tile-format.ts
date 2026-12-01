@@ -17,6 +17,7 @@ export interface HeatmapCoverage {
  sources:Array<{venue:string;state:string;message:string;markQuality?:string}>;
 }
 export interface HeatmapHeader {
+ validFrom?:number;validTo?:number;
  format:1;semantics:'exact-stock-runs';dataset:string;modelVersion:string;
  sourceHead:number;resolution:number;priceWidth:number;from:number;to:number;
  priceTile:number;priceBins:number;layers:HeatmapLayer[];
@@ -29,6 +30,7 @@ const integer=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v);
 function string(v:unknown){return typeof v==='string'&&v.length>0&&v.length<=300;}
 export function validateHeatmapHeader(h:HeatmapHeader){
  if(!h||h.format!==1||h.semantics!=='exact-stock-runs'||!string(h.dataset)||!string(h.modelVersion)||!integer(h.sourceHead)||h.sourceHead<0||!HEATMAP_TIME_TIERS.includes(h.resolution as any)||!HEATMAP_PRICE_TIERS.includes(h.priceWidth as any)||!integer(h.from)||!integer(h.to)||h.from<0||h.to<=h.from||h.to-h.from!==h.resolution*64||h.from%(h.resolution*64)!==0||!integer(h.priceTile)||h.priceTile<0||h.priceBins!==256||!Array.isArray(h.layers)||h.layers.length>512||!Array.isArray(h.coverage)||h.coverage.length>10000||!Array.isArray(h.states)||h.states.length>512)throw Error('Invalid heatmap tile header');
+ if((h.validFrom!==undefined||h.validTo!==undefined)&&(!integer(h.validFrom)||!integer(h.validTo)||h.validFrom!<h.from||h.validTo!>h.to||h.validFrom!>=h.validTo!))throw Error('Invalid heatmap fragment interval');
  const ids=new Set<string>();
  for(const l of h.layers){if(!l||![l.instrumentId,l.venue,l.scenario,l.quote,l.modelVersion,l.riskVersion].every(string)||!['observed','estimated'].includes(l.kind)||!['long','short'].includes(l.side)||typeof l.quoteVerified!=='boolean'||l.leverage!==null&&(!(l.leverage>0)||!Number.isFinite(l.leverage)))throw Error('Invalid heatmap layer');const id=JSON.stringify(l);if(ids.has(id))throw Error('Duplicate heatmap layer');ids.add(id);}
  for(const state of h.states)if(!Array.isArray(state.quality)||state.quality.length>64||!state.quality.every(string)||!Array.isArray(state.sources)||state.sources.length>16||state.sources.some(s=>!s||![s.venue,s.state,s.message].every(string)||s.markQuality!==undefined&&!string(s.markQuality)))throw Error('Invalid heatmap quality state');
@@ -41,7 +43,7 @@ export function validateHeatmapRuns({header:h,values}:HeatmapTile){
  if(!(values instanceof Float64Array)||values.length%HEATMAP_STRIDE||values.length/HEATMAP_STRIDE>HEATMAP_MAX_RUNS)throw Error('Heatmap run capacity');
  const last=new Map<string,number>();let previous=-Infinity;
  for(let i=0;i<values.length;i+=HEATMAP_STRIDE){const from=values[i],to=values[i+1],price=values[i+2],layer=values[i+3],quantity=values[i+4],notional=values[i+5];
-  if(!integer(from)||!integer(to)||from<h.from||to>h.to||from>=to||from<previous||!integer(price)||price<h.priceTile*h.priceBins||price>=(h.priceTile+1)*h.priceBins||!integer(layer)||layer<0||layer>=h.layers.length||!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(notional)||notional<=0)throw Error('Invalid heatmap run');
+  if(!integer(from)||!integer(to)||from<(h.validFrom??h.from)||to>(h.validTo??h.to)||from>=to||from<previous||!integer(price)||price<h.priceTile*h.priceBins||price>=(h.priceTile+1)*h.priceBins||!integer(layer)||layer<0||layer>=h.layers.length||!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(notional)||notional<=0)throw Error('Invalid heatmap run');
   let lo=0,hi=h.coverage.length;while(lo<hi){const mid=(lo+hi)>>>1;if(h.coverage[mid].from<=from)lo=mid+1;else hi=mid;}
   let at=lo-1,covered=h.coverage[at]?.to??-Infinity;if(at<0||covered<=from)throw Error('Heatmap run outside coverage');
   while(covered<to&&h.coverage[at+1]?.from===covered)covered=h.coverage[++at].to;
