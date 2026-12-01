@@ -165,7 +165,7 @@ live-edge movements can retain correctly timestamped data without starving reads
 The existing retirement boundaries, source proofs, revision precedence, request
 limits, 32 MiB cache and 100,000-cell transfer limit remain in force.
 
-Validation uses Node 22.22.0 / pnpm 10.18.1: 28 focused model/service tests pass,
+Validation uses Node 22.22.0 / pnpm 10.18.1: 29 focused model/service tests pass,
 including stalled later pages, ACK backpressure, independent consumers, late
 viewport results, recent-first acquisition and errors after partial admission.
 The new stalled-page browser regression fails against the previous service/view
@@ -197,3 +197,31 @@ span for subsequent refreshes. The chart explicitly labels the admitted range
 as partial history. Only the actual admitted range is cached; older coverage is
 never inferred, and all retirement boundaries within that range remain intact.
 This is a visible coverage fallback, not proof that the original lookback loaded.
+
+## Verified candidate and remaining limits
+
+Frontend tested code: `562ba55c26179698962803662ea3475eddbde251` on `dev`.
+Backend tested/deployed code: `4b566edcd0c648ff4f5ed79843b2e24707941ad4`
+on `dev`; only the isolated staging map service was updated. Its image ID is
+`sha256:6817271eed3f94114938ea96d3a2bb42c1acff3dfeb2d900d56cc25f2d617959`.
+The deployment retained previous container `iqterminal-map-previous-547a01af043f`
+and the pre-deployment snapshot under the matching revision/bundle release ID.
+No collectors, retention controls, trading services or source history were changed.
+Neither repository's `main` was changed for this candidate.
+
+Checks used Node 22.22.0 and pnpm 10.18.1:
+
+- Frontend: `pnpm exec vitest run tests/liquidation-map-service.test.ts tests/liquidation-map.test.ts --maxWorkers=1` — 29 passed.
+- Frontend: `VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 pnpm build --mode staging` — typecheck and production build passed; existing large-chunk warning remains.
+- Backend: `NODE_ENV=test pnpm exec tsx --test --test-concurrency=1 tests/liquidation-map-api.test.ts tests/liquidity-map.test.ts tests/liquidation-map-retirement.test.ts tests/liquidation-map-replay.test.ts tests/liquidation-map-source-validation.test.ts tests/liquidation-map-state.test.ts` — 44 passed. The API test was rerun after both pagination and time-budget changes and passed.
+- Backend: `pnpm build`, plus deployment `pnpm typecheck` and the production map bundle — passed.
+- Sandboxed headless Chromium: tooltip/profile interaction, stalled-page progressive rendering and explicit partial-history status passed using the existing browser harness with loopback dev client `5173` and `chromiumSandbox: true`. The pre-existing empty-response assertion failure described above remains separate.
+- Genuine public staging data through the normal dev chart UI: Binance BTCUSDT perpetual, 5m; initial map data in 1.8 seconds, then 1,654 columns in an explicitly labelled 122-minute partial window. The cold run completed without a terminal error in about 3.5 minutes. This is **not** full four-hour coverage or fast full-history qualification. Screenshots were saved locally as `/tmp/iq-map-progressive-live.png` and `/tmp/iq-map-history-live.png`.
+
+The loading/retry defect is addressed, but reference-image parity is not qualified.
+Cold dense backfill remains slow and can require an explicit shorter-range fallback.
+Binance located model bands still require a verified current maintenance-risk
+document; Bybit model coverage can remain warming up/unlocated. Hyperliquid and
+Lighter supply bounded observed subsets, not complete market positioning. These
+limitations must not be hidden by drawing invented continuous bands or claiming
+that a BTC price chart implies native Binance liquidation-model coverage.
