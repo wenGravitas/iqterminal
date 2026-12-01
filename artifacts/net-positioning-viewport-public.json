@@ -1,0 +1,124 @@
+{
+  "fixture": false,
+  "origin": "http://127.0.0.1:5173",
+  "older": [
+    {
+      "from": 1796050800000,
+      "to": 1796061600000,
+      "status": 200,
+      "rows": 359,
+      "truncated": false
+    }
+  ],
+  "diagnostics": {
+    "panes": [
+      {
+        "id": "native.net-longs-shorts-estimated",
+        "paneIndex": 1,
+        "cumulative": true,
+        "currency": "btc",
+        "mounted": true,
+        "sides": [
+          "longs",
+          "shorts"
+        ],
+        "method": "price-oi",
+        "venues": [
+          "binance"
+        ],
+        "showLongs": true,
+        "showShorts": true,
+        "reverseOrder": false,
+        "candleCount": 420,
+        "visibleDraws": 11,
+        "visibleBarsDrawn": 188,
+        "sourcePatches": 420,
+        "snapshots": 1,
+        "display": "stacked",
+        "labels": "auto",
+        "visibleScaleBars": 100,
+        "renderedBands": [
+          {
+            "side": "longs",
+            "top": 33,
+            "bottom": 145,
+            "baseline": 89
+          },
+          {
+            "side": "shorts",
+            "top": 145,
+            "bottom": 257,
+            "baseline": 201
+          }
+        ],
+        "visibleScaleBySide": {
+          "longs": {
+            "min": -124.74736,
+            "max": 1686.06136,
+            "hasZero": false
+          },
+          "shorts": {
+            "min": -21.098120000000034,
+            "max": 719.2881200000004,
+            "hasZero": false
+          }
+        },
+        "visibleScaleMinBtc": -124.74736,
+        "visibleScaleMaxBtc": 1686.06136,
+        "maxAbsBtc": 1686.06136,
+        "feeds": {
+          "binance": {
+            "state": "live",
+            "source": "binance:fapi/v1/openInterest",
+            "lastObservedAt": 1796090019477,
+            "lastError": null,
+            "epoch": 1796089792372,
+            "sourceTimeQuality": "exchange-event",
+            "unitVerification": {
+              "status": "verified",
+              "units": "BTC",
+              "evidence": "Binance USD-M BTCUSDT quantity is BTC-sized; public BTCUSDT open interest uses that base quantity, not quote notional. Open interest counts one side of matched positions.",
+              "sources": [
+                "https://www.binance.com/en-TR/support/faq/detail/3a55a23768cb416fb404f06ffedde4b2",
+                "https://www.binance.com/en/academy/articles/what-is-open-interest",
+                "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Open-Interest"
+              ]
+            },
+            "stale": false,
+            "expectedIntervalMs": 30000,
+            "collectionStartedAt": 1796089792372
+          }
+        },
+        "unitVerification": {
+          "binance": {
+            "status": "verified",
+            "units": "BTC",
+            "evidence": "Binance USD-M BTCUSDT quantity is BTC-sized; public BTCUSDT open interest uses that base quantity, not quote notional. Open interest counts one side of matched positions.",
+            "sources": [
+              "https://www.binance.com/en-TR/support/faq/detail/3a55a23768cb416fb404f06ffedde4b2",
+              "https://www.binance.com/en/academy/articles/what-is-open-interest",
+              "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Open-Interest"
+            ]
+          }
+        },
+        "pendingIntervals": 0,
+        "error": ""
+      }
+    ],
+    "request": "{\"methods\":[\"price-oi\"],\"venues\":[\"binance\"]}",
+    "histories": [
+      {
+        "snapshots": 0,
+        "patches": 2,
+        "intervalUpdates": 839,
+        "candleRebuilds": 420,
+        "historyIntervals": 839,
+        "bytes": 1304370,
+        "candleCount": 420,
+        "method": "price-oi",
+        "candleIntervalMs": 60000
+      }
+    ],
+    "errors": {}
+  }
+}
