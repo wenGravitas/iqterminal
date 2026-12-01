@@ -1,0 +1,76 @@
+{
+  "kind": "synthetic-populated-production-browser-capacity",
+  "notRealHistory": true,
+  "browser": "sandboxed headless Chromium on Pi; not foreground FPS",
+  "runs": 900000,
+  "canonicalBytes": 43207584,
+  "residentBytes": 24307584,
+  "compressedBytes": 3602759,
+  "coldMs": 3420,
+  "cold": {
+    "diagnostics": {
+      "draws": 9,
+      "lastMs": 2373.7999999970198,
+      "maxMs": 2373.7999999970198,
+      "cells": 900000,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1966.8999999985099,
+        "requests": 6,
+        "bytes": 43207584,
+        "decodeMs": 963.5999999940395
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1793376000000,
+        "to": 1795968000000,
+        "through": 1795968000000,
+        "tiles": 12,
+        "generation": 1
+      }
+    },
+    "requested": {
+      "from": 1793376000000,
+      "to": 1795968000000,
+      "priceFrom": 57600,
+      "priceTo": 64000,
+      "width": 1756,
+      "height": 962
+    },
+    "tiles": 12,
+    "memory": 113910066
+  },
+  "initialRequests": [
+    "/market-data/v2/liquidation-map/manifest",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch"
+  ],
+  "navigationRequests": [],
+  "frames": [
+    244.26000000297972,
+    1666.5400000000009,
+    1699.9999999999982,
+    1866.5,
+    1616.6000000000022,
+    1516.7000000000007,
+    1433.2999999999993,
+    1466.5999999999985,
+    1733.2000000000007,
+    1566.5999999999985,
+    1433.300000000003,
+    1833.199999999997,
+    1716.5999999999985,
+    1600,
+    1683.300000000003,
+    1683.199999999997,
+    1666.6000000000058,
+    1649.8999999999942,
+    1500,
+    1433.2000000000044
+  ],
+  "errors": []
+}

@@ -1,0 +1,658 @@
+{
+  "injectedFailure": false,
+  "kind": "real-Pi-production-build-staging",
+  "firstMs": 2367,
+  "completeMs": 2367,
+  "last": {
+    "diagnostics": {
+      "draws": 5,
+      "lastMs": 2.6999999955296516,
+      "maxMs": 2.6999999955296516,
+      "cells": 12,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1819.1000000014901,
+        "requests": 1,
+        "bytes": 1162296,
+        "decodeMs": 40.100000001490116
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796074242857,
+        "to": 1796144946907,
+        "through": 1796144848501,
+        "tiles": 14,
+        "generation": 1130
+      }
+    },
+    "status": "Partial recorded history · missing periods remain blank",
+    "prepared": {
+      "complete": true,
+      "through": 1796144848501,
+      "from": 1796074242857,
+      "to": 1796144946907,
+      "tiles": 14
+    },
+    "columns": 0,
+    "memory": 15599191
+  },
+  "initialRequests": 2,
+  "live": {
+    "generation": 1132,
+    "through": 1796144899702,
+    "profileAt": 1796144901126,
+    "profileCells": 308,
+    "status": "Partial recorded history · missing periods remain blank",
+    "diagnostics": {
+      "draws": 86,
+      "lastMs": 3.600000001490116,
+      "maxMs": 46.5,
+      "cells": 4882,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1819.1000000014901,
+        "requests": 1,
+        "bytes": 1162296,
+        "decodeMs": 40.100000001490116
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796074242857,
+        "to": 1796144960854,
+        "through": 1796144899702,
+        "tiles": 16,
+        "generation": 1132
+      }
+    }
+  },
+  "requests": 15,
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/manifest?from=1796071680000&to=1796148480000&priceFrom=51200&priceTo=76800&resolution=60000&priceWidth=100",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 444,
+        "responseBodySize": 29439,
+        "responseHeadersSize": 405
+      },
+      "requestTiming": {
+        "startTime": 1796144886913.133,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.431,
+        "responseStart": 1220.606,
+        "responseEnd": 1223.085
+      },
+      "timing": "heatmap-manifest;dur=374.40, upstream;dur=1215.9"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=d8dcdcc3e0803f3ae821b75d37fbb32d01c3d6b13d690fbf130eab9d215c9391,ab197e3ccfc094932e4069582d547818a4a30824ef91fe63d34e69cb925ce573,0ac55a57ce7daa75295a796d8d3d828a688177b465e7438c6a7b363355b8fdcb,6b2208bf35e66e15c5ea40d16380d2cc3442387f3d8877e03d29e7ed3a95f8d8,15100778f528026c39d689f530793c80f009c6411c1821b23962ded47e947b70,4a54f879ecc8f068bc16d9daad61a22c75cc8cf565e97d338fd366886420681e,c49ed6a5b24b0ee7f779de246c9971419d8f93183b95752ca3fa1746a72cdd1d,ce5cee6b54bde5ea01ca6f01c02fc48a3eaf547b7b861e4b16987a141bd9ffc2,3fffeecc0e35e5ae3f2450d14fd167543ebd408283c63b10f20d86f1cacdbbad,087b9ace38a5e30c09d56591b13ea43ec1eccaa4240774c21d77492ee9b3298a,b84600d3eae4e7f528448d4f39752dba804153c70499dfdd4b448428a403d35d,c287f52a879b3598f2f1fb99f433be19b0f85ef5c2b26e04605c9fbedf718306,5439bd0cf08b7b105820ac255f9c851d731be40267df22fbf29c7bfcf8c39fcc,a51175a4fb482378b59c50cea051ae6c9a5f18d1aa5b5f148f83f762d0963a2a&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 441,
+        "responseBodySize": 312337,
+        "responseHeadersSize": 397
+      },
+      "requestTiming": {
+        "startTime": 1796144888145.165,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.375,
+        "responseStart": 270.197,
+        "responseEnd": 467.041
+      },
+      "timing": "heatmap-batch;dur=1.79, upstream;dur=268.6"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=1130&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 440,
+        "responseBodySize": 226,
+        "responseHeadersSize": 273
+      },
+      "requestTiming": {
+        "startTime": 1796144888915.973,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.47,
+        "responseStart": 272.388,
+        "responseEnd": 280.553
+      },
+      "timing": "upstream;dur=269.6"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 443,
+        "responseBodySize": 10775,
+        "responseHeadersSize": 299
+      },
+      "requestTiming": {
+        "startTime": 1796144888912.1091,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.35,
+        "responseStart": 573.166,
+        "responseEnd": 574.889
+      },
+      "timing": "upstream;dur=571.8"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=1130&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 440,
+        "responseBodySize": 226,
+        "responseHeadersSize": 273
+      },
+      "requestTiming": {
+        "startTime": 1796144891502.617,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.34,
+        "responseStart": 243.546,
+        "responseEnd": 251.757
+      },
+      "timing": "upstream;dur=240.5"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 443,
+        "responseBodySize": 10795,
+        "responseHeadersSize": 299
+      },
+      "requestTiming": {
+        "startTime": 1796144891495.3132,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.565,
+        "responseStart": 271.701,
+        "responseEnd": 277.228
+      },
+      "timing": "upstream;dur=268.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=1130&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 440,
+        "responseBodySize": 226,
+        "responseHeadersSize": 273
+      },
+      "requestTiming": {
+        "startTime": 1796144893782.8528,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.818,
+        "responseStart": 439.88,
+        "responseEnd": 443.617
+      },
+      "timing": "upstream;dur=437.2"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 443,
+        "responseBodySize": 10831,
+        "responseHeadersSize": 299
+      },
+      "requestTiming": {
+        "startTime": 1796144893776.6619,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 1.166,
+        "responseStart": 466.211,
+        "responseEnd": 468.952
+      },
+      "timing": "upstream;dur=463.3"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=1130&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 440,
+        "responseBodySize": 226,
+        "responseHeadersSize": 273
+      },
+      "requestTiming": {
+        "startTime": 1796144896251.9941,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.685,
+        "responseStart": 532.739,
+        "responseEnd": 535.171
+      },
+      "timing": "upstream;dur=526.1"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 443,
+        "responseBodySize": 10779,
+        "responseHeadersSize": 299
+      },
+      "requestTiming": {
+        "startTime": 1796144896249.826,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.884,
+        "responseStart": 544.592,
+        "responseEnd": 547.351
+      },
+      "timing": "upstream;dur=538.7"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=1130&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 440,
+        "responseBodySize": 226,
+        "responseHeadersSize": 273
+      },
+      "requestTiming": {
+        "startTime": 1796144898803.94,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.305,
+        "responseStart": 327.008,
+        "responseEnd": 332.004
+      },
+      "timing": "upstream;dur=325.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 443,
+        "responseBodySize": 10769,
+        "responseHeadersSize": 299
+      },
+      "requestTiming": {
+        "startTime": 1796144898802.365,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.344,
+        "responseStart": 336.86,
+        "responseEnd": 343.868
+      },
+      "timing": "upstream;dur=334.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 443,
+        "responseBodySize": 10764,
+        "responseHeadersSize": 299
+      },
+      "requestTiming": {
+        "startTime": 1796144901155.8782,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.308,
+        "responseStart": 542.854,
+        "responseEnd": 544.175
+      },
+      "timing": "upstream;dur=541.3"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=1130&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 440,
+        "responseBodySize": 2123,
+        "responseHeadersSize": 274
+      },
+      "requestTiming": {
+        "startTime": 1796144901156.517,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.251,
+        "responseStart": 839.828,
+        "responseEnd": 841.082
+      },
+      "timing": "upstream;dur=837.0"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=a361f498612197c5f7aa40008f51b3abac6758c8d18adf301bc3a0e442180440,58b386c0c69c4cf46f09807c893edf5e47ac5201c9044b21c2e9d18b9872e6b9&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 441,
+        "responseBodySize": 3518,
+        "responseHeadersSize": 395
+      },
+      "requestTiming": {
+        "startTime": 1796144902007.067,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.508,
+        "responseStart": 362.411,
+        "responseEnd": 364.117
+      },
+      "timing": "heatmap-batch;dur=2.38, upstream;dur=360.5"
+    }
+  ],
+  "samples": [
+    {
+      "ms": 512,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13590636
+    },
+    {
+      "ms": 621,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13675717
+    },
+    {
+      "ms": 726,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13696667
+    },
+    {
+      "ms": 830,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13711943
+    },
+    {
+      "ms": 934,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13727219
+    },
+    {
+      "ms": 1038,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13761439
+    },
+    {
+      "ms": 1145,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13776715
+    },
+    {
+      "ms": 1250,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13797587
+    },
+    {
+      "ms": 1356,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 2.2000000029802322,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13813719
+    },
+    {
+      "ms": 1471,
+      "diagnostics": {
+        "draws": 2,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 14037653
+    },
+    {
+      "ms": 1577,
+      "diagnostics": {
+        "draws": 2,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 14053217
+    },
+    {
+      "ms": 1683,
+      "diagnostics": {
+        "draws": 2,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 14075626
+    },
+    {
+      "ms": 1792,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 14269582
+    },
+    {
+      "ms": 1897,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 14292302
+    },
+    {
+      "ms": 2006,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 14326006
+    },
+    {
+      "ms": 2113,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 14341290
+    },
+    {
+      "ms": 2224,
+      "diagnostics": {
+        "draws": 4,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 2.2000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 14552174
+    },
+    {
+      "ms": 2367,
+      "diagnostics": {
+        "draws": 5,
+        "lastMs": 2.6999999955296516,
+        "maxMs": 2.6999999955296516,
+        "cells": 12,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 1819.1000000014901,
+          "requests": 1,
+          "bytes": 1162296,
+          "decodeMs": 40.100000001490116
+        },
+        "prepared": {
+          "complete": true,
+          "from": 1796074242857,
+          "to": 1796144946907,
+          "through": 1796144848501,
+          "tiles": 14,
+          "generation": 1130
+        }
+      },
+      "status": "Partial recorded history · missing periods remain blank",
+      "prepared": {
+        "complete": true,
+        "through": 1796144848501,
+        "from": 1796074242857,
+        "to": 1796144946907,
+        "tiles": 14
+      },
+      "columns": 0,
+      "memory": 15599191
+    }
+  ]
+}

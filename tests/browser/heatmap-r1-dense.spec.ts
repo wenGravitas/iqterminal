@@ -8,9 +8,10 @@ import{addIndicator}from'./indicator-actions';
 
 /** Explicit synthetic capacity check. Native production worker, transport,
  * cache, chart and renderer; fixture requests are isolated to this context. */
-test('populated 30-day binary history through the production browser pipeline',async({page,context})=>{
+test('populated binary history through the production browser pipeline',async({page,context})=>{
  test.skip(process.env.IQ_HEATMAP_DENSE!=='1','Explicit synthetic capacity selection required');
- const resolution=3600000,span=resolution*64,through=Math.floor(Date.now()/span)*span,from=through-12*span;
+ const days=Number(process.env.IQ_HEATMAP_DENSE_DAYS??30);if(![7,30].includes(days))throw Error('Explicit 7 or 30 day fixture required');
+ const resolution=days===7?900000:3600000,span=resolution*64,count=Math.ceil(days*86400000/span),through=Math.floor(Date.now()/span)*span,from=through-count*span;
  const dataset='fixture-synthetic-30-day-capacity',modelVersion='fixture-v4',bodies=new Map<string,Buffer>();
  const refs:any[]=[];let runs=0,canonicalBytes=0,residentBytes=0;
  for(let start=from;start<through;start+=span){
@@ -46,7 +47,7 @@ test('populated 30-day binary history through the production browser pipeline',a
  await addIndicator(panel,'Liquidation Map');await panel.getByRole('button',{name:'Hide Liquidation Map',exact:true}).click();
  await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();const dialog=panel.getByRole('dialog',{name:'Liquidation Map settings'});
  await dialog.getByLabel('Time resolution (ms)',{exact:true}).fill(String(resolution));await dialog.getByLabel('Price grouping (native quote)',{exact:true}).fill('25');await dialog.getByLabel('Cell labels',{exact:true}).uncheck();await dialog.getByRole('button',{name:'Apply',exact:true}).click();
- const range=await page.evaluate(({from,to})=>{const p=[...(window as any).__terminal.panels.values()][0] as any,c=p.engine.chart;c.setAutoScale(false);c.panes()[c.primaryPaneIndex()].priceScale.setPriceRange({min:57600,max:64000});const r={from:c.dataLayer.timeToIndexFloat(from/1000),to:c.dataLayer.timeToIndexFloat(to/1000)};p.engine.setRange(r);return r;},{from:through-30*86400000,to:through});
+ const range=await page.evaluate(({from,to})=>{const p=[...(window as any).__terminal.panels.values()][0] as any,c=p.engine.chart;c.setAutoScale(false);c.panes()[c.primaryPaneIndex()].priceScale.setPriceRange({min:57600,max:64000});const r={from:c.dataLayer.timeToIndexFloat(from/1000),to:c.dataLayer.timeToIndexFloat(to/1000)};p.engine.setRange(r);return r;},{from:through-days*86400000,to:through});
  await page.waitForTimeout(250);requests.length=0;
  const started=Date.now();await panel.getByRole('button',{name:'Show Liquidation Map',exact:true}).click();
  await page.waitForFunction(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView;return v.tileView?.complete&&v.diagnostics().cells>0;},{},{timeout:60000});
@@ -54,7 +55,7 @@ test('populated 30-day binary history through the production browser pipeline',a
  const initialRequests=[...requests];requests.length=0;
  const frames=await page.evaluate(async r=>{const p=[...(window as any).__terminal.panels.values()][0] as any,result:number[]=[];let previous=performance.now();for(let i=0;i<20;i++){const trim=1+i%5;p.engine.setRange({from:r.from+trim,to:r.to-trim});await new Promise<void>(resolve=>requestAnimationFrame(at=>{result.push(at-previous);previous=at;resolve();}));}return result;},range);
  await page.waitForTimeout(250);const navigationRequests=[...requests],after=await page.evaluate(()=>({...([...(window as any).__terminal.panels.values()][0] as any).liquidationMapView.primitive.tileRenderer.metrics}));
- const result={kind:'synthetic-populated-production-browser-capacity',notRealHistory:true,browser:'sandboxed headless Chromium on Pi; not foreground FPS',runs,canonicalBytes,residentBytes,compressedBytes:[...bodies.values()].reduce((n,b)=>n+b.length,0),coldMs,cold,initialRequests,navigationRequests,after,frames,errors};
- await writeFile('artifacts/liquidation-heatmap-r1/dense-browser.json',JSON.stringify(result,null,2));await page.screenshot({path:'artifacts/liquidation-heatmap-r1/dense-browser.png'});
- console.log(JSON.stringify(result));expect(cold.tiles).toBe(12);expect(navigationRequests).toEqual([]);expect(after.projections).toBe(cold.renderer.projections);expect(after.geometryBuilds).toBe(cold.renderer.geometryBuilds);expect(errors).toEqual([]);expect(cold.requested.to-cold.requested.from).toBeCloseTo(30*86400000,0);
+ const result={kind:'synthetic-populated-production-browser-capacity',notRealHistory:true,days,browser:'sandboxed headless Chromium on Pi; not foreground FPS',runs,canonicalBytes,residentBytes,compressedBytes:[...bodies.values()].reduce((n,b)=>n+b.length,0),coldMs,cold,initialRequests,navigationRequests,after,frames,errors};
+ await writeFile(`artifacts/liquidation-heatmap-r1/dense-browser-${days}d.json`,JSON.stringify(result,null,2));await page.evaluate(()=>{const label=document.createElement('div');label.textContent='SYNTHETIC CAPACITY FIXTURE — not market history';label.style.cssText='position:fixed;right:20px;top:80px;z-index:99999;background:#201b05;color:#ffe48a;padding:8px;font:12px monospace';document.body.append(label);});await page.screenshot({path:`artifacts/liquidation-heatmap-r1/dense-browser-${days}d.png`});
+ console.log(JSON.stringify(result));expect(cold.tiles).toBe(count);expect(navigationRequests).toEqual([]);expect(after.projections).toBe(cold.renderer.projections);expect(after.geometryBuilds).toBe(cold.renderer.geometryBuilds);expect(errors).toEqual([]);expect(cold.requested.to-cold.requested.from).toBeCloseTo(days*86400000,0);
 });
