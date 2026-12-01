@@ -373,7 +373,7 @@ export class OpenAlgoCandleChart {
       wickUpColor: palette.wickUpColor, wickDownColor: palette.wickDownColor });
     this.footprintOptions = { ...this.footprintOptions, buyColor: palette.upColor, buyTextColor: palette.upColor,
       sellColor: palette.downColor, sellTextColor: palette.downColor, pocColor: palette.axisText };
-    this.footprint?.setOptions(this.footprintOptions);
+    this.footprint?.setOptions({...this.footprintOptions,showCandle:this.nativeFootprintCandles?false:this.footprintOptions.showCandle});
     this.syncFootprintTotalsPresentation();
     for (const [id, view] of this.netPositioningPanes) {
       view.primitive.setThemeColors(netPositioningSourceColors(name, 'longs'), 'longs');
@@ -966,6 +966,7 @@ export class OpenAlgoCandleChart {
   setFootprintNativeCandles(enabled: boolean) {
     if (this.nativeFootprintCandles === enabled) return;
     this.nativeFootprintCandles = enabled;
+    this.syncNativeCandleVisibility();
     if (enabled && this.mode === 'footprint') this.syncNativeFootprintIndex();
   }
 
@@ -977,6 +978,12 @@ export class OpenAlgoCandleChart {
     this.footprintSliceKey = ''; this.enqueueFootprintRefresh();
   }
 
+  private syncNativeCandleVisibility() {
+    const visible=this.mode==='candle'?this.basePriceVisible:this.nativeFootprintCandles&&this.footprintOptions.showCandle!==false;
+    this.series.applyOptions({visible,priceLineVisible:visible,lastValueVisible:visible});
+    this.footprint?.setOptions({showCandle:this.nativeFootprintCandles?false:this.footprintOptions.showCandle});
+  }
+
   private basePriceVisible = true;
   setBasePriceVisible(visible: boolean) { this.basePriceVisible = visible; if (this.mode === 'candle') this.series.applyOptions({ visible, priceLineVisible: visible, lastValueVisible: visible }); }
 
@@ -985,11 +992,7 @@ export class OpenAlgoCandleChart {
     this.pendingView = preserveView ? this.captureView() : null;
     this.mode = mode;
     for(const view of this.netPositioningPanes.values())view.primitive.refreshColumnGeometry();
-    this.series.applyOptions({
-      visible: mode === 'candle' && this.basePriceVisible,
-      priceLineVisible: mode === 'candle' && this.basePriceVisible,
-      lastValueVisible: mode === 'candle' && this.basePriceVisible,
-    });
+    this.syncNativeCandleVisibility();
     if (mode === 'footprint') {
       this.ensureFootprintSurface();
       this.footprintTimes = this.footprintBars.map(bar => bar.time);
@@ -1008,6 +1011,7 @@ export class OpenAlgoCandleChart {
       this.latestBar = this.series.getData().at(-1) ?? null;
       this.latestTime = this.latestBar?.time ?? -Infinity;
     }
+    this.syncNativeCandleVisibility();
     this.restoreView(this.pendingView);
     this.pendingView = null;
   }
@@ -1256,6 +1260,7 @@ export class OpenAlgoCandleChart {
     const threshold = this.footprintOptions.imbalanceThreshold;
     this.footprint?.setOptions({ ...options, imbalanceThreshold: this.footprintUnits === 'usdt' && threshold < Number.MAX_VALUE
       ? Math.min(Number.MAX_VALUE, threshold * (this.latestBar?.close ?? 1)) : threshold });
+    this.syncNativeCandleVisibility();
   }
 
   refreshCaptionCurrency(){this.chart.invalidate(mask=>mask.invalidateGlobal(InvalidationLevel.Full));}

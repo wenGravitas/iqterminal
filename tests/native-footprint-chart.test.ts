@@ -7,7 +7,7 @@ const market:Listing={id:'lighter:perpetual:0:USDC',venue:'lighter',product:'per
 const selection={venue:'lighter' as const,market:'perpetual' as const,interval:'1m' as const,instrument:market};
 const candle=(t=120000,c=100):Candle=>({t,o:90,h:110,l:80,c,v:500,closed:false,revision:1});
 const footprint=(time=120):FootprintBar=>({time,open:101,high:102,low:99,close:101,revision:1,cells:[{price:100,bidVol:2,askVol:3,bidNotional:200,askNotional:300}],delta:1,minDelta:0,maxDelta:1,quoteDelta:100,minQuoteDelta:0,maxQuoteDelta:100,rowSize:1,source:'lighter-trade',granularity:'individual-trade',instrumentId:market.id,nativeSymbol:'0',base:'ETH',quote:'USD',settlement:'USDC',coverage:'partial',gapBefore:true,aggregateRecordCount:2});
-function series(){let data:any[]=[];return {setData:vi.fn((next:any[])=>{data=[...next];}),getData:()=>data,update:vi.fn((bar:any)=>{data=data.filter(b=>b.time!==bar.time).concat(bar).sort((a,b)=>a.time-b.time);})};}
+function series(){let data:any[]=[];return {applyOptions:vi.fn(),setData:vi.fn((next:any[])=>{data=[...next];}),getData:()=>data,update:vi.fn((bar:any)=>{data=data.filter(b=>b.time!==bar.time).concat(bar).sort((a,b)=>a.time-b.time);})};}
 function harness(native=true){
  const engine=Object.create(OpenAlgoCandleChart.prototype) as any,index=series(),prices=series(),painted={setOptions:vi.fn(),setBars:vi.fn(),stats:()=>[]};
  Object.assign(engine,{mode:'footprint',nativeFootprintCandles:false,disposed:false,visible:false,series:prices,footprintIndexSeries:index,footprint:painted,footprintTotalsPanes:new Map(),netPositioningPanes:new Map(),footprintBars:[],footprintTimes:[],candleTimes:[],pendingView:null,footprintActivity:{clear:vi.fn()},captureView:()=>null,restoreView:vi.fn(),enqueueFootprintRefresh:vi.fn(),footprintUnits:'btc',footprintOptions:{imbalanceThreshold:0},stats:{footprintSets:0},chart:{getVisibleLogicalRange:()=>({from:0,to:10}),dataLayer:{indexToTimeFloat:(i:number)=>60+i*60,timeToIndex:()=>1}}});
@@ -31,4 +31,10 @@ it('native candle corrections repaint OHLC without changing observed quantities 
 });
 it('incumbent footprint index continues to follow its collected execution bars',()=>{
  const {engine,index}=harness(false);engine.setSnapshot([candle()]);engine.setFootprintBars([footprint()]);expect(index.getData()[0].close).toBe(101);engine.applyFootprintPatch([{...footprint(),close:103}]);expect(index.getData()[0].close).toBe(103);
+});
+
+it('native footprint keeps genuine historical candles visible without fabricating historical cells',()=>{
+ const {engine,prices,painted}=harness();engine.setFootprintOptions({showCandle:true});engine.setSnapshot([candle(60000),candle(120000)]);
+ expect(prices.applyOptions).toHaveBeenLastCalledWith(expect.objectContaining({visible:true}));expect(prices.getData()).toHaveLength(2);expect(engine.footprintBars).toHaveLength(0);expect(painted.setOptions).toHaveBeenLastCalledWith(expect.objectContaining({showCandle:false}));
+ engine.setFootprintOptions({showCandle:false});expect(prices.applyOptions).toHaveBeenLastCalledWith(expect.objectContaining({visible:false}));
 });
