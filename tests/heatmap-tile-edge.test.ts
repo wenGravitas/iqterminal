@@ -33,3 +33,9 @@ test('an expired immutable body gets one bounded manifest refresh, never an infi
  const{HeatmapRevisionExpired}=await import('../src/liquidation-map/tile-cache'),base=await baseline(),fetcher=vi.fn(async()=>new Response(JSON.stringify(base.manifest))),client=new HeatmapTileClient(fetcher as typeof fetch),body=vi.spyOn(client.cache,'read').mockRejectedValue(new HeatmapRevisionExpired('expired'));
  await expect(client.read(view,{resolution:60000,priceWidth:5},new AbortController().signal)).rejects.toThrow(/expired/);expect(fetcher).toHaveBeenCalledTimes(2);expect(body).toHaveBeenCalledTimes(2);expect(base.tiles).toHaveLength(1);client.close();
 });
+test('prepared base and tail share a grid without overlapping stock or changing historical hashes',async()=>{
+ const base=await baseline(),tail=await tile(31000,61000,3),manifest={...base.manifest,sourceHead:3,generation:3,through:61000,tiles:[{...base.manifest.tiles[0],validFrom:0,validTo:31000},{...tail.ref,validFrom:31000,validTo:61000}]};
+ const fetcher=vi.fn(async(u:any)=>String(u).includes('/manifest')?new Response(JSON.stringify(manifest)):new Response(String(u).endsWith(tail.ref.hash)?tail.cached.buffer:base.tiles[0].buffer,{headers:{'Content-Type':'application/vnd.iq.heatmap-v1'}})),client=new HeatmapTileClient(fetcher as typeof fetch);
+ const result=await client.read(view,{resolution:60000,priceWidth:5},new AbortController().signal);expect(result.tiles).toHaveLength(2);expect(result.tiles.flatMap(t=>inspectHeatmapTile(t.tile,31000,90,95,mapSettings({minimum:0}),'USD')).reduce((n,c)=>n+c.quantity,0)).toBe(1);
+ manifest.tiles[1].validFrom=30000;await expect(client.read(view,{resolution:60000,priceWidth:5},new AbortController().signal,undefined,true)).rejects.toThrow(/overlap/);client.close();
+});

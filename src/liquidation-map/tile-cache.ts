@@ -1,7 +1,7 @@
 export class HeatmapRevisionExpired extends Error {}
 import{HistoryScheduler}from'../feed/history-scheduler';
 import{decodeHeatmapTile,HEATMAP_MAX_BYTES,type HeatmapTile}from'./tile-format';
-export interface TileReference {hash:string;bytes:number;from:number;to:number;resolution:number;priceWidth:number;priceTile:number;sourceHead:number}
+export interface TileReference {validFrom?:number;validTo?:number;hash:string;bytes:number;from:number;to:number;resolution:number;priceWidth:number;priceTile:number;sourceHead:number}
 export interface CachedTile {hash:string;buffer:ArrayBuffer;tile:HeatmapTile}
 export interface TilePersistence {read(hash:string,signal:AbortSignal):Promise<ArrayBuffer|undefined>;write(hash:string,bytes:ArrayBuffer):Promise<void>;close():void}
 const hashBytes=async(bytes:ArrayBuffer)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -9,6 +9,7 @@ const hashBytes=async(bytes:ArrayBuffer)=>Array.from(new Uint8Array(await crypto
  * Cancellation releases only the caller's interest, and the final cancellation
  * drains the fetch/body deadline before that concurrency slot is reused. */
 export class HeatmapTileCache {
+ private bounds=new WeakMap<HeatmapTile,{from:number;to:number}>();
  private cache=new Map<string,CachedTile>();private bytes=0;private closed=false;
  private abort=new AbortController();
  readonly metrics={requests:0,hits:0,persistentHits:0,bytes:0,decodeMs:0};
@@ -19,12 +20,14 @@ export class HeatmapTileCache {
   while(this.bytes+value.buffer.byteLength>this.capacity&&this.cache.size){const oldest=this.cache.keys().next().value!;this.bytes-=this.cache.get(oldest)!.buffer.byteLength;this.cache.delete(oldest);}
   this.cache.set(value.hash,value);this.bytes+=value.buffer.byteLength;return value;
  }
- private identity(reference:TileReference,dataset:string,tile:HeatmapTile){const h=tile.header;if(h.dataset!==dataset||h.from!==reference.from||h.to!==reference.to||h.resolution!==reference.resolution||h.priceWidth!==reference.priceWidth||h.priceTile!==reference.priceTile||h.sourceHead!==reference.sourceHead)throw Error('Heatmap tile source/revision/dataset mismatch');}
+ private identity(reference:TileReference,dataset:string,tile:HeatmapTile){
+  const h=tile.header;if(h.dataset!==dataset||h.from!==reference.from||h.to!==reference.to||h.resolution!==reference.resolution||h.priceWidth!==reference.priceWidth||h.priceTile!==reference.priceTile||h.sourceHead!==reference.sourceHead)throw Error('Heatmap tile source/revision/dataset mismatch');
+  const from=reference.validFrom??h.from,to=reference.validTo??h.to;if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<h.from||to>h.to||from>=to)throw Error('Invalid heatmap stock interval');
+  let bounds=this.bounds.get(tile);if(!bounds){bounds={from:tile.values.length?tile.values[0]:Infinity,to:-Infinity};for(let i=1;i<tile.values.length;i+=6)bounds.to=Math.max(bounds.to,tile.values[i]);this.bounds.set(tile,bounds);}if(bounds.from<from||bounds.to>to)throw Error('Heatmap stock exceeds prepared interval');
+ }
  private async validate(reference:TileReference,dataset:string,bytes:ArrayBuffer):Promise<CachedTile>{
   if(bytes.byteLength!==reference.bytes||await hashBytes(bytes)!==reference.hash)throw Error('Heatmap tile integrity mismatch');
-  const start=performance.now(),tile=decodeHeatmapTile(bytes),h=tile.header;this.metrics.decodeMs+=performance.now()-start;
-  if(h.dataset!==dataset||h.from!==reference.from||h.to!==reference.to||h.resolution!==reference.resolution||h.priceWidth!==reference.priceWidth||h.priceTile!==reference.priceTile||h.sourceHead!==reference.sourceHead)throw Error('Heatmap tile source/revision mismatch');
-  return{hash:reference.hash,buffer:bytes,tile};
+  const start=performance.now(),tile=decodeHeatmapTile(bytes);this.metrics.decodeMs+=performance.now()-start;this.identity(reference,dataset,tile);return{hash:reference.hash,buffer:bytes,tile};
  }
  read(reference:TileReference,dataset:string,signal:AbortSignal,priority=0):Promise<CachedTile>{
   if(this.closed||signal.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));

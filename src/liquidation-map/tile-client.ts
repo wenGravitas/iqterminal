@@ -45,7 +45,11 @@ export class HeatmapTileClient {
     combined.throwIfAborted();const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
     const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) as HeatmapManifestView;
     if(m.version!==1||m.timeSemantics!=='exact-stock-runs'||typeof m.dataset!=='string'||m.dataset.length>300||!Number.isSafeInteger(m.sourceHead)||!Number.isSafeInteger(m.generation)||m.from!==range.from||m.to!==range.to||m.resolution!==range.resolution||m.priceWidth!==range.priceWidth||!Array.isArray(m.tiles)||m.tiles.length>4096||!Array.isArray(m.coverage)||!Array.isArray(m.scenarioCatalog))throw Error('Invalid prepared heatmap manifest');
-    const seen=new Set<string>();for(const tile of m.tiles){const id=[tile.from,tile.priceTile].join(':');if(seen.has(id)||tile.resolution!==range.resolution||tile.priceWidth!==range.priceWidth||tile.sourceHead>m.sourceHead||!Number.isSafeInteger(tile.from)||!Number.isSafeInteger(tile.to)||tile.from>=range.to||tile.to<=range.from||tile.to-tile.from!==tile.resolution*64||!Number.isSafeInteger(tile.bytes)||tile.bytes<24||tile.bytes>8*1024*1024||!/^[a-f0-9]{64}$/.test(tile.hash))throw Error('Invalid heatmap tile descriptor');seen.add(id);}
+    const seen=new Set<string>(),intervals=new Map<string,Array<{from:number;to:number}>>();for(const tile of m.tiles){const id=[tile.from,tile.priceTile].join(':'),from=tile.validFrom??tile.from,to=tile.validTo??tile.to;
+     if(seen.has(tile.hash)||tile.resolution!==range.resolution||tile.priceWidth!==range.priceWidth||tile.sourceHead>m.sourceHead||!Number.isSafeInteger(tile.from)||!Number.isSafeInteger(tile.to)||tile.from>=range.to||tile.to<=range.from||tile.to-tile.from!==tile.resolution*64||!Number.isSafeInteger(tile.bytes)||tile.bytes<24||tile.bytes>8*1024*1024||!/^[a-f0-9]{64}$/.test(tile.hash)||!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<tile.from||to>tile.to||from>=to)throw Error('Invalid heatmap tile descriptor');seen.add(tile.hash);let spans=intervals.get(id);if(!spans){spans=[];intervals.set(id,spans);}spans.push({from,to});
+    }
+    for(const spans of intervals.values()){spans.sort((a,b)=>a.from-b.from);for(let i=1;i<spans.length;i++)if(spans[i].from<spans[i-1].to)throw Error('Prepared heatmap stock intervals overlap');}
+
     if(cached&&cached.dataset===m.dataset&&m.generation<cached.generation)throw Error('Prepared heatmap generation regressed');
     combined.throwIfAborted();this.manifests.set(key,m);while(this.manifests.size>8)this.manifests.delete(this.manifests.keys().next().value!);return m;
    }finally{clearTimeout(timer);}
@@ -59,7 +63,7 @@ export class HeatmapTileClient {
     if(bytes<=this.cache.capacity&&manifest.tiles.length<=512)break;
     const next=HEATMAP_PRICE_TIERS.find(p=>p>selection.priceWidth);if(next===undefined)throw Error('Requested heatmap exceeds prepared tile memory budget');selection={...selection,priceWidth:next};
    }
-   const selected=manifest.tiles.filter(t=>t.from<view.to&&t.to>view.from&&t.priceTile*256*t.priceWidth<view.priceTo&&(t.priceTile+1)*256*t.priceWidth>view.priceFrom).sort((a,b)=>b.from-a.from),tiles:CachedTile[]=[];
+   const selected=manifest.tiles.filter(t=>(t.validFrom??t.from)<view.to&&(t.validTo??t.to)>view.from&&t.priceTile*256*t.priceWidth<view.priceTo&&(t.priceTile+1)*256*t.priceWidth>view.priceFrom).sort((a,b)=>b.from-a.from),tiles:CachedTile[]=[];
    const result=(complete:boolean):HeatmapViewData=>({manifest,tiles:[...tiles],requested:view,complete,metrics:{elapsedMs:performance.now()-begin,requests:this.cache.metrics.requests-before.requests,bytes:this.cache.metrics.bytes-before.bytes,decodeMs:this.cache.metrics.decodeMs-before.decodeMs}});
    // Bounded pending queue; newest visible tiles first, with shared ownership.
    let cursor=0,last=0;
