@@ -85,6 +85,8 @@ export interface MapSourceStatus {
     quote: string;
 }
 export interface MapPayload {
+    /** Validated partial history; remaining pages are still loading. */
+    historyLoading?: boolean;
     profile?:MapColumn;
     historyVersion?:number;
     version: 1;

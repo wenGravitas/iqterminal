@@ -148,3 +148,34 @@ shows the snapshot, price interval, age, coverage and model/risk provenance. The
 card stays inside the primary price plot, even when lower indicator panes are
 present or reordered, and dismisses when the pointer leaves that plot. Repeated
 pointer moves within one cell reuse its card content until data or age changes.
+
+## Progressive history delivery
+
+Cold multi-hour views request the recent edge first through the existing shared
+reader and cache, then extend older coverage. Validated pages are displayed while
+later pages are pending. `historyLoading` distinguishes partial admission from a
+completed window; partial windows are never cached as complete coverage.
+
+Progress updates are throttled to at most one per 500 ms per acquisition. Each
+consumer retains one unacknowledged batch and at most one coalesced replacement.
+ACK does not start another acquisition while the current one runs. Shared readers
+survive individual consumer disposal; disposed listeners are removed. Disjoint
+navigation and price/time grid changes fence superseded delivery. Small overlapping
+live-edge movements can retain correctly timestamped data without starving reads.
+The existing retirement boundaries, source proofs, revision precedence, request
+limits, 32 MiB cache and 100,000-cell transfer limit remain in force.
+
+Validation uses Node 22.22.0 / pnpm 10.18.1: 25 focused model/service tests pass,
+including stalled later pages, ACK backpressure, independent consumers, late
+viewport results, recent-first acquisition and errors after partial admission.
+The new stalled-page browser regression fails against the previous service/view
+and passes with progressive delivery. Headless sandboxed Chromium on the Pi also
+passed tooltip/profile interaction and rendered genuine staging data. One observed
+initial render took 3.3 seconds from opening the indicator; this is not a foreground
+frame-rate or complete-history performance claim.
+
+The existing browser empty-response test expects a hidden status despite returning
+zero cells. It fails identically against the previous service/view, which correctly
+shows "No Liquidation Map data available in this view"; its assertion was not
+changed to conceal that baseline failure. Long-history completion and current
+source freshness are separate from first-page rendering.

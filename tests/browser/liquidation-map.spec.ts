@@ -116,3 +116,20 @@ test('map waits for candle times and recovers after a future-only viewport',asyn
  await expect.poll(()=>page.evaluate(()=>(window as any).__mapRequests.subscribed)).toBe(2);
  await expect(status).not.toContainText('Missing');
 });
+
+test('validated map history appears before a stalled later page completes',async({page})=>{
+ let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve;});
+ await page.route('**/market-data/v1/liquidation-map/tiles?**',async route=>{
+  const u=new URL(route.request().url()),after=Number(u.searchParams.get('after'));
+  if(after)await gate;
+  const from=Number(u.searchParams.get('from')),to=Number(u.searchParams.get('to'));
+  await route.fulfill({json:{version:1,historyVersion:2,semantics:'conditional-exposure',from,to,resolution:Number(u.searchParams.get('resolution')),priceWidth:100,asOf:Date.now(),head:10,next:after?null:5,sources:[],columns:[{at:from,availableAt:from,revision:1,validUntil:to,quality:['fixture-only'],cells:[{low:60000,high:60100,quantity:2,side:'long',venue:'hyperliquid',kind:'observed',scenario:'fixture',leverage:null,quote:'USD',nativePrice:60050,modelVersion:'fixture-only',riskVersion:'fixture-only'}]}]}});
+ });
+ try{
+  await page.goto('/?fixture=1');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.diagnostics().bars>20));
+  const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Liquidation Map');
+  await expect(panel.locator('.liquidation-map-status')).toHaveText('Loading remaining history…');
+  expect(await page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].liquidationMapView.diagnostics().columns)).toBeGreaterThan(0);
+  release();await expect(panel.locator('.liquidation-map-status')).toBeHidden();
+ }finally{release();}
+});

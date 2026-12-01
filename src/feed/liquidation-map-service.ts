@@ -24,6 +24,10 @@ interface Client {
     settings: MapSettings;
     pending: boolean;
     dirty: boolean;
+    running?: boolean;
+    revision?: number;
+    queued?: MapBatch;
+    onProgress?: (payload:MapPayload)=>void;
 }
 /** Shared worker acquisition: visual filters do not change the server model. */
 export class LiquidationMapService {
@@ -40,30 +44,41 @@ export class LiquidationMapService {
     private disposed = false;
     private sizes = new Map<string, number>();
     private flights = new Map<string, Promise<MapPayload>>();
+    private progress = new Map<string, Set<(payload: MapPayload) => void>>();
     private timer?: ReturnType<typeof setInterval>;
     private abort = new AbortController();
     constructor(private emit: (event: MapBatch) => void) { }
     subscribe(id: string, from: number, to: number, settings: MapSettings) {
         if(this.disposed)return;
         const existing=this.clients.get(id);
-        if(existing){existing.from=from;existing.to=to;existing.settings=mapSettings(settings);existing.dirty=true;}
+        if(existing){
+            // Small live-edge movements can use correctly timestamped overlapping history.
+            // Fence disjoint navigation and grid changes without starving a moving chart.
+            const superseded=to<=existing.from||from>=existing.to||settings.priceWidth!==existing.settings.priceWidth||settings.resolution!==existing.settings.resolution;
+            if(superseded){existing.revision=(existing.revision??0)+1;existing.queued=undefined;}
+            existing.from=from;existing.to=to;existing.settings=mapSettings(settings);existing.dirty=true;}
         else {if(this.clients.size>=8)return;this.clients.set(id,{from,to,settings:mapSettings(settings),pending:false,dirty:true});}
         if(!this.timer)this.timer=setInterval(()=>{for(const c of this.clients.values())c.dirty=true;void this.flush();},10000);
         void this.flush();
     }
     ack(id: string) { const c = this.clients.get(id); if (c) {
         c.pending = false;
-        if (c.dirty)
+        if(c.queued){const batch=c.queued;c.queued=undefined;this.deliver(id,c,batch);}
+        else if (c.dirty)
             void this.flush();
     } }
-    unsubscribe(id: string) { this.clients.delete(id); if (!this.clients.size) {
+    unsubscribe(id: string) {
+        const listener=this.clients.get(id)?.onProgress;
+        if(listener)for(const listeners of this.progress.values())listeners.delete(listener);
+        this.clients.delete(id); if (!this.clients.size) {
         clearInterval(this.timer);
         this.timer = undefined;
         this.abort.abort();
         this.abort = new AbortController();
         this.flights.clear();
+        this.progress.clear();
     } }
-    private async read(c: Client) {
+    private async read(c: Client, progress?: (payload: MapPayload) => void) {
         // Freeze a request while viewport/settings updates queue behind its ACK.
         const acquisitionStarted=performance.now();let lodAttempts=0;
         const signal=this.abort.signal,requestedWidth=c.settings.priceWidth,request={...c,settings:{...c.settings,priceWidth:this.learnedPriceWidth.get(c.settings.priceWidth)??c.settings.priceWidth}}, learned=this.learnedLod.get(c.settings.priceWidth);
@@ -71,7 +86,7 @@ export class LiquidationMapService {
         let minimum=learned?Math.min(3600000,c.settings.resolution*Math.ceil(learned.resolution*span/learned.span/c.settings.resolution)):0;
         for(;;){
             try{
-                lodAttempts++;const payload=await this.readLevel(request,minimum);
+                lodAttempts++;const payload=await this.readLevel(request,minimum,progress);
                 if(minimum&&!this.disposed){this.learnedLod.delete(request.settings.priceWidth);this.learnedLod.set(request.settings.priceWidth,{resolution:payload.resolution,span});while(this.learnedLod.size>12)this.learnedLod.delete(this.learnedLod.keys().next().value!);}
                 if(payload.priceWidth>requestedWidth){this.learnedPriceWidth.delete(requestedWidth);this.learnedPriceWidth.set(requestedWidth,payload.priceWidth);while(this.learnedPriceWidth.size>12)this.learnedPriceWidth.delete(this.learnedPriceWidth.keys().next().value!);}
                 return payload.acquisition?{...payload,acquisition:{...payload.acquisition,attemptWorkerElapsedMs:payload.acquisition.workerElapsedMs,workerElapsedMs:performance.now()-acquisitionStarted,lodAttempts}}:payload;
@@ -87,7 +102,7 @@ export class LiquidationMapService {
             }
         }
     }
-    private async readLevel(c: Client, minimumResolution:number) {
+    private async readLevel(c: Client, minimumResolution:number, progress?: (payload: MapPayload) => void) {
         const started=performance.now();
         const instrument=import.meta.env.VITE_DIAGNOSTICS==='1';
         if (import.meta.env.VITE_DATA_MODE !== 'staging')
@@ -108,8 +123,16 @@ export class LiquidationMapService {
         if (fresh && cached.payload.from <= from && cached.payload.to >= to)
             return { ...cached.payload, from, to, ...(instrument?{acquisition:{workerElapsedMs:performance.now()-started,requests:0,headersMs:0,bodyMs:0,decodeMs:0,bytes:0,cache:'warm' as const}}:{}) };
         const existing = this.flights.get(key);
-        if (existing) return existing;
+        if (existing) {
+            const listeners=this.progress.get(key);
+            if(progress)listeners?.add(progress);
+            try{return await existing;}finally{if(progress)listeners?.delete(progress);}
+        }
         if(this.flights.size>=8)throw Error('Liquidation Map request capacity; retrying');
+        const listeners=new Set<(payload:MapPayload)=>void>();
+        if(progress)listeners.add(progress);
+        this.progress.set(key,listeners);
+        const signal=this.abort.signal;
         const task = (async () => {
             let generation=this.generation;
             const timings={workerElapsedMs:0,requests:0,headersMs:0,bodyMs:0,decodeMs:0,bytes:0,cache:'network' as const,serverTimings:[] as string[]};
@@ -144,6 +167,10 @@ export class LiquidationMapService {
             }
             segments=boundedSegments(segments,resolution);
             let head: number | undefined, payload = cached?.payload, reset = false;
+            let lastProgress=-Infinity;
+            const snapshot=(page:MapPayload):MapPayload=>({...page,generation,from,to,resolution,priceWidth:activeWidth,
+                profile:page.profile&&this.boundaryHistory?{...page.profile,cells:coarsenMapCells(page.profile.cells,activeWidth)}:page.profile,
+                columns:[...columns.values()].sort((a,b)=>a.availableAt-b.availableAt)});
             for (let segmentIndex=0; segmentIndex<segments.length; segmentIndex++) {
                 const segment = segments[segmentIndex];
                 let after = segment.after;
@@ -151,7 +178,7 @@ export class LiquidationMapService {
                     const params = new URLSearchParams({from:String(segment.from),to:String(segment.to),resolution:String(resolution),priceWidth:String(activeWidth),after:String(after)});
                     if (head !== undefined) params.set('head',String(head));
                     const requestStarted=performance.now();
-                    const response = await fetch('/market-data/v1/liquidation-map/tiles?'+params,{signal:AbortSignal.any([this.abort.signal,AbortSignal.timeout(25000)])});
+                    const response = await fetch('/market-data/v1/liquidation-map/tiles?'+params,{signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])});
                     if(generation!==this.generation){await response.body?.cancel();throw Error('Liquidation Map source reset; retrying');}
                     const serverTiming=response.headers.get('server-timing');if(serverTiming)timings.serverTimings.push(serverTiming);
                     timings.requests++;timings.headersMs+=performance.now()-requestStarted;
@@ -170,6 +197,15 @@ export class LiquidationMapService {
                     if(page.version!==1||page.semantics!=='conditional-exposure'||!Array.isArray(page.columns)||page.columns.length>256||!Array.isArray(page.sources)||!Number.isSafeInteger(page.head)||page.next!==null&&(!Number.isSafeInteger(page.next)||page.next<=after)) throw Error('Invalid Liquidation Map response');
                     if(page.historyVersion===2)this.boundaryHistory=true;
                     payload=page;head=page.head;append(page.columns);
+                    // Publish bounded cumulative snapshots, never cache incomplete coverage.
+                    // ACK backpressure below coalesces these to one unsent snapshot per consumer.
+                    if((page.next!==null||segmentIndex+1<segments.length)&&!signal.aborted&&!this.disposed&&performance.now()-lastProgress>=500){
+                        const partial=snapshot(page);
+                        if(partial.columns.reduce((n,c)=>n+c.cells.length,0)+(partial.profile?.cells.length??0)<=MAX_CELLS){
+                            lastProgress=performance.now();
+                            for(const listener of listeners)listener({...partial,historyLoading:true});
+                        }
+                    }
                     if(page.next===null)break;
                     after=page.next;
                 }
@@ -179,7 +215,7 @@ export class LiquidationMapService {
             payload={...payload,generation,from,to,resolution,priceWidth:activeWidth,profile:payload.profile&&this.boundaryHistory?{...payload.profile,cells:coarsenMapCells(payload.profile.cells,activeWidth)}:payload.profile,columns:merged.filter(column=>column===latest||column===carry||column.availableAt>=from&&column.availableAt<to).slice(-2048)};
             if(payload.columns.reduce((n,c)=>n+c.cells.length,0)+(payload.profile?.cells.length??0)>MAX_CELLS)throw new MapCapacity('Liquidation Map history/profile cell budget');
             if(instrument){timings.workerElapsedMs=performance.now()-started;payload.acquisition=timings;}
-            if(this.disposed)return payload;
+            if(this.disposed||signal.aborted)return payload;
             if(this.boundaryHistory&&payload.profile)intern(payload.profile);
             const bytes=this.boundaryHistory?payload.columns.reduce((n,c)=>n+columnBytes(c),0)+(payload.profile?columnBytes(payload.profile,true):0)+stringBytes+cellBytes+JSON.stringify({...payload,columns:[],profile:undefined}).length*2:JSON.stringify(payload).length*2;
             if(bytes>(this.boundaryHistory?MAX_RESIDENT_BYTES:MAX_PAYLOAD_BYTES))throw new MapCapacity('Liquidation Map worker payload capacity');
@@ -192,22 +228,40 @@ export class LiquidationMapService {
             return await task;
         }
         finally {
-            if(this.flights.get(key)===task)this.flights.delete(key);
+            if(this.flights.get(key)===task){this.flights.delete(key);this.progress.delete(key);}
         }
     }
+    private deliver(id:string,c:Client,batch:MapBatch){
+        if(c.pending){c.queued=batch;return;}
+        c.pending=true;
+        this.emit(batch);
+    }
     private async flush() { for (const [id, c] of this.clients) {
-        if (c.pending || !c.dirty)
-            continue;
-        c.pending = true;
-        c.dirty = false;
+        if (c.running || c.pending || !c.dirty) continue;
+        c.running=true;c.dirty=false;
+        const revision=c.revision,request={...c,settings:{...c.settings}};
+        const current=()=>this.clients.get(id)===c&&c.revision===revision&&!this.disposed;
+        const progress=c.onProgress=(partial:MapPayload)=>{
+            if(current())this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],payload:partial});
+        };
         try {
-            const payload = await this.read(c);
-            if (this.clients.get(id) === c)
-                this.emit({ type: 'liquidation-map-batch', ids: [id], payload });
-        }
-        catch (e) {
-            if (this.clients.get(id) === c)
-                this.emit({ type: 'liquidation-map-batch', ids: [id], error: (e as Error).message });
+            // Bootstrap the visible right edge through the same bounded reader/cache.
+            // A cold multi-hour journal must not delay the useful recent map.
+            const span=Math.min(request.to-request.from,request.settings.lookback);
+            if(!this.cache.size&&span>30*60000){
+                const resolution=Math.min(3600000,request.settings.resolution*Math.max(1,Math.ceil(span/(64*request.settings.resolution))));
+                const end=Math.min(request.to,Date.now()+request.settings.resolution);
+                const recent=await this.read({...request,from:Math.max(request.from,end-resolution),to:end,settings:{...request.settings,resolution}},progress);
+                if(current())this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],payload:{...recent,historyLoading:true}});
+            }
+            if(!current())return;
+            const payload = await this.read(request,progress);
+            if(current())this.deliver(id,c,{ type: 'liquidation-map-batch', ids: [id], payload });
+        } catch (e) {
+            if(current())this.deliver(id,c,{ type: 'liquidation-map-batch', ids: [id], error: (e as Error).message });
+        } finally {
+            c.running=false;c.onProgress=undefined;
+            if(this.clients.get(id)===c&&c.dirty&&!c.pending)void this.flush();
         }
     } }
     dispose() { this.disposed=true; for (const id of [...this.clients.keys()])

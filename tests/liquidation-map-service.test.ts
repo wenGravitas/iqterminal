@@ -1,7 +1,7 @@
 import {test,expect,vi,afterEach} from 'vitest';
 import {LiquidationMapService} from '../src/feed/liquidation-map-service';
 import {mapSettings} from '../src/liquidation-map/model';
-afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();vi.useRealTimers();});
+afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();vi.useRealTimers();vi.restoreAllMocks();});
 const at=1800000000000;
 const column=(time:number)=>({at:time,availableAt:time,revision:time,cells:[],quality:[]});
 function setup(){vi.useFakeTimers();vi.setSystemTime(at+3600000);vi.stubEnv('VITE_DATA_MODE','staging');const service=new LiquidationMapService(()=>{});const requests:URL[]=[];vi.stubGlobal('fetch',vi.fn(async(input:string)=>{const url=new URL(input,'http://localhost');requests.push(url);const from=Number(url.searchParams.get('from')),to=Number(url.searchParams.get('to'));return new Response(JSON.stringify({version:1,semantics:'conditional-exposure',from,to,resolution:10000,priceWidth:100,columns:[column(from+1)],sources:[],head:10,next:null,asOf:Date.now()}));}));const client=(from:number,to:number)=>({from,to,settings:mapSettings({resolution:10000,lookback:60000}),pending:false,dirty:true});return{service,requests,client};}
@@ -100,4 +100,76 @@ test('empty, nonfinite and future-only viewports never issue map requests',async
   const payload=await(service as any).read(client(at,at+60000));
   expect(payload.columns.length).toBeGreaterThan(0);expect(requests).toHaveLength(1);
  }finally{service.dispose();}
+});
+
+async function settle(){for(let n=0;n<30;n++)await new Promise<void>(resolve=>setImmediate(resolve));}
+function pagedHarness(){
+ vi.spyOn(Date,'now').mockReturnValue(at+3600000);
+ vi.stubEnv('VITE_DATA_MODE','staging');
+ const batches:any[]=[];const service=new LiquidationMapService(batch=>batches.push(batch));
+ let release!:(response:Response)=>void;
+ const page=(next:number|null)=>new Response(JSON.stringify({version:1,historyVersion:2,semantics:'conditional-exposure',from:at,to:at+60000,resolution:10000,priceWidth:100,columns:[column(at+(next?1:2))],sources:[],head:10,next,asOf:Date.now()}));
+ const fetcher=vi.fn().mockImplementationOnce(async()=>page(5)).mockImplementationOnce(()=>new Promise<Response>(resolve=>{release=resolve;})).mockImplementation(async()=>page(null));
+ vi.stubGlobal('fetch',fetcher);
+ const subscribe=(id='one',from=at)=>service.subscribe(id,from,from+60000,mapSettings({resolution:10000,lookback:60000}));
+ return{service,batches,fetcher,subscribe,finish:(response=page(null))=>release(response)};
+}
+test('validated first page paints while later history stalls; ACK cannot duplicate acquisition',async()=>{
+ const h=pagedHarness();try{
+  h.subscribe();await settle();
+  expect(h.batches).toHaveLength(1);expect(h.batches[0].payload.historyLoading).toBe(true);
+  expect(h.batches[0].payload.columns[0].availableAt).toBe(at+1);
+  expect((h.service as any).cache.size).toBe(0);
+  h.service.ack('one');await settle();expect(h.fetcher).toHaveBeenCalledTimes(2);
+  h.finish();await settle();expect(h.batches.at(-1).payload.historyLoading).not.toBe(true);
+  expect(h.batches.at(-1).payload.columns).toHaveLength(2);
+ }finally{h.service.dispose();}
+});
+test('slow consumer gets one coalesced final snapshot after ACK',async()=>{
+ const h=pagedHarness();try{
+  h.subscribe();await settle();h.finish();await settle();expect(h.batches).toHaveLength(1);
+  h.service.ack('one');expect(h.batches).toHaveLength(2);expect(h.batches[1].payload.columns).toHaveLength(2);
+  h.service.ack('one');expect(h.fetcher).toHaveBeenCalledTimes(2);
+ }finally{h.service.dispose();}
+});
+test('shared history survives one consumer disposal and never paints into replacement viewport',async()=>{
+ const h=pagedHarness();try{
+  h.subscribe();h.subscribe('two');await settle();
+  expect(h.fetcher).toHaveBeenCalledTimes(2);expect(h.batches.map(b=>b.ids[0])).toEqual(['one','two']);
+  h.service.unsubscribe('two');expect([...(h.service as any).progress.values()].every((listeners:any)=>listeners.size===1)).toBe(true);h.service.ack('one');h.subscribe('one',at+120000);
+  h.finish();await settle();
+  expect(h.batches.slice(2).every(b=>b.ids[0]==='one'&&b.payload.from>=at+120000)).toBe(true);
+  expect(h.fetcher).toHaveBeenCalledTimes(3);
+ }finally{h.service.dispose();}
+});
+test('failed later page retains published history and releases flight resources',async()=>{
+ const h=pagedHarness();try{
+  h.subscribe();await settle();h.service.ack('one');
+  // Resolving the stalled body with a rejected protocol payload exercises failure after admission.
+  h.finish(new Response('{}',{status:503}));await settle();
+  expect(h.batches).toHaveLength(2);expect(h.batches[0].payload.columns).toHaveLength(1);
+  expect(h.batches[1].error).toContain('503');
+  expect((h.service as any).cache.size).toBe(0);
+  expect((h.service as any).flights.size).toBe(0);expect((h.service as any).progress.size).toBe(0);
+ }finally{h.service.dispose();}
+});
+
+test('cold long viewport requests the recent edge first using the existing cache owner',async()=>{
+ const {service,requests}=setup();vi.useRealTimers();vi.spyOn(Date,'now').mockReturnValue(at+3600000);try{
+  const settings=mapSettings({resolution:60000,lookback:4*3600000});
+  service.subscribe('recent',at-3*3600000,at+3600000,settings);
+  await settle();
+  expect(requests.length).toBeGreaterThan(1);
+  expect(Number(requests[0].searchParams.get('to'))).toBe(at+3600000);
+  expect(Number(requests[0].searchParams.get('to'))-Number(requests[0].searchParams.get('from'))).toBeLessThanOrEqual(8*60000);
+  expect(Number(requests[1].searchParams.get('to'))).toBe(Number(requests[0].searchParams.get('from')));
+ }finally{service.dispose();}
+});
+
+test('overlapping live viewport movement does not starve an admitted page',async()=>{
+ const h=pagedHarness();try{
+  h.subscribe();await settle();h.service.ack('one');h.subscribe('one',at+1000);
+  h.finish();await settle();
+  expect(h.batches.some(b=>b.payload&&!b.payload.historyLoading&&b.payload.columns.length===2)).toBe(true);
+ }finally{h.service.dispose();}
 });
