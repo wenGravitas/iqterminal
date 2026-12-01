@@ -133,3 +133,15 @@ test('validated map history appears before a stalled later page completes',async
   release();await expect(panel.locator('.liquidation-map-status')).toBeHidden();
  }finally{release();}
 });
+
+test('limited history is labelled as partial rather than complete or still loading',async({page})=>{
+ await page.route('**/market-data/v1/liquidation-map/tiles?**',async route=>{
+  const u=new URL(route.request().url()),from=Number(u.searchParams.get('from')),to=Number(u.searchParams.get('to'));
+  await route.fulfill({json:{version:1,historyLimited:true,semantics:'conditional-exposure',from,to,resolution:Number(u.searchParams.get('resolution')),priceWidth:100,asOf:Date.now(),head:10,next:null,sources:[],columns:[{at:from,availableAt:from,revision:1,quality:['fixture-only'],cells:[]}]}});
+ });
+ await page.goto('/?fixture=1');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.diagnostics().bars>20));
+ const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Liquidation Map');
+ await expect(panel.locator('.liquidation-map-status')).toContainText('Partial history');
+ await expect(panel.locator('.liquidation-map-status')).toContainText('history capacity');
+ await expect(panel.locator('.liquidation-map-status')).toBeVisible();
+});

@@ -79,7 +79,7 @@ export class LiquidationMapService {
         this.flights.clear();
         this.progress.clear();
     } }
-    private async read(c: Client, progress?: (payload: MapPayload) => void) {
+    private async read(c: Client, progress?: (payload: MapPayload) => void, active:()=>boolean=()=>true) {
         // Freeze a request while viewport/settings updates queue behind its ACK.
         const acquisitionStarted=performance.now();let lodAttempts=0;
         const signal=this.abort.signal,requestedWidth=c.settings.priceWidth,request={...c,settings:{...c.settings,priceWidth:this.learnedPriceWidth.get(c.settings.priceWidth)??c.settings.priceWidth}}, learned=this.learnedLod.get(c.settings.priceWidth);
@@ -91,6 +91,7 @@ export class LiquidationMapService {
         const publish=progress;
         let minimum=learned?Math.min(3600000,c.settings.resolution*Math.ceil(learned.resolution*span/learned.span/c.settings.resolution)):0;
         for(;;){
+            if(!active()||signal.aborted||this.disposed)throw Error('Liquidation Map request canceled');
             try{
                 lodAttempts++;let payload=await this.readLevel(request,minimum,publish);
                 if(limited){payload={...payload,historyLimited:true};if(!this.disposed&&!signal.aborted){this.learnedSpan.delete(spanKey);this.learnedSpan.set(spanKey,admittedSpan);while(this.learnedSpan.size>12)this.learnedSpan.delete(this.learnedSpan.keys().next().value!);}}
@@ -267,11 +268,11 @@ export class LiquidationMapService {
             if(!this.cache.size&&span>30*60000){
                 const resolution=Math.min(3600000,request.settings.resolution*Math.max(1,Math.ceil(span/(64*request.settings.resolution))));
                 const end=Math.min(request.to,Date.now()+request.settings.resolution);
-                const recent=await this.read({...request,from:Math.max(request.from,end-resolution),to:end,settings:{...request.settings,resolution}},progress);
+                const recent=await this.read({...request,from:Math.max(request.from,end-resolution),to:end,settings:{...request.settings,resolution}},progress,current);
                 if(current())this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],payload:{...recent,historyLoading:true}});
             }
             if(!current())return;
-            const payload = await this.read(request,progress);
+            const payload = await this.read(request,progress,current);
             if(current())this.deliver(id,c,{ type: 'liquidation-map-batch', ids: [id], payload });
         } catch (e) {
             if(current())this.deliver(id,c,{ type: 'liquidation-map-batch', ids: [id], error: (e as Error).message });

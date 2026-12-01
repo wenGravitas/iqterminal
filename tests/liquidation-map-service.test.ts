@@ -206,3 +206,17 @@ test('exhausted mandatory history falls back to an explicit bounded range withou
   const warm=await(service as any).read(request);expect(warm.historyLimited).toBe(true);expect(requests).toHaveLength(10);
  }finally{service.dispose();}
 });
+
+test('superseded acquisition does not start a new capacity fallback after its shared page settles',async()=>{
+ const {service,client}=setup();let active=true,requests=0;
+ const cell={low:50000,high:50100,quantity:1,side:'long',venue:'hyperliquid',kind:'observed',scenario:'reported',leverage:null,quote:'USD',nativePrice:50050,modelVersion:'test',riskVersion:'reported'};
+ vi.stubGlobal('fetch',vi.fn(async(input:string)=>{
+  requests++;const u=new URL(input,'http://localhost'),after=Number(u.searchParams.get('after')),end=Math.min(2100,after+256);
+  if(after>=2048)active=false;
+  return new Response(JSON.stringify({version:1,historyVersion:2,semantics:'conditional-exposure',from:at,to:at+3600000,resolution:60000,priceWidth:100,head:3000,next:end<2100?end:null,sources:[],asOf:Date.now(),columns:Array.from({length:end-after},(_,i)=>({...column(at+after+i),cells:[{...cell,quantity:after+i+1}]}))}));
+ }));
+ try{
+  await expect((service as any).read({...client(at,at+3600000),settings:mapSettings({resolution:60000,lookback:3600000})},undefined,()=>active)).rejects.toThrow('request canceled');
+  expect(requests).toBe(9);expect((service as any).flights.size).toBe(0);
+ }finally{service.dispose();}
+});
