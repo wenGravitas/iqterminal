@@ -1,3 +1,5 @@
+import {HeatmapTileRenderer} from './tile-renderer';
+import type {HeatmapViewData} from './tile-client';
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
 import { mapSettings, mapColumnAt, mapColumnEnd, freshProfile, type MapColumn, type MapSettings, type MapCell } from './model';
 export function selectedCells(column: MapColumn, settings: MapSettings, quote: string) { return column.cells.filter(c => settings.venues.includes(c.venue) && (c.side === 'long' ? settings.longs : settings.shorts) && (c.kind === 'observed' ? settings.observed : settings.estimated) && (c.leverage === null ? settings.includeUnknownLeverage : settings.leverage.includes(c.leverage)) && (settings.units === 'BTC' || c.quote === quote&&c.quoteVerified!==false&&(c.venue!=='lighter'||c.quoteVerified===true))); }
@@ -48,6 +50,8 @@ export function exposureSummary(column: MapColumn, settings: MapSettings, quote:
 export function spectrum(t: number) { const stops = [[0, 205, 245], [0, 225, 145], [225, 235, 20], [245, 45, 20]], v = Math.max(0, Math.min(.999, t)) * 3, i = Math.floor(v), f = v - i; return `rgb(${stops[i].map((x, k) => Math.round(x + (stops[i + 1][k] - x) * f)).join(',')})`; }
 const PALETTE = Array.from({ length: 128 }, (_, i) => spectrum(i / 127));
 export class LiquidationMapPrimitive implements IPrimitive {
+    tileView?:HeatmapViewData;
+    private tileRenderer=new HeatmapTileRenderer();
     private geometry?: {
         key: string;
         columns: MapColumn[];
@@ -72,12 +76,13 @@ export class LiquidationMapPrimitive implements IPrimitive {
     zOrder() { return 'bottom' as const; }
     autoscaleInfo() { return null; }
     attached(host: PrimitiveHost) { this.host = host; }
-    detached() { this.host = undefined; }
+    detached() { this.host = undefined; this.tileRenderer.clear(); }
     update() { this.host?.requestUpdate(); }
     draw(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
         if (!this.visible || !rc.dataLayer.length)
             return;
         const started = performance.now(), s = this.settings, d = rc.dpr;
+        const tiled=this.tileView?this.tileRenderer.draw(ctx,rc,this.tileView,s,this.quote):undefined;
         const range = rc.timeScale.visibleRange(), from = rc.dataLayer.indexToTimeFloat(range.from) * 1000, to = rc.dataLayer.indexToTimeFloat(range.to) * 1000;
         const priceRange = rc.priceScale.priceRange();
         const rowPixels = Math.abs(rc.priceScale.priceToY(priceRange.min + s.priceWidth) - rc.priceScale.priceToY(priceRange.min));
@@ -171,7 +176,7 @@ export class LiquidationMapPrimitive implements IPrimitive {
         }
         ctx.restore();
         this.metrics.draws++;
-        this.metrics.cells = count;
+        this.metrics.cells = count+(tiled?.cells??0);
         this.metrics.lastMs = performance.now() - started;
         this.metrics.maxMs = Math.max(this.metrics.maxMs, this.metrics.lastMs);
     }

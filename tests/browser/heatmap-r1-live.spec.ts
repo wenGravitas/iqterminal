@@ -4,19 +4,21 @@ import {addIndicator} from './indicator-actions';
 /** Explicit real-service acceptance; never substituted into fixture coverage. */
 test('production build real staging historical paint baseline',async({page})=>{
  test.skip(process.env.IQ_HEATMAP_REAL!=='1','Requires explicit real-service selection');
+ const candidate=process.env.IQ_HEATMAP_CANDIDATE==='1';
  const responses:any[]=[];page.on('response',async r=>{if(r.url().includes('/liquidation-map/')){const sizes=await r.request().sizes().catch(()=>undefined);responses.push({url:r.url(),status:r.status(),sizes,timing:r.headers()['server-timing']});}});
  await page.goto('/');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.diagnostics().bars>20),{},{timeout:60000});
  const panel=page.locator('.candle-panel').first();
  const selects=panel.locator('select');for(let i=0;i<await selects.count();i++){if(await selects.nth(i).locator('option[value="5m"]').count()){await selects.nth(i).selectOption('5m');break;}}
+ await page.waitForFunction(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return p.diagnostics().series.interval==='5m'&&p.diagnostics().bars>20;});
  const start=Date.now();await addIndicator(panel,'Liquidation Map');
  let firstMs:number|undefined,completeMs:number|undefined,last:any;const samples:any[]=[];
  while(Date.now()-start<300000){
-  last=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p?.liquidationMapView;if(!v)return null;return{diagnostics:v.diagnostics(),status:v.status.textContent,historyLoading:v.payload?.historyLoading,historyLimited:v.payload?.historyLimited,requestedFrom:v.payload?.from,requestedTo:v.payload?.to,columns:v.primitive.columns.length,from:v.primitive.columns[0]?.availableAt,to:v.primitive.columns.at(-1)?.availableAt,memory:(performance as any).memory?.usedJSHeapSize};});
+  last=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p?.liquidationMapView;if(!v)return null;return{diagnostics:v.diagnostics(),status:v.status.textContent,prepared:v.tileView?{complete:v.tileView.complete,through:v.tileView.manifest.through,from:v.tileView.requested.from,to:v.tileView.requested.to,tiles:v.tileView.tiles.length}:undefined,historyLoading:v.payload?.historyLoading,historyLimited:v.payload?.historyLimited,requestedFrom:v.payload?.from,requestedTo:v.payload?.to,columns:v.primitive.columns.length,from:v.primitive.columns[0]?.availableAt,to:v.primitive.columns.at(-1)?.availableAt,memory:(performance as any).memory?.usedJSHeapSize};});
   if(last){samples.push({ms:Date.now()-start,...last});if(firstMs===undefined&&last.diagnostics.cells>0)firstMs=Date.now()-start;
-   if(firstMs!==undefined&&last.requestedFrom!==undefined&&last.historyLoading!==true&&last.diagnostics.acquisition!==undefined){completeMs=Date.now()-start;break;}}
-  await page.waitForTimeout(1000);
+   if(firstMs!==undefined&&(candidate?last.prepared?.complete:last.requestedFrom!==undefined&&last.historyLoading!==true&&last.diagnostics.acquisition!==undefined)){completeMs=Date.now()-start;break;}}
+  await page.waitForTimeout(candidate?100:1000);
  }
  const result={kind:'real-Pi-production-build-staging',firstMs,completeMs,last,requests:responses.length,responses,samples};
- await writeFile('artifacts/liquidation-heatmap-r1/baseline-real.json',JSON.stringify(result,null,2));await page.screenshot({path:'artifacts/liquidation-heatmap-r1/baseline-real.png'});
+ await writeFile(`artifacts/liquidation-heatmap-r1/${candidate?'candidate':'baseline'}-real.json`,JSON.stringify(result,null,2));await page.screenshot({path:`artifacts/liquidation-heatmap-r1/${candidate?'candidate':'baseline'}-real.png`});
  console.log(JSON.stringify({firstMs,completeMs,last,requests:responses.length}));expect(firstMs).toBeDefined();
 });

@@ -115,6 +115,7 @@ export type MapCommand = {
     from: number;
     to: number;
     settings: MapSettings;
+    viewport?: Omit<import('./tile-client').HeatmapViewport,'from'|'to'>;
 } | {
     type: 'liquidation-map-unsubscribe' | 'liquidation-map-ack';
     id: string;
@@ -124,6 +125,8 @@ export type MapBatch = {
     ids: string[];
     payload?: MapPayload;
     wire?: import('./wire').MapWire;
+    tileView?: import('./tile-client').HeatmapViewData;
+    tileWire?: Omit<import('./tile-client').HeatmapViewData,'tiles'> & {tiles:Array<{hash:string;buffer:ArrayBuffer}>};
     error?: string;
 };
 

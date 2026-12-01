@@ -1,0 +1,54 @@
+import{HistoryScheduler}from'../feed/history-scheduler';
+import{decodeHeatmapTile,HEATMAP_MAX_BYTES,type HeatmapTile}from'./tile-format';
+export interface TileReference {hash:string;bytes:number;from:number;to:number;resolution:number;priceWidth:number;priceTile:number;sourceHead:number}
+export interface CachedTile {hash:string;buffer:ArrayBuffer;tile:HeatmapTile}
+export interface TilePersistence {read(hash:string,signal:AbortSignal):Promise<ArrayBuffer|undefined>;write(hash:string,bytes:ArrayBuffer):Promise<void>;close():void}
+const hashBytes=async(bytes:ArrayBuffer)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+/** Shared, consumer-owned admission uses the incumbent history scheduler.
+ * Cancellation releases only the caller's interest, and the final cancellation
+ * drains the fetch/body deadline before that concurrency slot is reused. */
+export class HeatmapTileCache {
+ private cache=new Map<string,CachedTile>();private bytes=0;private closed=false;
+ private abort=new AbortController();
+ readonly metrics={requests:0,hits:0,persistentHits:0,bytes:0,decodeMs:0};
+ constructor(private scheduler=new HistoryScheduler(3),private fetcher:typeof fetch=fetch,readonly capacity=32*1024*1024,private persistence?:TilePersistence){}
+ private admit(value:CachedTile){
+  if(value.buffer.byteLength>this.capacity)throw Error('Heatmap tile exceeds cache capacity');
+  const existing=this.cache.get(value.hash);if(existing)return existing;
+  while(this.bytes+value.buffer.byteLength>this.capacity&&this.cache.size){const oldest=this.cache.keys().next().value!;this.bytes-=this.cache.get(oldest)!.buffer.byteLength;this.cache.delete(oldest);}
+  this.cache.set(value.hash,value);this.bytes+=value.buffer.byteLength;return value;
+ }
+ private identity(reference:TileReference,dataset:string,tile:HeatmapTile){const h=tile.header;if(h.dataset!==dataset||h.from!==reference.from||h.to!==reference.to||h.resolution!==reference.resolution||h.priceWidth!==reference.priceWidth||h.priceTile!==reference.priceTile||h.sourceHead!==reference.sourceHead)throw Error('Heatmap tile source/revision/dataset mismatch');}
+ private async validate(reference:TileReference,dataset:string,bytes:ArrayBuffer):Promise<CachedTile>{
+  if(bytes.byteLength!==reference.bytes||await hashBytes(bytes)!==reference.hash)throw Error('Heatmap tile integrity mismatch');
+  const start=performance.now(),tile=decodeHeatmapTile(bytes),h=tile.header;this.metrics.decodeMs+=performance.now()-start;
+  if(h.dataset!==dataset||h.from!==reference.from||h.to!==reference.to||h.resolution!==reference.resolution||h.priceWidth!==reference.priceWidth||h.priceTile!==reference.priceTile||h.sourceHead!==reference.sourceHead)throw Error('Heatmap tile source/revision mismatch');
+  return{hash:reference.hash,buffer:bytes,tile};
+ }
+ read(reference:TileReference,dataset:string,signal:AbortSignal,priority=0):Promise<CachedTile>{
+  if(this.closed||signal.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));
+  if(!/^[a-f0-9]{64}$/.test(reference.hash)||!Number.isSafeInteger(reference.bytes)||reference.bytes<24||reference.bytes>HEATMAP_MAX_BYTES)return Promise.reject(Error('Invalid heatmap tile reference'));
+  const hit=this.cache.get(reference.hash);if(hit){try{this.identity(reference,dataset,hit.tile);}catch(error){return Promise.reject(error);}this.metrics.hits++;this.cache.delete(reference.hash);this.cache.set(reference.hash,hit);return Promise.resolve(hit);}
+  const interest=AbortSignal.any([signal,this.abort.signal]);
+  return this.scheduler.read(`liquidation-heatmap:${dataset}:${reference.hash}`,'heatmap',interest,async shared=>{
+   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(new DOMException('Heatmap tile deadline','TimeoutError')),10000),requestSignal=AbortSignal.any([shared,abort.signal]);
+   try{
+    const saved=await this.persistence?.read(reference.hash,requestSignal).catch(()=>undefined);requestSignal.throwIfAborted();
+    if(saved){try{const value=await this.validate(reference,dataset,saved);requestSignal.throwIfAborted();this.metrics.persistentHits++;return this.admit(value);}catch(error){if(requestSignal.aborted)throw error;}}
+    this.metrics.requests++;const response=await this.fetcher.call(globalThis,`/market-data/v2/liquidation-map/tiles/${reference.hash}`,{signal:requestSignal});
+    if(!response.ok)throw Error(`Prepared heatmap tile unavailable (${response.status})`);
+    if(!response.headers.get('content-type')?.startsWith('application/vnd.iq.heatmap-v1'))throw Error('Invalid heatmap content type');
+    // Content-Length may be compressed. Bound the decoded stream independently.
+    const reader=response.body?.getReader();if(!reader)throw Error('Missing heatmap tile body');const chunks:Uint8Array[]=[];let size=0;
+    const cancel=()=>void reader.cancel(requestSignal.reason).catch(()=>{});requestSignal.addEventListener('abort',cancel,{once:true});
+    try{for(;;){requestSignal.throwIfAborted();const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>reference.bytes||size>HEATMAP_MAX_BYTES){await reader.cancel();throw Error('Heatmap body capacity');}chunks.push(part.value);}}
+    finally{requestSignal.removeEventListener('abort',cancel);reader.releaseLock();}
+    requestSignal.throwIfAborted();const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+    const value=await this.validate(reference,dataset,bytes.buffer);requestSignal.throwIfAborted();this.metrics.bytes+=size;this.admit(value);
+    void this.persistence?.write(reference.hash,bytes.buffer).catch(()=>{});return value;
+   }finally{clearTimeout(timer);}
+  },priority).then(value=>{this.identity(reference,dataset,value.tile);return value;});
+ }
+ diagnostics(){return{...this.metrics,residentBytes:this.bytes,entries:this.cache.size,scheduler:this.scheduler.diagnostics()};}
+ close(){this.closed=true;this.abort.abort();this.cache.clear();this.bytes=0;this.persistence?.close();}
+}

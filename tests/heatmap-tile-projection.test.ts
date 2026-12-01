@@ -1,0 +1,15 @@
+import{test,expect}from'vitest';import{projectHeatmapTile,inspectHeatmapTile}from'../src/liquidation-map/tile-projection';import{mapSettings}from'../src/liquidation-map/model';import type{HeatmapTile,HeatmapLayer}from'../src/liquidation-map/tile-format';
+const layer:HeatmapLayer={instrumentId:'hl:BTC',venue:'hyperliquid',side:'long',kind:'observed',scenario:'reported',leverage:null,quote:'USD',quoteVerified:true,modelVersion:'v2',riskVersion:'reported'};
+const tile=(rows:number[],layers=[layer]):HeatmapTile=>({header:{format:1,semantics:'exact-stock-runs',dataset:'fixture',modelVersion:'v4',sourceHead:3,resolution:60000,priceWidth:5,from:0,to:3840000,priceTile:0,priceBins:256,layers,states:[],coverage:[]},values:Float64Array.from(rows)});
+test('render sweep sums simultaneous stock but never consecutive stock; removal leaves exact zero',()=>{
+ const t=tile([1000,51000,18,0,.1,9,21000,51000,18,0,.2,18,151000,181000,18,0,.4,36]),s=mapSettings({minimum:0});
+ const result=projectHeatmapTile(t,s,'USDT',[]);expect([...result]).toEqual([1000,21000,18,.1,21000,51000,18,.30000000000000004,151000,181000,18,.4]);expect(inspectHeatmapTile(t,51000,90,95,s,'USDT')).toEqual([]);
+});
+test('alternative scenarios include zero-stock alternatives in denominator and filters do not sum them',()=>{
+ const t=tile([0,1000,18,0,6,540],[{...layer,kind:'estimated',leverage:10,scenario:'a0-L10'}]),s=mapSettings({leverage:[10]});
+ expect([...projectHeatmapTile(t,s,'USD',[{venue:'hyperliquid',id:'a0-L10',leverage:10},{venue:'hyperliquid',id:'a1-L10',leverage:10},{venue:'hyperliquid',id:'a2-L10',leverage:10}])]).toEqual([0,1000,18,2]);
+ expect(()=>projectHeatmapTile(t,s,'USD',[])).toThrow(/catalogue/);
+});
+test('native quote remains gated by actual quote identity; inspection retains numerical precision',()=>{
+ const t=tile([0,1000,18,0,1.000000000001,90.00000000009]),s=mapSettings({units:'native-quote'});expect(projectHeatmapTile(t,s,'USDT',[]).length).toBe(0);expect(projectHeatmapTile(t,s,'USD',[])[3]).toBe(90.00000000009);expect(inspectHeatmapTile(t,500,90,95,s,'USD')[0].quantity).toBe(1.000000000001);
+});

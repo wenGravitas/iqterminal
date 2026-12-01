@@ -30,6 +30,7 @@ export default defineConfig(({ mode }) => {
   const targets={
     publicMarkets:process.env.VITE_PUBLIC_MARKETS_API_URL??historyTarget??'http://127.0.0.1:18780',
     liquidationMap:'http://127.0.0.1:18894',
+    liquidationHeatmap:'http://127.0.0.1:18895',
     current:currentTarget,
     history:historyTarget??'http://127.0.0.1:18780',
     wallHistory:wallHistoryTarget??'http://127.0.0.1:18882',

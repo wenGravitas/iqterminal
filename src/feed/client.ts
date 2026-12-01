@@ -1,3 +1,4 @@
+import {decodeHeatmapTile} from '../liquidation-map/tile-format';
 import {tickerMarketLabel} from '../ticker/model';
 import { updateCatalogue } from '../market-catalogue';
 import {unpackMap} from '../liquidation-map/wire';
@@ -106,6 +107,7 @@ export class FeedClient {
       if(e.type==='catalogue-update'){updateCatalogue(e.update);return;}
       if(e.type==='cvd-history-result'){this.cvdHistoryReads.get(e.ids[0]!)?.finish(e);return;}
       if(e.type==='liquidation-map-batch'&&e.payload&&e.wire){try{e.payload=unpackMap(e.payload,e.wire);delete e.wire;}catch{e.payload=undefined;e.error='Invalid Liquidation Map worker payload';}}
+      if(e.type==='liquidation-map-batch'&&e.tileWire){try{e.tileView={...e.tileWire,tiles:e.tileWire.tiles.map(t=>({...t,tile:decodeHeatmapTile(t.buffer)}))};delete e.tileWire;}catch{e.tileView=undefined;e.error='Invalid prepared heatmap worker payload';}}
       if(feedDiagnosticsEnabled){this.protocolStats.events++;this.protocolStats.eventTypes[e.type]=(this.protocolStats.eventTypes[e.type]??0)+1;}
       if(e.type==='effort-claim'){const pending=this.effortClaims.get(e.ids[0]);if(pending){clearTimeout(pending.timer);this.effortClaims.delete(e.ids[0]);pending.resolve(e.accepted);}return;}
       if(e.type==='effort-export'){const pending=this.effortExports.get(e.ids[0]);if(pending){clearTimeout(pending.timer);this.effortExports.delete(e.ids[0]);if(e.snapshot)pending.resolve(e.snapshot);else pending.reject(new Error(e.error));}return;}
@@ -282,7 +284,7 @@ export class FeedClient {
     const token=`${series.venue==='lighter'?'native-footprint':'footprint'}:${id}:${++this.sequence}`;const key=footprintKeyOf(series,rowPrice);this.currentFootprint.set(id,token);this.footprintListeners.set(token,{key,callback,series:structuredClone(series),rowPrice});this.send({type:'footprint-subscribe',id:token,series,rowPrice});
     return ()=>{this.footprintListeners.delete(token);if(this.currentFootprint.get(id)===token)this.currentFootprint.delete(id);this.send({type:'footprint-unsubscribe',id:token});};
   }
-  subscribeLiquidationMap(id:string,from:number,to:number,settings:import('../liquidation-map/model').MapSettings,callback:(e:import('../liquidation-map/model').MapBatch)=>void){const token=`map:${id}:${++this.sequence}`;this.mapListeners.set(token,callback);this.send({type:'liquidation-map-subscribe',id:token,from,to,settings});return{update:(from:number,to:number,settings:import('../liquidation-map/model').MapSettings)=>this.send({type:'liquidation-map-update',id:token,from,to,settings}),dispose:()=>{this.mapListeners.delete(token);this.send({type:'liquidation-map-unsubscribe',id:token});}};}
+  subscribeLiquidationMap(id:string,from:number,to:number,settings:import('../liquidation-map/model').MapSettings,callback:(e:import('../liquidation-map/model').MapBatch)=>void,viewport?:Omit<import('../liquidation-map/tile-client').HeatmapViewport,'from'|'to'>){const token=`map:${id}:${++this.sequence}`;this.mapListeners.set(token,callback);this.send({type:'liquidation-map-subscribe',id:token,from,to,settings,viewport});return{update:(from:number,to:number,settings:import('../liquidation-map/model').MapSettings,viewport?:Omit<import('../liquidation-map/tile-client').HeatmapViewport,'from'|'to'>)=>this.send({type:'liquidation-map-update',id:token,from,to,settings,viewport}),dispose:()=>{this.mapListeners.delete(token);this.send({type:'liquidation-map-unsubscribe',id:token});}};}
   subscribeLiquidations(id:string,request:import('../liquidations/protocol').LiquidationRequest,callback:(e:import('../liquidations/protocol').LiquidationBatch)=>void){
     const old=this.liquidationTokens.get(id);if(old){this.liquidationListeners.delete(old);this.send({type:'liquidation-unsubscribe',id:old});}
     const token=`liquidation:${id}:${++this.sequence}`;this.liquidationTokens.set(id,token);this.liquidationListeners.set(token,callback);this.send({type:'liquidation-subscribe',id:token,request});
