@@ -15,7 +15,7 @@ export class HeatmapTileRenderer {
   // Dense overview paths otherwise evict each other's numerical projections on
   // every frame. Cache their raster once; financial inspection still uses the
   // original exact numerical runs. Labels/detail retain the path renderer.
-  if(typeof OffscreenCanvas!=='undefined'&&!settings.labels&&data.tiles.reduce((n,t)=>n+t.tile.values.length/6,0)>100000&&this.drawRasters(ctx,rc,data,settings,quote))return this.metrics;
+  if(typeof OffscreenCanvas!=='undefined'&&!settings.labels&&data.tiles.reduce((n,t)=>n+t.tile.values.length/6,0)>10000&&this.drawRasters(ctx,rc,data,settings,quote))return this.metrics;
   this.clearRasters();
   return this.drawPaths(ctx,rc,data,settings,quote);
  }

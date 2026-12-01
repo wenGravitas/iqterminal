@@ -11,7 +11,17 @@ export class LiquidationHeatmapService {
  constructor(private emit:(event:MapBatch)=>void,private tiles=new HeatmapTileClient(),private now=()=>Date.now(),private fetcher:typeof fetch=fetch){}
  subscribe(id:string,from:number,to:number,value:MapSettings,viewport?:Omit<HeatmapViewport,'from'|'to'>){
   if(this.closed)return;if(!viewport){this.emit({type:'liquidation-map-batch',ids:[id],error:'Heatmap awaits chart price bounds'});return;}
-  const view={from:Math.max(0,Math.floor(from)),to:Math.ceil(to),...viewport},settings=mapSettings(value),key=JSON.stringify(heatmapManifestRange(view,selectHeatmapTier(view,{resolution:settings.resolution,priceWidth:settings.priceWidth})));let c=this.consumers.get(id);
+  const view={from:Math.max(0,Math.floor(from)),to:Math.ceil(to),...viewport},settings=mapSettings(value),selection=selectHeatmapTier(view,{resolution:settings.resolution,priceWidth:settings.priceWidth}),key=JSON.stringify(heatmapManifestRange(view,selection));let c=this.consumers.get(id);
+  // Preserve the complete admitted working set for an enclosed viewport. A
+  // smaller aligned grid is not an eviction: dropping its boundary bodies
+  // would force IPC cloning/validation when a small zoom exposes them again.
+  // Keep the original admitted bounds in c.data; only presentation gets the
+  // current requested bounds. Extensions and tier changes still acquire data.
+  const resident=c?.data,bounds=resident?.requested;
+  if(c&&!c.loading&&resident?.complete&&bounds&&selection.resolution===resident.manifest.resolution&&selection.priceWidth===resident.manifest.priceWidth&&view.from>=bounds.from&&view.to<=bounds.to&&view.priceFrom>=bounds.priceFrom&&view.priceTo<=bounds.priceTo){
+   const changed=Object.keys(view).some(k=>view[k as keyof HeatmapViewport]!==c!.view[k as keyof HeatmapViewport]);c.view=view;c.settings=settings;c.key=key;
+   if(changed)this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],tileView:{...resident,requested:view}});return;
+  }
   if(c&&c.key===key){const changed=c.view.from!==view.from||c.view.to!==view.to;c.view=view;c.settings=settings;if(changed&&c.data?.complete){c.data={...c.data,requested:view};this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],tileView:c.data});}return;}
   if(c){c.abort.abort();c.abort=new AbortController();c.revision++;c.view=view;c.settings=settings;c.key=key;c.queued=undefined;c.data=undefined;c.attempts=0;c.retryAt=undefined;}
   else{if(this.consumers.size>=8)return;c={attempts:0,view,settings,key,abort:new AbortController(),revision:1,pending:false};this.consumers.set(id,c);}

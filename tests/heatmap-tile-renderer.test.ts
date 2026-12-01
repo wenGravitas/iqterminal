@@ -9,12 +9,12 @@ test('prepared stock cells retain optional labels and reuse geometry across opac
  }finally{vi.unstubAllGlobals();}
 });
 
-test('dense overview rasters reuse bounded work and invalidate on correction, scale and filtering',()=>{
+test.each([7501,50001])('overview rasters reuse bounded work at %i runs per tile and invalidate on correction, scale and filtering',(rows)=>{
  const context=()=>({save:vi.fn(),restore:vi.fn(),beginPath:vi.fn(),rect:vi.fn(),clip:vi.fn(),translate:vi.fn(),fill:vi.fn(),fillText:vi.fn(),drawImage:vi.fn()});
  const surfaces:any[]=[];vi.stubGlobal('Path2D',class{rect(){}});vi.stubGlobal('OffscreenCanvas',class{constructor(public width:number,public height:number){surfaces.push(this);}getContext(){return context();}});
  try{
   let pan=0,zoom=1;const span=3840000,rc={dpr:1,plotWidth:100,plotHeight:100,timeScale:{visibleRange:()=>({from:pan,to:128/zoom+pan}),barSpacing:100/128,indexToX:(i:number)=>(i-pan)*100/128*zoom},dataLayer:{length:129,indexToTimeFloat:(i:number)=>i*60,timeToIndexFloat:(t:number)=>t/60},priceScale:{priceRange:()=>({min:90,max:110}),priceToY:(p:number)=>(110-p)*4}} as any;
-  const tiles=[0,1].map(part=>{const values=new Float64Array(50001*6);for(let i=0;i<50001;i++)values.set([part*span+i,part*span+i+1,20,0,1+i%2,100],i*6);return{hash:'dense-'+part,tile:{header:{from:part*span,to:(part+1)*span,priceTile:0,priceWidth:5,layers:[{venue:'hyperliquid',kind:'observed',side:'long',leverage:null,quote:'USD',quoteVerified:true,scenario:'reported'}]},values}};});
+  const tiles=[0,1].map(part=>{const values=new Float64Array(rows*6);for(let i=0;i<rows;i++)values.set([part*span+i,part*span+i+1,20,0,1+i%2,100],i*6);return{hash:'dense-'+part,tile:{header:{from:part*span,to:(part+1)*span,priceTile:0,priceWidth:5,layers:[{venue:'hyperliquid',kind:'observed',side:'long',leverage:null,quote:'USD',quoteVerified:true,scenario:'reported'}]},values}};});
   const data={tiles,manifest:{scenarioCatalog:[]}} as any,renderer=new HeatmapTileRenderer(),ctx=context() as any,settings=mapSettings({includeUnknownLeverage:true});
   renderer.draw(ctx,rc,data,settings,'USD');expect(renderer.metrics.projections).toBe(2);expect(surfaces).toHaveLength(2);
   for(let i=0;i<5;i++){pan=i/10;renderer.draw(ctx,rc,data,{...settings,opacity:.3},'USD');}

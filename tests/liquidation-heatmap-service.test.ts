@@ -32,3 +32,12 @@ test('persistent transport failure exhausts retries; integrity failures and same
  for(let i=0;i<10;i++){now+=2000;await vi.advanceTimersByTimeAsync(2000);service.ack('a');}expect(read).toHaveBeenCalledTimes(3);service.subscribe('a',1000,60000,{...settings,opacity:.2},viewport);await flush();expect(read).toHaveBeenCalledTimes(3);
  service.unsubscribe('a');read.mockRejectedValue(Error('Heatmap tile integrity mismatch'));service.subscribe('b',1000,60000,settings,viewport);await flush();now+=10000;await vi.advanceTimersByTimeAsync(10000);expect(read).toHaveBeenCalledTimes(4);service.dispose();expect(vi.getTimerCount()).toBe(0);
 });
+test('resident pans across grid boundaries retain the admitted tile set without reacquisition',async()=>{
+ const{service,read,events}=setup(),wide={...data(),manifest:{...data().manifest,to:11520000},requested:{from:1000,to:10000000,...viewport},tiles:[{hash:'left'},{hash:'right'}] as any};
+ read.mockResolvedValue(wide);service.subscribe('a',1000,10000000,settings,viewport);await flush();service.ack('a');
+ for(const[from,to]of[[4000000,8000000],[2000,9999000],[4000000,8000000]]){service.subscribe('a',from,to,settings,viewport);await flush();service.ack('a');}
+ expect(read).toHaveBeenCalledTimes(1);expect(events.filter(e=>e.tileView).every(e=>e.tileView!.tiles===wide.tiles)).toBe(true);
+ expect(events.at(-1)!.tileView!.requested.from).toBe(4000000);
+ service.subscribe('a',1000,12000000,settings,viewport);await flush();expect(read).toHaveBeenCalledTimes(2);
+ service.subscribe('a',4000000,8000000,{...settings,resolution:300000},viewport);await flush();expect(read).toHaveBeenCalledTimes(3);service.dispose();
+});
