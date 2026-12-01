@@ -181,3 +181,20 @@ test('malformed chunk identities cannot partially replace good cached financial 
   expect(events.at(-1).bars.map((b:any)=>[b.revision,b.delta])).toEqual([[1,2],[1,2]]);expect(events.at(-1).progress.validatedSlots).toBe(0);expect(events.at(-1).progress.slots.every((s:any)=>s.state==='unavailable')).toBe(true);expect(events.every(e=>!e.complete)).toBe(true);
  }
 });
+
+test('a summary-only warmup revision cannot suppress full cells when that candle becomes visible',async()=>{
+ const cache=new Cache(),calls:URL[]=[],tile=(from:number)=>({from,revision:7,bar:{time:from/1000,delta:20,quoteDelta:200,source:'binance-usdm-aggtrade',granularity:'aggregate-trade',coverage:'observed',gapBefore:false},coverage:{from,to:from+300000,complete:true,gaps:[]}});
+ const request:typeof fetch=async input=>{const url=new URL(String(input),'http://localhost');calls.push(url);const from=Number(url.searchParams.get('from')),known=url.searchParams.get('known')??'';return Response.json({version:1,feed,state:'ready',tiles:[known.split(',').includes(`${from}:7`)?{from,revision:7,coverage:tile(from).coverage}:tile(from)]});};
+ const client=new PreparedFootprints(request,cache),signal=new AbortController().signal;
+ await client.load(900000,1200000,'5m',25,signal,()=>{},'perpetual',600000);
+ const events:any[]=[];await client.load(600000,900000,'5m',25,signal,(bars,complete,validated)=>events.push({bars,complete,validated}));
+ expect(calls.at(-1)!.searchParams.get('known')).toBe('');expect(events.at(-1)).toMatchObject({bars:[{time:600}],complete:true,validated:true});
+});
+
+test('evicted visible cells are fetched again even when their validated analysis summary remains',async()=>{
+ const cache=new Cache(),calls:URL[]=[],tile={from:900000,revision:8,bar:{time:900,delta:20,quoteDelta:200,source:'binance-usdm-aggtrade',granularity:'aggregate-trade',coverage:'observed',gapBefore:false},coverage:{from:900000,to:1200000,complete:true,gaps:[]}};
+ const request:typeof fetch=async input=>{const u=new URL(String(input),'http://localhost');calls.push(u);return Response.json({version:1,feed,state:'ready',tiles:[u.searchParams.get('known')?.includes('900000:8')?{from:900000,revision:8,coverage:tile.coverage}:tile]});};
+ const client=new PreparedFootprints(request,cache),signal=new AbortController().signal;
+ await client.load(900000,1200000,'5m',25,signal,()=>{});cache.values.clear();let result:any[]=[];
+ await client.load(900000,1200000,'5m',25,signal,bars=>result=bars);expect(calls.at(-1)!.searchParams.get('known')).toBe('');expect(result).toHaveLength(1);
+});

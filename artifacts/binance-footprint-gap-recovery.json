@@ -1,0 +1,18 @@
+{
+  "fixture": false,
+  "venue": "binance",
+  "market": "perpetual",
+  "native": "BTCUSDT",
+  "interval": "5m",
+  "rowPrice": 25,
+  "from": 1796050800000,
+  "to": 1796088600000,
+  "expectedVisibleBars": 126,
+  "missingVisibleBars": [],
+  "indicators": [
+    "Footprint",
+    "Footprint Totals"
+  ],
+  "historyReady": true,
+  "historyError": null
+}

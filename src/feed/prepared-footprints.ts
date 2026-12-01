@@ -104,7 +104,8 @@ export class PreparedFootprints {
           const visible = visibleTiles.get(at);
           if (visible && visible.bar && validTileCoverage(visible.coverage, at, at + step)) return [`${at}:${visible.revision}`];
           const summary = cacheSummaries.get(at / 1000);
-          return summary?.revisionSource === 'prepared-content-hash' && summary.coverageEvidence.validated
+          // Summary-only revision hints are valid for offscreen analysis, not visible cells.
+          return (at < visibleFrom || at >= visibleTo) && summary?.revisionSource === 'prepared-content-hash' && summary.coverageEvidence.validated
             ? [`${at}:${summary.revision}`] : [];
         }).join(',');
         const params = new URLSearchParams({ from: String(start), to: String(end), interval, rowPrice: String(rowPrice), known });
@@ -170,6 +171,10 @@ export class PreparedFootprints {
               visibleTiles.set(raw.from,tile);cacheSummaries.delete(raw.from/1000);
               removedTimes.add(raw.from/1000);validatedTimes.add(raw.from/1000);continue;
             }
+            // A summary proves analysis values, not possession of drawable cells.
+            // Visible unchanged responses require the matching full tile (or a
+            // validated empty tile handled above).
+            if(raw.from>=visibleFrom&&raw.from<visibleTo&&(!oldVisible?.bar||oldVisible.revision!==raw.revision))throw Error('Missing visible footprint cells for unchanged revision');
             const old = oldSummary?.revision === raw.revision ? oldSummary
               : oldVisible?.revision === raw.revision && oldVisible.bar ? summaryForTile(oldVisible, sourceKey, interval, true, market) : undefined;
             if (!old) throw Error('Missing validated footprint tile');
