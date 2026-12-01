@@ -3,7 +3,7 @@ import type{MapSettings}from'./model';import type{HeatmapViewData}from'./tile-cl
 const colour=(t:number)=>{const stops=[[0,205,245],[0,225,145],[225,235,20],[245,45,20]],v=Math.min(.999,Math.max(0,t))*3,i=Math.floor(v),f=v-i;return`rgb(${stops[i].map((x,k)=>Math.round(x+(stops[i+1][k]-x)*f)).join(',')})`;};
 const palette=Array.from({length:128},(_,i)=>colour(i/127));
 interface Prepared {filter:string;values:Float64Array;geometry?:{key:string;anchor:number;x:number;paths:Map<number,Path2D>;cells:number;labels:Array<{left:number;right:number;y:number;text:string;colour:string}>}}
-interface Raster {key:string;canvas:OffscreenCanvas;bytes:number;anchor:number;offset:number;cells:number}
+interface Raster {key:string;canvas:OffscreenCanvas;bytes:number;anchor:number;offset:number;span:number;cells:number}
 /** Retained Canvas2D paths consume compact stock runs directly. Numerical
  * projection and geometry are reused until data/filter/scale changes. Palette
  * normalization has a stable reference, independent of arriving neighbour tiles. */
@@ -22,28 +22,38 @@ export class HeatmapTileRenderer {
  private drawRasters(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
   const started=performance.now(),range=rc.timeScale.visibleRange(),from=rc.dataLayer.indexToTimeFloat(range.from)*1000,to=rc.dataLayer.indexToTimeFloat(range.to)*1000,d=rc.dpr,prices=rc.priceScale.priceRange();
   const visible=data.tiles.filter(t=>{const h=t.tile.header;return(h.validFrom??h.from)<to&&(h.validTo??h.to)>from&&h.priceTile*256*h.priceWidth<prices.max&&(h.priceTile+1)*256*h.priceWidth>prices.min;});
-  const layout=visible.map(t=>{const h=t.tile.header,anchor=h.validFrom??h.from,end=h.validTo??h.to,x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor/1000))*d,right=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end/1000))*d,left=Math.floor(x),width=Math.ceil(right)-left;return{t,anchor,x,left,width,height:Math.ceil(rc.plotHeight*d)};});
+  const layout=visible.map(t=>{const h=t.tile.header,anchor=h.validFrom??h.from,end=h.validTo??h.to,x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor/1000))*d,right=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end/1000))*d,left=Math.floor(x),width=Math.ceil(right)-left;return{t,anchor,x,left,span:right-x,width,height:Math.ceil(rc.plotHeight*d)};});
   // No cache-size increase and no enormous offscreen surfaces on detail zoom.
   const scratch=Math.max(0,...layout.map(l=>l.t.tile.values.length/6*64));
   if(layout.some(l=>l.width<1||l.width>4096||l.height>4096)||layout.reduce((n,l)=>n+l.width*l.height*4,0)+scratch>16*1024*1024)return false;
-  const {opacity:_opacity,...visual}=settings,key=JSON.stringify([visual,quote,data.manifest.scenarioCatalog,prices,rc.timeScale.barSpacing,rc.plotWidth,rc.plotHeight,d,rc.dataLayer.length,rc.dataLayer.indexToTimeFloat(0),rc.dataLayer.indexToTimeFloat(rc.dataLayer.length-1)]);
-  const wanted=new Set(layout.map(l=>l.t.hash));
-  for(const[hash,r]of this.rasters)if(!wanted.has(hash)||r.key!==key){this.rasterBytes-=r.bytes;this.rasters.delete(hash);r.canvas.width=1;r.canvas.height=1;}
+  const {opacity:_opacity,...visual}=settings,key=JSON.stringify([visual,quote,data.manifest.scenarioCatalog,prices,rc.plotHeight,d,rc.dataLayer.length,rc.dataLayer.indexToTimeFloat(0),rc.dataLayer.indexToTimeFloat(rc.dataLayer.length-1)]);
+  const wanted=new Set((data.manifest.tiles??data.tiles).map(t=>t.hash));
+  for(const[hash,r]of this.rasters){const l=layout.find(l=>l.t.hash===hash),ratio=l?l.span/r.span:1;if(!wanted.has(hash)||r.key!==key||ratio<.5||ratio>2){this.rasterBytes-=r.bytes;this.rasters.delete(hash);r.canvas.width=1;r.canvas.height=1;}}
+  // Reused surfaces retain their allocation at the original scale. Account for
+  // those bytes, not just the current viewport widths, before creating anything.
+  const missingBytes=layout.reduce((n,l)=>n+(this.rasters.has(l.t.hash)?0:l.width*l.height*4),0);
+  // Keep a resident tile that just left the viewport when space permits; small
+  // repeated zooms must not evict/rebuild the boundary tile on every turn.
+  for(const[hash,r]of this.rasters){if(this.rasterBytes+missingBytes+scratch<=16*1024*1024)break;if(!layout.some(l=>l.t.hash===hash)){this.rasterBytes-=r.bytes;this.rasters.delete(hash);r.canvas.width=1;r.canvas.height=1;}}
+  if(this.rasterBytes+missingBytes+scratch>16*1024*1024)return false;
   // Raster and numerical projection storage share the existing 16 MiB budget.
   this.prepared.clear();this.bytes=0;const draws=this.metrics.draws;let cells=0;
   for(const l of layout){let raster=this.rasters.get(l.t.hash);
    if(!raster){const canvas=new OffscreenCanvas(l.width,l.height),off=canvas.getContext('2d');if(!off){canvas.width=1;canvas.height=1;return false;}
     const local={...rc,plotWidth:l.width/d,timeScale:{visibleRange:()=>range,barSpacing:rc.timeScale.barSpacing,indexToX:(index:number)=>rc.timeScale.indexToX(index)-l.left/d}} as PrimitiveRenderContext;
     this.drawPaths(off as unknown as CanvasRenderingContext2D,local,{...data,tiles:[l.t]},{...settings,opacity:1},quote);
-    raster={key,canvas,bytes:l.width*l.height*4,anchor:l.anchor,offset:l.left-l.x,cells:this.metrics.cells};this.rasters.set(l.t.hash,raster);this.rasterBytes+=raster.bytes;
+    raster={key,canvas,bytes:l.width*l.height*4,anchor:l.anchor,offset:l.left-l.x,span:l.span,cells:this.metrics.cells};this.rasters.set(l.t.hash,raster);this.rasterBytes+=raster.bytes;
     this.prepared.clear();this.bytes=0;
    }
    cells+=raster.cells;
   }
   ctx.save();ctx.beginPath();ctx.rect(0,0,rc.plotWidth*d,rc.plotHeight*d);ctx.clip();ctx.globalAlpha=settings.opacity;
-  // No rescaling on a cached pan. The absolute anchor keeps fractional chart
-  // movement; a zoom/price-scale change invalidates and re-rasterizes the tile.
-  for(const l of layout){const raster=this.rasters.get(l.t.hash)!;ctx.drawImage(raster.canvas,l.x+raster.offset,0);}
+  // Horizontal chart zoom is affine while the data-layer identity is unchanged.
+  // Reuse within a bounded 0.5–2x scale band; larger zooms rebuild at native
+  // resolution. Nearest-neighbour sampling avoids blending exposure intensities.
+  // Exact numerical crosshair inspection remains independent of the raster.
+  ctx.imageSmoothingEnabled=false;
+  for(const l of layout){const raster=this.rasters.get(l.t.hash)!,ratio=l.span/raster.span;ctx.drawImage(raster.canvas,l.x+raster.offset*ratio,0,raster.canvas.width*ratio,raster.canvas.height);}
   ctx.restore();this.metrics.draws=draws+1;this.metrics.cells=cells;this.metrics.lastMs=performance.now()-started;this.metrics.maxMs=Math.max(this.metrics.maxMs,this.metrics.lastMs);return true;
  }
  private drawPaths(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){

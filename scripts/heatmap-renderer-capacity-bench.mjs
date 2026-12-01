@@ -31,10 +31,10 @@ try{
    const packed=HeatmapBench.packResidentHeatmapTile(HeatmapBench.encodeHeatmapTile({header,values}));residentBytes+=packed.buffer.byteLength;tiles.push({hash:'fixture-'+part,tile:packed.tile});
   }
   const data={tiles,manifest:{scenarioCatalog:[]}},settings=HeatmapBench.mapSettings({priceWidth:500,profile:false}),duration=30*86400000,slots=duration/3600000;
-  let pan=0;const rc={dpr:1,plotWidth:1800,plotHeight:700,timeScale:{visibleRange:()=>({from:pan,to:slots+pan}),barSpacing:1800/slots,indexToX:i=>(i-pan)/slots*1800},dataLayer:{length:769,indexToTimeFloat:i=>i*3600,timeToIndexFloat:t=>t/3600},priceScale:{priceRange:()=>({min:50000,max:90000}),priceToY:p=>(90000-p)/40000*700}};
+  let pan=0,zoom=1;const rc={dpr:1,plotWidth:1800,plotHeight:700,timeScale:{visibleRange:()=>({from:pan,to:slots/zoom+pan}),barSpacing:1800/slots,indexToX:i=>(i-pan)/slots*1800*zoom},dataLayer:{length:769,indexToTimeFloat:i=>i*3600,timeToIndexFloat:t=>t/3600},priceScale:{priceRange:()=>({min:50000,max:90000}),priceToY:p=>(90000-p)/40000*700}};
   const renderer=new HeatmapBench.HeatmapTileRenderer(),samples=[];
-  for(const stage of ['cold','cached','pan','opacity','return']){
-   if(stage==='pan')pan=1;if(stage==='return')pan=0;
+  for(const stage of ['cold','cached','pan','opacity','return','zoom','zoom-return']){
+   if(stage==='pan')pan=1;if(stage==='return')pan=0;if(stage==='zoom')zoom=1.1;if(stage==='zoom-return')zoom=1;rc.timeScale.barSpacing=1800/slots*zoom;
    ctx.clearRect(0,0,1800,700);const before={...renderer.metrics},start=performance.now();renderer.draw(ctx,rc,data,stage==='opacity'?{...settings,opacity:.3}:settings,'USD');const submitted=performance.now();
    // Readback forces raster completion separately from JS draw submission.
    const pixels=ctx.getImageData(0,0,1800,700);const complete=performance.now();let nonempty=0;for(let i=3;i<pixels.data.length;i+=4)if(pixels.data[i])nonempty++;
@@ -46,9 +46,9 @@ try{
   const first=tiles[0].tile,retirement=32*3600000,kept=[];
   for(let i=0;i<first.values.length;i+=6){const at=first.values.at(i);if(at>=retirement)continue;kept.push(at,Math.min(retirement,first.values.at(i+1)),first.values.at(i+2),first.values.at(i+3),first.values.at(i+4),first.values.at(i+5));}
   const clipped=HeatmapBench.packResidentHeatmapTile(HeatmapBench.encodeHeatmapTile({header:first.header,values:Float64Array.from(kept)})),retired={...data,tiles:[{hash:'retired',tile:clipped.tile},...tiles.slice(1)]};
-  let offset=0;const detail={...rc,timeScale:{visibleRange:()=>({from:offset,to:48+offset}),barSpacing:1800/48,indexToX:i=>(i-offset)*1800/48}};
+  let offset=0,detailZoom=1;const detail={...rc,timeScale:{visibleRange:()=>({from:offset,to:48/detailZoom+offset}),barSpacing:1800/48,indexToX:i=>(i-offset)*1800/48*detailZoom}};
   const retirementChecks=[];
-  for(const variant of ['ReferenceRenderer','HeatmapTileRenderer']){const r=new HeatmapBench[variant]();for(const pan of[0,.25]){offset=pan;ctx.clearRect(0,0,1800,700);r.draw(ctx,detail,retired,settings,'USD');const image=ctx.getImageData(0,0,1800,700).data,boundary=(32-offset)*1800/48;let after=0,before=0;for(let y=0;y<700;y++)for(let x=0;x<1800;x++){const alpha=image[(y*1800+x)*4+3];if(x>boundary+2&&alpha)after++;if(x<boundary-2&&alpha)before++;}retirementChecks.push({variant,pan,boundary,after,before});}r.clear();}
+  for(const variant of ['ReferenceRenderer','HeatmapTileRenderer']){const r=new HeatmapBench[variant]();for(const [pan,z]of[[0,1],[.25,1],[.25,1.1],[0,1]]){offset=pan;detailZoom=z;detail.timeScale.barSpacing=1800/48*z;ctx.clearRect(0,0,1800,700);r.draw(ctx,detail,retired,settings,'USD');const image=ctx.getImageData(0,0,1800,700).data,boundary=(32-offset)*1800/48*detailZoom;let after=0,before=0;for(let y=0;y<700;y++)for(let x=0;x<1800;x++){const alpha=image[(y*1800+x)*4+3];if(x>boundary+2&&alpha)after++;if(x<boundary-2&&alpha)before++;}retirementChecks.push({variant,pan,zoom:detailZoom,boundary,after,before});}r.clear();}
   return{syntheticRuns:rows*tiles.length,residentBytes,days:30,priceWidth:500,samples,retirementChecks,heap:(performance.memory??{}).usedJSHeapSize};
  });
  assert.ok(results.residentBytes<=32*1024*1024);assert.ok(results.samples.every(s=>s.nonempty>0));
