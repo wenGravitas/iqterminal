@@ -1,7 +1,8 @@
+import{packHeatmapTransport}from'../src/liquidation-map/tile-packed';
 import{test,expect,vi}from'vitest';import{gzipSync}from'node:zlib';
 import{HeatmapTileCache}from'../src/liquidation-map/tile-cache';import{fetchHeatmapBatch}from'../src/liquidation-map/tile-batch';import{HistoryScheduler}from'../src/feed/history-scheduler';import{encodeHeatmapTile}from'../src/liquidation-map/tile-format';
 async function fixture(priceTile:number){const h={format:1 as const,semantics:'exact-stock-runs' as const,dataset:'fixture',modelVersion:'v4',sourceHead:1,resolution:60000,priceWidth:5,from:0,to:3840000,priceTile,priceBins:256 as const,layers:[],states:[{quality:[],sources:[]}],coverage:[]},buffer=encodeHeatmapTile({header:h,values:new Float64Array()}),hash=Buffer.from(await crypto.subtle.digest('SHA-256',buffer)).toString('hex');return{buffer,ref:{hash,bytes:buffer.byteLength,from:h.from,to:h.to,resolution:h.resolution,priceWidth:h.priceWidth,priceTile,sourceHead:1}};}
-function bundle(items:Awaited<ReturnType<typeof fixture>>[],corrupt=false){const bodies=items.map(i=>gzipSync(new Uint8Array(i.buffer))),metadata=Buffer.from(JSON.stringify(items.map((i,n)=>({hash:i.ref.hash,bytes:i.ref.bytes,length:bodies[n].length})))),prefix=Buffer.alloc(24),size=24+metadata.length+bodies.reduce((n,b)=>n+b.length,0);[0x31424849,1,metadata.length,items.length,24+metadata.length,size].forEach((v,i)=>prefix.writeUInt32LE(v,i*4));const data=Buffer.concat([prefix,metadata,...bodies]);if(corrupt)data[0]^=1;return new Response(data,{headers:{'Content-Type':'application/vnd.iq.heatmap-batch-v1'}});}
+function bundle(items:Awaited<ReturnType<typeof fixture>>[],corrupt=false,packed=false){const bodies=items.map(i=>gzipSync(new Uint8Array(packed?packHeatmapTransport(i.buffer):i.buffer))),metadata=Buffer.from(JSON.stringify(items.map((i,n)=>({hash:i.ref.hash,bytes:i.ref.bytes,length:bodies[n].length,...(packed?{encoding:"gzip-packed-columns-v1"}:{})})))),prefix=Buffer.alloc(24),size=24+metadata.length+bodies.reduce((n,b)=>n+b.length,0);[0x31424849,1,metadata.length,items.length,24+metadata.length,size].forEach((v,i)=>prefix.writeUInt32LE(v,i*4));const data=Buffer.concat([prefix,metadata,...bodies]);if(corrupt)data[0]^=1;return new Response(data,{headers:{'Content-Type':'application/vnd.iq.heatmap-batch-v1'}});}
 test('overlapping chart batches download each member once and preserve independent cancellation',async()=>{
  const items=await Promise.all([0,1,2].map(fixture)),a=new AbortController(),b=new AbortController();let release!:()=>void;const gate=new Promise<void>(r=>release=r),seen:string[]=[],signals:AbortSignal[]=[];
  const fetcher=vi.fn(async(url:any,o:any)=>{const ids=new URL(url,'http://localhost').searchParams.get('tiles')!.split(',');seen.push(...ids);signals.push(o.signal);await gate;return bundle(ids.map(id=>items.find(i=>i.ref.hash===id)!));});
@@ -22,4 +23,11 @@ test('final disposal cancels stalled headers; transport rejects duplicate and mi
  const pending=cache.prime([item.ref],'fixture',new AbortController().signal).catch(e=>e.name);await new Promise(r=>setTimeout(r,0));cache.close();expect(await pending).toBe('AbortError');expect(shared?.aborted).toBe(true);
  await expect(fetchHeatmapBatch(fetcher as typeof fetch,[item.ref,item.ref],new AbortController().signal)).rejects.toThrow(/references/);
  const other=await fixture(1);await expect(fetchHeatmapBatch((async()=>bundle([other])) as typeof fetch,[item.ref],new AbortController().signal)).rejects.toThrow(/mismatch/);
+});
+
+test('opt-in packed batch restores canonical bytes before hash admission',async()=>{
+ const item=await fixture(0),plain=await fetchHeatmapBatch((async()=>bundle([item])) as typeof fetch,[item.ref],new AbortController().signal);
+ const fetcher=vi.fn(async(_url:any,_options:any)=>bundle([item],false,true)),cache=new HeatmapTileCache(new HistoryScheduler(1),fetcher as typeof fetch),signal=new AbortController().signal;
+ await cache.prime([item.ref],'fixture',signal,true);expect(fetcher.mock.calls[0][0]).toContain('&packed=1');
+ expect((await cache.read(item.ref,'fixture',signal)).buffer).toEqual(plain.get(item.ref.hash));cache.close();
 });

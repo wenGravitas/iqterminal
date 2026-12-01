@@ -5,7 +5,7 @@ import{HeatmapRevisionExpired,HeatmapTileCache,type CachedTile,type TileReferenc
 import{HEATMAP_TIME_TIERS,HEATMAP_PRICE_TIERS,type HeatmapCoverage}from'./tile-format';
 export interface HeatmapViewport {from:number;to:number;priceFrom:number;priceTo:number;width:number;height:number}
 export interface HeatmapSelection {resolution:number;priceWidth:number}
-export interface HeatmapManifestView extends HeatmapSelection {version:1;batchVersion?:1;dataset:string;modelVersion:string;generation:number;sourceHead:number;through:number|null;from:number;to:number;timeSemantics:'exact-stock-runs';tiles:TileReference[];qualityStates:Array<Omit<HeatmapCoverage,'from'|'to'>>;coverage:Array<{from:number;to:number;state:number}>;scenarioCatalog:Array<{venue:string;id:string;leverage:number}>}
+export interface HeatmapManifestView extends HeatmapSelection {version:1;batchVersion?:1;packedVersion?:1;dataset:string;modelVersion:string;generation:number;sourceHead:number;through:number|null;from:number;to:number;timeSemantics:'exact-stock-runs';tiles:TileReference[];qualityStates:Array<Omit<HeatmapCoverage,'from'|'to'>>;coverage:Array<{from:number;to:number;state:number}>;scenarioCatalog:Array<{venue:string;id:string;leverage:number}>}
 export interface HeatmapViewData {manifest:HeatmapManifestView;tiles:CachedTile[];requested:HeatmapViewport;complete:boolean;metrics:{elapsedMs:number;requests:number;bytes:number;decodeMs:number}}
 export function selectHeatmapTier(view:HeatmapViewport,preferred:HeatmapSelection):HeatmapSelection{
  const time=Math.max(preferred.resolution,(view.to-view.from)/Math.max(64,view.width)),price=Math.max(preferred.priceWidth,(view.priceTo-view.priceFrom)/Math.max(32,view.height/2));
@@ -67,7 +67,7 @@ export class HeatmapTileClient {
    const selected=manifest.tiles.filter(t=>(t.validFrom??t.from)<view.to&&(t.validTo??t.to)>view.from&&t.priceTile*256*t.priceWidth<view.priceTo&&(t.priceTile+1)*256*t.priceWidth>view.priceFrom).sort((a,b)=>b.from-a.from),tiles:CachedTile[]=[];
    const result=(complete:boolean):HeatmapViewData=>({manifest,tiles:[...tiles],requested:view,complete,metrics:{elapsedMs:performance.now()-begin,requests:this.cache.metrics.requests-before.requests,bytes:this.cache.metrics.bytes-before.bytes,decodeMs:this.cache.metrics.decodeMs-before.decodeMs}});
    // Bounded pending queue; newest visible tiles first, with shared ownership.
-   if(manifest.batchVersion===1)await this.cache.prime(selected,manifest.dataset,interest);
+   if(manifest.batchVersion===1)await this.cache.prime(selected,manifest.dataset,interest,manifest.packedVersion===1);
    let cursor=0,last=0;
    await Promise.all(Array.from({length:Math.min(3,selected.length)},async()=>{while(cursor<selected.length){interest.throwIfAborted();const tile=selected[cursor++],value=await this.cache.read(tile,manifest.dataset,interest);tiles.push(value);if(progress&&performance.now()-last>=100){last=performance.now();progress(result(false));}}}));
    interest.throwIfAborted();return result(true);
@@ -92,7 +92,7 @@ export class HeatmapTileClient {
   const retained=data.tiles.filter(t=>t.tile.header.to>view.from&&t.tile.header.from<view.to),budget=retained.reduce((n,t)=>n+t.buffer.byteLength,0)+refs.reduce((n,t)=>n+t.bytes,0);
   if(!Number.isFinite(budget)||budget>this.cache.capacity||retained.length+refs.length>512)return this.read(view,m,interest,undefined,true);
   const additions:CachedTile[]=[];let cursor=0;const cancel=new AbortController(),reading=AbortSignal.any([interest,cancel.signal]);
-  try{if(m.batchVersion===1)await this.cache.prime(refs,m.dataset,reading);await Promise.all(Array.from({length:Math.min(3,refs.length)},async()=>{while(cursor<refs.length){reading.throwIfAborted();const ref=refs[cursor++],tile=await this.cache.read(ref,m.dataset,reading,-1);for(let i=0;i<tile.tile.values.length;i+=6)if(tile.tile.values[i]<ref.deltaFrom||tile.tile.values[i+1]>ref.deltaTo)throw Error('Edge stock overlaps historical prefix');additions.push(tile);}}));}
+  try{if(m.batchVersion===1)await this.cache.prime(refs,m.dataset,reading,m.packedVersion===1);await Promise.all(Array.from({length:Math.min(3,refs.length)},async()=>{while(cursor<refs.length){reading.throwIfAborted();const ref=refs[cursor++],tile=await this.cache.read(ref,m.dataset,reading,-1);for(let i=0;i<tile.tile.values.length;i+=6)if(tile.tile.values[i]<ref.deltaFrom||tile.tile.values[i+1]>ref.deltaTo)throw Error('Edge stock overlaps historical prefix');additions.push(tile);}}));}
   catch(error){cancel.abort();if(error instanceof HeatmapRevisionExpired&&!signal.aborted)return this.read(view,m,signal,undefined,true);throw error;}
   interest.throwIfAborted();const hashes=new Set(retained.map(t=>t.hash));for(const tile of additions){if(hashes.has(tile.hash))throw Error('Duplicate edge stock tile');hashes.add(tile.hash);retained.push(tile);}
   return{...data,requested:view,tiles:retained,manifest:{...m,generation:edge.generation,sourceHead:edge.sourceHead,through:edge.to,qualityStates,coverage},complete:true};

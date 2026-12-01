@@ -33,7 +33,7 @@ export class HeatmapTileCache {
  }
  /** Reserve missing members synchronously, so overlapping charts join the
   * same consumer-owned batch even when their complete viewports differ. */
- async prime(refs:TileReference[],dataset:string,signal:AbortSignal):Promise<void>{
+ async prime(refs:TileReference[],dataset:string,signal:AbortSignal,packed=false):Promise<void>{
   if(this.closed||signal.aborted)throw new DOMException('Aborted','AbortError');
   if(refs.length>512)throw Error('Heatmap batch queue capacity');
   const key=(hash:string)=>dataset+':'+hash,groups=new Set<{key:string;refs:TileReference[];users:number}>(),missing:TileReference[]=[];
@@ -50,7 +50,7 @@ export class HeatmapTileCache {
    return this.scheduler.read(batch.key,'heatmap',interest,async shared=>{
     const deadline=new AbortController(),timer=setTimeout(()=>deadline.abort(new DOMException('Heatmap batch deadline','TimeoutError')),10000),requestSignal=AbortSignal.any([shared,deadline.signal]);
     try{
-     this.metrics.requests++;const bodies=await fetchHeatmapBatch(this.fetcher,batch.refs,requestSignal),values:CachedTile[]=[];
+     this.metrics.requests++;const bodies=await fetchHeatmapBatch(this.fetcher,batch.refs,requestSignal,packed),values:CachedTile[]=[];
      // Validate the entire batch before admitting any member.
      for(const ref of batch.refs){requestSignal.throwIfAborted();values.push(await this.validate(ref,dataset,bodies.get(ref.hash)!));}
      requestSignal.throwIfAborted();for(const value of values){this.metrics.bytes+=value.buffer.byteLength;this.admit(value);void this.persistence?.write(value.hash,value.buffer).catch(()=>{});}
