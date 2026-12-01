@@ -3,7 +3,16 @@ import {drawVenueCaption,venueBadge,amountCaption,labelCurrency} from './venue-l
 import type { IPrimitive,PrimitiveHost,PrimitiveRenderContext } from 'openalgo-charts';
 import type { FootprintBar } from '../feed/protocol';
 import type { NetPositioningSide,NetPositioningVenue } from '../feed/net-positioning';
-export interface PositioningRange {aggregate?:boolean;timeMs:number;endMs:number;low:number;high:number;side:NetPositioningSide;venue:NetPositioningVenue;reference:string;partial:boolean;method?:import('../feed/net-positioning').NetPositioningMethod;baseAmount?:number|null;quoteAmount?:number|null}
+export interface PositioningRange {bidVolume?:number;askVolume?:number;aggregate?:boolean;timeMs:number;endMs:number;low:number;high:number;side:NetPositioningSide;venue:NetPositioningVenue;reference:string;partial:boolean;method?:import('../feed/net-positioning').NetPositioningMethod;baseAmount?:number|null;quoteAmount?:number|null}
+/** Highest executed-volume cell; lower price wins equal-volume ties. */
+export function candlePocCell(bar:FootprintBar|undefined){
+ if(!bar||!Number.isFinite(bar.rowSize)||bar.rowSize<=0||bar.coverage==='capacity-limited')return null;
+ const cells=[...bar.cells].sort((a,b)=>a.price-b.price);
+ if(!cells.length||cells.some((c,i)=>!Number.isFinite(c.price)||c.price<=0||!Number.isFinite(c.bidVol)||!Number.isFinite(c.askVol)||c.bidVol<0||c.askVol<0||(i>0&&c.price===cells[i-1]!.price)))return null;
+ const cell=cells.reduce((best,c)=>c.bidVol+c.askVol>best.bidVol+best.askVol?c:best);
+ if(cell.bidVol+cell.askVol<=0)return null;
+ return {low:cell.price,high:cell.price+bar.rowSize,bidVolume:cell.bidVol,askVolume:cell.askVol,partial:bar.coverage!=='observed'||bar.gapBefore};
+}
 /** Contiguous 70% executed-volume area, growing out from the POC. Prices are row edges. */
 export function candleValueArea(bar:FootprintBar|undefined):{low:number;high:number;partial:boolean}|null{
  if(!bar||!Number.isFinite(bar.rowSize)||bar.rowSize<=0||bar.coverage==='capacity-limited')return null;
@@ -18,7 +27,7 @@ export function candleValueArea(bar:FootprintBar|undefined):{low:number;high:num
  }
  return {low:cells[lo]!.price,high:cells[hi]!.price+bar.rowSize,partial:bar.coverage!=='observed'||bar.gapBefore};
 }
-export function positioningRangeLabel(r:PositioningRange){return `${r.aggregate?'TOTAL':venueBadge(r.venue)} · Net ${r.side==='longs'?'Longs':'Shorts'} · ${r.partial?'partial ':''}candle VA 70% (proxy)`;}
+export function positioningRangeLabel(r:PositioningRange){return `${r.aggregate?'TOTAL':venueBadge(r.venue)} · Net ${r.side==='longs'?'Longs':'Shorts'} · ${r.partial?'partial ':''}${r.bidVolume!==undefined&&r.askVolume!==undefined?`POC · Bid ${r.bidVolume.toLocaleString('en-US',{maximumFractionDigits:8})} / Ask ${r.askVolume.toLocaleString('en-US',{maximumFractionDigits:8})}`:'candle VA 70% (proxy)'}`;}
 /** Display-only preview; native drawings own committed zones. */
 export class PositioningRangePreview implements IPrimitive {
  private host?:PrimitiveHost;private range:PositioningRange|null=null;

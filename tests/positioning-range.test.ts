@@ -26,3 +26,13 @@ it('labels combined hover/drawing quantities as TOTAL without attributing them t
  expect(amountCaption(range,'btc')).toBe('TOTAL 670 BTC');
  expect(amountCaption(range,'usdt')).toContain('USD quote');
 });
+
+import {candlePocCell} from '../src/chart/positioning-range';
+it('uses only the highest-volume cell and retains its bid and ask volumes',()=>{
+ expect(candlePocCell(bar())).toEqual({low:120,high:130,bidVolume:25,askVolume:25,partial:false});
+ expect(candlePocCell(bar([20,20]))).toMatchObject({low:100,high:110});
+ expect(candlePocCell({...bar(),coverage:'partial'})).toMatchObject({partial:true});
+ expect(candlePocCell({...bar(),coverage:'capacity-limited'})).toBeNull();
+ expect(candlePocCell(bar([0]))).toBeNull();
+ expect(candlePocCell({...bar(),cells:[{price:100,bidVol:-1,askVol:50}]} as any)).toBeNull();
+});

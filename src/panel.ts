@@ -17,7 +17,7 @@ import { restoreChart, showRestoredNotice } from './journal/restore-chart';
 import type { RestoredChart } from './journal/restore';
 import { IndicatorValueGrid } from './chart/indicator-value-grid';
 import {venueBadge,venueIconPath} from './chart/venue-label';
-import {candleValueArea,positioningRangeLabel,type PositioningRange} from './chart/positioning-range';
+import {candlePocCell,positioningRangeLabel,type PositioningRange} from './chart/positioning-range';
 import { LiquidationControls } from './liquidations/controls';
 import { LIQUIDATIONS_ID, liquidationSettings } from './liquidations/settings';
 import { LiquidationsView } from './liquidations/view';
@@ -5855,12 +5855,12 @@ export class CandlePanel implements IContentRenderer {
     const range=this.rangeForPositioningHit(hit);this.engine?.setPositioningRange(range);
     let hint=this.positioningTooltip.querySelector<HTMLElement>('[data-positioning-range-hint]');
     if(!hint){hint=document.createElement('div');hint.dataset.positioningRangeHint='true';hint.className='positioning-tooltip-muted positioning-tooltip-status';this.positioningTooltip.append(hint);}
-    hint.textContent=range?`${positioningRangeLabel(range)} · VAL ${range.low.toLocaleString('en-US')} / VAH ${range.high.toLocaleString('en-US')} · Double-click bar to save zone`
-      :this.footprintStatus.state==='loading'&&supportsFootprint(this.selection)?'Loading candle VAH/VAL…':'Candle VAH/VAL unavailable · no entry-price range inferred';
+    hint.textContent=range?`${positioningRangeLabel(range)} · Low ${range.low.toLocaleString('en-US')} / High ${range.high.toLocaleString('en-US')} · Double-click bar to save zone`
+      :this.footprintStatus.state==='loading'&&supportsFootprint(this.selection)?'Loading candle POC cell…':'Candle POC cell unavailable · no entry-price range inferred';
     if(range){if(!range.aggregate){const icon=document.createElement('img');icon.src=venueIconPath(range.venue);icon.alt='';icon.width=12;icon.height=12;icon.style.verticalAlign='middle';hint.prepend(icon,document.createTextNode(' '));}const ref=document.createElement('img');ref.src=venueIconPath(this.selection.venue);ref.alt='';ref.width=12;ref.height=12;ref.style.verticalAlign='middle';hint.append(document.createTextNode(' · Chart candle '),ref,document.createTextNode(` ${venueBadge(this.selection.venue,marketOf(this.selection))}`));}
   }
   private rangeForPositioningHit(hit:{timeMs:number;intervalMs:number;side:'longs'|'shorts';method:import('./feed/net-positioning').NetPositioningMethod;hoveredVenue:import('./feed/net-positioning').NetPositioningVenue|null;sources:{sourceId:string;baseValue:number|null;quoteValue:number|null}[]}):PositioningRange|null {
-    const area=candleValueArea(this.barAt(hit.timeMs/1000)),source=hit.sources.find(s=>s.sourceId===hit.hoveredVenue);
+    const area=candlePocCell(this.barAt(hit.timeMs/1000)),source=hit.sources.find(s=>s.sourceId===hit.hoveredVenue);
     const aggregate=hit.hoveredVenue===null;
     const sum=(key:'baseValue'|'quoteValue')=>hit.sources.some(s=>s[key]===null)?null:hit.sources.reduce((n,s)=>n+(s[key]??0),0);
     return area?{...area,aggregate,baseAmount:aggregate?sum('baseValue'):source?.baseValue??null,quoteAmount:aggregate?sum('quoteValue'):source?.quoteValue??null,timeMs:hit.timeMs,endMs:hit.timeMs+hit.intervalMs,side:hit.side,method:hit.method,venue:hit.hoveredVenue??(hit.sources[0]?.sourceId as import('./feed/net-positioning').NetPositioningVenue)??'binance',reference:instrumentLabel(this.selection)}:null;
@@ -5882,7 +5882,7 @@ export class CandlePanel implements IContentRenderer {
     const rightTime=Number.isFinite(edge)?Math.max(range.endMs/1000,edge):range.endMs/1000;
     engine.drawings.add({tool:'rectangle',paneIndex:engine.objects.primaryPaneIndex(),
       points:[{time:range.timeMs/1000,price:range.high},{time:rightTime,price:range.low}],
-      style:{color,lineWidth:1,lineStyle:'dashed',fill:true,fillColor:color,fillOpacity:.12,showLabels:true},
+      style:{color,lineWidth:1,lineStyle:'dashed',fill:true,fillColor:color,fillOpacity:.12,showLabels:true,extendRight:true},
       text:{value:positioningRangeLabel(range),fontSize:10},
       props:{iqterminal:{version:IQ_DRAWING_META_VERSION},iqterminalLabelState:'custom',iqterminalLabel:positioningRangeLabel(range),iqterminalAnalysisInterval:'',positioningRange:{...range}}});
     engine.objects.refresh();this.syncDrawingActions();
