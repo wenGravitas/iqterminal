@@ -1,0 +1,97 @@
+{
+  "kind": "synthetic-density-renderer-only",
+  "notRealHistory": true,
+  "notForegroundFps": true,
+  "sha": "7f993b9565bab87a86da55d407960865ef489434",
+  "bundleSha256": "0e958b5fe3354e838556b9a51a575b65dc109deb4296c9320c5a02b254414f01",
+  "browser": "156.0.8078.79",
+  "results": {
+    "syntheticRuns": 900000,
+    "residentBytes": 24307280,
+    "days": 30,
+    "priceWidth": 500,
+    "samples": [
+      {
+        "stage": "cold",
+        "drawMs": 1423,
+        "readbackMs": 79.80000000447035,
+        "completeMs": 1502.8000000044703,
+        "newProjections": 12,
+        "newGeometry": 12,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "cached",
+        "drawMs": 0.5,
+        "readbackMs": 24.700000002980232,
+        "completeMs": 25.200000002980232,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "pan",
+        "drawMs": 3.4000000059604645,
+        "readbackMs": 28.899999998509884,
+        "completeMs": 32.30000000447035,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "opacity",
+        "drawMs": 5.299999997019768,
+        "readbackMs": 50.20000000298023,
+        "completeMs": 55.5,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "return",
+        "drawMs": 5.800000004470348,
+        "readbackMs": 45.5,
+        "completeMs": 51.30000000447035,
+        "newProjections": 0,
+        "newGeometry": 0,
+        "cells": 900000,
+        "nonempty": 1260000
+      }
+    ],
+    "retirementChecks": [
+      {
+        "variant": "ReferenceRenderer",
+        "pan": 0,
+        "boundary": 1200,
+        "after": 0,
+        "before": 838600
+      },
+      {
+        "variant": "ReferenceRenderer",
+        "pan": 0.25,
+        "boundary": 1190.625,
+        "after": 0,
+        "before": 832300
+      },
+      {
+        "variant": "HeatmapTileRenderer",
+        "pan": 0,
+        "boundary": 1200,
+        "after": 0,
+        "before": 838600
+      },
+      {
+        "variant": "HeatmapTileRenderer",
+        "pan": 0.25,
+        "boundary": 1190.625,
+        "after": 0,
+        "before": 832300
+      }
+    ],
+    "heap": 53793804
+  }
+}

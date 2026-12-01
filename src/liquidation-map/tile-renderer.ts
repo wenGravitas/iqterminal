@@ -3,13 +3,50 @@ import type{MapSettings}from'./model';import type{HeatmapViewData}from'./tile-cl
 const colour=(t:number)=>{const stops=[[0,205,245],[0,225,145],[225,235,20],[245,45,20]],v=Math.min(.999,Math.max(0,t))*3,i=Math.floor(v),f=v-i;return`rgb(${stops[i].map((x,k)=>Math.round(x+(stops[i+1][k]-x)*f)).join(',')})`;};
 const palette=Array.from({length:128},(_,i)=>colour(i/127));
 interface Prepared {filter:string;values:Float64Array;geometry?:{key:string;anchor:number;x:number;paths:Map<number,Path2D>;cells:number;labels:Array<{left:number;right:number;y:number;text:string;colour:string}>}}
+interface Raster {key:string;canvas:OffscreenCanvas;bytes:number;anchor:number;offset:number;cells:number}
 /** Retained Canvas2D paths consume compact stock runs directly. Numerical
  * projection and geometry are reused until data/filter/scale changes. Palette
  * normalization has a stable reference, independent of arriving neighbour tiles. */
 export class HeatmapTileRenderer {
  private prepared=new Map<string,Prepared>();private bytes=0;
+ private rasters=new Map<string,Raster>();private rasterBytes=0;
  readonly metrics={draws:0,cells:0,lastMs:0,maxMs:0,projections:0,geometryBuilds:0};
  draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
+  // Dense overview paths otherwise evict each other's numerical projections on
+  // every frame. Cache their raster once; financial inspection still uses the
+  // original exact numerical runs. Labels/detail retain the path renderer.
+  if(typeof OffscreenCanvas!=='undefined'&&!settings.labels&&data.tiles.reduce((n,t)=>n+t.tile.values.length/6,0)>100000&&this.drawRasters(ctx,rc,data,settings,quote))return this.metrics;
+  this.clearRasters();
+  return this.drawPaths(ctx,rc,data,settings,quote);
+ }
+ private drawRasters(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
+  const started=performance.now(),range=rc.timeScale.visibleRange(),from=rc.dataLayer.indexToTimeFloat(range.from)*1000,to=rc.dataLayer.indexToTimeFloat(range.to)*1000,d=rc.dpr,prices=rc.priceScale.priceRange();
+  const visible=data.tiles.filter(t=>{const h=t.tile.header;return(h.validFrom??h.from)<to&&(h.validTo??h.to)>from&&h.priceTile*256*h.priceWidth<prices.max&&(h.priceTile+1)*256*h.priceWidth>prices.min;});
+  const layout=visible.map(t=>{const h=t.tile.header,anchor=h.validFrom??h.from,end=h.validTo??h.to,x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor/1000))*d,right=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end/1000))*d,left=Math.floor(x),width=Math.ceil(right)-left;return{t,anchor,x,left,width,height:Math.ceil(rc.plotHeight*d)};});
+  // No cache-size increase and no enormous offscreen surfaces on detail zoom.
+  const scratch=Math.max(0,...layout.map(l=>l.t.tile.values.length/6*64));
+  if(layout.some(l=>l.width<1||l.width>4096||l.height>4096)||layout.reduce((n,l)=>n+l.width*l.height*4,0)+scratch>16*1024*1024)return false;
+  const {opacity:_opacity,...visual}=settings,key=JSON.stringify([visual,quote,data.manifest.scenarioCatalog,prices,rc.timeScale.barSpacing,rc.plotWidth,rc.plotHeight,d,rc.dataLayer.length,rc.dataLayer.indexToTimeFloat(0),rc.dataLayer.indexToTimeFloat(rc.dataLayer.length-1)]);
+  const wanted=new Set(layout.map(l=>l.t.hash));
+  for(const[hash,r]of this.rasters)if(!wanted.has(hash)||r.key!==key){this.rasterBytes-=r.bytes;this.rasters.delete(hash);r.canvas.width=1;r.canvas.height=1;}
+  // Raster and numerical projection storage share the existing 16 MiB budget.
+  this.prepared.clear();this.bytes=0;const draws=this.metrics.draws;let cells=0;
+  for(const l of layout){let raster=this.rasters.get(l.t.hash);
+   if(!raster){const canvas=new OffscreenCanvas(l.width,l.height),off=canvas.getContext('2d');if(!off){canvas.width=1;canvas.height=1;return false;}
+    const local={...rc,plotWidth:l.width/d,timeScale:{visibleRange:()=>range,barSpacing:rc.timeScale.barSpacing,indexToX:(index:number)=>rc.timeScale.indexToX(index)-l.left/d}} as PrimitiveRenderContext;
+    this.drawPaths(off as unknown as CanvasRenderingContext2D,local,{...data,tiles:[l.t]},{...settings,opacity:1},quote);
+    raster={key,canvas,bytes:l.width*l.height*4,anchor:l.anchor,offset:l.left-l.x,cells:this.metrics.cells};this.rasters.set(l.t.hash,raster);this.rasterBytes+=raster.bytes;
+    this.prepared.clear();this.bytes=0;
+   }
+   cells+=raster.cells;
+  }
+  ctx.save();ctx.beginPath();ctx.rect(0,0,rc.plotWidth*d,rc.plotHeight*d);ctx.clip();ctx.globalAlpha=settings.opacity;
+  // No rescaling on a cached pan. The absolute anchor keeps fractional chart
+  // movement; a zoom/price-scale change invalidates and re-rasterizes the tile.
+  for(const l of layout){const raster=this.rasters.get(l.t.hash)!;ctx.drawImage(raster.canvas,l.x+raster.offset,0);}
+  ctx.restore();this.metrics.draws=draws+1;this.metrics.cells=cells;this.metrics.lastMs=performance.now()-started;this.metrics.maxMs=Math.max(this.metrics.maxMs,this.metrics.lastMs);return true;
+ }
+ private drawPaths(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
   const started=performance.now(),range=rc.timeScale.visibleRange(),from=rc.dataLayer.indexToTimeFloat(range.from)*1000,to=rc.dataLayer.indexToTimeFloat(range.to)*1000,prices=rc.priceScale.priceRange(),d=rc.dpr;
   const filter=JSON.stringify([settings.venues,settings.longs,settings.shorts,settings.observed,settings.estimated,settings.leverage,settings.includeUnknownLeverage,settings.units,quote,data.manifest.scenarioCatalog]);
   // Fixed reference with logarithmic scaling: loading adjacent history cannot
@@ -21,7 +58,7 @@ export class HeatmapTileRenderer {
   let cells=0,labelCount=0;ctx.save();ctx.beginPath();ctx.rect(0,0,rc.plotWidth*d,rc.plotHeight*d);ctx.clip();ctx.globalAlpha=settings.opacity;
   for(const cached of data.tiles){const tile=cached.tile,h=tile.header;if(h.from>=to||h.to<=from||h.priceTile*256*h.priceWidth>=prices.max||(h.priceTile+1)*256*h.priceWidth<=prices.min)continue;
    let p=this.prepared.get(cached.hash);if(!p||p.filter!==filter){if(p)this.bytes-=p.values.byteLength;const values=projectHeatmapTile(tile,settings,quote,data.manifest.scenarioCatalog);p={filter,values};this.prepared.delete(cached.hash);
-    while((this.bytes+values.byteLength>16*1024*1024||this.prepared.size>=256)&&this.prepared.size){const oldest=this.prepared.keys().next().value!;this.bytes-=this.prepared.get(oldest)!.values.byteLength;this.prepared.delete(oldest);}
+    while((this.bytes+this.rasterBytes+values.byteLength>16*1024*1024||this.prepared.size>=256)&&this.prepared.size){const oldest=this.prepared.keys().next().value!;this.bytes-=this.prepared.get(oldest)!.values.byteLength;this.prepared.delete(oldest);}
     this.prepared.set(cached.hash,p);this.bytes+=values.byteLength;this.metrics.projections++;
    }
    const anchor=h.from,x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor/1000));
@@ -37,5 +74,6 @@ export class HeatmapTileRenderer {
   }
   ctx.restore();this.metrics.draws++;this.metrics.cells=cells;this.metrics.lastMs=performance.now()-started;this.metrics.maxMs=Math.max(this.metrics.maxMs,this.metrics.lastMs);return this.metrics;
  }
- clear(){this.prepared.clear();this.bytes=0;}
+ private clearRasters(){for(const r of this.rasters.values()){r.canvas.width=1;r.canvas.height=1;}this.rasters.clear();this.rasterBytes=0;}
+ clear(){this.prepared.clear();this.bytes=0;this.clearRasters();}
 }

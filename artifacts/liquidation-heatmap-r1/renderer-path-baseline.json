@@ -1,0 +1,67 @@
+{
+  "kind": "synthetic-density-renderer-only",
+  "notRealHistory": true,
+  "notForegroundFps": true,
+  "sha": "7f993b9565bab87a86da55d407960865ef489434",
+  "bundleSha256": "0c2ef51a344c20c42380041a66d9e2d60d89fda2ca0b603819ee62aa4d584497",
+  "browser": "156.0.8078.79",
+  "results": {
+    "syntheticRuns": 900000,
+    "residentBytes": 24307280,
+    "days": 30,
+    "priceWidth": 500,
+    "samples": [
+      {
+        "stage": "cold",
+        "drawMs": 1052.3999999985099,
+        "readbackMs": 412.80000000447035,
+        "completeMs": 1465.2000000029802,
+        "newProjections": 12,
+        "newGeometry": 12,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "cached",
+        "drawMs": 896.6000000014901,
+        "readbackMs": 307.1000000014901,
+        "completeMs": 1203.7000000029802,
+        "newProjections": 12,
+        "newGeometry": 12,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "pan",
+        "drawMs": 1003.6000000014901,
+        "readbackMs": 564,
+        "completeMs": 1567.6000000014901,
+        "newProjections": 12,
+        "newGeometry": 12,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "opacity",
+        "drawMs": 883,
+        "readbackMs": 561.5,
+        "completeMs": 1444.5,
+        "newProjections": 12,
+        "newGeometry": 12,
+        "cells": 900000,
+        "nonempty": 1260000
+      },
+      {
+        "stage": "return",
+        "drawMs": 891.2000000029802,
+        "readbackMs": 554.8999999985099,
+        "completeMs": 1446.1000000014901,
+        "newProjections": 12,
+        "newGeometry": 12,
+        "cells": 900000,
+        "nonempty": 1260000
+      }
+    ],
+    "heap": 103442086
+  }
+}
