@@ -1,24 +1,46 @@
+import{readHeatmapJson}from'../liquidation-map/tile-json';
+import{validateHeatmapProfile,type HeatmapCurrentProfile}from'../liquidation-map/current-profile';
 import{HeatmapTileClient,selectHeatmapTier,heatmapManifestRange,type HeatmapViewport,type HeatmapViewData}from'../liquidation-map/tile-client';
 import{mapSettings,type MapSettings,type MapBatch}from'../liquidation-map/model';
-interface Consumer {view:HeatmapViewport;settings:MapSettings;abort:AbortController;revision:number;pending:boolean;queued?:MapBatch;key:string;data?:HeatmapViewData}
+interface Consumer {view:HeatmapViewport;settings:MapSettings;abort:AbortController;revision:number;pending:boolean;queued?:MapBatch;key:string;data?:HeatmapViewData;loading?:boolean}
 /** Independent prepared-history path. No JSON history paging, replay, viewport
  * compaction, shrinking lookback or per-chart market connections. */
 export class LiquidationHeatmapService {
- private consumers=new Map<string,Consumer>();private tiles=new HeatmapTileClient();private closed=false;
- constructor(private emit:(event:MapBatch)=>void){}
+ private consumers=new Map<string,Consumer>();private closed=false;private timer?:ReturnType<typeof setTimeout>;private polling=false;private profileAbort=new AbortController();private profile?:HeatmapCurrentProfile;
+ constructor(private emit:(event:MapBatch)=>void,private tiles=new HeatmapTileClient(),private now=()=>Date.now(),private fetcher:typeof fetch=fetch){}
  subscribe(id:string,from:number,to:number,value:MapSettings,viewport?:Omit<HeatmapViewport,'from'|'to'>){
   if(this.closed)return;if(!viewport){this.emit({type:'liquidation-map-batch',ids:[id],error:'Heatmap awaits chart price bounds'});return;}
   const view={from:Math.max(0,Math.floor(from)),to:Math.ceil(to),...viewport},settings=mapSettings(value),key=JSON.stringify(heatmapManifestRange(view,selectHeatmapTier(view,{resolution:settings.resolution,priceWidth:settings.priceWidth})));let c=this.consumers.get(id);
-  if(c&&c.key===key){c.view=view;c.settings=settings;return;}
-  if(c){c.abort.abort();c.abort=new AbortController();c.revision++;c.view=view;c.settings=settings;c.key=key;c.queued=undefined;}
+  if(c&&c.key===key){const changed=c.view.from!==view.from||c.view.to!==view.to;c.view=view;c.settings=settings;if(changed&&c.data?.complete){c.data={...c.data,requested:view};this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],tileView:c.data});}return;}
+  if(c){c.abort.abort();c.abort=new AbortController();c.revision++;c.view=view;c.settings=settings;c.key=key;c.queued=undefined;c.data=undefined;}
   else{if(this.consumers.size>=8)return;c={view,settings,key,abort:new AbortController(),revision:1,pending:false};this.consumers.set(id,c);}
-  const consumer=c,revision=c.revision,current=()=>!this.closed&&this.consumers.get(id)===consumer&&consumer.revision===revision&&!consumer.abort.signal.aborted;
+  if(this.profileAbort.signal.aborted)this.profileAbort=new AbortController();this.schedule();
+  c.loading=true;const consumer=c,revision=c.revision,current=()=>!this.closed&&this.consumers.get(id)===consumer&&consumer.revision===revision&&!consumer.abort.signal.aborted;
   const deliver=(data:HeatmapViewData)=>{if(current()){consumer.data=data;this.deliver(id,consumer,{type:'liquidation-map-batch',ids:[id],tileView:data});}};
-  void this.tiles.read(view,{resolution:settings.resolution,priceWidth:settings.priceWidth},consumer.abort.signal,deliver).then(deliver,error=>{if(current())this.deliver(id,consumer,{type:'liquidation-map-batch',ids:[id],error:(error as Error).message});});
+  void this.tiles.read(view,{resolution:settings.resolution,priceWidth:settings.priceWidth},consumer.abort.signal,deliver).then(deliver,error=>{if(current())this.deliver(id,consumer,{type:'liquidation-map-batch',ids:[id],error:(error as Error).message});}).finally(()=>{if(current())consumer.loading=false;this.schedule();});
  }
- private deliver(id:string,c:Consumer,batch:MapBatch){if(c.pending){c.queued=batch;return;}c.pending=true;this.emit(batch);}
+ private schedule(){if(!this.closed&&this.consumers.size&&!this.timer&&!this.polling)this.timer=setTimeout(()=>{this.timer=undefined;void this.poll();},2000);}
+ private async poll(){
+  if(this.closed||this.polling||!this.consumers.size)return;this.polling=true;
+  try{await Promise.all([this.currentProfile(),...([...this.consumers].map(async([id,c])=>{
+   if(c.loading||!c.data?.complete||c.view.to<this.now()-120000)return;
+   const revision=c.revision,data=c.data,signal=c.abort.signal;c.loading=true;
+   const current=()=>!this.closed&&this.consumers.get(id)===c&&c.revision===revision&&!signal.aborted;
+   try{const next=await this.tiles.edge(data,c.view,signal);if(current()){c.data=next;if(next.manifest.generation!==data.manifest.generation)this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],tileView:next});}}
+   catch(error){if(current())this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],error:(error as Error).message});}
+   finally{if(current())c.loading=false;}
+  }))]);}finally{this.polling=false;this.schedule();}
+ }
+ private async currentProfile(){
+  const signal=this.profileAbort.signal;
+  try{const response=await readHeatmapJson(this.fetcher,'/market-data/v1/liquidation-map/profile',signal);if(response.status!==200)throw Error(`Current heatmap profile unavailable (${response.status})`);const profile=validateHeatmapProfile(response.value);
+   signal.throwIfAborted();if(this.closed)return;if(this.profile&&profile.asOf<this.profile.asOf)throw Error('Current heatmap profile time regressed');this.profile=profile;
+   for(const[id,c]of this.consumers)this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],currentProfile:profile,currentError:undefined});
+  }catch(error){if(!signal.aborted&&!this.closed)for(const[id,c]of this.consumers)this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],currentError:(error as Error).message});}
+ }
+ private deliver(id:string,c:Consumer,batch:MapBatch){if(c.pending){c.queued={...c.queued,...batch};if(batch.tileView)c.queued.error=undefined;return;}c.pending=true;this.emit(batch);}
  ack(id:string){const c=this.consumers.get(id);if(!c)return;c.pending=false;if(c.queued){const batch=c.queued;c.queued=undefined;this.deliver(id,c,batch);}}
- unsubscribe(id:string){this.consumers.get(id)?.abort.abort();this.consumers.delete(id);}
+ unsubscribe(id:string){this.consumers.get(id)?.abort.abort();this.consumers.delete(id);if(!this.consumers.size){this.profileAbort.abort();if(this.timer){clearTimeout(this.timer);this.timer=undefined;}}}
  diagnostics(){return{clients:this.consumers.size,tiles:this.tiles.cache.diagnostics()};}
- dispose(){this.closed=true;for(const c of this.consumers.values())c.abort.abort();this.consumers.clear();this.tiles.close();}
+ dispose(){this.closed=true;this.profileAbort.abort();if(this.timer)clearTimeout(this.timer);this.timer=undefined;for(const c of this.consumers.values())c.abort.abort();this.consumers.clear();this.tiles.close();}
 }

@@ -1,6 +1,6 @@
 import {heatmapCoverage} from './tile-coverage';
 import {materializedHeatmapEnabled} from './feature';
-import {inspectHeatmapTile} from './tile-projection';
+import {heatmapColumnAt} from './tile-projection';
 import type {HeatmapViewData} from './tile-client';
 import { activityMessage } from '../connection-status-model';
 import type { Chart } from 'openalgo-charts';
@@ -37,11 +37,7 @@ export class LiquidationMapView {
     const inspectProfile = this.settings.profile && e.point.x >= plot.left + plot.width - Math.min(100, plot.width * .2);
     const inspectionAt = inspectProfile && !this.settings.profileCrosshair ? Infinity : at;
     let column = inspectionAt===Infinity?freshProfile(this.primitive.profile??mapColumnAt(this.primitive.columns,Infinity)):mapColumnAt(this.primitive.columns,inspectionAt);
-    if(this.tileView&&inspectionAt!==Infinity){const p=chart.panes()[chart.primaryPaneIndex()]!.yToPrice(e.point.y-plot.top),width=this.tileView.manifest.priceWidth,low=Math.floor(p/width)*width,cells=this.tileView.tiles.flatMap(t=>inspectHeatmapTile(t.tile,at,low,low+width,this.settings,this.primitive.quote));
-      if(cells.length){const coverage=this.tileView.manifest.coverage.find(c=>c.from<=at&&c.to>at),quality=coverage?this.tileView.manifest.qualityStates?.[coverage.state]?.quality??[]:[];
-       column={at,availableAt:at,revision:this.tileView.manifest.sourceHead,cells:cells.map(c=>({...c,venue:c.venue as import('./model').MapVenue,retirementState:'Prepared aggregate · recorded stock boundaries'})),quality,scenarioCatalog:this.tileView.manifest.scenarioCatalog.map(c=>({...c,venue:c.venue as import('./model').MapVenue}))};
-      }
-    }
+    if(this.tileView&&inspectionAt!==Infinity){const p=chart.panes()[chart.primaryPaneIndex()]!.yToPrice(e.point.y-plot.top),width=this.tileView.manifest.priceWidth,low=Math.floor(p/width)*width;column=heatmapColumnAt(this.tileView,at,this.settings,this.primitive.quote,low,low+width);}
     if (this.settings.profileCrosshair) {
         this.primitive.profileTime = at;
         this.primitive.update();
@@ -114,7 +110,10 @@ export class LiquidationMapView {
                 this.report('loading','Loading Liquidation Map history');
                 this.status.textContent='Loading Liquidation Map history…'; this.status.hidden = !this.shown;
                 this.subscription = this.feed.subscribeLiquidationMap(this.owner, start, end, this.settings, batch => { if (this.dead)
-                    return; if (batch.error) {
+                    return;
+                if(batch.currentProfile){this.feed.clearChartStatus('liquidation-map-current:'+this.owner);this.primitive.profile=batch.currentProfile.profile;this.controls.sources=batch.currentProfile.sources;this.primitive.update();}
+                if(batch.currentError&&this.shown){this.feed.reportChartStatus('liquidation-map-current:'+this.owner,`${this.series.venue} · ${instrumentOf(this.series).native}`,'Current exposure unavailable · retained history is still shown','partial',Date.now(),[],'Liquidation Map');}
+                if (batch.error) {
                     this.report('failed',batch.error);
                     this.status.hidden = !this.shown; this.status.textContent = activityMessage('failed',batch.error) + (this.primitive.columns.length||this.tileView?.tiles.length?' Keeping the loaded map.':'');
                     return;
@@ -128,8 +127,8 @@ export class LiquidationMapView {
       const old=this.tileView,same=old&&old.manifest.dataset===next.manifest.dataset&&old.manifest.resolution===next.manifest.resolution&&old.manifest.priceWidth===next.manifest.priceWidth;
       // Keep the old grid while a replacement grid is incomplete; never overlap
       // incompatible price cells or blank admitted history during navigation.
-      if(old&&!same&&!next.complete){this.status.textContent='Loading prepared heatmap…';this.status.hidden=!this.shown;return;}
-      const key=(t:HeatmapViewData['tiles'][number])=>[t.tile.header.from,t.tile.header.priceTile].join(':');
+      if(old&&(!same||old.complete)&&!next.complete){this.status.textContent='Loading prepared heatmap…';this.status.hidden=!this.shown;return;}
+      const key=(t:HeatmapViewData['tiles'][number])=>t.hash;
       const tiles=new Map((same?old.tiles:[]).map(t=>[key(t),t]));for(const t of next.tiles)tiles.set(key(t),t);
       if(next.complete){const selected=new Set(next.tiles.map(key));for(const k of tiles.keys())if(!selected.has(k))tiles.delete(k);}
       this.tileView={...next,tiles:[...tiles.values()]};this.primitive.tileView=this.tileView;this.primitive.columns=[];
@@ -141,12 +140,12 @@ export class LiquidationMapView {
     }
     setVisible(value: boolean) { if (this.shown === value)
         return; this.shown = value; this.primitive.visible = value; this.status.hidden = !value || !this.status.textContent; if (!value) {
-        this.tooltip.hidden = true;this.feed.clearChartStatus('liquidation-map:'+this.owner);
+        this.tooltip.hidden = true;this.feed.clearChartStatus('liquidation-map:'+this.owner);this.feed.clearChartStatus('liquidation-map-current:'+this.owner);
     }
     else
         this.viewport(); this.primitive.update(); }
     openSettings() { this.controls.open(this.settings); }
     diagnostics() { return { ...this.primitive.metrics, columns: this.primitive.columns.length, sources: this.payload?.sources, acquisition:this.tileView?.metrics??this.payload?.acquisition,prepared:this.tileView?{complete:this.tileView.complete,from:this.tileView.requested.from,to:this.tileView.requested.to,through:this.tileView.manifest.through,tiles:this.tileView.tiles.length,generation:this.tileView.manifest.generation}:undefined }; }
-    dispose() { this.dead = true;this.feed.clearChartStatus('liquidation-map:'+this.owner); clearTimeout(this.timer); this.subscription?.dispose(); for (const release of this.releases)
+    dispose() { this.dead = true;this.feed.clearChartStatus('liquidation-map:'+this.owner);this.feed.clearChartStatus('liquidation-map-current:'+this.owner); clearTimeout(this.timer); this.subscription?.dispose(); for (const release of this.releases)
         release(); this.chart.removePrimitive(this.primitive); this.controls.dispose(); this.status.remove(); this.tooltip.remove(); }
 }

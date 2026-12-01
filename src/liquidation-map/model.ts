@@ -125,8 +125,10 @@ export type MapBatch = {
     ids: string[];
     payload?: MapPayload;
     wire?: import('./wire').MapWire;
+    currentProfile?: import('./current-profile').HeatmapCurrentProfile;
+    currentError?:string;
     tileView?: import('./tile-client').HeatmapViewData;
-    tileWire?: Omit<import('./tile-client').HeatmapViewData,'tiles'> & {tiles:Array<{hash:string;buffer:ArrayBuffer}>};
+    tileWire?: import('./tile-wire').HeatmapViewWire;
     error?: string;
 };
 

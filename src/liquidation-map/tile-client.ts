@@ -1,5 +1,6 @@
+import{readHeatmapJson}from'./tile-json';
 import{HistoryScheduler}from'../feed/history-scheduler';
-import{HeatmapTileCache,type CachedTile,type TileReference}from'./tile-cache';
+import{HeatmapRevisionExpired,HeatmapTileCache,type CachedTile,type TileReference}from'./tile-cache';
 import{HEATMAP_TIME_TIERS,HEATMAP_PRICE_TIERS,type HeatmapCoverage}from'./tile-format';
 export interface HeatmapViewport {from:number;to:number;priceFrom:number;priceTo:number;width:number;height:number}
 export interface HeatmapSelection {resolution:number;priceWidth:number}
@@ -64,7 +65,31 @@ export class HeatmapTileClient {
    let cursor=0,last=0;
    await Promise.all(Array.from({length:Math.min(3,selected.length)},async()=>{while(cursor<selected.length){interest.throwIfAborted();const tile=selected[cursor++],value=await this.cache.read(tile,manifest.dataset,interest);tiles.push(value);if(progress&&performance.now()-last>=100){last=performance.now();progress(result(false));}}}));
    interest.throwIfAborted();return result(true);
-  }catch(error){cancel.abort();throw error;}
+  }catch(error){cancel.abort();if(error instanceof HeatmapRevisionExpired&&!refresh&&!signal.aborted)return this.read(view,preferred,signal,progress,true);throw error;}
+ }
+ async edge(data:HeatmapViewData,view:HeatmapViewport,signal:AbortSignal):Promise<HeatmapViewData>{
+  if(this.closed)throw Error('Heatmap tile client closed');
+  const m=data.manifest,range=heatmapManifestRange(view,m),interest=AbortSignal.any([signal,this.abort.signal]);
+  const query=new URLSearchParams({dataset:m.dataset,after:String(m.generation),resolution:String(m.resolution),priceWidth:String(m.priceWidth),priceFrom:String(range.priceFrom),priceTo:String(range.priceTo)});
+  const response=await this.scheduler.read('heatmap-edge:'+query,'heatmap',interest,shared=>readHeatmapJson(this.fetcher,'/market-data/v2/liquidation-map/edge?'+query,shared),-2);
+  if(response.status===409)return this.read(view,m,interest,undefined,true);
+  if(response.status!==200)throw Error(`Prepared heatmap edge unavailable (${response.status})`);
+  const edge=response.value;
+  if(edge.version!==1||edge.dataset!==m.dataset||edge.modelVersion!==m.modelVersion||edge.after!==m.generation||!Number.isSafeInteger(edge.generation)||edge.generation<m.generation||!Number.isSafeInteger(edge.sourceHead)||edge.sourceHead<m.sourceHead||edge.from!==m.through||edge.to!==null&&(!Number.isSafeInteger(edge.to)||edge.from!==null&&edge.to<edge.from)||!Array.isArray(edge.tiles)||edge.tiles.length>512||!Array.isArray(edge.coverage)||!Array.isArray(edge.qualityStates))throw Error('Prepared edge identity/continuity conflict');
+  if(edge.generation===m.generation){if(edge.sourceHead!==m.sourceHead||edge.to!==m.through||edge.tiles.length||edge.coverage.length)throw Error('Unchanged edge contains mutations');return{...data,requested:view};}
+  const qualityStates=[...m.qualityStates],ids=new Map(qualityStates.map((q,i)=>[JSON.stringify(q),i])),stateMap:number[]=[];
+  for(const q of edge.qualityStates){if(!q||!Array.isArray(q.quality)||!Array.isArray(q.sources))throw Error('Invalid edge quality');const key=JSON.stringify(q);let id=ids.get(key);if(id===undefined){id=qualityStates.length;qualityStates.push(q);ids.set(key,id);}stateMap.push(id);}
+  const coverage=m.coverage.map(c=>({...c}));let end=edge.from??0;
+  for(const c of edge.coverage){if(!Number.isSafeInteger(c.from)||!Number.isSafeInteger(c.to)||c.from<end||c.to<=c.from||c.to>edge.to||!Number.isSafeInteger(c.state)||stateMap[c.state]===undefined)throw Error('Invalid edge coverage');end=c.to;const previous=coverage.at(-1),state=stateMap[c.state];if(previous&&c.from<previous.to)throw Error('Edge coverage overlaps history');if(previous&&previous.to===c.from&&previous.state===state)previous.to=c.to;else coverage.push({from:c.from,to:c.to,state});}
+  const refs=edge.tiles as Array<TileReference&{deltaFrom:number;deltaTo:number}>,intervals=new Map<string,number>();
+  for(const tile of refs){const key=tile.from+':'+tile.priceTile;if(tile.resolution!==m.resolution||tile.priceWidth!==m.priceWidth||tile.sourceHead<=m.sourceHead||tile.sourceHead>edge.sourceHead||!Number.isSafeInteger(tile.deltaFrom)||!Number.isSafeInteger(tile.deltaTo)||tile.deltaFrom<(edge.from??0)||tile.deltaTo<=tile.deltaFrom||tile.deltaTo>edge.to||tile.deltaFrom<(intervals.get(key)??-Infinity))throw Error('Invalid edge tile identity/overlap');intervals.set(key,tile.deltaTo);}
+  const retained=data.tiles.filter(t=>t.tile.header.to>view.from&&t.tile.header.from<view.to),budget=retained.reduce((n,t)=>n+t.buffer.byteLength,0)+refs.reduce((n,t)=>n+t.bytes,0);
+  if(!Number.isFinite(budget)||budget>this.cache.capacity||retained.length+refs.length>512)return this.read(view,m,interest,undefined,true);
+  const additions:CachedTile[]=[];let cursor=0;const cancel=new AbortController(),reading=AbortSignal.any([interest,cancel.signal]);
+  try{await Promise.all(Array.from({length:Math.min(3,refs.length)},async()=>{while(cursor<refs.length){reading.throwIfAborted();const ref=refs[cursor++],tile=await this.cache.read(ref,m.dataset,reading,-1);for(let i=0;i<tile.tile.values.length;i+=6)if(tile.tile.values[i]<ref.deltaFrom||tile.tile.values[i+1]>ref.deltaTo)throw Error('Edge stock overlaps historical prefix');additions.push(tile);}}));}
+  catch(error){cancel.abort();if(error instanceof HeatmapRevisionExpired&&!signal.aborted)return this.read(view,m,signal,undefined,true);throw error;}
+  interest.throwIfAborted();const hashes=new Set(retained.map(t=>t.hash));for(const tile of additions){if(hashes.has(tile.hash))throw Error('Duplicate edge stock tile');hashes.add(tile.hash);retained.push(tile);}
+  return{...data,requested:view,tiles:retained,manifest:{...m,generation:edge.generation,sourceHead:edge.sourceHead,through:edge.to,qualityStates,coverage},complete:true};
  }
  close(){this.closed=true;this.abort.abort();this.cache.close();this.manifests.clear();}
 }

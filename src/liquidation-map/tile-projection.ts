@@ -25,3 +25,11 @@ export function projectHeatmapTile(tile:HeatmapTile,settings:MapSettings,quote:s
 export function inspectHeatmapTile(tile:HeatmapTile,at:number,low:number,high:number,settings:MapSettings,quote:string){
  const v=tile.values,cells=[];for(let i=0;i<v.length;i+=6){const price=v[i+2]*tile.header.priceWidth;if(v[i]>at||v[i+1]<=at||price<low||price>=high)continue;const layer=tile.header.layers[v[i+3]];if(selectedHeatmapLayer(layer,settings,quote))cells.push({...layer,low:price,high:price+tile.header.priceWidth,quantity:v[i+4],nativePrice:v[i+5]/v[i+4]});}return cells;
 }
+
+/** Historical crosshair profile uses the same exact interval lookup as cells;
+ * it cannot fall back to the current profile or carry across an uncovered gap. */
+export function heatmapColumnAt(view:import('./tile-client').HeatmapViewData,at:number,settings:MapSettings,quote:string,low=-Infinity,high=Infinity):import('./model').MapColumn|undefined{
+ const coverage=view.manifest.coverage.find(c=>c.from<=at&&c.to>at);if(!coverage)return;
+ const cells=view.tiles.flatMap(t=>inspectHeatmapTile(t.tile,at,low,high,settings,quote));
+ return{at,availableAt:at,validUntil:Math.min(coverage.to,at+1),revision:view.manifest.sourceHead,cells:cells.map(c=>({...c,venue:c.venue as import('./model').MapVenue,retirementState:'Prepared aggregate · recorded stock boundaries'})),quality:view.manifest.qualityStates[coverage.state]?.quality??[],scenarioCatalog:view.manifest.scenarioCatalog.map(c=>({...c,venue:c.venue as import('./model').MapVenue}))};
+}

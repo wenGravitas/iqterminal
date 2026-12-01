@@ -1,3 +1,4 @@
+export class HeatmapRevisionExpired extends Error {}
 import{HistoryScheduler}from'../feed/history-scheduler';
 import{decodeHeatmapTile,HEATMAP_MAX_BYTES,type HeatmapTile}from'./tile-format';
 export interface TileReference {hash:string;bytes:number;from:number;to:number;resolution:number;priceWidth:number;priceTile:number;sourceHead:number}
@@ -36,6 +37,7 @@ export class HeatmapTileCache {
     const saved=await this.persistence?.read(reference.hash,requestSignal).catch(()=>undefined);requestSignal.throwIfAborted();
     if(saved){try{const value=await this.validate(reference,dataset,saved);requestSignal.throwIfAborted();this.metrics.persistentHits++;return this.admit(value);}catch(error){if(requestSignal.aborted)throw error;}}
     this.metrics.requests++;const response=await this.fetcher.call(globalThis,`/market-data/v2/liquidation-map/tiles/${reference.hash}`,{signal:requestSignal});
+    if(response.status===404)throw new HeatmapRevisionExpired('Prepared tile revision expired');
     if(!response.ok)throw Error(`Prepared heatmap tile unavailable (${response.status})`);
     if(!response.headers.get('content-type')?.startsWith('application/vnd.iq.heatmap-v1'))throw Error('Invalid heatmap content type');
     // Content-Length may be compressed. Bound the decoded stream independently.

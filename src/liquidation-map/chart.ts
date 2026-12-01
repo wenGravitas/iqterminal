@@ -1,3 +1,4 @@
+import{heatmapColumnAt}from'./tile-projection';
 import {HeatmapTileRenderer} from './tile-renderer';
 import type {HeatmapViewData} from './tile-client';
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
@@ -102,7 +103,7 @@ export class LiquidationMapPrimitive implements IPrimitive {
                 for (const [price,amount] of bins(c))
                     if(price<priceRange.max&&price+displayWidth>priceRange.min)maximum = Math.max(maximum, amount);
         maximum = Math.max(maximum, 1e-12);
-        const profileColumn = this.profileTime===null?freshProfile(this.profile??mapColumnAt(this.columns,Infinity)):mapColumnAt(this.columns,this.profileTime), profile = profileColumn ? bins(profileColumn) : new Map<number, number>();
+        const profileColumn = this.profileTime===null?freshProfile(this.profile??mapColumnAt(this.columns,Infinity)):this.tileView?heatmapColumnAt(this.tileView,this.profileTime,s,this.quote,priceRange.min-displayWidth,priceRange.max+displayWidth):mapColumnAt(this.columns,this.profileTime), profile = profileColumn ? bins(profileColumn) : new Map<number, number>();
         const profileMax = s.fixedMaximum||Math.max(1e-12, ...[...profile].filter(([price])=>price<priceRange.max&&price+displayWidth>priceRange.min).map(([,amount])=>amount));
         const anchor = this.columns[0]?.availableAt ?? 0, anchorX = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor / 1000));
         const geometryKey = JSON.stringify([key, s.priceWidth, s.resolution, s.minimum, s.intensity, maximum, s.labels, rc.timeScale.barSpacing, priceRange, rc.plotWidth, rc.plotHeight, d, rc.dataLayer.length, rc.dataLayer.indexToTimeFloat(0), rc.dataLayer.indexToTimeFloat(rc.dataLayer.length - 1)]);
