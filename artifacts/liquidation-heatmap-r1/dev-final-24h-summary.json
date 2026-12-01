@@ -1,0 +1,221 @@
+{
+  "kind": "real-Pi-fixed-24h-final-dev-qualification",
+  "productionCode": "6192f8f613368e01d03ea3899f2d65fd5a11c667",
+  "browser": "sandboxed headless; not foreground FPS",
+  "samples": [
+    {
+      "file": "artifacts/liquidation-heatmap-r1/dev-final-24h-1.json",
+      "coldMs": 2698,
+      "warmMs": 272,
+      "panRequests": 0,
+      "visualRequests": 0,
+      "warmRequests": 0,
+      "responseTimings": [
+        {
+          "route": "manifest",
+          "bodyBytes": 30319,
+          "timing": {
+            "startTime": 1796148120604.4312,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.347,
+            "responseStart": 446.246,
+            "responseEnd": 448.516
+          },
+          "server": "heatmap-manifest;dur=18.12, upstream;dur=444.1"
+        },
+        {
+          "route": "batch",
+          "bodyBytes": 513969,
+          "timing": {
+            "startTime": 1796148121062.251,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.38,
+            "responseStart": 391.805,
+            "responseEnd": 1644.041
+          },
+          "server": "heatmap-batch;dur=7.76, upstream;dur=390.3"
+        }
+      ]
+    },
+    {
+      "file": "artifacts/liquidation-heatmap-r1/dev-final-24h-2.json",
+      "coldMs": 5763,
+      "warmMs": 300,
+      "panRequests": 0,
+      "visualRequests": 0,
+      "warmRequests": 0,
+      "responseTimings": [
+        {
+          "route": "manifest",
+          "bodyBytes": 30326,
+          "timing": {
+            "startTime": 1796148141689.924,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.312,
+            "responseStart": 1964.307,
+            "responseEnd": 1967.939
+          },
+          "server": "heatmap-manifest;dur=28.76, upstream;dur=1961.0"
+        },
+        {
+          "route": "batch",
+          "bodyBytes": 513969,
+          "timing": {
+            "startTime": 1796148143670.945,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.751,
+            "responseStart": 891.328,
+            "responseEnd": 3292.392
+          },
+          "server": "heatmap-batch;dur=0.26, upstream;dur=889.4"
+        }
+      ]
+    },
+    {
+      "file": "artifacts/liquidation-heatmap-r1/dev-final-24h-3.json",
+      "coldMs": 11404,
+      "warmMs": 247,
+      "panRequests": 0,
+      "visualRequests": 0,
+      "warmRequests": 0,
+      "responseTimings": [
+        {
+          "route": "manifest",
+          "bodyBytes": 30319,
+          "timing": {
+            "startTime": 1796148169203.0073,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.523,
+            "responseStart": 1027.637,
+            "responseEnd": 1032.286
+          },
+          "server": "heatmap-manifest;dur=7.44, upstream;dur=1023.7"
+        },
+        {
+          "route": "batch",
+          "bodyBytes": 515282,
+          "timing": {
+            "startTime": 1796148170249.5168,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.566,
+            "responseStart": 749.776,
+            "responseEnd": 9750.241
+          },
+          "server": "heatmap-batch;dur=1.05, upstream;dur=748.1"
+        }
+      ]
+    },
+    {
+      "file": "artifacts/liquidation-heatmap-r1/dev-final-24h-4.json",
+      "coldMs": 2734,
+      "warmMs": 257,
+      "panRequests": 0,
+      "visualRequests": 0,
+      "warmRequests": 0,
+      "responseTimings": [
+        {
+          "route": "manifest",
+          "bodyBytes": 30322,
+          "timing": {
+            "startTime": 1796148203225.611,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.362,
+            "responseStart": 1091.438,
+            "responseEnd": 1094.534
+          },
+          "server": "heatmap-manifest;dur=324.27, upstream;dur=1089.2"
+        },
+        {
+          "route": "batch",
+          "bodyBytes": 515282,
+          "timing": {
+            "startTime": 1796148204332.699,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.411,
+            "responseStart": 470.29,
+            "responseEnd": 1126.448
+          },
+          "server": "heatmap-batch;dur=0.42, upstream;dur=468.8"
+        }
+      ]
+    },
+    {
+      "file": "artifacts/liquidation-heatmap-r1/dev-final-24h-5.json",
+      "coldMs": 4316,
+      "warmMs": 299,
+      "panRequests": 0,
+      "visualRequests": 0,
+      "warmRequests": 0,
+      "responseTimings": [
+        {
+          "route": "manifest",
+          "bodyBytes": 30203,
+          "timing": {
+            "startTime": 1796148230473.567,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 0.336,
+            "responseStart": 957.351,
+            "responseEnd": 959.898
+          },
+          "server": "heatmap-manifest;dur=4.49, upstream;dur=954.9"
+        },
+        {
+          "route": "batch",
+          "bodyBytes": 516359,
+          "timing": {
+            "startTime": 1796148231440.7878,
+            "domainLookupStart": -1,
+            "domainLookupEnd": -1,
+            "connectStart": -1,
+            "secureConnectionStart": -1,
+            "connectEnd": -1,
+            "requestStart": 1.096,
+            "responseStart": 705.971,
+            "responseEnd": 2767.711
+          },
+          "server": "heatmap-batch;dur=246.55, upstream;dur=703.8"
+        }
+      ]
+    }
+  ],
+  "coldMedianMs": 4316,
+  "coldP95Ms": 11404,
+  "warmMedianMs": 272,
+  "warmP95Ms": 300
+}

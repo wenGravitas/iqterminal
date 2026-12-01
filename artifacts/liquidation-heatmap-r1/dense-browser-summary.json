@@ -1,0 +1,123 @@
+{
+  "kind": "synthetic-Pi-production-browser-repeated-capacity",
+  "productionCode": "6192f8f613368e01d03ea3899f2d65fd5a11c667",
+  "notRealHistory": true,
+  "notWANPerformance": true,
+  "notForegroundFps": true,
+  "results": [
+    {
+      "days": 7,
+      "medianMs": 2142,
+      "p95Ms": 2335,
+      "samples": [
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-7d.json",
+          "coldMs": 2218,
+          "residentBytes": 22281952,
+          "compressedBytes": 3301295,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 100932894
+        },
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-7d-repeat-2.json",
+          "coldMs": 2335,
+          "residentBytes": 22281952,
+          "compressedBytes": 3301295,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 51707864
+        },
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-7d-repeat-3.json",
+          "coldMs": 2142,
+          "residentBytes": 22281952,
+          "compressedBytes": 3301295,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 71940383
+        },
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-7d-repeat-4.json",
+          "coldMs": 2125,
+          "residentBytes": 22281952,
+          "compressedBytes": 3301295,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 72854586
+        },
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-7d-repeat-5.json",
+          "coldMs": 2114,
+          "residentBytes": 22281952,
+          "compressedBytes": 3301295,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 72143133
+        }
+      ]
+    },
+    {
+      "days": 30,
+      "medianMs": 2282,
+      "p95Ms": 2368,
+      "samples": [
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-30d.json",
+          "coldMs": 2368,
+          "residentBytes": 24307584,
+          "compressedBytes": 3602759,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 109675399
+        },
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-30d-repeat-2.json",
+          "coldMs": 2216,
+          "residentBytes": 24307584,
+          "compressedBytes": 3602759,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 79893354
+        },
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-30d-repeat-3.json",
+          "coldMs": 2290,
+          "residentBytes": 24307584,
+          "compressedBytes": 3602759,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 113413115
+        },
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-30d-repeat-4.json",
+          "coldMs": 2239,
+          "residentBytes": 24307584,
+          "compressedBytes": 3602759,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 80743577
+        },
+        {
+          "file": "artifacts/liquidation-heatmap-r1/dense-browser-30d-repeat-5.json",
+          "coldMs": 2282,
+          "residentBytes": 24307584,
+          "compressedBytes": 3602759,
+          "navigationRequests": 0,
+          "newProjections": 0,
+          "newGeometry": 0,
+          "mainHeapBytes": 79369839
+        }
+      ]
+    }
+  ]
+}

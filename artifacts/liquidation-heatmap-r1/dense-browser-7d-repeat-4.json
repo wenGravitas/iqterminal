@@ -1,0 +1,93 @@
+{
+  "kind": "synthetic-populated-production-browser-capacity",
+  "notRealHistory": true,
+  "days": 7,
+  "browser": "sandboxed headless Chromium on Pi; not foreground FPS",
+  "runs": 825000,
+  "canonicalBytes": 39606952,
+  "residentBytes": 22281952,
+  "compressedBytes": 3301295,
+  "coldMs": 2125,
+  "cold": {
+    "diagnostics": {
+      "draws": 8,
+      "lastMs": 1410.2000000029802,
+      "maxMs": 1410.2000000029802,
+      "cells": 825000,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1287.7000000029802,
+        "requests": 6,
+        "bytes": 39606952,
+        "decodeMs": 708.1999999955297
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1795536000000,
+        "to": 1796140800000,
+        "through": 1796140800000,
+        "tiles": 11,
+        "generation": 1
+      }
+    },
+    "renderer": {
+      "draws": 2,
+      "cells": 825000,
+      "lastMs": 1409.3999999985099,
+      "maxMs": 1409.3999999985099,
+      "projections": 12,
+      "geometryBuilds": 12
+    },
+    "requested": {
+      "from": 1795536000000,
+      "to": 1796140800000,
+      "priceFrom": 57600,
+      "priceTo": 64000,
+      "width": 1756,
+      "height": 962
+    },
+    "tiles": 11,
+    "memory": 72854586
+  },
+  "initialRequests": [
+    "/market-data/v2/liquidation-map/manifest",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch",
+    "/market-data/v2/liquidation-map/batch"
+  ],
+  "navigationRequests": [],
+  "after": {
+    "draws": 23,
+    "cells": 675000,
+    "lastMs": 0.4000000059604645,
+    "maxMs": 1409.3999999985099,
+    "projections": 12,
+    "geometryBuilds": 12
+  },
+  "frames": [
+    59.12999999552994,
+    16.670000000000073,
+    16.69999999999891,
+    49.900000000001455,
+    300,
+    16.69999999999891,
+    16.700000000000728,
+    50,
+    33.29999999999927,
+    33.30000000000109,
+    33.399999999999636,
+    33.19999999999891,
+    33.400000000001455,
+    33.29999999999927,
+    33.399999999999636,
+    33.30000000000109,
+    33.399999999999636,
+    33.29999999999927,
+    33.30000000000109,
+    33.399999999999636
+  ],
+  "errors": []
+}
