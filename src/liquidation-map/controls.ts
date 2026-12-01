@@ -34,9 +34,9 @@ export class MapControls {
         for (const [key, label] of [['longs', 'Long exposure'], ['shorts', 'Short exposure'], ['observed', 'Observed positions'], ['estimated', 'Model estimates'], ['includeUnknownLeverage', 'Unclassified observed leverage'], ['profile', 'Right-side latest stock profile'], ['profileCrosshair', 'Profile follows crosshair'], ['labels', 'Cell labels']] as const)
             field(key, label, s[key]);
         for (const [key, label] of [['priceWidth', 'Price grouping (native quote)'], ['resolution', 'Time resolution (ms)'], ['lookback', 'Lookback (ms)'], ['minimum', 'Minimum exposure'], ['opacity', 'Opacity'], ['intensity', 'Intensity'], ['fixedMaximum', 'Fixed colour maximum (0 = automatic)']] as const)
-            if(key!=='lookback'||!this.preparedHistory)field(key, key==='fixedMaximum'&&this.preparedHistory?'Colour maximum (0 = stable scale)':label, String(s[key]));
+            if(key!=='lookback'||!this.preparedHistory)field(key, key==='fixedMaximum'&&this.preparedHistory?'Colour maximum':label, String(s[key]));
         const note = document.createElement('p');
-        note.textContent = (this.preparedHistory?'History follows the visible chart range. Detail adjusts as you zoom. ':'')+'Conditional exposure. Observed coverage is a subset. Model scenarios are uncalibrated; cross margin and unknown collateral remain unresolved. Base display is BTC; cross-quote prices retain native venue basis.';
+        note.textContent = (this.preparedHistory?'History follows the visible chart range. Detail adjusts as you zoom. A colour maximum of 0 keeps heatmap intensity stable. ':'')+'Conditional exposure. Observed coverage is a subset. Model scenarios are uncalibrated; cross margin and unknown collateral remain unresolved. Base display is BTC; cross-quote prices retain native venue basis.';
         note.style.fontSize = '10px';
         fields.append(note);
         const units = document.createElement('select');
@@ -61,7 +61,7 @@ export class MapControls {
             fields.append(b);
         }
         const status = document.createElement('div');
-        const statusCaption=document.createElement('p');statusCaption.textContent='Source inventory snapshot at '+new Date().toISOString()+' (all scenarios; unfiltered).';status.append(statusCaption);
+        const statusCaption=document.createElement('p');statusCaption.textContent=this.sources.length?'Current source coverage · all scenarios, unfiltered.':'Waiting for current source coverage.';status.append(statusCaption);
         for (const sample of this.sources) {
             const source=sample.asOf&&Date.now()-sample.asOf>120000?{...sample,state:sample.state+' (stale snapshot)',freshQuantity:0,staleQuantity:sample.staleQuantity+sample.freshQuantity,locatedQuantity:0,coverageProxy:null,locatedCoverageProxy:null}:sample;
             const row = document.createElement('p');

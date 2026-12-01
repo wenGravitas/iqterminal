@@ -10,7 +10,7 @@ test('prepared history settings explain viewport coverage and preserve scenario 
   const dialog=panel.getByRole('dialog',{name:'Liquidation Map settings'});await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Lookback (ms)',{exact:true})).toHaveCount(0);
   await expect(dialog.getByText(/History follows the visible chart range/)).toBeVisible();
-  await expect(dialog.getByLabel('Colour maximum (0 = stable scale)',{exact:true})).toBeVisible();
+  await expect(dialog.getByLabel('Colour maximum',{exact:true})).toBeVisible();
   await dialog.getByRole('button',{name:'Scalping scenarios',exact:true}).click();
   for(const leverage of[3,5,10,25,50,100])await expect(dialog.getByLabel(`${leverage}x model scenario`,{exact:true})).toBeChecked({checked:leverage>=25});
   const bounds=await dialog.boundingBox();expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
