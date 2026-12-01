@@ -1,6 +1,6 @@
 import {coarsenMapCells,compactMapColumns} from '../liquidation-map/lod';
 import { mapSettings, type MapSettings, type MapPayload, type MapBatch } from '../liquidation-map/model';
-class MapCapacity extends Error {}
+class MapCapacity extends Error { constructor(message:string,readonly exhausted=false){super(message);} }
 const MAX_PAYLOAD_BYTES=8*1024*1024;
 const MAX_RESIDENT_BYTES=16*1024*1024; // one v2 window; total cache stays 32MiB
 const MAX_CELLS=100000;
@@ -40,6 +40,7 @@ export class LiquidationMapService {
     private learnedLod = new Map<number,{resolution:number;span:number}>();
     private generation = 0;
     private boundaryHistory=false;
+    private learnedSpan=new Map<string,number>();
     private learnedPriceWidth=new Map<number,number>();
     private disposed = false;
     private sizes = new Map<string, number>();
@@ -82,16 +83,31 @@ export class LiquidationMapService {
         // Freeze a request while viewport/settings updates queue behind its ACK.
         const acquisitionStarted=performance.now();let lodAttempts=0;
         const signal=this.abort.signal,requestedWidth=c.settings.priceWidth,request={...c,settings:{...c.settings,priceWidth:this.learnedPriceWidth.get(c.settings.priceWidth)??c.settings.priceWidth}}, learned=this.learnedLod.get(c.settings.priceWidth);
-        const span=Math.max(1,Math.min(c.to-c.from,c.settings.lookback));
+        const end=Math.min(c.to,Date.now()+c.settings.resolution);
+        const span=Math.max(1,Math.min(end-c.from,c.settings.lookback));
+        const spanKey=`${c.settings.priceWidth}:${c.settings.resolution}`,knownSpan=this.learnedSpan.get(spanKey);
+        let admittedSpan=Math.min(span,knownSpan??span),limited=admittedSpan<span;
+        if(limited)request.from=Math.max(request.from,end-admittedSpan);
+        const publish=progress;
         let minimum=learned?Math.min(3600000,c.settings.resolution*Math.ceil(learned.resolution*span/learned.span/c.settings.resolution)):0;
         for(;;){
             try{
-                lodAttempts++;const payload=await this.readLevel(request,minimum,progress);
+                lodAttempts++;let payload=await this.readLevel(request,minimum,publish);
+                if(limited){payload={...payload,historyLimited:true};if(!this.disposed&&!signal.aborted){this.learnedSpan.delete(spanKey);this.learnedSpan.set(spanKey,admittedSpan);while(this.learnedSpan.size>12)this.learnedSpan.delete(this.learnedSpan.keys().next().value!);}}
                 if(minimum&&!this.disposed){this.learnedLod.delete(request.settings.priceWidth);this.learnedLod.set(request.settings.priceWidth,{resolution:payload.resolution,span});while(this.learnedLod.size>12)this.learnedLod.delete(this.learnedLod.keys().next().value!);}
                 if(payload.priceWidth>requestedWidth){this.learnedPriceWidth.delete(requestedWidth);this.learnedPriceWidth.set(requestedWidth,payload.priceWidth);while(this.learnedPriceWidth.size>12)this.learnedPriceWidth.delete(this.learnedPriceWidth.keys().next().value!);}
                 return payload.acquisition?{...payload,acquisition:{...payload.acquisition,attemptWorkerElapsedMs:payload.acquisition.workerElapsedMs,workerElapsedMs:performance.now()-acquisitionStarted,lodAttempts}}:payload;
             }catch(error){
                 if(!(error instanceof MapCapacity)||this.disposed||signal.aborted)throw error;
+                // Local spatial coarsening already exhausted the same bounded window.
+                // Re-downloading it at another starting width cannot fix that. Retain
+                // the right edge of the requested view and report limited coverage.
+                if(error.exhausted){
+                    if(admittedSpan<=60000)throw Error('Liquidation Map history capacity; reduce price detail');
+                    admittedSpan=Math.max(60000,Math.floor(admittedSpan/2));
+                    request.from=Math.max(c.from,end-admittedSpan);limited=true;minimum=0;
+                    continue;
+                }
                 // Mandatory v2 boundaries cannot be removed by time downsampling.
                 // Coarsen the absolute price grid instead, without losing stock or ends.
                 if(this.boundaryHistory&&request.settings.priceWidth<10000){request.settings={...request.settings,priceWidth:Math.min(10000,request.settings.priceWidth*2)};continue;}
@@ -151,11 +167,11 @@ export class LiquidationMapService {
                         const compact=compactMapColumns([...columns.values()],resolution);
                         if(compact.length<columns.size){columns.clear();sizesByColumn.clear();cellPool.clear();cellBytes=0;retainedBytes=0;cellCount=0;for(const row of compact){intern(row);const size=columnBytes(row);columns.set(row.availableAt,row);sizesByColumn.set(row.availableAt,size);retainedBytes+=size;cellCount+=row.cells.length;}if(retainedBytes+stringBytes+cellBytes<MAX_RESIDENT_BYTES-65536&&cellCount<=MAX_CELLS&&columns.size<=2048)break;}
                     }
-                    if(!this.boundaryHistory||activeWidth*2>10000)throw new MapCapacity('Liquidation Map retained tile budget');
+                    if(!this.boundaryHistory||activeWidth*2>10000)throw new MapCapacity('Liquidation Map retained tile budget',this.boundaryHistory);
                     activeWidth*=2;retainedBytes=0;cellCount=0;sizesByColumn.clear();cellPool.clear();cellBytes=0;
                     for(const [at,previous] of columns){const grouped={...previous,cells:coarsenMapCells(previous.cells,activeWidth)};intern(grouped);const size=columnBytes(grouped);columns.set(at,grouped);sizesByColumn.set(at,size);retainedBytes+=size;cellCount+=grouped.cells.length;}
                 }
-                if(columns.size>2048)throw new MapCapacity('Liquidation Map retained column budget');
+                if(columns.size>2048)throw new MapCapacity('Liquidation Map retained column budget',this.boundaryHistory);
             }};
             if(cached)append(cached.payload.columns);
             let segments: Array<{from:number;to:number;after:number}> = [];
@@ -213,12 +229,12 @@ export class LiquidationMapService {
             if(!payload)throw Error('Missing Liquidation Map payload');
             const merged=[...columns.values()].sort((a,b)=>a.availableAt-b.availableAt), latest=merged.at(-1),carry=merged.filter(column=>column.availableAt<from&&column.availableAt>=from-Math.max(resolution,120000)).at(-1);
             payload={...payload,generation,from,to,resolution,priceWidth:activeWidth,profile:payload.profile&&this.boundaryHistory?{...payload.profile,cells:coarsenMapCells(payload.profile.cells,activeWidth)}:payload.profile,columns:merged.filter(column=>column===latest||column===carry||column.availableAt>=from&&column.availableAt<to).slice(-2048)};
-            if(payload.columns.reduce((n,c)=>n+c.cells.length,0)+(payload.profile?.cells.length??0)>MAX_CELLS)throw new MapCapacity('Liquidation Map history/profile cell budget');
+            if(payload.columns.reduce((n,c)=>n+c.cells.length,0)+(payload.profile?.cells.length??0)>MAX_CELLS)throw new MapCapacity('Liquidation Map history/profile cell budget',this.boundaryHistory);
             if(instrument){timings.workerElapsedMs=performance.now()-started;payload.acquisition=timings;}
             if(this.disposed||signal.aborted)return payload;
             if(this.boundaryHistory&&payload.profile)intern(payload.profile);
             const bytes=this.boundaryHistory?payload.columns.reduce((n,c)=>n+columnBytes(c),0)+(payload.profile?columnBytes(payload.profile,true):0)+stringBytes+cellBytes+JSON.stringify({...payload,columns:[],profile:undefined}).length*2:JSON.stringify(payload).length*2;
-            if(bytes>(this.boundaryHistory?MAX_RESIDENT_BYTES:MAX_PAYLOAD_BYTES))throw new MapCapacity('Liquidation Map worker payload capacity');
+            if(bytes>(this.boundaryHistory?MAX_RESIDENT_BYTES:MAX_PAYLOAD_BYTES))throw new MapCapacity('Liquidation Map worker payload capacity',this.boundaryHistory);
             this.cacheBytes-=this.sizes.get(key)??0;this.cache.set(key,{at:Date.now(),payload});this.sizes.set(key,bytes);this.cacheBytes+=bytes;
             while(this.cache.size>12||this.cacheBytes>32*1024*1024){const oldest=this.cache.keys().next().value!;this.cacheBytes-=this.sizes.get(oldest)??0;this.sizes.delete(oldest);this.cache.delete(oldest);}
             return payload;
@@ -265,5 +281,5 @@ export class LiquidationMapService {
         }
     } }
     dispose() { this.disposed=true; for (const id of [...this.clients.keys()])
-        this.unsubscribe(id); this.cache.clear(); this.sizes.clear(); this.learnedLod.clear();this.learnedPriceWidth.clear(); this.cacheBytes = 0; }
+        this.unsubscribe(id); this.cache.clear(); this.sizes.clear(); this.learnedLod.clear();this.learnedPriceWidth.clear();this.learnedSpan.clear(); this.cacheBytes = 0; }
 }

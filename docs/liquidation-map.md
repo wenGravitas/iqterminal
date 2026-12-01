@@ -165,7 +165,7 @@ live-edge movements can retain correctly timestamped data without starving reads
 The existing retirement boundaries, source proofs, revision precedence, request
 limits, 32 MiB cache and 100,000-cell transfer limit remain in force.
 
-Validation uses Node 22.22.0 / pnpm 10.18.1: 27 focused model/service tests pass,
+Validation uses Node 22.22.0 / pnpm 10.18.1: 28 focused model/service tests pass,
 including stalled later pages, ACK backpressure, independent consumers, late
 viewport results, recent-first acquisition and errors after partial admission.
 The new stalled-page browser regression fails against the previous service/view
@@ -188,3 +188,12 @@ and retains the first empty/removal boundary and subsequent reappearance.
 Completed windows replace provisional columns inside their validated range, so
 locally compacted geometry does not accumulate obsolete intermediate snapshots.
 Adjacent coverage and newer exact-time revisions remain retained.
+
+When local spatial compaction exhausts the history budget, acquisition no longer
+re-downloads that same window at progressively wider starting grids. It halves
+the requested time span toward the right edge until a bounded window fits (never
+below one minute), reports `historyLimited`, and remembers that session-local
+span for subsequent refreshes. The chart explicitly labels the admitted range
+as partial history. Only the actual admitted range is cached; older coverage is
+never inferred, and all retirement boundaries within that range remain intact.
+This is a visible coverage fallback, not proof that the original lookback loaded.

@@ -87,6 +87,8 @@ export interface MapSourceStatus {
 export interface MapPayload {
     /** Validated partial history; remaining pages are still loading. */
     historyLoading?: boolean;
+    /** Explicit coverage fallback; from/to describe the admitted, shorter window. */
+    historyLimited?: boolean;
     profile?:MapColumn;
     historyVersion?:number;
     version: 1;

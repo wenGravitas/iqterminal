@@ -188,3 +188,21 @@ test('column capacity compacts repeated stock locally while preserving the first
   expect(result.columns.find((c:any)=>c.availableAt===at+1101)?.cells).toHaveLength(1);
  }finally{service.dispose();}
 });
+
+test('exhausted mandatory history falls back to an explicit bounded range without replaying wider price attempts',async()=>{
+ const {service,client}=setup();const requests:URL[]=[];
+ const cell={low:50000,high:50100,quantity:1,side:'long',venue:'hyperliquid',kind:'observed',scenario:'reported',leverage:null,quote:'USD',nativePrice:50050,modelVersion:'test',riskVersion:'reported'};
+ vi.stubGlobal('fetch',vi.fn(async(input:string)=>{
+  const u=new URL(input,'http://localhost');requests.push(u);
+  const from=Number(u.searchParams.get('from')),to=Number(u.searchParams.get('to')),after=Number(u.searchParams.get('after')),dense=to-from>30*60000,total=dense?2100:2,end=Math.min(total,after+256);
+  return new Response(JSON.stringify({version:1,historyVersion:2,semantics:'conditional-exposure',from,to,resolution:Number(u.searchParams.get('resolution')),priceWidth:Number(u.searchParams.get('priceWidth')),head:3000,next:end<total?end:null,sources:[],asOf:Date.now(),columns:Array.from({length:end-after},(_,i)=>({...column(from+after+i),cells:[{...cell,quantity:after+i+1}]}))}));
+ }));
+ try{
+  const request={...client(at,at+3600000),settings:mapSettings({resolution:60000,lookback:3600000})};
+  const result=await(service as any).read(request);
+  expect(result.historyLimited).toBe(true);expect(result.from).toBe(at+1800000);expect(result.to).toBe(at+3600000);expect(result.priceWidth).toBe(100);
+  expect(requests).toHaveLength(10);expect(requests.every(u=>u.searchParams.get('priceWidth')==='100')).toBe(true);
+  expect([...(service as any).cache.values()].every((c:any)=>c.payload.from>=at+1800000)).toBe(true);
+  const warm=await(service as any).read(request);expect(warm.historyLimited).toBe(true);expect(requests).toHaveLength(10);
+ }finally{service.dispose();}
+});
