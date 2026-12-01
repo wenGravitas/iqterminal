@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { mapSettings } from '../src/liquidation-map/model';
+import { mapSettings, mergeMapColumns, type MapPayload } from '../src/liquidation-map/model';
 import { exposureRows, selectedCells } from '../src/liquidation-map/chart';
 const cell = { low: 100, high: 110, quantity: 10, side: 'long' as const, venue: 'bybit' as const, kind: 'estimated' as const, scenario: 'a', leverage: 10, quote: 'USDT', nativePrice: 105, modelVersion: 'v1', riskVersion: 'r1' };
 test('map and profile average alternative scenario stock rather than summing it', () => { const c = { at: 1, availableAt: 1, revision: 1, quality: [], cells: [cell, { ...cell, scenario: 'b', quantity: 20 }] }; expect(exposureRows(c, mapSettings(undefined), 'USDT').get(100)).toBe(15); });
@@ -84,4 +84,13 @@ test('metadata compaction preserves first retirement, partial changes and new ex
  const base={at:0,availableAt:0,revision:1,quality:[],cells:[cell]},columns=[{...base,validUntil:5000},{...base,at:5000,availableAt:5000,validUntil:10000,cells:[{...cell,nativePrice:105.1}]},{...base,at:10000,availableAt:10000,validUntil:45000,cells:[{...cell,nativePrice:105.2}]},{...base,at:45000,availableAt:45000,validUntil:50000,cells:[{...cell,nativePrice:105.3}]},{...base,at:50000,availableAt:50000,cells:[]},{...base,at:150000,availableAt:150000,cells:[]},{...base,at:200000,availableAt:200000,cells:[cell]}];
  const result=compactMapColumns(columns,240000);expect(result.map(c=>c.availableAt)).toEqual([0,45000,50000,150000,200000]);expect(result[0].validUntil).toBe(45000);expect(mapColumnEnd(result[1],result[2],240000)).toBe(50000);expect(result[0].cells[0].nativePrice).toBe(105);
  const changed=compactMapColumns([{...base,validUntil:5000},{...base,at:5000,availableAt:5000,validUntil:10000,cells:[{...cell,quantity:5}]},{...base,at:10000,availableAt:10000,cells:[{...cell,venue:'binance'}]}],240000);expect(changed).toHaveLength(3);
+});
+
+test('completed compacted windows replace provisional geometry without dropping adjacent history or newer revisions',()=>{
+ const column=(at:number,revision=1)=>({at,availableAt:at,revision,cells:[cell],quality:[]});
+ const previous=[column(0),column(10,3),column(20),column(30),column(40)];
+ const payload:MapPayload={version:1,semantics:'conditional-exposure',from:10,to:40,resolution:10,priceWidth:10,head:20,next:null,asOf:50,sources:[],columns:[column(10,2),column(30)]};
+ expect(mergeMapColumns(previous,{...payload,historyLoading:true}).map(c=>c.availableAt)).toEqual([0,10,20,30,40]);
+ const final=mergeMapColumns(previous,payload);
+ expect(final.map(c=>c.availableAt)).toEqual([0,10,30,40]);expect(final[1].revision).toBe(3);
 });

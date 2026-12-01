@@ -3,7 +3,7 @@ import type { Chart } from 'openalgo-charts';
 import type { FeedClient } from '../feed/client';
 import type { Series } from '../feed/protocol';
 import { instrumentOf } from '../feed/protocol';
-import { mapSettings, mapColumnAt, freshProfile, mapColumnEnd, type MapSettings, type MapPayload } from './model';
+import { mapSettings, mergeMapColumns, mapColumnAt, freshProfile, mapColumnEnd, type MapSettings, type MapPayload } from './model';
 import { LiquidationMapPrimitive, selectedCells, exposureSummary } from './chart';
 import {renderMapTooltip} from './tooltip';
 import { MapControls } from './controls';
@@ -105,11 +105,7 @@ export class LiquidationMapView {
                     this.status.hidden = !this.shown; this.status.textContent = activityMessage('failed',batch.error) + (this.primitive.columns.length?' Keeping the loaded map.':'');
                     return;
                 } if (!batch.payload)
-                    return; const generationChanged = this.payload && (this.payload.generation??0)!==(batch.payload.generation??0); const gridChanged = this.payload && (this.payload.priceWidth !== batch.payload.priceWidth); this.payload = batch.payload;this.primitive.profile=batch.payload.profile; this.primitive.settings = { ...this.settings, priceWidth: batch.payload.priceWidth, resolution: batch.payload.resolution }; const retained = new Map((gridChanged || generationChanged ? [] : this.primitive.columns).map(c => [c.availableAt, c])); for (const c of batch.payload.columns) {
-                    const old = retained.get(c.availableAt);
-                    if (!old || c.revision >= old.revision)
-                        retained.set(c.availableAt, {...c,resolution:batch.payload.resolution});
-                } this.primitive.columns = [...retained.values()].sort((a, b) => a.availableAt - b.availableAt).slice(-2048); this.controls.sources = batch.payload.sources; const empty=!this.primitive.columns.some(column=>column.cells.length)&&!batch.payload.profile?.cells.length; const sources=batch.payload.sources.filter(source=>this.settings.venues.includes(source.venue));const missingMarks=sources.length>0&&sources.every(source=>source.state==='mark-unavailable'||source.state==='paused');const loading=batch.payload.historyLoading===true;const message=missingMarks?'Live prices unavailable. Liquidation Map cannot update.':loading?'Loading older Liquidation Map history':empty?'No data available for this view.':'Connected';this.report(missingMarks?'unavailable':loading?'loading':empty?'empty':'live',message);this.status.textContent=missingMarks?message:loading?'Loading remaining history…':empty?'No Liquidation Map data available in this view':''; this.status.hidden = !(empty||missingMarks||loading)||!this.shown; this.primitive.update(); });
+                    return; const generationChanged = this.payload && (this.payload.generation??0)!==(batch.payload.generation??0); const gridChanged = this.payload && (this.payload.priceWidth !== batch.payload.priceWidth); this.payload = batch.payload;this.primitive.profile=batch.payload.profile; this.primitive.settings = { ...this.settings, priceWidth: batch.payload.priceWidth, resolution: batch.payload.resolution }; this.primitive.columns = mergeMapColumns(gridChanged || generationChanged ? [] : this.primitive.columns,batch.payload); this.controls.sources = batch.payload.sources; const empty=!this.primitive.columns.some(column=>column.cells.length)&&!batch.payload.profile?.cells.length; const sources=batch.payload.sources.filter(source=>this.settings.venues.includes(source.venue));const missingMarks=sources.length>0&&sources.every(source=>source.state==='mark-unavailable'||source.state==='paused');const loading=batch.payload.historyLoading===true;const message=missingMarks?'Live prices unavailable. Liquidation Map cannot update.':loading?'Loading older Liquidation Map history':empty?'No data available for this view.':'Connected';this.report(missingMarks?'unavailable':loading?'loading':empty?'empty':'live',message);this.status.textContent=missingMarks?message:loading?'Loading remaining history…':empty?'No Liquidation Map data available in this view':''; this.status.hidden = !(empty||missingMarks||loading)||!this.shown; this.primitive.update(); });
             } else
                 this.subscription.update(start, end, this.settings);
         }, 150);

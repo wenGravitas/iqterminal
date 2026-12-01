@@ -173,3 +173,18 @@ test('overlapping live viewport movement does not starve an admitted page',async
   expect(h.batches.some(b=>b.payload&&!b.payload.historyLoading&&b.payload.columns.length===2)).toBe(true);
  }finally{h.service.dispose();}
 });
+
+test('column capacity compacts repeated stock locally while preserving the first removal',async()=>{
+ const {service,client}=setup();let requests=0;
+ const cell={low:50000,high:50100,quantity:1,side:'long',venue:'hyperliquid',kind:'observed',scenario:'reported',leverage:null,quote:'USD',nativePrice:50050,modelVersion:'test',riskVersion:'reported'};
+ vi.stubGlobal('fetch',vi.fn(async(input:string)=>{
+  requests++;const u=new URL(input,'http://localhost'),after=Number(u.searchParams.get('after')),end=Math.min(2100,after+256);
+  return new Response(JSON.stringify({version:1,historyVersion:2,semantics:'conditional-exposure',from:at,to:at+60000,resolution:60000,priceWidth:100,head:3000,next:end<2100?end:null,sources:[],asOf:Date.now(),columns:Array.from({length:end-after},(_,i)=>({...column(at+after+i),validUntil:at+after+i+1,cells:after+i===1100?[]:[cell]}))}));
+ }));
+ try{
+  const result=await(service as any).read({...client(at,at+60000),settings:mapSettings({resolution:60000,lookback:60000})});
+  expect(requests).toBe(9);expect(result.priceWidth).toBe(100);expect(result.columns.length).toBeLessThan(2048);
+  expect(result.columns.find((c:any)=>c.availableAt===at+1100)?.cells).toEqual([]);
+  expect(result.columns.find((c:any)=>c.availableAt===at+1101)?.cells).toHaveLength(1);
+ }finally{service.dispose();}
+});

@@ -147,3 +147,16 @@ export function freshProfile(column:MapColumn|undefined,now=Date.now()):MapColum
     const cells=column.cells.filter(c=>{const expiry=Math.min(c.freshUntil??column.availableAt+120000,c.markSourceTime===undefined?Infinity:Math.min(c.markSourceTime,c.markReceivedAt??c.markSourceTime)+15000);if(now>=expiry)return false;until=Math.min(until,expiry);return true;});
     const value={...column,cells};profileCache.set(column,{from:now,until,value});return value;
 }
+
+/** Completed windows replace provisional geometry, including locally compacted
+ * snapshots. Partial pages retain admitted history; exact-time revisions win. */
+export function mergeMapColumns(previous:MapColumn[],payload:MapPayload):MapColumn[]{
+    const incoming=new Map(payload.columns.map(column=>[column.availableAt,column]));
+    const retained=new Map(previous.filter(column=>payload.historyLoading||column.availableAt<payload.from||column.availableAt>=payload.to||
+        (incoming.has(column.availableAt)&&column.revision>incoming.get(column.availableAt)!.revision)).map(column=>[column.availableAt,column]));
+    for(const column of payload.columns){
+        const old=retained.get(column.availableAt);
+        if(!old||column.revision>=old.revision)retained.set(column.availableAt,{...column,resolution:payload.resolution});
+    }
+    return [...retained.values()].sort((a,b)=>a.availableAt-b.availableAt).slice(-2048);
+}

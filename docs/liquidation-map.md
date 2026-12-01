@@ -165,7 +165,7 @@ live-edge movements can retain correctly timestamped data without starving reads
 The existing retirement boundaries, source proofs, revision precedence, request
 limits, 32 MiB cache and 100,000-cell transfer limit remain in force.
 
-Validation uses Node 22.22.0 / pnpm 10.18.1: 25 focused model/service tests pass,
+Validation uses Node 22.22.0 / pnpm 10.18.1: 27 focused model/service tests pass,
 including stalled later pages, ACK backpressure, independent consumers, late
 viewport results, recent-first acquisition and errors after partial admission.
 The new stalled-page browser regression fails against the previous service/view
@@ -179,3 +179,12 @@ zero cells. It fails identically against the previous service/view, which correc
 shows "No Liquidation Map data available in this view"; its assertion was not
 changed to conceal that baseline failure. Long-history completion and current
 source freshness are separate from first-page rendering.
+
+Repeated identical stock snapshots are also compacted when the column limit is
+reached, before attempting another network acquisition or coarsening price bins.
+A 2,100-column regression completes in nine pages at the original price grouping
+and retains the first empty/removal boundary and subsequent reappearance.
+
+Completed windows replace provisional columns inside their validated range, so
+locally compacted geometry does not accumulate obsolete intermediate snapshots.
+Adjacent coverage and newer exact-time revisions remain retained.

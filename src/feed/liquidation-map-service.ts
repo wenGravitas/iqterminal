@@ -146,10 +146,10 @@ export class LiquidationMapService {
                 const bytes=this.boundaryHistory?columnBytes(column):JSON.stringify(column).length*2;
                 retainedBytes+=bytes-(sizesByColumn.get(column.availableAt)??0);cellCount+=column.cells.length-(old?.cells.length??0);
                 columns.set(column.availableAt,column);sizesByColumn.set(column.availableAt,bytes);
-                while(retainedBytes+stringBytes+cellBytes>(this.boundaryHistory?MAX_RESIDENT_BYTES:MAX_PAYLOAD_BYTES)-65536||cellCount>MAX_CELLS){
+                while(retainedBytes+stringBytes+cellBytes>(this.boundaryHistory?MAX_RESIDENT_BYTES:MAX_PAYLOAD_BYTES)-65536||cellCount>MAX_CELLS||columns.size>2048){
                     if(this.boundaryHistory){
                         const compact=compactMapColumns([...columns.values()],resolution);
-                        if(compact.length<columns.size){columns.clear();sizesByColumn.clear();cellPool.clear();cellBytes=0;retainedBytes=0;cellCount=0;for(const row of compact){intern(row);const size=columnBytes(row);columns.set(row.availableAt,row);sizesByColumn.set(row.availableAt,size);retainedBytes+=size;cellCount+=row.cells.length;}if(retainedBytes+stringBytes+cellBytes<MAX_RESIDENT_BYTES-65536&&cellCount<=MAX_CELLS)break;}
+                        if(compact.length<columns.size){columns.clear();sizesByColumn.clear();cellPool.clear();cellBytes=0;retainedBytes=0;cellCount=0;for(const row of compact){intern(row);const size=columnBytes(row);columns.set(row.availableAt,row);sizesByColumn.set(row.availableAt,size);retainedBytes+=size;cellCount+=row.cells.length;}if(retainedBytes+stringBytes+cellBytes<MAX_RESIDENT_BYTES-65536&&cellCount<=MAX_CELLS&&columns.size<=2048)break;}
                     }
                     if(!this.boundaryHistory||activeWidth*2>10000)throw new MapCapacity('Liquidation Map retained tile budget');
                     activeWidth*=2;retainedBytes=0;cellCount=0;sizesByColumn.clear();cellPool.clear();cellBytes=0;
