@@ -1,0 +1,2211 @@
+{
+  "injectedFailure": true,
+  "kind": "real-Pi-production-build-staging",
+  "firstMs": 16243,
+  "completeMs": 16243,
+  "last": {
+    "diagnostics": {
+      "draws": 56,
+      "lastMs": 5.300000004470348,
+      "maxMs": 5.300000004470348,
+      "cells": 70,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 10656.20000000298,
+        "requests": 1,
+        "bytes": 804368,
+        "decodeMs": 19.100000001490116
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796066742857,
+        "to": 1796137387053,
+        "through": 1796137297672,
+        "tiles": 12,
+        "generation": 665
+      }
+    },
+    "status": "Partial recorded history · missing periods remain blank",
+    "prepared": {
+      "complete": true,
+      "through": 1796137297672,
+      "from": 1796066742857,
+      "to": 1796137387053,
+      "tiles": 12
+    },
+    "columns": 0,
+    "memory": 16551886
+  },
+  "initialRequests": 5,
+  "live": {
+    "generation": 666,
+    "through": 1796137298704,
+    "profileAt": 1796137332038,
+    "profileCells": 20,
+    "status": "Partial recorded history · missing periods remain blank",
+    "diagnostics": {
+      "draws": 101,
+      "lastMs": 4.199999995529652,
+      "maxMs": 91,
+      "cells": 3521,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 10656.20000000298,
+        "requests": 1,
+        "bytes": 804368,
+        "decodeMs": 19.100000001490116
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796066742857,
+        "to": 1796137391856,
+        "through": 1796137298704,
+        "tiles": 13,
+        "generation": 666
+      }
+    }
+  },
+  "requests": 10,
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/manifest?from=1796064000000&to=1796140800000&priceFrom=51200&priceTo=76800&resolution=60000&priceWidth=100",
+      "status": 502,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 249,
+        "responseBodySize": 39,
+        "responseHeadersSize": 80
+      },
+      "requestTiming": {
+        "startTime": 1796137311552.254,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": -1,
+        "responseStart": 9.097,
+        "responseEnd": 22.67
+      }
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 248,
+        "responseBodySize": 1814,
+        "responseHeadersSize": 298
+      },
+      "requestTiming": {
+        "startTime": 1796137313542.1392,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.572,
+        "responseStart": 879.205,
+        "responseEnd": 889.337
+      },
+      "timing": "upstream;dur=877.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 248,
+        "responseBodySize": 1809,
+        "responseHeadersSize": 298
+      },
+      "requestTiming": {
+        "startTime": 1796137316435.7422,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.65,
+        "responseStart": 739.365,
+        "responseEnd": 746.208
+      },
+      "timing": "upstream;dur=737.4"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/manifest?from=1796064000000&to=1796140800000&priceFrom=51200&priceTo=76800&resolution=60000&priceWidth=100",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 249,
+        "responseBodySize": 27604,
+        "responseHeadersSize": 405
+      },
+      "requestTiming": {
+        "startTime": 1796137316439.899,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.522,
+        "responseStart": 5586.702,
+        "responseEnd": 5597.197
+      },
+      "timing": "heatmap-manifest;dur=117.18, upstream;dur=5585.0"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=dfd770c906c3c623394ef27d6488426b174700af345dfd6f64460e0af8ccd55d,650f198380c0a6ce59f0d048c482532b91c86852c75ac26e950e5888001fa960,15100778f528026c39d689f530793c80f009c6411c1821b23962ded47e947b70,4a54f879ecc8f068bc16d9daad61a22c75cc8cf565e97d338fd366886420681e,c49ed6a5b24b0ee7f779de246c9971419d8f93183b95752ca3fa1746a72cdd1d,ce5cee6b54bde5ea01ca6f01c02fc48a3eaf547b7b861e4b16987a141bd9ffc2,3fffeecc0e35e5ae3f2450d14fd167543ebd408283c63b10f20d86f1cacdbbad,087b9ace38a5e30c09d56591b13ea43ec1eccaa4240774c21d77492ee9b3298a,b84600d3eae4e7f528448d4f39752dba804153c70499dfdd4b448428a403d35d,c287f52a879b3598f2f1fb99f433be19b0f85ef5c2b26e04605c9fbedf718306,5439bd0cf08b7b105820ac255f9c851d731be40267df22fbf29c7bfcf8c39fcc,a51175a4fb482378b59c50cea051ae6c9a5f18d1aa5b5f148f83f762d0963a2a",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 246,
+        "responseBodySize": 269081,
+        "responseHeadersSize": 398
+      },
+      "requestTiming": {
+        "startTime": 1796137322042.569,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.972,
+        "responseStart": 1151.742,
+        "responseEnd": 4905.039
+      },
+      "timing": "heatmap-batch;dur=0.99, upstream;dur=1149.7"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=665&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 245,
+        "responseBodySize": 224,
+        "responseHeadersSize": 273
+      },
+      "requestTiming": {
+        "startTime": 1796137329125.488,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 4.262,
+        "responseStart": 344.665,
+        "responseEnd": 384.218
+      },
+      "timing": "upstream;dur=336.2"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 248,
+        "responseBodySize": 2880,
+        "responseHeadersSize": 298
+      },
+      "requestTiming": {
+        "startTime": 1796137329107.041,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 15.316,
+        "responseStart": 916.269,
+        "responseEnd": 938.814
+      },
+      "timing": "upstream;dur=896.8"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v1/liquidation-map/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 248,
+        "responseBodySize": 2970,
+        "responseHeadersSize": 298
+      },
+      "requestTiming": {
+        "startTime": 1796137332038.788,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 1.687,
+        "responseStart": 682.536,
+        "responseEnd": 689.887
+      },
+      "timing": "upstream;dur=679.5"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/edge?dataset=btc-conservative-heatmap-r1&after=665&resolution=60000&priceWidth=100&priceFrom=51200&priceTo=76800",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 245,
+        "responseBodySize": 2114,
+        "responseHeadersSize": 274
+      },
+      "requestTiming": {
+        "startTime": 1796137332039.7441,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 3.095,
+        "responseStart": 983.282,
+        "responseEnd": 990.957
+      },
+      "timing": "upstream;dur=978.7"
+    },
+    {
+      "url": "http://127.0.0.1:4188/market-data/v2/liquidation-map/batch?tiles=9ec62c82ed3c7dd4bf1f42b5a13029a926092fd8541166335753af6951fdebb3",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 246,
+        "responseBodySize": 746,
+        "responseHeadersSize": 395
+      },
+      "requestTiming": {
+        "startTime": 1796137333050.4402,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 1.039,
+        "responseStart": 1816.073,
+        "responseEnd": 1831.352
+      },
+      "timing": "heatmap-batch;dur=0.50, upstream;dur=1813.5"
+    }
+  ],
+  "samples": [
+    {
+      "ms": 616,
+      "diagnostics": {
+        "draws": 1,
+        "lastMs": 1.7000000029802322,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Loading Liquidation Map history…",
+      "columns": 0,
+      "memory": 13161494
+    },
+    {
+      "ms": 724,
+      "diagnostics": {
+        "draws": 2,
+        "lastMs": 0.4000000059604645,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13537811
+    },
+    {
+      "ms": 830,
+      "diagnostics": {
+        "draws": 2,
+        "lastMs": 0.4000000059604645,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13554643
+    },
+    {
+      "ms": 937,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13760283
+    },
+    {
+      "ms": 1042,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13775559
+    },
+    {
+      "ms": 1150,
+      "diagnostics": {
+        "draws": 3,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13797556
+    },
+    {
+      "ms": 1264,
+      "diagnostics": {
+        "draws": 4,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13976380
+    },
+    {
+      "ms": 1368,
+      "diagnostics": {
+        "draws": 4,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13992708
+    },
+    {
+      "ms": 1472,
+      "diagnostics": {
+        "draws": 5,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14193648
+    },
+    {
+      "ms": 1576,
+      "diagnostics": {
+        "draws": 5,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14194528
+    },
+    {
+      "ms": 1682,
+      "diagnostics": {
+        "draws": 5,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14241287
+    },
+    {
+      "ms": 1787,
+      "diagnostics": {
+        "draws": 6,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14414411
+    },
+    {
+      "ms": 1893,
+      "diagnostics": {
+        "draws": 6,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14430747
+    },
+    {
+      "ms": 1999,
+      "diagnostics": {
+        "draws": 7,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14650931
+    },
+    {
+      "ms": 2105,
+      "diagnostics": {
+        "draws": 7,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14667267
+    },
+    {
+      "ms": 2210,
+      "diagnostics": {
+        "draws": 7,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14688065
+    },
+    {
+      "ms": 2326,
+      "diagnostics": {
+        "draws": 8,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14863473
+    },
+    {
+      "ms": 2431,
+      "diagnostics": {
+        "draws": 8,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14879809
+    },
+    {
+      "ms": 2540,
+      "diagnostics": {
+        "draws": 8,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14905229
+    },
+    {
+      "ms": 2648,
+      "diagnostics": {
+        "draws": 9,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15132877
+    },
+    {
+      "ms": 2753,
+      "diagnostics": {
+        "draws": 9,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15148173
+    },
+    {
+      "ms": 2859,
+      "diagnostics": {
+        "draws": 9,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15174289
+    },
+    {
+      "ms": 2965,
+      "diagnostics": {
+        "draws": 9,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15189573
+    },
+    {
+      "ms": 3071,
+      "diagnostics": {
+        "draws": 10,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15386625
+    },
+    {
+      "ms": 3178,
+      "diagnostics": {
+        "draws": 10,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15416430
+    },
+    {
+      "ms": 3284,
+      "diagnostics": {
+        "draws": 10,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15433062
+    },
+    {
+      "ms": 3389,
+      "diagnostics": {
+        "draws": 10,
+        "lastMs": 0.3999999985098839,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15451222
+    },
+    {
+      "ms": 3498,
+      "diagnostics": {
+        "draws": 12,
+        "lastMs": 0.8000000044703484,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 12949022
+    },
+    {
+      "ms": 3604,
+      "diagnostics": {
+        "draws": 12,
+        "lastMs": 0.8000000044703484,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 12965290
+    },
+    {
+      "ms": 3710,
+      "diagnostics": {
+        "draws": 13,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13146138
+    },
+    {
+      "ms": 3815,
+      "diagnostics": {
+        "draws": 13,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13161262
+    },
+    {
+      "ms": 3925,
+      "diagnostics": {
+        "draws": 13,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13177534
+    },
+    {
+      "ms": 4030,
+      "diagnostics": {
+        "draws": 14,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13380398
+    },
+    {
+      "ms": 4142,
+      "diagnostics": {
+        "draws": 14,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13407612
+    },
+    {
+      "ms": 4246,
+      "diagnostics": {
+        "draws": 14,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13441912
+    },
+    {
+      "ms": 4354,
+      "diagnostics": {
+        "draws": 15,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13605944
+    },
+    {
+      "ms": 4459,
+      "diagnostics": {
+        "draws": 15,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13630400
+    },
+    {
+      "ms": 4564,
+      "diagnostics": {
+        "draws": 16,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13829160
+    },
+    {
+      "ms": 4670,
+      "diagnostics": {
+        "draws": 16,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13856244
+    },
+    {
+      "ms": 4774,
+      "diagnostics": {
+        "draws": 16,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13871368
+    },
+    {
+      "ms": 4883,
+      "diagnostics": {
+        "draws": 17,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14012756
+    },
+    {
+      "ms": 4988,
+      "diagnostics": {
+        "draws": 17,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14027880
+    },
+    {
+      "ms": 5092,
+      "diagnostics": {
+        "draws": 17,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14044056
+    },
+    {
+      "ms": 5197,
+      "diagnostics": {
+        "draws": 18,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14189053
+    },
+    {
+      "ms": 5307,
+      "diagnostics": {
+        "draws": 18,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14205229
+    },
+    {
+      "ms": 5412,
+      "diagnostics": {
+        "draws": 18,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14220353
+    },
+    {
+      "ms": 5516,
+      "diagnostics": {
+        "draws": 19,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14373301
+    },
+    {
+      "ms": 5622,
+      "diagnostics": {
+        "draws": 19,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14400309
+    },
+    {
+      "ms": 5729,
+      "diagnostics": {
+        "draws": 20,
+        "lastMs": 0.9000000059604645,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14553445
+    },
+    {
+      "ms": 5834,
+      "diagnostics": {
+        "draws": 20,
+        "lastMs": 0.9000000059604645,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14568569
+    },
+    {
+      "ms": 5938,
+      "diagnostics": {
+        "draws": 20,
+        "lastMs": 0.9000000059604645,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14584713
+    },
+    {
+      "ms": 6043,
+      "diagnostics": {
+        "draws": 20,
+        "lastMs": 0.9000000059604645,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14599837
+    },
+    {
+      "ms": 6152,
+      "diagnostics": {
+        "draws": 20,
+        "lastMs": 0.9000000059604645,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14620566
+    },
+    {
+      "ms": 6259,
+      "diagnostics": {
+        "draws": 21,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14756442
+    },
+    {
+      "ms": 6363,
+      "diagnostics": {
+        "draws": 21,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14771566
+    },
+    {
+      "ms": 6469,
+      "diagnostics": {
+        "draws": 22,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14923782
+    },
+    {
+      "ms": 6574,
+      "diagnostics": {
+        "draws": 22,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14939926
+    },
+    {
+      "ms": 6678,
+      "diagnostics": {
+        "draws": 22,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 14965766
+    },
+    {
+      "ms": 6785,
+      "diagnostics": {
+        "draws": 23,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15109786
+    },
+    {
+      "ms": 6890,
+      "diagnostics": {
+        "draws": 23,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15125930
+    },
+    {
+      "ms": 6995,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15263550
+    },
+    {
+      "ms": 7099,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15278674
+    },
+    {
+      "ms": 7206,
+      "diagnostics": {
+        "draws": 24,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15300347
+    },
+    {
+      "ms": 7322,
+      "diagnostics": {
+        "draws": 25,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15447511
+    },
+    {
+      "ms": 7428,
+      "diagnostics": {
+        "draws": 25,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15463655
+    },
+    {
+      "ms": 7533,
+      "diagnostics": {
+        "draws": 26,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15616599
+    },
+    {
+      "ms": 7639,
+      "diagnostics": {
+        "draws": 26,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15642255
+    },
+    {
+      "ms": 7744,
+      "diagnostics": {
+        "draws": 26,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15679503
+    },
+    {
+      "ms": 7848,
+      "diagnostics": {
+        "draws": 27,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15822699
+    },
+    {
+      "ms": 7953,
+      "diagnostics": {
+        "draws": 27,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15838579
+    },
+    {
+      "ms": 8063,
+      "diagnostics": {
+        "draws": 28,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15976007
+    },
+    {
+      "ms": 8170,
+      "diagnostics": {
+        "draws": 28,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 15996324
+    },
+    {
+      "ms": 8275,
+      "diagnostics": {
+        "draws": 28,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 16025556
+    },
+    {
+      "ms": 8380,
+      "diagnostics": {
+        "draws": 29,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 12937236
+    },
+    {
+      "ms": 8485,
+      "diagnostics": {
+        "draws": 29,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 12961596
+    },
+    {
+      "ms": 8592,
+      "diagnostics": {
+        "draws": 29,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 12976456
+    },
+    {
+      "ms": 8700,
+      "diagnostics": {
+        "draws": 30,
+        "lastMs": 0,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13128672
+    },
+    {
+      "ms": 8806,
+      "diagnostics": {
+        "draws": 30,
+        "lastMs": 0,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13144552
+    },
+    {
+      "ms": 8917,
+      "diagnostics": {
+        "draws": 31,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13286532
+    },
+    {
+      "ms": 9023,
+      "diagnostics": {
+        "draws": 31,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13301392
+    },
+    {
+      "ms": 9131,
+      "diagnostics": {
+        "draws": 31,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13317272
+    },
+    {
+      "ms": 9244,
+      "diagnostics": {
+        "draws": 32,
+        "lastMs": 1.2999999970197678,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13460982
+    },
+    {
+      "ms": 9350,
+      "diagnostics": {
+        "draws": 32,
+        "lastMs": 1.2999999970197678,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13475842
+    },
+    {
+      "ms": 9455,
+      "diagnostics": {
+        "draws": 32,
+        "lastMs": 1.2999999970197678,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13491722
+    },
+    {
+      "ms": 9560,
+      "diagnostics": {
+        "draws": 33,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13637374
+    },
+    {
+      "ms": 9664,
+      "diagnostics": {
+        "draws": 33,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13663790
+    },
+    {
+      "ms": 9768,
+      "diagnostics": {
+        "draws": 33,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 12964414
+    },
+    {
+      "ms": 9875,
+      "diagnostics": {
+        "draws": 33,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 12979274
+    },
+    {
+      "ms": 9979,
+      "diagnostics": {
+        "draws": 34,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13121338
+    },
+    {
+      "ms": 10083,
+      "diagnostics": {
+        "draws": 34,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13137218
+    },
+    {
+      "ms": 10187,
+      "diagnostics": {
+        "draws": 34,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13157662
+    },
+    {
+      "ms": 10293,
+      "diagnostics": {
+        "draws": 35,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13296554
+    },
+    {
+      "ms": 10397,
+      "diagnostics": {
+        "draws": 35,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13312434
+    },
+    {
+      "ms": 10502,
+      "diagnostics": {
+        "draws": 36,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13458078
+    },
+    {
+      "ms": 10607,
+      "diagnostics": {
+        "draws": 36,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13472938
+    },
+    {
+      "ms": 10711,
+      "diagnostics": {
+        "draws": 36,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13499378
+    },
+    {
+      "ms": 10815,
+      "diagnostics": {
+        "draws": 37,
+        "lastMs": 0.8999999985098839,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13636726
+    },
+    {
+      "ms": 10920,
+      "diagnostics": {
+        "draws": 37,
+        "lastMs": 0.8999999985098839,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13652606
+    },
+    {
+      "ms": 11024,
+      "diagnostics": {
+        "draws": 37,
+        "lastMs": 0.8999999985098839,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13667466
+    },
+    {
+      "ms": 11128,
+      "diagnostics": {
+        "draws": 38,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 12979870
+    },
+    {
+      "ms": 11233,
+      "diagnostics": {
+        "draws": 38,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13001324
+    },
+    {
+      "ms": 11345,
+      "diagnostics": {
+        "draws": 38,
+        "lastMs": 0.20000000298023224,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13022396
+    },
+    {
+      "ms": 11450,
+      "diagnostics": {
+        "draws": 39,
+        "lastMs": 0.29999999701976776,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13168080
+    },
+    {
+      "ms": 11555,
+      "diagnostics": {
+        "draws": 39,
+        "lastMs": 0.29999999701976776,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13184000
+    },
+    {
+      "ms": 11662,
+      "diagnostics": {
+        "draws": 40,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13338504
+    },
+    {
+      "ms": 11767,
+      "diagnostics": {
+        "draws": 40,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13354384
+    },
+    {
+      "ms": 11873,
+      "diagnostics": {
+        "draws": 40,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13369244
+    },
+    {
+      "ms": 11977,
+      "diagnostics": {
+        "draws": 40,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13384104
+    },
+    {
+      "ms": 12082,
+      "diagnostics": {
+        "draws": 41,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13519464
+    },
+    {
+      "ms": 12187,
+      "diagnostics": {
+        "draws": 41,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13540874
+    },
+    {
+      "ms": 12292,
+      "diagnostics": {
+        "draws": 41,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13555734
+    },
+    {
+      "ms": 12396,
+      "diagnostics": {
+        "draws": 41,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13570594
+    },
+    {
+      "ms": 12500,
+      "diagnostics": {
+        "draws": 41,
+        "lastMs": 0.09999999403953552,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13585454
+    },
+    {
+      "ms": 12605,
+      "diagnostics": {
+        "draws": 42,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13733594
+    },
+    {
+      "ms": 12710,
+      "diagnostics": {
+        "draws": 43,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13112222
+    },
+    {
+      "ms": 12817,
+      "diagnostics": {
+        "draws": 44,
+        "lastMs": 0,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13264694
+    },
+    {
+      "ms": 12923,
+      "diagnostics": {
+        "draws": 44,
+        "lastMs": 0,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13279554
+    },
+    {
+      "ms": 13029,
+      "diagnostics": {
+        "draws": 44,
+        "lastMs": 0,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13295350
+    },
+    {
+      "ms": 13134,
+      "diagnostics": {
+        "draws": 45,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13427142
+    },
+    {
+      "ms": 13239,
+      "diagnostics": {
+        "draws": 45,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13449212
+    },
+    {
+      "ms": 13346,
+      "diagnostics": {
+        "draws": 45,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13464072
+    },
+    {
+      "ms": 13452,
+      "diagnostics": {
+        "draws": 46,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13604148
+    },
+    {
+      "ms": 13556,
+      "diagnostics": {
+        "draws": 46,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13619944
+    },
+    {
+      "ms": 13662,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13766840
+    },
+    {
+      "ms": 13768,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13781700
+    },
+    {
+      "ms": 13874,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13797496
+    },
+    {
+      "ms": 13983,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13042244
+    },
+    {
+      "ms": 14088,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13057104
+    },
+    {
+      "ms": 14197,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13077542
+    },
+    {
+      "ms": 14306,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13092402
+    },
+    {
+      "ms": 14420,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13107262
+    },
+    {
+      "ms": 14526,
+      "diagnostics": {
+        "draws": 47,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13122122
+    },
+    {
+      "ms": 14645,
+      "diagnostics": {
+        "draws": 48,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13264446
+    },
+    {
+      "ms": 14770,
+      "diagnostics": {
+        "draws": 49,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13401822
+    },
+    {
+      "ms": 14876,
+      "diagnostics": {
+        "draws": 49,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13416682
+    },
+    {
+      "ms": 14984,
+      "diagnostics": {
+        "draws": 49,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13432478
+    },
+    {
+      "ms": 15092,
+      "diagnostics": {
+        "draws": 49,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13447338
+    },
+    {
+      "ms": 15197,
+      "diagnostics": {
+        "draws": 49,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13467727
+    },
+    {
+      "ms": 15312,
+      "diagnostics": {
+        "draws": 49,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 1.7000000029802322,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13482587
+    },
+    {
+      "ms": 15456,
+      "diagnostics": {
+        "draws": 51,
+        "lastMs": 0.19999999552965164,
+        "maxMs": 2.399999998509884,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13754647
+    },
+    {
+      "ms": 15577,
+      "diagnostics": {
+        "draws": 53,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 2.399999998509884,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13181103
+    },
+    {
+      "ms": 15696,
+      "diagnostics": {
+        "draws": 53,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 2.399999998509884,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13207339
+    },
+    {
+      "ms": 15809,
+      "diagnostics": {
+        "draws": 53,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 2.399999998509884,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13222199
+    },
+    {
+      "ms": 15932,
+      "diagnostics": {
+        "draws": 53,
+        "lastMs": 0.30000000447034836,
+        "maxMs": 2.399999998509884,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13237059
+    },
+    {
+      "ms": 16067,
+      "diagnostics": {
+        "draws": 55,
+        "lastMs": 0.10000000149011612,
+        "maxMs": 2.399999998509884,
+        "cells": 0,
+        "columns": 0
+      },
+      "status": "Could not load data. Retrying…",
+      "columns": 0,
+      "memory": 13503023
+    },
+    {
+      "ms": 16243,
+      "diagnostics": {
+        "draws": 56,
+        "lastMs": 5.300000004470348,
+        "maxMs": 5.300000004470348,
+        "cells": 70,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 10656.20000000298,
+          "requests": 1,
+          "bytes": 804368,
+          "decodeMs": 19.100000001490116
+        },
+        "prepared": {
+          "complete": true,
+          "from": 1796066742857,
+          "to": 1796137387053,
+          "through": 1796137297672,
+          "tiles": 12,
+          "generation": 665
+        }
+      },
+      "status": "Partial recorded history · missing periods remain blank",
+      "prepared": {
+        "complete": true,
+        "through": 1796137297672,
+        "from": 1796066742857,
+        "to": 1796137387053,
+        "tiles": 12
+      },
+      "columns": 0,
+      "memory": 16551886
+    }
+  ]
+}

@@ -6,6 +6,8 @@ test('production build real staging historical paint baseline',async({page})=>{
  test.skip(process.env.IQ_HEATMAP_REAL!=='1','Requires explicit real-service selection');
  const candidate=process.env.IQ_HEATMAP_CANDIDATE==='1',live=process.env.IQ_HEATMAP_LIVE==='1',artifact=process.env.IQ_HEATMAP_ARTIFACT??(live?'candidate-live':candidate?'candidate':'baseline');
  if(!/^[a-z0-9-]+$/.test(artifact))throw Error('Invalid artifact name');
+ const injectedFailure=process.env.IQ_HEATMAP_FAIL_ONCE==='1';let injected=false;
+ if(injectedFailure)await page.route('**/v2/liquidation-map/manifest?**',async route=>{if(!injected){injected=true;await route.fulfill({status:502,contentType:'application/json',body:JSON.stringify({error:'Explicit browser recovery fixture'})});}else await route.continue();});
  const responses:any[]=[];page.on('response',async r=>{if(r.url().includes('/liquidation-map/')){const sizes=await r.request().sizes().catch(()=>undefined);responses.push({url:r.url(),status:r.status(),sizes,requestTiming:r.request().timing(),timing:r.headers()['server-timing']});}});
  await page.goto('/');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.diagnostics().bars>20),{},{timeout:60000});
  const panel=page.locator('.candle-panel').first();
@@ -24,7 +26,7 @@ test('production build real staging historical paint baseline',async({page})=>{
   try{await page.waitForFunction(g=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p?.liquidationMapView;return v?.tileView?.manifest.generation>g&&v.primitive.profile!==undefined;},generation,{timeout:45000});}catch(error){liveError=String(error);}
   liveResult=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView;return{generation:v.tileView.manifest.generation,through:v.tileView.manifest.through,profileAt:v.primitive.profile?.availableAt,profileCells:v.primitive.profile?.cells.length,status:v.status.textContent,diagnostics:v.diagnostics()};});
  }
- const result={liveError,kind:'real-Pi-production-build-staging',firstMs,completeMs,last,initialRequests,live:liveResult,requests:responses.length,responses,samples};
+ const result={injectedFailure,liveError,kind:'real-Pi-production-build-staging',firstMs,completeMs,last,initialRequests,live:liveResult,requests:responses.length,responses,samples};
  await writeFile(`artifacts/liquidation-heatmap-r1/${artifact}-real.json`,JSON.stringify(result,null,2));await page.screenshot({path:`artifacts/liquidation-heatmap-r1/${artifact}-real.png`});
  console.log(JSON.stringify({firstMs,completeMs,last,live:liveResult,requests:responses.length}));expect(firstMs).toBeDefined();expect(completeMs).toBeDefined();expect(liveError).toBeUndefined();
 });

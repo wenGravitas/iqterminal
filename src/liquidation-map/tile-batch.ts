@@ -1,5 +1,7 @@
 /** Transport only: each member remains an independently verified IHM1 tile. */
 export class HeatmapRevisionExpired extends Error {}
+export class HeatmapTransportUnavailable extends Error {}
+export function heatmapHttpError(message:string,status:number){return status>=500||status===429||status===408?new HeatmapTransportUnavailable(message):new Error(message);}
 export interface BatchMember {hash:string;bytes:number}
 async function bounded(stream:ReadableStream<Uint8Array>,maximum:number,signal:AbortSignal){
  const reader=stream.getReader(),chunks:Uint8Array[]=[];let size=0;
@@ -12,7 +14,7 @@ export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],
  if(!refs.length||refs.length>16||new Set(refs.map(r=>r.hash)).size!==refs.length||refs.some(r=>!/^[a-f0-9]{64}$/.test(r.hash)||!Number.isSafeInteger(r.bytes)||r.bytes<24||r.bytes>8*1024*1024)||refs.reduce((n,r)=>n+r.bytes,0)>32*1024*1024)throw Error('Invalid heatmap batch references');
  const response=await fetcher.call(globalThis,'/market-data/v2/liquidation-map/batch?tiles='+refs.map(r=>r.hash).join(','),{signal});
  if(response.status===404)throw new HeatmapRevisionExpired('Prepared tile revision expired');
- if(!response.ok)throw Error(`Prepared heatmap batch unavailable (${response.status})`);
+ if(!response.ok)throw heatmapHttpError(`Prepared heatmap batch unavailable (${response.status})`,response.status);
  if(!response.headers.get('content-type')?.startsWith('application/vnd.iq.heatmap-batch-v1')||!response.body)throw Error('Invalid heatmap batch response');
  const bytes=await bounded(response.body,8*1024*1024+8192,signal);if(bytes.length<24)throw Error('Truncated heatmap batch');
  const header=new DataView(bytes.buffer),offset=header.getUint32(16,true);

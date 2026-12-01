@@ -1,3 +1,4 @@
+import{heatmapHttpError}from'./tile-batch';
 import{readHeatmapJson}from'./tile-json';
 import{HistoryScheduler}from'../feed/history-scheduler';
 import{HeatmapRevisionExpired,HeatmapTileCache,type CachedTile,type TileReference}from'./tile-cache';
@@ -37,7 +38,7 @@ export class HeatmapTileClient {
   return this.scheduler.read('heatmap-manifest:'+key,'heatmap',signal,async shared=>{
    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(new DOMException('Heatmap manifest deadline','TimeoutError')),10000),combined=AbortSignal.any([shared,abort.signal]);
    try{
-    const r=await this.fetcher.call(globalThis,'/market-data/v2/liquidation-map/manifest?'+key,{signal:combined});if(!r.ok)throw Error(`Prepared heatmap history unavailable (${r.status})`);
+    const r=await this.fetcher.call(globalThis,'/market-data/v2/liquidation-map/manifest?'+key,{signal:combined});if(!r.ok)throw heatmapHttpError(`Prepared heatmap history unavailable (${r.status})`,r.status);
     const reader=r.body?.getReader();if(!reader)throw Error('Missing heatmap manifest body');const chunks:Uint8Array[]=[];let size=0;
     const cancel=()=>void reader.cancel(combined.reason).catch(()=>{});combined.addEventListener('abort',cancel,{once:true});
     try{for(;;){combined.throwIfAborted();const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.length;if(size>2*1024*1024){await reader.cancel();throw Error('Heatmap manifest capacity');}chunks.push(chunk.value);}}

@@ -1,3 +1,4 @@
+import{HeatmapTransportUnavailable}from'../src/liquidation-map/tile-batch';
 import{test,expect,vi,afterEach}from'vitest';
 import{LiquidationHeatmapService}from'../src/feed/liquidation-heatmap-service';
 import{HeatmapTileClient,type HeatmapViewData}from'../src/liquidation-map/tile-client';import{mapSettings,type MapBatch}from'../src/liquidation-map/model';
@@ -5,7 +6,7 @@ afterEach(()=>vi.useRealTimers());
 const viewport={priceFrom:0,priceTo:1000,width:1000,height:600},settings=mapSettings({priceWidth:5});
 const data=(generation=1):HeatmapViewData=>({manifest:{version:1,dataset:'test',modelVersion:'v4',generation,sourceHead:generation,through:60000,from:0,to:3840000,resolution:60000,priceWidth:5,timeSemantics:'exact-stock-runs',tiles:[],qualityStates:[],coverage:[],scenarioCatalog:[]},tiles:[],requested:{from:1000,to:60000,...viewport},complete:true,metrics:{elapsedMs:0,requests:0,bytes:0,decodeMs:0}});
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
-function setup(){vi.useFakeTimers();const events:MapBatch[]=[],tiles=new HeatmapTileClient(),read=vi.spyOn(tiles,'read').mockResolvedValue(data()),edge=vi.spyOn(tiles,'edge').mockResolvedValue(data(2)),fetcher=vi.fn(async()=>new Response(JSON.stringify({version:1,modelVersion:'v4',asOf:60000,sources:[]}))),service=new LiquidationHeatmapService(e=>events.push(e),tiles,()=>60000,fetcher as typeof fetch);return{events,tiles,read,edge,fetcher,service};}
+function setup(now=()=>60000){vi.useFakeTimers();const events:MapBatch[]=[],tiles=new HeatmapTileClient(),read=vi.spyOn(tiles,'read').mockResolvedValue(data()),edge=vi.spyOn(tiles,'edge').mockResolvedValue(data(2)),fetcher=vi.fn(async()=>new Response(JSON.stringify({version:1,modelVersion:'v4',asOf:60000,sources:[]}))),service=new LiquidationHeatmapService(e=>events.push(e),tiles,now,fetcher as typeof fetch);return{events,tiles,read,edge,fetcher,service};}
 test('profile and edge share ACK backpressure without losing either update; disposal removes poll timers',async()=>{
  const{service,events,read,edge,fetcher}=setup();service.subscribe('a',1000,60000,settings,viewport);await flush();expect(events).toHaveLength(1);
  await vi.advanceTimersByTimeAsync(2000);expect(edge).toHaveBeenCalledTimes(1);expect(fetcher).toHaveBeenCalledTimes(1);expect(events).toHaveLength(1);
@@ -20,4 +21,14 @@ test('a final consumer disposal aborts a stalled profile body and permits clean 
  const{service,fetcher}=setup();let cancelled=0;fetcher.mockImplementation(async()=>new Response(new ReadableStream({cancel(){cancelled++;}})));
  service.subscribe('a',1000,60000,settings,viewport);await flush();await vi.advanceTimersByTimeAsync(2000);service.unsubscribe('a');await flush();expect(cancelled).toBe(1);expect(vi.getTimerCount()).toBe(0);
  fetcher.mockImplementation(async()=>new Response(JSON.stringify({version:1,modelVersion:'v4',asOf:60000,sources:[]})));service.subscribe('b',1000,60000,settings,viewport);await flush();await vi.advanceTimersByTimeAsync(2000);expect(fetcher).toHaveBeenCalledTimes(2);service.dispose();
+});
+
+test('initial transient failure retries with a bounded budget and recovers without a new subscription',async()=>{
+ let now=60000;const{service,read,events}=setup(()=>now);read.mockRejectedValueOnce(new HeatmapTransportUnavailable('History unavailable (502)'));
+ service.subscribe('a',1000,60000,settings,viewport);await flush();expect(events[0].error).toMatch(/retrying/);service.ack('a');now+=2000;await vi.advanceTimersByTimeAsync(2000);service.ack('a');expect(read).toHaveBeenCalledTimes(2);expect(events.some(e=>e.tileView?.complete)).toBe(true);service.dispose();expect(vi.getTimerCount()).toBe(0);
+});
+test('persistent transport failure exhausts retries; integrity failures and same-grid settings do not restart work',async()=>{
+ let now=60000;const{service,read}=setup(()=>now);read.mockRejectedValue(new HeatmapTransportUnavailable('History unavailable (503)'));service.subscribe('a',1000,60000,settings,viewport);await flush();
+ for(let i=0;i<10;i++){now+=2000;await vi.advanceTimersByTimeAsync(2000);service.ack('a');}expect(read).toHaveBeenCalledTimes(3);service.subscribe('a',1000,60000,{...settings,opacity:.2},viewport);await flush();expect(read).toHaveBeenCalledTimes(3);
+ service.unsubscribe('a');read.mockRejectedValue(Error('Heatmap tile integrity mismatch'));service.subscribe('b',1000,60000,settings,viewport);await flush();now+=10000;await vi.advanceTimersByTimeAsync(10000);expect(read).toHaveBeenCalledTimes(4);service.dispose();expect(vi.getTimerCount()).toBe(0);
 });
