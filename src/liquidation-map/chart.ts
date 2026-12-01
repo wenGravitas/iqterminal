@@ -88,7 +88,7 @@ export class LiquidationMapPrimitive implements IPrimitive {
         const priceRange = rc.priceScale.priceRange();
         const rowPixels = Math.abs(rc.priceScale.priceToY(priceRange.min + s.priceWidth) - rc.priceScale.priceToY(priceRange.min));
         const factor = Number.isFinite(rowPixels) && rowPixels > 0 ? Math.max(1, 2 ** Math.ceil(Math.log2(2 / rowPixels))) : 1;
-        const displayWidth = s.priceWidth * factor;
+        const displayWidth = s.priceWidth * (this.tileView ? 1 : factor);
         this.displayPriceWidth = displayWidth;
         const visible = this.columns.filter((c,index) => c.availableAt < to && mapColumnEnd(c,this.columns[index+1],s.resolution) >= from);
         const key = JSON.stringify([s.venues, s.longs, s.shorts, s.observed, s.estimated, s.leverage, s.includeUnknownLeverage, s.units, this.quote, displayWidth]);
@@ -164,7 +164,7 @@ export class LiquidationMapPrimitive implements IPrimitive {
             ctx.textAlign = 'right';
             if (profileColumn)
                 ctx.fillText(`${new Date(profileColumn.availableAt).toISOString().slice(11, 19)} · ${s.units === 'BTC' ? 'BTC' : this.quote}`, rc.plotWidth * d, 12 * d);
-            ctx.fillText(!profile.size?'No fresh selected exposure':s.fixedMaximum?'Fixed intensity / profile scale':'Visible-price auto scale',rc.plotWidth*d,23*d);
+            ctx.fillText(!profile.size?'No fresh selected exposure':s.fixedMaximum?'Fixed intensity / profile scale':this.tileView?'Stable heatmap scale · profile scales to view':'Visible-price auto scale',rc.plotWidth*d,23*d);
             ctx.globalAlpha = s.opacity;
             for (const [price, amount] of profile) {
                 if (amount < s.minimum)

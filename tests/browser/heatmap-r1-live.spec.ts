@@ -29,4 +29,5 @@ test('production build real staging historical paint baseline',async({page})=>{
  const result={injectedFailure,liveError,kind:'real-Pi-production-build-staging',firstMs,completeMs,last,initialRequests,live:liveResult,requests:responses.length,responses,samples};
  await writeFile(`artifacts/liquidation-heatmap-r1/${artifact}-real.json`,JSON.stringify(result,null,2));await page.screenshot({path:`artifacts/liquidation-heatmap-r1/${artifact}-real.png`});
  console.log(JSON.stringify({firstMs,completeMs,last,live:liveResult,requests:responses.length}));expect(firstMs).toBeDefined();expect(completeMs).toBeDefined();expect(liveError).toBeUndefined();
+ if(live){expect(responses.filter(r=>r.url.includes('/v2/liquidation-map/manifest?'))).toHaveLength(injectedFailure?2:1);expect(responses.some(r=>r.url.includes('/v2/liquidation-map/edge?')&&r.status===200)).toBe(true);}
 });

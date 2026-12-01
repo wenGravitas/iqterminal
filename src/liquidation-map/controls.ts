@@ -3,7 +3,7 @@ export class MapControls {
     sources: MapSourceStatus[] = [];
     readonly dialog = document.createElement('dialog');
     private abort = new AbortController();
-    constructor(host: HTMLElement, private change: (s: MapSettings) => void) { this.dialog.className = 'indicator-settings footprint-settings-dialog'; this.dialog.setAttribute('aria-label', 'Liquidation Map settings'); host.append(this.dialog); }
+    constructor(host: HTMLElement, private change: (s: MapSettings) => void, private preparedHistory=false) { this.dialog.className = 'indicator-settings footprint-settings-dialog'; this.dialog.setAttribute('aria-label', 'Liquidation Map settings'); host.append(this.dialog); }
     open(value: unknown) {
         const s = mapSettings(value);
         this.dialog.replaceChildren();
@@ -34,9 +34,9 @@ export class MapControls {
         for (const [key, label] of [['longs', 'Long exposure'], ['shorts', 'Short exposure'], ['observed', 'Observed positions'], ['estimated', 'Model estimates'], ['includeUnknownLeverage', 'Unclassified observed leverage'], ['profile', 'Right-side latest stock profile'], ['profileCrosshair', 'Profile follows crosshair'], ['labels', 'Cell labels']] as const)
             field(key, label, s[key]);
         for (const [key, label] of [['priceWidth', 'Price grouping (native quote)'], ['resolution', 'Time resolution (ms)'], ['lookback', 'Lookback (ms)'], ['minimum', 'Minimum exposure'], ['opacity', 'Opacity'], ['intensity', 'Intensity'], ['fixedMaximum', 'Fixed colour maximum (0 = automatic)']] as const)
-            field(key, label, String(s[key]));
+            if(key!=='lookback'||!this.preparedHistory)field(key, key==='fixedMaximum'&&this.preparedHistory?'Colour maximum (0 = stable scale)':label, String(s[key]));
         const note = document.createElement('p');
-        note.textContent = 'Conditional exposure. Observed coverage is a subset. Model scenarios are uncalibrated; cross margin and unknown collateral remain unresolved. Base display is BTC; cross-quote prices retain native venue basis.';
+        note.textContent = (this.preparedHistory?'History follows the visible chart range. Detail adjusts as you zoom. ':'')+'Conditional exposure. Observed coverage is a subset. Model scenarios are uncalibrated; cross margin and unknown collateral remain unresolved. Base display is BTC; cross-quote prices retain native venue basis.';
         note.style.fontSize = '10px';
         fields.append(note);
         const units = document.createElement('select');
@@ -55,9 +55,9 @@ export class MapControls {
         for (const [name, leverage, lookback] of [['Swing', [3, 5, 10], 24 * 3600000], ['Scalping', [25, 50, 100], 3600000]] as const) {
             const b = document.createElement('button');
             b.type = 'button';
-            b.textContent = name;
+            b.textContent = this.preparedHistory?`${name} scenarios`:name;
             b.onclick = () => { for (const l of [3, 5, 10, 25, 50, 100])
-                inputs.get('leverage:' + l)!.checked = (leverage as readonly number[]).includes(l); inputs.get('lookback')!.value = String(lookback); };
+                inputs.get('leverage:' + l)!.checked = (leverage as readonly number[]).includes(l); const history=inputs.get('lookback');if(history)history.value = String(lookback); };
             fields.append(b);
         }
         const status = document.createElement('div');

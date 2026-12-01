@@ -7,6 +7,14 @@ test('native quote valuation excludes a different quote, base view retains expli
 test('empty source and leverage selections persist without reverting to defaults', () => { expect(mapSettings({ venues: [], leverage: [] })).toMatchObject({ venues: [], leverage: [] }); });
 import { vi } from 'vitest';
 import { LiquidationMapPrimitive,spectrum } from '../src/liquidation-map/chart';
+test('prepared tile inspection retains its exact price band below two screen pixels',()=>{
+ const p=new LiquidationMapPrimitive();p.settings=mapSettings({priceWidth:25,profile:false});
+ p.tileView={tiles:[],manifest:{scenarioCatalog:[]}} as any;
+ const ctx={save(){},restore(){},beginPath(){},rect(){},clip(){},fill(){},fillText(){},translate(){}} as any;
+ const rc={dpr:1,plotWidth:500,plotHeight:100,theme:{axisText:'#aaa'},timeScale:{visibleRange:()=>({from:0,to:20}),barSpacing:7,indexToX:(i:number)=>i*7},dataLayer:{length:21,indexToTimeFloat:(i:number)=>i*60,timeToIndexFloat:(t:number)=>t/60},priceScale:{priceRange:()=>({min:0,max:100000}),priceToY:(price:number)=>(100000-price)/1000}} as any;
+ p.draw(ctx,rc);expect(p.displayPriceWidth).toBe(25);
+ p.tileView=undefined;p.draw(ctx,rc);expect(p.displayPriceWidth).toBeGreaterThan(25);p.detached();
+});
 test('resident horizontal navigation reuses native geometry and zoom invalidates it', () => { class Path {
     rect = vi.fn();
 } vi.stubGlobal('Path2D', Path); try {
