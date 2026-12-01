@@ -6,7 +6,7 @@ test('production build real staging historical paint baseline',async({page})=>{
  test.skip(process.env.IQ_HEATMAP_REAL!=='1','Requires explicit real-service selection');
  const candidate=process.env.IQ_HEATMAP_CANDIDATE==='1',live=process.env.IQ_HEATMAP_LIVE==='1',artifact=process.env.IQ_HEATMAP_ARTIFACT??(live?'candidate-live':candidate?'candidate':'baseline');
  if(!/^[a-z0-9-]+$/.test(artifact))throw Error('Invalid artifact name');
- const responses:any[]=[];page.on('response',async r=>{if(r.url().includes('/liquidation-map/')){const sizes=await r.request().sizes().catch(()=>undefined);responses.push({url:r.url(),status:r.status(),sizes,timing:r.headers()['server-timing']});}});
+ const responses:any[]=[];page.on('response',async r=>{if(r.url().includes('/liquidation-map/')){const sizes=await r.request().sizes().catch(()=>undefined);responses.push({url:r.url(),status:r.status(),sizes,requestTiming:r.request().timing(),timing:r.headers()['server-timing']});}});
  await page.goto('/');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.diagnostics().bars>20),{},{timeout:60000});
  const panel=page.locator('.candle-panel').first();
  const selects=panel.locator('select');for(let i=0;i<await selects.count();i++){if(await selects.nth(i).locator('option[value="5m"]').count()){await selects.nth(i).selectOption('5m');break;}}

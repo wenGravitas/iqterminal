@@ -12,6 +12,7 @@ import { createStagingStaticServer, matchStagingRoute, stagingUpstreams } from '
 import stagingProxyRoutes from './staging-proxy-routes.json' with { type: 'json' };
 
 const routes = [
+  { path: '/market-data/v2/liquidation-map', upstream: 'wallHistory', pool: 'heatmap', timeoutMs: 1000 },
   { path: '/market-data/v1/stream', upstream: 'current', pool: 'none', timeoutMs: 1000, websocket: true },
   { path: '/market-data/v1/health', upstream: 'current', pool: 'current', timeoutMs: 1000 },
   { path: '/market-data/v2/history/walls', upstream: 'wallHistory', pool: 'history', timeoutMs: 1000 },
@@ -56,8 +57,10 @@ async function fixture(maxProxyBodyBytes,localAccountHandler) {
     upgrades.push(request.url);
     socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   });
+  const heatmapSockets=new Set();let heatmapActive=0,heatmapPeak=0;
   const wall = createHttpServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://upstream');
+    if(url.pathname==='/v2/liquidation-map/test'){heatmapSockets.add(request.socket.remotePort);heatmapPeak=Math.max(heatmapPeak,++heatmapActive);setTimeout(()=>{heatmapActive--;response.end('prepared');},20);return;}
     if (url.pathname === '/v2/history/walls') {
       response.writeHead(200, { 'content-type': 'application/octet-stream' });
       response.write('first'); setTimeout(() => response.end('second'), 20); return;
@@ -70,7 +73,7 @@ async function fixture(maxProxyBodyBytes,localAccountHandler) {
     upstreams: { current: `http://127.0.0.1:${liveAddress.port}`, history: `http://127.0.0.1:${wallAddress.port}`,
       wallHistory: `http://127.0.0.1:${wallAddress.port}`, liquidationStream: `http://127.0.0.1:${liveAddress.port}` }, port: 0, maxProxyBodyBytes,localAccountHandler });
   const address = await listening(server);
-  return { root, dist, server, live, wall, upgrades, upgradedSockets, origins, get liveRequests() { return liveRequests; }, base: `http://127.0.0.1:${address.port}` };
+  return { heatmapSockets,get heatmapPeak(){return heatmapPeak;},root, dist, server, live, wall, upgrades, upgradedSockets, origins, get liveRequests() { return liveRequests; }, base: `http://127.0.0.1:${address.port}` };
 }
 
 test('static output serves SPA routes, immutable compressed assets, revalidation, and release metadata', async t => {
@@ -172,6 +175,7 @@ test('server and Pi route presets stay loopback-only and retain separate live/hi
 
 test('production manifest routes current, wall, history, liquidations, and watch requests to their intended lanes', () => {
   const route = path => matchStagingRoute(path, stagingProxyRoutes);
+  assert.equal(route('/market-data/v2/liquidation-map/manifest').pool,'heatmap');
   assert.equal(route('/market-data/v1/stream').upstream, 'current');
   assert.equal(route('/market-data/v1/level-watches/stream').upstream, 'watch');
   assert.equal(route('/market-data/v1/liquidations/stream').upstream, 'liquidationStream');
@@ -196,4 +200,10 @@ test('installed loopback application can attach a narrow handler independently o
 test('only installed local account mode adds a document CSP without enabling inline script or unsafe eval',async t=>{
  const local=await fixture(undefined,(_req,res)=>res.end()),hosted=await fixture();t.after(async()=>{for(const f of [local,hosted]){await close(f.server);await close(f.live);await close(f.wall);rmSync(f.root,{recursive:true,force:true});}});
  const localResponse=await fetch(local.base),policy=localResponse.headers.get('content-security-policy');await localResponse.arrayBuffer();assert.match(policy,/script-src 'self'/);assert.match(policy,/script-src-attr 'none'/);assert.match(policy,/frame-ancestors 'none'/);assert(!/script-src[^;]*'unsafe-inline'/.test(policy));assert(!policy.includes('unsafe-eval'));const hostedResponse=await fetch(hosted.base);assert.equal(hostedResponse.headers.get('content-security-policy'),null);await hostedResponse.arrayBuffer();
+});
+
+test('prepared heatmap proxy reuses sockets and caps independent upstream concurrency at three',async t=>{
+ const f=await fixture();t.after(async()=>{await close(f.server);await close(f.live);await close(f.wall);rmSync(f.root,{recursive:true,force:true});});
+ for(let i=0;i<3;i++)assert.equal(await(await fetch(f.base+'/market-data/v2/liquidation-map/test')).text(),'prepared');assert.equal(f.heatmapSockets.size,1);
+ await Promise.all(Array.from({length:10},async()=>assert.equal(await(await fetch(f.base+'/market-data/v2/liquidation-map/test')).text(),'prepared')));assert.equal(f.heatmapPeak,3);assert.equal(f.heatmapSockets.size,3);
 });
