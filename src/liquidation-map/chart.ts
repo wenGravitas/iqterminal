@@ -2,7 +2,7 @@ import{heatmapColumnAt}from'./tile-projection';
 import {HeatmapTileRenderer} from './tile-renderer';
 import type {HeatmapViewData} from './tile-client';
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
-import { mapSettings, mapColumnAt, mapColumnEnd, freshProfile, type MapColumn, type MapSettings, type MapCell } from './model';
+import { isOiInventory, mapSettings, mapColumnAt, mapColumnEnd, freshProfile, type MapColumn, type MapSettings, type MapCell } from './model';
 export function selectedCells(column: MapColumn, settings: MapSettings, quote: string) { return column.cells.filter(c => settings.venues.includes(c.venue) && (c.side === 'long' ? settings.longs : settings.shorts) && (c.kind === 'observed' ? settings.observed : settings.estimated) && (c.leverage === null ? settings.includeUnknownLeverage : settings.leverage.includes(c.leverage)) && (settings.units === 'BTC' || c.quote === quote&&c.quoteVerified!==false&&(c.venue!=='lighter'||c.quoteVerified===true))); }
 /** Alternative scenarios are averaged, never added as independent stock.
  * Leverage choices carry an equal explicit prior; turnover cases are alternatives. */
@@ -10,14 +10,14 @@ export function exposureRows(column: MapColumn, settings: MapSettings, quote: st
     const cells = selectedCells(column, settings, quote), rows = new Map<number, number>();
     const alternatives = new Map<string, Set<string>>();
     for (const item of column.scenarioCatalog ?? [])
-        if (settings.venues.includes(item.venue) && settings.leverage.includes(item.leverage)) {
+        if (!/^oi-L\d+$/.test(item.id) && settings.venues.includes(item.venue) && settings.leverage.includes(item.leverage)) {
             let set = alternatives.get(item.venue);
             if (!set)
                 alternatives.set(item.venue, set = new Set());
             set.add(item.id);
         }
     for (const c of column.cells)
-        if (c.kind === 'estimated' && settings.venues.includes(c.venue) && c.leverage !== null && settings.leverage.includes(c.leverage)) {
+        if (c.kind === 'estimated' && !isOiInventory(c) && settings.venues.includes(c.venue) && c.leverage !== null && settings.leverage.includes(c.leverage)) {
             const key = c.venue;
             let set = alternatives.get(key);
             if (!set)
@@ -25,7 +25,7 @@ export function exposureRows(column: MapColumn, settings: MapSettings, quote: st
             set.add(c.scenario);
         }
     for (const c of cells) {
-        const divisor = c.kind === 'estimated' ? Math.max(1, alternatives.get(c.venue)?.size ?? 1) : 1;
+        const divisor = c.kind === 'estimated' && !isOiInventory(c) ? Math.max(1, alternatives.get(c.venue)?.size ?? 1) : 1;
         const amount = c.quantity / divisor * (settings.units === 'BTC' ? 1 : c.nativePrice);
         rows.set(c.low, (rows.get(c.low) ?? 0) + amount);
     }
@@ -37,13 +37,13 @@ export function exposureSummary(column: MapColumn, settings: MapSettings, quote:
     for (const [price, value] of rows)
         if (price >= low && price < high)
             mean += value;
-    const cells = selectedCells(column, settings, quote).filter(c => c.low >= low && c.low < high), observed = cells.filter(c => c.kind === 'observed').reduce((n, c) => n + c.quantity * (settings.units === 'BTC' ? 1 : c.nativePrice), 0);
+    const cells = selectedCells(column, settings, quote).filter(c => c.low >= low && c.low < high), observed = cells.filter(c => c.kind === 'observed'||isOiInventory(c)).reduce((n, c) => n + c.quantity * (settings.units === 'BTC' ? 1 : c.nativePrice), 0);
     const totals = new Map<string, number>();
     for (const item of column.scenarioCatalog ?? [])
-        if (settings.venues.includes(item.venue) && settings.leverage.includes(item.leverage))
+        if (!/^oi-L\d+$/.test(item.id) && settings.venues.includes(item.venue) && settings.leverage.includes(item.leverage))
             totals.set(item.id, observed);
     for (const c of cells)
-        if (c.kind === 'estimated')
+        if (c.kind === 'estimated'&&!isOiInventory(c))
             totals.set(c.scenario, (totals.get(c.scenario) ?? observed) + c.quantity * (settings.units === 'BTC' ? 1 : c.nativePrice));
     const values = totals.size ? [...totals.values()] : [observed];
     return { mean, minimum: Math.min(...values), maximum: Math.max(...values), dependence: 'shared-scenario-index across venues', label: 'uncalibrated model-scenario range' };
