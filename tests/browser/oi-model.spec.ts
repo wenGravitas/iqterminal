@@ -16,3 +16,22 @@ test('explicit OI fixture tooltip sums disjoint leverage and labels reconstructi
  const tooltip=panel.getByRole('tooltip');await expect(tooltip).toBeVisible();await expect(tooltip).toContainText('Total 10.0 BTC');await expect(tooltip).toContainText('5x · 3 BTC');await expect(tooltip).toContainText('75x · 7 BTC');await expect(tooltip).toContainText('Historical reconstruction is not evidence of real-time publication.');
  await page.screenshot({path:'artifacts/liquidation-heatmap-r2/fixture-tooltip.png'});
 });
+
+test('OI model selector persists its ladder and display controls',async({page})=>{
+ await page.goto('/?fixture=1');await page.waitForFunction(()=>(window as any).__terminal?.panels.size>0);
+ const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Liquidation Map');
+ await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();
+ const dialog=panel.getByRole('dialog',{name:'Liquidation Map settings'});
+ await dialog.getByLabel('Model type',{exact:true}).selectOption('estimated-oi');
+ await expect(dialog.getByLabel('Lookback (ms)',{exact:true})).toBeHidden();
+ await expect(dialog.getByLabel('75x leverage',{exact:true})).toBeChecked();await expect(dialog.getByLabel('hyperliquid',{exact:true})).toBeDisabled();
+ await dialog.getByLabel('Project current inventory',{exact:true}).uncheck();
+ await page.screenshot({path:'artifacts/liquidation-heatmap-r2/settings-desktop.png'});
+ await dialog.getByRole('button',{name:'Apply',exact:true}).click();
+ const settings=await page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].diagnostics().series.indicators.find((i:any)=>i.definitionId==='native.liquidation-map').settings);
+ expect(settings.model).toBe('estimated-oi');expect(settings.leverage).toEqual([5,10,25,50,75,100]);expect(settings.projectionBars).toBe(6);expect(settings.cumulative).toBe(true);expect(settings.projected).toBe(false);
+ await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();
+ await expect(dialog.getByLabel('75x leverage',{exact:true})).toBeChecked();
+ await page.setViewportSize({width:600,height:720});await page.screenshot({path:'artifacts/liquidation-heatmap-r2/settings-narrow.png'});
+ await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+});

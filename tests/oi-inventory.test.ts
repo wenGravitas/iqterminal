@@ -16,3 +16,22 @@ test('conservative alternatives remain averaged when an independent model is pre
  const c={...column,cells:[...cells,{...base,modelVersion:'conserved-cohorts-v4',scenario:'a0-L5',quantity:12},{...base,modelVersion:'conserved-cohorts-v4',scenario:'a1-L5',quantity:18}]};
  expect(exposureRows(c,mapSettings({leverage:[5,75]}),'USDT').get(90)).toBe(25);
 });
+
+test('stacked profile, visible-range POC and cumulative sides reconcile with selected exposure',async()=>{
+ const {stockProfile}=await import('../src/liquidation-map/chart');
+ const mixed={...column,cells:[...cells,{...base,side:'short' as const,low:110,high:115,quantity:4}]};
+ const settings=mapSettings({leverage:[5,75]});const p=stockProfile(mixed,settings,'USDT',5);
+ expect(p.total).toBe(14);expect(p.rows.reduce((n,r)=>n+r.total,0)).toBe(14);expect(p.poc?.price).toBe(90);
+ expect(p.longCurve.at(-1)?.amount).toBe(10);expect(p.shortCurve.at(-1)?.amount).toBe(4);
+ expect([...p.totals.values()].reduce((a,b)=>a+b,0)).toBe(14);
+ expect(stockProfile(mixed,settings,'USDT',5,100,120).poc?.price).toBe(110);
+ expect(stockProfile(mixed,mapSettings({leverage:[75]}),'USDT',5).total).toBe(7);
+ expect(stockProfile({...mixed,cells:[]},settings,'USDT',5).poc).toBeUndefined();
+});
+
+test('prepared profile dictionary preserves exact quantities and rejects malformed layer indices',async()=>{
+ const {validateHeatmapProfile}=await import('../src/liquidation-map/current-profile');const {low,high,quantity,nativePrice,...identity}=base;
+ const wire={version:1,profileFormat:'dictionary-v1',modelVersion,asOf:0,sources:[],profile:{...column,cells:undefined,dictionary:[identity],values:[low,high,quantity,nativePrice,0]}};
+ const p=validateHeatmapProfile(wire);expect(p.profile?.cells).toEqual([base]);expect((p.profile as any).values).toBeUndefined();
+ expect(()=>validateHeatmapProfile({...wire,profile:{...wire.profile,values:[low,high,quantity,nativePrice,1]}})).toThrow('layer');
+});

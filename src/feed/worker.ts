@@ -1,3 +1,4 @@
+import {LiquidationMapRouter} from './liquidation-map-router';
 import{HeatmapTileSender}from'../liquidation-map/tile-wire';
 import {materializedHeatmapEnabled} from '../liquidation-map/feature';
 import {LiquidationHeatmapService} from './liquidation-heatmap-service';
@@ -47,7 +48,7 @@ import type { OrderWallRequest } from './order-walls';
 import { MINUTE_MS, type TpoMinute } from '../indicators/tpo-engine';
 const scope=self as unknown as DedicatedWorkerGlobalScope;
 const heatmapTileSender=new HeatmapTileSender();
-const liquidationMap=new (materializedHeatmapEnabled?LiquidationHeatmapService:LiquidationMapService)((event:import('../liquidation-map/model').MapBatch)=>{if(event.tileView){const tileWire=heatmapTileSender.pack(event.ids,event.tileView);scope.postMessage({...event,tileView:undefined,tileWire},tileWire.tiles.map(t=>t.buffer));}else if(event.payload){const wire=packMap(event.payload);scope.postMessage({...event,payload:{...event.payload,columns:[],profile:undefined},wire},[wire.values.buffer]);}else scope.postMessage(event);});
+const liquidationMap=new LiquidationMapRouter(materializedHeatmapEnabled,(event:import('../liquidation-map/model').MapBatch)=>{if(event.tileView){const tileWire=heatmapTileSender.pack(event.ids,event.tileView);scope.postMessage({...event,tileView:undefined,tileWire},tileWire.tiles.map(t=>t.buffer));}else if(event.payload){const wire=packMap(event.payload);scope.postMessage({...event,payload:{...event.payload,columns:[],profile:undefined},wire},[wire.values.buffer]);}else scope.postMessage(event);});
 let fixture=false;
 let alignFixtureToNow=false;
 const fixtureOptions = () => ({
@@ -198,7 +199,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='catalogue-load'){catalogue.load();return;}
   if(c.type==='comparison-subscribe'||c.type==='comparison-unsubscribe'||c.type==='comparison-retry'){comparison.command(c);return;}
   if(c.type==='online')comparison.setOnline(c.online);
-  if(c.type==='liquidation-map-subscribe'||c.type==='liquidation-map-update'){if(liquidationMap instanceof LiquidationHeatmapService)liquidationMap.subscribe(c.id,c.from,c.to,c.settings,c.viewport);else liquidationMap.subscribe(c.id,c.from,c.to,c.settings);return;}
+  if(c.type==='liquidation-map-subscribe'||c.type==='liquidation-map-update'){liquidationMap.subscribe(c.id,c.from,c.to,c.settings,c.viewport,c.instrument);return;}
   if(c.type==='liquidation-map-unsubscribe'){heatmapTileSender.release(c.id);liquidationMap.unsubscribe(c.id);return;}
   if(c.type==='liquidation-map-ack'){liquidationMap.ack(c.id);return;}
   if(c.type==='liquidation-subscribe'){liquidations.subscribe(c.id,c.request);return;}

@@ -27,13 +27,17 @@ export class MapControls {
             input.value = value;
             input.step = 'any';
         } row.append(input); fields.append(row); inputs.set(key, input); };
+        const model=document.createElement('select');model.name='model';model.setAttribute('aria-label','Model type');
+        for(const [value,label] of [['conservative','Conservative conditional model'],['estimated-oi','Estimated Liquidations — OI Model'],['observed','Observed positions']]){const option=document.createElement('option');option.value=value;option.textContent=label;model.append(option);}
+        model.value=s.model;const modelRow=document.createElement('label');modelRow.className='indicator-setting-field';const modelCaption=document.createElement('span');modelCaption.textContent='Model type';modelRow.append(modelCaption,model);fields.append(modelRow);
+        const modelNote=document.createElement('p');modelNote.textContent='Estimated OI follows Binance BTCUSDT USD-M only. Shared default: decreasing leverage weights, bar direction, close entry, 0.5% maintenance, proportional OI closure, all surviving ages.';fields.append(modelNote);
         for (const v of MAP_VENUES)
             field('venue:' + v, v, s.venues.includes(v));
-        for (const l of [3, 5, 10, 25, 50, 100])
-            field('leverage:' + l, `${l}x model scenario`, s.leverage.includes(l));
-        for (const [key, label] of [['longs', 'Long exposure'], ['shorts', 'Short exposure'], ['observed', 'Observed positions'], ['estimated', 'Model estimates'], ['includeUnknownLeverage', 'Unclassified observed leverage'], ['profile', 'Right-side latest stock profile'], ['profileCrosshair', 'Profile follows crosshair'], ['labels', 'Cell labels']] as const)
+        for (const l of [3, 5, 10, 25, 50, 75, 100])
+            field('leverage:' + l, `${l}x leverage`, s.leverage.includes(l));
+        for (const [key, label] of [['heatmap','Show heatmap'],['projected','Project current inventory'],['cumulative','Cumulative profile curves'],['poc','Liquidation POC'],['hover','Hover values'],['leverageStrip','Leverage totals'],['stackedProfile','Stack profile by leverage'],['longs', 'Long exposure'], ['shorts', 'Short exposure'], ['observed', 'Observed positions'], ['estimated', 'Model estimates'], ['includeUnknownLeverage', 'Unclassified observed leverage'], ['profile', 'Right-side latest stock profile'], ['profileCrosshair', 'Profile follows crosshair'], ['labels', 'Cell labels']] as const)
             field(key, label, s[key]);
-        for (const [key, label] of [['priceWidth', 'Price grouping (native quote)'], ['resolution', 'Time resolution (ms)'], ['lookback', 'Lookback (ms)'], ['minimum', 'Minimum exposure'], ['opacity', 'Opacity'], ['intensity', 'Intensity'], ['fixedMaximum', 'Fixed colour maximum (0 = automatic)']] as const)
+        for (const [key, label] of [['projectionBars','Projection length (chart bars)'],['priceWidth', 'Price grouping (native quote)'], ['resolution', 'Time resolution (ms)'], ['lookback', 'Lookback (ms)'], ['minimum', 'Minimum exposure'], ['opacity', 'Opacity'], ['intensity', 'Intensity'], ['fixedMaximum', 'Fixed colour maximum (0 = automatic)']] as const)
             if(key!=='lookback'||!this.preparedHistory)field(key, key==='fixedMaximum'&&this.preparedHistory?'Colour maximum':label, String(s[key]));
         const note = document.createElement('p');
         note.textContent = (this.preparedHistory?'History follows the visible chart range. Detail adjusts as you zoom. A colour maximum of 0 keeps heatmap intensity stable. ':'')+'Conditional exposure. Observed coverage is a subset. Model scenarios are uncalibrated; cross margin and unknown collateral remain unresolved. Base display is BTC; cross-quote prices retain native venue basis.';
@@ -56,8 +60,8 @@ export class MapControls {
             const b = document.createElement('button');
             b.type = 'button';
             b.textContent = this.preparedHistory?`${name} scenarios`:name;
-            b.onclick = () => { for (const l of [3, 5, 10, 25, 50, 100])
-                inputs.get('leverage:' + l)!.checked = (leverage as readonly number[]).includes(l); const history=inputs.get('lookback');if(history)history.value = String(lookback); };
+            b.onclick = () => { for (const l of [3, 5, 10, 25, 50, 75, 100])
+                inputs.get('leverage:' + l)!.checked = (leverage as readonly number[]).includes(l)&&!(model.value==='estimated-oi'&&l===3); const history=inputs.get('lookback');if(history)history.value = String(lookback); };
             fields.append(b);
         }
         const status = document.createElement('div');
@@ -69,6 +73,26 @@ export class MapControls {
             status.append(row);
         }
         fields.append(status);
+        let priorModel=s.model;
+        const draftSources=new Map<string,boolean>();
+        const syncModel=(changed=false)=>{
+            const oi=model.value==='estimated-oi';
+            const prepared=this.preparedHistory||oi,lookback=inputs.get('lookback');
+            if(lookback)lookback.closest('label')!.style.display=prepared?'none':'';
+            note.textContent=(prepared?'History follows the visible chart range. Detail adjusts as you zoom. A colour maximum of 0 keeps heatmap intensity stable. ':'')+(oi?'Estimated liquidation-prone inventory; actual leverage, cross-margin collateral and account balances are unobserved.':'Conditional exposure. Observed coverage is a subset. Model scenarios are uncalibrated; cross margin and unknown collateral remain unresolved.')+' Base display is BTC; quote notional uses the anchored liquidation threshold.';
+            if(changed&&oi&&priorModel!=='estimated-oi'){
+                for(const l of [3,5,10,25,50,75,100])inputs.get('leverage:'+l)!.checked=l!==3;
+                for(const key of ['projected','cumulative','poc','leverageStrip','stackedProfile'])inputs.get(key)!.checked=true;
+            }
+            for(const key of [...MAP_VENUES.map(v=>'venue:'+v),'observed','estimated','includeUnknownLeverage','leverage:3']){
+                const input=inputs.get(key)!;
+                if(oi){if(!input.disabled)draftSources.set(key,input.checked);input.checked=key==='venue:binance'||key==='estimated';input.disabled=true;}
+                else if(input.disabled){input.disabled=false;input.checked=draftSources.get(key)??input.checked;}
+            }
+            modelNote.textContent=oi?'Follows the chart: Binance BTCUSDT USD-M perpetual only. Shared default: decreasing leverage weights, bar direction, close entry, 0.5% maintenance, proportional closure, all surviving ages.':'Conservative scenarios are alternatives. Observed positions cover only the selected sources; they are not exchange-wide inventory.';
+            priorModel=model.value as MapSettings['model'];
+        };
+        model.onchange=()=>syncModel(true);syncModel();
         const footer = document.createElement('footer');
         const cancel = document.createElement('button');
         cancel.type = 'button';
@@ -81,7 +105,7 @@ export class MapControls {
         apply.className = 'primary';
         footer.append(apply);
         form.append(footer);
-        form.onsubmit = e => { e.preventDefault(); const next: any = { ...s, units: units.value, venues: MAP_VENUES.filter(v => inputs.get('venue:' + v)!.checked), leverage: [3, 5, 10, 25, 50, 100].filter(l => inputs.get('leverage:' + l)!.checked) }; for (const [key, input] of inputs)
+        form.onsubmit = e => { e.preventDefault(); const next: any = { ...s, model:model.value, units: units.value, venues: MAP_VENUES.filter(v => inputs.get('venue:' + v)!.checked), leverage: [3, 5, 10, 25, 50, 75, 100].filter(l => inputs.get('leverage:' + l)!.checked) }; for (const [key, input] of inputs)
             if (!key.includes(':'))
                 next[key] = input.type === 'checkbox' ? input.checked : Number(input.value); this.change(mapSettings(next)); this.dialog.close(); };
         this.dialog.append(form);
