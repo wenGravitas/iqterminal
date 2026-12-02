@@ -28,7 +28,7 @@ test('UTC TPO letters start at the day boundary and advance left to right', asyn
   await panel.getByRole('button', { name: 'UTC TPO Profile settings', exact: true }).click();
   const dialog = panel.locator('dialog.tpo-settings');
   await dialog.getByLabel('Row ticks (auto or integer)', { exact: true }).fill('800');
-  await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   await page.evaluate(() => {
     const owner = [...(window as any).__terminal.panels.values()][0];
     owner.engine.setRange({ from: owner.engine.barCount - 160, to: owner.engine.barCount - 1 });

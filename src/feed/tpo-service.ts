@@ -89,7 +89,7 @@ export class TpoService {
     this.stats.subscriptions = this.clients.size;
     this.emitStatus(group, 'loading', 'Loading UTC 1-minute profile history…');
     if (group.loaded) void this.ensureModel(group, configKey, settings).then(model => this.emitSnapshot(group!, [id], model));
-    if (!group.loading) {
+    if (!group.loading && !group.loaded) {
       this.marketCommand?.({ type: 'subscribe', id: group.feedId, series: sourceSeries });
       group.loading = this.loadGroup(group).catch(error => {
         if (!group!.disposed) this.emitStatus(group!, 'failed', error instanceof Error ? error.message : 'TPO history unavailable.');
@@ -206,30 +206,38 @@ export class TpoService {
         missing.push(page);
       }
     }
-    let nextPage = 0;
-    const workers = Array.from({ length: Math.min(MAX_PARALLEL_PAGES, missing.length) }, async () => {
-      for (;;) {
-        const page = missing[nextPage++];
-        if (!page || abort.signal.aborted || group.disposed) return;
-        try {
-          let filtered: TpoMinute[];
+    // Fetch newest pages first so useful recent sessions do not wait for 90 days.
+    missing.reverse();
+    const fetchPages = async (batch: typeof pages) => {
+      let nextPage = 0;
+      const workers = Array.from({ length: Math.min(MAX_PARALLEL_PAGES, batch.length) }, async () => {
+        for (;;) {
+          const page = batch[nextPage++];
+          if (!page || abort.signal.aborted || group.disposed) return;
           try {
-            const bars = await this.transport.page(group.series, page.from, page.to, abort.signal);
-            group.pagesFetched++; this.stats.pagesFetched++;
-            filtered = bars.filter(bar => bar.time >= Math.max(coverageFrom, page.from) && bar.time < page.to);
-          } catch (error) {
-            if (abort.signal.aborted) return;
-            group.failures++;
-            const fallback = (page as typeof page & { fallback?: PageCache }).fallback;
-            if (!fallback) return;
-            filtered = fallback.bars.filter(bar => bar.time >= Math.max(coverageFrom, page.from) && bar.time < page.to);
-          }
-          this.mergeRaw(group, filtered);
-          if (page.to <= Math.floor(now / pageMs) * pageMs) cacheWrite.push({ key: page.cacheKey, value: { from: page.from, to: page.to, bars: filtered } });
-        } catch { /* one malformed page cannot abort other bounded page workers */ }
-      }
-    });
-    await Promise.all(workers);
+            let filtered: TpoMinute[];
+            try {
+              const bars = await this.transport.page(group.series, page.from, page.to, abort.signal);
+              group.pagesFetched++; this.stats.pagesFetched++;
+              filtered = bars.filter(bar => bar.time >= Math.max(coverageFrom, page.from) && bar.time < page.to);
+            } catch (error) {
+              if (abort.signal.aborted) return;
+              group.failures++;
+              const fallback = (page as typeof page & { fallback?: PageCache }).fallback;
+              if (!fallback) continue;
+              filtered = fallback.bars.filter(bar => bar.time >= Math.max(coverageFrom, page.from) && bar.time < page.to);
+            }
+            this.mergeRaw(group, filtered);
+            if (page.to <= Math.floor(now / pageMs) * pageMs) cacheWrite.push({ key: page.cacheKey, value: { from: page.from, to: page.to, bars: filtered } });
+          } catch { /* one malformed page cannot abort other bounded page workers */ }
+        }
+      });
+      await Promise.all(workers);
+    };
+    await fetchPages(missing.slice(0, MAX_PARALLEL_PAGES));
+    if (group.disposed || abort.signal.aborted) return;
+    if (missing.length > MAX_PARALLEL_PAGES) this.emitRecentPreview(group);
+    await fetchPages(missing.slice(MAX_PARALLEL_PAGES));
     if (cacheWrite.length && !abort.signal.aborted) await this.cache.putMany(cacheWrite);
     if (group.disposed || abort.signal.aborted) return;
     group.forceRefresh = false;
@@ -252,6 +260,37 @@ export class TpoService {
       if (!client) continue;
       const model = await this.ensureModel(group, client.settingsKey, client.settings);
       this.emitSnapshot(group, [id], model);
+    }
+  }
+
+  /** Provisional profiles only; naked-level conclusions wait for full history. */
+  private emitRecentPreview(group: Group) {
+    const recentFrom = Math.floor((group.coverageTo - MINUTE_MS) / DAY_MS) * DAY_MS - 2 * DAY_MS;
+    const byDay = new Map<number, TpoMinute[]>();
+    let observedMinutes = 0;
+    for (const bar of group.raw.values()) {
+      if (bar.time >= group.coverageFrom && bar.time < group.coverageTo) observedMinutes++;
+      if (bar.time < recentFrom || bar.time >= group.coverageTo) continue;
+      const day = Math.floor(bar.time / DAY_MS) * DAY_MS;
+      const bars = byDay.get(day) ?? []; bars.push(bar); byDay.set(day, bars);
+    }
+    for (const bars of byDay.values()) bars.sort((a, b) => a.time - b.time);
+    const bySettings = new Map<string, TpoSession[]>();
+    for (const id of group.ids) {
+      const client = this.clients.get(id); if (!client || group.disposed) continue;
+      let sessions = bySettings.get(client.settingsKey);
+      if (!sessions) {
+        sessions = [...byDay].sort((a,b)=>a[0]-b[0]).flatMap(([day, bars]) => {
+          const session = calculateTpoSession(day, bars, client.settings, Math.min(group.coverageTo, day + DAY_MS));
+          return session ? [session] : [];
+        });
+        bySettings.set(client.settingsKey, sessions);
+      }
+      if (!sessions.length) continue;
+      const status = this.status(group, 'loading', 'Recent UTC sessions available · loading older 1-minute history; naked levels pending…');
+      status.observedMinutes = observedMinutes;
+      status.missingMinutes = Math.max(0, status.expectedMinutes - status.observedMinutes);
+      this.emit({ type: 'tpo-patch', ids: [id], key: group.key, sessions, nakedLevels: [], status });
     }
   }
 

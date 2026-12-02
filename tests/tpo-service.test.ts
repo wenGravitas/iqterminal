@@ -41,8 +41,8 @@ async function waitForSnapshotCount(events: TpoEvent[], count: number) {
   expect(events.filter(event => event.type === 'tpo-snapshot')).toHaveLength(count);
 }
 async function waitForPatchCount(events: TpoEvent[], count: number) {
-  for (let i = 0; i < 400 && events.filter(event => event.type === 'tpo-patch').length < count; i++) await new Promise(resolve => setTimeout(resolve, 5));
-  expect(events.filter(event => event.type === 'tpo-patch')).toHaveLength(count);
+  for (let i = 0; i < 400 && events.filter(event => event.type === 'tpo-patch' && event.status.state !== 'loading').length < count; i++) await new Promise(resolve => setTimeout(resolve, 5));
+  expect(events.filter(event => event.type === 'tpo-patch' && event.status.state !== 'loading')).toHaveLength(count);
 }
 
 function historicalFixture(now: number) {
@@ -66,6 +66,57 @@ function historicalFixture(now: number) {
 }
 
 describe('TPO worker service', () => {
+  test('adding a client to a ready source reuses its profiles without restarting history', async () => {
+    const events: TpoEvent[] = [], commands: any[] = [];
+    let pages = 0;
+    const service = new TpoService({ cache: new MemoryCache(), emit: event => events.push(event), marketCommand: command=>commands.push(command), transport: {
+      now: () => now, page: async (_series, from) => { pages++; return [candle(from)]; },
+    } });
+    try {
+      service.subscribe('first', { venue: 'binance', market: 'spot', interval: '15m' }, DEFAULT_TPO_SETTINGS);
+      await waitForSnapshot(events); const loadedPages = pages;
+      service.subscribe('second', { venue: 'binance', market: 'spot', interval: '1h' }, DEFAULT_TPO_SETTINGS);
+      expect(commands.filter(command=>command.type==='subscribe')).toHaveLength(1);
+      await waitForSnapshotCount(events, 2);
+      expect(pages).toBe(loadedPages);
+      expect(service.diagnostics().groups).toHaveLength(1);
+    } finally { service.dispose(); }
+  });
+
+  test('draws recent sessions before blocked older pages finish, then replaces provisional coverage', async () => {
+    const events: TpoEvent[] = [], starts: number[] = [];
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const service = new TpoService({ cache: new MemoryCache(), emit: event => events.push(event), transport: {
+      now: () => now,
+      page: async (_series, from, to) => {
+        starts.push(from);
+        if (from < now - 3 * DAY_MS) await gate;
+        const bars = []; for (let time = from; time < to; time += MINUTE_MS) bars.push(candle(time));
+        return bars;
+      },
+    } });
+    try {
+      service.subscribe('progressive', { venue: 'binance', market: 'spot', interval: '15m' }, DEFAULT_TPO_SETTINGS);
+      for (let n=0;n<200&&!events.some(event=>event.type==='tpo-patch'&&event.status.state==='loading');n++) await new Promise(resolve=>setTimeout(resolve,5));
+      const preview = events.find(event=>event.type==='tpo-patch'&&event.status.state==='loading');
+      expect(preview?.type).toBe('tpo-patch'); if (!preview || preview.type!=='tpo-patch') throw Error('Missing recent profile preview');
+      expect(starts.slice(0,3)).toEqual(starts.slice(0,3).sort((a,b)=>b-a));
+      expect(starts[0]).toBeGreaterThan(now-DAY_MS);
+      expect(preview.sessions.some(session=>session.day===Math.floor(now/DAY_MS)*DAY_MS)).toBe(true);
+      expect(preview.nakedLevels).toEqual([]);
+      expect(preview.status.observedMinutes).toBeGreaterThan(0);
+      expect(preview.status.missingMinutes).toBeGreaterThan(0);
+      expect(events.some(event=>event.type==='tpo-snapshot')).toBe(false);
+      release(); await waitForSnapshot(events);
+      const complete = events.find(event=>event.type==='tpo-snapshot');
+      if (!complete || complete.type!=='tpo-snapshot') throw Error('Missing final snapshot');
+      expect(complete.sessions.length).toBeGreaterThan(80);
+      expect(complete.status.missingMinutes).toBe(0);
+      expect(complete.sessions.at(-1)).toEqual(preview.sessions.at(-1));
+    } finally { release(); service.dispose(); }
+  });
+
   test('reuses bounded cached history across reload and only revalidates recent source pages', async () => {
     const cache = new MemoryCache();
     const firstPages: Array<{ market: string; from: number }> = [];
@@ -140,7 +191,7 @@ describe('TPO worker service', () => {
     const feedId = `tpo-feed:${initial.key}`;
     service.marketEvent({ type: 'patch', key: 'next-utc-day', ids: [feedId], candles: [{ t: current, o: 100, h: 102, l: 99, c: 101, v: 0, revision: 1, closed: false }] });
     await waitForPatchCount(events, 1);
-    const updated = events.filter(event => event.type === 'tpo-patch').at(-1)!;
+    const updated = events.filter(event => event.type === 'tpo-patch' && event.status.state !== 'loading').at(-1)!;
     expect(updated.type).toBe('tpo-patch');
     if (updated.type !== 'tpo-patch') throw new Error('expected live patch');
     expect(updated.status.coverageFrom).toBe(initial.status.coverageFrom + DAY_MS);
@@ -178,7 +229,7 @@ describe('TPO worker service', () => {
     const feedId = commands.find(command => command.type === 'subscribe')!.id;
     service.marketEvent({ type: 'patch', key: 'after-disconnect', ids: [feedId], candles: [{ t: current, o: 110, h: 111, l: 109, c: 110, v: 0, revision: 1, closed: false }] });
     await waitForPatchCount(events, 1);
-    const resumed = events.filter(event => event.type === 'tpo-patch').at(-1)!;
+    const resumed = events.filter(event => event.type === 'tpo-patch' && event.status.state !== 'loading').at(-1)!;
     expect(resumed.type).toBe('tpo-patch');
     if (resumed.type !== 'tpo-patch') throw new Error('expected resumed live patch');
     const levelAfter = resumed.nakedLevels.find(level => level.originDay === sourceDay && level.kind === 'POC');
@@ -251,7 +302,7 @@ describe('TPO worker service', () => {
     const bar = fixture.minute(fixture.repairedGap, 1, true);
     service.marketEvent({ type: 'patch', key: 'historical-gap-repair', ids: [feedId], candles: [{ t: bar.time, o: bar.open, h: bar.high, l: bar.low, c: bar.close, v: 0, revision: 1, closed: true }] });
     await waitForPatchCount(events, 1);
-    const updated = events.filter(event => event.type === 'tpo-patch').at(-1)!;
+    const updated = events.filter(event => event.type === 'tpo-patch' && event.status.state !== 'loading').at(-1)!;
     const repaired = updated.type === 'tpo-patch' && updated.nakedLevels.find(level => level.originDay === fixture.sourceProfileDay && level.kind === 'POC');
     expect(repaired).toMatchObject({ state: 'tested', firstTouch: fixture.repairedGap, missingMinutes: 0 });
     service.dispose();
@@ -269,11 +320,11 @@ describe('TPO worker service', () => {
     cache.delayNextWrite();
     service.marketEvent({ type: 'patch', key: 'blocked-live-write', ids: [feedId], candles: [{ t: current, o: 110, h: 200, l: 90, c: 110, v: 0, revision: 1, closed: false }] });
     await cache.nextWriteStarted;
-    const patchCountAtDispose = events.filter(event => event.type === 'tpo-patch').length;
+    const patchCountAtDispose = events.filter(event => event.type === 'tpo-patch' && event.status.state !== 'loading').length;
     service.dispose();
     cache.releaseWrite();
     await new Promise(resolve => setTimeout(resolve, 20));
-    expect(events.filter(event => event.type === 'tpo-patch')).toHaveLength(patchCountAtDispose);
+    expect(events.filter(event => event.type === 'tpo-patch' && event.status.state !== 'loading')).toHaveLength(patchCountAtDispose);
   });
 
   test('a newer live revision cannot be emitted before an older delayed model write', async () => {
@@ -291,7 +342,7 @@ describe('TPO worker service', () => {
     service.marketEvent({ type: 'patch', key: 'newer-live-revision', ids: [feedId], candles: [{ t: current, o: 110, h: 300, l: 80, c: 110, v: 0, revision: 2, closed: false }] });
     cache.releaseWrite();
     await waitForPatchCount(events, 2);
-    const patches = events.filter(event => event.type === 'tpo-patch');
+    const patches = events.filter(event => event.type === 'tpo-patch' && event.status.state !== 'loading');
     const maxProfilePrice = (event: TpoEvent) => event.type === 'tpo-patch'
       ? Math.max(...event.sessions.flatMap(session => session.rows.map(row => (row.firstTick + row.rowTicks) * session.tickSize)))
       : 0;

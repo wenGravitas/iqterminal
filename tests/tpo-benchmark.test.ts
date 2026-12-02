@@ -21,17 +21,21 @@ describe('TPO bounded 90-day worker evidence', () => {
   test('loads 90 UTC days, reuses cached profiles and patches only the developing day', async () => {
     const events: TpoEvent[] = [], cache = new MemoryCache(), commands: any[] = [];
     let pageCalls = 0;
+    let firstProfileAt = 0;
     const transport = { now: () => now, page: async (_series: Series, from: number, to: number) => {
       pageCalls++;
+      await new Promise(resolve => setTimeout(resolve, 2));
       const bars = [];
       for (let time = from; time < to; time += MINUTE_MS) bars.push(candle(time));
       return bars;
     } };
-    const first = new TpoService({ cache, emit: event => events.push(event), marketCommand: command => commands.push(command), transport });
+    const first = new TpoService({ cache, emit: event => { if(event.type==='tpo-patch'&&event.status.state==='loading'&&!firstProfileAt)firstProfileAt=performance.now();events.push(event); }, marketCommand: command => commands.push(command), transport });
     const start = performance.now();
     first.subscribe('ninety-day-pass-1', { venue: 'binance', market: 'spot', interval: '15m' }, DEFAULT_TPO_SETTINGS);
     await waitForSnapshots(events, 1);
     const freshMs = performance.now() - start, firstDiagnostics = first.diagnostics();
+    expect(firstProfileAt).toBeGreaterThan(start);
+    expect(firstProfileAt-start).toBeLessThan(freshMs);
     expect(firstDiagnostics.groups).toHaveLength(1);
     expect(firstDiagnostics.groups[0]!.minutes).toBeGreaterThan(129_000);
     expect(firstDiagnostics.pagesFetched).toBeGreaterThan(100);
@@ -56,7 +60,7 @@ describe('TPO bounded 90-day worker evidence', () => {
     const developing = second.diagnostics();
     expect(developing.profileRecomputes - beforeLivePatch).toBe(1);
     expect(developing.livePatches).toBe(1);
-    console.info(`[TPO 90d local fixture] fresh=${freshMs.toFixed(1)}ms (${firstDiagnostics.pagesFetched} pages, ${firstDiagnostics.profileRecomputes} profile calculations); cached reload=${reloadMs.toFixed(1)}ms (${reloaded.pagesFetched} recent pages, ${reloaded.profileRecomputes} calculations); developing-minute patch=1 profile calculation`);
+    console.info(`[TPO 90d local fixture] first recent profile=${(firstProfileAt-start).toFixed(1)}ms; full history=${freshMs.toFixed(1)}ms (${firstDiagnostics.pagesFetched} pages, ${firstDiagnostics.profileRecomputes} profile calculations); cached reload=${reloadMs.toFixed(1)}ms (${reloaded.pagesFetched} recent pages, ${reloaded.profileRecomputes} calculations); developing-minute patch=1 profile calculation`);
     second.dispose();
   }, 30_000);
 });
