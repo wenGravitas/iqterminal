@@ -100,20 +100,26 @@ export class TradeTickerPanel implements IContentRenderer {
     }
     // Virtualize the 100-row tape; offscreen records remain available on scroll.
     const start=Math.max(0,Math.min(records.length-1,Math.floor(Math.max(0,this.viewport.scrollTop-28)/27)));
-    const end=Math.min(records.length,start+Math.ceil(this.viewport.clientHeight/27)+3),fragment=document.createDocumentFragment();
+    const end=Math.min(records.length,start+Math.ceil(this.viewport.clientHeight/27)+3),nodes:HTMLTableRowElement[]=[];
+    const previousRows=new Map(this.rowPool.map(row=>[row.dataset.executionId,row]));
+    const nextRows:HTMLTableRowElement[]=[];
     const spacer=(height:number)=>{const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=1+this.selection.columns.length;td.style.height=`${height}px`;td.style.padding='0';td.style.border='0';tr.setAttribute('aria-hidden','true');tr.append(td);return tr;};
-    if(start)fragment.append(spacer(start*27));
+    if(start)nodes.push(spacer(start*27));
     records.slice(start,end).forEach((r,index)=>{
       const fresh=!this.tape.paused&&Date.now()-r.receivedAt<500&&!this.pulsed.has(r.execution.executionId)&&pulses<2;
-      let row=this.rowPool[index];if(row)updateTradeRow(row,r,fresh,this.displayZone);else{row=tradeRow(r,fresh,this.displayZone);this.rowPool[index]=row;}this.rowRecords.set(row,r);row.tabIndex=this.focusHover?.executionId===r.execution.executionId||(!this.focusHover&&index===0)?0:-1;showTradeColumns(row,this.selection.columns);
+      let row=previousRows.get(r.execution.executionId);if(row)updateTradeRow(row,r,fresh,this.displayZone);else row=tradeRow(r,fresh,this.displayZone);nextRows.push(row);this.rowRecords.set(row,r);row.tabIndex=this.focusHover?.executionId===r.execution.executionId||(!this.focusHover&&index===0)?0:-1;showTradeColumns(row,this.selection.columns);
       const width=histogramWidth(r,scale.maximum,display);row.style.setProperty('--ticker-bar-width',`${width}%`);
       row.removeAttribute('title');
       row.setAttribute('aria-description','Hover to preview this execution on matching charts. Double-click or press Enter to add a saved native horizontal ray with execution details.');
-      fragment.append(row);
+      nodes.push(row);
       if(fresh){this.pulsed.add(r.execution.executionId);pulses++;}
     });
-    if(end<records.length)fragment.append(spacer((records.length-end)*27));
-    this.tbody.replaceChildren(fragment);
+    if(end<records.length)nodes.push(spacer((records.length-end)*27));
+    // Preserve connected execution nodes: reattachment restarts CSS pulse animations.
+    let cursor=this.tbody.firstChild;
+    for(const node of nodes){if(node===cursor)cursor=cursor.nextSibling;else this.tbody.insertBefore(node,cursor);}
+    while(cursor){const next=cursor.nextSibling;this.tbody.removeChild(cursor);cursor=next;}
+    this.rowPool=nextRows;
     this.pruneHover(records.slice(start,end));
     while(this.pulsed.size>500)this.pulsed.delete(this.pulsed.values().next().value!);
   }

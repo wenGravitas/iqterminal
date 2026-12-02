@@ -179,3 +179,16 @@ test('legacy ticker exposes Retry and retains prints through connection recovery
  await expect.poll(()=>worker.evaluate(()=>(self as any).__tradeFixture.sockets)).toBe(2);await expect(rows).toHaveCount(1);
  await worker.evaluate(()=>(self as any).__tradeFixture.emit(2));await expect(rows).toHaveCount(2);await expect(ticker.locator('.ticker-status')).toContainText('live');
 });
+
+test('completed trade pulses do not restart on idle redraws or new prints',async({page})=>{
+ const worker=await installTradeFixture(page);await addWidget(page,'Trade Ticker');const ticker=page.locator('.trade-ticker');
+ await expect.poll(()=>worker.evaluate(()=>(self as any).__tradeFixture.active)).toBe(1);
+ await worker.evaluate(()=>(self as any).__tradeFixture.emit(10));const row=ticker.locator('[data-execution-id="binance:perpetual:BTCUSDT:agg:1"]');await expect(row).toBeVisible();
+ await row.evaluate(element=>{(window as any).__pulseRow=element;});
+ await expect(row).not.toHaveClass(/trade-pulse/,{timeout:3000});
+ await page.evaluate(()=>{const t=(window as any).__terminal;t.scheduler?.invalidate?.([...t.tickers.values()][0]);[...t.tickers.values()][0].draw();});
+ expect(await row.evaluate(element=>element===(window as any).__pulseRow)).toBe(true);await expect(row).not.toHaveClass(/trade-pulse/);
+ await worker.evaluate(()=>(self as any).__tradeFixture.emit(.01));await expect(ticker.locator('.ticker-row')).toHaveCount(2);
+ expect(await row.evaluate(element=>element===(window as any).__pulseRow)).toBe(true);await expect(row).not.toHaveClass(/trade-pulse/);
+ expect(await row.evaluate(element=>element.getAnimations().filter(a=>(a as CSSAnimation).animationName==='ticker-pulse').length)).toBe(0);
+});

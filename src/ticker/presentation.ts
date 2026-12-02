@@ -13,6 +13,7 @@ export function tradeText(r: ClassifiedTrade) { const e = r.execution; const uni
 export function tradeRow(r: ClassifiedTrade, pulse = false, timezone = 'UTC') {
   const row = document.createElement('tr'); row.className = 'ticker-row';
   row.tabIndex = -1;
+  row.addEventListener('animationend', event => { if(event.target===row&&event.animationName==='ticker-pulse')row.classList.remove('trade-pulse'); });
   for(const id of ['time',...TICKER_COLUMNS.map(col=>col.id)]){const cell=document.createElement('td');cell.dataset.column=id;row.append(cell);}
   updateTradeRow(row,r,pulse,timezone); return row;
 }
