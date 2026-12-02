@@ -62,7 +62,8 @@ export function renderFootprintTotalsTooltip(element: HTMLElement, data: TotalsH
   }
   const previewLimitation = data.deltaFlipUnavailableReason === 'preview-provenance-unknown'
     ? node('div', 'footprint-totals-tooltip-flip', 'Live preview unavailable — coverage provenance is unknown') : null;
+  const dayExtreme = data.dayExtreme ? node('div', 'positioning-tooltip-muted', `UTC day ${data.dayExtreme.high && data.dayExtreme.low ? 'high and low' : data.dayExtreme.high ? 'high' : 'low'} · loaded native candle history`) : null;
   const footer = node('div', 'positioning-tooltip-total positioning-tooltip-muted', `${context.coverage}${context.gapBefore ? ' · gap before' : ''}`);
   const source = node('div', 'positioning-tooltip-muted positioning-tooltip-status', context.source);
-  element.replaceChildren(header, title, rows, ...(flipInfo ? [flipInfo] : previewLimitation ? [previewLimitation] : []), footer, source);
+  element.replaceChildren(header, title, rows, ...(dayExtreme ? [dayExtreme] : []), ...(flipInfo ? [flipInfo] : previewLimitation ? [previewLimitation] : []), footer, source);
 }

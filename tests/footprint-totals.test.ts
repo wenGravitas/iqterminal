@@ -233,3 +233,28 @@ describe('delta flip pulse overlay', () => {
     pane.detached(); expect(pane.needsAnimationFrame).toBe(false);
   });
 });
+
+it('highlights Total Volume by UTC price extremes rather than volume, and can turn it off', () => {
+  const pane = new FootprintTotalsPane('day-extremes');
+  const day = Date.parse('2026-12-02T00:00:00Z') / 1000;
+  pane.setSettings(['volume'], 'btc');
+  pane.setCandles([{ time: day, high: 130, low: 100 }, { time: day + 60, high: 120, low: 80 }, { time: day + 120, high: 110, low: 90 }]);
+  pane.setStats([{ ...stats, time: day, volume: 1 }, { ...stats, time: day + 60, volume: 999 }, { ...stats, time: day + 120, volume: 2 }]);
+  const fills: Array<{ x: number; y: number; color: string }> = [];
+  const ctx: any = { fillStyle: '', save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, moveTo() {}, lineTo() {}, stroke() {}, strokeRect() {}, fillText() {}, measureText: () => ({ width: 5 }),
+    fillRect(x: number, y: number) { fills.push({ x, y, color: this.fillStyle }); } };
+  const rc: any = { dpr: 1, plotWidth: 350, plotHeight: 70, theme: { background: '#111111', axisText: '#eeeeee', upColor: '#55aa66', downColor: '#dd5555' },
+    dataLayer: { timeToIndex: (time: number) => (time - day) / 60 }, timeScale: { barSpacing: 30, indexToX: (index: number) => 180 + index * 30 } };
+  pane.draw(ctx, rc);
+  expect(fills).toContainEqual({ x: 165, y: 31, color: '#55aa66' });
+  expect(fills).toContainEqual({ x: 195, y: 46, color: '#dd5555' });
+  expect(fills.some(cell => cell.x === 225 && ['#55aa66', '#dd5555'].includes(cell.color))).toBe(false);
+  expect(pane.hoverSummary(day, 180, 39)?.dayExtreme).toMatchObject({ high: true, low: false, dayHigh: 130 });
+  pane.setCandles([{ time: day, high: 130, low: 80 }]); fills.length = 0; pane.draw(ctx, rc);
+  expect(fills).toContainEqual({ x: 165, y: 31, color: '#55aa66' });
+  expect(fills).toContainEqual({ x: 165, y: 46, color: '#dd5555' });
+  expect(pane.hoverSummary(day, 180, 39)?.dayExtreme).toMatchObject({ high: true, low: true });
+  pane.setSettings(['volume'], 'btc', false, undefined, false); fills.length = 0; pane.draw(ctx, rc);
+  expect(fills.some(cell => ['#55aa66', '#dd5555'].includes(cell.color))).toBe(false);
+  expect(pane.hoverSummary(day, 180, 39)?.dayExtreme).toBeNull();
+});

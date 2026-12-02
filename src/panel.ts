@@ -3946,7 +3946,7 @@ export class CandlePanel implements IContentRenderer {
     this.engine.addFootprintTotalsPane(instance.instanceId, settings.rows, this.displayFootprintUnits, settings.highlightHighest, {
       enabled: settings.highlightDeltaFlips, target: settings.deltaFlipTarget, lookback: settings.deltaFlipLookback,
       minimumStrength: settings.deltaFlipMinimumStrength, showLivePreview: settings.showDeltaFlipLivePreview,
-    });
+    }, settings.highlightUtcDayExtremes);
   }
 
   // Settings DOM is independent of subscriptions and rendering. Large optional

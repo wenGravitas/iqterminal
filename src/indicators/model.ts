@@ -24,11 +24,11 @@ export const TPO_ID = 'native.tpo';
 export const COMPOSITION_SMA_ID = INDICATOR_COMPOSITION_SMA_ID;
 export const DEFAULT_FOOTPRINT_TOTALS_ROWS = ['volume', 'bidVolume', 'askVolume', 'delta'] as const;
 export const DEFAULT_FOOTPRINT_TOTALS_SETTINGS = {
-  rows: [...DEFAULT_FOOTPRINT_TOTALS_ROWS], highlightHighest: false, highlightDeltaFlips: true,
+  rows: [...DEFAULT_FOOTPRINT_TOTALS_ROWS], highlightHighest: false, highlightUtcDayExtremes: true, highlightDeltaFlips: true,
   deltaFlipTarget: 'delta-cell' as const, deltaFlipLookback: 50, deltaFlipMinimumStrength: 0.25, showDeltaFlipLivePreview: true,
 };
 export type FootprintTotalsSettings = {
-  rows: import('openalgo-charts/profile').FootprintStatRow[]; highlightHighest: boolean;
+  rows: import('openalgo-charts/profile').FootprintStatRow[]; highlightHighest: boolean; highlightUtcDayExtremes: boolean;
   highlightDeltaFlips: boolean; deltaFlipTarget: 'delta-cell' | 'whole-column'; deltaFlipLookback: number;
   deltaFlipMinimumStrength: number; showDeltaFlipLivePreview: boolean;
 };
@@ -44,7 +44,7 @@ export function footprintTotalsSettings(value: unknown): FootprintTotalsSettings
   const minimum = typeof raw.deltaFlipMinimumStrength === 'number' && Number.isFinite(raw.deltaFlipMinimumStrength)
     && raw.deltaFlipMinimumStrength >= 0 ? raw.deltaFlipMinimumStrength : DEFAULT_FOOTPRINT_TOTALS_SETTINGS.deltaFlipMinimumStrength;
   return {
-    rows: rows.length ? rows : [...DEFAULT_FOOTPRINT_TOTALS_ROWS], highlightHighest: raw.highlightHighest === true,
+    rows: rows.length ? rows : [...DEFAULT_FOOTPRINT_TOTALS_ROWS], highlightHighest: raw.highlightHighest === true, highlightUtcDayExtremes: raw.highlightUtcDayExtremes !== false,
     // A missing flag is the legacy saved state. New instances seed the defaults below.
     highlightDeltaFlips: raw.highlightDeltaFlips === true,
     deltaFlipTarget: raw.deltaFlipTarget === 'whole-column' ? 'whole-column' : 'delta-cell',
@@ -154,6 +154,7 @@ export const NATIVE_DEFINITIONS: readonly IndicatorDefinition[] = [
     settingsVersion: 1, defaults: { ...DEFAULT_FOOTPRINT_TOTALS_SETTINGS }, settingsSchema: [
       { key: 'rows', label: 'Statistics rows', kind: 'multi', defaultValue: [...DEFAULT_FOOTPRINT_TOTALS_ROWS] },
       { key: 'highlightHighest', label: 'Highlight highest value in each row', kind: 'boolean', defaultValue: false },
+      { key: 'highlightUtcDayExtremes', label: 'Highlight UTC day high / low', kind: 'boolean', defaultValue: true },
       { key: 'highlightDeltaFlips', label: 'Highlight delta flips', kind: 'boolean', defaultValue: true },
       { key: 'deltaFlipTarget', label: 'Target', kind: 'select', defaultValue: 'delta-cell' },
       { key: 'deltaFlipLookback', label: 'Reference lookback', kind: 'number', defaultValue: 50 },

@@ -1,4 +1,5 @@
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
+import { FootprintDayExtremes } from './footprint-day-extremes';
 import { compactVol, type FootprintBarStats, type FootprintStatRow } from 'openalgo-charts/profile';
 import { blendFootprintTotalsColor, FOOTPRINT_TOTALS_ROW_LABELS, footprintTotalsCellColor, footprintTotalsRowMax, footprintTotalsHighest, footprintTotalsTextColor } from './footprint-totals-style';
 import { createFootprintDeltaFlipAnalyzer, DEFAULT_DELTA_FLIP_LOOKBACK, DEFAULT_DELTA_FLIP_MINIMUM_STRENGTH, MAX_FOOTPRINT_ANALYSIS_SUMMARIES, type DeltaFlipAssessment, type DeltaFlipBaselineCache, type FootprintAnalysisSummary } from './footprint-delta-flips';
@@ -42,6 +43,8 @@ export class FootprintTotalsPane implements IPrimitive {
   private rows: FootprintStatRow[] = ['volume', 'bidVolume', 'askVolume', 'delta'];
   private units: 'btc' | 'usdt' = 'btc';
   private highlightHighest = false;
+  private highlightUtcDayExtremes = true;
+  private dayExtremes = new FootprintDayExtremes();
   private hoverGeometry?: { width: number; labelWidth: number; rowHeight: number; slot: number; columns: Map<number, number> };
   private stats: readonly FootprintBarStats[] = [];
   private analysisSummaries: readonly FootprintAnalysisSummary[] = [];
@@ -100,14 +103,15 @@ export class FootprintTotalsPane implements IPrimitive {
   attached(host: PrimitiveHost) { this.host = host; }
   detached() { this.host = undefined; this.flipPaint = []; this.needsAnimationFrame = false; }
 
-  setSettings(rows: readonly FootprintStatRow[], units: 'btc' | 'usdt', highlightHighest = false, deltaFlip: FootprintDeltaFlipPresentation = DEFAULT_FLIP_PRESENTATION) {
+  setSettings(rows: readonly FootprintStatRow[], units: 'btc' | 'usdt', highlightHighest = false, deltaFlip: FootprintDeltaFlipPresentation = DEFAULT_FLIP_PRESENTATION, highlightUtcDayExtremes = true) {
     const next = rows.filter(row => Object.hasOwn(FOOTPRINT_TOTALS_ROW_LABELS, row)).slice(0, 9);
     const nextFlip = { ...deltaFlip };
     if (JSON.stringify(next) === JSON.stringify(this.rows) && units === this.units && highlightHighest === this.highlightHighest
-      && JSON.stringify(nextFlip) === JSON.stringify(this.deltaFlipSettings)) return;
+      && highlightUtcDayExtremes === this.highlightUtcDayExtremes && JSON.stringify(nextFlip) === JSON.stringify(this.deltaFlipSettings)) return;
     const baselineConfigChanged = units !== this.units || nextFlip.lookback !== this.deltaFlipSettings.lookback;
     const flipConfigChanged = units !== this.units || JSON.stringify(nextFlip) !== JSON.stringify(this.deltaFlipSettings);
     this.rows = [...next]; this.units = units; this.highlightHighest = highlightHighest; this.deltaFlipSettings = nextFlip;
+    this.highlightUtcDayExtremes = highlightUtcDayExtremes;
     if (baselineConfigChanged) this.deltaFlipBaselines.entries.clear();
     if (flipConfigChanged) this.recomputeDeltaFlips(); this.hoverGeometry = undefined; this.host?.requestUpdate();
   }
@@ -177,6 +181,9 @@ export class FootprintTotalsPane implements IPrimitive {
     this.host?.requestUpdate();
   }
 
+  setCandles(bars: readonly { time: number; high: number; low: number }[]) { this.dayExtremes.set(bars); this.host?.requestUpdate(); }
+  patchCandles(bars: readonly { time: number; high: number; low: number }[], retainedFrom: number) { this.dayExtremes.patch(bars, retainedFrom); this.host?.requestUpdate(); }
+
   preferredHeight() { return footprintTotalsPreferredHeight(this.rows.length, this.presentation.rowHeight); }
 
   tooltip(time: number) {
@@ -193,6 +200,7 @@ export class FootprintTotalsPane implements IPrimitive {
     if (!key || center === undefined || !stats || x < center - geometry.slot / 2 || x >= center + geometry.slot / 2) return null;
     const top = PANE_HEADER_HEIGHT + index * geometry.rowHeight;
     return { time, units: this.units, hoveredRow: key, left: center, top, bottom: top + geometry.rowHeight,
+      dayExtreme: this.highlightUtcDayExtremes && key === 'volume' ? this.dayExtremes.at(time) ?? null : null,
       deltaFlip: this.deltaFlips.get(time) ?? null,
       deltaFlipUnavailableReason: this.deltaFlipUnavailable.get(time) ?? null,
       deltaFlipMinimumStrength: this.deltaFlipSettings.minimumStrength,
@@ -200,6 +208,8 @@ export class FootprintTotalsPane implements IPrimitive {
   }
 
   diagnostics() { return { mounted: Boolean(this.host), rows: [...this.rows], units: this.units, highlightHighest: this.highlightHighest,
+    highlightUtcDayExtremes: this.highlightUtcDayExtremes,
+    utcDayExtremes: this.highlightUtcDayExtremes ? this.stats.flatMap(stats => { const mark = this.dayExtremes.at(stats.time); return mark ? [{ time: stats.time, ...mark }] : []; }) : [],
     deltaFlip: { ...this.deltaFlipSettings, summaries: this.analysisSummaries.length, candidates: this.deltaFlips.size, analysisEvaluations: this.analysisEvaluations,
       baselineEvaluations: this.deltaFlipBaselines.evaluations, cachedBaselines: this.deltaFlipBaselines.entries.size,
       highlighted: [...this.deltaFlips.values()].filter(flip => flip.strength !== null && flip.strength >= this.deltaFlipSettings.minimumStrength).length },
@@ -270,6 +280,15 @@ export class FootprintTotalsPane implements IPrimitive {
           background: theme.background, axisText: theme.axisText, buy, sell,
         });
         ctx.fillRect(left, top + dpr, Math.max(0, slot - dpr), Math.max(0, rowHeight * dpr - dpr));
+        const dayExtreme = row === 'volume' && this.highlightUtcDayExtremes ? this.dayExtremes.at(stats.time) : undefined;
+        if (dayExtreme) {
+          const cellHeight = Math.max(0, rowHeight * dpr - dpr), cellWidth = Math.max(0, slot - dpr);
+          const both = dayExtreme.high && dayExtreme.low;
+          if (dayExtreme.high) { ctx.fillStyle = blendFootprintTotalsColor(theme.background, buy, .35); ctx.fillRect(left, top + dpr, cellWidth, both ? cellHeight / 2 : cellHeight); }
+          if (dayExtreme.low) { ctx.fillStyle = blendFootprintTotalsColor(theme.background, sell, .35); ctx.fillRect(left, top + dpr + (both ? cellHeight / 2 : 0), cellWidth, both ? cellHeight / 2 : cellHeight); }
+          if (dayExtreme.high) { ctx.fillStyle = buy; ctx.fillRect(left, top + dpr, cellWidth, Math.min(2 * dpr, cellHeight)); }
+          if (dayExtreme.low) { ctx.fillStyle = sell; ctx.fillRect(left, top + rowHeight * dpr - Math.min(2 * dpr, cellHeight), cellWidth, Math.min(2 * dpr, cellHeight)); }
+        }
         const markFlip = highlightFlip && (this.deltaFlipSettings.target === 'whole-column' || row === 'delta');
         if (markFlip && this.deltaFlipSettings.target === 'delta-cell' && row === 'delta') this.flipPaint.push({ left, top, width: slot, height: rowHeight * dpr, flip: flip!, color: flip!.direction === 'positive' ? buy : sell });
         const flipBorderWidth = markFlip && this.deltaFlipSettings.target === 'delta-cell' && row === 'delta'
@@ -284,7 +303,7 @@ export class FootprintTotalsPane implements IPrimitive {
         }
         // Show values only in full visible candle columns.
         const fontSize = Math.max(11, this.presentation.font) * dpr;
-        ctx.font = `${peak ? '600 ' : ''}${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.font = `${peak || dayExtreme ? '600 ' : ''}${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         if (left >= labelWidth && right <= width && rowHeight >= 9 && ctx.measureText(value).width <= slot - dpr * 3) {
           ctx.fillStyle = textColor;
           ctx.textAlign = 'center';

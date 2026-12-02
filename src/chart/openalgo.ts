@@ -566,7 +566,7 @@ export class OpenAlgoCandleChart {
   }
 
   addFootprintTotalsPane(id: string, rows: readonly FootprintStatRow[], units: FootprintUnits, highlightHighest = false,
-    deltaFlip: FootprintDeltaFlipPresentation = { enabled: false, target: 'delta-cell', lookback: 50, minimumStrength: .25, showLivePreview: true }) {
+    deltaFlip: FootprintDeltaFlipPresentation = { enabled: false, target: 'delta-cell', lookback: 50, minimumStrength: .25, showLivePreview: true }, highlightUtcDayExtremes = true) {
     let view = this.footprintTotalsPanes.get(id);
     const previousDemand = view?.primitive.analysisDemand();
     if (!view) {
@@ -584,9 +584,10 @@ export class OpenAlgoCandleChart {
       // A new pane still needs the current shared stats when the visible
       // footprint slice is unchanged and the refresh can skip recalculation.
       primitive.setStats(this.footprint?.stats() ?? []);
+      primitive.setCandles(this.series.getData());
       primitive.setAnalysisSummaries(this.footprintAnalysisSummaries);
     }
-    view.primitive.setSettings(rows, units, highlightHighest, deltaFlip);
+    view.primitive.setSettings(rows, units, highlightHighest, deltaFlip, highlightUtcDayExtremes);
     this.syncFootprintTotalsPresentation();
     const demand = view.primitive.analysisDemand();
     if (!previousDemand || previousDemand.enabled !== demand.enabled || previousDemand.lookback !== demand.lookback) this.enqueueFootprintRefresh();
@@ -966,6 +967,7 @@ export class OpenAlgoCandleChart {
       });
     } else this.series.setData([]);
     this.candleTimes = bars.map(bar => bar.time);
+    for (const view of this.footprintTotalsPanes.values()) view.primitive.setCandles(bars);
     this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? bars : [], this.dailyVwapInterval);
     for (const view of this.netPositioningPanes.values()) view.primitive.setHostSnapshot(candles.slice(-MAX_BARS));
     if (this.mode === 'candle' || this.nativeFootprintCandles) {
@@ -1141,6 +1143,7 @@ export class OpenAlgoCandleChart {
         this.latestTime = this.latestBar?.time ?? -Infinity;
       }
     }
+    for (const view of this.footprintTotalsPanes.values()) view.primitive.patchCandles(candles.map(toBar), this.candleTimes[0] ?? Infinity);
     if (this.mode === 'footprint' && this.nativeFootprintCandles) {
       if (trim) this.syncNativeFootprintIndex();
       else { this.footprintTimes = this.candleTimes.slice(); this.times = this.footprintTimes; this.footprintSliceKey = ''; this.enqueueFootprintRefresh(); }

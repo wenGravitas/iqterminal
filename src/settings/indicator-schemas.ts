@@ -30,6 +30,7 @@ export const footprintTotalsFields: readonly ChartSettingField[] = [
     ['volume', 'Volume'], ['bidVolume', 'Bid volume'], ['askVolume', 'Ask volume'], ['delta', 'Delta'], ['minDelta', 'Minimum running delta'], ['maxDelta', 'Maximum running delta'], ['deltaPct', 'Delta percentage'], ['cvd', 'Cumulative delta'], ['trades', 'Trades'],
   ].map(([value, label]) => ({ value: value!, label: label! })), validate: value => !Array.isArray(value) || !value.length ? 'Select at least one statistics row.' : undefined }),
   field('highlightHighest', 'Highlight highest value in each row', 'boolean', 'Style', 'render'),
+  field('highlightUtcDayExtremes', 'Highlight UTC day high / low', 'boolean', 'Style', 'render', { tooltip: 'Total Volume cells: green for the first bar at the UTC day high, red for the low. Uses loaded native candle history; updates live.', enabled: values => Array.isArray(values.rows) && values.rows.includes('volume') }),
   field('highlightDeltaFlips', 'Highlight delta flips', 'boolean', 'Style', 'render', { section: 'Delta flip highlight' }),
   field('deltaFlipTarget', 'Delta flip target', 'select', 'Style', 'render', { section: 'Delta flip highlight', options: [{ value: 'delta-cell', label: 'Delta cell' }, { value: 'whole-column', label: 'Whole column' }], enabled: values => values.highlightDeltaFlips === true }),
   field('showDeltaFlipLivePreview', 'Show live preview', 'boolean', 'Style', 'render', { section: 'Delta flip highlight', enabled: values => values.highlightDeltaFlips === true }),
