@@ -1,0 +1,12 @@
+{
+  "sameApi": true,
+  "sets": 0,
+  "fullCalls": 0,
+  "paint": true,
+  "settings": {
+    "length": 20,
+    "lineWidth": 3,
+    "lineStyle": "dashed",
+    "color": "#abcdef"
+  }
+}

@@ -1,3 +1,4 @@
+import { setSettingColor, chooseSetting } from './settings-actions';
 import { instruments } from '../../src/feed/protocol';
 import { listingId, type Listing } from '../../src/market-identity';
 import { savedPanelRecord } from './footer-actions';
@@ -138,7 +139,8 @@ async function placeHorizontalLine(page: Page, panel: Locator, offset = 0) {
 }
 
 test('native drawing placement, IQ settings, templates and instrument scope use one-step history', async ({ page }) => {
-  test.setTimeout(60_000);
+  // The complete workflow now exercises palette/menu interactions rather than assigning colour inputs.
+  test.setTimeout(90_000);
   const errors: string[] = [];
   let mainNavigations = 0;
   page.on('framenavigated', frame => { if (frame === page.mainFrame()) mainNavigations++; });
@@ -243,11 +245,11 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   const defaultTheme = await page.evaluate(panelId => (window as any).__terminal.panels.get(panelId).engine.chart.theme(), panelId);
   await settingsAction.click();
   const defaultSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
-  await expect(defaultSettings.locator('[data-setting-path="style.color"]')).toHaveValue(defaultTheme.lineColor);
-  await expect(defaultSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveValue('1.5');
-  await expect(defaultSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveValue('solid');
-  await expect(defaultSettings.locator('[data-setting-path="text.color"]')).toHaveValue(defaultTheme.lineColor);
-  await expect(defaultSettings.locator('[data-setting-path="text.fontSize"]')).toHaveValue('11');
+  await expect(defaultSettings.locator('[data-setting-path="style.color"]')).toHaveAttribute('data-value', defaultTheme.lineColor);
+  await expect(defaultSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveAttribute('data-value', '1.5');
+  await expect(defaultSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveAttribute('data-value', 'solid');
+  await expect(defaultSettings.locator('[data-setting-path="text.color"]')).toHaveAttribute('data-value', defaultTheme.lineColor);
+  await expect(defaultSettings.locator('[data-setting-path="text.fontSize"]')).toHaveAttribute('data-value', '11');
   await expect(defaultSettings.getByLabel('minutes minimum', { exact: true })).toHaveValue('1');
   await expect(defaultSettings.getByLabel('Hours', { exact: true })).toBeChecked();
   await expect(defaultSettings.locator('[data-setting-path="props.iqterminalLabelState"]')).toHaveValue('unset');
@@ -265,7 +267,7 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await settingsAction.click();
   const widthSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await widthSettings.getByRole('tab', { name: 'Style', exact: true }).click();
-  await widthSettings.locator('[data-setting-path="style.lineWidth"]').fill('2.5');
+  await chooseSetting(widthSettings.locator('[data-setting-path="style.lineWidth"]'),'2.5 px');
   await widthSettings.getByRole('button', { name: 'OK', exact: true }).click();
   const widthEdited = await drawingState(page, panel);
   expect(widthEdited.drawings[0]).toMatchObject({ id: originalId, points: beforeDefaultEditor.drawings[0]?.points, style: { lineWidth: 2.5 } });
@@ -289,9 +291,9 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await settings.getByLabel('Hours', { exact: true }).uncheck();
   await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   const lineColor = settings.locator('[data-setting-path="style.color"]');
-  await lineColor.evaluate((element: HTMLInputElement) => { element.value = '#26a69a'; });
+  await setSettingColor(lineColor,'#26a69a');
   await settings.getByRole('tab', { name: 'Style', exact: true }).click();
-  await settings.locator('[data-setting-path="style.lineStyle"]').selectOption('dashed');
+  await chooseSetting(settings.locator('[data-setting-path="style.lineStyle"]'),'Dashed');
   await page.evaluate(() => { (window as any).__watchCanvasTextValues = ['4H Support']; });
   await settings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(async () => (await drawingState(page, panel)).drawings[0]?.props?.iqterminalLabel).toBe('4H Support');
@@ -300,8 +302,8 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await settingsAction.click();
   const supportSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await expect(supportSettings.locator('[data-setting-path="props.iqterminalAnalysisInterval"]')).toHaveValue('4h');
-  await expect(supportSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveValue('dashed');
-  await expect(supportSettings.locator('[data-setting-path="style.color"]')).toHaveValue('#26a69a');
+  await expect(supportSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveAttribute('data-value', 'dashed');
+  await expect(supportSettings.locator('[data-setting-path="style.color"]')).toHaveAttribute('data-value', '#26a69a');
   await expect(visibleAction).toHaveAttribute('aria-label', 'Hide object');
   await page.screenshot({ path: 'artifacts/drawing-4h-support-properties-1366x768.png' });
   await supportSettings.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -312,11 +314,7 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await settingsAction.click();
   const labelColorSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await labelColorSettings.getByRole('tab', { name: 'Text', exact: true }).click();
-  await labelColorSettings.locator('[data-setting-path="text.color"]').evaluate((element: HTMLInputElement) => {
-    element.value = '#f5f5f5';
-    element.dispatchEvent(new Event('input', { bubbles: true }));
-    element.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await setSettingColor(labelColorSettings.locator('[data-setting-path="text.color"]'),'#f5f5f5');
   await labelColorSettings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(async () => (await drawingState(page, panel)).drawings[0]?.props?.iqterminalLabelTextColorExplicit).toBe(true);
   await expect.poll(() => page.evaluate(() => (window as any).__canvasTextPixels?.some((entry: any) => entry.value === '4H Support' && entry.color === '#f5f5f5' && entry.foregroundPixels >= 4) ?? false)).toBe(true);
@@ -474,11 +472,12 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await objectAction(targetRow, 'settings').click();
   const targetSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await targetSettings.getByRole('tab', { name: 'Style', exact: true }).click();
-  await targetSettings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('unset');
+  await targetSettings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('custom');
   await targetSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await targetSettings.locator('[data-setting-path="props.iqterminalLabel"]').fill('');
+  await targetSettings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('unset');
   await targetSettings.getByRole('tab', { name: 'Style', exact: true }).click();
-  await targetSettings.locator('[data-setting-path="style.color"]').evaluate((element: HTMLInputElement) => { element.value = '#4b5563'; });
+  await setSettingColor(targetSettings.locator('[data-setting-path="style.color"]'),'#4b5563');
   await targetSettings.getByRole('button', { name: 'OK', exact: true }).click();
   expect((await drawingState(page, panel)).drawings.find(item => item.id === targetId)).toMatchObject({ props: { iqterminalLabelState: 'unset', iqterminalLabel: '' }, style: { color: '#4b5563' } });
   await panel.getByRole('button', { name: 'Templates', exact: true }).click();
@@ -520,7 +519,7 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await updateSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await updateSettings.locator('[data-setting-path="props.iqterminalLabel"]').fill('');
   await updateSettings.getByRole('tab', { name: 'Style', exact: true }).click();
-  await updateSettings.locator('[data-setting-path="style.color"]').evaluate((element: HTMLInputElement) => { element.value = '#9aa4af'; });
+  await setSettingColor(updateSettings.locator('[data-setting-path="style.color"]'),'#9aa4af');
   await updateSettings.getByRole('button', { name: 'OK', exact: true }).click();
   await page.evaluate(({ panelId, drawingId }) => {
     const view = (window as any).__terminal.panels.get(panelId);
@@ -645,11 +644,11 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   const restoredDrawingRow = reloadedPanel.locator(`.chart-object-row[data-object-id="drawing:${originalId}"]`);
   await objectAction(restoredDrawingRow, 'settings').click();
   const restoredSettings = reloadedPanel.getByRole('dialog', { name: 'Drawing settings' });
-  await expect(restoredSettings.locator('[data-setting-path="style.color"]')).toHaveValue('#9aa4af');
-  await expect(restoredSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveValue('2.5');
-  await expect(restoredSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveValue('dashed');
-  await expect(restoredSettings.locator('[data-setting-path="text.color"]')).toHaveValue('#f5f5f5');
-  await expect(restoredSettings.locator('[data-setting-path="text.fontSize"]')).toHaveValue('11');
+  await expect(restoredSettings.locator('[data-setting-path="style.color"]')).toHaveAttribute('data-value', '#9aa4af');
+  await expect(restoredSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveAttribute('data-value', '2.5');
+  await expect(restoredSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveAttribute('data-value', 'dashed');
+  await expect(restoredSettings.locator('[data-setting-path="text.color"]')).toHaveAttribute('data-value', '#f5f5f5');
+  await expect(restoredSettings.locator('[data-setting-path="text.fontSize"]')).toHaveAttribute('data-value', '11');
   await expect(restoredSettings.getByLabel('minutes minimum', { exact: true })).toHaveValue('1');
   await expect(restoredSettings.getByLabel('minutes maximum', { exact: true })).toHaveValue('15');
   await expect(restoredSettings.getByLabel('Hours', { exact: true })).not.toBeChecked();
@@ -746,25 +745,25 @@ test('every exposed native drawing tool completes its required anchors', async (
   await objectAction(panel.locator(`[data-object-id="${nativeIds.rectangle}"]`), 'settings').click();
   const rectangleSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
   const theme = await page.evaluate(panelId => (window as any).__terminal.panels.get(panelId).engine.chart.theme(), panelId);
-  await expect(rectangleSettings.locator('[data-setting-path="style.color"]')).toHaveValue(theme.lineColor);
-  await expect(rectangleSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveValue('1.5');
-  await expect(rectangleSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveValue('solid');
+  await expect(rectangleSettings.locator('[data-setting-path="style.color"]')).toHaveAttribute('data-value', theme.lineColor);
+  await expect(rectangleSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveAttribute('data-value', '1.5');
+  await expect(rectangleSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveAttribute('data-value', 'solid');
   await expect(rectangleSettings.locator('[data-setting-path="style.fill"]')).toBeChecked();
-  await expect(rectangleSettings.locator('[data-setting-path="style.fillColor"]')).toHaveValue(theme.lineColor);
-  await expect(rectangleSettings.locator('[data-setting-path="style.fillOpacity"]')).toHaveValue('0.12');
-  await expect(rectangleSettings.locator('[data-setting-path="text.color"]')).toHaveValue(theme.lineColor);
-  await expect(rectangleSettings.locator('[data-setting-path="text.fontSize"]')).toHaveValue('11');
+  await expect(rectangleSettings.locator('[data-setting-path="style.fillColor"]')).toHaveAttribute('data-value', theme.lineColor);
+  await expect(rectangleSettings.locator('[data-setting-path="style.fillOpacity"]')).toHaveAttribute('data-value', '0.12');
+  await expect(rectangleSettings.locator('[data-setting-path="text.color"]')).toHaveAttribute('data-value', theme.lineColor);
+  await expect(rectangleSettings.locator('[data-setting-path="text.fontSize"]')).toHaveAttribute('data-value', '11');
   await rectangleSettings.getByRole('button', { name: 'Cancel', exact: true }).click();
   await objectAction(panel.locator(`[data-object-id="${nativeIds['fib-retracement']}"]`), 'settings').click();
   const fibSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await fibSettings.getByRole('tab', { name: 'Levels', exact: true }).click();
   await expect(fibSettings.locator('[data-setting-path="style.levels"]')).toBeVisible();
   await expect(fibSettings.locator('[data-setting-path="style.fill"]')).toBeChecked();
-  await expect(fibSettings.locator('[data-setting-path="style.fillOpacity"]')).toHaveValue('0.06');
+  await expect(fibSettings.locator('[data-setting-path="style.fillOpacity"]')).toHaveAttribute('data-value', '0.06');
   const fibLevels = await fibSettings.locator('.chart-level-row').evaluateAll(rows => rows.map(row => ({ ratio: Number(row.querySelector<HTMLInputElement>('input[type=number]')!.value), color: row.querySelector<HTMLInputElement>('.chart-setting-color input[type=text]')!.value })));
   expect(fibLevels).toHaveLength(7);
   expect(fibLevels).toContainEqual({ ratio: 0.618, color: '#578b80' });
-  await expect(fibSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveValue('1');
+  await expect(fibSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveAttribute('data-value', '1');
   await expect(fibSettings.getByLabel('Golden zone (61.8–65%)', { exact: true })).not.toBeChecked();
   await expect.poll(() => page.evaluate(() => (window as any).__fibCaptions ?? [])).toContain('61.80%');
   expect(await page.evaluate(() => (window as any).__fibCaptions.filter((text: string) => text.startsWith('61.80%')))).toEqual(['61.80%']);
@@ -792,13 +791,13 @@ test('every exposed native drawing tool completes its required anchors', async (
   await objectAction(panel.locator(`[data-object-id="${nativeIds.text}"]`), 'settings').click();
   const textSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await expect(textSettings.locator('[data-setting-path="text.value"]')).toHaveValue('Text');
-  await expect(textSettings.locator('[data-setting-path="text.fontSize"]')).toHaveValue('14');
-  await expect(textSettings.locator('[data-setting-path="text.color"]')).toHaveValue(theme.lineColor);
+  await expect(textSettings.locator('[data-setting-path="text.fontSize"]')).toHaveAttribute('data-value', '14');
+  await expect(textSettings.locator('[data-setting-path="text.color"]')).toHaveAttribute('data-value', theme.lineColor);
   await textSettings.getByRole('button', { name: 'Cancel', exact: true }).click();
   await objectAction(panel.locator(`[data-object-id="${nativeIds.callout}"]`), 'settings').click();
   const calloutSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await expect(calloutSettings.locator('[data-setting-path="text.value"]')).toHaveValue('Note');
-  await expect(calloutSettings.locator('[data-setting-path="text.fontSize"]')).toHaveValue('12');
+  await expect(calloutSettings.locator('[data-setting-path="text.fontSize"]')).toHaveAttribute('data-value', '12');
   await calloutSettings.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(panel.locator('.chart-objects-panel')).toBeVisible();
 
@@ -1239,7 +1238,7 @@ test('Footprint and Heatmap appear once in IQ Objects and accept a drawing overl
   }, panelId)).toEqual(['Footprint', 'Order-book Heatmap']);
   await expect(objectsPanel.locator('.chart-object-row.kind-drawing')).toHaveCount(1);
   await objectAction(footprintRow, 'settings').click();
-  const footprintSettings = panel.getByRole('dialog', { name: 'Footprint display settings' });
+  const footprintSettings = panel.getByRole('dialog', { name: 'Footprint settings', exact: true });
   await expect(footprintSettings).toBeVisible();
   await footprintSettings.getByRole('button', { name: 'Close', exact: true }).click();
   await page.screenshot({ path: 'artifacts/drawing-footprint-heatmap-1366x768.png' });
@@ -1249,8 +1248,9 @@ test('Footprint and Heatmap appear once in IQ Objects and accept a drawing overl
   await objectAction(footprintRow, 'visible').click();
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.type)).toBe('footprint');
   await objectAction(heatmapRow, 'settings').click();
-  await expect(panel.locator('.heatmap-settings')).toBeVisible();
-  await panel.locator('.heatmap-settings').getByRole('button', { name: 'Close', exact: true }).click();
+  const heatmapSettings = panel.getByRole('dialog', { name: 'Order-book Heatmap settings', exact: true });
+  await expect(heatmapSettings).toBeVisible();
+  await heatmapSettings.getByRole('button', { name: 'Close', exact: true }).click();
   expect(await worker.evaluate(() => (self as any).__executionFixture.accepted)).toBeGreaterThan(0);
 });
 
@@ -1336,6 +1336,7 @@ for (const dpr of [1, 2]) test.describe(`collapsed measure picking at DPR ${dpr}
     const panel = page.locator('.candle-panel').first();
   await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
     const panelId = (await panel.getAttribute('data-panel-id'))!;
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const targets = await page.evaluate(id => {
       const engine = (window as any).__terminal.panels.get(id).engine, chart = engine.chart;
       const plot = chart.plotRect(0), scale = chart.panes()[0].readoutScale();
@@ -1347,15 +1348,19 @@ for (const dpr of [1, 2]) test.describe(`collapsed measure picking at DPR ${dpr}
         return { tool, id: drawing.id, x: x + (tool === 'price-range' ? 40 : 0), y: y + (tool === 'date-range' ? 30 : 0) };
       });
     }, panelId);
+    // Native collapsed-span hit geometry is produced by the visible paint pass.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const menu = page.getByRole('menu', { name: 'Drawing actions', exact: true });
     for (const target of targets) {
       await page.evaluate(id => (window as any).__terminal.panels.get(id).engine.drawings.select(null), panelId);
-      await panel.locator('.chart-stage').click({ button: 'right', position: { x: target.x, y: target.y } });
+      // Read the current native coordinates after sidebar/axis layout settles.
+      const point = await page.evaluate(({ panelId, drawingId, tool }) => { const chart = (window as any).__terminal.panels.get(panelId).engine.chart, drawing = (window as any).__terminal.panels.get(panelId).engine.drawings.get(drawingId), anchor = drawing.points[0]; return { x: chart.timeToCoordinate(anchor.time) + (tool === 'price-range' ? 40 : 0), y: chart.priceToCoordinate(anchor.price, 0) + (tool === 'date-range' ? 30 : 0) }; }, { panelId, drawingId: target.id, tool: target.tool });
+      await panel.locator('.chart-stage').click({ button: 'right', position: point });
       await expect(menu).toBeVisible();
       await expect(menu.getByRole('menuitem')).toHaveText(['Delete', 'Clone', 'Settings', 'Copy chart image', 'Add to journal…', 'Download PNG']);
       await menu.getByRole('menuitem', { name: 'Settings', exact: true }).click();
       const settings = panel.getByRole('dialog', { name: 'Drawing settings', exact: true });
-      await expect(settings.locator('.drawing-settings-title')).toHaveText(`${target.tool} settings`);
+      await expect(settings.locator('.drawing-settings-title')).toHaveText(`${target.tool==='price-range'?'Vertical Measure':'Horizontal Measure'} settings`);
       await settings.getByRole('button', { name: 'Cancel', exact: true }).click();
     }
   });

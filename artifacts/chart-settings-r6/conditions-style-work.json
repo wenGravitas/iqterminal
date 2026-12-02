@@ -1,0 +1,19 @@
+{
+  "sameSeries": true,
+  "sets": 0,
+  "paint": true,
+  "protocol": {
+    "commands": 0,
+    "events": 0,
+    "commandTypes": {},
+    "eventTypes": {},
+    "subscriptions": {
+      "candles": 2,
+      "cvd": 0,
+      "netPositioning": 0,
+      "rawOpenInterest": 0,
+      "depth": 0,
+      "footprint": 0
+    }
+  }
+}

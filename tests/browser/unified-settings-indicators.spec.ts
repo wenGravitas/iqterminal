@@ -1,3 +1,4 @@
+import { setSettingColor } from './settings-actions';
 import { test, expect } from '@playwright/test';
 const nativeIds = ['native.daily-vwap','native.footprint-totals','native.tpo','native.order-walls','native.net-longs-shorts-estimated','native.orderbook-heatmap','native.liquidation-map','native.effort-result','native.market-conditions','native.liquidations','native.trade-bubbles','native.multi-venue-cvd','native.raw-open-interest','native.chart-journal'];
 
@@ -35,7 +36,7 @@ test('CVD pane entry and Trade Bubbles tier editing use transactional shared set
   await page.waitForFunction(() => [...(window as any).__terminal?.panels.values() ?? []][0]?.diagnostics().bars > 20);
   await page.evaluate(() => { const panel = [...(window as any).__terminal.panels.values()][0] as any; panel.addNativeIndicator('native.multi-venue-cvd'); panel.cvdView.openSettings(); });
   const dialog = page.locator('dialog.chart-object-settings[open]'); await expect(dialog).toHaveAttribute('aria-label', 'Multi-Venue CVD settings');
-  await dialog.getByRole('tab', { name: 'Style' }).click(); await dialog.getByLabel('Total colour', { exact: true }).fill('#123456');
+  await dialog.getByRole('tab', { name: 'Style' }).click(); await setSettingColor(dialog.locator('[data-setting-path="color:total"]'),'#123456');
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   expect(await page.evaluate(() => ([...(window as any).__terminal.panels.values()][0] as any).selection.indicators.find((i: any) => i.definitionId === 'native.multi-venue-cvd').settings.colors.total)).toBe('#123456');
   await page.evaluate(() => { const panel = [...(window as any).__terminal.panels.values()][0] as any; panel.addNativeIndicator('native.trade-bubbles'); panel.tradeBubblesView.openSettings(); });
@@ -96,7 +97,7 @@ test('Footprint remains a chart type and source provenance is available', async 
   await expect(dialog).toHaveAttribute('aria-label', 'Footprint settings');
   await expect(dialog.getByRole('tab', { name: 'Visibility', exact: true })).toHaveCount(0);
   await dialog.getByRole('tab', { name: 'Style', exact: true }).click();
-  await dialog.getByLabel('Display mode', { exact: true }).selectOption('delta-profile');
+  await dialog.getByRole('button',{name:'Display mode: Delta profile',exact:true}).click();
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   const value = await page.evaluate(() => { const p = [...(window as any).__terminal.panels.values()][0] as any; return { type: p.selection.type, view: p.selection.footprint }; });
   expect(value.type).toBe('footprint'); expect(value.view.displayMode).toBe('delta'); expect(value.view.cellStyle).toBe('profile');

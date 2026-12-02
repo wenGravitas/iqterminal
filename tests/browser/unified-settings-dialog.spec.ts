@@ -1,3 +1,4 @@
+import { setSettingColor } from './settings-actions';
 import { test, expect } from '@playwright/test';
 import { addIndicator } from './indicator-actions';
 test('drawing preview cancels and confirmation records one undo', async ({ page }) => {
@@ -8,11 +9,11 @@ test('drawing preview cancels and confirmation records one undo', async ({ page 
   await expect(dialog).toBeVisible();
   const state = () => page.evaluate(id => { const p = [...(window as any).__terminal.panels.values()][0] as any; return p.engine.drawings.get(id); }, id);
   const before = await state();
-  const color = dialog.locator('input[type=text]').first(); await color.fill('#ff0000');
+  const color = dialog.locator('[data-setting-path="style.color"]'); await setSettingColor(color,'#ff0000');
   expect(await state()).toEqual(before);
   await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible(); expect(await state()).toEqual(before);
   await page.evaluate(id => { ([...(window as any).__terminal.panels.values()][0] as any).openDrawingSettings(id); }, id);
-  await color.fill('#ff0000'); await dialog.getByRole('button', { name: 'OK', exact: true }).click();
+  await setSettingColor(color,'#ff0000'); await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   await expect(dialog).not.toBeVisible(); expect((await state()).style.color).toBe('#ff0000'); expect((await state()).points).toEqual(before.points);
   await page.evaluate(() => { ([...(window as any).__terminal.panels.values()][0] as any).engine.drawings.undo(); });
   expect(await state()).toEqual(before);
@@ -29,6 +30,6 @@ test('indicator drafts validate and cancel without persisting', async ({ page })
   await panel.getByRole('button', { name: 'Daily VWAP settings', exact: true }).click();
   await expect(dialog.getByLabel('Band multiplier (standard deviations)', { exact: true })).not.toHaveValue('99');
   await dialog.getByRole('tab', { name: 'Style', exact: true }).click();
-  await dialog.getByLabel('VWAP colour', { exact: true }).fill('#123456');
+  await setSettingColor(dialog.locator('[data-setting-path="lineColor"]'),'#123456');
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
 });

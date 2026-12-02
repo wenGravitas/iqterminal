@@ -1,0 +1,77 @@
+[
+  {
+    "name": "EMA overlay",
+    "tab": "Inputs",
+    "labels": [
+      "Length"
+    ]
+  },
+  {
+    "name": "EMA overlay",
+    "tab": "Style",
+    "labels": [
+      "Line colour"
+    ]
+  },
+  {
+    "name": "EMA overlay",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Minutes",
+      "Hours"
+    ]
+  },
+  {
+    "name": "Volume",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Minutes",
+      "Hours"
+    ]
+  },
+  {
+    "name": "Binance depth band",
+    "tab": "Inputs",
+    "labels": [
+      "Depth band (%)",
+      "Smoothing bars",
+      "Bid quote · USDT",
+      "Ask quote · USDT"
+    ]
+  },
+  {
+    "name": "Binance depth band",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Minutes",
+      "Hours"
+    ]
+  },
+  {
+    "name": "Moving average",
+    "labels": [
+      "Line colour"
+    ]
+  },
+  {
+    "id": "native.net-longs-estimated",
+    "labels": [
+      "Display",
+      "Show Longs",
+      "Show Shorts",
+      "Reverse order"
+    ]
+  },
+  {
+    "id": "native.net-shorts-estimated",
+    "labels": [
+      "Display",
+      "Show Longs",
+      "Show Shorts",
+      "Reverse order"
+    ]
+  }
+]

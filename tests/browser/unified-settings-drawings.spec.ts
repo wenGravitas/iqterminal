@@ -34,7 +34,7 @@ test('coordinates and Fibonacci levels edit transactionally in a responsive dial
   const dialog = page.getByRole('dialog', { name: 'Drawing settings', exact: true });
   await dialog.getByRole('tab', { name: 'Coordinates', exact: true }).click();
   await dialog.getByLabel('Price 1', { exact: true }).fill(String(before.points[0].price + 1));
-  await dialog.getByLabel('UTC time (seconds) 1', { exact: true }).fill(String(before.points[0].time + .5));
+  await dialog.getByLabel('Anchor time 1', { exact: true }).fill(new Date((before.points[0].time+.5)*1000).toISOString().slice(0,23).replace(/0+$/, ''));
   await dialog.getByRole('tab', { name: 'Levels', exact: true }).click();
   await dialog.getByLabel('Level 1 label', { exact: true }).fill('Origin');
   await dialog.getByLabel('Level 2 enabled', { exact: true }).uncheck();

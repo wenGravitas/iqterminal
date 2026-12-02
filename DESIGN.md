@@ -179,3 +179,26 @@ shared notification policy, retaining any already loaded map.
 ### Shared execution draft
 
 The existing trading ticket owns the account selector, execution instrument, size and optional stop/target fields. Advanced sizing stays collapsed. The main chart uses the same draft: dashed entry/protection lines carry the destination venue and actual destination prices, using the incumbent neutral/red/green trading palette. Public account mode is labelled read-only and keeps submission locked; incomplete authenticated orders are described as unavailable rather than an empty account.
+
+### Semantic chart settings controls
+
+Chart settings retain the terminal's native DOM, 11px monospace, square controls,
+thin dividers and Dark/Ivory tokens. Use compact plot rows with a visibility
+checkbox, authored name, swatch, visual stroke thickness and pattern where the
+renderer supports them. Ordinary colour values stay behind an anchored palette;
+precise HEX/RGB entry belongs inside Custom colour. Percentage opacity sliders,
+bounded font menus and familiar formatting toggles replace generic visual number
+fields. Preserve nonstandard valid saved values as explicit menu choices.
+
+The settings body scrolls independently; tabs and footer remain available. Keep
+long descriptions in About these settings, meaningful analytical parameters in
+Advanced, and internal cache/archive parameters out of ordinary dialogs. Palette
+ramps depict chart data and may use the incumbent renderer's colours beyond the
+chrome palette. The neutral checkerboard denotes alpha. These are intentional
+data/control previews rather than new interface accent colours.
+
+All new settings declare semantic presentation and real plot capabilities in the
+shared schema, retain transactional preview/cancel and template semantics, and
+receive browser checks at desktop and smaller widths in both terminal themes.
+Render-only controls must preserve history, subscriptions and calculations. See
+`docs/chart-settings-r6.md` for concrete registration examples and evidence.

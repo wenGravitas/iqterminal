@@ -30,3 +30,21 @@ identity; collection templates validate and remap dependencies and exact script
 pins before replacing one chart. Never include drawings, trading credentials,
 orders, positions, caches or workspace layout in indicator templates. See
 `docs/unified-chart-settings.md` for contracts and validation expectations.
+
+### Chart settings UX standard
+
+Chart settings must be designed for traders. Select controls by meaning rather
+than storage type: colours use shared swatches and palettes, opacity uses
+percentage sliders, line widths and patterns use visual fixed choices, and text
+uses familiar formatting controls. Equivalent settings across drawings and
+indicators must use equivalent shared controls. Keep internal implementation
+parameters out of ordinary settings; retain meaningful advanced analysis in
+logical disclosures with authored labels and option names.
+
+Register semantic presentation and compound plot groups through `src/settings`.
+New line plots should support consistent solid, dashed and dotted styling where
+practical. Preserve valid legacy custom values and alpha. Visually inspect new
+settings in Chromium at desktop and smaller sizes in Dark and Ivory. Render-only
+edits must stay render-only, including live slider preview: coalesce events and
+verify that history, subscriptions and calculations are retained. See
+`docs/chart-settings-r6.md` for registration examples and the migration audit.

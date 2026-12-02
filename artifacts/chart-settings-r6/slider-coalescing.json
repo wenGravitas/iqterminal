@@ -1,0 +1,7 @@
+{
+  "platform": "Raspberry Pi 5; Chromium headless SwiftShader",
+  "events": 80,
+  "previews": 1,
+  "dispatchMs": 33,
+  "scope": "Synchronous input dispatch, not paint latency or FPS"
+}

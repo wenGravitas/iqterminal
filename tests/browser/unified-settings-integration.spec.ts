@@ -1,3 +1,4 @@
+import { setSettingSlider } from './settings-actions';
 import { test, expect, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 async function ready(page: Page) { await page.goto('/?fixture=1&fixtureTime=now'); await page.waitForFunction(() => [...(window as any).__terminal?.panels.values() ?? []][0]?.diagnostics().bars > 20); }
@@ -41,7 +42,7 @@ test('expensive indicator style changes preserve subscriptions and history comma
     await page.waitForFunction(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return !p.liquidationMapView || p.liquidationMapView.subscription && p.liquidationMapView.timer===undefined;});
     await page.evaluate(id=>{const p=[...(window as any).__terminal.panels.values()][0] as any;p.feed.resetProtocolDiagnostics();p.openIndicatorSettings(p.selection.indicators.find((i:any)=>i.definitionId===id));},id);
     const dialog=page.locator('dialog.chart-object-settings[open]');await expect(dialog).toBeVisible();await dialog.getByRole('tab',{name:'Style',exact:true}).click();
-    const before=requests.length,start=Date.now();const control=dialog.locator(`[data-setting-path="${key}"]`);if(value==='check')await control.check();else await control.fill(value);
+    const before=requests.length,start=Date.now();const control=dialog.locator(`[data-setting-path="${key}"]`);if(value==='check')await control.check();else await setSettingSlider(control,Number(value),key==='profileOpacity'?1:100);
     await dialog.getByRole('button',{name:'OK',exact:true}).click();await expect(dialog).not.toBeVisible();
     const diagnostics=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return p.feed.protocolDiagnostics();});
     const forbidden=Object.keys(diagnostics.commandTypes).filter(type=>/-subscribe$|-unsubscribe$|-settings$|-viewport$|-retry$/.test(type));

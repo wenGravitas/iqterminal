@@ -1,0 +1,52 @@
+tests/browser/drawing-label-interaction.spec.ts› offscreen positioning labels select, multi-select, open properties and delete through native drawing actions
+tests/browser/drawing-tools.spec.ts› Callout placement, native text templates, history, and saved coordinates
+tests/browser/drawing-tools.spec.ts› Footprint and Heatmap appear once in IQ Objects and accept a drawing overlay
+tests/browser/drawing-tools.spec.ts› collapsed measure picking at DPR 1 › right-clicks hit the visible fallback spans without selecting their anchors
+tests/browser/drawing-tools.spec.ts› collapsed measure picking at DPR 2 › right-clicks hit the visible fallback spans without selecting their anchors
+tests/browser/drawing-tools.spec.ts› corrupt drawing document stays untouched while another valid local catalog remains readable
+tests/browser/drawing-tools.spec.ts› drawing document write failure keeps session drawings and leaves the separate template catalog writable
+tests/browser/drawing-tools.spec.ts› every exposed native drawing tool completes its required anchors
+tests/browser/drawing-tools.spec.ts› horizontal and vertical measures in Positions support placement, history and reload
+tests/browser/drawing-tools.spec.ts› native drawing placement, IQ settings, templates and instrument scope use one-step history
+tests/browser/drawing-tools.spec.ts› template storage corruption stays intact while the session catalog remains usable
+tests/browser/drawing-tools.spec.ts› text templates use an included label as native text content and preserve omitted content
+tests/browser/lazy-settings.spec.ts› optional settings construct on first open and keep current data/status
+tests/browser/unified-settings-dialog.spec.ts› drawing preview cancels and confirmation records one undo
+tests/browser/unified-settings-dialog.spec.ts› indicator drafts validate and cancel without persisting
+tests/browser/unified-settings-drawings.spec.ts› all exposed drawing adapters preserve geometry; independent timeframe groups persist
+tests/browser/unified-settings-drawings.spec.ts› coordinates and Fibonacci levels edit transactionally in a responsive dialog
+tests/browser/unified-settings-indicators.spec.ts› CVD pane entry and Trade Bubbles tier editing use transactional shared settings
+tests/browser/unified-settings-indicators.spec.ts› Footprint hide and show restores the rendering surface
+tests/browser/unified-settings-indicators.spec.ts› Footprint remains a chart type and source provenance is available
+tests/browser/unified-settings-indicators.spec.ts› all registered native settings open in shared tabs and cancel unchanged
+tests/browser/unified-settings-indicators.spec.ts› configured alerts retain calculation while timeframe-restricted panes stop painting
+tests/browser/unified-settings-indicators.spec.ts› indicator timeframe restriction persists separately from manual visibility
+tests/browser/unified-settings-indicators.spec.ts› script timeframe hiding preserves manual state and revision pins
+tests/browser/unified-settings-integration.spec.ts› expensive indicator style changes preserve subscriptions and history commands
+tests/browser/unified-settings-integration.spec.ts› rapid timeframe changes do not reacquire restricted expensive indicators
+tests/browser/unified-settings-integration.spec.ts› representative setups round-trip without touching another chart or drawings
+tests/browser/unified-settings-r6-audit.spec.ts› R6 inventory and representative settings captures
+tests/browser/unified-settings-r6-audit.spec.ts› R6 shipped scripts, moving average and legacy positioning audit
+tests/browser/unified-settings-r6-audit.spec.ts› R6 theme and viewport captures
+tests/browser/unified-settings-r6-controls.spec.ts› advanced controls disclose analysis and retain the template actions
+tests/browser/unified-settings-r6-controls.spec.ts› financial thresholds format for scanning and retain exact numerical settings
+tests/browser/unified-settings-r6-controls.spec.ts› palette remains within a small viewport and Escape leaves the settings open
+tests/browser/unified-settings-r6-controls.spec.ts› slider bursts coalesce live preview and pending work cannot outlive Cancel
+tests/browser/unified-settings-r6-controls.spec.ts› text formatting, conditional background and opacity preserve drafts across tabs
+tests/browser/unified-settings-r6-controls.spec.ts› visual colour, alpha, recent/custom colours, stroke menus and popover keyboard keep one transaction
+tests/browser/unified-settings-r6-popovers.spec.ts› custom colour Enter and backdrop dismissal never submit the settings transaction
+tests/browser/unified-settings-r6-popovers.spec.ts› expanded custom palette stays bounded and its own scrolling does not dismiss it
+tests/browser/unified-settings-r6-render.spec.ts› CVD and OI per-series styles preserve numerical derivation and worker ownership
+tests/browser/unified-settings-r6-render.spec.ts› Market Conditions styles retain calculated series and subscription ownership
+tests/browser/unified-settings-r6-render.spec.ts› SMA line appearance changes the retained renderer without setSettings or full calculation
+tests/browser/unified-settings-r6-render.spec.ts› retained wall shader paints real dash gaps without uploading geometry again
+tests/browser/unified-settings-r6-render.spec.ts› tier colours preview locally without resubmitting classification or losing records
+tests/browser/unified-settings-r6-snapshot.spec.ts› shared visual controls remain stable in dark
+tests/browser/unified-settings-r6-snapshot.spec.ts› shared visual controls remain stable in light
+tests/browser/unified-settings-templates.spec.ts› collection restores composed script outputs, exact revision and shared pane placement
+tests/browser/unified-settings-templates.spec.ts› header saves collection, replaces target only, preserves drawings and supports undo redo
+tests/browser/unified-settings-templates.spec.ts› individual preset saves draft, applies without replacing identity and defaults affect only new instances
+tests/browser/unified-settings-templates.spec.ts› script startup failure rolls back collection and keeps immutable pins
+tests/browser/unified-settings-templates.spec.ts› template preserves native pane proportions across reload
+tests/browser/unified-settings-templates.spec.ts› template validation and application failure retain previous chart configuration
+tests/browser/unified-settings-visual.spec.ts› finished settings and template management fit desktop and narrow dark and light views

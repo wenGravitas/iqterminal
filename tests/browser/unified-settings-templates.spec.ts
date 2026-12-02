@@ -1,14 +1,15 @@
+import { setSettingColor } from './settings-actions';
 import { test, expect, type Page } from '@playwright/test';
 async function ready(page: Page) { await page.goto('/?fixture=1&fixtureTime=now'); await page.waitForFunction(() => [...(window as any).__terminal?.panels.values() ?? []][0]?.diagnostics().bars > 20); }
 const dialogSelector='dialog.chart-object-settings[open]';
 test('individual preset saves draft, applies without replacing identity and defaults affect only new instances',async({page})=>{
   await ready(page);
   const original=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;p.addNativeIndicator('native.daily-vwap');const i=p.selection.indicators.find((i:any)=>i.definitionId==='native.daily-vwap');p.openIndicatorSettings(i);return i;});
-  const dialog=page.locator(dialogSelector);await dialog.getByRole('tab',{name:'Style',exact:true}).click();await dialog.getByLabel('VWAP colour',{exact:true}).fill('#123456');
+  const dialog=page.locator(dialogSelector);await dialog.getByRole('tab',{name:'Style',exact:true}).click();await setSettingColor(dialog.locator('[data-setting-path="lineColor"]'),'#123456');
   await dialog.getByLabel('Template',{exact:true}).selectOption('save-default');await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
   expect(await page.evaluate(id=>([...(window as any).__terminal.panels.values()][0] as any).selection.indicators.find((i:any)=>i.instanceId===id),original.instanceId)).toEqual(original);
   await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;p.removeIndicatorInstance('native.daily-vwap');p.addNativeIndicator('native.daily-vwap');p.openIndicatorSettings(p.selection.indicators.find((i:any)=>i.definitionId==='native.daily-vwap'));});
-  await dialog.getByRole('tab',{name:'Style',exact:true}).click();await expect(dialog.getByLabel('VWAP colour',{exact:true})).toHaveValue('#123456');
+  await dialog.getByRole('tab',{name:'Style',exact:true}).click();await expect(dialog.locator('[data-setting-path="lineColor"]')).toHaveAttribute('data-value','#123456');
   await dialog.getByLabel('Template',{exact:true}).selectOption('@factory');
   await dialog.getByRole('button',{name:'OK',exact:true}).click();
   await page.reload();await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.diagnostics().bars>20);

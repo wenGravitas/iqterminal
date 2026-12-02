@@ -11,6 +11,12 @@
       "compactBreakpoint": "900px; hide brand and instrument metadata, tighten venue status, allow selector shrink"
     },
     "focus": "Buttons, selects, and canvas use a 1px solid #aaa focus-visible outline with -2px offset.",
-    "disabled": "Disabled buttons use 0.45 opacity."
+    "disabled": "Disabled buttons use 0.45 opacity.",
+    "chartSettings": {
+      "controls": "Shared swatches/palettes, percent opacity, visual stroke menus, bounded font menu and formatting toggles; semantic schema chooses control rather than storage type.",
+      "layout": "Compact compound plot rows; bounded scrolling body, persistent tabs/footer; Advanced and About disclosures.",
+      "dataPreviews": "Chart palette ramps and alpha checkerboards intentionally use data colours beyond chrome tokens.",
+      "validation": "Chromium desktop/small Dark/Ivory; preserve valid saved custom values and render-only lifecycle."
+    }
   }
 }

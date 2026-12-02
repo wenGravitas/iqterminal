@@ -1,0 +1,91 @@
+{
+  "kind": "Raspberry Pi 5; Chromium headless SwiftShader; explicit fixtures; not foreground FPS",
+  "samples": [
+    {
+      "id": "native.multi-venue-cvd",
+      "interactionMs": 1108,
+      "settings": {
+        "sources": [
+          "binance:spot",
+          "binance:perpetual"
+        ],
+        "groups": [],
+        "mode": "venues",
+        "hidden": [],
+        "anchor": "daily",
+        "origin": 1795624800000,
+        "custom": 1795624800000,
+        "units": "btc",
+        "colors": {
+          "total": "#12345680"
+        },
+        "lineStyle": "solid",
+        "lineStyles": {
+          "total": "dotted"
+        },
+        "lineWidths": {
+          "total": 3
+        },
+        "totalWidth": 2,
+        "componentWidth": 1,
+        "paneWeight": 0.28
+      },
+      "painted": true,
+      "derivations": 0,
+      "protocol": {
+        "commands": 0,
+        "events": 0,
+        "commandTypes": {},
+        "eventTypes": {},
+        "subscriptions": {
+          "candles": 1,
+          "cvd": 1,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        }
+      }
+    },
+    {
+      "id": "native.raw-open-interest",
+      "interactionMs": 980,
+      "settings": {
+        "colors": {
+          "total": "#12345680"
+        },
+        "lineWidths": {
+          "total": 3
+        },
+        "lineStyles": {
+          "total": "dotted"
+        },
+        "lineStyle": "solid",
+        "lineWidth": 1.8,
+        "venues": [
+          "binance",
+          "hyperliquid",
+          "bybit"
+        ],
+        "hidden": [],
+        "paneWeight": 0.2
+      },
+      "painted": true,
+      "derivations": 0,
+      "protocol": {
+        "commands": 0,
+        "events": 0,
+        "commandTypes": {},
+        "eventTypes": {},
+        "subscriptions": {
+          "candles": 1,
+          "cvd": 1,
+          "netPositioning": 0,
+          "rawOpenInterest": 1,
+          "depth": 0,
+          "footprint": 0
+        }
+      }
+    }
+  ]
+}
