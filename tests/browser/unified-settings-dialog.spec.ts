@@ -1,0 +1,34 @@
+import { test, expect } from '@playwright/test';
+import { addIndicator } from './indicator-actions';
+test('drawing preview cancels and confirmation records one undo', async ({ page }) => {
+  await page.goto('/?fixture=1&fixtureTime=now');
+  await page.waitForFunction(() => [...(window as any).__terminal?.panels.values() ?? []][0]?.diagnostics().bars > 20);
+  const id = await page.evaluate(() => { const p = [...(window as any).__terminal.panels.values()][0] as any, last = p.candles.at(-1); const d = p.engine.drawings.add({ tool: 'horizontal-line', points: [{ time: last.t / 1000, price: last.c }], style: { color: '#58a65c', width: 1 } }); p.openDrawingSettings(d.id); return d.id; });
+  const dialog = page.getByRole('dialog', { name: 'Drawing settings', exact: true });
+  await expect(dialog).toBeVisible();
+  const state = () => page.evaluate(id => { const p = [...(window as any).__terminal.panels.values()][0] as any; return p.engine.drawings.get(id); }, id);
+  const before = await state();
+  const color = dialog.locator('input[type=text]').first(); await color.fill('#ff0000');
+  expect(await state()).toEqual(before);
+  await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible(); expect(await state()).toEqual(before);
+  await page.evaluate(id => { ([...(window as any).__terminal.panels.values()][0] as any).openDrawingSettings(id); }, id);
+  await color.fill('#ff0000'); await dialog.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(dialog).not.toBeVisible(); expect((await state()).style.color).toBe('#ff0000'); expect((await state()).points).toEqual(before.points);
+  await page.evaluate(() => { ([...(window as any).__terminal.panels.values()][0] as any).engine.drawings.undo(); });
+  expect(await state()).toEqual(before);
+});
+test('indicator drafts validate and cancel without persisting', async ({ page }) => {
+  await page.goto('/?fixture=1&fixtureTime=now');
+  const panel = page.locator('.candle-panel').first(); await addIndicator(panel, 'Daily VWAP');
+  await panel.getByRole('button', { name: 'Daily VWAP settings', exact: true }).click();
+  const dialog = panel.getByRole('dialog', { name: 'Daily VWAP settings', exact: true });
+  await dialog.getByLabel('Band multiplier (standard deviations)', { exact: true }).fill('99');
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click(); await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('status')).toContainText('allowed range');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await panel.getByRole('button', { name: 'Daily VWAP settings', exact: true }).click();
+  await expect(dialog.getByLabel('Band multiplier (standard deviations)', { exact: true })).not.toHaveValue('99');
+  await dialog.getByRole('tab', { name: 'Style', exact: true }).click();
+  await dialog.getByLabel('VWAP colour', { exact: true }).fill('#123456');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+});

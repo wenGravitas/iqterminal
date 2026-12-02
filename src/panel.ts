@@ -1,3 +1,5 @@
+import type { ChartSettingsDialog } from './settings/dialog';
+import type { SettingsImpact, SettingsValues } from './settings/schema';
 import { listingAvailability, observeCatalogue } from './market-catalogue';
 import {NetPositioningMeasure} from './net-positioning-measure';
 import {LIQUIDATION_MAP_ID,mapSettings} from './liquidation-map/model';
@@ -431,6 +433,8 @@ export class CandlePanel implements IContentRenderer {
   private drawingLastToolByGroup = new Map<string, string>();
   private openDrawingFlyoutGroup?: string;
   private readonly drawingSidebarId = ++nextDrawingSidebarId;
+  private sharedSettings?: ChartSettingsDialog;
+  private readonly settingsPreviews = new Map<string, SettingsValues>();
   private drawingDialog = document.createElement('dialog');
   private drawingForm = document.createElement('form');
   private drawingFields = document.createElement('div');
@@ -2690,6 +2694,7 @@ export class CandlePanel implements IContentRenderer {
     const draw = this.engine?.drawings;
     const drawing = id ? draw?.get(id) : draw?.get(draw.selected() ?? '');
     if (!drawing) return;
+    if (drawing.tool === 'horizontal-line') { void this.openSharedDrawingSettings(drawing); return; }
     this.drawingTarget = drawing.id;
     this.drawingSchema = iqDrawingSettingsSchema(drawing.tool);
     this.drawingFields.replaceChildren();
@@ -3060,14 +3065,63 @@ export class CandlePanel implements IContentRenderer {
     return button;
   }
 
-  private nativeIndicator(id: string) { return this.selection?.indicators.find(i => i.definitionId === id && i.settingsVersion === (nativeDefinition(id)?.settingsVersion ?? 1) && i.source.kind === 'chart'); }
+  private nativeIndicator(id: string) {
+    const instance = this.selection?.indicators.find(i => i.definitionId === id && i.settingsVersion === (nativeDefinition(id)?.settingsVersion ?? 1) && i.source.kind === 'chart');
+    const settings = instance && this.settingsPreviews.get(instance.instanceId);
+    return instance && settings ? { ...instance, settings } : instance;
+  }
+
+  private syncSettingsIndicator(id: string) {
+    if (id === DAILY_VWAP_ID) this.syncDailyVwap();
+    else if (id === FOOTPRINT_TOTALS_ID) this.syncFootprintTotals();
+    else this.syncNativeIndicators();
+  }
+
+  private async settingsDialogOwner() {
+    if (!this.sharedSettings) { const { ChartSettingsDialog } = await import('./settings/dialog'); if (this.dead) return; this.sharedSettings ??= new ChartSettingsDialog(this.element); }
+    return this.sharedSettings;
+  }
+
+  private async openSharedDrawingSettings(drawing: Drawing) {
+    const [{ drawingSettingsAdapter, previewDrawing }, dialog] = await Promise.all([import('./settings/drawing-adapter'), this.settingsDialogOwner()]);
+    const draw = this.engine?.drawings; if (!dialog || !draw || !draw.get(drawing.id) || this.dead) return;
+    const adapter = drawingSettingsAdapter(drawing, this.engine?.chart.theme());
+    const preview = (values: SettingsValues) => { const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key])); draw.setLinkedPreview(drawing.id, previewDrawing(drawing, adapter.patch(values, keys))); };
+    dialog.open({ title: `${drawing.tool} settings`, ariaLabel: 'Drawing settings', className: 'drawing-settings-dialog', fields: adapter.fields, values: adapter.values, defaults: adapter.defaults,
+      preview, cancel: () => draw.setLinkedPreview(drawing.id, null),
+      commit: (values, _impact, changed) => { draw.setLinkedPreview(drawing.id, null); if (changed.length && !draw.update(drawing.id, adapter.patch(values, changed))) throw Error('This drawing cannot be edited in its current state.'); this.engine?.objects.refresh(); this.syncDrawingActions(); },
+      help: 'Preview is temporary. OK records one drawing undo step. Cancel restores the original drawing.',
+      actions: this.templateRepository ? [
+        ...(this.templateCatalog?.templates.filter(item => item.tool === drawing.tool) ?? []).map(template => ({ id: template.id, label: `${template.favorite ? '★ ' : ''}${template.name}`, run: () => drawingSettingsAdapter(previewDrawing(drawing, this.drawingTemplatePatch(drawing, template)), this.engine?.chart.theme()).values })),
+        { id: 'save-default', label: 'Save as user default', run: values => {
+          const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key]));
+          const snapshot = captureIQDrawingTemplateSettings(previewDrawing(drawing, adapter.patch(values, keys))); snapshot.label = { present: false, value: '' };
+          const name = `User default · ${drawing.tool}`;
+          this.templateCatalog = this.templateRepository!.saveTemplate(name, drawing.tool, snapshot);
+          const saved = this.templateCatalog.templates.find(item => item.tool === drawing.tool && item.name === name)!;
+          this.templateCatalog = this.templateRepository!.setDefault(drawing.tool, saved.id);
+        } },
+        { id: 'manage-drawings', label: 'Manage drawing templates…', close: true, run: () => { this.openDrawingTemplates(); } },
+      ] : [],
+    });
+  }
+
+  private async openSharedIndicatorSettings(instance: IndicatorInstance) {
+    const [{ representativeIndicatorSchema }, dialog] = await Promise.all([import('./settings/indicator-schemas'), this.settingsDialogOwner()]);
+    const adapter = representativeIndicatorSchema(instance.definitionId); if (!adapter || !dialog || this.dead || !this.selection.indicators.some(item => item.instanceId === instance.instanceId)) return;
+    const cancel = () => { this.settingsPreviews.delete(instance.instanceId); this.syncSettingsIndicator(instance.definitionId); };
+    dialog.open({ title: nativeDefinition(instance.definitionId)?.name ?? instance.definitionId, className: instance.definitionId === FOOTPRINT_TOTALS_ID ? 'footprint-totals-settings' : '', fields: adapter.fields, values: adapter.normalize(instance.settings), defaults: () => structuredClone(adapter.defaults), help: adapter.help,
+      preview: values => { this.settingsPreviews.set(instance.instanceId, adapter.normalize(values)); this.syncSettingsIndicator(instance.definitionId); }, cancel,
+      commit: (values, impact, changed) => { this.settingsPreviews.delete(instance.instanceId); if (changed.length) this.changeIndicator(instance.instanceId, { settings: adapter.normalize(values) }, impact); else this.syncSettingsIndicator(instance.definitionId); },
+    });
+  }
 
   private createIndicatorHandle(instance: IndicatorInstance) {
     if (instance.source.kind !== 'chart' || instance.settingsVersion !== (nativeDefinition(instance.definitionId)?.settingsVersion ?? 1)) return undefined;
     if (instance.definitionId === COMPOSITION_SMA_ID) return this.createCompositionSmaHandle(instance);
     if (nativeDefinition(instance.definitionId) && instance.settingsVersion === nativeDefinition(instance.definitionId)!.settingsVersion) {
       this.syncNativeIndicators();
-      return { updateSettings: () => this.syncNativeIndicators(), setVisible: () => this.syncNativeIndicators(), dispose: () => { if (!this.dead) this.syncNativeIndicators(); } };
+      return { updateSettings: () => this.syncSettingsIndicator(instance.definitionId), setVisible: () => this.syncSettingsIndicator(instance.definitionId), dispose: () => { if (!this.dead) this.syncNativeIndicators(); } };
     }
     if (instance.script && studyPins([instance]).length) return {
       updateSettings: async (settings: Record<string, unknown>) => {
@@ -4183,7 +4237,7 @@ export class CandlePanel implements IContentRenderer {
     this.syncPaneLoadingStates();
   }
 
-  private changeIndicator(instanceId: string, change: Partial<Pick<IndicatorInstance, 'visible' | 'settings'>>) {
+  private changeIndicator(instanceId: string, change: Partial<Pick<IndicatorInstance, 'visible' | 'settings'>>, impact?: SettingsImpact) {
     this.cancelIndicatorTooltip(); this.indicatorTitleHints.clear();
     delete this.activeIndicators.dataset.error; this.indicatorErrors.delete(instanceId);
     const instance = this.selection.indicators.find(i => i.instanceId === instanceId);
@@ -4191,7 +4245,10 @@ export class CandlePanel implements IContentRenderer {
       ? { type: change.visible ? 'footprint' as const : 'candle' as const }
       : {};
     this.selection = config({ ...this.selection, ...footprintMode, indicators: this.selection.indicators.map(i => i.instanceId === instanceId ? { ...i, ...change } : i) });
-    this.params.api.updateParameters(this.selection); this.reconcileIndicators(); this.save();
+    this.params.api.updateParameters(this.selection);
+    if (impact === 'render') { this.indicatorLifecycle?.reconcile(this.selection.indicators); this.renderActiveIndicators(); this.engine?.objects.refresh(); }
+    else this.reconcileIndicators();
+    this.save();
   }
 
   private addNativeIndicator(definitionId: string) {
@@ -4229,6 +4286,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private openIndicatorSettings(instance: IndicatorInstance) {
+    if ([DAILY_VWAP_ID, FOOTPRINT_TOTALS_ID].includes(instance.definitionId)) { void this.openSharedIndicatorSettings(instance); return; }
     if (instance.definitionId === JOURNAL_INDICATOR_ID) { this.journalBridge?.openSettings(instance.settings); return; }
     if (instance.settingsVersion !== (nativeDefinition(instance.definitionId)?.settingsVersion ?? 1)) return;
     if (instance.definitionId === COMPOSITION_SMA_ID) { this.openCompositionSma(undefined, instance); return; }
@@ -6269,6 +6327,7 @@ export class CandlePanel implements IContentRenderer {
     if (this.settingsDialog.open) this.settingsDialog.close();
     if (this.footprintDialog.open) this.footprintDialog.close();
     if (this.chartSettingsDialog.open) this.chartSettingsDialog.close();
+    this.sharedSettings?.dispose(); this.sharedSettings = undefined; this.settingsPreviews.clear();
     if (this.drawingDialog.open) this.drawingDialog.close();
     if (this.templatesDialog.open) this.templatesDialog.close();
     this.templateUnsubscribe?.(); this.templateUnsubscribe = undefined;

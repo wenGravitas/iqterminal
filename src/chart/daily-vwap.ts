@@ -29,7 +29,10 @@ export class DailyVwapPrimitive implements IPrimitive {
   }
   attached(host: PrimitiveHost) { this.host = host; }
   detached() { this.host = undefined; this.gapLines.clear(); this.gapGeometry = []; this.readoutGeometry = null; }
-  configure(settings: DailyVwapSettings) { this.settings = dailyVwapSettings(settings); }
+  configure(settings: DailyVwapSettings) {
+    const next = dailyVwapSettings(settings), computationChanged = next.source !== this.settings.source;
+    this.settings = next; this.host?.requestUpdate(); return computationChanged;
+  }
   setData(bars: readonly Bar[], intervalSeconds: number) {
     this.calculation.update(bars, this.settings.source, intervalSeconds);
     const times = new Set(this.calculation.nakedGaps.map(gap => gap.time));

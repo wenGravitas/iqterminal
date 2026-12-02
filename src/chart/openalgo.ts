@@ -564,6 +564,7 @@ export class OpenAlgoCandleChart {
   addFootprintTotalsPane(id: string, rows: readonly FootprintStatRow[], units: FootprintUnits, highlightHighest = false,
     deltaFlip: FootprintDeltaFlipPresentation = { enabled: false, target: 'delta-cell', lookback: 50, minimumStrength: .25, showLivePreview: true }) {
     let view = this.footprintTotalsPanes.get(id);
+    const previousDemand = view?.primitive.analysisDemand();
     if (!view) {
       this.ensureFootprintStatsModel();
       this.ensureFootprintRefreshSubscriptions();
@@ -583,7 +584,8 @@ export class OpenAlgoCandleChart {
     }
     view.primitive.setSettings(rows, units, highlightHighest, deltaFlip);
     this.syncFootprintTotalsPresentation();
-    this.enqueueFootprintRefresh();
+    const demand = view.primitive.analysisDemand();
+    if (!previousDemand || previousDemand.enabled !== demand.enabled || previousDemand.lookback !== demand.lookback) this.enqueueFootprintRefresh();
     return view.paneIndex;
   }
 
@@ -740,13 +742,14 @@ export class OpenAlgoCandleChart {
   }
   setDailyVwap(settings: DailyVwapSettings | null, intervalSeconds: number) {
     if (!settings) { if (this.dailyVwap) this.chart.removePrimitive(this.dailyVwap); this.dailyVwap = null; return; }
+    let recompute = !this.dailyVwap || this.dailyVwapInterval !== intervalSeconds;
     this.dailyVwapInterval = intervalSeconds;
     if (!this.dailyVwap) { this.dailyVwap = new DailyVwapPrimitive(settings, () => {
       const range = this.chart.timeScale.visibleRange();
       return { from: this.chart.dataLayer.indexToTimeFloat(range.from - 1), to: this.chart.dataLayer.indexToTimeFloat(range.to + 1) };
     }); this.chart.addPrimitive(this.dailyVwap, { anchor: 'primary-pane' }); }
-    else this.dailyVwap.configure(settings);
-    this.dailyVwap.setData(intervalSeconds < 86400 ? this.series.getData() : [], intervalSeconds);
+    else recompute = this.dailyVwap.configure(settings) || recompute;
+    if (recompute) this.dailyVwap.setData(intervalSeconds < 86400 ? this.series.getData() : [], intervalSeconds);
   }
   dailyVwapDiagnostics() { return { ...(this.dailyVwap?.diagnostics() ?? { mounted: false }), intervalSeconds: this.dailyVwapInterval }; }
   setTpoSnapshot(sessions: TpoSession[], naked: TpoNakedLevel[], asOf = 0) { this.tpoProfile?.setSnapshot(sessions, naked, asOf); }

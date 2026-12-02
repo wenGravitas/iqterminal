@@ -97,7 +97,10 @@ export function netPositioningSettings(value: unknown): NetPositioningSettings {
     ...(legacyPreserved && Object.keys(legacyPreserved).length ? { legacyPreserved } : {}) };
 }
 export type Placement = 'price-presentation' | 'overlay' | 'pane' | 'attachment';
-export interface SettingField { key: string; label: string; kind: string; defaultValue: unknown }
+export interface SettingField { key: string; label: string; kind: string; defaultValue: unknown;
+  /** Optional declarative presentation; UI modules are loaded only when opened. */
+  presentation?: Omit<import('../settings/schema').ChartSettingField, 'key' | 'label' | 'defaultValue'>;
+}
 export interface IndicatorDefinition {
   id: string; name: string; description: string; category: string; implementation: 'builtin' | 'scripted';
   settingsVersion: number; defaults: Record<string, unknown>; settingsSchema: readonly SettingField[];

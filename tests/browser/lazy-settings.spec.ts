@@ -22,9 +22,11 @@ test('optional settings construct on first open and keep current data/status',as
  await expect(totals).toHaveCount(0);
  const totalsButton=panel.getByRole('button',{name:'Footprint Totals settings',exact:true});
  await totalsButton.click();await expect(totals).toBeVisible();
+ await totals.getByRole('tab',{name:'Style',exact:true}).click();
  await totals.getByLabel('Highlight highest value in each row',{exact:true}).uncheck();
- await totals.getByRole('button',{name:'Apply',exact:true}).click();
+ await totals.getByRole('button',{name:'OK',exact:true}).click();
  await totalsButton.click();await expect(totals).toHaveCount(1);
+ await totals.getByRole('tab',{name:'Style',exact:true}).click();
  await expect(totals.getByLabel('Highlight highest value in each row',{exact:true})).not.toBeChecked();
  // Disposal works whether or not the other restored charts opened settings.
  await page.evaluate(()=>{for(const p of (window as any).__terminal.panels.values())p.dispose();});
