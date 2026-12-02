@@ -1,23 +1,15 @@
+import { amountControl } from './amount-control';
 import type { ChartSettingField, SettingsControl } from './schema';
-const recentColors: string[] = [];
-export function colorControl(value: unknown, label: string, changed: () => void): SettingsControl {
-  const element = document.createElement('span'); element.className = 'chart-setting-color';
-  const picker = document.createElement('input'); picker.type = 'color'; picker.setAttribute('aria-label', `${label} picker`);
-  const hex = document.createElement('input'); hex.type = 'text'; hex.maxLength = 9; hex.spellcheck = false; hex.setAttribute('aria-label', label); hex.placeholder = '#RRGGBB';
-  const recent = document.createElement('select'); recent.setAttribute('aria-label', `${label} recent colours`); recent.add(new Option('Recent', ''));
-  for (const color of recentColors) recent.add(new Option(color, color));
-  const write = (next: unknown) => { hex.value = String(next ?? ''); const raw = hex.value.replace('#', ''); picker.value = /^([\da-f]{6}|[\da-f]{8})$/i.test(raw) ? '#' + raw.slice(0, 6) : /^[\da-f]{3,4}$/i.test(raw) ? '#' + [...raw.slice(0, 3)].map(c => c + c).join('') : '#000000'; };
-  const remember = () => { if (/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(hex.value)) { const old = recentColors.indexOf(hex.value); if (old >= 0) recentColors.splice(old, 1); recentColors.unshift(hex.value); recentColors.length = Math.min(recentColors.length, 12); recent.replaceChildren(new Option('Recent', ''), ...recentColors.map(color => new Option(color, color))); } };
-  picker.addEventListener('input', () => { hex.value = picker.value; changed(); });
-  picker.addEventListener('change', remember);
-  hex.addEventListener('input', () => { write(hex.value); changed(); }); hex.addEventListener('change', remember);
-  recent.addEventListener('change', () => { if (recent.value) { write(recent.value); changed(); } });
-  element.append(picker, hex, recent); write(value);
-  return { element, read: () => hex.value, write, disable: disabled => { picker.disabled = hex.disabled = recent.disabled = disabled; } };
-}
+import { visualColorControl, rangeControl, choiceControl, segmentedControl, unitControl } from './visual-controls';
+export const colorControl = visualColorControl;
 export function makeSettingControl(field: ChartSettingField, value: unknown, changed: () => void): SettingsControl {
   if (field.custom) return field.custom(value, changed);
-  if (field.kind === 'color') return colorControl(value, field.label, changed);
+  if (field.presentation?.type === 'amount') return amountControl(field,value,changed);
+  if (field.kind === 'color') return colorControl(value, field.label, changed, field.allowEmpty);
+  if (field.presentation?.type === 'opacity' || field.presentation?.type === 'slider') return rangeControl(field,value,changed);
+  if (['width','pattern','font-size','gradient'].includes(field.presentation?.type ?? '')) return choiceControl(field,value,changed);
+  if (field.presentation?.type === 'segmented') return segmentedControl(field,value,changed);
+  if (field.presentation?.type === 'duration' || field.presentation?.type === 'datetime') return unitControl(field,value,changed);
   if (field.kind === 'multiselect') {
     const element = document.createElement('span'); element.className = 'chart-setting-multiselect';
     const boxes = (field.options ?? []).map(option => { const label = document.createElement('label'), input = document.createElement('input'); input.type = 'checkbox'; input.setAttribute('aria-label', option.label); input.addEventListener('change', changed); label.append(input, option.label); element.append(label); return { input, option }; });
