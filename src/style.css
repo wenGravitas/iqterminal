@@ -952,12 +952,11 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 .journal-capture-draft{padding:6px;border:1px solid var(--focus)}
 .journal-toast{position:fixed;right:12px;bottom:44px;z-index:150;max-width:min(480px,90vw);padding:7px;background:var(--chrome);color:var(--text);border:1px solid var(--divider);font-size:11px}
 .journal-toast button{height:auto;white-space:normal;text-align:left}
-.journal-marker-lane{height:22px;min-height:22px;position:relative;margin-right:4px;border-top:1px solid var(--border-soft);background:var(--chrome);overflow:hidden}
-.journal-marker{position:absolute;top:1px;transform:translateX(-50%);height:19px;min-width:18px;padding:0 3px;color:var(--focus);font-size:10px}
-.journal-marker-empty,.journal-marker-limit{position:absolute;left:4px;top:4px;font-size:9px;color:var(--muted);pointer-events:none}
-.journal-marker-limit{left:auto;right:3px;background:var(--chrome)}
-.journal-marker-preview{position:fixed;z-index:125;width:min(330px,calc(100vw - 8px));max-height:45vh;overflow:auto;padding:6px;background:var(--overlay);border:1px solid var(--divider);color:var(--text);font-size:10px;pointer-events:none}
-.journal-marker-preview[data-interactive=true]{pointer-events:auto}
+.journal-marker-lane{position:absolute;height:22px;z-index:7;pointer-events:none}
+.journal-marker{box-sizing:border-box;position:absolute;top:0;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:2px;height:22px;min-width:22px;padding:0 3px;color:var(--focus);font-size:10px;background:var(--chart);border:1px solid var(--divider);pointer-events:auto}
+.journal-marker svg{flex:none}
+.journal-marker-limit{position:absolute;right:3px;top:24px;font-size:9px;color:var(--muted);background:var(--chart);pointer-events:none}
+.journal-marker-preview{position:fixed;z-index:125;box-sizing:border-box;width:min(330px,calc(100vw - 8px));max-height:45vh;overflow:auto;overflow-wrap:anywhere;padding:6px;background:var(--chrome);border:1px solid var(--divider);color:var(--text);font-size:10px;pointer-events:auto}
 .journal-marker-preview p,.journal-marker-preview button{display:block;width:100%;height:auto;margin:0;padding:5px 2px;white-space:pre-wrap;text-align:left;font-size:10px;line-height:1.4;border-bottom:1px solid var(--border-soft)}
 .journal-marker-preview img{max-width:100%;max-height:130px;object-fit:contain}
 .journal-restored-notice{font-size:10px;color:var(--muted);padding:3px 5px;background:var(--chrome)}

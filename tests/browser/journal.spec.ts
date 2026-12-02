@@ -120,7 +120,7 @@ test('Add to Journal preserves the frozen snapshot, publishes markers, restores 
   expect(capture.imageStatus).toMatch(/^(complete|partial)$/);
   expect(capture.replay).toMatchObject({ playback: 'not-implemented', retention: 'unpreserved', screenshot: true });
   expect(capture.snapshot.drawings).toEqual(before.drawings);
-  expect(capture.snapshot.config).toEqual(Object.fromEntries(Object.entries(before.config).filter(([key]) => key !== 'tradingOverlay')));
+  expect(capture.snapshot.config).toEqual(Object.fromEntries(Object.entries(before.config).filter(([key, value]) => value !== undefined && !['tradingOverlay', 'historyViewport', 'indicatorPaneLayout'].includes(key))));
   expect(capture.snapshot.candleState.last.closed).toBe(false);
   expect(await entries(page)).toHaveLength(0);
   expect(await counts(page)).toMatchObject({ entries: 0, drafts: 1, assets: 2 });
@@ -140,6 +140,7 @@ test('Add to Journal preserves the frozen snapshot, publishes markers, restores 
   await page.screenshot({ path: 'artifacts/journal-editor.png' });
   await attachmentPng(page, entry, 'artifacts/journal-candle-cvd.png');
   await page.reload();
+  await expect.poll(() => page.evaluate(() => Boolean((window as any).__terminal?.journal))).toBe(true);
   await expect.poll(async () => (await counts(page)).entries).toBe(1);
   const reloadedJournal = page.locator('.global-journal-panel');
   await expect(reloadedJournal).toBeVisible();
@@ -162,10 +163,13 @@ test('Add to Journal preserves the frozen snapshot, publishes markers, restores 
   const download = await downloadPromise;
   const backupPath = await download.path();
   expect(backupPath).toBeTruthy();
+  await reloadedJournal.locator('.journal-v2-tools summary').click();
+  await reloadedJournal.locator(`.journal-v2-post[data-entry-id="${entry.id}"] .journal-v2-entry-menu summary`).click();
   page.once('dialog', dialog => { void dialog.accept(); });
   await reloadedJournal.locator(`.journal-v2-post[data-entry-id="${entry.id}"]`).getByRole('button', { name: 'Delete Frozen chart snapshot', exact: true }).click();
   await expect.poll(async () => (await counts(page)).entries).toBe(0);
   await expect.poll(async () => (await counts(page)).assets).toBe(0);
+  await reloadedJournal.locator('.journal-v2-tools summary').click();
   await reloadedJournal.getByLabel('Import journal backup', { exact: true }).setInputFiles(backupPath!);
   await expect.poll(async () => counts(page)).toMatchObject({ entries: 1, drafts: 0, assets: 2 });
   expect((await entries(page))[0]).toEqual(entry);
@@ -546,4 +550,59 @@ test('marker timeframes and touch access preserve autoscale; saved-chart restore
   await expect(page.locator('.candle-panel')).toHaveCount(8);
   expect(await entries(page)).toHaveLength(1);
   await context.close();
+});
+
+
+test('journal icons overlay the plot top without reserving height and reveal entries on hover', async ({ page }) => {
+  test.setTimeout(90000);
+  const panel = await setup(page);
+  await selectTheme(page, 'dark');
+  const { composer } = await addChartDraft(page, panel);
+  const body = 'Trade plan: wait for the retest.\n' + 'Risk stays bounded. '.repeat(70) + 'End of journal entry.';
+  await composer.getByLabel('Entry body in Markdown').fill(body);
+  const heightBefore = await panel.locator('.chart-stage').evaluate(element => element.clientHeight);
+  await publish(composer, page, 'Top-of-chart journal');
+  const marker = panel.locator('.journal-marker').first();
+  await expect(marker).toBeVisible();
+  expect(await panel.locator('.chart-stage').evaluate(element => element.clientHeight)).toBe(heightBefore);
+  await expect(marker.locator('svg')).toHaveCount(1);
+  const assertGeometry = async () => {
+    const geometry = await page.evaluate(() => {
+      const panel = [...(window as any).__terminal.panels.values()][0], chart = panel.engine.chart;
+      const stage = document.querySelector('.candle-panel .chart-stage')!;
+      const root = stage.getBoundingClientRect(), button = stage.querySelector('.journal-marker')!.getBoundingClientRect();
+      const plot = chart.plotRect(chart.primaryPaneIndex());
+      const cluster = panel.journalBridge.markers.clusters[0];
+      return { top: button.top - root.top, expectedTop: plot.top + 4, x: button.left + button.width / 2 - root.left, expectedX: plot.left + Math.max(button.width / 2, Math.min(plot.width - button.width / 2, cluster.x)), right: button.right, plotRight: root.left + plot.left + plot.width };
+    });
+    expect(Math.abs(geometry.top - geometry.expectedTop)).toBeLessThan(1);
+    expect(Math.abs(geometry.x - geometry.expectedX)).toBeLessThan(1);
+    expect(geometry.right).toBeLessThanOrEqual(geometry.plotRight + 1);
+  };
+  await assertGeometry();
+  await marker.hover();
+  const preview = page.locator('.journal-marker-preview');
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText('End of journal entry.');
+  const buttonBox = (await marker.boundingBox())!, previewBox = (await preview.boundingBox())!;
+  expect(previewBox.y).toBeGreaterThan(buttonBox.y + buttonBox.height);
+  expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(900);
+  await preview.hover();
+  await page.waitForTimeout(200);
+  await expect(preview).toBeVisible();
+  await page.screenshot({ path: 'artifacts/journal-top-hover-dark.png' });
+  await page.keyboard.press('Escape');
+  await expect(preview).toBeHidden();
+  await marker.focus();
+  await expect(preview).toBeVisible();
+  await page.keyboard.press('Escape');
+  await selectTheme(page, 'light');
+  await page.setViewportSize({ width: 800, height: 700 });
+  await assertGeometry();
+  await marker.hover();
+  await expect(preview).toBeVisible();
+  await page.screenshot({ path: 'artifacts/journal-top-hover-ivory.png' });
+  await page.keyboard.press('Escape');
+  await marker.click();
+  await expect(page.locator('.global-journal-panel')).toContainText('Top-of-chart journal');
 });

@@ -46,7 +46,7 @@ function linkExcerpt(link: JournalChartLink) {
   const entry = link.entry, attachment = link.attachment, capture = attachment.chartCapture;
   const market = capture?.snapshot.market;
   const anchor = capture?.marketTime;
-  return `${entry.title || linkTitle(link)}\nChart time ${anchor ? formatDateTime(anchor, getDisplayTimezone(), true) : 'unknown'}\n${market ? `${market.venue} · ${market.market} · ${market.symbol}` : 'Chart context unavailable'}\n${attachment.caption ?? attachment.alt ?? ''}\n${entry.bodyMarkdown.slice(0, 180)}`;
+  return `${entry.title || linkTitle(link)}\nChart time ${anchor ? formatDateTime(anchor, getDisplayTimezone(), true) : 'unknown'}\n${market ? `${market.venue} · ${market.market} · ${market.symbol}` : 'Chart context unavailable'}\n${attachment.caption ?? attachment.alt ?? ''}\n${entry.bodyMarkdown}`;
 }
 
 export class JournalMarkers implements Drawable {
@@ -73,12 +73,13 @@ export class JournalMarkers implements Drawable {
 
   setSettings(settings: JournalMarkerSettings) { this.settings = settings; }
 
-  constructor(private chart: Chart, private chartRoot: HTMLElement, private frame: HTMLElement, private scheduler: Scheduler, private repository: JournalRepository,
+  constructor(private chart: Chart, chartRoot: HTMLElement, private scheduler: Scheduler, private repository: JournalRepository,
     private market: () => JournalMarket, private stepMs: () => number | null, private open: (id: string, entryAt: number, attachmentId: string) => void) {
-    this.element.className = 'journal-marker-lane'; this.element.setAttribute('aria-label', 'Journal chart attachments'); this.element.hidden = true; frame.append(this.element);
+    this.element.className = 'journal-marker-lane'; this.element.setAttribute('aria-label', 'Journal chart attachments'); this.element.hidden = true; chartRoot.append(this.element);
     this.preview.className = 'journal-marker-preview'; this.preview.hidden = true; this.preview.setAttribute('aria-label', 'Journal marker preview'); document.body.append(this.preview);
     const invalidate = () => { if (!this.dead && this.visible) { this.scheduler.invalidate(this); this.scheduleQuery(); } };
-    for (const event of ['pan', 'zoom', 'resize', 'paneResized', 'paneMoved', 'data:update'] as const) this.releases.push(chart.on(event, invalidate));
+    for (const event of ['pan', 'zoom', 'resize', 'paneResized', 'paneMoved'] as const) this.releases.push(chart.on(event, () => { this.hidePreview(); invalidate(); }));
+    this.releases.push(chart.on('data:update', invalidate));
     this.releases.push(repository.subscribe(change => { if (!change.instrument || change.instrument === marketIdentity(this.market())) { this.key = ''; invalidate(); } }));
     this.element.addEventListener('click', event => {
       const button = (event.target as Element).closest<HTMLButtonElement>('[data-cluster]'); if (!button) return;
@@ -92,8 +93,18 @@ export class JournalMarkers implements Drawable {
       this.hoverTimer = setTimeout(() => void this.showPreview(cluster, button, false), event.type === 'focusin' ? 0 : 500);
     };
     this.element.addEventListener('pointerover', hover, { signal: this.abort.signal }); this.element.addEventListener('focusin', hover, { signal: this.abort.signal });
-    this.element.addEventListener('pointerleave', () => { if (this.preview.dataset.interactive !== 'true') this.hidePreview(); }, { signal: this.abort.signal });
-    this.element.addEventListener('focusout', () => { if (this.preview.dataset.interactive !== 'true') this.hidePreview(); }, { signal: this.abort.signal });
+    const leave = () => {
+      if (this.preview.dataset.interactive === 'true') return;
+      clearTimeout(this.hoverTimer);
+      this.hoverTimer = setTimeout(() => {
+        if (!this.preview.matches(':hover') && !this.element.contains(document.activeElement) && !this.preview.contains(document.activeElement)) this.hidePreview();
+      }, 150);
+    };
+    this.element.addEventListener('pointerleave', leave, { signal: this.abort.signal });
+    this.element.addEventListener('focusout', leave, { signal: this.abort.signal });
+    this.preview.addEventListener('pointerenter', () => clearTimeout(this.hoverTimer), { signal: this.abort.signal });
+    this.preview.addEventListener('pointerleave', leave, { signal: this.abort.signal });
+    this.preview.addEventListener('focusout', leave, { signal: this.abort.signal });
     this.preview.addEventListener('click', event => {
       const button = (event.target as Element).closest<HTMLButtonElement>('[data-entry-id]');
       const link = button ? this.findLink(button.dataset.entryId!, button.dataset.attachmentId!) : undefined;
@@ -112,7 +123,7 @@ export class JournalMarkers implements Drawable {
       this.marketKey = marketKey; this.links = []; this.key = ''; this.generation++; this.markerNodes.clear(); this.element.replaceChildren(); this.hidePreview();
     }
     const changed = enabled !== this.enabled; this.enabled = enabled; this.hostVisible = hostVisible; this.visible = enabled && hostVisible;
-    this.element.hidden = !enabled;
+    this.element.hidden = !this.visible;
     if (!this.visible) { this.generation++; this.hidePreview(); this.scheduler.remove(this); }
     else { if (changed) this.key = ''; this.scheduler.invalidate(this); this.scheduleQuery(); }
   }
@@ -146,7 +157,9 @@ export class JournalMarkers implements Drawable {
       && document.activeElement.classList.contains('journal-marker') ? document.activeElement : undefined;
     const focusedCluster = focusedButton ? this.clusters[Number(focusedButton.dataset.cluster)] : undefined;
     const focusedLinks = new Set(focusedCluster?.links.map(link => `${link.entry.id}:${link.attachment.id}`) ?? []);
-    const left = this.chartRoot.getBoundingClientRect().left - this.frame.getBoundingClientRect().left + plot.left;
+    this.element.style.left = `${plot.left}px`;
+    this.element.style.top = `${plot.top + 4}px`;
+    this.element.style.width = `${plot.width}px`;
     const clusters = clusterMarkers(this.links, time => {
       const index = coveredMarkerIndex(time, this.chart.dataLayer, this.stepMs());
       return index === null ? null : this.chart.timeScale.indexToX(index);
@@ -157,14 +170,16 @@ export class JournalMarkers implements Drawable {
       const key = cluster.links.map(link => `${link.entry.id}:${link.attachment.id}`).join('|'); active.add(key);
       let button = this.markerNodes.get(key); if (!button) { button = document.createElement('button'); button.type = 'button'; this.markerNodes.set(key, button); }
       button.dataset.cluster = String(index); button.className = 'journal-marker';
-      button.style.left = `${left + Math.max(8, Math.min(plot.width - 8, cluster.x))}px`;
-      button.textContent = cluster.links.length > 1 ? String(cluster.links.length) : '◆';
+      const markerWidth = cluster.links.length > 1 ? 24 + String(cluster.links.length).length * 6 : 22;
+      button.style.width = `${markerWidth}px`;
+      button.style.left = `${Math.max(markerWidth / 2, Math.min(plot.width - markerWidth / 2, cluster.x))}px`;
+      button.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 2.5h8.5v11H4zM2 4h3M2 7h3M2 10h3M7 5h3M7 8h3"/></svg>';
+      if (cluster.links.length > 1) { const count = document.createElement('span'); count.textContent = String(cluster.links.length); button.append(count); }
       const first = cluster.links[0]!, marketTime = anchorOf(first)!;
       button.setAttribute('aria-label', cluster.links.length > 1 ? `${cluster.links.length} journal chart attachments` : `Journal attachment · ${formatDateTime(marketTime, getDisplayTimezone(), true)} · ${linkTitle(first)}`);
       children.push(button);
     }
     if (this.diagnostics.capped || clusters.length > 100) { const notice = document.createElement('span'); notice.className = 'journal-marker-limit'; notice.textContent = 'Zoom in · marker limit'; children.push(notice); }
-    if (!this.links.length) { const notice = document.createElement('span'); notice.className = 'journal-marker-empty'; notice.textContent = 'Journal · no saved chart attachments in view'; children.push(notice); }
     for (let i = 0; i < children.length; i++) if (this.element.children[i] !== children[i]) this.element.insertBefore(children[i]!, this.element.children[i] ?? null);
     while (this.element.children.length > children.length) this.element.lastElementChild?.remove();
     for (const [key, button] of this.markerNodes) if (!active.has(key)) { button.remove(); this.markerNodes.delete(key); }
@@ -180,7 +195,10 @@ export class JournalMarkers implements Drawable {
 
   private async showPreview(cluster: MarkerCluster, anchor: HTMLElement, interactive: boolean) {
     this.hidePreview(); const generation = ++this.previewGeneration; this.preview.dataset.interactive = String(interactive); this.preview.hidden = false; this.preview.replaceChildren();
-    const rect = anchor.getBoundingClientRect(); this.preview.style.left = `${Math.max(4, Math.min(innerWidth - 340, rect.left))}px`; this.preview.style.bottom = `${Math.max(4, innerHeight - rect.top + 6)}px`;
+    const rect = anchor.getBoundingClientRect(), top = rect.bottom + 6;
+    this.preview.style.left = `${Math.max(4, Math.min(innerWidth - this.preview.offsetWidth - 4, rect.left))}px`;
+    this.preview.style.top = `${top}px`;
+    this.preview.style.maxHeight = `${Math.max(24, Math.min(innerHeight * .45, innerHeight - top - 4))}px`;
     for (const link of cluster.links.slice(0, 100)) {
       const row = document.createElement(interactive ? 'button' : 'p');
       if (interactive) { (row as HTMLButtonElement).type = 'button'; row.dataset.entryId = link.entry.id; row.dataset.attachmentId = link.attachment.id; }

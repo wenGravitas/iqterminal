@@ -99,7 +99,7 @@ export class JournalChartBridge {
       }
     }, { signal: this.abort.signal });
 
-    this.markers = new JournalMarkers(host.engine.chart, host.chartRoot, host.frame, host.scheduler, controller.repository,
+    this.markers = new JournalMarkers(host.engine.chart, host.chartRoot, host.scheduler, controller.repository,
       () => canonicalMarket(host.config()), () => duration[host.config().interval] ?? null,
       (id, entryAt, attachmentId) => controller.openEntry(id, entryAt, attachmentId));
     this.configure();
