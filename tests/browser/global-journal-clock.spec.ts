@@ -17,9 +17,10 @@ async function openJournal(page: Page) {
 }
 
 async function contextPage(browser: Browser, timezoneId: string) {
+  const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:4173';
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:4173', timezoneId, viewport: { width: 1366, height: 768 },
-    storageState: twoChartWorkspaceState('http://127.0.0.1:4173'),
+    baseURL, timezoneId, viewport: { width: 1366, height: 768 },
+    storageState: twoChartWorkspaceState(baseURL),
   });
   return { context, page: await context.newPage() };
 }
@@ -104,12 +105,14 @@ test('equal-time posts use explicit ID ordering and filters do not change the se
     const times = await page.evaluate(async () => (window as any).__terminal.journal.repository.entries({ limit: 10 }).then((rows: any[]) => rows.map(row => row.entryAt)));
     expect(new Set(times).size).toBe(1);
 
+    await panel.locator('.journal-v2-tools>summary').click();
     await panel.locator('.journal-v2-sort').click();
     await expect(panel.locator('.journal-v2-sort')).toHaveText('Oldest first');
     const oldestPosts = await panel.locator('.journal-v2-post').evaluateAll(posts => posts.map(post => (post as HTMLElement).dataset.entryId));
     expect(oldestPosts).toEqual([...newestPosts].reverse());
+    await panel.locator('.journal-v2-search>summary').click();
     await panel.getByLabel('Date scope').selectOption('all');
-    await panel.getByLabel('Search').fill('Stable alpha');
+    await panel.getByLabel('Search', { exact: true }).fill('Stable alpha');
     await expect(panel.locator('.journal-v2-post')).toHaveCount(1);
     await expect(panel.locator('.journal-v2-sort')).toHaveText('Oldest first');
     await panel.getByRole('button', { name: 'Clear filters', exact: true }).click();

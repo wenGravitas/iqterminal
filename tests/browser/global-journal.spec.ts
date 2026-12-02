@@ -100,8 +100,9 @@ test('daily feed, safe Markdown, image attachments, durable drafts, filters, and
   await expect(imagePost.locator('.journal-v2-markdown img')).toHaveAttribute('src', /^blob:/);
   await expect(imagePost.locator('.journal-md-caption')).toHaveText('Local attachment caption');
 
+  await panel.locator('.journal-v2-search>summary').click();
   await panel.getByLabel('Date scope').selectOption('all');
-  await panel.getByLabel('Search').fill('Evening market');
+  await panel.getByLabel('Search', { exact: true }).fill('Evening market');
   await expect(panel.locator('.journal-v2-post')).toHaveCount(1);
   const filters = panel.locator('.journal-v2-filters');
   await filters.getByLabel('Kind').fill('analysis');
@@ -132,7 +133,7 @@ test('daily feed, safe Markdown, image attachments, durable drafts, filters, and
   const constrained = await journalLayout(panel);
   expect(constrained.width).toBeGreaterThan(0);
   expect(constrained.contentWidth, JSON.stringify(constrained)).toBeLessThanOrEqual(constrained.width + 1);
-  expect(constrained.headerDisplay).toBe('grid');
+  expect(constrained.headerDisplay).toBe('flex');
   expect(constrained.filterColumns).toBeLessThanOrEqual(2);
   expect(constrained.rows).toHaveLength(5);
   expect(constrained.rows.filter(item => item.contentWidth > item.width + 1)).toEqual([]);
@@ -259,6 +260,7 @@ test('Copy chart image performs no journal write; Add to Journal stays a draft a
   expect(duplicate.status).toBe('duplicate');
   expect(await databaseCounts(page)).toEqual({ entries: 1, drafts: 0 });
 
+  await journalAfterReload.locator('.journal-v2-search>summary').click();
   await journalAfterReload.getByLabel('Date scope').selectOption('all');
   const instrument = journalAfterReload.getByLabel('Chart instrument');
   await expect.poll(() => instrument.locator('option').count()).toBeGreaterThan(1);
@@ -305,7 +307,9 @@ test('a concurrent edit keeps the newer entry and recovers stale editor work as 
     const peerPanel = peer.locator('.global-journal-panel');
     await expect(peerPanel.locator('.journal-v2-post')).toContainText('Shared edit target');
 
+    await panel.locator('.journal-v2-entry-menu>summary').click();
     await panel.locator('.journal-v2-post').getByRole('button', { name: 'Edit Shared edit target', exact: true }).click();
+    await peerPanel.locator('.journal-v2-entry-menu>summary').click();
     await peerPanel.locator('.journal-v2-post').getByRole('button', { name: 'Edit Shared edit target', exact: true }).click();
     composer = panel.locator('.journal-v2-dialog');
     const peerComposer = peerPanel.locator('.journal-v2-dialog');

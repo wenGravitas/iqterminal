@@ -112,5 +112,49 @@
 .journal-v2-composer-actions button[hidden]{display:none}
 @media(max-width:850px){.journal-v2-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.journal-v2-clear{grid-column:1/-1;justify-self:start}.journal-v2-attachment{grid-template-columns:86px minmax(0,1fr) minmax(0,1fr) auto}}
 @media(max-width:560px){.journal-v2-header{gap:4px}.journal-v2-title-block{gap:5px}.journal-v2-title-block h1{font-size:11px}.journal-v2-timezone{font-size:8px}.journal-v2-header>.journal-v2-add{padding:0 4px;font-size:9px}.journal-v2-tools>summary{padding:5px 4px;font-size:9px}.journal-v2-datebar{gap:3px;padding:4px}.journal-v2-datebar input[type=date]{width:116px;font-size:9px}.journal-v2-day-step{width:24px}.journal-v2-sort{padding:0 4px;font-size:9px}.journal-v2-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:5px}.journal-v2-post{grid-template-columns:35px 10px minmax(0,1fr);gap:2px}.journal-v2-post-time{font-size:8px}.journal-v2-post-header{align-items:flex-start;flex-direction:column;gap:3px}.journal-v2-kind-chip{max-width:100%}.journal-v2-composer-fields{grid-template-columns:1fr 1fr}.journal-v2-composer-fields .journal-v2-field:first-child,.journal-v2-composer-fields .journal-v2-field:last-child{grid-column:1/-1}.journal-v2-dialog{width:calc(100vw - 12px);max-height:94vh}.journal-v2-composer{max-height:94vh;padding:7px}.journal-v2-attachment{grid-template-columns:70px minmax(0,1fr) auto}.journal-v2-attachment>img{grid-row:span 2}.journal-v2-attachment .journal-v2-field:nth-of-type(2){grid-column:2}.journal-v2-attachment button{grid-column:3;grid-row:1/-1;align-self:center}.journal-v2-composer-status{max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-@container global-journal (max-width:540px){.journal-v2-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.journal-v2-title-block{grid-column:1/-1}.journal-v2-header>.journal-v2-add{grid-column:1;justify-self:start}.journal-v2-tools{grid-column:2;justify-self:end}.journal-v2-datebar{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 24px;grid-template-areas:"prev date date next" "today today sort sort" "label label label label";gap:4px;padding:4px}.journal-v2-datebar>button:nth-of-type(1){grid-area:prev}.journal-v2-datebar input[type=date]{grid-area:date;width:100%;min-width:0}.journal-v2-datebar>span{grid-area:label}.journal-v2-datebar>button:nth-of-type(2){grid-area:today;justify-self:start}.journal-v2-datebar>button:nth-of-type(3){grid-area:next}.journal-v2-datebar>button:nth-of-type(4){grid-area:sort;justify-self:end}.journal-v2-day-step{width:24px}.journal-v2-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:5px}.journal-v2-clear{grid-column:1/-1;justify-self:start}.journal-v2-markdown{max-width:100%;min-width:0;overflow-wrap:anywhere}.journal-v2-markdown>p,.journal-v2-markdown blockquote,.journal-v2-markdown pre{max-width:100%;overflow-wrap:anywhere}.journal-v2-markdown img{max-width:100%;height:auto}.journal-v2-tool-actions{right:0;min-width:0;width:calc(100cqw - 16px);max-width:calc(100cqw - 16px)}}
-@container global-journal (max-width:360px){.journal-v2-header>.journal-v2-add{font-size:9px}.journal-v2-filters{grid-template-columns:minmax(0,1fr)}.journal-v2-clear{grid-column:1}.journal-v2-post{grid-template-columns:32px 8px minmax(0,1fr);gap:2px}.journal-v2-timeline{padding-right:6px;padding-left:4px}.journal-v2-post-content{min-width:0;overflow-wrap:anywhere}.journal-v2-markdown{max-width:100%;word-break:break-word}.journal-v2-context-chip{max-width:100%;white-space:normal}.journal-v2-draft-row{grid-template-columns:minmax(0,1fr) auto auto}}
+
+/* Journal R1: compact chrome remains two rows at every dock width. */
+.journal-v2-header{position:relative;display:flex;gap:4px;min-height:30px;padding:3px 4px}
+.journal-v2-title-block{gap:4px}.journal-v2-title-block h1{font-size:10px}.journal-v2-timezone{display:none}
+.journal-v2-header>.journal-v2-add{height:23px;padding:0 5px;font-size:9px}
+.journal-v2-tools>summary,.journal-v2-search>summary,.journal-v2-calendar>summary,.journal-v2-entry-menu>summary{display:flex;align-items:center;justify-content:center;height:23px;box-sizing:border-box;padding:0 5px;border:1px solid var(--divider);background:var(--control);color:var(--text);cursor:pointer;list-style:none;font-size:9px;white-space:nowrap}
+.global-journal-panel summary::-webkit-details-marker{display:none}
+.global-journal-panel summary:focus-visible{outline:1px solid var(--focus);outline-offset:-2px}
+.journal-v2-search{flex:none}.journal-v2-search>summary:hover,.journal-v2-calendar>summary:hover,.journal-v2-entry-menu>summary:hover{background:var(--hover)}
+.journal-v2-filters{position:absolute;z-index:7;top:calc(100% + 29px);left:4px;right:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:7px;border:1px solid var(--divider);background:var(--chrome)}
+.journal-v2-clear{grid-column:1/-1;justify-self:start}
+.journal-v2-tool-actions{z-index:8;min-width:0;width:min(220px,calc(100cqw - 8px));box-sizing:border-box}
+.journal-v2-tool-actions button{white-space:normal;height:auto;min-height:25px}
+.journal-v2-datebar{position:relative;display:flex;gap:4px;min-height:29px;padding:3px 4px}
+.journal-v2-datebar .journal-v2-day-step{flex:none;width:23px;height:23px;padding:0}
+.journal-v2-calendar{flex:1;min-width:0}.journal-v2-calendar>summary{width:100%;justify-content:flex-start}
+.journal-v2-day-label{color:var(--text)}
+.journal-v2-calendar-body{position:absolute;z-index:6;top:100%;left:4px;right:4px;padding:8px;border:1px solid var(--divider);background:var(--chrome)}
+.journal-v2-calendar-body input[type=date]{width:100%;height:25px;box-sizing:border-box}
+.journal-v2-feed-status{padding:3px 6px}.journal-v2-timeline{padding:0 6px 8px}
+.journal-v2-post{display:block;padding:8px 0}.journal-v2-post-time{display:block;text-align:left;font-size:9px;margin-bottom:3px}.journal-v2-post-marker{display:none}
+.journal-v2-post-content{padding-bottom:8px}.journal-v2-post-header{display:flex;flex-direction:row;align-items:flex-start;gap:4px;margin-bottom:4px}
+.journal-v2-post-header h2{flex:1;min-width:0}
+.global-journal-panel .journal-v2-entry-toggle{display:block;width:100%;height:auto;min-height:22px;padding:2px 0;border:0;background:transparent;text-align:left;font-size:11px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.journal-v2-entry-toggle:before{display:inline-block;width:10px;content:'−';color:var(--muted)}
+.journal-v2-entry-toggle[aria-expanded=false]:before{content:'+'}
+.journal-v2-kind-chip{margin-top:3px}.journal-v2-entry-menu{position:relative;flex:none}
+.journal-v2-entry-menu>summary{height:22px;padding:0 4px;font-size:8px}
+.journal-v2-post-actions{position:absolute;z-index:4;top:23px;right:0;display:flex;flex-direction:column;gap:3px;width:100px;margin:0;padding:4px;border:1px solid var(--divider);background:var(--chrome)}
+.journal-v2-post-actions button{text-align:left;height:25px}
+.journal-v2-entry-detail[hidden]{display:none}
+.journal-v2-markdown{max-width:75ch;min-width:0;overflow-wrap:anywhere}.journal-v2-markdown img{max-width:100%;height:auto}
+.journal-v2-draft-row{grid-template-columns:minmax(0,1fr) auto auto}.journal-v2-drafts{padding:4px 6px}
+@container global-journal (max-width:300px){
+ .journal-v2-title-block h1{font-size:9px}.journal-v2-header{gap:3px}.journal-v2-header>.journal-v2-add{font-size:0;padding:0;width:23px}.journal-v2-header>.journal-v2-add:after{content:'+';font-size:14px}.journal-v2-header>.journal-v2-add:focus-visible{outline:1px solid var(--focus)}
+ .journal-v2-search>summary,.journal-v2-tools>summary{padding:0 4px;font-size:8px}
+ .journal-v2-filters{grid-template-columns:minmax(0,1fr)}.journal-v2-kind-chip{display:none}
+ .journal-v2-draft-row{grid-template-columns:minmax(0,1fr) auto}.journal-v2-draft-row p{grid-column:1/-1}.journal-v2-context-chip{white-space:normal}
+}
+.journal-v2-month-header{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px;font-size:10px}
+.journal-v2-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:8px;text-align:center}
+.journal-v2-calendar-grid>span{padding:3px 0;color:var(--muted);font-size:9px}
+.global-journal-panel .journal-v2-calendar-grid button{height:24px;padding:0;font-size:9px;border-color:transparent}
+.journal-v2-calendar-grid button[data-outside=true]{color:var(--muted);background:transparent}
+.journal-v2-calendar-grid button[aria-current=date]{text-decoration:underline;text-underline-offset:3px}
+.global-journal-panel .journal-v2-calendar-grid button[aria-pressed=true]{border-color:var(--focus);background:var(--hover);color:var(--text)}

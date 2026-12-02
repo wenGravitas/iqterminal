@@ -220,7 +220,7 @@ function openJournal(options?: JournalOpenOptions) {
   dock.addPanel({ id, component: 'global-journal', title: 'Journal', params: {},
     position: dock.activePanel ? { referencePanel: dock.activePanel, direction: narrowWorkspace ? 'below' : 'right' } : undefined,
     ...(narrowWorkspace ? { initialHeight: Math.max(300, Math.round(root.clientHeight * .6)) } : { initialWidth: Math.max(360, Math.round(root.clientWidth * .38)) }),
-    minimumWidth: 300, minimumHeight: 220 });
+    minimumWidth: 180, minimumHeight: 220 });
   save();
   queueMicrotask(() => journalPanels.get(id)?.open(options));
 }

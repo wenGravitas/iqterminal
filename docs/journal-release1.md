@@ -81,3 +81,17 @@ The local release check completed with 921 unit tests passed and one existing sk
 A startup defect found by the composition checks was fixed: saved linked-indicator rows now wait until the chart output registry exists, avoiding Dockview's fallback to a fresh layout. The selected browser checks cover that reload and independent journal restoration.
 
 The inspected footprint/heatmap PNGs are 1286 × 831 at DPR 1 and 2572 × 1662 at DPR 2. The latest 10,001-record synthetic journal measurement returned 122 rows for a one-hour indexed query in 26 ms, with a 1.62 s bulk fixture write. The normal view used 372 queried entries/26 clusters and made no repeat query during its idle check; zooming out hit the 500-entry cap and rendered 17 clusters. These timings describe this local run only. See `artifacts/journal-verification.json` for the check inventory and `artifacts/journal-marker-benchmark.json` for raw counters.
+
+### Global Journal layout revision
+
+The docked daily journal uses two compact toolbar rows. Add entry stays in the header (a labelled plus control below 300px); Search opens text, date-scope, kind, tag and instrument filters. An asterisk on Search identifies active filters. More contains sort order, backup export/import, persistence and storage usage. These controls overlay the feed instead of permanently reducing its height.
+
+The date label opens a Monday-first month calendar with previous/next month controls, selected-day state, an underlined Today marker and direct date input. Arrow keys move between dates; Enter selects. Previous day, next day and Today remain available without opening the calendar. Calendar dates use the terminal display timezone, including existing midnight and timezone-change behavior.
+
+Each entry title toggles its body, tags and chart links. Expansion survives feed refreshes, filtering and day navigation for the lifetime of the pane. Explicit chart-to-journal links expand their target. Entry More holds Edit and Delete; the existing confirmation, draft, revision/conflict, attachment and chart restore paths are retained. Escape dismisses the open disclosure and restores focus to its summary.
+
+Validation uses explicit fixture selection. The `artifacts/journal-ux-r1` captures and layout measurements compare 180, 220, 280, 360, 480 and 760px dock widths. They are deterministic layout evidence, not live exchange or performance acceptance.
+
+At 792px pane height, the measured feed allocation increased from 428px (54.0%) at 180–360px widths and 518px (65.4%) at 480px to 732px (92.4%) at every captured width. At 760px it increased from 673px (85.0%) to 732px. All six captures have matching client/scroll widths and no visible default filter fields. The feed allocation includes saved drafts and result status; it does not imply that all of that area contains entry body text.
+
+Validation: 28 focused journal unit tests passed; the seven Global Journal browser scenarios passed, with the final compact-control scenario rerun after adding scroll/focus retention and native 180px constraints. That scenario also exercises month-calendar arrow-key selection. `VITE_DIAGNOSTICS=1 pnpm build` includes typechecking and passed with the existing bundle-size/dynamic-import warnings. Browser validation used a checkout-owned preview on port 4187; the installed application on 4173 was left running. No live exchange, production deployment or frame-rate acceptance is asserted.

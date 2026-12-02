@@ -131,6 +131,7 @@ export class GlobalJournalPanel implements IContentRenderer {
   private readonly uploadButton: HTMLButtonElement;
   private readonly previewToggle: HTMLButtonElement;
 
+  private readonly collapsedEntries = new Set<string>();
   private selectedDay: string;
   private todayDay: string;
   private sort: 'newest' | 'oldest' = 'newest';
@@ -160,6 +161,11 @@ export class GlobalJournalPanel implements IContentRenderer {
   private readonly now: () => number;
   private readonly timezoneChanged = () => this.onTimezoneChanged();
   private readonly visibilityChanged = () => this.onVisibilityChanged();
+  private readonly outsideDisclosure = (event: PointerEvent) => {
+    for (const detail of this.element.querySelectorAll<HTMLDetailsElement>('details[open]')) {
+      if (!detail.contains(event.target as Node)) detail.open = false;
+    }
+  };
   private params?: IDockviewPanelProps;
 
   constructor(private readonly repository: JournalRepository, private readonly options: GlobalJournalPanelOptions = {}) {
@@ -174,7 +180,7 @@ export class GlobalJournalPanel implements IContentRenderer {
     titleBlock.append(title, timezone);
     const add = action('Add entry', () => this.compose({ entryAt: this.now() }), 'journal-v2-add');
     const tools = html('details', 'journal-v2-tools');
-    const summary = html('summary'); summary.textContent = 'Storage and backup';
+    const summary = html('summary'); summary.textContent = 'More'; summary.setAttribute('aria-label', 'Journal storage and backup');
     const toolActions = html('div', 'journal-v2-tool-actions');
     const importInput = html('input') as HTMLInputElement; importInput.type = 'file'; importInput.accept = 'application/json,.json'; importInput.hidden = true; importInput.setAttribute('aria-label', 'Import journal backup');
     importInput.addEventListener('change', () => {
@@ -195,10 +201,46 @@ export class GlobalJournalPanel implements IContentRenderer {
     this.dateInput = html('input') as HTMLInputElement; this.dateInput.type = 'date'; this.dateInput.value = this.selectedDay; this.dateInput.setAttribute('aria-label', 'Selected journal date');
     this.headingDate = html('span', 'journal-v2-day-label');
     this.dateInput.addEventListener('change', () => { if (this.dateInput.value) this.selectDay(this.dateInput.value); });
-    dateBar.append(this.dateInput, this.headingDate, action('Today', () => this.selectDay(this.todayDay), 'journal-v2-today'));
-    dateBar.append(dateStep('Next day', 'next', () => this.selectDay(shiftCalendarDay(this.selectedDay, 1))));
+    const calendar = html('details', 'journal-v2-calendar') as HTMLDetailsElement;
+    const calendarSummary = html('summary'); calendarSummary.setAttribute('aria-label', 'Choose journal date');
+    calendarSummary.append(this.headingDate);
+    const calendarBody = html('div', 'journal-v2-calendar-body');
+    const monthHeader = html('div', 'journal-v2-month-header'), monthLabel = html('strong');
+    let calendarMonth = this.selectedDay.slice(0, 7);
+    const days = html('div', 'journal-v2-calendar-grid'); days.setAttribute('role', 'group'); days.setAttribute('aria-label', 'Calendar days');
+    const renderCalendar = () => {
+      const [year, month] = calendarMonth.split('-').map(Number);
+      monthLabel.textContent = new Intl.DateTimeFormat('en-GB', {month:'long',year:'numeric',timeZone:'UTC'}).format(Date.UTC(year,month-1,1));
+      days.replaceChildren();
+      for (const label of ['M','T','W','T','F','S','S']) { const day = html('span'); day.textContent = label; day.setAttribute('aria-hidden', 'true'); days.append(day); }
+      const start = shiftCalendarDay(`${calendarMonth}-01`, -((new Date(Date.UTC(year,month-1,1)).getUTCDay()+6)%7));
+      for (let index=0; index<42; index++) {
+        const date = shiftCalendarDay(start,index);
+        const button = action(String(Number(date.slice(8))), () => { this.selectDay(date); calendar.open=false; calendarSummary.focus(); });
+        button.dataset.date = date; button.dataset.outside = String(date.slice(0,7)!==calendarMonth);
+        button.setAttribute('aria-label', dayLabel(date,getDisplayTimezone())); button.setAttribute('aria-pressed',String(date===this.selectedDay));
+        if (date===this.todayDay) button.setAttribute('aria-current','date');
+        button.tabIndex = date===this.selectedDay || (this.selectedDay.slice(0,7)!==calendarMonth && date===`${calendarMonth}-01`) ? 0 : -1;
+        days.append(button);
+      }
+    };
+    const moveMonth = (offset:number) => { const [year,month]=calendarMonth.split('-').map(Number); const next=new Date(Date.UTC(year,month-1+offset,1));calendarMonth=`${next.getUTCFullYear()}-${pad(next.getUTCMonth()+1)}`;renderCalendar(); };
+    monthHeader.append(dateStep('Previous month','previous',()=>moveMonth(-1)),monthLabel,dateStep('Next month','next',()=>moveMonth(1)));
+    days.addEventListener('keydown', event => {
+      const target = event.target as HTMLButtonElement; if (!target.dataset.date) return;
+      const offset = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key]; if (!offset) return;
+      event.preventDefault(); const date=shiftCalendarDay(target.dataset.date,offset);
+      if (date.slice(0,7)!==calendarMonth) {calendarMonth=date.slice(0,7);renderCalendar();}
+      for (const button of days.querySelectorAll<HTMLButtonElement>('button')) button.tabIndex=button.dataset.date===date?0:-1;
+      days.querySelector<HTMLButtonElement>(`button[data-date="${date}"]`)?.focus();
+    });
+    calendarBody.append(monthHeader, days, labeled('Selected journal date', this.dateInput));
+    calendar.append(calendarSummary, calendarBody);
+    calendar.addEventListener('toggle', () => { if (calendar.open) {calendarMonth=this.selectedDay.slice(0,7);renderCalendar();} });
+    this.dateInput.addEventListener('change', () => { calendar.open = false; calendarSummary.focus(); });
+    dateBar.append(calendar, dateStep('Next day', 'next', () => this.selectDay(shiftCalendarDay(this.selectedDay, 1))), action('Today', () => this.selectDay(this.todayDay), 'journal-v2-today'));
     this.sortButton = action('Newest first', () => { this.sort = this.sort === 'newest' ? 'oldest' : 'newest'; this.sortButton.textContent = this.sort === 'newest' ? 'Newest first' : 'Oldest first'; this.sortButton.setAttribute('aria-pressed', String(this.sort === 'oldest')); void this.refresh(); }, 'journal-v2-sort');
-    this.sortButton.setAttribute('aria-pressed', 'false'); dateBar.append(this.sortButton);
+    this.sortButton.setAttribute('aria-pressed', 'false'); toolActions.prepend(this.sortButton);
 
     const filterBar = html('section', 'journal-v2-filters');
     this.scopeSelect = html('select') as HTMLSelectElement; this.scopeSelect.append(new Option('Selected day', 'day'), new Option('All dates', 'all'));
@@ -219,7 +261,17 @@ export class GlobalJournalPanel implements IContentRenderer {
     this.drafts = html('section', 'journal-v2-drafts'); this.drafts.setAttribute('aria-label', 'Saved journal drafts');
     this.timeline = html('div', 'journal-v2-timeline'); this.timeline.setAttribute('aria-label', 'Journal entries');
     this.feed = html('main', 'journal-v2-feed'); this.feed.append(this.drafts, this.feedStatus, this.timeline);
-    this.element.append(header, dateBar, filterBar, this.status, this.feed);
+    const search = html('details', 'journal-v2-search') as HTMLDetailsElement;
+    const searchSummary = html('summary'); searchSummary.textContent = 'Search'; searchSummary.setAttribute('aria-label', 'Search and filter journal');
+    search.append(searchSummary, filterBar); header.insertBefore(search, tools);
+    search.addEventListener('toggle', () => { if (search.open) this.searchInput.focus(); });
+    this.element.append(header, dateBar, this.status, this.feed);
+    this.element.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      const open = this.element.querySelector<HTMLDetailsElement>('details[open]');
+      if (open) { open.open = false; open.querySelector('summary')?.focus(); event.stopPropagation(); }
+    });
+    document.addEventListener('pointerdown', this.outsideDisclosure);
 
     const built = this.buildComposer();
     this.dialog = built.dialog; this.titleInput = built.title; this.entryTimeInput = built.entryTime; this.kindInput = built.kind; this.tagsInput = built.tags; this.bodyInput = built.body; this.bodyPreview = built.preview; this.attachmentList = built.attachments; this.composerStatus = built.status; this.conflictAction = built.conflict; this.imageInput = built.imageInput; this.uploadButton = built.upload; this.previewToggle = built.previewToggle;
@@ -241,6 +293,7 @@ export class GlobalJournalPanel implements IContentRenderer {
   init(params: IDockviewPanelProps) {
     this.params = params;
     params.api.setTitle('Global Journal');
+    params.api.setConstraints({ minimumWidth: 180, minimumHeight: 220 });
   }
 
   dispose() {
@@ -248,6 +301,7 @@ export class GlobalJournalPanel implements IContentRenderer {
     const pendingDraft = this.draft && (this.draftDirty || Boolean(this.savingDraft)) ? this.flushDraft().catch(() => undefined) : undefined;
     this.closed = true; this.release(); window.removeEventListener(TIMEZONE_EVENT, this.timezoneChanged);
     document.removeEventListener('visibilitychange', this.visibilityChanged);
+    document.removeEventListener('pointerdown', this.outsideDisclosure);
     clearTimeout(this.refreshTimer); clearTimeout(this.autosaveTimer); clearTimeout(this.midnightTimer);
     this.pageGeneration++; this.composerGeneration++; this.imageObserver?.disconnect(); this.previewObserver?.disconnect();
     this.revokeUrls(this.feedUrls); this.revokeUrls(this.previewUrls);
@@ -381,6 +435,9 @@ export class GlobalJournalPanel implements IContentRenderer {
   }
 
   private renderEntries(entries: JournalEntry[]) {
+    const scrollTop = this.feed.scrollTop;
+    const focused = document.activeElement;
+    const focusedEntry = focused instanceof HTMLElement && focused.matches('.journal-v2-entry-toggle') && this.timeline.contains(focused) ? focused.closest<HTMLElement>('[data-entry-id]')?.dataset.entryId : undefined;
     this.imageObserver?.disconnect(); this.revokeUrls(this.feedUrls); this.timeline.replaceChildren();
     if (!entries.length) {
       const empty = html('section', 'journal-v2-empty');
@@ -396,6 +453,8 @@ export class GlobalJournalPanel implements IContentRenderer {
     for (const image of this.timeline.querySelectorAll<HTMLImageElement>('img[data-attachment-id]')) this.imageObserver.observe(image);
     const loadMore = action('Load more entries', () => void this.loadMore(loadMore), 'journal-v2-load-more');
     if (entries.length >= 100) this.timeline.append(loadMore);
+    this.feed.scrollTop = scrollTop;
+    if (focusedEntry) this.timeline.querySelector<HTMLButtonElement>(`[data-entry-id="${CSS.escape(focusedEntry)}"] .journal-v2-entry-toggle`)?.focus({ preventScroll: true });
   }
 
   private createPost(entry: JournalEntry) {
@@ -404,10 +463,19 @@ export class GlobalJournalPanel implements IContentRenderer {
     const marker = html('span', 'journal-v2-post-marker'); marker.setAttribute('aria-hidden', 'true');
     const content = html('div', 'journal-v2-post-content');
     const header = html('header', 'journal-v2-post-header');
-    const title = html('h2'); title.textContent = entry.title?.trim() || 'Untitled entry';
+    const title = html('h2');
+    const toggle = action(entry.title?.trim() || 'Untitled entry', () => {
+      const collapsed = !this.collapsedEntries.has(entry.id);
+      if (collapsed) this.collapsedEntries.add(entry.id); else this.collapsedEntries.delete(entry.id);
+      detail.hidden = collapsed; toggle.setAttribute('aria-expanded', String(!collapsed));
+    }, 'journal-v2-entry-toggle');
+    title.append(toggle);
     const kind = html('span', 'journal-v2-kind-chip'); kind.textContent = entry.kind;
-    header.append(title, kind); content.append(header);
-    const body = html('div', 'journal-v2-markdown'); body.append(renderJournalMarkdown(entry.bodyMarkdown, entry.attachments)); content.append(body);
+    const detail = html('div', 'journal-v2-entry-detail'); detail.id = `journal-detail-${entry.id}`;
+    detail.hidden = this.collapsedEntries.has(entry.id);
+    toggle.setAttribute('aria-expanded', String(!detail.hidden)); toggle.setAttribute('aria-controls', detail.id);
+    header.append(title, kind); content.append(header, detail);
+    const body = html('div', 'journal-v2-markdown'); body.append(renderJournalMarkdown(entry.bodyMarkdown, entry.attachments)); detail.append(body);
     if (entry.attachments.some(attachment => attachment.kind === 'chart-capture')) {
       const contexts = html('div', 'journal-v2-contexts');
       for (const attachment of entry.attachments.filter(item => item.kind === 'chart-capture')) {
@@ -415,17 +483,20 @@ export class GlobalJournalPanel implements IContentRenderer {
         chip.title = `${contextLabel(attachment)} · market time ${attachment.chartCapture?.marketTime ? formatDateTime(attachment.chartCapture.marketTime, getDisplayTimezone()) : 'unavailable'}`;
         contexts.append(chip);
       }
-      content.append(contexts);
+      detail.append(contexts);
     }
     if (entry.tags.length) {
       const tags = html('ul', 'journal-v2-post-tags'); tags.setAttribute('aria-label', 'Tags');
       for (const tag of entry.tags) { const item = html('li'); item.textContent = `#${tag}`; tags.append(item); }
-      content.append(tags);
+      detail.append(tags);
     }
     const actions = html('footer', 'journal-v2-post-actions');
     const edit = action('Edit', () => void this.editEntry(entry.id)); edit.setAttribute('aria-label', `Edit ${entry.title?.trim() || 'untitled entry'}`);
     const remove = action('Delete', () => void this.deleteEntry(entry.id)); remove.setAttribute('aria-label', `Delete ${entry.title?.trim() || 'untitled entry'}`);
-    actions.append(edit, remove); content.append(actions); post.append(time, marker, content); return post;
+    const menu = html('details', 'journal-v2-entry-menu'); const menuSummary = html('summary');
+    menuSummary.textContent = 'More'; menuSummary.setAttribute('aria-label', `Actions for ${entry.title?.trim() || 'untitled entry'}`);
+    actions.append(edit, remove); menu.append(menuSummary, actions); header.append(menu);
+    post.append(time, marker, content); return post;
   }
 
   private async loadFeedImage(image: HTMLImageElement) {
@@ -789,9 +860,11 @@ export class GlobalJournalPanel implements IContentRenderer {
   private resultIsCapped(entries: JournalEntry[]) { return Boolean((entries as JournalEntry[] & { capped?: boolean }).capped); }
   private scheduleRefresh() { clearTimeout(this.refreshTimer); this.refreshTimer = setTimeout(() => void this.refresh(), 180); }
   private selectDay(day: string) { this.selectedDay = day; this.dateInput.value = day; this.updateDateLabel(); void this.refresh(); }
-  private updateDateLabel() { this.headingDate.textContent = `${dayLabel(this.selectedDay, getDisplayTimezone())}${this.selectedDay === this.todayDay ? ' · Today' : ''}`; }
+  private updateDateLabel() { this.headingDate.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: getDisplayTimezone(), day: 'numeric', month: 'short' }).format(journalDayRange(this.selectedDay).from) + (this.selectedDay === this.todayDay ? ' · Today' : ''); this.headingDate.title = `${dayLabel(this.selectedDay, getDisplayTimezone())} · ${getDisplayTimezone()}`; }
   private updateClearButton() {
     this.filterClear.hidden = !(this.scopeSelect.value !== 'day' || this.searchInput.value || this.kindFilter.value || this.tagFilter.value || this.instrumentFilter.value);
+    const summary = this.element.querySelector('.journal-v2-search>summary');
+    if (summary) { summary.textContent = this.filterClear.hidden ? 'Search' : 'Search*'; summary.setAttribute('aria-label', this.filterClear.hidden ? 'Search and filter journal' : 'Search and filter journal, filters active'); }
   }
 
   private async revealEntry(id: string, entryAt?: number, attachmentId?: string) {
@@ -800,6 +873,7 @@ export class GlobalJournalPanel implements IContentRenderer {
       const day = calendarDayAt(entryAt ?? target.entryAt, getDisplayTimezone());
       this.selectedDay = day; this.dateInput.value = day;
       this.scopeSelect.value = 'day'; this.searchInput.value = ''; this.kindFilter.value = ''; this.tagFilter.value = ''; this.instrumentFilter.value = '';
+      this.collapsedEntries.delete(id);
       this.updateClearButton(); this.updateDateLabel(); await this.refresh();
       if (!this.entries.some(entry => entry.id === id)) {
         this.entries.push(target);
