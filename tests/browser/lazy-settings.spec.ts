@@ -8,12 +8,12 @@ test('optional settings construct on first open and keep current data/status',as
  const panel=page.locator('.candle-panel').first();
  const tpo=panel.locator('dialog.tpo-settings'),totals=panel.locator('dialog.footprint-totals-settings');
  await expect(tpo).toHaveCount(0);await expect(totals).toHaveCount(0);
- await addIndicator(panel,'UTC TPO Profile');
+ await addIndicator(panel,'TPO Profile');
  await expect.poll(()=>page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].tpoSessions.size)).toBeGreaterThan(0);
  // Data and status arrive before the settings controls exist.
  await expect(tpo).toHaveCount(0);
  const status=await page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].tpoStatus.message);
- const tpoButton=panel.getByRole('button',{name:'UTC TPO Profile settings',exact:true});
+ const tpoButton=panel.getByRole('button',{name:'TPO Profile settings',exact:true});
  await tpoButton.click();await expect(tpo).toBeVisible();await expect(tpo.locator('.chart-settings-help')).toContainText(status);
  await tpo.getByRole('button',{name:'Close',exact:true}).click();
  await tpoButton.click();await expect(tpo).toHaveCount(1);await expect(tpo).toBeVisible();

@@ -15,7 +15,7 @@ const session: TpoSession = {
   expectedMinutes: 1_440, futureMinutes: 0, gaps: 0, firstObserved: day, lastObserved: day + DAY_MS - 60_000, complete: true,
 };
 
-function render(mode: 'letters' | 'blocks', width: number, mapping: 'valid' | 'invalid-x' | 'invalid-y' = 'valid') {
+function render(mode: 'letters' | 'blocks', width: number, mapping: 'valid' | 'invalid-x' | 'invalid-y' = 'valid', profile: TpoSession = session) {
   const fillText: Array<{ text: string; x: number; y: number; color: string }> = [];
   const fillRect: Array<{ x: number; y: number; width: number; color: string }> = [];
   const pathCoordinates: number[] = [];
@@ -26,7 +26,7 @@ function render(mode: 'letters' | 'blocks', width: number, mapping: 'valid' | 'i
   };
   const settings = tpoIndicatorSettings({ ...DEFAULT_TPO_INDICATOR_SETTINGS, profileMode: mode, shadeValueArea: false, highlightPoc: false, nakedEnabled: false });
   const primitive = new TpoProfilePrimitive(settings);
-  primitive.setSnapshot([session], [], day + DAY_MS);
+  primitive.setSnapshot([profile], [], profile.end ?? day + DAY_MS);
   primitive.draw(ctx, {
     dpr: 1, plotWidth: width, plotHeight: 240, theme: { axisText: '#333' },
     dataLayer: { timeToIndexFloat: (seconds: number) => (seconds - day / 1_000) / (DAY_MS / 1_000) * width },
@@ -88,4 +88,12 @@ describe('native TPO bracket renderer', () => {
     expect(invalidY.fillRect).toHaveLength(0);
     expect(invalidY.pathCoordinates.every(Number.isFinite)).toBe(true);
   });
+});
+
+test('monthly profiles retain their true close and draw only the bracket columns inside the plot',()=>{
+  const profile={...session,end:day+31*DAY_MS,rows:[{firstTick:1000,rowTicks:10,brackets:Array.from({length:1000},(_,i)=>i),count:1000}]};
+  const result=render('letters',800,'valid',profile);
+  expect(result.stats.geometry.sessions[0]?.dayEnd).toBe(profile.end);
+  expect(result.stats.lettersDrawn).toBeGreaterThan(0);
+  expect(result.stats.lettersDrawn).toBeLessThan(100);
 });

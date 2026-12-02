@@ -3952,7 +3952,7 @@ export class CandlePanel implements IContentRenderer {
   // Settings DOM is independent of subscriptions and rendering. Large optional
   // dialogs should not delay the first visible data on every restored chart.
   private updateTpoSettingsStatus() {
-    if (this.sharedSettings?.dialog.open && this.sharedSettings.dialog.classList.contains('tpo-settings')) this.sharedSettings.setHelp('Daily UTC sessions. Missing periods remain unknown. ' + (this.tpoStatus?.message ?? ''));
+    if (this.sharedSettings?.dialog.open && this.sharedSettings.dialog.classList.contains('tpo-settings')) this.sharedSettings.setHelp('Profiles follow the selected period; named sessions share the Market Pulse calendars. Missing periods remain unknown. ' + (this.tpoStatus?.message ?? ''));
   }
 
   private tpoSettings(instance = this.nativeIndicator(TPO_ID)): TpoIndicatorSettings {
@@ -3960,6 +3960,7 @@ export class CandlePanel implements IContentRenderer {
     return tpoIndicatorSettings(instance?.settings ?? DEFAULT_TPO_INDICATOR_SETTINGS, tickSize);
   }
 
+  private tpoProfilePeriod = 'daily';
   private syncTpo() {
     const instance = this.nativeIndicator(TPO_ID), wanted = Boolean(instance?.visible && this.visible && this.engine);
     const settings = this.tpoSettings(instance);
@@ -3972,13 +3973,15 @@ export class CandlePanel implements IContentRenderer {
     }
     const sourceKey = tpoSourceKey(this.selection), settingsKey = tpoCalculationKey(settings);
     const sourceChanged = this.tpoSubscriptionKey !== sourceKey;
-    if (sourceChanged) {
+    const periodChanged=this.tpoProfilePeriod!==(settings.period??'daily');this.tpoProfilePeriod=settings.period??'daily';
+    if (sourceChanged || periodChanged) {
       this.tpoSessions.clear(); this.tpoNaked = [];
       this.engine?.setTpoSnapshot([], [], 0);
     } else this.engine?.setTpoSnapshot([...this.tpoSessions.values()], this.tpoNaked, this.tpoStatus?.coverageTo ?? 0);
     if (!sourceChanged && this.releaseTpo) {
       if (this.tpoSettingsKey === settingsKey) return;
       this.tpoSettingsKey = settingsKey;
+      if(periodChanged&&this.tpoStatus){this.tpoStatus={...this.tpoStatus,state:'loading',message:'Calculating selected TPO period from loaded history…'};this.updateTpoSettingsStatus();this.renderActiveIndicators();}
       this.feed.updateTpo(this.params.api.id, settings);
       return;
     }

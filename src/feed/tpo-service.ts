@@ -1,5 +1,6 @@
+import { tpoPeriod, tpoWindows, tpoWindowContains, type TpoWindow } from '../indicators/tpo-periods';
 import { history as candleHistory } from './adapters';
-import { calculateNakedLevels, calculateTpoSession, DAY_MS, MINUTE_MS, type TpoMinute, type TpoNakedLevel, type TpoSession, type TpoSettings } from '../indicators/tpo-engine';
+import { calculateNakedLevels, calculateTpoProfile, calculateTpoSession, tpoSessionEnd, DAY_MS, MINUTE_MS, type TpoMinute, type TpoNakedLevel, type TpoSession, type TpoSettings } from '../indicators/tpo-engine';
 import { tpoSourceKey, type Candle, type Command, type Event, type Series, type TpoEvent, type TpoStatus, canonicalSeries, instrumentOf, keyOf, marketOf, validCandle } from './protocol';
 import { HistoryTileCache, type TileCache } from './history-tile-cache';
 import { tpoCalculationKey } from '../indicators/tpo-settings';
@@ -31,13 +32,13 @@ export const defaultTpoTransport: TpoTransport = {
 
 interface PageCache { from: number; to: number; bars: TpoMinute[] }
 interface GapRepair { bars: TpoMinute[]; complete: boolean }
-interface ModelState { settings: TpoSettings; sessions: Map<number, TpoSession>; naked: TpoNakedLevel[]; lastScanned: number; rawSignature: string }
+interface ModelState { settings: TpoSettings; sessions: Map<number, TpoSession>; naked: TpoNakedLevel[]; lastScanned: number; rawSignature: string; periodWindows?: TpoWindow[]; windowCoverageTo?: number; calendarUnknown?: boolean }
 interface Group {
   key: string; series: Series; feedId: string; ids: Set<string>; raw: Map<number, TpoMinute>; ordered: TpoMinute[];
   dayBars: Map<number, TpoMinute[]>; daySignatures: Map<number, string>;
   models: Map<string, ModelState>; abort?: AbortController; loading?: Promise<void>; loaded: boolean; disposed: boolean;
   coverageFrom: number; coverageTo: number; pagesFetched: number; cacheHits: number; failures: number; retentionLimited: boolean; forceRefresh: boolean; liveQueue: Promise<void>;
-  recoveryGapFrom?: number; gapRepair?: Promise<GapRepair>; gapRetryAfter: number; gapBackoffMs: number;
+  recoveryGapFrom?: number; gapRepair?: Promise<GapRepair>; gapRetryAfter: number; gapBackoffMs: number; previewRequested: Set<string>;
 }
 
 export interface TpoServiceOptions {
@@ -70,7 +71,7 @@ export class TpoService {
     this.unsubscribe(id);
     const canonical = canonicalSeries(series);
     if (!canonical) {
-      this.emit({ type: 'tpo-status', ids: [id], key: '', status: emptyStatus('failed', 'UTC TPO supports Binance BTCUSDT spot or USD-M perpetual and Hyperliquid BTC perpetual.', 0, 0) });
+      this.emit({ type: 'tpo-status', ids: [id], key: '', status: emptyStatus('failed', 'TPO supports Binance BTCUSDT spot or USD-M perpetual and Hyperliquid BTC perpetual.', 0, 0) });
       return;
     }
     const sourceSeries: Series = { ...canonical, interval: '1m' };
@@ -79,7 +80,7 @@ export class TpoService {
     if (!group) {
       group = {
         key, series: sourceSeries, feedId: `tpo-feed:${key}`, ids: new Set(), raw: new Map(), ordered: [], dayBars: new Map(), daySignatures: new Map(), models: new Map(),
-        loaded: false, disposed: false, coverageFrom: 0, coverageTo: 0, pagesFetched: 0, cacheHits: 0, failures: 0, retentionLimited: sourceSeries.venue === 'hyperliquid', forceRefresh: false, liveQueue: Promise.resolve(), gapRetryAfter: 0, gapBackoffMs: 60_000,
+        loaded: false, disposed: false, coverageFrom: 0, coverageTo: 0, pagesFetched: 0, cacheHits: 0, failures: 0, retentionLimited: sourceSeries.venue === 'hyperliquid', forceRefresh: false, liveQueue: Promise.resolve(), gapRetryAfter: 0, gapBackoffMs: 60_000, previewRequested: new Set(),
       };
       this.groups.set(key, group);
     }
@@ -87,8 +88,8 @@ export class TpoService {
     group.ids.add(id);
     this.clients.set(id, { group, settings: { ...settings }, settingsKey: configKey });
     this.stats.subscriptions = this.clients.size;
-    this.emitStatus(group, 'loading', 'Loading UTC 1-minute profile history…');
-    if (group.loaded) void this.ensureModel(group, configKey, settings).then(model => this.emitSnapshot(group!, [id], model));
+    this.emitStatus(group, 'loading', 'Loading 1-minute TPO profile history…');
+    if (group.loaded) void this.ensureModel(group, configKey, settings).then(model => { if(!group!.disposed&&this.clients.get(id)?.group===group&&this.clients.get(id)?.settingsKey===configKey)this.emitSnapshot(group!, [id], model); });
     if (!group.loading && !group.loaded) {
       this.marketCommand?.({ type: 'subscribe', id: group.feedId, series: sourceSeries });
       group.loading = this.loadGroup(group).catch(error => {
@@ -102,8 +103,9 @@ export class TpoService {
     if (!client) return;
     this.clients.delete(id);
     const { group } = client;
-    group.ids.delete(id);
+    group.ids.delete(id); group.previewRequested.delete(id);
     this.stats.subscriptions = this.clients.size;
+    if(![...group.ids].some(otherId=>this.clients.get(otherId)?.settingsKey===client.settingsKey))group.models.delete(client.settingsKey);
     if (group.ids.size) return;
     group.disposed = true;
     group.abort?.abort();
@@ -114,11 +116,13 @@ export class TpoService {
   updateSettings(id: string, settings: TpoSettings) {
     const client = this.clients.get(id);
     if (!client) return;
-    const nextKey = settingsKey(settings);
+    const nextKey = settingsKey(settings), previousKey=client.settingsKey;
     client.settings = { ...settings };
     if (client.settingsKey === nextKey) return;
     client.settingsKey = nextKey;
-    if (client.group.loaded) void this.ensureModel(client.group, nextKey, client.settings).then(model => this.emitSnapshot(client.group, [id], model));
+    if(![...this.clients.values()].some(other=>other.group===client.group&&other.settingsKey===previousKey))client.group.models.delete(previousKey);
+    if(!client.group.loaded){client.group.previewRequested.add(id);this.emitRecentPreview(client.group,new Set([...client.group.ids].filter(otherId=>otherId!==id)));}
+    if (client.group.loaded) void this.ensureModel(client.group, nextKey, client.settings).then(model => {if(!client.group.disposed&&this.clients.get(id)===client&&client.settingsKey===nextKey)this.emitSnapshot(client.group,[id],model);});
   }
 
   retry(id: string) {
@@ -172,7 +176,7 @@ export class TpoService {
     if (this.disposed || group.disposed) return;
     group.abort?.abort();
     const abort = group.abort = new AbortController();
-    group.loaded = false;
+    group.loaded = false; group.previewRequested.clear();
     const now = this.transport.now();
     const minuteEnd = Math.floor(now / MINUTE_MS) * MINUTE_MS + MINUTE_MS;
     const requestedFrom = Math.floor(now / DAY_MS) * DAY_MS - HISTORY_DAYS * DAY_MS;
@@ -228,6 +232,7 @@ export class TpoService {
               filtered = fallback.bars.filter(bar => bar.time >= Math.max(coverageFrom, page.from) && bar.time < page.to);
             }
             this.mergeRaw(group, filtered);
+            if(group.previewRequested.size)this.emitRecentPreview(group,new Set([...group.ids].filter(id=>!group.previewRequested.has(id))));
             if (page.to <= Math.floor(now / pageMs) * pageMs) cacheWrite.push({ key: page.cacheKey, value: { from: page.from, to: page.to, bars: filtered } });
           } catch { /* one malformed page cannot abort other bounded page workers */ }
         }
@@ -236,8 +241,16 @@ export class TpoService {
     };
     await fetchPages(missing.slice(0, MAX_PARALLEL_PAGES));
     if (group.disposed || abort.signal.aborted) return;
-    if (missing.length > MAX_PARALLEL_PAGES) this.emitRecentPreview(group);
-    await fetchPages(missing.slice(MAX_PARALLEL_PAGES));
+    const previewed=new Set<string>();
+    let fetched=MAX_PARALLEL_PAGES;
+    if (missing.length > MAX_PARALLEL_PAGES) this.emitRecentPreview(group,previewed);
+    // A cash session may be several days back after a holiday/weekend. Give each
+    // active client one recent preview, without repeatedly calculating month models.
+    while(fetched<missing.length&&previewed.size<group.ids.size&&missing[fetched]!.to>minuteEnd-14*DAY_MS){
+      await fetchPages(missing.slice(fetched,fetched+MAX_PARALLEL_PAGES));fetched+=MAX_PARALLEL_PAGES;
+      if(group.disposed||abort.signal.aborted)return;this.emitRecentPreview(group,previewed);
+    }
+    await fetchPages(missing.slice(fetched));
     if (cacheWrite.length && !abort.signal.aborted) await this.cache.putMany(cacheWrite);
     if (group.disposed || abort.signal.aborted) return;
     group.forceRefresh = false;
@@ -258,39 +271,35 @@ export class TpoService {
     for (const id of group.ids) {
       const client = this.clients.get(id);
       if (!client) continue;
-      const model = await this.ensureModel(group, client.settingsKey, client.settings);
-      this.emitSnapshot(group, [id], model);
+      const key=client.settingsKey,model = await this.ensureModel(group, key, client.settings);
+      if(!group.disposed&&this.clients.get(id)===client&&client.settingsKey===key)this.emitSnapshot(group, [id], model);
     }
   }
 
   /** Provisional profiles only; naked-level conclusions wait for full history. */
-  private emitRecentPreview(group: Group) {
+  private emitRecentPreview(group: Group, previewed=new Set<string>()) {
     const recentFrom = Math.floor((group.coverageTo - MINUTE_MS) / DAY_MS) * DAY_MS - 2 * DAY_MS;
-    const byDay = new Map<number, TpoMinute[]>();
-    let observedMinutes = 0;
-    for (const bar of group.raw.values()) {
-      if (bar.time >= group.coverageFrom && bar.time < group.coverageTo) observedMinutes++;
-      if (bar.time < recentFrom || bar.time >= group.coverageTo) continue;
-      const day = Math.floor(bar.time / DAY_MS) * DAY_MS;
-      const bars = byDay.get(day) ?? []; bars.push(bar); byDay.set(day, bars);
-    }
-    for (const bars of byDay.values()) bars.sort((a, b) => a.time - b.time);
+    const ordered=[...group.raw.values()].filter(bar=>bar.time>=group.coverageFrom&&bar.time<group.coverageTo).sort((a,b)=>a.time-b.time);
+    const observedMinutes=ordered.length;
     const bySettings = new Map<string, TpoSession[]>();
     for (const id of group.ids) {
-      const client = this.clients.get(id); if (!client || group.disposed) continue;
+      const client = this.clients.get(id); if (!client || group.disposed || previewed.has(id)) continue;
       let sessions = bySettings.get(client.settingsKey);
       if (!sessions) {
-        sessions = [...byDay].sort((a,b)=>a[0]-b[0]).flatMap(([day, bars]) => {
-          const session = calculateTpoSession(day, bars, client.settings, Math.min(group.coverageTo, day + DAY_MS));
-          return session ? [session] : [];
+        const period=tpoPeriod(client.settings.period),cash=period==='asian'||period==='london'||period==='ny';
+        const windows=tpoWindows(period,cash?recentFrom-12*DAY_MS:recentFrom,group.coverageTo).windows;
+        if(!windows.length)group.previewRequested.delete(id);
+        sessions = windows.flatMap(window=>{
+          const session=calculateTpoProfile(window,minutesForWindow(ordered,window),client.settings,Math.min(group.coverageTo,window.end));
+          return session?[session]:[];
         });
         bySettings.set(client.settingsKey, sessions);
       }
       if (!sessions.length) continue;
-      const status = this.status(group, 'loading', 'Recent UTC sessions available · loading older 1-minute history; naked levels pending…');
+      const status = this.status(group, 'loading', 'Recent TPO profiles available · loading older 1-minute history; naked levels pending…');
       status.observedMinutes = observedMinutes;
       status.missingMinutes = Math.max(0, status.expectedMinutes - status.observedMinutes);
-      this.emit({ type: 'tpo-patch', ids: [id], key: group.key, sessions, nakedLevels: [], status });
+      this.emit({ type: 'tpo-patch', ids: [id], key: group.key, sessions, nakedLevels: [], status });previewed.add(id);group.previewRequested.delete(id);
     }
   }
 
@@ -312,9 +321,11 @@ export class TpoService {
   private async ensureModel(group: Group, key: string, settings: TpoSettings): Promise<ModelState> {
     const existing = group.models.get(key);
     if (existing) return existing;
+    if (tpoPeriod(settings.period) !== 'daily') return this.ensurePeriodModel(group, key, settings);
     const byDay = group.dayBars;
     const days = [...byDay.keys()].sort((a, b) => a - b);
     const cached = await this.cache.getMany(days.map(day => profileCacheKey(group.key, key, day)));
+    if(!this.modelWanted(group,key))return emptyModel(settings);
     const sessions = new Map<number, TpoSession>();
     const writes: Array<{ key: string; value: unknown }> = [];
     const asOf = group.coverageTo;
@@ -341,10 +352,77 @@ export class TpoService {
       : calculateNakedLevels([...sessions.values()], group.ordered, asOf, HISTORY_DAYS);
     if (nakedCached?.signature !== rawSignature) this.stats.nakedRecomputes++;
     const model: ModelState = { settings, sessions, naked, lastScanned: group.ordered.at(-1)?.time ?? group.coverageFrom, rawSignature };
-    group.models.set(key, model);
+    if([...this.clients.values()].some(client=>client.group===group&&client.settingsKey===key))group.models.set(key, model);
     if (writes.length) await this.cache.putMany(writes);
     if (nakedCached?.signature !== rawSignature) await this.cache.putMany([{ key: nakedKey, value: { signature: rawSignature, levels: naked } }]);
     return model;
+  }
+
+  private modelWanted(group: Group,key: string) {
+    return !this.disposed&&!group.disposed&&[...group.ids].some(id=>this.clients.get(id)?.settingsKey===key);
+  }
+
+  private periodNaked(group: Group, sessions: Iterable<TpoSession>, settings: TpoSettings, asOf: number) {
+    const recent = [...sessions].filter(session=>session.complete&&tpoSessionEnd(session)>=asOf-(settings.nakedDays??HISTORY_DAYS)*DAY_MS);
+    this.stats.nakedRecomputes++;
+    return calculateNakedLevels(recent,group.ordered,asOf,HISTORY_DAYS);
+  }
+
+  private async ensurePeriodModel(group: Group, key: string, settings: TpoSettings): Promise<ModelState> {
+    const windowCoverageTo = Math.floor((group.coverageTo-1)/DAY_MS)*DAY_MS+DAY_MS;
+    const plan = tpoWindows(tpoPeriod(settings.period), group.coverageFrom, windowCoverageTo);
+    const cached = await this.cache.getMany(plan.windows.map(window=>profileCacheKey(group.key,key,window.start)));
+    if(!this.modelWanted(group,key))return emptyModel(settings);
+    const sessions = new Map<number,TpoSession>(), writes: Array<{key:string;value:unknown}> = [];
+    for (const window of plan.windows) {
+      const bars = minutesForWindow(group.ordered,window); if (!bars.length) continue;
+      const signature=windowSignature(window,bars), cacheKey=profileCacheKey(group.key,key,window.start);
+      const record=cached.get(cacheKey) as {signature?:string;session?:TpoSession}|undefined;
+      let session: TpoSession|null;
+      if(window.end<=group.coverageTo&&record?.signature===signature&&record.session)session=record.session;
+      else {session=calculateTpoProfile(window,bars,settings,Math.min(window.end,group.coverageTo));this.stats.profileRecomputes++;}
+      if(!session)continue;
+      sessions.set(window.start,session);
+      if(session.complete&&record?.signature!==signature)writes.push({key:cacheKey,value:{signature,session}});
+    }
+    const rawSignature=periodSignature(group,plan.windows), nakedKey=nakedCacheKey(group.key,key);
+    const previous=(await this.cache.getMany([nakedKey])).get(nakedKey) as {signature?:string;levels?:TpoNakedLevel[]}|undefined;
+    const naked=previous?.signature===rawSignature&&previous.levels?previous.levels.map(level=>({...level,to:group.coverageTo})):this.periodNaked(group,sessions.values(),settings,group.coverageTo);
+    const model:ModelState={settings,sessions,naked,rawSignature,lastScanned:group.ordered.at(-1)?.time??group.coverageFrom,periodWindows:plan.windows,windowCoverageTo,calendarUnknown:plan.calendarUnknown};
+    if([...this.clients.values()].some(client=>client.group===group&&client.settingsKey===key))group.models.set(key,model);
+    if(writes.length)await this.cache.putMany(writes);
+    if(previous?.signature!==rawSignature)await this.cache.putMany([{key:nakedKey,value:{signature:rawSignature,levels:naked}}]);
+    return model;
+  }
+
+  private async updatePeriodModel(group: Group,key: string,model: ModelState,changed: TpoMinute[],asOf: number,rebuild: boolean) {
+    if(rebuild){
+      group.models.delete(key);const replacement=await this.ensurePeriodModel(group,key,model.settings);
+      if(!group.disposed)this.emitSnapshot(group,[...group.ids].filter(id=>this.clients.get(id)?.settingsKey===key),replacement);
+      return;
+    }
+    const updated:TpoSession[]=[],writes:Array<{key:string;value:unknown}>=[];
+    let rebuildNaked=false;
+    for(const window of model.periodWindows??[]){
+      if(!changed.some(bar=>tpoWindowContains(window,bar.time)))continue;
+      const bars=minutesForWindow(group.ordered,window);
+      const session=calculateTpoProfile(window,bars,model.settings,Math.min(asOf,window.end));this.stats.profileRecomputes++;
+      if(!session)continue;model.sessions.set(window.start,session);updated.push(session);
+      if(session.complete){
+        rebuildNaked=true;
+        writes.push({key:profileCacheKey(group.key,key,window.start),value:{signature:windowSignature(window,bars),session}});
+      }
+    }
+    if(rebuildNaked)model.naked=this.periodNaked(group,model.sessions.values(),model.settings,asOf);
+    else for(const minute of changed.slice().sort((a,b)=>a.time-b.time)){
+      if(minute.time>=model.lastScanned)this.applyNakedMinute(model,minute,asOf);
+      model.lastScanned=Math.max(model.lastScanned,minute.time);
+    }
+    if(rebuildNaked)model.lastScanned=group.ordered.at(-1)?.time??model.lastScanned;
+    model.rawSignature=periodSignature(group,model.periodWindows??[]);
+    writes.push({key:nakedCacheKey(group.key,key),value:{signature:model.rawSignature,levels:model.naked}});
+    await this.cache.putMany(writes);
+    if(!group.disposed)this.emitPatch(group,key,updated,model.naked);
   }
 
   private backfillGap(group: Group, from: number, to: number): Promise<GapRepair> {
@@ -424,7 +502,7 @@ export class TpoService {
         group.daySignatures.delete(day);
         retainedSessionExpired = true;
       }
-      for (const model of group.models.values()) for (const day of model.sessions.keys()) if (day + DAY_MS <= rollingFrom) {
+      for (const model of group.models.values()) for (const [day, session] of model.sessions) if (tpoSessionEnd(session) <= rollingFrom) {
         model.sessions.delete(day);
         retainedSessionExpired = true;
       }
@@ -452,6 +530,10 @@ export class TpoService {
     // snapshot so Map iteration cannot revisit each replacement indefinitely.
     for (const [key, model] of [...group.models.entries()]) {
       if (group.disposed) return;
+      if (tpoPeriod(model.settings.period) !== 'daily') {
+        await this.updatePeriodModel(group, key, model, changed, asOf, requiresFullRescan || retentionAdvanced || asOf > (model.windowCoverageTo ?? 0));
+        continue;
+      }
       if (requiresFullRescan) {
         group.models.delete(key);
         const replacement = await this.ensureModel(group, key, model.settings);
@@ -535,12 +617,19 @@ export class TpoService {
 
   private emitSnapshot(group: Group, ids: string[], model: ModelState) {
     const status = this.status(group, group.failures || this.status(group, 'ready', '').missingMinutes ? 'partial' : 'ready', '');
+    if(model.periodWindows&&!model.sessions.size){status.state='partial';status.message+=' · No selected-period candles are available in retained history.';}
+    if(model.periodWindows&&[...model.sessions.values()].some(session=>session.missingMinutes>0)){status.state='partial';status.message+=' · Selected profile coverage is incomplete within the retained source window.';}
+    if(model.calendarUnknown){status.state='partial';status.message+=' · Market Pulse calendar unverified for part of this window; no sessions inferred there.';}
     const event: TpoEvent = { type: 'tpo-snapshot', ids, key: group.key, sessions: [...model.sessions.values()], nakedLevels: model.naked, status };
     this.emit(event);
   }
 
   private emitPatch(group: Group, settingsKey: string, sessions: TpoSession[], nakedLevels: TpoNakedLevel[]) {
     const status = this.status(group, group.failures || this.status(group, 'ready', '').missingMinutes ? 'partial' : 'ready', '');
+    const model=group.models.get(settingsKey);
+    if(model?.periodWindows&&!model.sessions.size){status.state='partial';status.message+=' · No selected-period candles are available in retained history.';}
+    if(model?.periodWindows&&[...model.sessions.values()].some(session=>session.missingMinutes>0)){status.state='partial';status.message+=' · Selected profile coverage is incomplete within the retained source window.';}
+    if(model?.calendarUnknown){status.state='partial';status.message+=' · Market Pulse calendar unverified for part of this window; no sessions inferred there.';}
     const ids = [...this.clients.entries()].filter(([, client]) => client.group === group && client.settingsKey === settingsKey).map(([id]) => id);
     if (ids.length) this.emit({ type: 'tpo-patch', ids, key: group.key, sessions, nakedLevels, status });
   }
@@ -575,3 +664,13 @@ function minuteSignature(minutes: readonly TpoMinute[]) {
 function groupSignature(group: Group) {
   return [...group.daySignatures.entries()].sort((a, b) => a[0] - b[0]).map(([day, signature]) => `${day}:${signature}`).join('|');
 }
+
+function minutesForWindow(minutes: readonly TpoMinute[],window:TpoWindow):TpoMinute[]{
+  const lower=(time:number)=>{let lo=0,hi=minutes.length;while(lo<hi){const mid=(lo+hi)>>>1;if(minutes[mid]!.time<time)lo=mid+1;else hi=mid;}return lo;};
+  return window.intervals.flatMap(interval=>minutes.slice(lower(interval.start),lower(interval.end)));
+}
+function windowSignature(window:TpoWindow,bars:readonly TpoMinute[]){return `${window.start}:${window.end}:${window.intervals.map(interval=>`${interval.start}-${interval.end}`).join(',')}:${minuteSignature(bars)}`;}
+
+function periodSignature(group:Group,windows:readonly TpoWindow[]){return groupSignature(group)+'|calendar:'+windows.map(window=>window.intervals.map(interval=>`${interval.start}-${interval.end}`).join(',')).join('|');}
+
+function emptyModel(settings:TpoSettings):ModelState{return {settings,sessions:new Map(),naked:[],lastScanned:0,rawSignature:''};}

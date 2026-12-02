@@ -1,5 +1,5 @@
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
-import { DAY_MS, tpoBracketLabel, type TpoNakedLevel, type TpoSession } from '../indicators/tpo-engine';
+import { DAY_MS, tpoSessionEnd, tpoBracketLabel, type TpoNakedLevel, type TpoSession } from '../indicators/tpo-engine';
 import type { TpoIndicatorSettings } from '../indicators/tpo-settings';
 
 /** Native canvas rendering for UTC TPO sessions and derived levels. It retains data only; all drawing uses the chart frame. */
@@ -30,9 +30,9 @@ export class TpoProfilePrimitive implements IPrimitive {
   draw(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
     const dpr = rc.dpr, width = rc.plotWidth, height = rc.plotHeight;
     const visible = rc.timeScale.visibleRange();
-    const sessionX = (day: number) => ({
+    const sessionX = (day: number, end = day + DAY_MS) => ({
       left: rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(day / 1_000)),
-      right: rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat((day + DAY_MS) / 1_000)),
+      right: rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end / 1_000)),
     });
     const yFor = (price: number) => rc.priceScale.priceToY(price);
     this.stats.profiles = 0; this.stats.rows = 0; this.stats.nakedLevels = 0; this.stats.lettersDrawn = 0; this.stats.blockCells = 0; this.stats.silhouetteRows = 0;
@@ -41,10 +41,10 @@ export class TpoProfilePrimitive implements IPrimitive {
     if (![dpr, width, height, visible.from, visible.to].every(Number.isFinite) || dpr <= 0 || width < 0 || height < 0) { this.stats.draws++; return; }
     ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.beginPath(); ctx.rect(0, 0, width, height); ctx.clip();
     for (const session of this.sessions) {
-      const x = sessionX(session.day), fromIndex = rc.dataLayer.timeToIndexFloat(session.day / 1_000), toIndex = rc.dataLayer.timeToIndexFloat((session.day + DAY_MS) / 1_000);
+      const x = sessionX(session.day, tpoSessionEnd(session)), fromIndex = rc.dataLayer.timeToIndexFloat(session.day / 1_000), toIndex = rc.dataLayer.timeToIndexFloat(tpoSessionEnd(session) / 1_000);
       if (![x.left, x.right, fromIndex, toIndex].every(Number.isFinite)) continue;
       if (toIndex < visible.from - 1 || fromIndex > visible.to + 1 || x.right < 0 || x.left > width || x.right - x.left < 5) continue;
-      this.geometry.sessions.push({ dayStart: session.day, dayEnd: session.day + DAY_MS, left: x.left, right: x.right, clippedLeft: Math.max(0, x.left), clippedRight: Math.min(width, x.right) });
+      this.geometry.sessions.push({ dayStart: session.day, dayEnd: tpoSessionEnd(session), left: x.left, right: x.right, clippedLeft: Math.max(0, x.left), clippedRight: Math.min(width, x.right) });
       if (this.settings.showProfile) {
         this.drawProfile(ctx, rc, session, x.left, x.right, yFor);
         this.stats.profiles++; this.stats.rows += session.rows.length;
@@ -72,6 +72,8 @@ export class TpoProfilePrimitive implements IPrimitive {
     const showLetters = this.settings.profileMode !== 'blocks' && rowHeight >= 10 && cellWidth >= 8;
     const showCells = cellWidth >= 3;
     const profileRight = Math.min(right, left + maxWidth);
+    const firstColumn = Math.max(0, Math.floor(-left / cellWidth));
+    const lastColumn = Math.max(firstColumn, Math.ceil((rc.plotWidth - left) / cellWidth));
     ctx.save(); ctx.beginPath(); ctx.rect(left, 0, Math.max(0, right - left), rc.plotHeight); ctx.clip();
     ctx.font = `${Math.max(8, Math.min(11, rowHeight - 1))}px ui-monospace, SFMono-Regular, Menlo, monospace`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     for (const row of session.rows) {
@@ -85,7 +87,8 @@ export class TpoProfilePrimitive implements IPrimitive {
       const fillOpacity = this.settings.profileOpacity / 100 * (isPoc && this.settings.highlightPoc ? 1 : .74);
       if (row.brackets.length && showLetters) {
         ctx.globalAlpha = .95;
-        for (const [column, bracket] of row.brackets.entries()) {
+        for (let column=firstColumn;column<Math.min(row.brackets.length,lastColumn);column++) {
+          const bracket=row.brackets[column]!;
           ctx.fillStyle = bracketColor(bracket, this.settings.theme, rc.theme.axisText);
           const cellLeft = left + column * cellWidth;
           ctx.fillText(tpoBracketLabel(bracket), cellLeft + cellWidth / 2, top + cellHeight / 2, Math.max(0, cellWidth - 1));
@@ -93,7 +96,8 @@ export class TpoProfilePrimitive implements IPrimitive {
         }
       } else if (row.brackets.length && showCells) {
         ctx.globalAlpha = fillOpacity;
-        for (const [column, bracket] of row.brackets.entries()) {
+        for (let column=firstColumn;column<Math.min(row.brackets.length,lastColumn);column++) {
+          const bracket=row.brackets[column]!;
           ctx.fillStyle = isPoc && this.settings.highlightPoc ? this.settings.pocColor : bracketColor(bracket, this.settings.theme, rc.theme.axisText);
           const cellLeft = left + column * cellWidth;
           ctx.fillRect(cellLeft, top + .5, Math.max(1, cellWidth - .5), Math.max(1, cellHeight - 1));
@@ -150,7 +154,7 @@ export class TpoProfilePrimitive implements IPrimitive {
     const asOf = this.asOf || this.naked.reduce((latest, level) => Math.max(latest, level.to), 0);
     const grouped = new Map<string, TpoNakedLevel[]>();
     for (const level of this.naked) {
-      if (!visibleKind[level.kind] || level.originDay < asOf - this.settings.nakedDays * DAY_MS) continue;
+      if (!visibleKind[level.kind] || (this.settings.period&&this.settings.period!=='daily'?level.from:level.originDay) < asOf - this.settings.nakedDays * DAY_MS) continue;
       if (this.settings.nakedActiveOnly && level.state !== 'active') continue;
       if (level.state === 'tested' && this.settings.testedLevels === 'hide') continue;
       const key = `${level.kind}:${level.price}`;
@@ -193,7 +197,7 @@ export class TpoProfilePrimitive implements IPrimitive {
         ctx.setLineDash(part.unknown ? [2, 3] : dash(style[representative.kind])); this.line(ctx, x1, x2, y); ctx.setLineDash([]); visibleLine = true;
       }
       if (!visibleLine) continue;
-      const age = Math.max(0, Math.floor((asOf - representative.originDay) / DAY_MS));
+      const age = Math.max(0, Math.floor((asOf - (this.settings.period&&this.settings.period!=='daily'?representative.from:representative.originDay)) / DAY_MS));
       const price = representative.price.toLocaleString('en-US', { maximumFractionDigits: 8 });
       const label = this.settings.nakedLabels === 'off' ? '' : this.settings.nakedLabels === 'price' ? `${representative.kind} ${price}` : this.settings.nakedLabels === 'age' ? `${representative.kind} ${age}d` : `${representative.kind} ${age}d · ${price}`;
       if (label && merged.some(part => part.to === asOf && rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(part.to / 1_000)) > rc.plotWidth - 100)) { ctx.font = '9px ui-monospace, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = colors[representative.kind]; ctx.fillText(label, rc.plotWidth - 4, y - 2); }

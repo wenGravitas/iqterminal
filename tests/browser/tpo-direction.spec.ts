@@ -21,11 +21,11 @@ test('UTC TPO letters start at the day boundary and advance left to right', asyn
   await page.goto('/?fixture=1&fixtureTime=now');
   await page.waitForFunction(() => (window as any).__terminal?.stats().panels.every((panel: any) => panel.bars === 5000 && panel.renderer?.draws > 0));
   const panel = page.locator('.candle-panel').first();
-  await addIndicator(panel, 'UTC TPO Profile');
+  await addIndicator(panel, 'TPO Profile');
   await panel.getByLabel('Timeframe', { exact: true }).selectOption('15m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.interval)).toBe('15m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].bars)).toBeGreaterThan(100);
-  await panel.getByRole('button', { name: 'UTC TPO Profile settings', exact: true }).click();
+  await panel.getByRole('button', { name: 'TPO Profile settings', exact: true }).click();
   const dialog = panel.locator('dialog.tpo-settings');
   await dialog.getByLabel('Row ticks (auto or integer)', { exact: true }).fill('800');
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();

@@ -1,7 +1,8 @@
+import { dailyTpoWindow, tpoActiveOffset, tpoWindowContains, type TpoPeriod, type TpoWindow } from './tpo-periods';
 /** Pure UTC market profile calculations. Prices are converted to exchange ticks before rows are built. */
 export const MINUTE_MS = 60_000;
 export const DAY_MS = 1_440 * MINUTE_MS;
-export const TPO_ENGINE_VERSION = 1;
+export const TPO_ENGINE_VERSION = 2;
 
 export interface TpoMinute {
   /** UTC minute opening time in milliseconds. */
@@ -15,6 +16,7 @@ export interface TpoMinute {
 }
 
 export interface TpoSettings {
+  period?: TpoPeriod;
   tickSize: number;
   bracketMinutes: 15 | 30 | 60;
   /** `auto` groups ticks into no more than about this many rows. */
@@ -54,7 +56,10 @@ export interface TpoRange {
 }
 
 export interface TpoSession {
+  /** Profile opening instant; retained legacy field name. */
   day: number;
+  /** Exclusive profile close; absent in legacy daily cache/fixtures. */
+  end?: number;
   bracketMinutes: 15 | 30 | 60;
   bracketCount: number;
   rowTicks: number;
@@ -113,10 +118,10 @@ function isMinute(value: TpoMinute): boolean {
     && value.low <= Math.min(value.open, value.close);
 }
 
-function normaliseMinutes(minutes: readonly TpoMinute[], day: number): TpoMinute[] {
+function normaliseMinutes(minutes: readonly TpoMinute[], window: TpoWindow): TpoMinute[] {
   const byTime = new Map<number, TpoMinute>();
   for (const minute of minutes) {
-    if (!isMinute(minute) || minute.time < day || minute.time >= day + DAY_MS) continue;
+    if (!isMinute(minute) || !tpoWindowContains(window, minute.time)) continue;
     const old = byTime.get(minute.time);
     if (!old || (minute.revision ?? 0) >= (old.revision ?? 0)) byTime.set(minute.time, minute);
   }
@@ -157,23 +162,32 @@ function coverageCounts(minutes: readonly TpoMinute[], from: number, windowMinut
   };
 }
 
-function rangeFor(minutes: readonly TpoMinute[], day: number, durationMinutes: number, coverageEnd: number): TpoRange | null {
-  if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) return null;
-  const bounded = Math.min(1_440, Math.max(1, Math.floor(durationMinutes)));
-  const from = day;
-  const to = day + bounded * MINUTE_MS;
-  let high = -Infinity;
-  let low = Infinity;
-  let observedMinutes = 0;
-  for (const minute of minutes) {
-    if (minute.time < from || minute.time >= to || minute.time >= coverageEnd) continue;
-    high = Math.max(high, minute.high);
-    low = Math.min(low, minute.low);
-    observedMinutes++;
+function activeCoverage(minutes: readonly TpoMinute[], intervals: TpoWindow['intervals'], coverageEnd: number) {
+  const totals = { windowMinutes: 0, elapsedMinutes: 0, observedMinutes: 0, expectedMinutes: 0, missingMinutes: 0, futureMinutes: 0 };
+  for (const interval of intervals) {
+    const count = coverageCounts(minutes, interval.start, (interval.end-interval.start)/MINUTE_MS, coverageEnd);
+    for (const key of Object.keys(totals) as Array<keyof typeof totals>) totals[key] += count[key];
   }
-  if (!observedMinutes) return null;
-  const coverage = coverageCounts(minutes, from, bounded, coverageEnd);
-  return { high, low, midpoint: (high + low) / 2, from, to, ...coverage, complete: coverage.futureMinutes === 0 && coverage.missingMinutes === 0 };
+  return totals;
+}
+
+function rangeFor(minutes: readonly TpoMinute[], window: TpoWindow, durationMinutes: number, coverageEnd: number): TpoRange | null {
+  if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) return null;
+  let remaining = Math.min(1_440, Math.max(1, Math.floor(durationMinutes))) * MINUTE_MS;
+  const intervals: TpoWindow['intervals'] = [];
+  for (const interval of window.intervals) {
+    const end = Math.min(interval.end, interval.start + remaining);
+    if (end > interval.start) intervals.push({start: interval.start,end});
+    remaining -= end - interval.start; if (remaining <= 0) break;
+  }
+  let high = -Infinity, low = Infinity;
+  for (const minute of minutes) {
+    if (minute.time >= coverageEnd || !intervals.some(interval=>minute.time>=interval.start&&minute.time<interval.end)) continue;
+    high=Math.max(high,minute.high);low=Math.min(low,minute.low);
+  }
+  if (!Number.isFinite(high)) return null;
+  const coverage=activeCoverage(minutes,intervals,coverageEnd);
+  return {high,low,midpoint:(high+low)/2,from:window.start,to:intervals.at(-1)!.end,...coverage,complete:coverage.futureMinutes===0&&coverage.missingMinutes===0};
 }
 
 /**
@@ -183,20 +197,28 @@ function rangeFor(minutes: readonly TpoMinute[], day: number, durationMinutes: n
  */
 export function calculateTpoSession(day: number, input: readonly TpoMinute[], settings: TpoSettings, coverageEnd?: number): TpoSession | null {
   if (!Number.isSafeInteger(day) || day % DAY_MS !== 0) throw new RangeError('day must be a UTC day boundary');
+  return calculateTpoProfile(dailyTpoWindow(day), input, settings, coverageEnd);
+}
+
+export function calculateTpoProfile(window: TpoWindow, input: readonly TpoMinute[], settings: TpoSettings, coverageEnd?: number): TpoSession | null {
+  const day = window.start;
+  if (!Number.isFinite(window.start) || !Number.isFinite(window.end) || window.end <= window.start || !window.intervals.length) return null;
   if (!Number.isFinite(settings.tickSize) || settings.tickSize <= 0) throw new RangeError('tickSize must be positive');
-  const minutes = normaliseMinutes(input, day);
-  if (!minutes.length) return null;
-  const asOf = Number.isFinite(coverageEnd) ? coverageEnd! : minutes.at(-1)!.time + MINUTE_MS;
+  const ordered = normaliseMinutes(input, window);
+  if (!ordered.length) return null;
+  const asOf = Math.min(window.end, Number.isFinite(coverageEnd) ? coverageEnd! : ordered.at(-1)!.time + MINUTE_MS);
+  const minutes=ordered.at(-1)!.time<asOf?ordered:ordered.filter(minute=>minute.time<asOf);
+  if(!minutes.length)return null;
 
   const bracketMinutes = settings.bracketMinutes === 15 || settings.bracketMinutes === 60 ? settings.bracketMinutes : 30;
-  const bracketCount = 1_440 / bracketMinutes;
+  const bracketCount = Math.ceil(window.intervals.reduce((sum,interval)=>sum+(interval.end-interval.start)/MINUTE_MS,0) / bracketMinutes);
   const ranges = new Map<number, { low: number; high: number }>();
   let minTick = Infinity;
   let maxTick = -Infinity;
   for (const minute of minutes) {
     const lowTick = priceTick(minute.low, settings.tickSize, 'floor');
     const highTick = priceTick(minute.high, settings.tickSize, 'ceil');
-    const bracket = Math.floor((minute.time - day) / (bracketMinutes * MINUTE_MS));
+    const bracket = Math.floor(tpoActiveOffset(window, minute.time) / (bracketMinutes * MINUTE_MS));
     if (bracket < 0 || bracket >= bracketCount) continue;
     minTick = Math.min(minTick, lowTick);
     maxTick = Math.max(maxTick, highTick);
@@ -254,14 +276,14 @@ export function calculateTpoSession(day: number, input: readonly TpoMinute[], se
   const poc = center(rows[pocIndex].firstTick);
   const val = rows[lo].firstTick * settings.tickSize;
   const vah = (rows[hi].firstTick + rowTicks) * settings.tickSize;
-  const coverage = coverageCounts(minutes, day, 1_440, asOf);
+  const coverage = activeCoverage(minutes, window.intervals, asOf);
   const observedMinutes = coverage.observedMinutes;
   const expectedMinutes = coverage.expectedMinutes;
   const gaps = coverage.missingMinutes;
-  const openingRange = rangeFor(minutes, day, settings.openingRangeMinutes, asOf);
-  const initialBalance = rangeFor(minutes, day, settings.initialBalanceMinutes, asOf);
+  const openingRange = rangeFor(minutes, window, settings.openingRangeMinutes, asOf);
+  const initialBalance = rangeFor(minutes, window, settings.initialBalanceMinutes, asOf);
   return {
-    day, bracketMinutes, bracketCount, rowTicks, requestedRowTicks, capacityLimited, tickSize: settings.tickSize, rows,
+    day, ...(window.end!==day+DAY_MS?{end:window.end}:{}), bracketMinutes, bracketCount, rowTicks, requestedRowTicks, capacityLimited, tickSize: settings.tickSize, rows,
     poc, vah, val, totalTpos, valueAreaPercent, openingRange, initialBalance,
     observedMinutes, elapsedMinutes: coverage.elapsedMinutes, missingMinutes: coverage.missingMinutes, expectedMinutes, futureMinutes: coverage.futureMinutes, gaps,
     firstObserved: minutes[0].time, lastObserved: minutes.at(-1)!.time,
@@ -304,7 +326,7 @@ export function calculateNakedLevels(
   const days = [...sessions].filter(session => session.complete).sort((a, b) => b.day - a.day).slice(0, Math.max(1, Math.floor(limitDays))).sort((a, b) => a.day - b.day);
   const levels: TpoNakedLevel[] = [];
   for (const session of days) {
-    const originEnd = session.day + DAY_MS;
+    const originEnd = tpoSessionEnd(session);
     const candidates: Array<[TpoNakedLevel['kind'], number]> = [['POC', session.poc], ['VAH', session.vah], ['VAL', session.val]];
     for (const [kind, price] of candidates) {
       const startIndex = lowerBound(valid, originEnd);
@@ -335,3 +357,5 @@ export function calculateNakedLevels(
 export function tpoSessionKey(sourceKey: string, settings: Pick<TpoSettings, 'bracketMinutes' | 'rowTicks' | 'valueAreaPercent' | 'tickSize'>, day: number): string {
   return `${TPO_ENGINE_VERSION}:${sourceKey}:${settings.bracketMinutes}:${settings.rowTicks}:${settings.valueAreaPercent}:${settings.tickSize}:${day}`;
 }
+
+export function tpoSessionEnd(session: TpoSession) { return session.end ?? session.day + DAY_MS; }

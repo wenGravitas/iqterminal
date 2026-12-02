@@ -47,7 +47,7 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
   await chooseChartMarket(panel, 'Hyperliquid · BTC Perp');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.venue)).toBe('hyperliquid');
   await addIndicator(panel, 'EMA overlay');
-  await addIndicator(panel, 'UTC TPO Profile');
+  await addIndicator(panel, 'TPO Profile');
   const tpo = panel.locator('.active-indicator[data-definition-id="native.tpo"]');
   const ema = panel.locator('.active-indicator:has-text("EMA overlay")');
   await expect(tpo).toBeVisible(); await expect(ema).toBeVisible();
@@ -57,7 +57,7 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
   if (await collapse.count()) await collapse.click();
 
   const beforeSettings = await workerTpoDiagnostics(page);
-  await tpo.getByRole('button', { name: 'UTC TPO Profile settings', exact: true }).click();
+  await tpo.getByRole('button', { name: 'TPO Profile settings', exact: true }).click();
   const dialog = panel.locator('dialog.tpo-settings');
   await expect(dialog.getByRole('tab')).toHaveText(['Inputs', 'Style', 'Text', 'Visibility']);
   await expect(dialog.getByRole('tabpanel', { name: 'Inputs', exact: true }).locator('legend')).toHaveText(['Profile', 'Opening range', 'Initial balance', 'Naked levels']);
@@ -122,7 +122,7 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
   expect(afterTheme.profileRecomputes).toBe(beforeTheme.profileRecomputes);
   expect(afterTheme.pagesFetched).toBe(beforeTheme.pagesFetched);
 
-  await tpo.getByRole('button', { name: 'UTC TPO Profile settings', exact: true }).click();
+  await tpo.getByRole('button', { name: 'TPO Profile settings', exact: true }).click();
   await dialog.getByLabel('Row ticks (auto or integer)', { exact: true }).fill('800');
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].tpo.settings.rowTicks)).toBe(800);
@@ -133,7 +133,7 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].tpo.lettersDrawn)).toBeGreaterThan(0);
   await waitForTpoGeometry(page, 2);
   await page.screenshot({ path: 'artifacts/tpo-letters-1366x768.png' });
-  await tpo.getByRole('button', { name: 'UTC TPO Profile settings', exact: true }).click();
+  await tpo.getByRole('button', { name: 'TPO Profile settings', exact: true }).click();
   await dialog.getByRole('tab', { name: 'Text', exact: true }).click();
   await dialog.getByLabel('Profile labels', { exact: true }).selectOption('blocks');
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();
@@ -146,7 +146,7 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
   });
   await waitForTpoGeometry(page, 3);
 
-  await tpo.getByRole('button', { name: 'UTC TPO Profile settings', exact: true }).click();
+  await tpo.getByRole('button', { name: 'TPO Profile settings', exact: true }).click();
   await dialog.getByRole('tab', { name: 'Inputs', exact: true }).click();
   await dialog.getByLabel('Bracket duration (minutes)', { exact: true }).selectOption('15');
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();
@@ -164,7 +164,7 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
     feed.__tpoRetries = [];
     feed.send = (command: any) => { if (command.type === 'tpo-retry') feed.__tpoRetries.push(command.id); send(command); };
   });
-  await tpo.getByRole('button', { name: 'UTC TPO Profile settings', exact: true }).click();
+  await tpo.getByRole('button', { name: 'TPO Profile settings', exact: true }).click();
   await dialog.getByRole('combobox', { name: 'Template', exact: true }).selectOption({ label: 'Retry TPO source' });
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.feed.__tpoRetries.length)).toBe(1);
   const retry = await page.evaluate(() => {
@@ -225,7 +225,7 @@ test('UTC TPO uses plot CSS coordinates on a DPR 2 canvas across UTC day boundar
   const panel = page.locator('.candle-panel').first();
   await chooseChartMarket(panel, 'Hyperliquid · BTC Perp');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.venue)).toBe('hyperliquid');
-  await addIndicator(panel, 'UTC TPO Profile');
+  await addIndicator(panel, 'TPO Profile');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].tpo.profiles)).toBeGreaterThan(0);
   const collapse = panel.locator('.chart-objects-panel').getByRole('button', { name: 'Close Object Tree', exact: true });
   if (await collapse.count()) await collapse.click();

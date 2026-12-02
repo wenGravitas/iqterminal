@@ -1,3 +1,4 @@
+import { tpoPeriod, MARKET_CALENDAR_VERSION } from './tpo-periods';
 import { DEFAULT_TPO_SETTINGS, TPO_ENGINE_VERSION, type TpoSettings } from './tpo-engine';
 
 export const DEFAULT_TPO_DISPLAY = {
@@ -125,6 +126,7 @@ export function tpoIndicatorSettings(value: unknown, tickSize = DEFAULT_TPO_SETT
   const bracketMinutes = raw.bracketMinutes === 15 || raw.bracketMinutes === 60 ? raw.bracketMinutes : 30;
   const rowTicks = raw.rowTicks === 'auto' ? 'auto' : Number.isSafeInteger(raw.rowTicks) ? number(raw.rowTicks, 1, 1, 1_000_000) : 'auto';
   return {
+    period: tpoPeriod(raw.period),
     tickSize: number(raw.tickSize, tickSize, Number.MIN_VALUE, 1_000_000),
     bracketMinutes,
     rowTicks,
@@ -185,5 +187,5 @@ export const DEFAULT_TPO_INDICATOR_SETTINGS: TpoIndicatorSettings = tpoIndicator
 
 /** Fields that alter UTC profile calculations or the retained naked-level model. */
 export function tpoCalculationKey(settings: TpoSettings): string {
-  return `${TPO_ENGINE_VERSION}:${JSON.stringify({ tickSize: settings.tickSize, bracketMinutes: settings.bracketMinutes, rowTicks: settings.rowTicks, valueAreaPercent: settings.valueAreaPercent, openingRangeMinutes: settings.openingRangeMinutes, initialBalanceMinutes: settings.initialBalanceMinutes, nakedDays: settings.nakedDays ?? 90 })}`;
+  return `${TPO_ENGINE_VERSION}:${JSON.stringify({ period: tpoPeriod(settings.period), calendarVersion: MARKET_CALENDAR_VERSION, tickSize: settings.tickSize, bracketMinutes: settings.bracketMinutes, rowTicks: settings.rowTicks, valueAreaPercent: settings.valueAreaPercent, openingRangeMinutes: settings.openingRangeMinutes, initialBalanceMinutes: settings.initialBalanceMinutes, nakedDays: settings.nakedDays ?? 90 })}`;
 }

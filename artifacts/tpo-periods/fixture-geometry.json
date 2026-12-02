@@ -1,0 +1,250 @@
+[
+  {
+    "period": "weekly",
+    "sessions": [
+      {
+        "start": 1795392000000,
+        "end": 1795996800000
+      },
+      {
+        "start": 1795996800000,
+        "end": 1796601600000
+      }
+    ],
+    "geometry": {
+      "dpr": 1,
+      "plotWidth": 1436,
+      "plotHeight": 782,
+      "visibleFrom": 4809.857142857143,
+      "visibleTo": 5015,
+      "sessions": [
+        {
+          "dayStart": 1795996800000,
+          "dayEnd": 1796601600000,
+          "left": -594,
+          "right": 4110,
+          "clippedLeft": 0,
+          "clippedRight": 1436
+        }
+      ]
+    }
+  },
+  {
+    "period": "monthly",
+    "sessions": [
+      {
+        "start": 1793491200000,
+        "end": 1796083200000
+      },
+      {
+        "start": 1796083200000,
+        "end": 1798761600000
+      }
+    ],
+    "geometry": {
+      "dpr": 1,
+      "plotWidth": 1436,
+      "plotHeight": 782,
+      "visibleFrom": 4809.857142857143,
+      "visibleTo": 5015,
+      "sessions": [
+        {
+          "dayStart": 1793491200000,
+          "dayEnd": 1796083200000,
+          "left": -20082,
+          "right": 78,
+          "clippedLeft": 0,
+          "clippedRight": 78
+        },
+        {
+          "dayStart": 1796083200000,
+          "dayEnd": 1798761600000,
+          "left": 78,
+          "right": 20910,
+          "clippedLeft": 78,
+          "clippedRight": 1436
+        }
+      ]
+    }
+  },
+  {
+    "period": "asian",
+    "sessions": [
+      {
+        "start": 1795996800000,
+        "end": 1796020200000
+      },
+      {
+        "start": 1796083200000,
+        "end": 1796106600000
+      },
+      {
+        "start": 1796169600000,
+        "end": 1796193000000
+      }
+    ],
+    "geometry": {
+      "dpr": 1,
+      "plotWidth": 1436,
+      "plotHeight": 782,
+      "visibleFrom": 4809.857142857143,
+      "visibleTo": 5015,
+      "sessions": [
+        {
+          "dayStart": 1796083200000,
+          "dayEnd": 1796106600000,
+          "left": 78,
+          "right": 260,
+          "clippedLeft": 78,
+          "clippedRight": 260
+        },
+        {
+          "dayStart": 1796169600000,
+          "dayEnd": 1796193000000,
+          "left": 750,
+          "right": 932,
+          "clippedLeft": 750,
+          "clippedRight": 932
+        }
+      ]
+    }
+  },
+  {
+    "period": "london",
+    "sessions": [
+      {
+        "start": 1796025600000,
+        "end": 1796056200000
+      },
+      {
+        "start": 1796112000000,
+        "end": 1796142600000
+      },
+      {
+        "start": 1796198400000,
+        "end": 1796229000000
+      }
+    ],
+    "geometry": {
+      "dpr": 1,
+      "plotWidth": 1436,
+      "plotHeight": 782,
+      "visibleFrom": 4809.857142857143,
+      "visibleTo": 5015,
+      "sessions": [
+        {
+          "dayStart": 1796112000000,
+          "dayEnd": 1796142600000,
+          "left": 302,
+          "right": 540,
+          "clippedLeft": 302,
+          "clippedRight": 540
+        },
+        {
+          "dayStart": 1796198400000,
+          "dayEnd": 1796229000000,
+          "left": 974,
+          "right": 1212,
+          "clippedLeft": 974,
+          "clippedRight": 1212
+        }
+      ]
+    }
+  },
+  {
+    "period": "ny",
+    "sessions": [
+      {
+        "start": 1796049000000,
+        "end": 1796072400000
+      },
+      {
+        "start": 1796135400000,
+        "end": 1796158800000
+      },
+      {
+        "start": 1796221800000,
+        "end": 1796245200000
+      }
+    ],
+    "geometry": {
+      "dpr": 1,
+      "plotWidth": 1436,
+      "plotHeight": 782,
+      "visibleFrom": 4809.857142857143,
+      "visibleTo": 5015,
+      "sessions": [
+        {
+          "dayStart": 1796135400000,
+          "dayEnd": 1796158800000,
+          "left": 484,
+          "right": 666,
+          "clippedLeft": 484,
+          "clippedRight": 666
+        },
+        {
+          "dayStart": 1796221800000,
+          "dayEnd": 1796245200000,
+          "left": 1156,
+          "right": 1338,
+          "clippedLeft": 1156,
+          "clippedRight": 1338
+        }
+      ]
+    }
+  },
+  {
+    "period": "daily",
+    "sessions": [
+      {
+        "start": 1795910400000,
+        "end": 1795996800000
+      },
+      {
+        "start": 1795996800000,
+        "end": 1796083200000
+      },
+      {
+        "start": 1796083200000,
+        "end": 1796169600000
+      },
+      {
+        "start": 1796169600000,
+        "end": 1796256000000
+      }
+    ],
+    "geometry": {
+      "dpr": 1,
+      "plotWidth": 1436,
+      "plotHeight": 782,
+      "visibleFrom": 4809.857142857143,
+      "visibleTo": 5015,
+      "sessions": [
+        {
+          "dayStart": 1795996800000,
+          "dayEnd": 1796083200000,
+          "left": -594,
+          "right": 78,
+          "clippedLeft": 0,
+          "clippedRight": 78
+        },
+        {
+          "dayStart": 1796083200000,
+          "dayEnd": 1796169600000,
+          "left": 78,
+          "right": 750,
+          "clippedLeft": 78,
+          "clippedRight": 750
+        },
+        {
+          "dayStart": 1796169600000,
+          "dayEnd": 1796256000000,
+          "left": 750,
+          "right": 1422,
+          "clippedLeft": 750,
+          "clippedRight": 1422
+        }
+      ]
+    }
+  }
+]

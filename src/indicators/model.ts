@@ -189,7 +189,7 @@ export const NATIVE_DEFINITIONS: readonly IndicatorDefinition[] = [
       { key: 'exitRatio', label: 'Exit threshold ratio', kind: 'number', defaultValue: DEFAULT_ORDER_WALLS_SETTINGS.exitRatio },
       { key: 'minDurationMs', label: 'Minimum confirmation (ms)', kind: 'number', defaultValue: DEFAULT_ORDER_WALLS_SETTINGS.minDurationMs }],
     placements: ['overlay'], dataRequirements: ['order-book-history'], sourceBinding: 'chart', multiplicity: 'single', capabilities: { editScript: false, duplicate: false } },
-  { id: TPO_ID, name: 'UTC TPO Profile', description: 'Daily UTC time-price opportunities, opening ranges and naked profile levels from 1-minute candles', category: 'Volume', implementation: 'builtin',
+  { id: TPO_ID, name: 'TPO Profile', description: 'Time-price opportunities by day, week, month or Market Pulse session, with opening ranges and naked levels from 1-minute candles', category: 'Volume', implementation: 'builtin',
     settingsVersion: 1, defaults: { ...DEFAULT_TPO_INDICATOR_SETTINGS }, settingsSchema: [
       { key: 'bracketMinutes', label: 'Bracket duration', kind: 'select', defaultValue: 30 },
       { key: 'rowTicks', label: 'Row size in exchange ticks', kind: 'native', defaultValue: 'auto' },

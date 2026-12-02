@@ -2,6 +2,7 @@ import type { TpoIndicatorSettings } from './tpo-settings';
 type Field = { key: keyof TpoIndicatorSettings; label: string; kind: 'number' | 'checkbox' | 'color' | 'select' | 'text'; min?: number; max?: number; step?: string; options?: [string, string][] };
 export const tpoSettingGroups: Array<{ title: string; fields: Field[] }> = [
   { title: 'Profile', fields: [
+    { key: 'period', label: 'Profile period', kind: 'select', options: [['daily','Daily · UTC'],['weekly','Weekly · Monday UTC'],['monthly','Monthly · UTC'],['asian','Asian · Tokyo / TSE'],['london','London · LSE'],['ny','New York · NYSE']] },
     { key: 'bracketMinutes', label: 'Bracket duration (minutes)', kind: 'select', options: [['15','15'],['30','30'],['60','60']] },
     { key: 'rowTicks', label: 'Row ticks (auto or integer)', kind: 'text' },
     { key: 'tickSize', label: 'Price tick size', kind: 'number', min: .00000001, max: 1000000, step: 'any' },

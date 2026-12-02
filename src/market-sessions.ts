@@ -294,3 +294,17 @@ export function timelineTicks(startMs: number, endMs: number, everyHours = 4): n
   return ticks;
 }
 
+
+/** The same cash-market calendars used by Market Pulse, over a bounded history window. */
+export function cashSessionSchedule(market: 'nyse' | 'lse' | 'tse', startMs: number, endMs: number): MarketInterval[] {
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs || endMs - startMs > 100 * DAY_MS) throw new RangeError('Cash session history must span at most 100 days');
+  const definition = CASH_MARKETS.find(item => item.id === market)!;
+  const intervals = new Map<string, MarketInterval>();
+  // The popup's calendar builder deliberately bounds each enumeration to 40 dates.
+  for (let from = startMs; from < endMs; from += 30 * DAY_MS) {
+    for (const interval of addCashMarketIntervals(definition, from, Math.min(endMs, from + 30 * DAY_MS))) intervals.set(`${interval.startMs}:${interval.endMs}:${interval.kind}`, interval);
+  }
+  return [...intervals.values()].sort((a,b)=>a.startMs-b.startMs);
+}
+/** Increment when the shared calendar definitions change. */
+export const MARKET_CALENDAR_VERSION = 1;
