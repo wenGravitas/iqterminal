@@ -674,6 +674,14 @@ export class OpenAlgoCandleChart {
     }
   }
 
+  restoreFootprintTotalsPaneWeight(id: string, weight: number) {
+    const view = this.footprintTotalsPanes.get(id);
+    if (!view || !Number.isFinite(weight) || weight <= 0) return;
+    // A saved template size is an explicit user choice, like a divider drag.
+    view.manuallyResized = true; view.autoWeight = weight;
+    this.chart.setPaneWeight(view.paneIndex, weight);
+  }
+
   footprintTotalsPaneIndex(id: string) { return this.footprintTotalsPanes.get(id)?.paneIndex ?? -1; }
   setFootprintAnalysisSummaries(summaries: readonly FootprintAnalysisSummary[]) {
     this.footprintAnalysisSummaries = summaries.slice(-512);

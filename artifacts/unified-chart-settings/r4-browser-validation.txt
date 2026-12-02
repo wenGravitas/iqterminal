@@ -1,0 +1,13 @@
+
+Running 6 tests using 1 worker
+
+(node:1104897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/unified-settings-templates.spec.ts:4:1 › individual preset saves draft, applies without replacing identity and defaults affect only new instances (3.8s)
+  ✓  2 tests/browser/unified-settings-templates.spec.ts:18:1 › header saves collection, replaces target only, preserves drawings and supports undo redo (5.5s)
+  ✓  3 tests/browser/unified-settings-templates.spec.ts:35:1 › template validation and application failure retain previous chart configuration (2.4s)
+  ✓  4 tests/browser/unified-settings-templates.spec.ts:41:1 › collection restores composed script outputs, exact revision and shared pane placement (4.0s)
+  ✓  5 tests/browser/unified-settings-templates.spec.ts:50:1 › script startup failure rolls back collection and keeps immutable pins (3.4s)
+  ✓  6 tests/browser/unified-settings-templates.spec.ts:57:1 › template preserves native pane proportions across reload (3.8s)
+
+  6 passed (25.9s)

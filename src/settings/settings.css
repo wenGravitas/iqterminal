@@ -53,3 +53,14 @@ dialog.indicator-settings.chart-object-settings { width: min(560px, calc(100vw -
 .chart-tier-editor fieldset > label { display: grid; grid-template-columns: minmax(100px,1fr) minmax(0,1fr); align-items: center; gap: 6px; margin: 4px 0; }
 .chart-tier-editor input { min-width: 0; max-width: 100%; }
 .chart-tier-editor > select { max-width: 100%; margin: 4px; }
+.indicator-template-manager { padding: 8px; }
+.indicator-template-manager > div { max-height: 55vh; overflow: auto; }
+.indicator-template-manager header, .indicator-template-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.indicator-template-manager header h2 { flex: 1; font-size: 12px; }
+.indicator-template-manager > input { width: 100%; margin: 6px 0; }
+.indicator-template-row { padding: 7px 0; border-bottom: 1px solid var(--divider); }
+.indicator-template-row > strong, .indicator-template-row > small { display: block; overflow-wrap: anywhere; margin-bottom: 4px; }
+.indicator-template-actions button { font-size: 11px; padding: 2px 5px; }
+.indicator-template-menu { width: 300px; padding: 8px; }
+.indicator-template-menu > button { display: block; text-align: left; width: 100%; margin: 2px 0; }
+.indicator-template-menu h2, .indicator-template-menu h3 { font-size: 11px; margin: 7px 0 4px; }

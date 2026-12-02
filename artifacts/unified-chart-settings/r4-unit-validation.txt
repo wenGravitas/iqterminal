@@ -1,0 +1,12 @@
+
+ RUN  v5.0.3 /home/daz/workarea/iqterminal
+
+
+ Test Files  244 passed | 4 skipped (248)
+      Tests  2198 passed | 1 expected fail | 4 skipped (2203)
+   Start at  16:22:41
+   Duration  100.90s (tests 71%, import 17%, transform 10%, worker 2%)
+
+    Isolate  248 workers spawned · ~209ms startup each (spawn + environment, per file)
+             at least ~25.70s faster with isolate: false — reuses workers across files instead of one per file
+
