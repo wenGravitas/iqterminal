@@ -154,7 +154,7 @@ export class LiquidationMapView {
     else
         this.viewport(); this.primitive.update(); }
     openSettings() { this.controls.open(this.settings); }
-    diagnostics() { return { ...this.primitive.metrics, columns: this.primitive.columns.length, sources: this.payload?.sources, acquisition:this.tileView?.metrics??this.payload?.acquisition,prepared:this.tileView?{complete:this.tileView.complete,from:this.tileView.requested.from,to:this.tileView.requested.to,through:this.tileView.manifest.through,tiles:this.tileView.tiles.length,generation:this.tileView.manifest.generation}:undefined }; }
+    diagnostics() { return { ...this.primitive.metrics, tileRendering:this.tileView?this.primitive.tileDiagnostics():undefined, columns: this.primitive.columns.length, sources: this.payload?.sources, acquisition:this.tileView?.metrics??this.payload?.acquisition,prepared:this.tileView?{complete:this.tileView.complete,from:this.tileView.requested.from,to:this.tileView.requested.to,through:this.tileView.manifest.through,tiles:this.tileView.tiles.length,generation:this.tileView.manifest.generation}:undefined }; }
     dispose() { this.dead = true;this.feed.clearChartStatus('liquidation-map:'+this.owner);this.feed.clearChartStatus('liquidation-map-current:'+this.owner); clearTimeout(this.timer); this.subscription?.dispose(); for (const release of this.releases)
         release(); this.chart.removePrimitive(this.primitive); this.controls.dispose(); this.status.remove(); this.tooltip.remove(); }
 }

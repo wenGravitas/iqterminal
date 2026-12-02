@@ -10,7 +10,7 @@ interface Raster {key:string;canvas:OffscreenCanvas;bytes:number;anchor:number;o
 export class HeatmapTileRenderer {
  private prepared=new Map<string,Prepared>();private bytes=0;
  private rasters=new Map<string,Raster>();private rasterBytes=0;
- readonly metrics={draws:0,cells:0,lastMs:0,maxMs:0,projections:0,geometryBuilds:0};
+ readonly metrics={draws:0,cells:0,lastMs:0,maxMs:0,projections:0,geometryBuilds:0,rasterBuilds:0};
  draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
   // Dense overview paths otherwise evict each other's numerical projections on
   // every frame. Cache their raster once; financial inspection still uses the
@@ -22,10 +22,13 @@ export class HeatmapTileRenderer {
  private drawRasters(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
   const started=performance.now(),range=rc.timeScale.visibleRange(),from=rc.dataLayer.indexToTimeFloat(range.from)*1000,to=rc.dataLayer.indexToTimeFloat(range.to)*1000,d=rc.dpr,prices=rc.priceScale.priceRange();
   const visible=data.tiles.filter(t=>{const h=t.tile.header;return(h.validFrom??h.from)<to&&(h.validTo??h.to)>from&&h.priceTile*256*h.priceWidth<prices.max&&(h.priceTile+1)*256*h.priceWidth>prices.min;});
-  const layout=visible.map(t=>{const h=t.tile.header,anchor=h.validFrom??h.from,end=h.validTo??h.to,x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor/1000))*d,right=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end/1000))*d,left=Math.floor(x),width=Math.ceil(right)-left;return{t,anchor,x,left,span:right-x,width,height:Math.ceil(rc.plotHeight*d)};});
+  const layout=visible.map(t=>{const h=t.tile.header,anchor=h.validFrom??h.from,end=h.validTo??h.to,x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor/1000))*d,right=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end/1000))*d,left=Math.floor(x),width=Math.ceil(right)-left;
+   const y1=rc.priceScale.priceToY(h.priceTile*256*h.priceWidth)*d,y2=rc.priceScale.priceToY((h.priceTile+1)*256*h.priceWidth)*d;
+   const top=Math.max(0,Math.floor(Math.min(y1,y2))),bottom=Math.min(Math.ceil(rc.plotHeight*d),Math.ceil(Math.max(y1,y2)));
+   return{t,anchor,x,left,top,span:right-x,width,height:bottom-top};});
   // No cache-size increase and no enormous offscreen surfaces on detail zoom.
   const scratch=Math.max(0,...layout.map(l=>l.t.tile.values.length/6*64));
-  if(layout.some(l=>l.width<1||l.width>4096||l.height>4096)||layout.reduce((n,l)=>n+l.width*l.height*4,0)+scratch>16*1024*1024)return false;
+  if(layout.some(l=>l.width<1||l.height<1||l.width>4096||l.height>4096)||layout.reduce((n,l)=>n+l.width*l.height*4,0)+scratch>16*1024*1024)return false;
   const {opacity:_opacity,...visual}=settings,key=JSON.stringify([visual,quote,data.manifest.scenarioCatalog,prices,rc.plotHeight,d,rc.dataLayer.length,rc.dataLayer.indexToTimeFloat(0),rc.dataLayer.indexToTimeFloat(rc.dataLayer.length-1)]);
   const wanted=new Set((data.manifest.tiles??data.tiles).map(t=>t.hash));
   for(const[hash,r]of this.rasters){const l=layout.find(l=>l.t.hash===hash),ratio=l?l.span/r.span:1;if(!wanted.has(hash)||r.key!==key||ratio<.5||ratio>2){this.rasterBytes-=r.bytes;this.rasters.delete(hash);r.canvas.width=1;r.canvas.height=1;}}
@@ -40,9 +43,9 @@ export class HeatmapTileRenderer {
   this.prepared.clear();this.bytes=0;const draws=this.metrics.draws;let cells=0;
   for(const l of layout){let raster=this.rasters.get(l.t.hash);
    if(!raster){const canvas=new OffscreenCanvas(l.width,l.height),off=canvas.getContext('2d');if(!off){canvas.width=1;canvas.height=1;return false;}
-    const local={...rc,plotWidth:l.width/d,timeScale:{visibleRange:()=>range,barSpacing:rc.timeScale.barSpacing,indexToX:(index:number)=>rc.timeScale.indexToX(index)-l.left/d}} as PrimitiveRenderContext;
+    const local={...rc,plotWidth:l.width/d,plotHeight:l.height/d,priceScale:{priceRange:()=>prices,priceToY:(price:number)=>rc.priceScale.priceToY(price)-l.top/d},timeScale:{visibleRange:()=>range,barSpacing:rc.timeScale.barSpacing,indexToX:(index:number)=>rc.timeScale.indexToX(index)-l.left/d}} as PrimitiveRenderContext;
     this.drawPaths(off as unknown as CanvasRenderingContext2D,local,{...data,tiles:[l.t]},{...settings,opacity:1},quote);
-    raster={key,canvas,bytes:l.width*l.height*4,anchor:l.anchor,offset:l.left-l.x,span:l.span,cells:this.metrics.cells};this.rasters.set(l.t.hash,raster);this.rasterBytes+=raster.bytes;
+    raster={key,canvas,bytes:l.width*l.height*4,anchor:l.anchor,offset:l.left-l.x,span:l.span,cells:this.metrics.cells};this.rasters.set(l.t.hash,raster);this.rasterBytes+=raster.bytes;this.metrics.rasterBuilds++;
     this.prepared.clear();this.bytes=0;
    }
    cells+=raster.cells;
@@ -53,7 +56,7 @@ export class HeatmapTileRenderer {
   // resolution. Nearest-neighbour sampling avoids blending exposure intensities.
   // Exact numerical crosshair inspection remains independent of the raster.
   ctx.imageSmoothingEnabled=false;
-  for(const l of layout){const raster=this.rasters.get(l.t.hash)!,ratio=l.span/raster.span;ctx.drawImage(raster.canvas,l.x+raster.offset*ratio,0,raster.canvas.width*ratio,raster.canvas.height);}
+  for(const l of layout){const raster=this.rasters.get(l.t.hash)!,ratio=l.span/raster.span;ctx.drawImage(raster.canvas,l.x+raster.offset*ratio,l.top,raster.canvas.width*ratio,raster.canvas.height);}
   ctx.restore();this.metrics.draws=draws+1;this.metrics.cells=cells;this.metrics.lastMs=performance.now()-started;this.metrics.maxMs=Math.max(this.metrics.maxMs,this.metrics.lastMs);return true;
  }
  private drawPaths(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
@@ -85,5 +88,6 @@ export class HeatmapTileRenderer {
   ctx.restore();this.metrics.draws++;this.metrics.cells=cells;this.metrics.lastMs=performance.now()-started;this.metrics.maxMs=Math.max(this.metrics.maxMs,this.metrics.lastMs);return this.metrics;
  }
  private clearRasters(){for(const r of this.rasters.values()){r.canvas.width=1;r.canvas.height=1;}this.rasters.clear();this.rasterBytes=0;}
+ diagnostics(){return{...this.metrics,projectionBytes:this.bytes,rasterBytes:this.rasterBytes};}
  clear(){this.prepared.clear();this.bytes=0;this.clearRasters();}
 }

@@ -85,8 +85,9 @@ Its deliberately short admitted history remains visibly partial. See
 evidence, not full-history or foreground performance qualification.
 
 Still pending: bounded model variants/full settings, integrated full-history live acceptance,
-complete 7-day reconstruction, 30 displayed days plus sufficient warm-up,
-matched-range reference comparisons and foreground Pi performance qualification.
+30 displayed days plus sufficient warm-up and matched-range reference comparisons.
+Seven-day reconstruction and native foreground measurements are now complete;
+the measured performance gates fail as detailed below.
 The initial reference browser connection was unavailable; a later isolated local
 browser successfully accessed the public indicator (see below). The first 24-hour run began before the admitted history boundary and
 correctly failed the coverage assertion. A subsequent fully covered run passes
@@ -162,3 +163,78 @@ one-day detail in `reference-binance-5m-recent.png`. The reference POC changes
 from roughly 57,563 to 59,413 as the visible price range narrows. These captures
 are close in instrument/timeframe but not an exact time/price-range match to the
 fixed candidate captures, and are not a passing comparative acceptance test.
+
+Selecting the reference's seven-day range also changed its displayed total from
+about 2.38B to 2.82B during the live session. The capture proves the displayed
+change, but does not isolate history loading, warm-up or arriving source data.
+The candidate must therefore retain its own canonical checkpoint identity across
+navigation; this observation is not justification for recalculating inventory
+from whichever candles happen to be loaded in the chart.
+
+
+## Seven-day reconstruction and native Pi results
+
+The isolated producer completed 8,442 canonical five-minute bars and exited zero.
+Displayed history covers November 25 07:30 through December 2 07:30 UTC, following
+approximately 22 days of warm-up. This is a complete seven-day admitted timeline,
+not complete knowledge of positions: the final four minutes carry `missing-oi`.
+The 11,552-row current profile reconciles to the checkpoint within 1e-10 relative
+error: 43,878.85310855939 BTC model inventory, valued at $2,704,972,004.72 at its
+anchored liquidation thresholds. About 36.21% of surviving quantity was born
+before the displayed week. These are estimated inventory values, not liquidation
+executions or actual exchange position totals.
+
+The final runs used the actual idle Pi, sandboxed foreground Chromium
+156.0.8078.79 and Broadcom V3D 7.1.7.0 through ANGLE OpenGL ES. The guard verified
+the owned foreground window and restored the prior desktop after each run.
+HTTP caching was disabled; application tile caching remained active.
+
+| Native Pi, fixed final dataset | 24 hours | Seven days |
+|---|---:|---:|
+| Complete cold render | 8,388 ms — fail <3s | 14,114 ms — fail <5s |
+| Cached reopen after workspace ready | 394 ms — pass <500ms | 619 ms — fail <500ms |
+| Whole workspace reopen | 1,347 ms | 2,365 ms |
+| Acquisition | 8,018.5 ms | 13,334.4 ms |
+| Native five-minute candles | 289 | 2,017 |
+| Selected heatmap time resolution | 5 minutes | 15 minutes, stock-safe overview |
+| Initial historical HTTP requests | 2 | 7 |
+| Cached navigation / display-change requests | 0 / 0 | 0 / 0 |
+| Paired bare-chart frame p50 / p95 | 16.7 / 33.9 ms | 16.7 / 33.4 ms |
+| Heatmap frame p50 / p95 | 33.8 / 50.7 ms | 33.4 / 50.7 ms |
+
+Frame statistics use only 20 samples each and do not certify sustained 60fps.
+The warm-render measurements exclude workspace setup; the separate whole-workspace
+numbers prevent interpreting them as click-to-ready latency. Display changes
+made no historical requests, but the seven-day harness took 1,085 ms including
+its fixed 200 ms wait, so immediate response is not qualified. Thirty days
+cannot be measured honestly with the verified input window available.
+
+Evidence: `r2-native-24h-cropped.json`, `r2-native-7d-cropped.json`, corresponding
+`-environment.json` files, and `native-performance-summary.json` under the R2
+artifact directory. The initial seven-day native run took 45,202 ms cold and
+790 ms cached. Repeated 10-second batch timeouts retransferred data. Batch-only
+requests now have a bounded 30-second deadline; ordinary tile/metadata deadlines
+remain 10 seconds, and cancellation still drains requests. This fixes needless
+retries, not the release target. Native network runs were not a controlled A/B
+benchmark, so the observed improvement is not attributed solely to code changes.
+
+Dense rendering now crops each cached raster to its price tile's visible vertical
+band while preserving the shared 16 MiB budget. The final seven-day run retained
+22 surfaces using 6.10 MB; small navigation reused all 22 without rebuilds. Exact
+Float64 projection remains the source of hover values. Projection event sorting
+uses guarded safe integer keys instead of repeatedly decoding packed timestamps.
+The chart permits 0.5-pixel minimum spacing so 2,016 five-minute intervals fit;
+normal initial spacing remains seven pixels. Acquisition still dominates cold
+latency, and seven-day initial geometry remains a substantial main-thread cost.
+
+![Native Pi seven-day history](../artifacts/liquidation-heatmap-r2/r2-native-7d-cropped.png)
+![Native Pi 24-hour history](../artifacts/liquidation-heatmap-r2/r2-native-24h-cropped.png)
+
+Post-change validation: 135 focused R1/OI/native-history/restore tests pass across
+20 files. The latest production build passes. A separate six-test legacy browser
+suite fails because it expects startup to restore saved historical ranges, whereas
+`latestOnStartupLayout` now deliberately removes them. Repeating its first test
+with the old three-pixel spacing injected into the same bundle reproduces the
+failure. This is recorded as an unresolved legacy suite mismatch, not counted as
+passing regression coverage. Genuine seven-day browser acceptance exercises the
+explicit history restoration path and passes coverage/cache assertions.

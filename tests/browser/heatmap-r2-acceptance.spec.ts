@@ -24,8 +24,13 @@ test('OI real history, cached navigation and workspace reopening',async({page})=
  // Load genuine price history before fixing chart indices. Otherwise a later
  // candle prepend shifts those indices and navigation measures a different day.
  const priceWindow={to:fixedTo,from:fixedTo-days*86400000};
- await page.evaluate(({from,to})=>{const p=[...(window as any).__terminal.panels.values()][0] as any;p.feed.requestCandleViewport(p.params.api.id,from,to,[]);},priceWindow);
- await page.waitForFunction(({from,to})=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return p.candles.some((b:any)=>b.t<=from)&&p.candles.some((b:any)=>b.t>=to);},priceWindow,{timeout:60000});
+ await page.evaluate(({from,to})=>{const p=[...(window as any).__terminal.panels.values()][0] as any;
+  // Use the same retained time-range demand as workspace restoration. A manual
+  // worker request alone is cancelled by the chart's narrower automatic demand.
+  p.pendingHistoryView={from,to};p.engine.restoreHistoryTimeRange({from,to});p.requestNativeCandleViewport();
+ },priceWindow);
+ try{await page.waitForFunction(({from,to})=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return p.candles.some((b:any)=>b.t<=from)&&p.candles.some((b:any)=>b.t>=to);},priceWindow,{timeout:60000});}
+ catch(error){const native=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return{first:p.candles[0]?.t,last:p.candles.at(-1)?.t,count:p.candles.length,status:p.status,view:p.engine.visibleTimeRange()};});await writeFile(`artifacts/liquidation-heatmap-r2/${name}-setup-failure.json`,JSON.stringify({priceWindow,native},null,2));throw error;}
  const fixed=await page.evaluate(({to,days})=>{
   const p=[...(window as any).__terminal.panels.values()][0] as any,c=p.engine.chart,from=to-days*86400000;
   const bars=p.candles.filter((b:any)=>b.t>=from&&b.t<=to),prices=bars.length?{min:Math.min(...bars.map((b:any)=>b.l)),max:Math.max(...bars.map((b:any)=>b.h))}:c.panes()[0].priceScale.priceRange(),pad=(prices.max-prices.min)*.1;

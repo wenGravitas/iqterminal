@@ -49,7 +49,7 @@ export class HeatmapTileCache {
   try{await Promise.all([...groups].map(batch=>{
    batch.users++;
    return this.scheduler.read(batch.key,'heatmap',interest,async shared=>{
-    const deadline=new AbortController(),timer=setTimeout(()=>deadline.abort(new DOMException('Heatmap batch deadline','TimeoutError')),10000),requestSignal=AbortSignal.any([shared,deadline.signal]);
+    const deadline=new AbortController(),timer=setTimeout(()=>deadline.abort(new DOMException('Heatmap batch deadline','TimeoutError')),30000),requestSignal=AbortSignal.any([shared,deadline.signal]);
     try{
      this.metrics.requests++;const bodies=await fetchHeatmapBatch(this.fetcher,batch.refs,requestSignal,packed),values:CachedTile[]=[];
      // Validate the entire batch before admitting any member.

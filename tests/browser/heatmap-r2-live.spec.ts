@@ -4,6 +4,7 @@ import {addIndicator} from './indicator-actions';
 
 test('genuine OI current profile advances while history uses prepared tiles',async({page})=>{
  test.skip(process.env.IQ_HEATMAP_LIVE!=='1','Requires explicitly selected genuine OI follower');
+ const name=process.env.IQ_HEATMAP_ARTIFACT??'real-live-profile';if(!/^[a-z0-9-]+$/.test(name))throw Error('Invalid artifact name');
  const requireDelayed=process.env.IQ_HEATMAP_REQUIRE_DELAYED==='1';if(requireDelayed)test.setTimeout(480000);
  await page.addInitScript(()=>localStorage.setItem('basis.theme.v1','dark'));
  await page.goto('/');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.diagnostics().bars>20);
@@ -16,6 +17,6 @@ test('genuine OI current profile advances while history uses prepared tiles',asy
  const before=await capture();
  await page.waitForFunction(({revision,at})=>{const p=[...(window as any).__terminal.panels.values()][0] as any,c=p.liquidationMapView?.primitive.profile;return c?.revision>revision&&c.at>at&&Date.now()-c.at<90000;},{revision:before.revision,at:before.at},{timeout:90000});
  const after=await capture();expect(after.at).toBeGreaterThanOrEqual(before.at);expect(after.availableAt).toBeGreaterThan(before.availableAt);expect(after.historyDataset).toBe(before.historyDataset);expect(after.settings.projected).toBe(true);expect(after.leverage.sort((a:any,b:any)=>a-b)).toEqual([5,10,25,50,75,100]);
- await writeFile('artifacts/liquidation-heatmap-r2/real-live-profile.json',JSON.stringify({kind:'genuine public Binance REST follower; headless Pi; not foreground performance',before,after},null,2));
- await page.screenshot({path:'artifacts/liquidation-heatmap-r2/real-live-profile.png'});
+ await writeFile(`artifacts/liquidation-heatmap-r2/${name}.json`,JSON.stringify({kind:'genuine public Binance REST follower; headless Pi; not foreground performance',before,after},null,2));
+ await page.screenshot({path:`artifacts/liquidation-heatmap-r2/${name}.png`});
 });

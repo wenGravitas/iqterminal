@@ -13,3 +13,11 @@ test('alternative scenarios include zero-stock alternatives in denominator and f
 test('native quote remains gated by actual quote identity; inspection retains numerical precision',()=>{
  const t=tile([0,1000,18,0,1.000000000001,90.00000000009]),s=mapSettings({units:'native-quote'});expect(projectHeatmapTile(t,s,'USDT',[]).length).toBe(0);expect(projectHeatmapTile(t,s,'USD',[])[3]).toBe(90.00000000009);expect(inspectHeatmapTile(t,500,90,95,s,'USD')[0].quantity).toBe(1.000000000001);
 });
+
+
+test('maximum tile span and run count retain millisecond boundaries without event-key rounding',()=>{
+ const count=100000,span=3600000*64,from=Math.floor(1800000000000/span)*span,to=from+span,rows=new Float64Array(count*6);
+ for(let i=0;i<count;i++)rows.set([from+123,to-321,18,0,.125,12],i*6);
+ const t=tile([]);t.header={...t.header,from,to,resolution:3600000};t.values=rows;
+ expect([...projectHeatmapTile(t,mapSettings({minimum:0}),'USD',[])]).toEqual([from+123,to-321,18,12500]);
+});

@@ -90,6 +90,7 @@ export class LiquidationMapPrimitive implements IPrimitive {
     profileTime: number | null = null;
     profile?:MapColumn;
     readonly metrics = { draws: 0, lastMs: 0, maxMs: 0, cells: 0 };
+    tileDiagnostics(){return this.tileRenderer.diagnostics();}
     zOrder() { return 'bottom' as const; }
     autoscaleInfo() { return null; }
     attached(host: PrimitiveHost) { this.host = host; }
