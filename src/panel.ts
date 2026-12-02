@@ -2774,7 +2774,13 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private syncSettingsIndicator(id: string) {
-    if (id === FOOTPRINT_ID) this.applyFootprintOptions();
+    if (id === FOOTPRINT_ID) {
+      this.applyFootprintOptions();
+      const previousMode = this.engine?.displayMode;
+      this.engine?.setDisplayMode(this.selection.type, true);
+      this.subscribeFootprint();
+      if (previousMode !== this.selection.type && this.selection.type === 'footprint') this.engine?.setFootprintBars(this.footprintBars, true);
+    }
     else if (id === JOURNAL_INDICATOR_ID) this.journalBridge?.configure(this.nativeIndicator(id));
     else if (id === DAILY_VWAP_ID) this.syncDailyVwap();
     else if (id === FOOTPRINT_TOTALS_ID) this.syncFootprintTotals();

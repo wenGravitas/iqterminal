@@ -101,3 +101,18 @@ test('Footprint remains a chart type and source provenance is available', async 
   const value = await page.evaluate(() => { const p = [...(window as any).__terminal.panels.values()][0] as any; return { type: p.selection.type, view: p.selection.footprint }; });
   expect(value.type).toBe('footprint'); expect(value.view.displayMode).toBe('delta'); expect(value.view.cellStyle).toBe('profile');
 });
+
+ test('Footprint hide and show restores the rendering surface', async ({ page }) => {
+  await page.goto('/?fixture=1&fixtureTime=now');
+  await page.waitForFunction(() => [...(window as any).__terminal?.panels.values() ?? []][0]?.diagnostics().bars > 20);
+  const state = await page.evaluate(() => {
+    const p = [...(window as any).__terminal.panels.values()][0] as any;
+    p.addNativeIndicator('native.footprint');
+    const id = p.selection.indicators.find((i: any) => i.definitionId === 'native.footprint').instanceId;
+    p.changeIndicator(id, { visible: false });
+    const hidden = p.engine.displayMode;
+    p.changeIndicator(id, { visible: true });
+    return { hidden, mode: p.engine.displayMode, surface: p.engine.footprintSurfaceMounted };
+  });
+  expect(state).toEqual({ hidden: 'candle', mode: 'footprint', surface: true });
+});
