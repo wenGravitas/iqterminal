@@ -99,6 +99,7 @@ export interface StudyDraft {
 /** Attaches isolated study workers to one native chart and persists only revision pins. */
 export class ScriptStudyHost {
   private intents = new Map<string, number>();
+  private timeframeVisibility = new Map<string, boolean>();
   private contextGeneration = 0;
   private candles: Candle[] = [];
   private series: Series;
@@ -209,7 +210,7 @@ export class ScriptStudyHost {
     const unitsByBand = new Map<number, Set<string>>();
     let hasUnsupportedStudy = false;
     for (const study of this.studies.values()) {
-      if (!study.visible) continue;
+      if (!this.studyVisible(study)) continue;
       if (study.depthUnavailable || unsupported) { hasUnsupportedStudy = true; continue; }
       if (study.depthBand === null) continue;
       const units = unitsByBand.get(study.depthBand) ?? new Set<string>();
@@ -361,6 +362,7 @@ export class ScriptStudyHost {
   syncNativeVisibility() {
     let changed = false;
     for (const study of this.studies.values()) {
+      if (this.timeframeVisibility.get(study.attachmentId) === false) { if (study.api.visible()) study.api.setVisible(false); continue; }
       const visible = study.api.visible();
       if (visible === study.visible) continue;
       study.visible = visible;
@@ -389,6 +391,20 @@ export class ScriptStudyHost {
     });
   }
 
+  /** Runtime eligibility is independent of the manual state stored in revision pins. */
+  setTimeframeVisibility(allowed: ReadonlyMap<string, boolean>) {
+    const next = new Map(allowed);
+    if (JSON.stringify([...next]) === JSON.stringify([...this.timeframeVisibility])) return;
+    this.timeframeVisibility = next;
+    for (const study of this.studies.values()) {
+      const visible = this.studyVisible(study);
+      if (study.api.visible() !== visible) study.api.setVisible(visible);
+    }
+    this.refreshNeededHistory();
+    this.notify();
+  }
+  private studyVisible(study: Pick<StudyInstance, 'visible' | 'attachmentId'>) { return study.visible && this.timeframeVisibility.get(study.attachmentId) !== false; }
+
   setVisibleStudy(attachmentId: string, visible: boolean) {
     const study = this.studies.get(attachmentId);
     if (!study) {
@@ -397,7 +413,7 @@ export class ScriptStudyHost {
       pin.visible = visible; this.persist(); this.notify(); return true;
     }
     study.visible = visible;
-    if (study.api.visible() !== visible) study.api.setVisible(visible);
+    if (study.api.visible() !== this.studyVisible(study)) study.api.setVisible(this.studyVisible(study));
     this.refreshNeededHistory();
     this.persist();
     this.notify();
@@ -507,7 +523,7 @@ export class ScriptStudyHost {
           latest.result = result;
           if (!latest.committed) return;
           const active = this.studies.get(attachmentId);
-          if (generation === this.contextGeneration && active?.worker === candidate && (active.visible || this.hasVisibleDependents(active.attachmentId))) {
+          if (generation === this.contextGeneration && active?.worker === candidate && this.isNeeded(active)) {
             active.result = result;
             active.resultRevision++;
             active.resultContextId = numericOutputContextId(this.series);
@@ -581,13 +597,13 @@ export class ScriptStudyHost {
           : siblingPaneIndex ?? existingPaneIndex ?? this.engine.chart.panes().length;
       const movable = supportsManagedPaneMovement(result.program, draft.settings);
       api = this.engine.chart.addIndicator(descriptorId, {}, { ...(paneIndex === undefined ? {} : { paneIndex }), policy: { removable: true, configurable: true, movable } });
-      api.setVisible(visible);
+      api.setVisible(visible && this.timeframeVisibility.get(attachmentId) !== false);
       api.setPolicy({ removable: true, configurable: true, movable });
       api.legend()?.setOptions({ visible: false });
 
       // Keep at least one live depth subscriber while atomically replacing an
       // attachment's band. This retains the shared book/socket and its samples.
-      if (nextDepthBand !== null && !depthUnavailable) this.acquireDepth(nextDepthBand);
+      if (nextDepthBand !== null && !depthUnavailable && (visible && this.timeframeVisibility.get(attachmentId) !== false || this.demandedOutputs.has(attachmentId) || this.hasVisibleDependents(attachmentId))) this.acquireDepth(nextDepthBand);
 
       if (existing) {
         this.studies.delete(attachmentId);
@@ -622,9 +638,9 @@ export class ScriptStudyHost {
         instance.result = latest.result; instance.resultRevision++; instance.outputs = outputAtTail(latest.result);
         instance.resultContextId = numericOutputContextId(this.series); instance.resultContextRevision = generation;
         this.publishNumericOutputs(instance, latest.result.changedRange);
-        if (instance.visible || this.hasVisibleDependents(instance.attachmentId)) bridge.update(latest.result, callback => this.engine.enqueueVisible(callback));
+        if (this.isNeeded(instance)) bridge.update(latest.result, callback => this.engine.enqueueVisible(callback));
       }
-      if (nextDepthBand !== null && !depthUnavailable) this.acquireDepth(nextDepthBand);
+      if (nextDepthBand !== null && !depthUnavailable && (visible && this.timeframeVisibility.get(attachmentId) !== false || this.demandedOutputs.has(attachmentId) || this.hasVisibleDependents(attachmentId))) this.acquireDepth(nextDepthBand);
       if (this.visible && !document.hidden) candidate.history(this.scriptBars(nextDepthBand));
       else instance.needsHistory = true;
       candidate.promote();
@@ -695,7 +711,7 @@ export class ScriptStudyHost {
   }
 
   private releaseDepth(percent: number) {
-    if ([...this.studies.values()].some(study => study.depthBand === percent)) return;
+    if ([...this.studies.values()].some(study => study.depthBand === percent && this.isNeeded(study))) return;
     const band = this.bands.get(percent);
     if (!band) return;
     this.releaseBand(band);
@@ -736,7 +752,7 @@ export class ScriptStudyHost {
     for (const study of this.studies.values()) {
       if (study.depthBand !== percent) continue;
       study.status = depthStatusText(band.status, false, this.series, [...band.samples.values()].at(-1));
-      if (!this.visible || document.hidden || !study.visible) { study.needsHistory = true; continue; }
+      if (!this.visible || document.hidden || !this.isNeeded(study)) { study.needsHistory = true; continue; }
       if (full) study.worker.history(this.scriptBars(percent));
       else if (tail) study.worker.patch([{ kind: 'update', bar: this.scriptBar(tail, percent) }]);
     }
@@ -778,13 +794,15 @@ export class ScriptStudyHost {
   }
 
   private refreshNeededHistory() {
+    for (const percent of this.bands.keys()) this.releaseDepth(percent);
     for (const study of this.orderedStudies()) {
+      if (this.isNeeded(study) && study.depthBand !== null && !study.depthUnavailable) this.acquireDepth(study.depthBand);
       if (!this.isNeeded(study)) study.needsHistory = true;
       else if (study.needsHistory) this.queueHistory(study);
     }
   }
 
-  private isNeeded(study: StudyInstance) { return study.visible || this.demandedOutputs.has(study.attachmentId) || this.hasVisibleDependents(study.attachmentId); }
+  private isNeeded(study: StudyInstance) { return this.studyVisible(study) || this.demandedOutputs.has(study.attachmentId) || this.hasVisibleDependents(study.attachmentId); }
 
   private hasVisibleDependents(attachmentId: string) {
     return this.hasVisibleDependentsInGraph(attachmentId, new Set());
@@ -795,7 +813,7 @@ export class ScriptStudyHost {
     if (visited.has(attachmentId)) return false;
     const next = new Set(visited); next.add(attachmentId);
     return [...this.studies.values()].some(candidate => Object.values(candidate.numericInputs ?? {}).some(input => input.instanceId === attachmentId)
-      && (candidate.visible || this.hasVisibleDependentsInGraph(candidate.attachmentId, next)));
+      && (this.studyVisible(candidate) || this.hasVisibleDependentsInGraph(candidate.attachmentId, next)));
   }
 
   private orderedStudies() {

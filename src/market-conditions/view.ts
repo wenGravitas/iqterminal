@@ -1,3 +1,4 @@
+import { InvalidationLevel } from 'openalgo-charts';
 import { PaneLoading } from '../pane-loading';
 import type { Chart, IPrimitive, PrimitiveHost, PrimitiveRenderContext, SeriesApi } from 'openalgo-charts';
 import type { Series, Interval } from '../feed/protocol';
@@ -6,7 +7,6 @@ import type { FeedClient } from '../feed/client';
 import type { Scheduler, Drawable } from '../chart/scheduler';
 import type { Notifications } from '../notifications';
 import { ConditionsAlerts } from './alerts';
-import { ConditionsControls } from './controls';
 import { conditionsService, type ConditionsUpdate } from './service';
 import { calculationKey, conditionsSettings, warmupBars, type ConditionsSettings } from './settings';
 import type { ConditionsPoint } from './engine';
@@ -14,10 +14,10 @@ const number=(v:number|null|undefined,digits=0)=>v===null||v===undefined?'—':v
 const regColor=(p:ConditionsPoint,s:ConditionsSettings)=>s[`${(p.regime??'NORMAL').toLowerCase()}Color` as 'normalColor'];
 function explanation(p:ConditionsPoint){return `ATR ${number(p.atr,2)} quote · ATR ${number(p.atrPercent,3)}% · ATR rank ${number(p.atrRank,1)} · BBW ${number(p.bbw,3)}% · BBW rank ${number(p.bbwRank,1)} · ER ${number(p.er,3)} · CHOP ${number(p.chop,1)}${Object.entries(p.hv).map(([n,v])=>` · HV(${n}) ${v.toFixed(2)}% annualized`).join('')} · ${new Date(p.t).toISOString()} UTC candle open${p.warning?' · EXCESSIVE VOLATILITY':''}`;}
 class RegimeShading implements IPrimitive {
-  readonly id=`conditions-shading-${crypto.randomUUID()}`;points:readonly ConditionsPoint[]=[];settings=conditionsSettings({});private host?:PrimitiveHost;
+  enabled=true;readonly id=`conditions-shading-${crypto.randomUUID()}`;points:readonly ConditionsPoint[]=[];settings=conditionsSettings({});private host?:PrimitiveHost;
   zOrder(){return 'bottom' as const;}attached(host:PrimitiveHost){this.host=host;}detached(){this.host=undefined;}
   draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext){
-    if(!this.settings.shading||this.settings.mode!=='detailed')return;
+    if(!this.enabled||!this.settings.shading||this.settings.mode!=='detailed')return;
     ctx.save();ctx.globalAlpha=.055;
     for(const p of this.points){if(!p.regime)continue;const i=rc.dataLayer.timeToIndex(p.t/1000);if(i===undefined)continue;const x=rc.timeScale.indexToX(i)*rc.dpr,w=rc.timeScale.barSpacing*rc.dpr;if(x+w<0||x-w>rc.plotWidth*rc.dpr)continue;ctx.fillStyle=regColor(p,this.settings);ctx.fillRect(x-w/2,0,w,rc.plotHeight*rc.dpr);}
     ctx.restore();
@@ -25,7 +25,8 @@ class RegimeShading implements IPrimitive {
 }
 /** Native pane, native line series and the existing dirty-visible scheduler; no private render loop. */
 export class ConditionsView implements Drawable {
-  visible=true;readonly controls:ConditionsControls;
+  onSettings?: () => void;
+  visible=true; private timeframeVisible=true; private previousCollapsed=false;
   private anchor:SeriesApi;private pane:HTMLElement;private surface=document.createElement('div');private summary=document.createElement('div');private table=document.createElement('table');private detail=document.createElement('p');
   private select=document.createElement('select');private component=document.createElement('select');
   private series=new Map<string,SeriesApi>();private references:ReturnType<Chart['addPriceLine']>[]=[];private shading=new RegimeShading();
@@ -44,11 +45,11 @@ export class ConditionsView implements Drawable {
     this.select.onchange=()=>this.change({...this.settings,mode:this.select.value as ConditionsSettings['mode']});this.component.onchange=()=>this.change({...this.settings,component:this.component.value as ConditionsSettings['component']});
     const settings=document.createElement('button');settings.textContent='SET';settings.setAttribute('aria-label','Market Conditions settings');settings.onclick=()=>this.openSettings();toolbar.append(this.select,this.component,settings);
     this.summary.setAttribute('role','status');this.surface.append(toolbar,this.summary,this.table,this.detail);this.pane.append(this.surface);
-    this.controls=new ConditionsControls(s=>this.change(s));document.body.append(this.controls.dialog);
+
     this.subscriptions.push(chart.on('resize',()=>this.invalidate()),chart.on('paneResized',()=>this.invalidate()));
   }
   paneIndex(){return this.chart.panes().findIndex(p=>p.element===this.pane);}
-  openSettings(){this.controls.open(this.settings);}
+  openSettings() { this.onSettings?.(); }
   configure(raw:unknown,source:Series){
     const previous=this.settings;const previousSource=this.source;this.settings=conditionsSettings(raw);this.source=source;this.select.value=this.settings.mode;this.component.value=this.settings.component;
     this.surface.dataset.mode=this.settings.mode;this.surface.dataset.density=this.settings.density;
@@ -82,15 +83,22 @@ export class ConditionsView implements Drawable {
     this.invalidate();
   }
   private invalidate(){if(!this.disposed)this.scheduler.invalidate(this);}
+  setTimeframeVisible(value:boolean){
+    if(value===this.timeframeVisible)return;
+    if(!value)this.previousCollapsed=this.chart.paneCollapsed(this.paneIndex());
+    this.timeframeVisible=value;this.surface.hidden=!value;this.shading.enabled=value;
+    this.chart.setPaneCollapsed(this.paneIndex(),value?this.previousCollapsed:true);
+    this.syncPlots();this.chart.invalidate(mask=>{for(let index=0;index<this.chart.panes().length;index++)mask.invalidatePane(index,{level:InvalidationLevel.Full,autoScale:false});});
+  }
   setVisible(value:boolean){this.visible=value;if(value)this.invalidate();}
   private syncPlots(){
-    const s=this.settings,detailed=s.mode==='detailed',trade=s.component!=='volatility',vol=s.component!=='tradeability';
+    const s=this.settings,detailed=s.mode==='detailed'&&this.timeframeVisible,trade=s.component!=='volatility',vol=s.component!=='tradeability';
     const fields:Record<string,[boolean,string]>={score:[detailed&&trade,s.scoreColor],atrRank:[detailed&&vol&&(s.plotAtr||s.component==='volatility'),s.atrColor],bbwRank:[detailed&&vol&&s.plotBbw,s.bbwColor],er:[detailed&&trade&&s.plotEr,s.erColor],chop:[detailed&&trade&&s.plotChop,s.chopColor]};
     for(const period of s.hvPeriods)fields[`hv:${period}`]=[detailed&&vol&&s.hvEnabled&&s.plotHv,s.hvColor];
     for(const [key,series]of this.series)if(!(key in fields)){series.remove();this.series.delete(key);}
     for(const [key,[shown,color]]of Object.entries(fields)){
       let series=this.series.get(key);if(shown&&!series){series=this.chart.addSeries('line',{paneIndex:this.paneIndex(),priceScaleId:key.startsWith('hv:')?'left':'right',style:{color,lineWidth:key==='score'?2:1,lineStyle:key.startsWith('hv:')?'dotted':'solid'}});series.setData([]);this.series.set(key,series);const update=this.snapshots.get(this.source.interval);if(update)this.dirty.set(this.source.interval,{...update,reset:true});}
-      series?.applyOptions({visible:shown,color});if(series&&key.startsWith('hv:')){series.priceScale().setAutoScale(true);series.priceScale().setPriceFormatter(v=>`${v.toFixed(1)}% HV`);}
+      series?.applyOptions({visible:shown&&this.timeframeVisible,color});if(series&&key.startsWith('hv:')){series.priceScale().setAutoScale(true);series.priceScale().setPriceFormatter(v=>`${v.toFixed(1)}% HV`);}
     }
     this.anchor.priceScale().setAutoScale(false);this.anchor.priceScale().setPriceRange({min:0,max:100});this.anchor.priceScale().setPriceFormatter(v=>v.toFixed(0));
     for(const ref of this.references)this.chart.removePrimitive(ref);this.references=[];
@@ -140,5 +148,5 @@ export class ConditionsView implements Drawable {
     const selected=this.snapshots.get(this.selected),point=selected?.points.at(-1);this.detail.textContent=`${this.selected} · ${point?explanation(point):(selected?.status?.message??'Loading candles…')}`;
   }
   diagnostics(){return {pane:this.paneIndex(),mode:this.settings.mode,timeframes:[...this.snapshots].map(([interval,u])=>({interval,latest:u.points.at(-1),status:u.status})),calculations:conditionsService(this.feed).diagnostics()};}
-  dispose(){this.disposed=true;this.scheduler.remove(this);for(const release of this.releases)release();for(const release of this.subscriptions)release();this.controls.dispose();this.surface.remove();const index=this.paneIndex();if(index>=0)this.chart.removePane(index);}
+  dispose(){this.disposed=true;this.scheduler.remove(this);for(const release of this.releases)release();for(const release of this.subscriptions)release();this.surface.remove();const index=this.paneIndex();if(index>=0)this.chart.removePane(index);}
 }

@@ -1,3 +1,4 @@
+import { parseTimeframeVisibility, allTimeframes, timeframeAllowed, type TimeframeVisibility } from '../settings/timeframe-visibility';
 import {LIQUIDATION_MAP_ID,mapSettings} from '../liquidation-map/model';
 import { JOURNAL_DEFINITION } from '../journal/indicator';
 import { LIQUIDATIONS_ID, liquidationSettings } from '../liquidations/settings';
@@ -111,6 +112,7 @@ export interface IndicatorInstance {
   instanceId: string; definitionId: string; settingsVersion: number; visible: boolean;
   /** Missing in older layouts means enabled. Shared panes use one value grid. */
   priceGrid?: boolean;
+  timeframes?: TimeframeVisibility;
   source: { kind: string; [key: string]: unknown }; placement: Placement; settings: Record<string, unknown>;
   /** Stable composition identity; independent of the market-bound `source`. */
   paneId?: string;
@@ -262,6 +264,10 @@ export function validateInstances(value: unknown): IndicatorInstance[] {
     let copy: IndicatorInstance;
     try { const json = JSON.stringify(raw); if (json.length > 12000) continue; copy = JSON.parse(json); } catch { continue; }
     if (typeof raw.priceGrid !== 'boolean') delete copy.priceGrid;
+    if (raw.timeframes !== undefined) {
+      try { copy.timeframes = parseTimeframeVisibility(raw.timeframes); }
+      catch { const closed = allTimeframes(); for (const range of Object.values(closed.groups)) range.enabled = false; copy.timeframes = closed; }
+    }
     copy.visible = raw.visible !== false; copy.source = raw.source && typeof raw.source === 'object' && typeof raw.source.kind === 'string' ? copy.source : { kind: 'chart' };
     copy.placement = definition?.placements.includes(raw.placement as Placement) ? raw.placement as Placement
       : definition?.placements[0] ?? (['overlay','pane','attachment','price-presentation'].includes(raw.placement) ? raw.placement : 'overlay');
@@ -295,7 +301,7 @@ export function validateInstances(value: unknown): IndicatorInstance[] {
     else if (LEGACY_NET_POSITIONING_IDS.includes(copy.definitionId as typeof LEGACY_NET_POSITIONING_IDS[number]) && copy.settingsVersion === 1) copy.settings = { ...netPositioningBaseSettings(copy.settings) };
     if (raw.definitionId.startsWith('script:')) {
       const pin = studyPins([{ ...copy, source: { kind: 'chart' }, settingsVersion: 1 }])[0];
-      if (pin) copy = { ...scriptInstance(pin), settingsVersion: raw.settingsVersion, placement: copy.placement, source: copy.source, ...(typeof copy.priceGrid === 'boolean' ? { priceGrid: copy.priceGrid } : {}) };
+      if (pin) copy = { ...scriptInstance(pin), settingsVersion: raw.settingsVersion, placement: copy.placement, source: copy.source, ...(typeof copy.priceGrid === 'boolean' ? { priceGrid: copy.priceGrid } : {}), ...(copy.timeframes ? { timeframes: copy.timeframes } : {}) };
     }
     ids.add(copy.instanceId); if (definition?.multiplicity === 'single') singletons.add(definition.id); result.push(copy);
   }
@@ -364,7 +370,7 @@ export function migrateIndicators(source: Record<string, unknown>, legacy: {
 /** Script host stays authoritative for successful applies, including editor operations. */
 export function withStudyPins(instances: readonly IndicatorInstance[], pins: StudyPin[]) {
   const native = instances.filter(i => !i.definitionId.startsWith('script:') || i.settingsVersion !== 1 || i.source.kind !== 'chart' || !studyPins([i]).length);
-  return validateInstances([...native, ...pins.map(pin => { const instance = scriptInstance(pin), previous = instances.find(item => item.instanceId === instance.instanceId); return { ...instance, ...(typeof previous?.priceGrid === 'boolean' ? { priceGrid: previous.priceGrid } : {}) }; })]);
+  return validateInstances([...native, ...pins.map(pin => { const instance = scriptInstance(pin), previous = instances.find(item => item.instanceId === instance.instanceId); return { ...instance, ...(typeof previous?.priceGrid === 'boolean' ? { priceGrid: previous.priceGrid } : {}), ...(previous?.timeframes ? { timeframes: previous.timeframes } : {}) }; })]);
 }
 
 /** Runtime handles never enter saved configuration. Existing hosts own all calculations/resources. */
@@ -396,4 +402,12 @@ export class IndicatorLifecycle {
     }
   }
   dispose() { for (const item of this.handles.values()) { try { item.handle.dispose(); } catch (error) { this.failed(item.instance,error); } } this.handles.clear(); }
+}
+
+/** Runtime visibility never rewrites the user's manual state or persistent identity. */
+export function indicatorTimeframeAllowed(instance: IndicatorInstance, interval: string): boolean {
+  return timeframeAllowed(instance.timeframes, interval);
+}
+export function effectiveIndicator(instance: IndicatorInstance, interval: string): IndicatorInstance {
+  return instance.visible && !indicatorTimeframeAllowed(instance, interval) ? { ...instance, visible: false } : instance;
 }

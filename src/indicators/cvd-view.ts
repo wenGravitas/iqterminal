@@ -7,7 +7,6 @@ import {type Candle,type Series}from '../feed/protocol';
 import {cvdSettings,cvdDefaultColor,cvdAnchorAt,CVD_STEP,cvdIncluded,cvdUnit,type CvdSettings,type CvdSeries,type CvdRequest}from '../feed/cvd';
 import {CvdPlotModel,compactCvd,cvdLowerBound,type CvdLine}from '../chart/cvd-model';
 import type {Scheduler,Drawable}from '../chart/scheduler';
-import {CvdControls}from './cvd-controls';
 import {anchorTimeAxisToPrimary}from '../chart/primary-time-axis';
 import {getDisplayTimezone}from '../timezone';
 import type {CvdDataController} from './cvd-data';
@@ -58,8 +57,9 @@ class CvdLines implements IPrimitive {
 }
 interface CvdHoverTarget { id:string; name:string; time:number; value:number; partial:boolean; x:number; y:number }
 export class CvdView implements Drawable {
+  onSettings?: () => void;
   visible=true;private dead=false;private combinedChrome=false;private settings=cvdSettings(undefined);private series:Series;private abort=new AbortController();
-  private anchor:SeriesApi;private pane:HTMLElement;private controls:CvdControls;private picker:MarketPicker;
+  private anchor:SeriesApi;private pane:HTMLElement;private picker:MarketPicker;
   readonly model:CvdPlotModel;private primitive:CvdLines;private toolbar=document.createElement('div');private legend=document.createElement('div');private status=document.createElement('div');
   private controlRow=document.createElement('div');private tooltip=document.createElement('div');private hoverDot=document.createElement('div');private tooltipHost:HTMLElement;private sourcesButton=document.createElement('button');private modeButtons:HTMLButtonElement[]=[];
   private paneControlHome?:HTMLElement;
@@ -92,7 +92,7 @@ export class CvdView implements Drawable {
     this.controlRow.append(this.toolbar,separator,this.legend);this.pane.append(this.controlRow,this.status);this.tooltipHost.append(this.hoverDot,this.tooltip);
     this.bindPaneHoverEvents(this.pane);
     for(const element of [this.controlRow])for(const type of ['pointerdown','pointerup','mousedown','mouseup','dblclick','wheel','keydown'])element.addEventListener(type,event=>event.stopPropagation(),{signal:this.abort.signal});
-    this.controls=new CvdControls(settings=>this.change(settings),this.abort.signal);const controlHost=this.pane.closest<HTMLElement>('.candle-panel')??document.body;controlHost.append(this.controls.dialog);this.picker=new MarketPicker(controlHost);
+    const controlHost=this.pane.closest<HTMLElement>('.candle-panel')??document.body;this.picker=new MarketPicker(controlHost);
     this.legend.addEventListener('click',event=>{
       event.stopPropagation();
       const id=(event.target as Element).closest<HTMLElement>('[data-line]')?.dataset.line;if(!id)return;
@@ -252,7 +252,7 @@ export class CvdView implements Drawable {
     pane.addEventListener('wheel',()=>{this.tooltipBlockedUntilMove=true;this.cancelTooltip();},{capture:true,passive:true,signal});
     pane.addEventListener('click',()=>this.cancelTooltip(),{capture:true,signal});
   }
-  openSettings(){this.cancelTooltip();this.controls.open(this.settings,[{id:'total',name:'Total',color:this.settings.colors.total??getComputedStyle(this.pane).getPropertyValue('--text').trim()},...cvdIncluded(this.settings).map(id=>({id,name:id,color:this.settings.colors[id]??cvdDefaultColor(id)})),...this.settings.groups.map(g=>({id:g.id,name:g.name,color:this.settings.colors[g.id]??cvdDefaultColor(g.id)}))]);}
+  openSettings() { this.onSettings?.(); }
   private coverage(){
     if(!cvdIncluded(this.settings).length)return 'No sources selected';
     const sources=cvdIncluded(this.settings).map(id=>this.model.sources.get(id));
@@ -418,5 +418,5 @@ export class CvdView implements Drawable {
   }
   valueScale() { return this.anchor.priceScale(); }
   diagnostics(){return {paneIndex:this.paneIndex(),settings:this.settings,coverage:this.coverage(),sources:[...this.model.sources.values()].map(s=>({source:s.source,points:s.points.length,status:s.status,coverage:s.coverage,message:s.message,asOf:s.asOf,latest:s.points.at(-1)})),lines:[...this.model.lines.values()].map(l=>({id:l.id,filtered:l.filtered,latest:l.points.at(-1)})),draws:this.primitive.draws,segments:this.primitive.segments};}
-  dispose(){if(this.dead)return;this.tooltipDwell.dispose();this.paneHoverAbort?.abort();this.dead=true;if(this.gutterOffset&&Math.abs(this.chart.timeScale.rightOffset-this.gutterOffset.applied)<1e-6)this.chart.timeScale.setRightOffset(this.gutterOffset.before);this.releaseDataListener?.();this.abort.abort();this.listeners.forEach(release=>release());this.controls.dispose();this.picker.dispose();this.scheduler.remove(this);this.chart.removePrimitive(this.primitive);this.controlRow.remove();this.status.remove();this.hoverDot.remove();this.tooltip.remove();this.endLabelLayer.remove();this.endLabelNodes.clear();this.anchor.remove();this.syncPriceAxisPlacements();this.pane.removeAttribute('data-cvd');anchorTimeAxisToPrimary(this.chart);}
+  dispose(){if(this.dead)return;this.tooltipDwell.dispose();this.paneHoverAbort?.abort();this.dead=true;if(this.gutterOffset&&Math.abs(this.chart.timeScale.rightOffset-this.gutterOffset.applied)<1e-6)this.chart.timeScale.setRightOffset(this.gutterOffset.before);this.releaseDataListener?.();this.abort.abort();this.listeners.forEach(release=>release());this.picker.dispose();this.scheduler.remove(this);this.chart.removePrimitive(this.primitive);this.controlRow.remove();this.status.remove();this.hoverDot.remove();this.tooltip.remove();this.endLabelLayer.remove();this.endLabelNodes.clear();this.anchor.remove();this.syncPriceAxisPlacements();this.pane.removeAttribute('data-cvd');anchorTimeAxisToPrimary(this.chart);}
 }

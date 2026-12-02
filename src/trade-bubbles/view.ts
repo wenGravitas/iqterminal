@@ -6,13 +6,14 @@ import { compactSize } from '../ticker/presentation';
 import { TradeBubblesPrimitive, type TradeBubbleHit } from '../chart/trade-bubbles';
 import type { TradeBubbleBatch, TradeBubbleRecord, TradeBubbleSettings } from './model';
 import { resolveTradeBubbleSources, tradeBubbleSettings } from './model';
-import { TradeBubbleControls, type TradeTickerTierSource } from './controls';
+import { type TradeTickerTierSource } from './controls';
 import { TooltipDwell } from '../tooltip-dwell';
 
 const priceFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantityFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
 
 export class TradeBubblesView {
+  onSettings?: () => void;
   private dead = false;
   private visible = true;
   private hostVisible = true;
@@ -26,7 +27,6 @@ export class TradeBubblesView {
   private primitive = new TradeBubblesPrimitive();
   private tooltip = document.createElement('div');
   private statusNode = document.createElement('div');
-  private controls: TradeBubbleControls;
   private listeners: Array<() => void> = [];
   private controlsAbort = new AbortController();
   private lastStatusText = '';
@@ -50,7 +50,6 @@ export class TradeBubblesView {
     this.tooltip.className = 'trade-bubbles-tooltip net-positioning-tooltip'; this.tooltip.hidden = true; this.tooltip.setAttribute('role', 'tooltip');
     this.statusNode.className = 'trade-bubbles-status'; this.statusNode.setAttribute('role', 'status'); this.statusNode.setAttribute('aria-live', 'polite');
     host.append(this.tooltip); const footer = host.closest<HTMLElement>('.candle-panel')?.querySelector<HTMLElement>('.chart-footer'); footer?.append(this.statusNode);
-    this.controls = new TradeBubbleControls(host.closest<HTMLElement>('.candle-panel') ?? host, this.controlsAbort.signal, tickerTierSources, change);
     host.addEventListener('pointermove', event => { this.hoverPointerType = event.pointerType; if (!this.pointerDown) this.blockedUntilMove = false; }, { capture: true, signal: this.controlsAbort.signal });
     host.addEventListener('pointerleave', () => { this.hoverPointerType = undefined; this.cancelTooltip(); }, { signal: this.controlsAbort.signal });
     host.addEventListener('pointerdown', () => { this.pointerDown = true; this.blockedUntilMove = true; this.cancelTooltip(); }, { capture: true, signal: this.controlsAbort.signal });
@@ -68,7 +67,7 @@ export class TradeBubblesView {
     this.resolution = resolveTradeBubbleSources(this.settings, series);
     this.primitive.setSettings(this.settings);
     this.primitive.setEnabled(this.visible && this.hostVisible && this.resolution.state === 'compatible');
-    const nextKey = JSON.stringify([this.resolution.compatible, this.resolution.state, this.settings]);
+    const nextKey = JSON.stringify([this.resolution.compatible, this.resolution.state, this.settings.minimumNotionalUsdt, this.settings.side, this.settings.tierChoice, this.settings.tiers]);
     if (nextKey !== previousKey) {
       this.records.clear(); this.status = undefined;
       this.subscriptionKey = nextKey;
@@ -77,6 +76,7 @@ export class TradeBubblesView {
       else this.release = this.feed.subscribeTradeBubbles(this.feedSubscriptionId, request, event => this.receive(event));
       this.renderRecords();
     }
+    this.renderRecords();
     this.renderStatus();
   }
 
@@ -160,7 +160,7 @@ export class TradeBubblesView {
     return `Aggregate execution ${execution.executionId}`;
   }
 
-  openSettings() { this.controls.open(this.settings); }
+  openSettings() { this.onSettings?.(); }
   setVisible(visible: boolean) {
     this.visible = visible; this.primitive.setEnabled(visible && this.hostVisible && this.resolution.state === 'compatible');
     if (!visible) this.cancelTooltip();
@@ -174,7 +174,7 @@ export class TradeBubblesView {
   diagnostics() { return { settings: this.settings, resolution: this.resolution, status: this.status, records: this.records.size, layer: this.primitive.diagnostics() }; }
   dispose() {
     if (this.dead) return; this.tooltipDwell.dispose(); this.dead = true; this.release?.(); this.release = undefined;
-    this.listeners.forEach(release => release()); this.listeners = []; this.controlsAbort.abort(); this.controls.dispose(); this.chart.removePrimitive(this.primitive);
+    this.listeners.forEach(release => release()); this.listeners = []; this.controlsAbort.abort();  this.chart.removePrimitive(this.primitive);
     this.tooltip.remove(); this.statusNode.remove(); this.records.clear();
   }
 }

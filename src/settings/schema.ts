@@ -3,7 +3,7 @@ export const SETTINGS_TABS = ['Inputs', 'Style', 'Text', 'Coordinates', 'Levels'
 export type SettingsTab = typeof SETTINGS_TABS[number];
 export type SettingsImpact = 'render' | 'compute' | 'data' | 'lifecycle';
 export type SettingsValues = Record<string, unknown>;
-export interface SettingsOption { value: string | number; label: string }
+export interface SettingsOption { value: string | number | boolean; label: string }
 export interface SettingsControl {
   element: HTMLElement;
   read(): unknown;
@@ -24,7 +24,7 @@ export interface ChartSettingField {
 }
 export function sameSetting(a: unknown, b: unknown) { return Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b); }
 export function changedSettings(before: SettingsValues, after: SettingsValues) {
-  return Object.keys(after).filter(key => !sameSetting(before[key], after[key]));
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(key => !sameSetting(before[key], after[key]));
 }
 const impactRank: Record<SettingsImpact, number> = { render: 0, compute: 1, data: 2, lifecycle: 3 };
 export function settingsImpact(fields: readonly ChartSettingField[], keys: readonly string[]): SettingsImpact {

@@ -1,3 +1,5 @@
+import { indicatorTimeframeAllowed } from '../indicators/model';
+import type { IndicatorInstance } from '../indicators/model';
 import type { ContextMenuEvent } from 'openalgo-charts';
 import type { OpenAlgoCandleChart } from '../chart/openalgo';
 import type { Scheduler } from '../chart/scheduler';
@@ -103,10 +105,10 @@ export class JournalChartBridge {
     this.configure();
   }
 
-  configure() {
-    const instance = this.host.config().indicators.find(item => item.definitionId === JOURNAL_INDICATOR_ID);
+  configure(preview?: { visible: boolean; settings: Record<string, unknown> }) {
+    const instance = preview ?? this.host.config().indicators.find(item => item.definitionId === JOURNAL_INDICATOR_ID);
     this.markers.setSettings(journalMarkerSettings(instance?.settings));
-    this.markers.configure(Boolean(instance?.visible), this.host.visible());
+    this.markers.configure(Boolean(instance?.visible && indicatorTimeframeAllowed(instance as IndicatorInstance, this.host.config().interval)), this.host.visible());
   }
 
   private port() {
@@ -161,25 +163,6 @@ export class JournalChartBridge {
   }
 
   private closeMenu() { this.menu.hidden = true; this.button.setAttribute('aria-expanded', 'false'); }
-
-  openSettings(raw: unknown) {
-    const settings = journalMarkerSettings(raw), dialog = document.createElement('dialog');
-    dialog.className = 'indicator-settings journal-marker-settings'; dialog.setAttribute('aria-label', 'Journal marker settings');
-    const form = document.createElement('form'); form.className = 'indicator-settings-form';
-    const title = document.createElement('h2'); title.textContent = 'Journal markers';
-    const detail = document.createElement('p'); detail.textContent = 'Exact chart attachments only, across timeframes. Markers use observed chart coverage. Hiding or removing markers keeps entries and attachments.';
-    const distance = document.createElement('input'); distance.type = 'number'; distance.min = '12'; distance.max = '64'; distance.value = String(settings.clusterDistance); distance.setAttribute('aria-label', 'Cluster distance (px)');
-    const preview = document.createElement('input'); preview.type = 'checkbox'; preview.checked = settings.previews; preview.setAttribute('aria-label', 'Show marker previews');
-    const row = (text: string, input: HTMLElement) => { const label = document.createElement('label'); label.className = 'indicator-setting-field'; label.append(text, input); return label; };
-    const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Cancel'; close.onclick = () => dialog.close();
-    const apply = document.createElement('button'); apply.type = 'submit'; apply.textContent = 'Apply';
-    form.append(title, detail, row('Cluster distance (px)', distance), row('Show marker previews', preview), close, apply);
-    dialog.append(form); document.body.append(dialog);
-    form.addEventListener('submit', event => { event.preventDefault(); this.host.changeSettings({ ...journalMarkerSettings({ clusterDistance: Number(distance.value), previews: preview.checked }) }); dialog.close(); });
-    dialog.addEventListener('close', () => dialog.remove(), { once: true });
-    this.abort.signal.addEventListener('abort', () => { dialog.close(); dialog.remove(); }, { once: true });
-    dialog.showModal();
-  }
 
   dispose() { this.controller.detachChart(this.host.id); this.dead = true; this.release(); this.abort.abort(); this.markers.dispose(); this.menu.remove(); this.button.remove(); }
 }

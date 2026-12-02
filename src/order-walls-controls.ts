@@ -13,140 +13,24 @@ import { instrumentLabel } from './feed/protocol';
 
 /** Native settings and status for the chart's one Order Walls instance. */
 export class OrderWallsControls {
-  readonly dialog = document.createElement('dialog');
   readonly notice = document.createElement('div');
   private noticeText = document.createElement('div');
   private noticeLines = [document.createElement('span'), document.createElement('span')];
-  private form = document.createElement('form');
-  private fields = document.createElement('div');
-  private inputs = new Map<string, HTMLInputElement | HTMLSelectElement>();
   private current: OrderWallsSettings = { ...DEFAULT_ORDER_WALLS_SETTINGS };
   private status?: OrderWallStatus;
   private supported = false;
   private currentMarket?: 'spot' | 'perpetual';
   private sourceLabel = 'Binance BTCUSDT';
   private noticeAllowed = false;
-  private topFields: HTMLElement[] = [];
-  private thresholdFields: HTMLElement[] = [];
-  private relativeFields: HTMLElement[] = [];
-  private absoluteFields: HTMLElement[] = [];
-  private fitButton?: HTMLButtonElement;
   private resumeHistoryButton = document.createElement('button');
 
-  constructor(private changed: (settings: OrderWallsSettings) => void, private fitWalls: () => boolean,
-    private retryHistory: () => void, signal: AbortSignal) {
-    this.dialog.className = 'indicator-settings order-walls-settings';
-    this.dialog.setAttribute('aria-label', 'Order Walls settings');
-    this.notice.className = 'order-walls-notice';
-    this.noticeText.className = 'order-walls-notice-text';
-    this.noticeText.append(...this.noticeLines);
-    this.notice.append(this.noticeText);
-    this.notice.setAttribute('role', 'status');
-    this.notice.setAttribute('aria-live', 'polite');
-    this.resumeHistoryButton.type = 'button';
-    this.resumeHistoryButton.className = 'order-walls-history-retry';
-    this.resumeHistoryButton.textContent = 'Resume history';
-    this.resumeHistoryButton.setAttribute('aria-label', 'Resume Order Walls history');
-
-    const header = document.createElement('header');
-    const title = document.createElement('h2'); title.textContent = 'Order Walls';
-    const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Close';
-    header.append(title, close);
-    this.fields.className = 'indicator-settings-fields';
-
-    const mode = this.select('mode', 'Detection mode', [['top-levels','Top Levels'],['threshold','Threshold Walls']]);
-    const top = this.number('topLevels','Top levels per side',1,10,'1');
-    const range = this.number('searchRangePercent','Search range per side (%)',.01,10,'.01');
-    const minimum = this.checkbox('minimumNotionalEnabled','Minimum notional filter');
-    const minimumUsd = this.number('minimumNotionalUsd','Minimum notional (USD)',0,1_000_000_000_000,'1');
-    this.topFields=[top.parentElement!,range.parentElement!,minimum.parentElement!,minimumUsd.parentElement!];
-    const method = this.select('method', 'Detection', [['relative','Relative percentile'],['absolute','Absolute notional']]);
-    const relativePercentile=this.number('relativePercentile','Relative percentile',50,99.9,'.1');
-    const relativeFloor=this.number('relativeFloorUsd','Relative USD floor',1,1_000_000_000_000,'1');
-    const absolute=this.number('thresholdUsd','Absolute notional (USD)',1,1_000_000_000_000,'1');
-    this.relativeFields=[relativePercentile.parentElement!,relativeFloor.parentElement!];this.absoluteFields=[absolute.parentElement!];
-    this.thresholdFields=[method.parentElement!,...this.relativeFields,...this.absoluteFields];
-    const aggregation=this.select('aggregation','Price aggregation',[
-      ['native','Exchange-native'],['10','$10'],['25','$25'],['50','$50'],['100','$100'],['250','$250'],['auto','Auto (chart zoom)'],
-    ]);
-    this.group('Detection',[mode,top,range,minimum,minimumUsd,method,relativePercentile,relativeFloor,absolute,aggregation]);
-    const appearance=[
-      this.checkbox('highContrast','High Contrast'),this.checkbox('visibleRangeOnly','Visible Range Only'),
-      this.select('colorMode','Wall colour',[['heat','Strength hierarchy'],['bid-ask','Bid / ask hierarchy']]),
-      this.checkbox('strengthThickness','Thickness by strength'),this.number('thicknessPx','Line thickness (px)',1,4,'.5'),
-      this.number('opacity','Opacity',0,1,'.05'),this.checkbox('showPriceLines','Price lines and size tags (active walls)'),
-    ];
-    this.group('Appearance',appearance);
-    const history=this.checkbox('showHistory','Show historical walls');
-    const episodes=this.number('historyEpisodes','Historical selection episodes',16,20000,'1');
-    this.group('History',[history,episodes]);
-    const advanced=document.createElement('details');advanced.className='order-walls-advanced';
-    const summary=document.createElement('summary');summary.textContent='Advanced · confirmation and threshold exit';advanced.append(summary);
-    const exitRatio=this.number('exitRatio','Exit threshold ratio',.1,1,'.05');this.thresholdFields.push(exitRatio.parentElement!);
-    const duration=this.number('minDurationMs','Minimum confirmation (ms)',0,60000,'100');
-    advanced.append(exitRatio.parentElement!,duration.parentElement!);this.fields.append(advanced);
-    mode.addEventListener('change',()=>this.updateMethodFields(),{signal});
-    minimum.addEventListener('change',()=>this.updateMethodFields(),{signal});
-
-    const hint = document.createElement('p'); hint.className = 'dialog-status';
-    hint.textContent = 'Top Levels ranks observed bids and asks independently by quote notional. The search range can exceed recorded depth: partial scope means observed Top N only. Rank exits are not order removals. Stable price resolution ignores chart zoom.';
-    const footer = document.createElement('footer');
-    const fit = this.fitButton = document.createElement('button'); fit.type = 'button'; fit.textContent = 'Fit Walls';
-    fit.title = 'Adjust the vertical price scale once to the selected Top Levels in the loaded interval.';
-    fit.addEventListener('click', () => { this.fitWalls(); }, { signal });
-    const apply = document.createElement('button'); apply.type = 'submit'; apply.className = 'primary'; apply.textContent = 'Apply';
-    footer.append(fit, apply);
-    this.form.className = 'indicator-settings-form';
-    this.form.append(header, this.fields, hint, footer); this.dialog.append(this.form);
-
-    const options = { signal };
-    this.resumeHistoryButton.addEventListener('click', event => {
-      event.stopPropagation();
-      this.retryHistory();
-    }, options);
-    close.addEventListener('click', () => this.dialog.close(), options);
-    this.dialog.addEventListener('click', event => { if (event.target === this.dialog) this.dialog.close(); }, options);
-    method.addEventListener('change', () => this.updateMethodFields(), options);
-    this.form.addEventListener('submit', event => {
-      event.preventDefault();
-      const raw: Record<string, unknown> = {};
-      for (const [name, input] of this.inputs) raw[name] = input instanceof HTMLInputElement
-        ? input.type === 'checkbox' ? input.checked : Number(input.value)
-        : name === 'aggregation' ? ['auto','native'].includes(input.value) ? input.value : Number(input.value) : input.value;
-      if (!this.form.reportValidity()) return;
-      this.current = orderWallsSettings({ ...this.current, ...raw, enabled: true });
-      this.changed(this.current);
-      this.dialog.close();
-    }, options);
-  }
-
-  private group(title:string,inputs:(HTMLInputElement|HTMLSelectElement)[]){
-    const group=document.createElement('fieldset');group.className='order-walls-group';
-    const legend=document.createElement('legend');legend.textContent=title;group.append(legend);
-    for(const input of inputs)group.append(input.parentElement!);this.fields.append(group);
-  }
-
-  private number(name: string, label: string, min: number, max: number, step: string) {
-    const input = document.createElement('input'); input.type = 'number'; input.min = String(min); input.max = String(max); input.step = step; input.required = true;
-    return this.field(name, label, input);
-  }
-
-  private select(name: string, label: string, values: [string, string][]) {
-    const input = document.createElement('select');
-    for (const [value, text] of values) { const option = document.createElement('option'); option.value = value; option.textContent = text; input.append(option); }
-    return this.field(name, label, input);
-  }
-
-  private checkbox(name: string, label: string) {
-    const input = document.createElement('input'); input.type = 'checkbox';
-    return this.field(name, label, input);
-  }
-
-  private field(name: string, text: string, input: HTMLInputElement | HTMLSelectElement) {
-    const label = document.createElement('label'); label.className = 'indicator-setting-field';
-    const span = document.createElement('span'); span.textContent = text; input.setAttribute('aria-label', text);
-    label.append(span, input); this.fields.append(label); this.inputs.set(name, input);
-    return input;
+  constructor(private retryHistory: () => void, signal: AbortSignal) {
+    this.notice.className = 'order-walls-notice'; this.noticeText.className = 'order-walls-notice-text';
+    this.noticeText.append(...this.noticeLines); this.notice.append(this.noticeText);
+    this.notice.setAttribute('role', 'status'); this.notice.setAttribute('aria-live', 'polite');
+    this.resumeHistoryButton.type = 'button'; this.resumeHistoryButton.className = 'order-walls-history-retry';
+    this.resumeHistoryButton.textContent = 'Resume history'; this.resumeHistoryButton.setAttribute('aria-label', 'Resume Order Walls history');
+    this.resumeHistoryButton.addEventListener('click', event => { event.stopPropagation(); this.retryHistory(); }, { signal });
   }
 
   sync(settings: OrderWallsSettings, supported: boolean, attached = true, visible = true, series?: Series) {
@@ -209,34 +93,6 @@ export class OrderWallsControls {
     // Background loading/coverage changes must not resize every chart canvas.
     // Reserve this two-line slot while the indicator is attached and visible.
     this.notice.hidden = !this.noticeAllowed;
-    if (this.fitButton) this.fitButton.disabled = !this.noticeAllowed || !this.supported || this.current.mode !== 'top-levels' || this.status?.state !== 'live';
-  }
-
-  open(settings: OrderWallsSettings) {
-    this.current = orderWallsSettings(settings);
-    for (const [name, input] of this.inputs) {
-      const value = this.current[name as keyof OrderWallsSettings];
-      if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = Boolean(value);
-      else input.value = String(value);
-    }
-    this.updateMethodFields();
-    if (!this.dialog.open) this.dialog.showModal();
-  }
-
-  private updateMethodFields() {
-    const top=(this.inputs.get('mode') as HTMLSelectElement).value==='top-levels';
-    const fit=this.form.querySelector<HTMLButtonElement>('footer button[type=button]');
-    if(fit){fit.hidden=!top||!this.supported;fit.disabled=!this.noticeAllowed||!this.supported||!top||this.status?.state!=='live';}
-    for(const field of this.topFields){field.hidden=!top;field.querySelector<HTMLInputElement|HTMLSelectElement>('input,select')!.disabled=!top;}
-    for(const field of this.thresholdFields){field.hidden=top;field.querySelector<HTMLInputElement|HTMLSelectElement>('input,select')!.disabled=top;}
-    const aggregation=this.inputs.get('aggregation') as HTMLSelectElement;
-    const auto=aggregation.querySelector<HTMLOptionElement>('option[value=auto]')!;auto.disabled=top;auto.hidden=top;
-    if(top&&aggregation.value==='auto')aggregation.value='native';
-    (this.inputs.get('minimumNotionalUsd') as HTMLInputElement).disabled=!(this.inputs.get('minimumNotionalEnabled') as HTMLInputElement).checked||!top;
-    for(const name of ['highContrast','visibleRangeOnly','strengthThickness'])this.inputs.get(name)!.disabled=!top;
-    const method = (this.inputs.get('method') as HTMLSelectElement).value;
-    for (const field of this.relativeFields) field.hidden = top || method !== 'relative';
-    for (const field of this.absoluteFields) field.hidden = top || method !== 'absolute';
   }
 
   tooltip(hit: OrderWallHit, series: Series, sourceStatus?: OrderWallStatus, now = Date.now()) {
@@ -263,7 +119,7 @@ export class OrderWallsControls {
     return `${segment.side.toUpperCase()} ${segment.detectionMode==='top-levels'?'Top Level':'wall'} · ${instrumentLabel(series)}\n$${price(hit.priceLow)}${this.current.aggregation==='native'?'':`–$${price(hit.priceHigh)}`} · ${coverage}${currentState}\n${valueText}${strengthText}\n${startText} · ${spanText}\n${endText}\nLast confirmed ${utc(lastConfirmed)} UTC · ${ageText(age)} ago${ownership}`;
   }
 
-  dispose() { if (this.dialog.open) this.dialog.close(); }
+  dispose() { this.notice.remove(); }
 }
 
 function price(value: number) { return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }

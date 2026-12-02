@@ -1,9 +1,6 @@
-import type { TpoStatus } from '../feed/protocol';
-import { tpoIndicatorSettings, type TpoIndicatorSettings } from './tpo-settings';
-
-type Input = HTMLInputElement | HTMLSelectElement;
+import type { TpoIndicatorSettings } from './tpo-settings';
 type Field = { key: keyof TpoIndicatorSettings; label: string; kind: 'number' | 'checkbox' | 'color' | 'select' | 'text'; min?: number; max?: number; step?: string; options?: [string, string][] };
-const groups: Array<{ title: string; fields: Field[] }> = [
+export const tpoSettingGroups: Array<{ title: string; fields: Field[] }> = [
   { title: 'Profile', fields: [
     { key: 'bracketMinutes', label: 'Bracket duration (minutes)', kind: 'select', options: [['15','15'],['30','30'],['60','60']] },
     { key: 'rowTicks', label: 'Row ticks (auto or integer)', kind: 'text' },
@@ -59,66 +56,3 @@ const groups: Array<{ title: string; fields: Field[] }> = [
   ] },
 ];
 
-/** Native dialog for persisted TPO settings and explicit history retry. */
-export class TpoControls {
-  readonly dialog = document.createElement('dialog');
-  private form = document.createElement('form');
-  private inputs = new Map<keyof TpoIndicatorSettings, Input>();
-  private target = '';
-  private tickSize = .1;
-  private statusLine = document.createElement('p');
-
-  constructor(private readonly apply: (id: string, settings: TpoIndicatorSettings) => void, private readonly retry: (id: string) => void, signal: AbortSignal) {
-    this.dialog.className = 'indicator-settings tpo-settings'; this.dialog.setAttribute('aria-label', 'UTC TPO Profile settings');
-    this.form.className = 'indicator-settings-form';
-    const header = document.createElement('header'), title = document.createElement('h2'), close = document.createElement('button');
-    title.textContent = 'UTC TPO Profile'; close.type = 'button'; close.textContent = 'Close'; header.append(title, close);
-    const fields = document.createElement('div'); fields.className = 'indicator-settings-fields';
-    for (const group of groups) {
-      const fieldset = document.createElement('fieldset'), legend = document.createElement('legend'); legend.textContent = group.title; fieldset.append(legend);
-      for (const field of group.fields) {
-        const input: Input = field.kind === 'select' ? document.createElement('select') : document.createElement('input');
-        input.setAttribute('aria-label', field.label);
-        if (input instanceof HTMLSelectElement) for (const [value, label] of field.options ?? []) { const option = document.createElement('option'); option.value = value; option.textContent = label; input.append(option); }
-        else { input.type = field.kind === 'checkbox' ? 'checkbox' : field.kind === 'color' ? 'color' : field.kind === 'text' ? 'text' : 'number'; if (field.min !== undefined) input.min = String(field.min); if (field.max !== undefined) input.max = String(field.max); if (field.step) input.step = field.step; input.required = field.kind === 'number'; }
-        const label = document.createElement('label'); label.className = 'indicator-setting-field'; const caption = document.createElement('span'); caption.textContent = field.label; label.append(caption, input); fieldset.append(label); this.inputs.set(field.key, input);
-      }
-      fields.append(fieldset);
-    }
-    this.statusLine.className = 'dialog-status'; this.statusLine.setAttribute('role', 'status');
-    const footer = document.createElement('footer'), retryButton = document.createElement('button'), cancel = document.createElement('button'), save = document.createElement('button');
-    retryButton.type = 'button'; retryButton.textContent = 'Retry history'; cancel.type = 'button'; cancel.textContent = 'Cancel'; save.type = 'submit'; save.className = 'primary'; save.textContent = 'Apply'; footer.append(retryButton, cancel, save);
-    const note = document.createElement('p'); note.className = 'dialog-status'; note.textContent = 'Profiles use UTC 1-minute OHLC ranges. Missing minute coverage remains visible in the status and keeps affected naked levels unknown.';
-    this.form.append(header, fields, this.statusLine, note, footer); this.dialog.append(this.form);
-    const options = { signal };
-    const rowTicks = this.inputs.get('rowTicks')!;
-    rowTicks.addEventListener('input', () => rowTicks.setCustomValidity(''), options);
-    close.addEventListener('click', () => this.dialog.close(), options); cancel.addEventListener('click', () => this.dialog.close(), options);
-    retryButton.addEventListener('click', () => { this.retry(this.target); this.statusLine.textContent = 'Refreshing cached 1-minute history…'; }, options);
-    this.dialog.addEventListener('click', event => { if (event.target === this.dialog) this.dialog.close(); }, options);
-    this.form.addEventListener('submit', event => {
-      event.preventDefault(); if (!this.form.reportValidity()) return;
-      const raw: Record<string, unknown> = {};
-      for (const [key, input] of this.inputs) {
-        if (input instanceof HTMLInputElement) raw[key] = input.type === 'checkbox' ? input.checked : input.type === 'number' ? Number(input.value) : input.type === 'color' ? input.value : input.type === 'text' ? input.value.trim() === 'auto' ? 'auto' : Number(input.value) : Number(input.value);
-        else raw[key] = ['bracketMinutes','rowTicks'].includes(key) ? input.value === 'auto' ? 'auto' : Number(input.value) : input.value;
-      }
-      if (typeof raw.rowTicks === 'number' && (!Number.isSafeInteger(raw.rowTicks) || raw.rowTicks < 1)) { this.inputs.get('rowTicks')!.setCustomValidity('Enter auto or a positive whole number of ticks.'); this.inputs.get('rowTicks')!.reportValidity(); return; }
-      this.apply(this.target, tpoIndicatorSettings(raw, this.tickSize)); this.dialog.close();
-    }, options);
-  }
-
-  open(id: string, settings: TpoIndicatorSettings, tickSize = .1) {
-    this.target = id; this.tickSize = tickSize;
-    this.inputs.get('rowTicks')!.setCustomValidity('');
-    for (const [key, input] of this.inputs) {
-      const value = settings[key];
-      if (input instanceof HTMLInputElement) input.type === 'checkbox' ? input.checked = Boolean(value) : input.value = String(value);
-      else input.value = String(value);
-    }
-    this.statusLine.textContent = '';
-    if (!this.dialog.open) this.dialog.showModal();
-  }
-  setStatus(status?: TpoStatus) { this.statusLine.textContent = status ? `${status.state.toUpperCase()} · ${status.message}` : ''; }
-  dispose() { if (this.dialog.open) this.dialog.close(); }
-}

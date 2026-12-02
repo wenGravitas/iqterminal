@@ -47,3 +47,9 @@ dialog.indicator-settings.chart-object-settings { width: min(560px, calc(100vw -
 .chart-level-row .chart-setting-color { display: grid; }
 .chart-level-row .chart-setting-color input[type=text] { width: 100%; min-width: 0; }
 @media (max-width:480px) { .chart-setting-row:has(.chart-timeframes) { display: block; } .chart-line-controls .chart-setting-color input[type=text] { width: 65px; min-width: 0; } }
+
+.chart-setting-row:has(.chart-tier-editor) { display: block; }
+.chart-tier-editor fieldset { margin-top: 8px; padding: 6px; border: 1px solid var(--divider); }
+.chart-tier-editor fieldset > label { display: grid; grid-template-columns: minmax(100px,1fr) minmax(0,1fr); align-items: center; gap: 6px; margin: 4px 0; }
+.chart-tier-editor input { min-width: 0; max-width: 100%; }
+.chart-tier-editor > select { max-width: 100%; margin: 4px; }

@@ -8,7 +8,6 @@ import {compactSize}from '../ticker/presentation';
 import {paneHeaderSlots,PANE_HEADER_ACTION_SPACE}from '../chart/pane-header';
 import {venueBadge,venueIconPath}from '../chart/venue-label';
 import {button}from '../ticker/ui';
-import {LiquidationControls}from './controls';
 import {LiquidationHistogram,LiquidationMarkers}from './chart';
 import {liquidationSettings,type LiquidationSettings}from './settings';
 import {liquidationCoverageText,liquidationElapsedRange}from './coverage';
@@ -18,14 +17,15 @@ import {renderLiquidationTooltip}from './tooltip';
 import {TooltipDwell}from '../tooltip-dwell';
 import {currentTheme,isLightTheme}from '../theme';
 export class LiquidationsView implements Drawable {
+  onSettings?: () => void; private timeframeVisible=true; private previousCollapsed=false;
  visible=true;private dead=false;private settings=liquidationSettings(undefined);private pane:HTMLElement;private anchor:SeriesApi;private histogram:LiquidationHistogram;private markers=new LiquidationMarkers();private batch?:LiquidationBatch;
- private legend=document.createElement('div');private status=document.createElement('div');private tooltip=document.createElement('div');private tooltipHost:HTMLElement;private controls:LiquidationControls;private venueButtons=new Map<'bybit'|'binance',HTMLButtonElement>();private release?:()=>void;private listeners:(()=>void)[]=[];private timer?:ReturnType<typeof setTimeout>;private hostKey='';private owner=`liquidations-pane-${crypto.randomUUID()}`;private tooltipDwell=new TooltipDwell();private abort=new AbortController();private hoverPointerType?:string;private pointerDown=false;private blockedUntilMove=false;
+ private legend=document.createElement('div');private status=document.createElement('div');private tooltip=document.createElement('div');private tooltipHost:HTMLElement;private venueButtons=new Map<'bybit'|'binance',HTMLButtonElement>();private release?:()=>void;private listeners:(()=>void)[]=[];private timer?:ReturnType<typeof setTimeout>;private hostKey='';private owner=`liquidations-pane-${crypto.randomUUID()}`;private tooltipDwell=new TooltipDwell();private abort=new AbortController();private hoverPointerType?:string;private pointerDown=false;private blockedUntilMove=false;
  private paneControlHome?:HTMLElement;
  constructor(private chart:Chart,private feed:FeedClient,private scheduler:Scheduler,private series:Series,private change:(s:LiquidationSettings)=>void,private notifications?:Notifications){
   const index=chart.panes().length;this.anchor=chart.addSeries('line',{paneIndex:index,priceScaleId:'right',style:{visible:false}});this.pane=chart.panes()[index]!.element;this.pane.dataset.liquidations='true';this.anchor.priceScale().setOptions({marginTop:.34,marginBottom:.1,minMove:0,minPrecision:2});
   this.histogram=new LiquidationHistogram(()=>this.range());chart.addPrimitive(this.histogram,index);chart.addPrimitive(this.markers,{anchor:'primary-pane'});
   this.legend.className='liquidation-legend net-positioning-legend';this.legend.setAttribute('aria-label','Liquidation venues');this.legend.setAttribute('role','group');this.status.className='cvd-status liquidation-pane-status';this.status.setAttribute('role','status');this.tooltip.className='liquidation-tooltip net-positioning-tooltip';this.tooltip.hidden=true;this.tooltip.setAttribute('role','tooltip');this.pane.append(this.legend,this.status);this.tooltipHost=this.pane.closest<HTMLElement>('.chart-stage')??this.pane;this.tooltipHost.append(this.tooltip);
-  const parent=this.pane.closest<HTMLElement>('.candle-panel')??document.body;this.controls=new LiquidationControls(parent,s=>this.change(s),'chart');
+
   for(const venue of ['bybit','binance']as const){
    const control=button('',()=>{this.tooltip.hidden=true;const venues=this.settings.venues.includes(venue)?this.settings.venues.filter(v=>v!==venue):[...this.settings.venues,venue];this.change({...this.settings,venues});});
    control.className='net-positioning-source';control.dataset.source=venue;control.style.setProperty('--source-color','var(--focus)');
@@ -44,7 +44,7 @@ export class LiquidationsView implements Drawable {
   this.listeners.push(chart.on('pan',()=>this.viewport()),chart.on('zoom',()=>this.viewport()),chart.on('resize',()=>this.viewport()),chart.on('paneResized',e=>{if(e.paneIndex===this.paneIndex()){const weight=chart.paneWeight(this.paneIndex());if(Math.abs(weight-this.settings.paneWeight)>.001)this.change({...this.settings,paneWeight:weight});}}),chart.subscribeCrosshairMove(e=>this.crosshair(e)));anchorTimeAxisToPrimary(chart);
  }
  private crosshair(e:CrosshairMoveEvent){
-  if(!this.visible||!this.batch||!e.point||this.hoverPointerType==='touch'||this.pointerDown||this.blockedUntilMove||document.hidden){this.cancelTooltip();return;}
+  if(!this.timeframeVisible||!this.visible||!this.batch||!e.point||this.hoverPointerType==='touch'||this.pointerDown||this.blockedUntilMove||document.hidden){this.cancelTooltip();return;}
   const primary=this.chart.plotRect(this.chart.primaryPaneIndex()),marker=primary&&e.paneIndex===this.chart.primaryPaneIndex()?this.markers.hit(e.point.x-primary.left,e.point.y-primary.top):undefined;
   if(marker){const show=()=>{if(this.dead||!this.visible)return;this.tooltip.textContent=liquidationText(marker);this.tooltip.hidden=false;this.placeTooltip(e.point!.x,e.point!.y);};const ready=this.tooltipDwell.request(`liquidation-marker:${marker.id}`,show);this.tooltip.hidden=!ready;if(ready)show();return;}
   if(e.paneIndex!==this.paneIndex()||e.time==null){this.cancelTooltip();return;}
@@ -85,9 +85,10 @@ export class LiquidationsView implements Drawable {
   if(!this.release)this.release=this.feed.subscribeLiquidations(this.owner,this.request(),batch=>{if(this.dead)return;this.batch=batch;if(this.notifications)deliverLiquidationAlerts(batch,{...this.settings,tiers:[]},this.notifications,this.owner);this.scheduler.invalidate(this);});else this.feed.updateLiquidations(this.owner,this.request());this.scheduler.invalidate(this);
  }
  setHostCandles(candles:readonly Candle[]){const key=`${candles.length}:${candles[0]?.t}:${candles.at(-1)?.t}`;if(key===this.hostKey)return;this.hostKey=key;this.anchor.setData(candles.map(c=>({time:c.t/1000,open:0,high:0,low:0,close:0,volume:0})));this.viewport();}
- private viewport(){clearTimeout(this.timer);this.timer=setTimeout(()=>{if(this.dead)return;this.feed.updateLiquidations(this.owner,this.request());this.scheduler.invalidate(this);},150);this.scheduler.invalidate(this);}
+ private viewport(){if(!this.timeframeVisible)return;clearTimeout(this.timer);this.timer=setTimeout(()=>{if(this.dead)return;this.feed.updateLiquidations(this.owner,this.request());this.scheduler.invalidate(this);},150);this.scheduler.invalidate(this);}
+ setTimeframeVisible(value:boolean){if(value===this.timeframeVisible)return;if(!value)this.previousCollapsed=this.chart.paneCollapsed(this.paneIndex());this.timeframeVisible=value;this.histogram.enabled=value;this.markers.enabled=value&&this.settings.markers;this.legend.hidden=!value||!this.settings.legend;this.status.hidden=!value;this.chart.setPaneCollapsed(this.paneIndex(),value?this.previousCollapsed:true);this.chart.invalidate(mask=>{for(let index=0;index<this.chart.panes().length;index++)mask.invalidatePane(index,{level:InvalidationLevel.Full,autoScale:false});});}
  setVisible(value:boolean){this.visible=value;if(!value)this.cancelTooltip();if(value)this.viewport();}
- openSettings(){this.controls.open(this.settings);}
+ openSettings() { this.onSettings?.(); }
  private quality(){if(!this.batch)return 'Loading recorded liquidation history';const now=Date.now(),elapsed=liquidationElapsedRange(this.range(),now),from=elapsed?.from??now;return liquidationCoverageText(this.batch.coverage,this.settings.venues,from,elapsed?.to??from,this.batch.truncated);}
  draw(){if(this.dead||!this.visible)return;const s=this.settings,info=instrumentOf(this.series),compatible=info.base==='BTC'&&info.quote==='USDT';
   this.histogram.coverage=this.batch?.coverage;this.histogram.venues=s.venues;
@@ -98,5 +99,5 @@ export class LiquidationsView implements Drawable {
   this.chart.invalidate(mask=>{mask.invalidatePane(this.paneIndex(),{level:InvalidationLevel.Full,autoScale:true});if(s.markers)mask.invalidatePane(this.chart.primaryPaneIndex(),{level:InvalidationLevel.Full,autoScale:false});});
  }
  diagnostics(){return {settings:this.settings,paneIndex:this.paneIndex(),batch:this.batch,draws:this.histogram.draws,bars:this.histogram.bars.length,painted:this.histogram.painted,histogramDrawMs:this.histogram.lastDrawMs,markers:this.markers.geometry.length};}
- dispose(){this.tooltipDwell.dispose();this.dead=true;this.abort.abort();clearTimeout(this.timer);this.release?.();this.listeners.forEach(r=>r());this.controls.dispose();this.scheduler.remove(this);this.chart.removePrimitive(this.histogram);this.chart.removePrimitive(this.markers);this.legend.remove();this.status.remove();this.tooltip.remove();const index=this.paneIndex();if(index>=0)this.chart.removePane(index);anchorTimeAxisToPrimary(this.chart);this.notifications?.release(this.owner);}
+ dispose(){this.tooltipDwell.dispose();this.dead=true;this.abort.abort();clearTimeout(this.timer);this.release?.();this.listeners.forEach(r=>r());this.scheduler.remove(this);this.chart.removePrimitive(this.histogram);this.chart.removePrimitive(this.markers);this.legend.remove();this.status.remove();this.tooltip.remove();const index=this.paneIndex();if(index>=0)this.chart.removePane(index);anchorTimeAxisToPrimary(this.chart);this.notifications?.release(this.owner);}
 }

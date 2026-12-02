@@ -6,7 +6,6 @@ import { duration, type Candle, type Series } from '../feed/protocol';
 import type { Scheduler, Drawable } from '../chart/scheduler';
 import { RAW_OPEN_INTEREST_VENUES, type RawOpenInterestVenue } from '../feed/raw-open-interest';
 import { openInterestSettings,openInterestSources,openInterestUnit,type OpenInterestDisplayVenue, type OpenInterestDataController, type OpenInterestFrame, type OpenInterestPoint, type OpenInterestSettings } from './open-interest-data';
-import { OpenInterestControls } from './open-interest-controls';
 import { getDisplayTimezone } from '../timezone';
 import { TooltipDwell } from '../tooltip-dwell';
 import type {Listing} from '../market-identity';
@@ -67,6 +66,7 @@ class OpenInterestLine implements IPrimitive {
 }
 
 export class OpenInterestView implements Drawable {
+  onSettings?: () => void;
   visible = true;
   private dead = false;
   private combinedChrome = false;
@@ -79,7 +79,7 @@ export class OpenInterestView implements Drawable {
   private legend = document.createElement('div');
   private status = document.createElement('div');
   private tooltip = document.createElement('div');
-  readonly controls: OpenInterestControls;
+
   private abort = new AbortController();
   private listeners: (() => void)[] = [];
   private releaseDataListener?: () => void;
@@ -116,8 +116,8 @@ export class OpenInterestView implements Drawable {
     this.toolbar.append(settingsButton, separator, this.legend);
     this.pane.append(this.toolbar, this.status, this.tooltip);
     this.bindPaneHoverEvents(this.pane);
-    this.controls = new OpenInterestControls(settings => this.change(settings), this.abort.signal); document.body.append(this.controls.dialog);
-    for (const element of [this.toolbar, this.controls.dialog]) for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'dblclick', 'wheel', 'keydown'])
+
+    for (const element of [this.toolbar]) for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'dblclick', 'wheel', 'keydown'])
       element.addEventListener(type, event => event.stopPropagation(), { signal: this.abort.signal });
     this.legend.addEventListener('click', event => {
       event.stopPropagation(); const id = (event.target as Element).closest<HTMLElement>('[data-line]')?.dataset.line; if (!id) return;
@@ -207,7 +207,7 @@ export class OpenInterestView implements Drawable {
     this.combinedChrome = value; this.toolbar.hidden = value; this.status.hidden = value; this.cancelTooltip();
     if (!value) this.invalidate();
   }
-  openSettings() { this.cancelTooltip(); this.controls.open(this.settings, this.data.viewFrame(),this.series); }
+  openSettings() { this.onSettings?.(); }
   private desiredLineIds(): OpenInterestLineId[] { return ['total', ...openInterestSources(this.settings)]; }
   private reconcileScales(paneIndex: number) {
     const desired = new Set(this.desiredLineIds());
@@ -334,7 +334,7 @@ export class OpenInterestView implements Drawable {
   dispose() {
     if (this.dead) return; this.tooltipDwell.dispose(); this.paneHoverAbort?.abort(); this.dead = true; this.releaseDataListener?.(); this.abort.abort(); this.listeners.forEach(release => release()); this.scheduler.remove(this);
     this.removeScales(); this.toolbar.remove(); this.status.remove(); this.tooltip.remove();
-    this.controls.dispose(); this.pane.removeAttribute('data-open-interest'); anchorTimeAxisToPrimary(this.chart);
+     this.pane.removeAttribute('data-open-interest'); anchorTimeAxisToPrimary(this.chart);
   }
 }
 function formatOpenInterest(value: number | null) { return value === null || !Number.isFinite(value) ? '—' : new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(value); }

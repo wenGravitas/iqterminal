@@ -1,0 +1,13 @@
+
+Running 6 tests using 1 worker
+
+(node:1089196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/unified-settings-indicators.spec.ts:4:1 › all registered native settings open in shared tabs and cancel unchanged (9.3s)
+  ✓  2 tests/browser/unified-settings-indicators.spec.ts:19:1 › indicator timeframe restriction persists separately from manual visibility (3.2s)
+  ✓  3 tests/browser/unified-settings-indicators.spec.ts:33:1 › CVD pane entry and Trade Bubbles tier editing use transactional shared settings (4.0s)
+  ✓  4 tests/browser/unified-settings-indicators.spec.ts:50:1 › script timeframe hiding preserves manual state and revision pins (3.2s)
+  ✓  5 tests/browser/unified-settings-indicators.spec.ts:70:1 › configured alerts retain calculation while timeframe-restricted panes stop painting (2.4s)
+  ✓  6 tests/browser/unified-settings-indicators.spec.ts:88:1 › Footprint remains a chart type and source provenance is available (3.2s)
+
+  6 passed (28.0s)

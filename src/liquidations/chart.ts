@@ -15,12 +15,13 @@ export function liquidationMissingCoverage(range:TimeRange,coverage:LiquidationC
  return missing;
 }
 export class LiquidationHistogram implements IPrimitive {
+ enabled=true;
  private host?:PrimitiveHost;coverage?:LiquidationCoverage;venues:LiquidationVenue[]=[];bars:LiquidationBar[]=[];intervalMs=60000;draws=0;painted=0;lastDrawMs=0;
  constructor(private range:()=>{from:number;to:number}){}
  zOrder(){return 'normal' as const;}attached(host:PrimitiveHost){this.host=host;}detached(){this.host=undefined;}
  update(bars:LiquidationBar[],intervalMs:number){this.bars=bars;this.intervalMs=intervalMs;this.host?.requestUpdate();}
  autoscaleInfo(){const range=this.range();let min=0,max=0;for(const b of this.bars)if(b.time+this.intervalMs>=range.from&&b.time<=range.to){min=Math.min(min,-b.longs.bybit-b.longs.binance);max=Math.max(max,b.shorts.bybit+b.shorts.binance);}const extent=Math.max(Math.abs(min),Math.abs(max),1);return {min:-extent,max:extent};}
- draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext){const started=performance.now();this.draws++;this.painted=0;const range=this.range(),scale=rc.priceScale,light=isLightChartBackground(rc.theme.background);ctx.save();ctx.setTransform(rc.dpr,0,0,rc.dpr,0,0);ctx.beginPath();ctx.rect(0,0,rc.plotWidth,rc.plotHeight);ctx.clip();
+ draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext){if(!this.enabled)return;const started=performance.now();this.draws++;this.painted=0;const range=this.range(),scale=rc.priceScale,light=isLightChartBackground(rc.theme.background);ctx.save();ctx.setTransform(rc.dpr,0,0,rc.dpr,0,0);ctx.beginPath();ctx.rect(0,0,rc.plotWidth,rc.plotHeight);ctx.clip();
   const missing=liquidationMissingCoverage(range,this.coverage,this.venues);
   const merged:typeof missing=[];for(const gap of missing.sort((a,b)=>a.from-b.from)){const last=merged.at(-1);if(last&&gap.from<=last.to)last.to=Math.max(last.to,gap.to);else merged.push({...gap});}
   ctx.fillStyle=rc.theme.axisText;ctx.globalAlpha=.06;for(const gap of merged){const x1=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(gap.from/1000)),x2=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(gap.to/1000));if(Number.isFinite(x1+x2))ctx.fillRect(x1,0,x2-x1,rc.plotHeight);}

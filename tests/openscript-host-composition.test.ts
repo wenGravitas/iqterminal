@@ -192,3 +192,38 @@ it('script context reports the actual public venue rather than a Binance default
  const {listingId}=await import('../src/market-identity'),study=host();
  for(const [venue,product,native,expected] of [['bybit','perpetual','ETHUSDT','Bybit Perpetual'],['lighter','perpetual','0','Lighter Perpetual'],['coinbase','spot','ETH-USD','Coinbase Exchange Spot']] as const){const row={id:'',venue,product,native,base:'ETH',quote:'USD',name:'ETH/USD',status:'active',sector:'Crypto' as const};row.id=listingId(row);study.setSeries({venue,market:product,interval:'1m',instrument:row});expect((study as any).context()).toMatchObject({symbol:native,exchange:expected});}study.dispose();
 });
+
+
+describe('script timeframe eligibility', () => {
+  it('does not persist runtime hiding as manual visibility during native synchronization or series changes', () => {
+    vi.stubGlobal('document', { hidden: false });
+    const study = host(), provider = instance('provider'); let painted = true;
+    provider.api.visible = () => painted;
+    provider.api.setVisible = vi.fn((value: boolean) => { painted = value; });
+    (study as any).studies.set('provider', provider);
+    study.setTimeframeVisibility(new Map([['provider', false]]));
+    expect(painted).toBe(false); expect(study.pins()[0]?.visible).toBe(true);
+    study.syncNativeVisibility(); expect(study.pins()[0]?.visible).toBe(true);
+    expect((study as any).isNeeded(provider)).toBe(false);
+    study.setSeries({ ...series, interval: '5m' }); expect(study.pins()[0]?.visible).toBe(true);
+    study.setTimeframeVisibility(new Map([['provider', true]])); expect(painted).toBe(true);
+    study.setVisibleStudy('provider', false);
+    study.setTimeframeVisibility(new Map([['provider', false]]));
+    study.setTimeframeVisibility(new Map([['provider', true]]));
+    expect(painted).toBe(false); expect(study.pins()[0]?.visible).toBe(false);
+    study.dispose();
+  });
+  it('retains hidden calculation providers for eligible dependents and releases demand when all consumers are hidden', () => {
+    vi.stubGlobal('document', { hidden: false });
+    const study = host(), provider = instance('provider');
+    (study as any).studies.set('provider', provider);
+    const consumer = instance('consumer', result(), { source: numericOutputRef(study.numericOutputs()[0]!) });
+    (study as any).studies.set('consumer', consumer);
+    study.setTimeframeVisibility(new Map([['provider', false], ['consumer', true]]));
+    expect((study as any).isNeeded(provider)).toBe(true);
+    study.setTimeframeVisibility(new Map([['provider', false], ['consumer', false]]));
+    expect((study as any).isNeeded(provider)).toBe(false);
+    study.setNumericOutputDemand(['provider']); expect((study as any).isNeeded(provider)).toBe(true);
+    study.dispose();
+  });
+});

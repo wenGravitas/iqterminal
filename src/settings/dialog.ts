@@ -107,13 +107,14 @@ export class ChartSettingsDialog {
     this.activeTab = undefined; this.syncConditions();
     this.dialog.showModal(); this.panels.get(this.activeTab!)?.button.focus();
   }
+  setHelp(value: string) { this.help.textContent = value; this.help.hidden = !value; }
   private selectTab(tab: SettingsTab) {
     this.activeTab = tab;
     for (const [key, { panel, button }] of this.panels) { const selected = key === tab; panel.hidden = !selected; button.setAttribute('aria-selected', String(selected)); button.tabIndex = selected ? 0 : -1; }
   }
   private syncConditions() {
     for (const { field, control, row } of this.fields.values()) { row.hidden = field.visible?.(this.draft) === false; control.disable(this.busy || field.enabled?.(this.draft) === false); }
-    for (const [tab, { panel, button }] of this.panels) { button.hidden = ![...this.fields.values()].some(item => item.field.tab === tab && !item.row.hidden); for (const group of panel.querySelectorAll('fieldset')) group.hidden = ![...group.querySelectorAll<HTMLElement>('.chart-setting-row')].some(row => !row.hidden); }
+    for (const [tab, { panel, button }] of this.panels) { button.hidden = ![...this.fields.values()].some(item => item.field.tab === tab && !item.row.hidden); for (const group of panel.querySelectorAll<HTMLFieldSetElement>('fieldset[data-section]')) group.hidden = ![...group.querySelectorAll<HTMLElement>('.chart-setting-row')].some(row => !row.hidden); }
     for (const group of this.body.querySelectorAll<HTMLElement>('.chart-line-controls')) {
       const fields = [...this.fields.values()].filter(item => item.field.section === group.dataset.section).map(item => item.field);
       const color = fields.find(field => field.kind === 'color'), width = fields.find(field => /lineWidth$/i.test(field.key)), style = fields.find(field => /lineStyle$/i.test(field.key));
