@@ -84,7 +84,7 @@ Its deliberately short admitted history remains visibly partial. See
 `real-live-profile.json` and `real-live-profile.png`; this is live continuity
 evidence, not full-history or foreground performance qualification.
 
-Still pending: bounded model variants/full settings, integrated full-history live acceptance,
+Still pending: bounded model variants/full settings, gap-free historical/live transition,
 30 displayed days plus sufficient warm-up and matched-range reference comparisons.
 Seven-day reconstruction and native foreground measurements are now complete;
 the measured performance gates fail as detailed below.
@@ -238,3 +238,59 @@ with the old three-pixel spacing injected into the same bundle reproduces the
 failure. This is recorded as an unresolved legacy suite mismatch, not counted as
 passing regression coverage. Genuine seven-day browser acceptance exercises the
 explicit history restoration path and passes coverage/cache assertions.
+
+
+## Full-history live operation and restart
+
+The same seven-day dataset now follows genuine Binance minute marks and five-minute
+OI. `full-history-live-profile.json` records profile revision 42373 → 42375 and
+source time 09:47 → 09:48 UTC, with all six leverage layers and the same prepared
+dataset. The first capture explicitly reports delayed OI; the second includes the
+subsequent OI reconciliation. Quantity changes from 43,538.5513 to 43,477.6703 BTC.
+The headless browser check passes in about 1.1 minutes. This verifies current
+profile progress, not a fresh foreground performance qualification.
+
+There is a material transition limitation: offline history ends at 07:30 UTC,
+whereas reconstruction and live catch-up finished later. Delayed replay retains
+actual receipt times and does not manufacture a real-time publication history.
+The resulting approximately two-hour historical gap is visibly labelled partial;
+it is not silently joined to the new live columns. Gap-free historical/live
+acceptance remains unmet and requires an explicitly versioned retrospective
+catch-up before live handoff. A passing current-profile check does not clear it.
+
+![Full-history dataset with fresh profile and explicit handoff gap](../artifacts/liquidation-heatmap-r2/full-history-live-profile.png)
+
+The isolated full-history follower was gracefully stopped and restarted. Its
+dataset was unchanged, generation advanced 345 → 346, source head 42376 → 42377,
+and source frontier advanced 09:49 → 09:50 UTC. Independent profile/checkpoint
+reconciliation passed on both sides of the restart. Backend artifacts
+`full-live-before-restart.json` and `full-live-after-restart.json` retain the
+ledgers; deterministic continuous-replay tests establish accounting continuity.
+The small probe follower is stopped. The full-history candidate remains isolated
+on staging; no incumbent client or service is switched to it.
+
+
+A six-minute read-only observation sampled 37 times, spanning nine committed
+source heads. Source age was 23.4–83.1 seconds, with no sampled age above the
+90-second freshness bound. The nine current-period publications took 0.85–9.85
+seconds, including delayed OI reconciliation and a mature-history base fold.
+The initial stale catch-up consolidation took 44.97 seconds. No follower errors
+were logged. This short sampled window includes the deliberate restart and is
+not an uninterrupted long-running qualification; brief unsampled gaps remain
+possible. See backend `full-history-operation-summary.json` and its raw logs.
+
+Maximum logged follower RSS was 551.9 MB under its 1 GiB cap. Maximum pre-collection
+derived usage was 8.171 GB, below 8 GiB; the final logged usage was 5.628 GB.
+The four incumbent health endpoints still responded, with an advancing collector,
+zero retries, fresh OI and an unpaused disk guard. The separate R1 prepared
+snapshot remained old. This does not establish zero effect on every workload.
+
+
+Implementation commits are retained on `feature/liquidation-heatmap-r2`: frontend
+`5fd71da` (OI model UI/profile), `2703b81` (reference evidence), `bed2830` (bounded
+rendering/native evidence); backend `6504c06`, `fd25c82`, `035e0e9`, `9e6f08d`,
+and `0c4163c` cover integration, delayed OI, bounded tails/recovery and reconciliation.
+Later evidence-only commits retain the full-history live results. Development,
+main and production were not promoted. The external prerequisite remains older
+independently verified OI timestamp semantics; engineering and validation gaps
+listed above remain separate work, not excuses to claim completion.

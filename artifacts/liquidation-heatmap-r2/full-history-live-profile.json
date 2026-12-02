@@ -1,0 +1,188 @@
+{
+  "kind": "genuine public Binance REST follower; headless Pi; not foreground performance",
+  "before": {
+    "at": 1796204820000,
+    "availableAt": 1796204841665,
+    "revision": 42373,
+    "quality": [
+      "estimated-not-observed",
+      "historically-warmed-estimate",
+      "live-observation",
+      "minute-mark-order-unknown",
+      "oi-update-delayed"
+    ],
+    "rows": 11514,
+    "quantity": 43538.551314836775,
+    "leverage": [
+      5,
+      10,
+      25,
+      50,
+      75,
+      100
+    ],
+    "settings": {
+      "heatmap": true,
+      "projected": true,
+      "projectionBars": 6,
+      "cumulative": true,
+      "poc": true,
+      "hover": true,
+      "leverageStrip": true,
+      "stackedProfile": true,
+      "model": "estimated-oi",
+      "venues": [
+        "binance"
+      ],
+      "longs": true,
+      "shorts": true,
+      "observed": false,
+      "estimated": true,
+      "leverage": [
+        5,
+        10,
+        25,
+        50,
+        75,
+        100
+      ],
+      "includeUnknownLeverage": false,
+      "priceWidth": 25,
+      "resolution": 60000,
+      "lookback": 14400000,
+      "minimum": 0.01,
+      "opacity": 0.6,
+      "intensity": 1,
+      "fixedMaximum": 0,
+      "profile": true,
+      "profileCrosshair": false,
+      "units": "BTC",
+      "labels": false
+    },
+    "diagnostics": {
+      "draws": 16,
+      "lastMs": 52.3999999910593,
+      "maxMs": 95.29999999701977,
+      "cells": 8223,
+      "tileRendering": {
+        "draws": 5,
+        "cells": 8223,
+        "lastMs": 0.9000000059604645,
+        "maxMs": 94.30000001192093,
+        "projections": 18,
+        "geometryBuilds": 18,
+        "rasterBuilds": 18,
+        "projectionBytes": 0,
+        "rasterBytes": 6264544
+      },
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 3724,
+        "requests": 2,
+        "bytes": 2936208,
+        "decodeMs": 102.7999999821186
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796134242857,
+        "to": 1796204916413,
+        "through": 1796204841665,
+        "tiles": 18,
+        "generation": 342
+      }
+    },
+    "historyDataset": "binance-btcusdt-oi-73fb5b40d56f232554628300"
+  },
+  "after": {
+    "at": 1796204880000,
+    "availableAt": 1796204904210,
+    "revision": 42375,
+    "quality": [
+      "estimated-not-observed",
+      "historically-warmed-estimate",
+      "live-observation",
+      "minute-mark-order-unknown"
+    ],
+    "rows": 11514,
+    "quantity": 43477.67031790709,
+    "leverage": [
+      5,
+      10,
+      25,
+      50,
+      75,
+      100
+    ],
+    "settings": {
+      "heatmap": true,
+      "projected": true,
+      "projectionBars": 6,
+      "cumulative": true,
+      "poc": true,
+      "hover": true,
+      "leverageStrip": true,
+      "stackedProfile": true,
+      "model": "estimated-oi",
+      "venues": [
+        "binance"
+      ],
+      "longs": true,
+      "shorts": true,
+      "observed": false,
+      "estimated": true,
+      "leverage": [
+        5,
+        10,
+        25,
+        50,
+        75,
+        100
+      ],
+      "includeUnknownLeverage": false,
+      "priceWidth": 25,
+      "resolution": 60000,
+      "lookback": 14400000,
+      "minimum": 0.01,
+      "opacity": 0.6,
+      "intensity": 1,
+      "fixedMaximum": 0,
+      "profile": true,
+      "profileCrosshair": false,
+      "units": "BTC",
+      "labels": false
+    },
+    "diagnostics": {
+      "draws": 297,
+      "lastMs": 38.099999994039536,
+      "maxMs": 95.29999999701977,
+      "cells": 8288,
+      "tileRendering": {
+        "draws": 286,
+        "cells": 8288,
+        "lastMs": 1.5,
+        "maxMs": 94.30000001192093,
+        "projections": 93,
+        "geometryBuilds": 93,
+        "rasterBuilds": 93,
+        "projectionBytes": 0,
+        "rasterBytes": 6614712
+      },
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 3724,
+        "requests": 2,
+        "bytes": 2936208,
+        "decodeMs": 102.7999999821186
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796134242857,
+        "to": 1796204966521,
+        "through": 1796204904210,
+        "tiles": 20,
+        "generation": 344
+      }
+    },
+    "historyDataset": "binance-btcusdt-oi-73fb5b40d56f232554628300"
+  }
+}
