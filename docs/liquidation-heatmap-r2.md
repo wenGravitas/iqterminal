@@ -86,9 +86,9 @@ evidence, not full-history or foreground performance qualification.
 
 Still pending: bounded model variants/full settings, integrated full-history live acceptance,
 complete 7-day reconstruction, 30 displayed days plus sufficient warm-up,
-reference comparisons and foreground Pi performance qualification. The public
-reference browser connection was unavailable and no reference screenshots were
-attached. The first 24-hour run began before the admitted history boundary and
+matched-range reference comparisons and foreground Pi performance qualification.
+The initial reference browser connection was unavailable; a later isolated local
+browser successfully accessed the public indicator (see below). The first 24-hour run began before the admitted history boundary and
 correctly failed the coverage assertion. A subsequent fully covered run passes
 correctness but misses the cold-load performance target. Two intervening setup
 attempts failed because the owned SSH tunnel exited; restoring that tunnel
@@ -124,3 +124,41 @@ the remainder of boundary tiles outside the fixed viewport, increasing acquired
 bytes versus the earlier run; these are not identical transport workloads.
 Neither run meets the cold target. Conditional delivery is a verified bandwidth
 saving, not evidence that the cold gate has been fixed.
+
+
+## Public reference observation
+
+The local isolated browser reached [DMCharts](https://dmcharts.com/chart/) without
+a login. Binance BTCUSDT perpetual, five minutes, and Follow chart were selected.
+The supplied defaults are visible in `reference-settings-general.png`. The
+`reference-binance-5m-default.png` capture shows approximately November 27–December
+2, persistent horizontal bands, crossing terminations, leverage-stacked current
+profile, cumulative curves and POC. It is not a matched-range acceptance image.
+The site's 1D shortcut changed the timeframe to one minute; restoring five minutes
+expanded the visible range, so the capture is deliberately not labelled 24-hour.
+
+Public UI changes, without reading or reproducing proprietary implementation:
+
+| Change from supplied defaults | Observed effect |
+|---|---|
+| Equal leverage allocation | Displayed 5x/10x quantities become equal; higher-leverage contributions rise relative to the decreasing allocation. Total changes from about 2.38B to 2.00B. |
+| Half long, half short | Higher-leverage surviving totals differ; displayed total about 2.33B. |
+| Disable falling-OI reduction | Retained displayed total increases to about 3.34B. |
+| Maintenance margin 0.8% | Higher-leverage survival/profile changes; settled displayed total about 2.27B. |
+| Age 24 hours instead of zero | Historical heatmap is clipped to the latest day; current profile/total remains broadly unchanged. This observed setting does not establish cohort expiry. |
+
+These are live UI observations with rounded labels, not controlled replay or an
+independent check of the reference's inventory units/formula. Values were not used
+to fit the candidate. Early captures immediately after numeric edits preceded
+recalculation; settled observations are marked in `reference-observations.json`.
+Separate screenshots retain each comparison. Exact proprietary allocation,
+warm-up and data coverage remain unknown. The candidate's independent model
+and explicit maximum-position-age semantics must not be inferred from the
+reference's similarly named display control.
+
+The seven-day shortcut retains five-minute resolution; its capture is
+`reference-binance-5m-7d.png`. Manual zoom produced the recent approximately
+one-day detail in `reference-binance-5m-recent.png`. The reference POC changes
+from roughly 57,563 to 59,413 as the visible price range narrows. These captures
+are close in instrument/timeframe but not an exact time/price-range match to the
+fixed candidate captures, and are not a passing comparative acceptance test.

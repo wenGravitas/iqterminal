@@ -1,0 +1,38 @@
+{
+  "url": "https://dmcharts.com/chart/",
+  "method": "Public UI only; isolated unauthenticated local headless browser; live chart, not controlled replay",
+  "observations": [
+    {
+      "setting": "equal allocation",
+      "text": "Main\nBTCUSDT.P 5m\nBTCUSDT.P\n5m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 566.8M · 10X 566.8M · 25X 438.5M · 50X 184.5M · 75X 135.3M · 100X 103.8M · Total 2.00B\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 5m · Binance\nO 60,201.0\nH 60,201.0\nL 60,033.0\nC 60,042.6\n-158.5 (-0.26%)\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nAsia\n8m\nLondon\n8h 8m\n08:52:20\nUTC\n%\nlog\nauto"
+    },
+    {
+      "setting": "equal direction, decreasing leverage",
+      "text": "Main\nBTCUSDT.P 5m\nBTCUSDT.P\n5m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 850.2M · 10X 748.2M · 25X 460.9M · 50X 154.8M · 75X 74.3M · 100X 43.3M · Total 2.33B\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 5m · Binance\nO 60,201.0\nH 60,201.0\nL 59,972.4\nC 59,975.7\n-225.4 (-0.37%)\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nAsia\n7m\nLondon\n8h 7m\n08:52:31\nUTC\n%\nlog\nauto"
+    },
+    {
+      "setting": "OI reduction disabled; bar direction; decreasing leverage",
+      "text": "Main\nBTCUSDT.P 5m\nBTCUSDT.P\n5m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 1.22B · 10X 1.08B · 25X 654.9M · 50X 206.2M · 75X 108.8M · 100X 67.8M · Total 3.34B\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 5m · Binance\nO 60,201.0\nH 60,201.0\nL 59,928.7\nC 59,991.0\n-210.1 (-0.35%)\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nAsia\n7m\nLondon\n8h 7m\n08:52:44\nUTC\n%\nlog\nauto"
+    },
+    {
+      "setting": "24-hour liquidity age; other defaults",
+      "text": "Main\nBTCUSDT.P 5m\nBTCUSDT.P\n5m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 849.2M · 10X 747.3M · 25X 473.0M · 50X 165.9M · 75X 88.8M · 100X 55.7M · Total 2.38B\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 5m · Binance\nO 60,201.0\nH 60,201.0\nL 59,928.7\nC 59,994.0\n-207.1 (-0.34%)\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nAsia\n7m\nLondon\n8h 7m\n08:52:54\nUTC\n%\nlog\nauto"
+    },
+    {
+      "setting": "maintenance margin 0.8 percent; other defaults",
+      "text": "Main\nBTCUSDT.P 5m\nBTCUSDT.P\n5m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 849.2M · 10X 747.3M · 25X 473.0M · 50X 165.9M · 75X 88.8M · 100X 55.7M · Total 2.38B\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 5m · Binance\nO 60,201.0\nH 60,201.0\nL 59,928.7\nC 59,994.0\n-207.1 (-0.34%)\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nAsia\n7m\nLondon\n8h 7m\n08:52:56\nUTC\n%\nlog\nauto"
+    },
+    {
+      "setting": "maintenance margin 0.8 percent settled",
+      "text": "Main\nBTCUSDT.P 5m\nBTCUSDT.P\n5m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 849.2M · 10X 747.3M · 25X 436.5M · 50X 140.1M · 75X 71.8M · 100X 20.0M · Total 2.27B\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 5m · Binance\nO 60,201.0\nH 60,201.0\nL 59,928.7\nC 60,028.1\n-173.0 (-0.29%)\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nAsia\n7m\nLondon\n8h 7m\n08:53:04\nUTC\n%\nlog\nauto"
+    },
+    {
+      "setting": "24-hour liquidity age settled",
+      "text": "Main\nBTCUSDT.P 5m\nBTCUSDT.P\n5m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 849.2M · 10X 747.3M · 25X 473.0M · 50X 165.9M · 75X 88.8M · 100X 55.7M · Total 2.38B\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 5m · Binance\nO 60,201.0\nH 60,201.0\nL 59,928.7\nC 60,020.9\n-180.2 (-0.30%)\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nAsia\n7m\nLondon\n8h 7m\n08:53:13\nUTC\n%\nlog\nauto"
+    },
+    {
+      "setting": "restored supplied defaults; all ages; Binance 5m",
+      "text": "Main\nBTCUSDT.P 5m\nBTCUSDT.P\n5m\nIndicators\nExplore\nReplay\nAdd widget\nLIQ V2\nAsk\nCtrl K\nTemplates\nUnnamed\nSave\nLiq Heatmap V2 (model)\nmodel · 5X 849.2M · 10X 747.3M · 25X 473.0M · 50X 165.9M · 75X 88.8M · 100X 55.7M · Total 2.38B\nBitcoin / TetherUS PERPETUAL CONTRACT\n· 5m · Binance\nO 60,201.0\nH 60,201.0\nL 59,928.7\nC 60,036.0\n-165.1 (-0.27%)\nD\ne\nr\ni\nv\na\nt\ni\nv\ne\ns\n \nM\no\nn\nk\ne\ny\n5x\n10x\n25x\n50x\n75x\n100x\n1D\n7D\n1M\n3M\n6M\nYTD\n1Y\n5Y\nALL\nCharts by Vela\nAsia\n6m\nLondon\n8h 6m\n08:53:45\nUTC\n%\nlog\nauto"
+    }
+  ]
+}
