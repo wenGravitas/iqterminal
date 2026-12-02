@@ -1,3 +1,4 @@
+import { plotLineDash } from './line-style';
 import { PriceLine } from 'openalgo-charts';
 import type { Bar, IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
 import { DailyVwapCalculation, dailyVwapSettings, type DailyVwapSettings } from '../indicators/daily-vwap';
@@ -86,10 +87,10 @@ export class DailyVwapPrimitive implements IPrimitive {
       }
       for (const zone of zones) for (const field of ['upper','lower'] as const) {
         ctx.beginPath(); group.forEach((p,index) => index ? ctx.lineTo(p.x,p.levels[zone - 1]![field]) : ctx.moveTo(p.x,p.levels[zone - 1]![field]));
-        ctx.strokeStyle = this.settings.bandColor; ctx.globalAlpha = .85; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = this.settings.bandColor; ctx.globalAlpha = .85; ctx.lineWidth = this.settings.bandWidth; ctx.setLineDash(plotLineDash(this.settings.bandStyle)); ctx.stroke();
       }
       ctx.beginPath(); group.forEach((p,index) => index ? ctx.lineTo(p.x,p.mid) : ctx.moveTo(p.x,p.mid));
-      ctx.strokeStyle = this.settings.lineColor; ctx.globalAlpha = 1; ctx.lineWidth = this.settings.lineWidth; ctx.stroke();
+      ctx.strokeStyle = this.settings.lineColor; ctx.globalAlpha = 1; ctx.lineWidth = this.settings.lineWidth; ctx.setLineDash(plotLineDash(this.settings.lineStyle)); ctx.stroke();
     }
     ctx.restore();
     this.gapGeometry = [];

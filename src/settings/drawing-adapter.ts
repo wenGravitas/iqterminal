@@ -1,3 +1,4 @@
+import { opacity, width, pattern, fontSize, segmented, plot } from './presentation';
 import type { Drawing, DrawingPatch, SettingsField } from 'openalgo-charts/draw';
 import { captureDrawingSettings, drawingSettingsPatch, iqDrawingSettingsSchema } from '../chart/drawing-settings';
 import { chartIntervals, intervals, type Interval } from '../feed/protocol';
@@ -8,15 +9,19 @@ import { allTimeframes, drawingTimeframes, parseTimeframeVisibility, timeframeAl
 function adaptField(field: SettingsField): ChartSettingField {
   const tab = field.path.startsWith('text.') || field.path === 'style.showLabels' ? 'Text' : field.kind === 'levels' || field.group === 'levels' ? 'Levels' : field.group === 'visibility' ? 'Visibility' : field.path === 'space' ? 'Coordinates' : 'Style';
   const options = field.kind === 'interval' ? [{ value: '', label: 'Any interval' }, ...intervals.map(value => ({ value, label: value }))] : field.kind === 'lineStyle' && !field.options?.length ? ['solid', 'dashed', 'dotted'].map(value => ({ value, label: value[0]!.toUpperCase() + value.slice(1) })) : field.options;
-  return { key: field.path, label: field.label, tab, section: field.path.startsWith('props.iqterminal') ? 'Object metadata' : field.group === 'fill' ? 'Fill' : field.group === 'line' ? 'Line' : undefined,
+  return { key: field.path, label: field.label, tab, section: field.path.startsWith('props.iqterminal') ? 'Object labels' : field.group === 'fill' ? 'Fill' : field.group === 'line' ? 'Line' : undefined,
     kind: field.kind === 'opacity' ? 'number' : field.kind === 'interval' || field.kind === 'lineStyle' ? 'select' : field.kind === 'levels' ? 'custom' : field.path === 'text.value' ? 'textarea' : field.kind,
-    ...(field.kind === 'levels' ? { custom: levelsControl, validate: (value: unknown) => !Array.isArray(value) || value.length > 64 || value.some(level => !Number.isFinite(level.ratio) || typeof level.label !== 'string' && level.label !== undefined || level.label?.length > 80 || level.color && !/^#[\da-f]{6}$/i.test(level.color)) ? 'Enter valid level values, labels and HEX colours (up to 64 levels).' : undefined } : {}),
+    ...(field.kind === 'levels' ? { custom: levelsControl, validate: (value: unknown) => !Array.isArray(value) || value.length > 64 || value.some(level => !Number.isFinite(level.ratio) || typeof level.label !== 'string' && level.label !== undefined || level.label?.length > 80 || level.color && !/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(level.color)) ? 'Enter valid level values, labels and HEX colours (up to 64 levels).' : undefined } : {}),
+    presentation: ['style.fillOpacity','text.backgroundOpacity'].includes(field.path) ? opacity() : field.kind === 'opacity' ? opacity() : field.kind === 'lineStyle' ? pattern : ['style.lineWidth','text.borderWidth'].includes(field.path) ? width : field.path === 'text.fontSize' ? fontSize : ['text.bold','text.italic','text.horizontalAlign','text.verticalAlign','text.valign','text.align','text.position'].includes(field.path) ? segmented : undefined,
+    plot: field.group === 'line' && ['style.color','style.lineWidth','style.lineStyle'].includes(field.path) ? plot('stroke','Line') : field.group === 'fill' ? plot('fill','Fill') : undefined,
+    visible: field.path === 'text.wrapWidth' ? values=>values['text.wrap']===true : field.path === 'props.iqterminalLabel' ? values=>values['props.iqterminalLabelState']==='custom' : field.path.startsWith('text.background') && field.path !== 'text.background' ? values=>values['text.background']===true : field.path.startsWith('text.border') && field.path !== 'text.border' ? values=>values['text.border']===true : undefined,
     defaultValue: field.defaultValue, min: field.min ?? (field.kind === 'opacity' ? 0 : undefined), max: field.max ?? (field.kind === 'opacity' ? 1 : undefined), step: field.step, options, impact: 'render' };
 }
 export function drawingSettingsAdapter(drawing: Drawing, theme?: Parameters<typeof captureDrawingSettings>[2], current: Interval = '1m') {
   const native = iqDrawingSettingsSchema(drawing.tool), fields = native.fields.filter(field => !field.path.startsWith('intervals.')).map(adaptField), values = captureDrawingSettings(drawing, native, theme);
+  if (drawing.tool === 'fixed-range-volume-profile') { const width = fields.find(field => field.key === 'props.width'); if (width) width.presentation = { type: 'slider', scale: 1, unit: '%' }; }
   for (const field of fields) if (field.kind === 'color' && (values[field.key] === undefined || drawing.tool === 'fib-retracement' && ['style.fillColor', 'text.color'].includes(field.key))) {
-    field.allowEmpty = true; field.tooltip = 'Empty inherits the native per-level colour.'; values[field.key] ??= '';
+    field.allowEmpty = true; field.tooltip = 'Automatic follows the native per-level colour.'; values[field.key] ??= '';
   }
   // The native controller converts anchor space when the space setting changes.
   // Coordinate edits remain in the space in which this edit session opened.
@@ -24,7 +29,7 @@ export function drawingSettingsAdapter(drawing: Drawing, theme?: Parameters<type
   points.forEach((point, index) => {
     for (const axis of viewport ? ['x', 'y'] : ['price', 'time']) {
       const key = `point.${index}.${axis}`; values[key] = (point as unknown as Record<string, number>)[axis];
-      fields.push({ key, label: `${axis === 'time' ? 'UTC time (seconds)' : axis === 'price' ? 'Price' : axis.toUpperCase() + ' (pane fraction)'} ${index + 1}`, tab: 'Coordinates', kind: 'number', impact: 'render', min: viewport ? -10 : -1e15, max: viewport ? 10 : 1e15,
+      fields.push({ key, label: `${axis === 'time' ? 'Anchor time' : axis === 'price' ? 'Price' : axis.toUpperCase() + ' (pane fraction)'} ${index + 1}`, tab: 'Coordinates', kind: 'number', presentation:axis==='time'?{type:'datetime',scale:.001}:undefined, impact: 'render', min: viewport ? -10 : -1e15, max: viewport ? 10 : 1e15,
         enabled: next => (next.space ?? drawing.space ?? 'data') === (drawing.space ?? 'data') });
     }
   });

@@ -1,3 +1,4 @@
+import { plotLineStyle, type PlotLineStyle } from '../chart/line-style';
 import {validListing,type Listing} from '../market-identity';
 import {nativeTickerEligible} from '../ticker/model';
 import {lighterStatsProfileKey,type LighterOpenInterestObservation} from '../feed/lighter-market-stats';
@@ -25,7 +26,7 @@ import type { ChartNumericOutput, ChartNumericOutputRegistry, NumericResetSegmen
 export const OPEN_INTEREST_ID = 'native.raw-open-interest';
 export const OPEN_INTEREST_TOTAL_KEY = 'openInterestTotalBtc';
 export type OpenInterestDisplayVenue=RawOpenInterestVenue|'lighter';
-export type OpenInterestSettings = { instrument?:Listing|null;venues: RawOpenInterestVenue[]; hidden: string[]; paneWeight: number };
+export type OpenInterestSettings = { lineStyle: PlotLineStyle; lineWidth: number; colors?:Record<string,string>;lineWidths?:Record<string,number>;lineStyles?:Record<string,PlotLineStyle>; instrument?:Listing|null;venues: RawOpenInterestVenue[]; hidden: string[]; paneWeight: number };
 export interface OpenInterestPoint {
   time: number;
   value: number | null;
@@ -56,7 +57,10 @@ export function openInterestSettings(value: unknown): OpenInterestSettings {
   const hidden = Array.isArray(raw.hidden) ? [...new Set(raw.hidden.filter((value): value is string => typeof value === 'string' && value.length <= 80))].slice(0, 8) : [];
   const paneWeight = typeof raw.paneWeight === 'number' && Number.isFinite(raw.paneWeight) ? Math.max(.08, Math.min(3, raw.paneWeight)) : .2;
   const native=Object.hasOwn(raw,'instrument'),instrument=validListing(raw.instrument)&&nativeTickerEligible({...raw.instrument,status:'active'})&&raw.instrument.product==='perpetual'?{...raw.instrument}:null;
-  return {...(native?{instrument}:{}),venues:native?[]:venues.length ? venues : [...RAW_OPEN_INTEREST_VENUES], hidden, paneWeight };
+  const colors=Object.fromEntries(Object.entries(raw.colors&&typeof raw.colors==='object'?raw.colors:{}).filter(([k,c])=>k.length<100&&typeof c==='string'&&/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(c)).slice(0,8)) as Record<string,string>;
+  const lineWidths=Object.fromEntries(Object.entries(raw.lineWidths&&typeof raw.lineWidths==='object'?raw.lineWidths:{}).filter(([k,w])=>k.length<100&&typeof w==='number'&&Number.isFinite(w)&&w>=1&&w<=4).slice(0,8)) as Record<string,number>;
+  const lineStyles=Object.fromEntries(Object.entries(raw.lineStyles&&typeof raw.lineStyles==='object'?raw.lineStyles:{}).filter(([k])=>k.length<100).slice(0,8).map(([k,s])=>[k,plotLineStyle(s)]));
+  return {...(Object.keys(colors).length?{colors}:{}),...(Object.keys(lineWidths).length?{lineWidths}:{}),...(Object.keys(lineStyles).length?{lineStyles}:{}),lineStyle:plotLineStyle(raw.lineStyle),lineWidth:typeof raw.lineWidth==='number'&&Number.isFinite(raw.lineWidth)?Math.max(1,Math.min(4,raw.lineWidth)):1.8,...(native?{instrument}:{}),venues:native?[]:venues.length ? venues : [...RAW_OPEN_INTEREST_VENUES], hidden, paneWeight };
 }
 export const openInterestSources=(s:OpenInterestSettings):OpenInterestDisplayVenue[]=>Object.hasOwn(s,'instrument')?s.instrument?['lighter']:[]:s.venues;
 export const openInterestUnit=(s:OpenInterestSettings)=>Object.hasOwn(s,'instrument')?'USD':'BTC';

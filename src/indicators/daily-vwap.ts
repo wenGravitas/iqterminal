@@ -1,22 +1,23 @@
+import { plotLineStyle, type PlotLineStyle } from '../chart/line-style';
 import type { Bar } from 'openalgo-charts';
 export const DAILY_VWAP_ID = 'native.daily-vwap';
 export const VWAP_DAY_SECONDS = 86400;
 export interface DailyVwapSettings {
   source: 'hlc3' | 'hl2' | 'close'; bands: boolean; secondDeviation: boolean; thirdDeviation: boolean; readout: boolean; nakedGaps: boolean; multiplier: number;
-  lineColor: string; bandColor: string; lineWidth: number; fillOpacity: number;
+  lineStyle: PlotLineStyle; bandStyle: PlotLineStyle; bandWidth: number; lineColor: string; bandColor: string; lineWidth: number; fillOpacity: number;
 }
 export const DEFAULT_DAILY_VWAP: DailyVwapSettings = {
-  source: 'hlc3', bands: true, secondDeviation: false, thirdDeviation: false, readout: true, nakedGaps: true, multiplier: 1, lineColor: '#2962ff', bandColor: '#4b9b38', lineWidth: 1, fillOpacity: .04,
+  lineStyle: 'solid', bandStyle: 'solid', bandWidth: 1, source: 'hlc3', bands: true, secondDeviation: false, thirdDeviation: false, readout: true, nakedGaps: true, multiplier: 1, lineColor: '#2962ff', bandColor: '#4b9b38', lineWidth: 1, fillOpacity: .04,
 };
 export function dailyVwapSettings(value: unknown): DailyVwapSettings {
   const raw = value && typeof value === 'object' ? value as Record<string, unknown> : {};
   const numeric = (key: keyof DailyVwapSettings, min: number, max: number) => typeof raw[key] === 'number' && Number.isFinite(raw[key])
     ? Math.max(min, Math.min(max, raw[key] as number)) : DEFAULT_DAILY_VWAP[key] as number;
-  const color = (key: 'lineColor' | 'bandColor') => typeof raw[key] === 'string' && /^#[\da-f]{6}$/i.test(raw[key] as string) ? raw[key] as string : DEFAULT_DAILY_VWAP[key];
+  const color = (key: 'lineColor' | 'bandColor') => typeof raw[key] === 'string' && /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(raw[key] as string) ? raw[key] as string : DEFAULT_DAILY_VWAP[key];
   return { source: raw.source === 'hl2' || raw.source === 'close' ? raw.source : 'hlc3', bands: raw.bands !== false,
     secondDeviation: raw.secondDeviation === true, thirdDeviation: raw.thirdDeviation === true, readout: raw.readout !== false, nakedGaps: raw.nakedGaps !== false,
     multiplier: numeric('multiplier', .1, 5), lineColor: color('lineColor'), bandColor: color('bandColor'),
-    lineWidth: numeric('lineWidth', 1, 3), fillOpacity: numeric('fillOpacity', 0, .3) };
+    lineStyle: plotLineStyle(raw.lineStyle), bandStyle: plotLineStyle(raw.bandStyle), bandWidth: numeric('bandWidth', 1, 4), lineWidth: numeric('lineWidth', 1, 4), fillOpacity: numeric('fillOpacity', 0, .3) };
 }
 export interface VwapPoint { time: number; day: number; value: number | null; deviation: number; partial: boolean; breakBefore: boolean }
 export interface NakedVwapGap { time: number; availableAt: number; value: number }

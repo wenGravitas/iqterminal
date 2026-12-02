@@ -1,3 +1,4 @@
+import { plotLineDash, ownPlotValue } from '../chart/line-style';
 import {paneHeaderSlots,PANE_HEADER_ACTION_SPACE}from '../chart/pane-header';
 import type {Chart,IPrimitive,PrimitiveHost,PrimitiveRenderContext,SeriesApi,PriceScaleId}from 'openalgo-charts';
 import {InvalidationLevel}from 'openalgo-charts';
@@ -36,8 +37,9 @@ class CvdLines implements IPrimitive {
     const lines=[...this.model.lines.values()].sort((a,b)=>Number(a.id==='total')-Number(b.id==='total'));
     for(const line of lines){
       if(settings.hidden.includes(line.id))continue;
-      const color=settings.colors[line.id]??(line.id==='total'?this.foreground():cvdDefaultColor(line.id));
-      ctx.strokeStyle=color;ctx.lineWidth=line.id==='total'?settings.totalWidth:settings.componentWidth;ctx.globalAlpha=line.id==='total'?1:.85;
+      const color=ownPlotValue(settings.colors,line.id)??(line.id==='total'?this.foreground():cvdDefaultColor(line.id));
+      ctx.strokeStyle=color;ctx.lineWidth=ownPlotValue(settings.lineWidths,line.id)??(line.id==='total'?settings.totalWidth:settings.componentWidth);ctx.globalAlpha=line.id==='total'?1:.85;
+      const completeDash=plotLineDash(ownPlotValue(settings.lineStyles,line.id)??settings.lineStyle);
       const start=cvdLowerBound(line.points,range.from,p=>p.time);
       let previous:typeof line.points[number]|undefined;
       for(let index=Math.max(0,start-1);index<line.points.length;index++){
@@ -46,7 +48,7 @@ class CvdLines implements IPrimitive {
         if(previous&&previous.value!=null&&previous.period===p.period&&p.time-previous.time<=(line.stepMs??CVD_STEP)){
           const x1=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(previous.time/1000)),x2=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(p.time/1000));
           const y1=rc.priceScale.priceToY(previous.value),y2=rc.priceScale.priceToY(p.value);
-          if([x1,x2,y1,y2].every(Number.isFinite)){ctx.setLineDash(p.partial||previous.partial?[3,3]:[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();this.segments++;}
+          if([x1,x2,y1,y2].every(Number.isFinite)){ctx.setLineDash(p.partial||previous.partial?[3,3]:completeDash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();this.segments++;}
         }
         previous=p;
       }
@@ -197,7 +199,7 @@ export class CvdView implements Drawable {
     for(const button of this.modeButtons)button.setAttribute('aria-pressed',String(button.dataset.mode===this.settings.mode));
     if(this.ownsPaneWeight&&index>=0&&Math.abs(this.chart.paneWeight(index)-this.settings.paneWeight)>.001)this.chart.setPaneWeight(index,this.settings.paneWeight);
     if(previous.mode!==this.settings.mode)this.cancelTooltip();
-    this.model.derive(this.settings,this.settings.units);this.lastLegendKey='';this.invalidate();
+    if(previous.mode!==this.settings.mode||previous.units!==this.settings.units||JSON.stringify(previous.groups)!==JSON.stringify(this.settings.groups)||previous.anchor!==this.settings.anchor||previous.custom!==this.settings.custom||previous.origin!==this.settings.origin)this.model.derive(this.settings,this.settings.units);this.lastLegendKey='';this.invalidate();
   }
   setHostCandles(candles:readonly Candle[]){
     const key=`${candles.length}:${candles[0]?.t}:${candles.at(-1)?.t}`;
@@ -292,7 +294,7 @@ export class CvdView implements Drawable {
     }
     return undefined;
   }
-  private lineColor(line:CvdLine){return this.settings.colors[line.id]??(line.id==='total'?getComputedStyle(this.pane).getPropertyValue('--text').trim()||'#c7c7c7':cvdDefaultColor(line.id));}
+  private lineColor(line:CvdLine){return ownPlotValue(this.settings.colors,line.id)??(line.id==='total'?getComputedStyle(this.pane).getPropertyValue('--text').trim()||'#c7c7c7':cvdDefaultColor(line.id));}
   private renderHoverTooltip(target:CvdHoverTarget,values:readonly {line:CvdLine;sample?:{value:number;partial:boolean}}[],unit:string){
     const structureKey=JSON.stringify(values.map(item=>item.line.id));
     if(structureKey!==this.lastTooltipLineKey){
@@ -375,7 +377,7 @@ export class CvdView implements Drawable {
       const button=this.lineButtons.get(line.id)!;const point=this.model.value(line.id,time);
       const value=point?.period===cvdAnchorAt(time-1,this.settings)?point.value:null;
       button.querySelector('span')!.textContent=`${line.name}${line.filtered?' [filtered]':''} ${compactCvd(value)}${line.id==='total'?' '+this.unitLabel(unit):''}`;
-      button.style.setProperty('--source-color',this.settings.colors[line.id]??(line.id==='total'?'var(--text)':cvdDefaultColor(line.id)));
+      button.style.setProperty('--source-color',ownPlotValue(this.settings.colors,line.id)??(line.id==='total'?'var(--text)':cvdDefaultColor(line.id)));
       button.setAttribute('aria-pressed',String(!this.settings.hidden.includes(line.id)));
       button.setAttribute('aria-label',`${this.settings.hidden.includes(line.id)?'Show':'Hide'} line: ${line.name}`);
       button.title=`${line.name}${line.filtered?' · filtered to included markets':''} · ${compactCvd(value)} ${this.unitLabel(unit)} · Line visibility only; contribution remains included`;

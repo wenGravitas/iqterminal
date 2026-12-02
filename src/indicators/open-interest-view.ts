@@ -1,3 +1,4 @@
+import { plotLineDash, ownPlotValue } from '../chart/line-style';
 import type { Chart, IPrimitive, PriceScaleId, PrimitiveHost, PrimitiveRenderContext, SeriesApi } from 'openalgo-charts';
 import { InvalidationLevel } from 'openalgo-charts';
 import { anchorTimeAxisToPrimary } from '../chart/primary-time-axis';
@@ -44,8 +45,9 @@ class OpenInterestLine implements IPrimitive {
     const line = frame.lines.get(this.id);
     if (!line || settings.hidden.includes(this.id)) return;
     ctx.save(); ctx.setTransform(rc.dpr, 0, 0, rc.dpr, 0, 0); ctx.beginPath(); ctx.rect(0, 0, rc.plotWidth, rc.plotHeight); ctx.clip();
-    ctx.strokeStyle = this.id === 'total' ? this.foreground() : colors[this.id] ?? '#9da4ad';
-    ctx.lineWidth = this.id === 'total' ? 1.8 : 1.1; ctx.globalAlpha = this.id === 'total' ? 1 : .78;
+    ctx.strokeStyle = ownPlotValue(settings.colors,this.id) ?? (this.id === 'total' ? this.foreground() : colors[this.id] ?? '#9da4ad');
+    ctx.lineWidth = ownPlotValue(settings.lineWidths,this.id) ?? (this.id === 'total' ? settings.lineWidth : 1.1); ctx.globalAlpha = this.id === 'total' ? 1 : .78;
+    const completeDash=plotLineDash(ownPlotValue(settings.lineStyles,this.id)??settings.lineStyle);
     const start = lowerBound(line.points, range.from, point => point.time); let previous: OpenInterestPoint | undefined;
     for (let index = Math.max(0, start - 1); index < line.points.length; index++) {
       const point = line.points[index]!; if (point.time > range.to) break;
@@ -55,7 +57,7 @@ class OpenInterestLine implements IPrimitive {
         const x2 = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(point.time / 1000));
         const y1 = rc.priceScale.priceToY(previous.value!), y2 = rc.priceScale.priceToY(point.value);
         if ([x1, x2, y1, y2].every(Number.isFinite)) {
-          ctx.setLineDash(point.quality === 'partial' || previous.quality === 'partial' ? [3, 3] : []);
+          ctx.setLineDash(point.quality === 'partial' || previous.quality === 'partial' ? [3, 3] : completeDash);
           ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); this.segments++;
         }
       }

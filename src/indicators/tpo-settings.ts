@@ -114,7 +114,7 @@ export interface TpoIndicatorSettings extends TpoSettings {
   nakedLineThickness: number;
 }
 
-const cssColor = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
+const cssColor = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 const number = (value: unknown, fallback: number, min: number, max: number) => typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 const bool = (value: unknown, fallback: boolean) => typeof value === 'boolean' ? value : fallback;
 const color = (value: unknown, fallback: string) => typeof value === 'string' && cssColor.test(value) ? value : fallback;

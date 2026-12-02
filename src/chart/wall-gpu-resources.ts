@@ -5,7 +5,7 @@ export interface WallRenderSpan {
   id:string;runIndex:number;from:number;to:number;price:number;usd:number|null;side:'bid'|'ask';current?:boolean;historical?:boolean;
 }
 export interface WallRenderStyle {
-  min:number;max:number;highContrast:boolean;strengthThickness:boolean;thickness:number;opacity:number;
+  min:number;max:number;highContrast:boolean;strengthThickness:boolean;thickness:number;opacity:number;linePattern?:'solid'|'dashed'|'dotted';
   bid:readonly string[];ask:readonly string[];
 }
 export const WALL_GPU_BATCH_RUNS=512;
@@ -76,9 +76,11 @@ precision highp float;
 flat in vec4 ink;
 flat in vec4 bounds;
 uniform vec2 size;
+uniform vec2 dashPattern;
 out vec4 color;
 void main(){
  float x=gl_FragCoord.x,y=size.y-gl_FragCoord.y;
+ if(dashPattern.y>0.0 && mod(x-bounds.x,dashPattern.y)>dashPattern.x)discard;
  float a=ink.a*clamp(min(x-bounds.x+.5,bounds.y-x+.5),0.0,1.0)*clamp(bounds.w+.5-abs(y-bounds.z),0.0,1.0);
  color=vec4(ink.rgb*a,a);
 }`;
@@ -105,7 +107,7 @@ class WallGpuDevice {
       program=gl.createProgram();if(!program)throw Error('Wall program allocation failed');
       gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
       if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program)??'Wall program link failed');
-      for(const name of ['size','timeOrigin','timeScale','priceOrigin','priceScale','logPrice','cuts','thicknesses','palette[0]','opacity','pixelRatio']){const location=gl.getUniformLocation(program,name);if(location===null)throw Error('Missing wall uniform '+name);this.uniforms.set(name,location);}
+      for(const name of ['size','timeOrigin','timeScale','priceOrigin','priceScale','logPrice','cuts','thicknesses','palette[0]','opacity','pixelRatio','dashPattern']){const location=gl.getUniformLocation(program,name);if(location===null)throw Error('Missing wall uniform '+name);this.uniforms.set(name,location);}
       this.program=program;
     } catch(error) {
       if(program)gl.deleteProgram(program);
@@ -161,6 +163,7 @@ export class WallGpuBatch {
     gl.uniform2fv(u.get('priceOrigin')!,camera.priceOrigin);gl.uniform1f(u.get('priceScale')!,camera.priceScale);gl.uniform1i(u.get('logPrice')!,camera.log?1:0);
     gl.uniform3fv(u.get('cuts')!,wallTierCuts(this.values,style));gl.uniform4fv(u.get('thicknesses')!,[0,1,2,3].map(tier=>(style.strengthThickness?1+(style.thickness-1)*tier/3:style.thickness)*rc.dpr));
     gl.uniform1f(u.get('opacity')!,style.opacity);
+    gl.uniform2f(u.get('dashPattern')!,style.linePattern==='dashed'?6*rc.dpr:style.linePattern==='dotted'?rc.dpr:0,style.linePattern==='dashed'?10*rc.dpr:style.linePattern==='dotted'?4*rc.dpr:0);
     gl.uniform4fv(u.get('palette[0]')!,[...style.bid,...style.ask].flatMap(color=>{const n=parseInt(color.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255,1];}));
     gl.drawArraysInstanced(gl.TRIANGLES,0,6,this.spans.length);this.device.draws++;return true;
   }

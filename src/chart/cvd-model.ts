@@ -17,6 +17,8 @@ export function cvdNumericPlotKey(id:string,unit:string){
   return `cvdVenue${venue}${suffix}`;
 }
 export class CvdPlotModel {
+  /** Counts real derivation work; cached draw/readout lookups do not count. */
+  readonly work={calculationPasses:0,pointsDerived:0};
   readonly sources=new Map<string,CvdSeries>();readonly lines=new Map<string,CvdLine>();
   private first=Infinity;private times:number[]=[];private dirtyTimes=false;private key='';
   update(series:CvdSeries){
@@ -33,6 +35,7 @@ export class CvdPlotModel {
     const key=JSON.stringify([included,settings.nativeInstruments,settings.groups,settings.mode,settings.anchor,settings.origin,settings.custom,unit]);
     if(key!==this.key){this.first=-Infinity;this.key=key;this.dirtyTimes=true;}
     if(this.first===Infinity)return;
+    this.work.calculationPasses++;
     if(this.dirtyTimes){this.times=[...new Set(included.flatMap(source=>this.sources.get(source)?.points.map(p=>p.time)??[]))].sort((a,b)=>a-b);this.dirtyTimes=false;}
     const wanted=['total',...(settings.mode==='venues'?included:settings.groups.map(g=>g.id))];
     for(const id of this.lines.keys())if(!wanted.includes(id))this.lines.delete(id);
@@ -42,7 +45,7 @@ export class CvdPlotModel {
       line.stepMs=Math.min(...members.map(source=>this.sources.get(source)?.stepMs??CVD_STEP));if(!Number.isFinite(line.stepMs))line.stepMs=CVD_STEP;
       line.points.splice(cvdLowerBound(line.points,this.first,p=>p.time));
     }
-    const start=cvdLowerBound(this.times,this.first,t=>t);
+    const start=cvdLowerBound(this.times,this.first,t=>t);this.work.pointsDerived+=this.times.length-start;
     for(let index=start;index<this.times.length;index++){
       const time=this.times[index]!,period=cvdAnchorAt(time-1,settings);
       const values=new Map<string,{value:number;text?:string;observed:boolean;partial:boolean}>();

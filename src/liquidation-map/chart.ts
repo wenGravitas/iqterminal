@@ -1,3 +1,4 @@
+import { exposureColor, exposurePalette } from './palettes';
 import{heatmapColumnAt}from'./tile-projection';
 import {HeatmapTileRenderer} from './tile-renderer';
 import type {HeatmapViewData} from './tile-client';
@@ -48,8 +49,7 @@ export function exposureSummary(column: MapColumn, settings: MapSettings, quote:
     const values = totals.size ? [...totals.values()] : [observed];
     return { mean, minimum: Math.min(...values), maximum: Math.max(...values), dependence: 'shared-scenario-index across venues', label: 'uncalibrated model-scenario range' };
 }
-export function spectrum(t: number) { const stops = [[0, 205, 245], [0, 225, 145], [225, 235, 20], [245, 45, 20]], v = Math.max(0, Math.min(.999, t)) * 3, i = Math.floor(v), f = v - i; return `rgb(${stops[i].map((x, k) => Math.round(x + (stops[i + 1][k] - x) * f)).join(',')})`; }
-const PALETTE = Array.from({ length: 128 }, (_, i) => spectrum(i / 127));
+export const spectrum = exposureColor;
 export class LiquidationMapPrimitive implements IPrimitive {
     tileView?:HeatmapViewData;
     private tileRenderer=new HeatmapTileRenderer();
@@ -147,7 +147,7 @@ export class LiquidationMapPrimitive implements IPrimitive {
         if (cached)
             ctx.translate((anchorX - cached.anchorX) * d, 0);
         for (const [colour, path] of paths) {
-            ctx.fillStyle = PALETTE[colour];
+            ctx.fillStyle = exposurePalette(s.palette)[colour];
             ctx.fill(path);
         }
         ctx.restore();
@@ -170,7 +170,7 @@ export class LiquidationMapPrimitive implements IPrimitive {
                 if (amount < s.minimum)
                     continue;
                 const y = rc.priceScale.priceToY(price + displayWidth), bottom = rc.priceScale.priceToY(price);
-                ctx.fillStyle = PALETTE[Math.max(0, Math.min(127, Math.floor(amount / profileMax * s.intensity * 127)))];
+                ctx.fillStyle = exposurePalette(s.palette)[Math.max(0, Math.min(127, Math.floor(amount / profileMax * s.intensity * 127)))];
                 const width = Math.min(100, rc.plotWidth * .2) * amount / profileMax;
                 ctx.fillRect((rc.plotWidth - width) * d, y * d, width * d, Math.max(1, bottom - y - 1) * d);
             }

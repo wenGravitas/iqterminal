@@ -1,7 +1,6 @@
+import { exposurePalette } from './palettes';
 import type{PrimitiveRenderContext}from'openalgo-charts';
 import type{MapSettings}from'./model';import type{HeatmapViewData}from'./tile-client';import{projectHeatmapTile}from'./tile-projection';
-const colour=(t:number)=>{const stops=[[0,205,245],[0,225,145],[225,235,20],[245,45,20]],v=Math.min(.999,Math.max(0,t))*3,i=Math.floor(v),f=v-i;return`rgb(${stops[i].map((x,k)=>Math.round(x+(stops[i+1][k]-x)*f)).join(',')})`;};
-const palette=Array.from({length:128},(_,i)=>colour(i/127));
 interface Prepared {filter:string;values:Float64Array;geometry?:{key:string;anchor:number;x:number;paths:Map<number,Path2D>;cells:number;labels:Array<{left:number;right:number;y:number;text:string;colour:string}>}}
 interface Raster {key:string;canvas:OffscreenCanvas;bytes:number;anchor:number;offset:number;span:number;cells:number}
 /** Retained Canvas2D paths consume compact stock runs directly. Numerical
@@ -80,7 +79,7 @@ export class HeatmapTileRenderer {
     }
     p.geometry={key,anchor,x,paths,cells:count,labels};this.metrics.geometryBuilds++;
    }
-   ctx.save();ctx.translate(x*d,0);for(const[index,path]of p.geometry.paths){ctx.fillStyle=palette[index];ctx.fill(path);}ctx.restore();if(settings.labels&&labelCount<512){ctx.font=`${9*d}px monospace`;ctx.textAlign='left';for(const label of p.geometry.labels){const left=Math.max(0,label.left+x*d),right=Math.min(rc.plotWidth*d,label.right+x*d);if(right-left<=48*d)continue;ctx.fillStyle=label.colour;ctx.fillText(label.text,left+2*d,label.y);if(++labelCount>=512)break;}}cells+=p.geometry.cells;
+   ctx.save();ctx.translate(x*d,0);for(const[index,path]of p.geometry.paths){ctx.fillStyle=exposurePalette(settings.palette)[index];ctx.fill(path);}ctx.restore();if(settings.labels&&labelCount<512){ctx.font=`${9*d}px monospace`;ctx.textAlign='left';for(const label of p.geometry.labels){const left=Math.max(0,label.left+x*d),right=Math.min(rc.plotWidth*d,label.right+x*d);if(right-left<=48*d)continue;ctx.fillStyle=label.colour;ctx.fillText(label.text,left+2*d,label.y);if(++labelCount>=512)break;}}cells+=p.geometry.cells;
   }
   ctx.restore();this.metrics.draws++;this.metrics.cells=cells;this.metrics.lastMs=performance.now()-started;this.metrics.maxMs=Math.max(this.metrics.maxMs,this.metrics.lastMs);return this.metrics;
  }

@@ -336,7 +336,7 @@ describe('Top Levels native rendering',()=>{
   expect(p.orderWallAt(150,100)?.segment.endReason).toBe('rank-exit');
  });
  it('Visible Range Only changes styling references without changing episodes or retained data',()=>{
-  const p=new OrderWallsPrimitive({...DEFAULT_ORDER_WALLS_SETTINGS,enabled:true},60000),segments=[top('a',100),top('b',200),top('offscreen',10000,base+600000)];
+  const p=new OrderWallsPrimitive({...DEFAULT_ORDER_WALLS_SETTINGS,enabled:true,visibleRangeOnly:true},60000),segments=[top('a',100),top('b',200),top('offscreen',10000,base+600000)];
   p.setSnapshot(segments,{state:'live',tickSize:.1});const visible:string[]=[];p.draw(canvas(visible),context());
   expect(visible).toEqual(['#33778c','#ff884d']);
   p.setSettings({...DEFAULT_ORDER_WALLS_SETTINGS,enabled:true,visibleRangeOnly:false});const retained:string[]=[];p.draw(canvas(retained),context());

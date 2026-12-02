@@ -1,6 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import { ConditionsEngine, RollingRank, Confirmation, bandWidth, choppiness, composite, efficiency, historicalVolatility, scoreBand, suitability, trueRange, classifyRegime, type ConditionsPoint } from '../src/market-conditions/engine';
-import { conditionsSettings, DEFAULT_CONDITIONS, warmupBars } from '../src/market-conditions/settings';
+import { conditionsSettings, DEFAULT_CONDITIONS, conditionsReferenceColor, calculationKey, warmupBars } from '../src/market-conditions/settings';
 import { ConditionsAlerts } from '../src/market-conditions/alerts';
 import { ConditionsService } from '../src/market-conditions/service';
 import { type Candle, type Event, type Series, duration, keyOf } from '../src/feed/protocol';
@@ -94,3 +94,5 @@ it('volatility alerts remain independent while tradeability is warming',()=>{
  const a=new ConditionsAlerts(conditionsSettings({alertEvents:['extreme']}));a.seed(point(1,{score:null,band:null,ready:false}));
  expect(a.next(point(2,{regime:'EXTREME',score:null,band:null,ready:false}))).toEqual(['extreme']);
 });
+
+it('line appearance retains the calculation contract and composes existing alpha once',()=>{const base=conditionsSettings(undefined),styled=conditionsSettings({...base,atrLineStyle:'dashed',atrLineWidth:2.5,hvLineStyle:'solid',normalColor:'#12345680',referenceOpacity:.5});expect(calculationKey(styled)).toBe(calculationKey(base));expect(styled).toMatchObject({atrLineStyle:'dashed',atrLineWidth:2.5,hvLineStyle:'solid'});expect(conditionsReferenceColor(styled)).toBe('#12345640');expect(conditionsReferenceColor(base)).toBe('#85858555');});

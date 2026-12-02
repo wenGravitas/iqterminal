@@ -9,7 +9,7 @@ const active=(d:OrderWallDetector)=>d.snapshot().filter(s=>s.end===null);
 function detector(v:Partial<OrderWallsSettings>={}){return new OrderWallDetector(settings(v),.1,50);}
 describe('Top Levels ranking and episodes',()=>{
  it('defaults to native Top 8; migrates old instances to Threshold Walls',()=>{
-  expect(orderWallsSettings(undefined)).toMatchObject({mode:'top-levels',topLevels:8,aggregation:'native',highContrast:true,visibleRangeOnly:true,minimumNotionalEnabled:false});
+  expect(orderWallsSettings(undefined)).toMatchObject({mode:'top-levels',topLevels:8,aggregation:'native',highContrast:true,visibleRangeOnly:false,minimumNotionalEnabled:false});
   expect(orderWallsSettings({method:'relative',aggregation:'auto'})).toMatchObject({mode:'threshold',aggregation:'auto'});
   expect(orderWallsSettings({mode:'top-levels',aggregation:'auto',topLevels:99})).toMatchObject({aggregation:'native',topLevels:8});
   const old=nativeInstance('native.order-walls',{});old.settingsVersion=1;old.settings={method:'absolute',thresholdUsd:12345,aggregation:50};
