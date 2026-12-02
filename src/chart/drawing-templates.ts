@@ -1,9 +1,10 @@
+import { parseTimeframeVisibility, type TimeframeVisibility } from '../settings/timeframe-visibility';
 import { drawingSettingsSchema, readDrawingSettings, type Drawing, type DrawingIntervalRange } from 'openalgo-charts/draw';
 import { intervals } from '../feed/protocol';
 
 export const IQ_DRAWING_TEMPLATE_VERSION = 1 as const;
 export const IQ_DRAWING_TEMPLATE_STORAGE_KEY = 'iqterminal:drawing-templates:v1';
-const tools = new Set(['horizontal-line', 'horizontal-ray', 'trend-line', 'rectangle', 'fib-retracement', 'text', 'callout', 'long-position', 'short-position', 'date-range', 'price-range', 'arrow', 'path', 'brush']);
+const tools = new Set(['horizontal-line', 'horizontal-ray', 'trend-line', 'rectangle', 'fib-retracement', 'text', 'callout', 'long-position', 'short-position', 'date-range', 'price-range', 'arrow', 'path', 'brush', 'fixed-range-volume-profile']);
 const nativePath = /^(style|text|props)\.[A-Za-z][A-Za-z0-9_]{0,63}$/;
 const unsafeKey = /^(?:__proto__|prototype|constructor)$/i;
 
@@ -14,7 +15,7 @@ export interface IQDrawingTemplateSettings {
   /** True when the drawing's text color was explicitly chosen by the user. */
   textColorExplicit: boolean;
   analysisInterval: string | null;
-  visibility: { visible: boolean; intervals: DrawingIntervalRange | null };
+  visibility: { visible: boolean; intervals: DrawingIntervalRange | null; timeframes?: TimeframeVisibility };
 }
 
 export interface IQDrawingTemplateRecord extends IQDrawingTemplateSettings {
@@ -109,7 +110,7 @@ function visibility(value: unknown) {
     }
     range = { ...(from ? { from } : {}), ...(to ? { to } : {}) };
   }
-  return { visible: source.visible, intervals: range };
+  return { visible: source.visible, intervals: range, ...(source.timeframes === undefined ? {} : { timeframes: parseTimeframeVisibility(source.timeframes) }) };
 }
 function settings(source: Record<string, unknown>): IQDrawingTemplateSettings {
   const label = record(source.label, 'label');
@@ -180,7 +181,7 @@ export function captureIQDrawingTemplateSettings(drawing: Drawing): IQDrawingTem
     },
     textColorExplicit: props.iqterminalLabelTextColorExplicit === true,
     analysisInterval: typeof props.iqterminalAnalysisInterval === 'string' && props.iqterminalAnalysisInterval ? props.iqterminalAnalysisInterval : null,
-    visibility: { visible: drawing.visible !== false, intervals: drawing.intervals ? clone(drawing.intervals) : null },
+    visibility: { visible: drawing.visible !== false, intervals: drawing.intervals ? clone(drawing.intervals) : null, ...(props.iqterminalTimeframes == null ? {} : { timeframes: parseTimeframeVisibility(props.iqterminalTimeframes) }) },
   };
 }
 

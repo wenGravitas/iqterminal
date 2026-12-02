@@ -52,7 +52,7 @@ export class ChartSettingsDialog {
     this.form.append(header, this.tabs, this.body, this.help, this.status, footer); this.dialog.append(this.form); parent.append(this.dialog);
     this.closeButton.addEventListener('click', () => this.cancel()); this.cancelButton.addEventListener('click', () => this.cancel());
     this.dialog.addEventListener('cancel', event => { event.preventDefault(); this.cancel(); });
-    this.dialog.addEventListener('close', () => { if (this.session) this.finish(false); });
+    this.dialog.addEventListener('close', () => { if (this.session && !this.dialog.open) this.finish(false); });
     this.dialog.addEventListener('click', event => { if (event.target === this.dialog) this.cancel(); });
     this.form.addEventListener('submit', event => { event.preventDefault(); void this.apply(); });
     this.templates.addEventListener('change', () => { void this.action(this.templates.value); this.templates.value = ''; });
@@ -64,6 +64,7 @@ export class ChartSettingsDialog {
     this.opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
     for (const { control } of this.fields.values()) control.dispose?.(); this.fields.clear(); this.panels.clear();
     this.tabs.replaceChildren(); this.body.replaceChildren(); this.status.textContent = '';
+    this.title.className = session.className?.includes('drawing-settings-dialog') ? 'drawing-settings-title' : '';
     this.title.textContent = session.title; this.dialog.className = `indicator-settings chart-object-settings ${session.className ?? ''}`;
     this.dialog.setAttribute('aria-label', session.ariaLabel ?? `${session.title} settings`);
     this.help.textContent = session.help ?? ''; this.help.hidden = !session.help;
@@ -90,10 +91,16 @@ export class ChartSettingsDialog {
         const row = document.createElement('div'); row.className = 'indicator-setting-field chart-setting-row';
         const label = document.createElement('label'); label.textContent = field.label; if (field.tooltip) label.title = field.tooltip;
         const control = makeSettingControl(field, this.draft[field.key] ?? field.defaultValue, () => this.changed(field.key));
-        control.element.dataset.settingPath = field.key;
+        (field.kind === 'color' ? control.element.querySelector<HTMLElement>('input[type=text]')! : control.element).dataset.settingPath = field.key;
         const input = control.element.matches('input,select,textarea') ? control.element : control.element.querySelector('input,select,textarea');
         if (input) { input.id = `${this.id}-field-${this.fields.size}`; label.htmlFor = input.id; }
         row.append(label, control.element); section.append(row); this.fields.set(field.key, { field, control, row });
+      }
+      for (const [name, group] of sections) {
+        const lineFields = fields.filter(field => field.section === name);
+        if (!lineFields.some(field => /lineWidth$/i.test(field.key))) continue;
+        group.classList.add('chart-line-controls');
+        const preview = document.createElement('span'); preview.className = 'chart-line-preview'; preview.setAttribute('role', 'img'); preview.setAttribute('aria-label', `${name} preview`); group.append(preview);
       }
       this.tabs.append(button); this.body.append(panel); this.panels.set(tab, { panel, button });
     }
@@ -107,6 +114,14 @@ export class ChartSettingsDialog {
   private syncConditions() {
     for (const { field, control, row } of this.fields.values()) { row.hidden = field.visible?.(this.draft) === false; control.disable(this.busy || field.enabled?.(this.draft) === false); }
     for (const [tab, { panel, button }] of this.panels) { button.hidden = ![...this.fields.values()].some(item => item.field.tab === tab && !item.row.hidden); for (const group of panel.querySelectorAll('fieldset')) group.hidden = ![...group.querySelectorAll<HTMLElement>('.chart-setting-row')].some(row => !row.hidden); }
+    for (const group of this.body.querySelectorAll<HTMLElement>('.chart-line-controls')) {
+      const fields = [...this.fields.values()].filter(item => item.field.section === group.dataset.section).map(item => item.field);
+      const color = fields.find(field => field.kind === 'color'), width = fields.find(field => /lineWidth$/i.test(field.key)), style = fields.find(field => /lineStyle$/i.test(field.key));
+      const preview = group.querySelector<HTMLElement>('.chart-line-preview')!;
+      preview.style.borderTopColor = color ? String(this.draft[color.key]) : 'currentColor';
+      preview.style.borderTopWidth = `${Math.max(1, Math.min(12, Number(width && this.draft[width.key]) || 1))}px`;
+      preview.style.borderTopStyle = style ? String(this.draft[style.key]) : 'solid';
+    }
     if (!this.activeTab || this.panels.get(this.activeTab)?.button.hidden) { const tab = [...this.panels].find(([, item]) => !item.button.hidden)?.[0]; if (tab) this.selectTab(tab); }
   }
   private read() { for (const [key, { control }] of this.fields) this.draft[key] = control.read(); return this.draft; }

@@ -1,3 +1,4 @@
+import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visibility';
 import { instrumentKey, instrumentOf } from '../feed/protocol';
 import { registerFixedRangeProfile, setFixedProfileStep } from './fixed-range-volume-profile';
 import { workspacePanelStorage } from '../workspaces/panel-storage';
@@ -278,7 +279,10 @@ export class OpenAlgoCandleChart {
     if (!drawingToolsRegistered) { registerBuiltinDrawingTools(); drawingToolsRegistered = true; }
     registerIQDrawingLabelRenderers();
     registerFixedRangeProfile();
-    this.drawings = new DrawingController(this.chart, { magnet: 'weak' });
+    this.drawings = new DrawingController(this.chart, { magnet: 'weak', visibilityFilter: (drawing, interval) => {
+      if (!drawing.props?.iqterminalTimeframes) return true;
+      try { return interval !== null && timeframeAllowed(drawingTimeframes(drawing.props), interval); } catch { return false; }
+    } });
     this.rectangleDragPreview = new RectangleDragPreview(this.chart, this.drawings, container);
     this.syncDrawingAxisLabels();
     this.drawingSubscriptions.push(

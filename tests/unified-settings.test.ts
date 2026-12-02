@@ -27,3 +27,11 @@ describe('shared settings contracts', () => {
     expect(drawing.points).toEqual([{ time: 123, price: 456 }]);
   });
 });
+
+it('every exposed drawing has valid effective defaults without a migration write', () => {
+  for (const tool of ['horizontal-line', 'horizontal-ray', 'trend-line', 'rectangle', 'fib-retracement', 'text', 'callout', 'long-position', 'short-position', 'date-range', 'price-range', 'arrow', 'path', 'brush', 'fixed-range-volume-profile']) {
+    const drawing: Drawing = { id: tool, tool, points: [{ time: 100, price: 100 }], style: {}, paneIndex: 0, zIndex: 0 };
+    const adapter = drawingSettingsAdapter(drawing);
+    expect([...validateSettingsFields(adapter.fields, adapter.values)], tool).toEqual([]);
+  }
+});

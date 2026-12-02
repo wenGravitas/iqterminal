@@ -32,3 +32,18 @@ dialog.indicator-settings.chart-object-settings { width: min(560px, calc(100vw -
 .chart-setting-row .chart-setting-color input[type=color] { width: 28px; }
 .chart-setting-row .chart-setting-color input[type=text] { width: 82px; }
 .chart-setting-row .chart-setting-color select { width: 70px; }
+.chart-timeframe-row { display: grid; grid-template-columns: 1fr 55px 20px 55px; align-items: center; gap: 5px; margin-top: 6px; }
+.chart-timeframe-row label { display: flex; align-items: center; gap: 5px; }
+.chart-level-row { display: grid; grid-template-columns: 18px 65px minmax(80px,1fr) minmax(50px,1fr) 24px; gap: 4px; align-items: center; margin-bottom: 5px; }
+.chart-level-row input { min-width: 0; width: 100%; }
+.chart-level-row .chart-setting-color select { display: none; }
+.chart-setting-row:has(.chart-levels) { display: block; }
+.chart-setting-row:has(.chart-levels) > label { display: block; margin-bottom: 6px; }
+.chart-level-row .chart-setting-color { grid-template-columns: 22px minmax(55px,1fr); }
+.chart-settings-body .chart-line-controls { display: grid; grid-template-columns: minmax(0,2fr) minmax(50px,.7fr) minmax(75px,1fr); gap: 6px; }
+.chart-line-controls .chart-setting-row { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.chart-line-controls legend { grid-column: 1 / -1; }
+.chart-line-preview { grid-column: 1 / -1; display: block; height: 0; margin: 5px 0; border-top: 1px solid currentColor; }
+.chart-level-row .chart-setting-color { display: grid; }
+.chart-level-row .chart-setting-color input[type=text] { width: 100%; min-width: 0; }
+@media (max-width:480px) { .chart-setting-row:has(.chart-timeframes) { display: block; } .chart-line-controls .chart-setting-color input[type=text] { width: 65px; min-width: 0; } }

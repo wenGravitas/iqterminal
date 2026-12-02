@@ -1,3 +1,5 @@
+import { instruments } from '../../src/feed/protocol';
+import { listingId, type Listing } from '../../src/market-identity';
 import { savedPanelRecord } from './footer-actions';
 import { selectTheme } from './footer-actions';
 import { test, expect, type Page, type Locator } from '@playwright/test';
@@ -142,14 +144,22 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   page.on('framenavigated', frame => { if (frame === page.mainFrame()) mainNavigations++; });
   page.on('pageerror', error => errors.push(error.message));
   await watchCanvasText(page);
+  // This scope/restoration test uses explicit catalogue fixtures as well as candle fixtures.
+  const fixtureListings = Object.entries(instruments).map(([key, info]) => {
+    const [venue, product] = key.split(':');
+    const listing = { id: '', ...info, venue, product, name: info.label, status: 'active', sector: 'Crypto' } as Listing;
+    return { ...listing, id: listingId(listing) };
+  });
+  await page.addInitScript(rows => localStorage.setItem('iq.market-catalogue.v1', JSON.stringify([{ source: 'browser-drawing-fixture', state: 'ready', rows }])), fixtureListings);
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   await useDarkTheme(page);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const exposedTools = await panel.locator('[data-drawing-tool]').evaluateAll(buttons => [...new Set(buttons.map(button => (button as HTMLElement).dataset.drawingTool))].filter(Boolean).sort());
-  expect(exposedTools).toEqual(['arrow', 'brush', 'callout', 'date-range', 'fib-retracement', 'horizontal-line', 'horizontal-ray', 'long-position', 'path', 'price-range', 'rectangle', 'short-position', 'text', 'trend-line']);
+  expect(exposedTools).toEqual(['arrow', 'brush', 'callout', 'date-range', 'fib-retracement', 'fixed-range-volume-profile', 'horizontal-line', 'horizontal-ray', 'long-position', 'path', 'price-range', 'rectangle', 'short-position', 'text', 'trend-line']);
 
   await placeHorizontalLine(page, panel);
   let state = await drawingState(page, panel);
@@ -238,8 +248,8 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await expect(defaultSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveValue('solid');
   await expect(defaultSettings.locator('[data-setting-path="text.color"]')).toHaveValue(defaultTheme.lineColor);
   await expect(defaultSettings.locator('[data-setting-path="text.fontSize"]')).toHaveValue('11');
-  await expect(defaultSettings.locator('[data-setting-path="intervals.from"]')).toHaveValue('');
-  await expect(defaultSettings.locator('[data-setting-path="intervals.to"]')).toHaveValue('');
+  await expect(defaultSettings.getByLabel('minutes minimum', { exact: true })).toHaveValue('1');
+  await expect(defaultSettings.getByLabel('Hours', { exact: true })).toBeChecked();
   await expect(defaultSettings.locator('[data-setting-path="props.iqterminalLabelState"]')).toHaveValue('unset');
   await page.screenshot({ path: 'artifacts/drawing-edit-defaults-1366x768.png' });
   expect((await drawingState(page, panel)).drawings).toEqual(beforeDefaultEditor.drawings);
@@ -248,14 +258,15 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
 
   await settingsAction.click();
   const noOpSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
-  await noOpSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await noOpSettings.getByRole('button', { name: 'OK', exact: true }).click();
   expect(await drawingState(page, panel)).toMatchObject({ drawings: beforeDefaultEditor.drawings, canUndo: beforeDefaultEditor.canUndo, canRedo: beforeDefaultEditor.canRedo });
   expect(await page.evaluate(savedPanelRecord, await drawingStorageKey(page, panel))).toBe(beforeDefaultStorage);
 
   await settingsAction.click();
   const widthSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await widthSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await widthSettings.locator('[data-setting-path="style.lineWidth"]').fill('2.5');
-  await widthSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await widthSettings.getByRole('button', { name: 'OK', exact: true }).click();
   const widthEdited = await drawingState(page, panel);
   expect(widthEdited.drawings[0]).toMatchObject({ id: originalId, points: beforeDefaultEditor.drawings[0]?.points, style: { lineWidth: 2.5 } });
   await panel.getByRole('button', { name: 'Undo', exact: true }).click();
@@ -266,16 +277,23 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await settingsAction.click();
   const settings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await expect(settings.locator('[data-setting-path="props.iqterminalLabelState"]')).toBeVisible();
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('custom');
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="props.iqterminalLabel"]').fill('4H Support');
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="props.iqterminalAnalysisInterval"]').selectOption('4h');
-  await settings.locator('[data-setting-path="intervals.from"]').selectOption('1m');
-  await settings.locator('[data-setting-path="intervals.to"]').selectOption('15m');
+  await settings.getByRole('tab', { name: 'Visibility', exact: true }).click();
+  await settings.getByLabel('minutes minimum', { exact: true }).selectOption('1');
+  await settings.getByLabel('minutes maximum', { exact: true }).selectOption('15');
+  await settings.getByLabel('Hours', { exact: true }).uncheck();
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   const lineColor = settings.locator('[data-setting-path="style.color"]');
   await lineColor.evaluate((element: HTMLInputElement) => { element.value = '#26a69a'; });
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="style.lineStyle"]').selectOption('dashed');
   await page.evaluate(() => { (window as any).__watchCanvasTextValues = ['4H Support']; });
-  await settings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await settings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(async () => (await drawingState(page, panel)).drawings[0]?.props?.iqterminalLabel).toBe('4H Support');
   await expect.poll(() => page.evaluate(() => (window as any).__seenCanvasTextValues?.includes('4H Support') ?? false)).toBe(true);
   await expect.poll(async () => (await drawingState(page, panel)).drawings[0]?.visible).toBe(true);
@@ -293,12 +311,13 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   expect(labelPixels.some((entry: any) => entry.color === '#26a69a' && entry.foregroundPixels >= 4)).toBe(true);
   await settingsAction.click();
   const labelColorSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await labelColorSettings.getByRole('tab', { name: 'Text', exact: true }).click();
   await labelColorSettings.locator('[data-setting-path="text.color"]').evaluate((element: HTMLInputElement) => {
     element.value = '#f5f5f5';
     element.dispatchEvent(new Event('input', { bubbles: true }));
     element.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  await labelColorSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await labelColorSettings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(async () => (await drawingState(page, panel)).drawings[0]?.props?.iqterminalLabelTextColorExplicit).toBe(true);
   await expect.poll(() => page.evaluate(() => (window as any).__canvasTextPixels?.some((entry: any) => entry.value === '4H Support' && entry.color === '#f5f5f5' && entry.foregroundPixels >= 4) ?? false)).toBe(true);
   await page.screenshot({ path: 'artifacts/drawing-label-explicit-color-1366x768.png' });
@@ -454,10 +473,13 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   const targetRow = panel.locator(`[data-object-id="${targetObjectId}"]`);
   await objectAction(targetRow, 'settings').click();
   const targetSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await targetSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await targetSettings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('unset');
+  await targetSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await targetSettings.locator('[data-setting-path="props.iqterminalLabel"]').fill('');
+  await targetSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await targetSettings.locator('[data-setting-path="style.color"]').evaluate((element: HTMLInputElement) => { element.value = '#4b5563'; });
-  await targetSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await targetSettings.getByRole('button', { name: 'OK', exact: true }).click();
   expect((await drawingState(page, panel)).drawings.find(item => item.id === targetId)).toMatchObject({ props: { iqterminalLabelState: 'unset', iqterminalLabel: '' }, style: { color: '#4b5563' } });
   await panel.getByRole('button', { name: 'Templates', exact: true }).click();
   await expect(templates.getByLabel('Include label')).not.toBeChecked();
@@ -471,9 +493,11 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await templates.getByRole('button', { name: 'Done', exact: true }).click();
   await objectAction(originalRow, 'settings').click();
   const originalSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await originalSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await originalSettings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('custom');
+  await originalSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await originalSettings.locator('[data-setting-path="props.iqterminalLabel"]').fill('Keep this annotation');
-  await originalSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await originalSettings.getByRole('button', { name: 'OK', exact: true }).click();
   await panel.getByRole('button', { name: 'Templates', exact: true }).click();
   await page.evaluate(({ panelId, drawingId }) => {
     const view = (window as any).__terminal.panels.get(panelId);
@@ -491,10 +515,13 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   }, { panelId, drawingId: targetId });
   await objectAction(targetRow, 'settings').click();
   const updateSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await updateSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await updateSettings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('custom');
+  await updateSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await updateSettings.locator('[data-setting-path="props.iqterminalLabel"]').fill('');
+  await updateSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await updateSettings.locator('[data-setting-path="style.color"]').evaluate((element: HTMLInputElement) => { element.value = '#9aa4af'; });
-  await updateSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await updateSettings.getByRole('button', { name: 'OK', exact: true }).click();
   await page.evaluate(({ panelId, drawingId }) => {
     const view = (window as any).__terminal.panels.get(panelId);
     view.engine.drawings.select(drawingId); view.syncDrawingActions();
@@ -537,14 +564,15 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await page.screenshot({ path: 'artifacts/drawing-objects-1366x768.png' });
 
   // Each chart owns a sidebar and routes its controls to its own drawing document.
+  const originalPanelCount = await page.evaluate(() => (window as any).__terminal.panels.size as number);
   await page.evaluate(() => (window as any).__terminal.addChart({ venue: 'binance', market: 'perpetual', interval: '1m' }));
-  await expect.poll(() => page.evaluate(() => (window as any).__terminal.panels.size)).toBe(3);
+  await expect.poll(() => page.evaluate(() => (window as any).__terminal.panels.size)).toBe(originalPanelCount + 1);
   const secondPerpId = await page.evaluate(() => (window as any).__terminal.stats().panels
     .filter((item: any) => item.series.venue === 'binance' && item.series.market === 'perpetual')[1].id as string);
   const secondPerp = page.locator(`[data-panel-id="${secondPerpId}"]`);
   await page.evaluate(id => (window as any).__terminal.panels.get(id).params.api.setActive(), secondPerpId);
   const secondObjectsPanel = secondPerp.locator('.chart-objects-panel');
-  await expect(page.locator('.candle-panel .chart-objects-panel')).toHaveCount(3);
+  await expect(page.locator('.candle-panel .chart-objects-panel')).toHaveCount(originalPanelCount + 1);
   await expect(secondObjectsPanel.locator('.chart-objects-summary')).toContainText(secondPerpId);
   expect(await secondObjectsPanel.evaluate(panel => panel.closest('.candle-panel')?.getAttribute('data-panel-id'))).toBe(secondPerpId);
   await page.evaluate(() => {
@@ -591,7 +619,7 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await chooseChartMarket(panel, 'Binance · BTCUSDT USD-M Perp');
   await expect.poll(async () => (await drawingState(page, panel)).drawings.length).toBe(3);
   await page.evaluate(() => (window as any).__terminal.feed.send({ type: 'diagnostics' }));
-  await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().feed.subscriptions)).toBe(3);
+  await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().feed.subscriptions)).toBe(originalPanelCount + 1);
   const feedSubscriptions = await page.evaluate(() => (window as any).__terminal.stats().feed.subscriptions);
 
   await panel.getByLabel('Timeframe', { exact: true }).selectOption('1h');
@@ -622,12 +650,13 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await expect(restoredSettings.locator('[data-setting-path="style.lineStyle"]')).toHaveValue('dashed');
   await expect(restoredSettings.locator('[data-setting-path="text.color"]')).toHaveValue('#f5f5f5');
   await expect(restoredSettings.locator('[data-setting-path="text.fontSize"]')).toHaveValue('11');
-  await expect(restoredSettings.locator('[data-setting-path="intervals.from"]')).toHaveValue('1m');
-  await expect(restoredSettings.locator('[data-setting-path="intervals.to"]')).toHaveValue('15m');
+  await expect(restoredSettings.getByLabel('minutes minimum', { exact: true })).toHaveValue('1');
+  await expect(restoredSettings.getByLabel('minutes maximum', { exact: true })).toHaveValue('15');
+  await expect(restoredSettings.getByLabel('Hours', { exact: true })).not.toBeChecked();
   await expect(restoredSettings.locator('[data-setting-path="props.iqterminalLabelState"]')).toHaveValue('custom');
   await expect(restoredSettings.locator('[data-setting-path="props.iqterminalLabel"]')).toHaveValue('');
   await restoredSettings.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => (window as any).__terminal.panels.size)).toBe(3);
+  await expect.poll(() => page.evaluate(() => (window as any).__terminal.panels.size)).toBe(originalPanelCount + 1);
   await selectDrawingTool(reloadedPanel, 'horizontal-line');
   await reloadedPanel.getByRole('button', { name: 'Templates', exact: true }).click();
   const reloadedTemplates = reloadedPanel.getByRole('dialog', { name: 'Drawing settings templates' });
@@ -658,6 +687,7 @@ test('every exposed native drawing tool completes its required anchors', async (
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const magnet = panel.locator('.drawing-sidebar-snap');
@@ -727,10 +757,11 @@ test('every exposed native drawing tool completes its required anchors', async (
   await rectangleSettings.getByRole('button', { name: 'Cancel', exact: true }).click();
   await objectAction(panel.locator(`[data-object-id="${nativeIds['fib-retracement']}"]`), 'settings').click();
   const fibSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await fibSettings.getByRole('tab', { name: 'Levels', exact: true }).click();
   await expect(fibSettings.locator('[data-setting-path="style.levels"]')).toBeVisible();
   await expect(fibSettings.locator('[data-setting-path="style.fill"]')).toBeChecked();
   await expect(fibSettings.locator('[data-setting-path="style.fillOpacity"]')).toHaveValue('0.06');
-  const fibLevels = JSON.parse(await fibSettings.locator('[data-setting-path="style.levels"]').inputValue());
+  const fibLevels = await fibSettings.locator('.chart-level-row').evaluateAll(rows => rows.map(row => ({ ratio: Number(row.querySelector<HTMLInputElement>('input[type=number]')!.value), color: row.querySelector<HTMLInputElement>('.chart-setting-color input[type=text]')!.value })));
   expect(fibLevels).toHaveLength(7);
   expect(fibLevels).toContainEqual({ ratio: 0.618, color: '#578b80' });
   await expect(fibSettings.locator('[data-setting-path="style.lineWidth"]')).toHaveValue('1');
@@ -738,7 +769,7 @@ test('every exposed native drawing tool completes its required anchors', async (
   await expect.poll(() => page.evaluate(() => (window as any).__fibCaptions ?? [])).toContain('61.80%');
   expect(await page.evaluate(() => (window as any).__fibCaptions.filter((text: string) => text.startsWith('61.80%')))).toEqual(['61.80%']);
   await fibSettings.getByLabel('Golden zone (61.8–65%)', { exact: true }).check();
-  await fibSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await fibSettings.getByRole('button', { name: 'OK', exact: true }).click();
   expect((await drawingState(page, panel)).drawings.find(drawing => drawing.tool === 'fib-retracement')?.props?.showGoldenZone).toBe(true);
   await objectAction(panel.locator(`[data-object-id="${nativeIds['fib-retracement']}"]`), 'settings').click();
   await expect(fibSettings.getByLabel('Golden zone (61.8–65%)', { exact: true })).toBeChecked();
@@ -817,6 +848,7 @@ test('text templates use an included label as native text content and preserve o
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const stage = panel.locator('.chart-stage');
@@ -850,11 +882,14 @@ test('text templates use an included label as native text content and preserve o
   const sourceObjectId = await objectIdFor(sourceId);
   await objectAction(panel.locator(`[data-object-id="${sourceObjectId}"]`), 'settings').click();
   const sourceSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await sourceSettings.getByRole('tab', { name: 'Text', exact: true }).click();
   await sourceSettings.locator('[data-setting-path="text.value"]').fill('Native source text');
+  await sourceSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await sourceSettings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('custom');
+  await sourceSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await sourceSettings.locator('[data-setting-path="props.iqterminalLabel"]').fill('Template note');
   await page.evaluate(() => { (window as any).__watchCanvasTextValues = ['Template note']; });
-  await sourceSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await sourceSettings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(async () => (await drawingState(page, panel)).drawings.find(item => item.id === sourceId)?.text?.value).toBe('Native source text');
 
   await page.evaluate(({ panelId, drawingId }) => {
@@ -880,10 +915,13 @@ test('text templates use an included label as native text content and preserve o
   expect(targetObjectId).toBeTruthy();
   await objectAction(panel.locator(`[data-object-id="${targetObjectId}"]`), 'settings').click();
   const targetSettings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await targetSettings.getByRole('tab', { name: 'Text', exact: true }).click();
   await targetSettings.locator('[data-setting-path="text.value"]').fill('Keep target text');
+  await targetSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await targetSettings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('custom');
+  await targetSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await targetSettings.locator('[data-setting-path="props.iqterminalLabel"]').fill('Existing label');
-  await targetSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await targetSettings.getByRole('button', { name: 'OK', exact: true }).click();
   await page.evaluate(({ panelId, drawingId }) => {
     const view = (window as any).__terminal.panels.get(panelId);
     view.engine.drawings.select(drawingId); view.syncDrawingActions();
@@ -912,6 +950,7 @@ test('Callout placement, native text templates, history, and saved coordinates',
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   await useDarkTheme(page);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const sidebar = panel.locator('.drawing-sidebar');
@@ -969,10 +1008,13 @@ test('Callout placement, native text templates, history, and saved coordinates',
   await objectAction(row, 'settings').click();
   let settings = panel.getByRole('dialog', { name: 'Drawing settings' });
   await expect(settings.locator('[data-setting-path="text.value"]')).toHaveValue('Note');
+  await settings.getByRole('tab', { name: 'Text', exact: true }).click();
   await settings.locator('[data-setting-path="text.value"]').fill('Quarterly results');
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('custom');
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="props.iqterminalLabel"]').fill('Earnings callout');
-  await settings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await settings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(async () => (await drawingState(page, panel)).drawings[0]?.text?.value).toBe('Quarterly results');
 
   await objectAction(row, 'settings').click();
@@ -1024,10 +1066,13 @@ test('Callout placement, native text templates, history, and saved coordinates',
 
   await objectAction(targetRow, 'settings').click();
   settings = panel.getByRole('dialog', { name: 'Drawing settings' });
+  await settings.getByRole('tab', { name: 'Text', exact: true }).click();
   await settings.locator('[data-setting-path="text.value"]').fill('Keep this text');
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="props.iqterminalLabelState"]').selectOption('custom');
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="props.iqterminalLabel"]').fill('Target label');
-  await settings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await settings.getByRole('button', { name: 'OK', exact: true }).click();
   await page.evaluate(({ panelId, drawingId }) => {
     const view = (window as any).__terminal.panels.get(panelId);
     view.engine.drawings.select(drawingId);
@@ -1071,6 +1116,7 @@ test('template storage corruption stays intact while the session catalog remains
   await page.reload();
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   await placeHorizontalLine(page, panel, 5);
   await panel.getByRole('button', { name: 'Templates', exact: true }).click();
   const templates = panel.getByRole('dialog', { name: 'Drawing settings templates' });
@@ -1097,6 +1143,7 @@ test('drawing document write failure keeps session drawings and leaves the separ
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   await placeHorizontalLine(page, panel, 6);
   await expect.poll(async () => (await drawingState(page, panel)).drawings.length).toBe(1);
   await expect.poll(() => warnings.some(message => message.includes('[drawings] write failed') && message.includes('drawing quota denied'))).toBe(true);
@@ -1116,6 +1163,7 @@ test('corrupt drawing document stays untouched while another valid local catalog
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   await placeHorizontalLine(page, panel, 4);
   await panel.getByRole('button', { name: 'Templates', exact: true }).click();
   const templates = panel.getByRole('dialog', { name: 'Drawing settings templates' });
@@ -1170,6 +1218,7 @@ test('Footprint and Heatmap appear once in IQ Objects and accept a drawing overl
     self.WebSocket = new Proxy(Base, { construct(target, args) { return String(args[0]).includes('@aggTrade') ? new Socket() : Reflect.construct(target, args); } }) as any;
   });
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   await addIndicator(panel, 'Footprint');
   await addIndicator(panel, 'Order-book Heatmap');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].footprint.bars)).toBeGreaterThan(0);
@@ -1209,6 +1258,7 @@ test('Level Watch Objects visibility, instrument guard and picking disarm drawin
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const watchButton = panel.getByRole('button', { name: 'Watch level', exact: true });
@@ -1245,6 +1295,7 @@ test('horizontal and vertical measures in Positions support placement, history a
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
   const panelId = (await panel.getAttribute('data-panel-id'))!;
   for (const [index, tool] of ['date-range', 'price-range'].entries()) {
     await selectDrawingTool(panel, tool);
@@ -1283,6 +1334,7 @@ for (const dpr of [1, 2]) test.describe(`collapsed measure picking at DPR ${dpr}
     await page.goto('/?fixture=1&fixtureTime=now');
     await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
     const panel = page.locator('.candle-panel').first();
+  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
     const panelId = (await panel.getAttribute('data-panel-id'))!;
     const targets = await page.evaluate(id => {
       const engine = (window as any).__terminal.panels.get(id).engine, chart = engine.chart;
@@ -1300,7 +1352,7 @@ for (const dpr of [1, 2]) test.describe(`collapsed measure picking at DPR ${dpr}
       await page.evaluate(id => (window as any).__terminal.panels.get(id).engine.drawings.select(null), panelId);
       await panel.locator('.chart-stage').click({ button: 'right', position: { x: target.x, y: target.y } });
       await expect(menu).toBeVisible();
-      await expect(menu.getByRole('menuitem')).toHaveText(['Delete', 'Clone', 'Settings', 'Quick journal capture', 'Capture and annotate', 'Open journal']);
+      await expect(menu.getByRole('menuitem')).toHaveText(['Delete', 'Clone', 'Settings', 'Copy chart image', 'Add to journal…', 'Download PNG']);
       await menu.getByRole('menuitem', { name: 'Settings', exact: true }).click();
       const settings = panel.getByRole('dialog', { name: 'Drawing settings', exact: true });
       await expect(settings.locator('.drawing-settings-title')).toHaveText(`${target.tool} settings`);

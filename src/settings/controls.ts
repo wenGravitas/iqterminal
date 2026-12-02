@@ -7,7 +7,7 @@ export function colorControl(value: unknown, label: string, changed: () => void)
   const recent = document.createElement('select'); recent.setAttribute('aria-label', `${label} recent colours`); recent.add(new Option('Recent', ''));
   for (const color of recentColors) recent.add(new Option(color, color));
   const write = (next: unknown) => { hex.value = String(next ?? ''); const raw = hex.value.replace('#', ''); picker.value = /^([\da-f]{6}|[\da-f]{8})$/i.test(raw) ? '#' + raw.slice(0, 6) : /^[\da-f]{3,4}$/i.test(raw) ? '#' + [...raw.slice(0, 3)].map(c => c + c).join('') : '#000000'; };
-  const remember = () => { if (/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(hex.value)) { const old = recentColors.indexOf(hex.value); if (old >= 0) recentColors.splice(old, 1); recentColors.unshift(hex.value); recentColors.length = Math.min(recentColors.length, 12); } };
+  const remember = () => { if (/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(hex.value)) { const old = recentColors.indexOf(hex.value); if (old >= 0) recentColors.splice(old, 1); recentColors.unshift(hex.value); recentColors.length = Math.min(recentColors.length, 12); recent.replaceChildren(new Option('Recent', ''), ...recentColors.map(color => new Option(color, color))); } };
   picker.addEventListener('input', () => { hex.value = picker.value; changed(); });
   picker.addEventListener('change', remember);
   hex.addEventListener('input', () => { write(hex.value); changed(); }); hex.addEventListener('change', remember);

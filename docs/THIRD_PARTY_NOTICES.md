@@ -25,3 +25,5 @@ not the reference's traded-volume ranking.
 
 Copyright (c) 2026 Karl. MIT license; the full license is distributed in
 `public/licenses/liquiditymapperfast-MIT.txt`.
+
+The existing `patches/openalgo-charts@2.6.0.patch` also adds an optional, pure drawing visibility callback to `DrawingControllerOptions` and its normalized runtime options. IQ uses it to supplement native interval checks for independent timeframe groups in rendering and hit testing. The pinned version, upstream license and NOTICE are retained.

@@ -14,7 +14,7 @@ export interface SettingsControl {
 export interface ChartSettingField {
   key: string; label: string; tab: SettingsTab; section?: string;
   kind: 'boolean' | 'number' | 'text' | 'textarea' | 'color' | 'select' | 'multiselect' | 'custom';
-  defaultValue?: unknown; impact: SettingsImpact;
+  defaultValue?: unknown; allowEmpty?: boolean; impact: SettingsImpact;
   min?: number; max?: number; step?: number; integer?: boolean; maxLength?: number;
   options?: readonly SettingsOption[]; tooltip?: string;
   visible?: (values: Readonly<SettingsValues>) => boolean;
@@ -42,7 +42,7 @@ export function validateSettingsFields(fields: readonly ChartSettingField[], val
       || field.integer && !Number.isInteger(value) || field.min !== undefined && value < field.min
       || field.max !== undefined && value > field.max)) error = `Enter ${field.label.toLowerCase()} within the allowed range.`;
     if (field.kind === 'boolean' && typeof value !== 'boolean') error = `${field.label} must be on or off.`;
-    if (field.kind === 'color' && (typeof value !== 'string' || !/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(value))) error = `${field.label} must be a HEX colour.`;
+    if (field.kind === 'color' && !(field.allowEmpty && value === '') && (typeof value !== 'string' || !/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(value))) error = `${field.label} must be a HEX colour.`;
     if (['text', 'textarea'].includes(field.kind) && (typeof value !== 'string' || value.length > (field.maxLength ?? 4096))) error = `${field.label} is too long.`;
     if (field.kind === 'select' && !field.options?.some(option => option.value === value)) error = `Choose a supported ${field.label.toLowerCase()}.`;
     if (field.kind === 'multiselect' && (!Array.isArray(value) || value.some(item => !field.options?.some(option => option.value === item)))) error = `Choose supported ${field.label.toLowerCase()}.`;

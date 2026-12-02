@@ -74,7 +74,7 @@ import { DEFAULT_ORDER_WALLS_SETTINGS, orderWallMarket, orderWallsSettings, reso
 import { OrderWallsControls } from './order-walls-controls';
 import { duration } from './feed/protocol';
 import type { Bar, ChartObjectSnapshot, ContextMenuEvent, CrosshairMoveEvent, IndicatorApi, PriceScale } from 'openalgo-charts';
-import { coerceSettingValue, drawingSettingsSchema, keyToDrawingAction, matchDrawingShortcut, registeredDrawingTools, type Drawing, type DrawingEvent, type DrawingInput, type DrawingPatch, type MagnetMode, type SettingsField, type SettingsSchema } from 'openalgo-charts/draw';
+import { drawingSettingsSchema, keyToDrawingAction, matchDrawingShortcut, registeredDrawingTools, type Drawing, type DrawingEvent, type DrawingInput, type DrawingPatch, type MagnetMode } from 'openalgo-charts/draw';
 import type { FootprintCellStyle, FootprintDisplayMode, FootprintHover } from 'openalgo-charts/profile';
 import type { IDockviewPanelProps, IContentRenderer } from 'dockview-core';
 import { FeedClient } from './feed/client';
@@ -93,7 +93,7 @@ import { HyperliquidTradingChartOverlay } from './trading/chart-overlay';
 import { MAX_STUDIES_PER_CHART, ScriptStudyHost, validStudyPins, type ScriptInputView, type StudyPin } from './scripts/host';
 import type { ScriptLibrary, ScriptRecord } from './scripts/library';
 import { makeInputControl, readInputSettings } from './scripts/input-controls';
-import { captureDrawingSettings, drawingDisplayName, drawingSettingsPatch, initialDrawingMetadata, IQ_DRAWING_META_VERSION, iqDrawingSettingsSchema, sameDrawingSetting } from './chart/drawing-settings';
+import { drawingDisplayName, drawingSettingsPatch, initialDrawingMetadata, IQ_DRAWING_META_VERSION } from './chart/drawing-settings';
 import { captureIQDrawingTemplateSettings, createLocalStorageDrawingTemplateStorage, createMemoryDrawingTemplateStorage, IQDrawingTemplateRepository, type IQDrawingTemplateCatalog, type IQDrawingTemplateRecord } from './chart/drawing-templates';
 import {
   applyObjectTreeFolderVisibility, clearObjectTreeDrawingName, createEmptyObjectTree, createLocalStorageObjectTreeStorage, createMemoryObjectTreeStorage, createObjectTreeFolder,
@@ -435,13 +435,6 @@ export class CandlePanel implements IContentRenderer {
   private readonly drawingSidebarId = ++nextDrawingSidebarId;
   private sharedSettings?: ChartSettingsDialog;
   private readonly settingsPreviews = new Map<string, SettingsValues>();
-  private drawingDialog = document.createElement('dialog');
-  private drawingForm = document.createElement('form');
-  private drawingFields = document.createElement('div');
-  private drawingStatus = document.createElement('div');
-  private drawingTarget = '';
-  private drawingSchema?: SettingsSchema;
-  private drawingSettingsBaseline: Record<string, unknown> = {};
   private templatesDialog = document.createElement('dialog');
   private templatesName = document.createElement('input');
   private templatesIncludeLabel = document.createElement('input');
@@ -740,7 +733,7 @@ export class CandlePanel implements IContentRenderer {
     this.buildDrawingDialogs();
     this.chartFrame.append(this.chart);
     this.chartWorkspace.append(this.drawingSidebar, this.chartFrame, this.objectsPanel, this.chartSidebar, this.drawingSidebarMenuLayer);
-    this.element.append(this.toolbarWrap, this.depthNotice, this.chartWorkspace, this.chartFooter, this.picker, this.settingsDialog, this.footprintDialog, this.heatmapControls.dialog, this.netPositioningControls.dialog, this.vwapControls.dialog, this.orderWallsControls.dialog, this.compositionControls.dialog, this.placementControls.dialog, this.chartSettingsDialog, this.drawingDialog, this.templatesDialog);
+    this.element.append(this.toolbarWrap, this.depthNotice, this.chartWorkspace, this.chartFooter, this.picker, this.settingsDialog, this.footprintDialog, this.heatmapControls.dialog, this.netPositioningControls.dialog, this.vwapControls.dialog, this.orderWallsControls.dialog, this.compositionControls.dialog, this.placementControls.dialog, this.chartSettingsDialog, this.templatesDialog);
   }
 
   private sidebarButton(label: string, title: string, iconName: string, extraClass = '') {
@@ -1006,13 +999,6 @@ export class CandlePanel implements IContentRenderer {
     }, options);
     this.footprintDialog.addEventListener('cancel', event => { if (this.footprintBusy) event.preventDefault(); }, options);
     this.footprintForm.addEventListener('submit', event => { event.preventDefault(); this.applyFootprintSettings(); }, options);
-    this.drawingDialog.addEventListener('click', event => {
-      if (event.target === this.drawingDialog) { this.drawingDialog.close(); return; }
-      const action = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-dialog-action]')?.dataset.dialogAction;
-      if (action === 'close-drawing-settings') this.drawingDialog.close();
-      else if (action === 'apply-drawing-settings') this.applyDrawingSettingsFromDialog();
-    }, options);
-    this.drawingForm.addEventListener('submit', event => { event.preventDefault(); this.applyDrawingSettingsFromDialog(); }, options);
     this.templatesDialog.addEventListener('click', event => {
       if (event.target === this.templatesDialog) { this.templatesDialog.close(); return; }
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-dialog-action],button[data-template-action]');
@@ -1022,7 +1008,6 @@ export class CandlePanel implements IContentRenderer {
       else if (button.dataset.dialogAction === 'save-drawing-template') void this.saveDrawingTemplate();
       else if (button.dataset.templateAction) void this.templateAction(button.dataset.templateAction, button.dataset.templateId ?? '');
     }, options);
-    this.drawingDialog.addEventListener('cancel', () => {}, options);
     this.templatesDialog.addEventListener('cancel', () => {}, options);
     this.chart.addEventListener('dblclick', event => { if (!(event.target as HTMLElement).closest('.active-indicators')) this.returnToPresent(); }, options);
     this.chart.addEventListener('dblclick',event=>{
@@ -1399,19 +1384,6 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private buildDrawingDialogs() {
-    this.drawingDialog.className = 'indicator-settings drawing-settings-dialog';
-    this.drawingDialog.setAttribute('aria-label', 'Drawing settings');
-    this.drawingForm.className = 'indicator-settings-form'; this.drawingForm.noValidate = true;
-    const header = document.createElement('header');
-    const title = document.createElement('h2'); title.className = 'drawing-settings-title'; title.textContent = 'Drawing settings';
-    header.append(title, this.dialogButton('Close', 'close-drawing-settings'));
-    this.drawingFields.className = 'indicator-settings-fields';
-    this.drawingStatus.className = 'dialog-status'; this.drawingStatus.setAttribute('role', 'status');
-    const footer = document.createElement('footer');
-    footer.append(this.dialogButton('Cancel', 'close-drawing-settings'), this.dialogButton('Apply', 'apply-drawing-settings', true));
-    this.drawingForm.append(header, this.drawingFields, this.drawingStatus, footer);
-    this.drawingDialog.append(this.drawingForm);
-
     this.templatesDialog.className = 'indicator-picker drawing-templates-dialog';
     this.templatesDialog.setAttribute('aria-label', 'Drawing settings templates');
     const templateHeader = document.createElement('header');
@@ -2694,96 +2666,7 @@ export class CandlePanel implements IContentRenderer {
     const draw = this.engine?.drawings;
     const drawing = id ? draw?.get(id) : draw?.get(draw.selected() ?? '');
     if (!drawing) return;
-    if (drawing.tool === 'horizontal-line') { void this.openSharedDrawingSettings(drawing); return; }
-    this.drawingTarget = drawing.id;
-    this.drawingSchema = iqDrawingSettingsSchema(drawing.tool);
-    this.drawingFields.replaceChildren();
-    const theme = this.engine?.chart.theme();
-    const values = captureDrawingSettings(drawing, this.drawingSchema, theme);
-    this.drawingSettingsBaseline = { ...values };
-    for (const field of this.drawingSchema.fields) {
-      const row = document.createElement('label'); row.className = 'indicator-setting-field';
-      const label = document.createElement('span'); label.textContent = field.label;
-      const control = this.drawingSettingControl(field, values[field.path]);
-      control.dataset.settingPath = field.path;
-      if (field.path === 'text.color') {
-        const markExplicit = () => { control.dataset.userEdited = 'true'; };
-        control.addEventListener('input', markExplicit);
-        control.addEventListener('change', markExplicit);
-      }
-      row.append(label, control); this.drawingFields.append(row);
-    }
-    const title = this.drawingDialog.querySelector('.drawing-settings-title');
-    if (title) title.textContent = `${drawing.tool} settings`;
-    this.drawingStatus.textContent = 'Settings apply to this drawing and are one undo step.';
-    if (!this.drawingDialog.open) this.drawingDialog.showModal();
-  }
-
-  private drawingSettingControl(field: SettingsField, value: unknown): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement {
-    if (field.kind === 'boolean') { const input = document.createElement('input'); input.type = 'checkbox'; input.checked = value === true; return input; }
-    if (field.kind === 'interval' || field.kind === 'select' || field.kind === 'lineStyle') {
-      const select = document.createElement('select');
-      if (field.kind === 'interval') {
-        select.add(new Option('Any interval', ''));
-        for (const interval of intervals) select.add(new Option(interval, interval));
-      } else {
-        for (const option of field.options ?? []) select.add(new Option(option.label, option.value));
-        if (!field.options?.length && field.kind === 'lineStyle') for (const [id, label] of [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']]) select.add(new Option(label, id));
-      }
-      select.value = typeof value === 'string' ? value : String(field.defaultValue ?? ''); return select;
-    }
-    if (field.kind === 'levels') {
-      const textarea = document.createElement('textarea'); textarea.rows = 5; textarea.value = JSON.stringify(value ?? [], null, 2); return textarea;
-    }
-    if (field.kind === 'text' && field.path === 'text.value') {
-      const textarea = document.createElement('textarea'); textarea.rows = 3; textarea.value = value === undefined || value === null ? String(field.defaultValue ?? '') : String(value); return textarea;
-    }
-    const input = document.createElement('input');
-    if (field.kind === 'color' && typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)) input.type = 'color';
-    else if (field.kind === 'number' || field.kind === 'opacity') { input.type = 'number'; input.min = String(field.min ?? (field.kind === 'opacity' ? 0 : -1_000_000)); input.max = String(field.max ?? (field.kind === 'opacity' ? 1 : 1_000_000)); input.step = String(field.step ?? 'any'); }
-    else input.type = 'text';
-    input.value = value === undefined || value === null ? String(field.defaultValue ?? '') : String(value);
-    return input;
-  }
-
-  private applyDrawingSettingsFromDialog() {
-    const draw = this.engine?.drawings; const drawing = draw?.get(this.drawingTarget); const schema = this.drawingSchema;
-    if (!draw || !drawing || !schema) { this.drawingDialog.close(); return; }
-    const values: Record<string, unknown> = {};
-    for (const control of this.drawingFields.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-setting-path]')) {
-      const field = schema.fields.find(item => item.path === control.dataset.settingPath);
-      if (!field) continue;
-      let value: unknown;
-      if (field.kind === 'boolean') value = (control as HTMLInputElement).checked;
-      else if (field.kind === 'levels') {
-        try { value = JSON.parse(control.value); } catch { this.drawingStatus.textContent = `${field.label} must be valid JSON.`; control.focus(); return; }
-      } else value = control.value;
-      const comparable = coerceSettingValue(field, value);
-      if (!sameDrawingSetting(comparable, this.drawingSettingsBaseline[field.path])) values[field.path] = value;
-    }
-    // The native interval patch replaces both bounds, so carry the untouched
-    // bound through when either endpoint changes.
-    if ('intervals.from' in values || 'intervals.to' in values) {
-      for (const path of ['intervals.from', 'intervals.to']) {
-        const control = this.drawingFields.querySelector<HTMLSelectElement>(`[data-setting-path="${path}"]`);
-        if (control) values[path] = control.value;
-      }
-    }
-    const textColorControl = this.drawingFields.querySelector<HTMLElement>('[data-setting-path="text.color"]');
-    const textColorEdited = textColorControl?.dataset.userEdited === 'true';
-    if (textColorEdited && drawing.props?.iqterminalLabelTextColorExplicit !== true && !('text.color' in values)) {
-      const control = textColorControl as HTMLInputElement | null;
-      if (control) values['text.color'] = control.value;
-    }
-    const markTextColorExplicit = textColorEdited && drawing.props?.iqterminalLabelTextColorExplicit !== true;
-    if (!Object.keys(values).length && !markTextColorExplicit) {
-      this.drawingDialog.close();
-      return;
-    }
-    const patch = drawingSettingsPatch(drawing, values, schema, { textColorExplicit: markTextColorExplicit ? true : undefined });
-    if (draw.update(drawing.id, patch)) {
-      this.engine?.objects.refresh(); this.drawingDialog.close(); this.syncDrawingActions();
-    } else this.drawingStatus.textContent = 'This drawing cannot be edited in its current state.';
+    void this.openSharedDrawingSettings(drawing);
   }
 
   private openDrawingTemplates() {
@@ -2892,6 +2775,7 @@ export class CandlePanel implements IContentRenderer {
         iqterminal: { version: 1 },
         ...(template.label.present ? { iqterminalLabelState: 'custom', iqterminalLabel: template.label.value } : {}),
         iqterminalLabelTextColorExplicit: template.textColorExplicit,
+        iqterminalTimeframes: template.visibility.timeframes ?? null,
         iqterminalAnalysisInterval: template.analysisInterval ?? placementInterval ?? '',
       },
     };
@@ -3085,7 +2969,7 @@ export class CandlePanel implements IContentRenderer {
   private async openSharedDrawingSettings(drawing: Drawing) {
     const [{ drawingSettingsAdapter, previewDrawing }, dialog] = await Promise.all([import('./settings/drawing-adapter'), this.settingsDialogOwner()]);
     const draw = this.engine?.drawings; if (!dialog || !draw || !draw.get(drawing.id) || this.dead) return;
-    const adapter = drawingSettingsAdapter(drawing, this.engine?.chart.theme());
+    const adapter = drawingSettingsAdapter(drawing, this.engine?.chart.theme(), this.selection.interval);
     const preview = (values: SettingsValues) => { const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key])); draw.setLinkedPreview(drawing.id, previewDrawing(drawing, adapter.patch(values, keys))); };
     dialog.open({ title: `${drawing.tool} settings`, ariaLabel: 'Drawing settings', className: 'drawing-settings-dialog', fields: adapter.fields, values: adapter.values, defaults: adapter.defaults,
       preview, cancel: () => draw.setLinkedPreview(drawing.id, null),
@@ -3093,6 +2977,12 @@ export class CandlePanel implements IContentRenderer {
       help: 'Preview is temporary. OK records one drawing undo step. Cancel restores the original drawing.',
       actions: this.templateRepository ? [
         ...(this.templateCatalog?.templates.filter(item => item.tool === drawing.tool) ?? []).map(template => ({ id: template.id, label: `${template.favorite ? '★ ' : ''}${template.name}`, run: () => drawingSettingsAdapter(previewDrawing(drawing, this.drawingTemplatePatch(drawing, template)), this.engine?.chart.theme()).values })),
+        { id: 'save-template', label: 'Save as new template…', run: values => {
+          const name = window.prompt('Drawing template name'); if (!name?.trim()) return;
+          const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key]));
+          const snapshot = captureIQDrawingTemplateSettings(previewDrawing(drawing, adapter.patch(values, keys))); snapshot.label = { present: false, value: '' };
+          this.templateCatalog = this.templateRepository!.saveTemplate(name.trim(), drawing.tool, snapshot);
+        } },
         { id: 'save-default', label: 'Save as user default', run: values => {
           const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key]));
           const snapshot = captureIQDrawingTemplateSettings(previewDrawing(drawing, adapter.patch(values, keys))); snapshot.label = { present: false, value: '' };
@@ -6328,7 +6218,6 @@ export class CandlePanel implements IContentRenderer {
     if (this.footprintDialog.open) this.footprintDialog.close();
     if (this.chartSettingsDialog.open) this.chartSettingsDialog.close();
     this.sharedSettings?.dispose(); this.sharedSettings = undefined; this.settingsPreviews.clear();
-    if (this.drawingDialog.open) this.drawingDialog.close();
     if (this.templatesDialog.open) this.templatesDialog.close();
     this.templateUnsubscribe?.(); this.templateUnsubscribe = undefined;
     this.releaseWatchObjects?.(); this.releaseWatchObjects = undefined;

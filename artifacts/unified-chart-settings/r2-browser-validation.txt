@@ -1,0 +1,24 @@
+
+Running 16 tests using 1 worker
+
+(node:1068196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/browser/drawing-label-interaction.spec.ts:5:1 › offscreen positioning labels select, multi-select, open properties and delete through native drawing actions (3.0s)
+Canvas label pixel records: [{"value":"4H Support","x":4,"y":352.9999999999986,"width":62.2509765625,"font":"11px ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif","color":"#26a69a","canvas":[1002,802],"transform":[1,1,0,0],"scan":[2,340,71,24],"colorPixels":245,"foregroundPixels":123,"nonBackgroundPixels":235},{"value":"4H Support","x":4,"y":352.9999999999986,"width":62.2509765625,"font":"11px ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif","color":"#26a69a","canvas":[1002,802],"transform":[1,1,0,0],"scan":[2,340,71,24],"colorPixels":245,"foregroundPixels":123,"nonBackgroundPixels":235},{"value":"4H Support","x":4,"y":352.9999999999986,"width":62.2509765625,"font":"11px ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif","color":"#26a69a","canvas":[1002,802],"transform":[1,1,0,0],"scan":[2,340,71,24],"colorPixels":241,"foregroundPixels":122,"nonBackgroundPixels":235}]
+  ✓   2 tests/browser/drawing-tools.spec.ts:140:1 › native drawing placement, IQ settings, templates and instrument scope use one-step history (19.8s)
+  ✓   3 tests/browser/drawing-tools.spec.ts:675:1 › every exposed native drawing tool completes its required anchors (9.4s)
+  ✓   4 tests/browser/drawing-tools.spec.ts:845:1 › text templates use an included label as native text content and preserve omitted content (4.6s)
+  ✓   5 tests/browser/drawing-tools.spec.ts:946:1 › Callout placement, native text templates, history, and saved coordinates (6.8s)
+  ✓   6 tests/browser/drawing-tools.spec.ts:1111:1 › template storage corruption stays intact while the session catalog remains usable (3.2s)
+  ✓   7 tests/browser/drawing-tools.spec.ts:1133:1 › drawing document write failure keeps session drawings and leaves the separate template catalog writable (3.1s)
+  ✓   8 tests/browser/drawing-tools.spec.ts:1162:1 › corrupt drawing document stays untouched while another valid local catalog remains readable (4.2s)
+  ✓   9 tests/browser/drawing-tools.spec.ts:1291:1 › horizontal and vertical measures in Positions support placement, history and reload (5.0s)
+  ✓  10 tests/browser/drawing-tools.spec.ts:1333:3 › collapsed measure picking at DPR 1 › right-clicks hit the visible fallback spans without selecting their anchors (3.2s)
+  ✓  11 tests/browser/drawing-tools.spec.ts:1333:3 › collapsed measure picking at DPR 2 › right-clicks hit the visible fallback spans without selecting their anchors (2.9s)
+  ✓  12 tests/browser/lazy-settings.spec.ts:4:1 › optional settings construct on first open and keep current data/status (4.7s)
+  ✓  13 tests/browser/unified-settings-dialog.spec.ts:3:1 › drawing preview cancels and confirmation records one undo (2.1s)
+  ✓  14 tests/browser/unified-settings-dialog.spec.ts:20:1 › indicator drafts validate and cancel without persisting (2.9s)
+  ✓  15 tests/browser/unified-settings-drawings.spec.ts:2:1 › all exposed drawing adapters preserve geometry; independent timeframe groups persist (6.7s)
+  ✓  16 tests/browser/unified-settings-drawings.spec.ts:30:1 › coordinates and Fibonacci levels edit transactionally in a responsive dialog (2.6s)
+
+  16 passed (1.5m)
