@@ -1,0 +1,97 @@
+{
+  "kind": "Explicit fixture; worker-protocol instrumentation, not real venue history throughput",
+  "samples": [
+    {
+      "id": "native.order-walls",
+      "interactionMs": 195,
+      "commands": {},
+      "subscriptions": {
+        "candles": 1,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "historicalRequests": 0
+    },
+    {
+      "id": "native.orderbook-heatmap",
+      "interactionMs": 215,
+      "commands": {},
+      "subscriptions": {
+        "candles": 1,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "historicalRequests": 0
+    },
+    {
+      "id": "native.liquidation-map",
+      "interactionMs": 276,
+      "commands": {
+        "heatmap-ack": 1
+      },
+      "subscriptions": {
+        "candles": 1,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "historicalRequests": 0
+    },
+    {
+      "id": "native.tpo",
+      "interactionMs": 333,
+      "commands": {
+        "heatmap-ack": 2
+      },
+      "subscriptions": {
+        "candles": 1,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "historicalRequests": 0
+    },
+    {
+      "id": "native.footprint-totals",
+      "interactionMs": 265,
+      "commands": {
+        "heatmap-ack": 1
+      },
+      "subscriptions": {
+        "candles": 1,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 1
+      },
+      "historicalRequests": 0
+    },
+    {
+      "id": "native.trade-bubbles",
+      "interactionMs": 251,
+      "commands": {
+        "heatmap-ack": 1
+      },
+      "subscriptions": {
+        "candles": 1,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 1
+      },
+      "historicalRequests": 0
+    }
+  ]
+}

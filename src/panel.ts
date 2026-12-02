@@ -64,7 +64,7 @@ import { TradeBubblesView } from './trade-bubbles/view';
 import type { TradeTickerTierSource } from './trade-bubbles/controls';
 import type { TpoNakedLevel, TpoSession } from './indicators/tpo-engine';
 import { heatmapSettings, heatmapKey, type HeatmapSettings, type HeatmapStatus } from './feed/heatmap-model';
-import { DEFAULT_ORDER_WALLS_SETTINGS, orderWallMarket, orderWallsSettings, resolveAutoOrderWallPriceWidth, type OrderWallHit, type OrderWallStatus, type OrderWallsSettings } from './feed/order-walls';
+import { DEFAULT_ORDER_WALLS_SETTINGS, orderWallDataSettingsKey, orderWallMarket, orderWallsSettings, resolveAutoOrderWallPriceWidth, type OrderWallHit, type OrderWallStatus, type OrderWallsSettings } from './feed/order-walls';
 import { OrderWallsControls } from './order-walls-controls';
 import { duration } from './feed/protocol';
 import type { Bar, ChartObjectSnapshot, ContextMenuEvent, CrosshairMoveEvent, IndicatorApi, PriceScale } from 'openalgo-charts';
@@ -1384,6 +1384,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private removeIndicatorObject(definitionId: string) {
+    this.clearIndicatorTemplateHistory();
     const instance = this.nativeIndicator(definitionId); if (!instance) return;
     this.cancelIndicatorTooltip(); this.indicatorTitleHints.clear();
     this.selection = config({ ...this.selection, ...(definitionId === FOOTPRINT_ID ? { type: 'candle' as const } : {}), indicators: this.selection.indicators.filter(item => item.instanceId !== instance.instanceId) });
@@ -1391,6 +1392,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private removeIndicatorInstance(instanceId: string) {
+    this.clearIndicatorTemplateHistory();
     const instance = this.selection.indicators.find(item => item.instanceId === instanceId); if (!instance) return;
     this.cancelIndicatorTooltip(); this.indicatorTitleHints.clear();
     if (instance.script) {
@@ -2823,6 +2825,10 @@ export class CandlePanel implements IContentRenderer {
     ], help: 'Replaces indicators on this chart. Drawings, trading state, other charts and workspace layout are not captured.', commit: values => { this.indicatorTemplates().save(String(values.name), { collection: this.captureIndicatorTemplate({ market: values.market === true, interval: values.interval === true, chartType: values.chartType === true }) }); } });
   }
 
+  private clearIndicatorTemplateHistory() {
+    if (!this.applyingIndicatorTemplate) { this.indicatorTemplateUndo = []; this.indicatorTemplateRedo = []; }
+  }
+
   private async undoIndicatorTemplate(redo: boolean) {
     const stack = redo ? this.indicatorTemplateRedo : this.indicatorTemplateUndo, opposite = redo ? this.indicatorTemplateUndo : this.indicatorTemplateRedo;
     const saved = stack.at(-1); if (!saved) return;
@@ -2940,14 +2946,15 @@ export class CandlePanel implements IContentRenderer {
 
   private async openSharedIndicatorSettings(instance: IndicatorInstance) {
     const [{ representativeIndicatorSchema }, { advancedIndicatorSchema }, { indicatorVisibilityField }, { allTimeframes, parseTimeframeVisibility }, dialog] = await Promise.all([import('./settings/indicator-schemas'), import('./settings/advanced-indicator-schemas'), import('./settings/indicator-visibility'), import('./settings/timeframe-visibility'), this.settingsDialogOwner()]);
-    const adapter = representativeIndicatorSchema(instance.definitionId) ?? advancedIndicatorSchema(instance.definitionId, instance.settings, this.tickerTierSources()); if (!adapter || !dialog || this.dead || !this.selection.indicators.some(item => item.instanceId === instance.instanceId)) return;
+    const adapter = representativeIndicatorSchema(instance.definitionId) ?? advancedIndicatorSchema(instance.definitionId, instance.settings, this.tickerTierSources()) ?? (await import('./settings/registered-indicator-schema')).registeredIndicatorSchema(nativeDefinition(instance.definitionId)); if (!adapter || !dialog || this.dead || !this.selection.indicators.some(item => item.instanceId === instance.instanceId)) return;
+    const serialize = ('serialize' in adapter ? adapter.serialize : adapter.normalize) as (values: SettingsValues) => SettingsValues;
     const sourceFields = instance.definitionId === LIQUIDATION_MAP_ID ? [(await import('./settings/source-details')).mapSourceDetails(this.liquidationMapView?.sources ?? [])] : [];
-    const presets = await this.presetActions(instance, adapter.normalize, adapter.normalize);
+    const presets = await this.presetActions(instance, serialize, adapter.normalize);
     const cancel = () => { this.settingsPreviews.delete(instance.instanceId); this.syncSettingsIndicator(instance.definitionId); };
     dialog.open({ title: nativeDefinition(instance.definitionId)?.name ?? instance.definitionId, className: instance.definitionId === FOOTPRINT_TOTALS_ID ? 'footprint-totals-settings' : instance.definitionId === TPO_ID ? 'tpo-settings' : '', fields: [...sourceFields, ...adapter.fields.map(field => instance.definitionId === HEATMAP_ID && field.key === 'rowPrice' ? { ...field, enabled: () => !this.nativeIndicator(FOOTPRINT_ID), validate: (value: unknown) => this.heatmapStatus?.tickSize && footprintTicksForPrice(Number(value), this.heatmapStatus.tickSize) === null ? `Enter a multiple of the exchange tick size, ${this.heatmapStatus.tickSize}.` : undefined } : instance.definitionId === CVD_ID && field.key === 'units' && getCurrencyPreference().enabled ? { ...field, enabled: () => false, tooltip: 'Follows the global currency override.' } : field), ...(instance.definitionId === HEATMAP_ID ? [{ key: '$units', label: 'Quantity units', kind: 'select' as const, tab: 'Inputs' as const, impact: 'compute' as const, options: [{ value: 'btc', label: 'BTC' }, { value: 'usdt', label: 'USDT notional' }], enabled: () => !getCurrencyPreference().enabled }] : []), indicatorVisibilityField(this.selection.interval)], values: { ...adapter.normalize(instance.settings), ...(instance.definitionId === HEATMAP_ID ? { $units: this.selection.footprintUnits } : {}), $timeframes: instance.timeframes ?? allTimeframes() }, defaults: () => ({ ...structuredClone(adapter.defaults), ...(instance.definitionId === HEATMAP_ID ? { $units: this.selection.footprintUnits } : {}), $timeframes: allTimeframes() }), help: adapter.help + (instance.definitionId === TPO_ID ? ' ' + (this.tpoStatus?.message ?? '') : ''),
       actions: [...presets, ...(instance.definitionId === HEATMAP_ID ? [{ id: 'retry-depth', label: 'Retry depth', run: () => { this.feed.retryDepth(); } }] : instance.definitionId === ORDER_WALLS_ID ? [{ id: 'fit-walls', label: 'Fit Top Levels in view', run: () => { if (!this.engine?.fitOrderWalls()) throw Error('No current Top Levels to fit.'); } }, { id: 'resume-walls', label: 'Resume wall history', run: () => { this.retryOrderWallsHistory(); } }] : instance.definitionId === TPO_ID ? [{ id: 'retry-source', label: 'Retry TPO source', run: () => { this.feed.retryTpo(this.params.api.id); } }] : instance.definitionId === LIQUIDATION_MAP_ID ? [{ id: 'swing', label: 'Swing scenarios', run: (values: SettingsValues) => ({ ...values, leverage: [3,5,10] }) }, { id: 'scalping', label: 'Scalping scenarios', run: (values: SettingsValues) => ({ ...values, leverage: [25,50,100] }) }] : [])],
-      preview: values => { this.settingsPreviews.set(instance.instanceId, adapter.normalize(values)); this.syncSettingsIndicator(instance.definitionId); }, cancel,
-      commit: (values, impact, changed) => { this.settingsPreviews.delete(instance.instanceId); if (instance.definitionId === HEATMAP_ID && changed.includes('$units')) this.changeHeatmap(heatmapSettings(adapter.normalize(values)), values.$units === 'usdt' ? 'usdt' : 'btc'); if (changed.length) this.changeIndicator(instance.instanceId, { settings: adapter.normalize(values), timeframes: parseTimeframeVisibility(values.$timeframes ?? allTimeframes()) }, impact); else this.syncSettingsIndicator(instance.definitionId); },
+      preview: values => { this.settingsPreviews.set(instance.instanceId, serialize(values)); this.syncSettingsIndicator(instance.definitionId); }, cancel,
+      commit: (values, impact, changed) => { this.settingsPreviews.delete(instance.instanceId); if (instance.definitionId === HEATMAP_ID && changed.includes('$units')) this.changeHeatmap(heatmapSettings(serialize(values)), values.$units === 'usdt' ? 'usdt' : 'btc'); if (changed.length) this.changeIndicator(instance.instanceId, { settings: serialize(values), timeframes: parseTimeframeVisibility(values.$timeframes ?? allTimeframes()) }, impact); else this.syncSettingsIndicator(instance.definitionId); },
     });
   }
 
@@ -4101,6 +4108,7 @@ export class CandlePanel implements IContentRenderer {
 
   private changeIndicator(instanceId: string, change: Partial<Pick<IndicatorInstance, 'visible' | 'settings' | 'timeframes'>>, impact?: SettingsImpact) {
     if (this.applyingIndicatorTemplate) return;
+    this.clearIndicatorTemplateHistory();
     this.cancelIndicatorTooltip(); this.indicatorTitleHints.clear();
     delete this.activeIndicators.dataset.error; this.indicatorErrors.delete(instanceId);
     const instance = this.selection.indicators.find(i => i.instanceId === instanceId);
@@ -4118,6 +4126,7 @@ export class CandlePanel implements IContentRenderer {
     const definition = nativeDefinition(definitionId); if (!definition) return;
     const existing = this.selection.indicators.find(i => i.definitionId === definitionId);
     if (!existing) {
+      this.clearIndicatorTemplateHistory();
       const settings = definitionId === LIQUIDATION_MAP_ID ? {...mapSettings(undefined)}
         : definitionId === OPEN_INTEREST_ID ? { ...openInterestSettings(this.selection.venue==='lighter'?{instrument:this.selection.instrument??null}:undefined) }
         : NET_POSITIONING_IDS.includes(definitionId as typeof NET_POSITIONING_IDS[number])
@@ -5012,6 +5021,7 @@ export class CandlePanel implements IContentRenderer {
     if (!record || !this.studyHost) return;
     const revision = record.revisions.find(item => item.id === record.currentRevision);
     if (!revision) { this.pickerStatus.textContent = 'The selected source revision is missing.'; return; }
+    this.clearIndicatorTemplateHistory();
     this.pickerBusy = true;
     this.renderPicker(`${record.title} is being added…`);
     let message = '';
@@ -5116,6 +5126,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private select(selectedSeries?: CanonicalSeries) {
+    this.clearIndicatorTemplateHistory();
     if(!selectedSeries)this.marketIntervalNotice='';
     this.cancelIndicatorTooltip(); this.indicatorTitleHints.clear();
     this.engine?.setExecutionHoverRay(null);
@@ -5458,7 +5469,7 @@ export class CandlePanel implements IContentRenderer {
   private ensureOrderWallsSubscription(from: number, to: number, settings: OrderWallsSettings, autoPriceWidth?: number, followLive = false, requestKey = `${from}:${to}`) {
     const market = orderWallMarket(this.selection);
     const sourceKey = market;
-    const settingsKey = JSON.stringify(settings);
+    const settingsKey = orderWallDataSettingsKey(settings);
     if (this.orderWallsSubscriptionKey && this.orderWallsSubscriptionKey !== sourceKey) {
       this.releaseOrderWalls?.(); this.releaseOrderWalls = undefined;
       this.orderWallsGeneration++; this.orderWallsSubscriptionKey = ''; this.orderWallsSettingsKey = ''; this.orderWallsViewportKey = '';

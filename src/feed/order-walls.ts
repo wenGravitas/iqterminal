@@ -38,6 +38,12 @@ export interface OrderWallsSettings {
   thicknessPx: number;
 }
 
+/** Renderer-only settings shared by the host and archive acquisition boundary. */
+export const ORDER_WALL_PRESENTATION_KEYS: ReadonlySet<keyof OrderWallsSettings> = new Set(['opacity','colorMode','thicknessPx','strengthThickness','highContrast','visibleRangeOnly','showPriceLines']);
+export function orderWallDataSettingsKey(settings: OrderWallsSettings) {
+  return JSON.stringify(Object.entries(settings).filter(([key]) => !ORDER_WALL_PRESENTATION_KEYS.has(key as keyof OrderWallsSettings)));
+}
+
 export const DEFAULT_ORDER_WALLS_SETTINGS: Readonly<OrderWallsSettings> = Object.freeze({
   enabled: false,
   mode: 'top-levels', topLevels: 8, searchRangePercent: 10,

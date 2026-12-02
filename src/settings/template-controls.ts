@@ -20,12 +20,13 @@ interface ManagerOptions {
   apply?: (record: IndicatorTemplateRecord) => Promise<void>;
 }
 export function openTemplateManager(parent: HTMLElement, repository: IndicatorTemplateRepository, options: ManagerOptions) {
-  const dialog = document.createElement('dialog'); dialog.className = 'indicator-template-manager chart-object-settings'; dialog.setAttribute('aria-label', options.kind === 'preset' ? 'Manage indicator presets' : 'Manage indicator templates');
+  const dialog = document.createElement('dialog'); dialog.className = 'indicator-settings indicator-template-manager chart-object-settings'; dialog.setAttribute('aria-label', options.kind === 'preset' ? 'Manage indicator presets' : 'Manage indicator templates');
   const header = document.createElement('header'), title = document.createElement('h2'), close = document.createElement('button'); title.textContent = options.kind === 'preset' ? 'Indicator presets' : 'Indicator templates'; close.textContent = 'Close'; close.type = 'button'; header.append(title,close);
   const search = document.createElement('input'); search.type = 'search'; search.placeholder = 'Search templates'; search.setAttribute('aria-label','Search templates');
   const list = document.createElement('div'), status = document.createElement('p'); status.setAttribute('role','status'); const footer = document.createElement('footer');
   let busy = false;
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+  dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (!busy) dialog.close(); } });
   const run = async (action: () => void | Promise<void>) => { if (busy) return; busy = true; for (const button of dialog.querySelectorAll('button')) button.disabled = true; try { await action(); status.textContent = ''; render(); } catch (error) { status.textContent = error instanceof Error ? error.message : String(error); } finally { busy = false; for (const button of dialog.querySelectorAll('button')) button.disabled = false; } };
   function button(label: string, action: () => void | Promise<void>) { const button = document.createElement('button'); button.type = 'button'; button.textContent = label; button.onclick = () => { void run(action); }; return button; }
   function render() {
@@ -51,7 +52,7 @@ export function openTemplateManager(parent: HTMLElement, repository: IndicatorTe
 }
 
 export function openIndicatorTemplateMenu(parent: HTMLElement, repository: IndicatorTemplateRepository, actions: { save(): void; manage(): void; apply(record: IndicatorTemplateRecord): Promise<void>; undo?: () => Promise<void>; redo?: () => Promise<void> }) {
-  const dialog = document.createElement('dialog'); dialog.className='indicator-template-menu chart-object-settings'; dialog.setAttribute('aria-label','Indicator templates');
+  const dialog = document.createElement('dialog'); dialog.className='indicator-settings indicator-template-menu chart-object-settings'; dialog.setAttribute('aria-label','Indicator templates');
   const title=document.createElement('h2'); title.textContent='Indicator templates'; const status=document.createElement('p'); status.setAttribute('role','status');
   let busy=false; dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
   const append=(label:string,action:() => void|Promise<void>) => { const b=document.createElement('button'); b.type='button'; b.textContent=label; b.onclick=async () => { if(busy)return; busy=true;for(const control of dialog.querySelectorAll('button'))control.disabled=true; try { await action(); dialog.close(); } catch(error) { status.textContent=error instanceof Error?error.message:String(error); } finally { busy=false;for(const control of dialog.querySelectorAll('button'))control.disabled=false; } }; dialog.append(b); };

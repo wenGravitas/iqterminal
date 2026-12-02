@@ -82,7 +82,7 @@ export const orderWallsFields: readonly ChartSettingField[] = [
   bool('highContrast', 'High contrast', 'Style', 'render', { enabled: values => values.mode === 'top-levels' }), bool('visibleRangeOnly', 'Visible range only', 'Style', 'render', { enabled: values => values.mode === 'top-levels' }),
   select('colorMode', 'Wall colour', 'Style', 'render', ['heat', 'bid-ask']),
   bool('strengthThickness', 'Thickness by strength', 'Style', 'render', { enabled: values => values.mode === 'top-levels' }), number('thicknessPx', 'Line thickness (px)', 'Style', 'render', 1, 4, { step: .5 }),
-  number('opacity', 'Opacity', 'Style', 'render', 0, 1, { step: .05 }), bool('showHistory', 'Show historical walls'),
+  number('opacity', 'Opacity', 'Style', 'render', 0, 1, { step: .05 }), bool('showHistory', 'Show historical walls', 'Style', 'data'),
   bool('showPriceLines', 'Price lines and size tags (active walls)', 'Text'),
 ];
 export const netPositioningFields: readonly ChartSettingField[] = [

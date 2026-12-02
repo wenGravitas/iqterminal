@@ -1,0 +1,71 @@
+{
+  "kind": "Explicit fixture; target-chart isolation; no trading orders",
+  "samples": [
+    {
+      "name": "Scalping",
+      "applicationMs": 833,
+      "expected": [
+        "native.footprint",
+        "native.footprint-totals",
+        "native.multi-venue-cvd",
+        "native.raw-open-interest",
+        "native.trade-bubbles"
+      ],
+      "actual": [
+        "native.footprint",
+        "native.footprint-totals",
+        "native.multi-venue-cvd",
+        "native.raw-open-interest",
+        "native.trade-bubbles"
+      ],
+      "settingsMatch": true,
+      "type": "footprint"
+    },
+    {
+      "name": "Auction",
+      "applicationMs": 132.5,
+      "expected": [
+        "native.tpo",
+        "native.daily-vwap"
+      ],
+      "actual": [
+        "native.tpo",
+        "native.daily-vwap"
+      ],
+      "settingsMatch": true,
+      "type": "candle"
+    },
+    {
+      "name": "Liquidity",
+      "applicationMs": 159,
+      "expected": [
+        "native.order-walls",
+        "native.orderbook-heatmap",
+        "native.liquidation-map",
+        "native.trade-bubbles"
+      ],
+      "actual": [
+        "native.order-walls",
+        "native.orderbook-heatmap",
+        "native.liquidation-map",
+        "native.trade-bubbles"
+      ],
+      "settingsMatch": true,
+      "type": "candle"
+    },
+    {
+      "name": "Swing",
+      "applicationMs": 121.40000000596046,
+      "expected": [
+        "native.daily-vwap",
+        "native.raw-open-interest"
+      ],
+      "actual": [
+        "native.daily-vwap",
+        "native.raw-open-interest"
+      ],
+      "settingsMatch": true,
+      "type": "candle"
+    }
+  ]
+}

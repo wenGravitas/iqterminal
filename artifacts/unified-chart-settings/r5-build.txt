@@ -1,0 +1,55 @@
+
+> terminal-t0@0.1.0 build /home/daz/workarea/iqterminal
+> tsc --noEmit && vite build --outDir /tmp/iq-unified-settings-ui
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 267 modules transformed.
+
+(!) outDir /tmp/iq-unified-settings-ui is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../tmp/iq-unified-settings-ui/index.html                                         12.90 kB │ gzip:   3.85 kB
+../../../../tmp/iq-unified-settings-ui/assets/worker-eYeYbNLQ.js                          68.48 kB
+../../../../tmp/iq-unified-settings-ui/assets/worker-BKSmN_Bs.js                         319.80 kB
+../../../../tmp/iq-unified-settings-ui/assets/worker-DaWyXJKB.js                         362.17 kB
+../../../../tmp/iq-unified-settings-ui/assets/worker-Cey2fG5Y.js                         675.12 kB
+../../../../tmp/iq-unified-settings-ui/assets/dialog-D8wmh35I.css                          5.53 kB │ gzip:   1.41 kB
+../../../../tmp/iq-unified-settings-ui/assets/main-nPBzzeAj.css                          303.42 kB │ gzip:  40.34 kB
+../../../../tmp/iq-unified-settings-ui/assets/templates-WEHBTrn7.js                        0.15 kB │ gzip:   0.13 kB
+../../../../tmp/iq-unified-settings-ui/assets/rolldown-runtime-DK3Fl9T5.js                 0.15 kB │ gzip:   0.15 kB
+../../../../tmp/iq-unified-settings-ui/assets/indicator-visibility-BSh_sdov.js             0.33 kB │ gzip:   0.24 kB
+../../../../tmp/iq-unified-settings-ui/assets/capabilities-DJhS98B4.js                     0.33 kB │ gzip:   0.23 kB
+../../../../tmp/iq-unified-settings-ui/assets/script-schema-B_PGDDlk.js                    0.63 kB │ gzip:   0.36 kB
+../../../../tmp/iq-unified-settings-ui/assets/registered-indicator-schema-ChFg0N2z.js      0.79 kB │ gzip:   0.46 kB
+../../../../tmp/iq-unified-settings-ui/assets/footprint-schema-Bqe4d3HD.js                 1.52 kB │ gzip:   0.63 kB
+../../../../tmp/iq-unified-settings-ui/assets/timeframe-control-DEgoQwAE.js                1.62 kB │ gzip:   0.73 kB
+../../../../tmp/iq-unified-settings-ui/assets/schema-BQPp6ZjF.js                           1.74 kB │ gzip:   0.89 kB
+../../../../tmp/iq-unified-settings-ui/assets/timeframe-visibility-Bd9geYxf.js             1.81 kB │ gzip:   0.88 kB
+../../../../tmp/iq-unified-settings-ui/assets/source-details-CmJvyCmv.js                   2.27 kB │ gzip:   1.04 kB
+../../../../tmp/iq-unified-settings-ui/assets/controls-Cw4UHRVY.js                         2.99 kB │ gzip:   1.12 kB
+../../../../tmp/iq-unified-settings-ui/assets/protocol-BhNDOji0.js                         4.36 kB │ gzip:   1.76 kB
+../../../../tmp/iq-unified-settings-ui/assets/drawing-adapter-CF6CLHsd.js                  6.00 kB │ gzip:   2.48 kB
+../../../../tmp/iq-unified-settings-ui/assets/template-controls-CXq720NG.js                6.14 kB │ gzip:   2.18 kB
+../../../../tmp/iq-unified-settings-ui/assets/dialog-fc1K-ovj.js                           8.92 kB │ gzip:   2.84 kB
+../../../../tmp/iq-unified-settings-ui/assets/raw-open-interest-BZfBMbX9.js                9.37 kB │ gzip:   3.01 kB
+../../../../tmp/iq-unified-settings-ui/assets/advanced-indicator-schemas-FAxey_HM.js      10.59 kB │ gzip:   4.25 kB
+../../../../tmp/iq-unified-settings-ui/assets/model-DS-bwhrB.js                           13.63 kB │ gzip:   5.26 kB
+../../../../tmp/iq-unified-settings-ui/assets/editor-Cs_uL3BK.js                          17.23 kB │ gzip:   5.01 kB
+../../../../tmp/iq-unified-settings-ui/assets/indicator-schemas-DKRUiVsM.js               17.37 kB │ gzip:   5.38 kB
+../../../../tmp/iq-unified-settings-ui/assets/open-interest-data-n2jr4qik.js              51.71 kB │ gzip:  15.39 kB
+../../../../tmp/iq-unified-settings-ui/assets/index-CzkRpBoy.js                           71.71 kB │ gzip:  21.91 kB
+../../../../tmp/iq-unified-settings-ui/assets/model-CJ31waV8.js                           85.02 kB │ gzip:  24.95 kB
+../../../../tmp/iq-unified-settings-ui/assets/openalgo-charts-Jycv3dkO.js                418.04 kB │ gzip: 113.32 kB
+../../../../tmp/iq-unified-settings-ui/assets/main-6Du8yk4t.js                         2,080.78 kB │ gzip: 571.25 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/indicators/templates.ts is dynamically imported by src/panel.ts but also statically imported by src/panel.ts, src/settings/template-controls.ts, dynamic import will not move module into another chunk.
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.68s

@@ -1,0 +1,37 @@
+{
+  "kind": "Explicit fixture; five rapid chart interval switches with all indicator groups disabled",
+  "commands": 13,
+  "events": 29,
+  "commandTypes": {
+    "unsubscribe": 5,
+    "subscribe": 5,
+    "heatmap-ack": 1,
+    "footprint-ack": 1,
+    "trade-bubbles-ack": 1
+  },
+  "eventTypes": {
+    "order-wall-batch": 1,
+    "depth-status": 2,
+    "heatmap-batch": 1,
+    "tpo-status": 1,
+    "snapshot": 6,
+    "status": 16,
+    "footprint-status": 1,
+    "trade-bubbles-batch": 1
+  },
+  "subscriptions": {
+    "candles": 1,
+    "cvd": 0,
+    "netPositioning": 0,
+    "rawOpenInterest": 0,
+    "depth": 0,
+    "footprint": 0
+  },
+  "views": {
+    "map": false,
+    "bubbles": false,
+    "tpoSubscription": false,
+    "heatmapSubscription": false,
+    "wallsSubscription": false
+  }
+}

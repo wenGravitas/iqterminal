@@ -58,3 +58,14 @@ it('CVD inherited colours stay inherited and explicit overrides survive unrelate
   expect(adapter.normalize({ ...values, totalWidth: 3 }).colors).toEqual({ total: '#123456' });
   expect(adapter.normalize({ ...values, 'color:total': '' }).colors).toEqual({});
 });
+
+it('ordinary registrations use declared presentation without a custom dialog', async () => {
+  const { registeredIndicatorSchema } = await import('../src/settings/registered-indicator-schema');
+  const original = nativeDefinition('native.daily-vwap')!;
+  const adapter = registeredIndicatorSchema({ ...original, defaults: { plot: { color: '#123456' }, length: 5 }, settingsSchema: [
+    { key: 'plot.color', label: 'Plot colour', kind: 'color', defaultValue: '#123456', presentation: { kind: 'color', tab: 'Style', impact: 'render' } },
+    { key: 'length', label: 'Length', kind: 'number', defaultValue: 5, presentation: { kind: 'number', tab: 'Inputs', impact: 'compute', min: 1, max: 100 } },
+  ] })!;
+  expect(adapter.normalize({ 'plot.color': '#654321', length: 10 }).plot).toEqual({ color: '#654321' });
+  expect([...validateSettingsFields(adapter.fields, adapter.defaults)]).toEqual([]);
+});

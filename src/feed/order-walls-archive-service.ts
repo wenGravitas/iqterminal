@@ -1,3 +1,4 @@
+import { ORDER_WALL_PRESENTATION_KEYS } from './order-walls';
 import {ArchivedWallRangeSession,type ArchivedWallRequest} from './archived-wall-ranges';
 import {WallResidentHistory,wallResidentOverscan,type WallInterval} from './wall-resident-history';
 import type {PreparedWallBase} from './prepared-wall-delta';
@@ -182,7 +183,7 @@ export class OrderWallsArchiveService {
     // These controls affect only the chart primitive. They must not cancel a
     // validated projection, its in-flight load, or the independent current lane.
     // Keep the list explicit: selection/confirmation settings still resubscribe.
-    const presentation=new Set<keyof OrderWallsSettings>(['opacity','colorMode','thicknessPx','strengthThickness','highContrast','visibleRangeOnly','showPriceLines']);
+    const presentation=ORDER_WALL_PRESENTATION_KEYS;
     if((Object.keys(next) as Array<keyof OrderWallsSettings>).every(key=>presentation.has(key)||Object.is(next[key],sub.settings[key]))){
       sub.settings=next;sub.request={...sub.request,settings:next};return;
     }

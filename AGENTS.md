@@ -13,3 +13,20 @@ Fixtures and diagnostics require explicit development selection. Never use fixtu
 ## Branch workflow
 
 Carry out all development in `/home/daz/workarea/iqterminal` on the shared `dev` branch. Do not create separate feature branches or development worktrees. Preserve unrelated work already on `dev`. Commit and push development changes to `dev`; merge into and push `main` only when explicitly requested by the user. Before starting the local client, verify it serves this checkout on `dev` so recent fixes are not omitted.
+
+## Chart settings and templates
+
+All new chart indicators and drawing tools must use the shared settings framework
+(`src/settings`), standard styling controls, timeframe visibility and applicable
+template infrastructure. Exceptions must be technically justified and documented.
+Render-only settings must not initiate unnecessary historical data requests or
+restart market subscriptions. Keep domain validation and the existing indicator
+lifecycle authoritative; load settings UI lazily. New ordinary indicator fields
+can declare `SettingField.presentation` instead of implementing a dialog.
+
+Preserve manual visibility independently from timeframe eligibility and retain
+hidden producers required by compositions or alerts. Presets preserve instance
+identity; collection templates validate and remap dependencies and exact script
+pins before replacing one chart. Never include drawings, trading credentials,
+orders, positions, caches or workspace layout in indicator templates. See
+`docs/unified-chart-settings.md` for contracts and validation expectations.

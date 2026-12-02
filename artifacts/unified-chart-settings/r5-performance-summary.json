@@ -1,0 +1,27 @@
+{
+  "environment": "Raspberry Pi; explicit fixture; headless Chromium SwiftShader; 3 alternating samples per build; not native foreground or live venue acceptance",
+  "samples": {
+    "baseline": {
+      "startupMs": [
+        1985,
+        1639,
+        1858
+      ],
+      "startupMedianMs": 1858,
+      "vwapOpenMedianMs": 170,
+      "totalsOpenMedianMs": 172,
+      "heapMedianBytes": 17729897
+    },
+    "final": {
+      "startupMs": [
+        1712,
+        1759,
+        1824
+      ],
+      "startupMedianMs": 1759,
+      "vwapOpenMedianMs": 274,
+      "totalsOpenMedianMs": 192,
+      "heapMedianBytes": 18973504
+    }
+  }
+}

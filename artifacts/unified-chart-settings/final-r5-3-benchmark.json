@@ -1,0 +1,452 @@
+{
+  "kind": "Explicit fixture; headless software rendering on Pi; not native foreground FPS or live venue qualification",
+  "startupMs": 1824,
+  "samples": [
+    {
+      "name": "Daily VWAP",
+      "openMs": 278,
+      "historicalRequests": 0
+    },
+    {
+      "name": "Footprint Totals",
+      "openMs": 181,
+      "historicalRequests": 0
+    }
+  ],
+  "frameIntervals": [
+    16.670000000000073,
+    16.699999999999818,
+    16.600000000000364,
+    16.600000000000364,
+    16.699999999999818,
+    16.699999999999818,
+    16.600000000000364,
+    16.699999999999818,
+    16.699999999999818,
+    16.699999999999818,
+    16.699999999999818,
+    16.600000000000364,
+    16.699999999999818,
+    16.699999999999818,
+    16.600000000000364,
+    16.600000000000364,
+    16.699999999999818,
+    16.699999999999818,
+    16.699999999999818,
+    16.600000000000364
+  ],
+  "diagnostics": {
+    "panel": {
+      "id": "chart-e34fdd8e-68f4-478f-8efc-eb5980eda313",
+      "visible": true,
+      "bars": 5000,
+      "right": 5015,
+      "range": {
+        "from": 4843.285714285715,
+        "to": 5015
+      },
+      "spacing": 7,
+      "rightOffset": 16,
+      "autoPrice": true,
+      "min": 82135.84698629471,
+      "max": 83864.85874912466,
+      "renderer": {
+        "draws": 18,
+        "backend": "canvas2d",
+        "scheduler": {
+          "frames": 16,
+          "draws": 16,
+          "budgetYields": 1,
+          "lastMs": 1.7999999970197678,
+          "maxMs": 35.1000000089407,
+          "budgetMs": 8,
+          "dirty": 0,
+          "drawing": 0
+        }
+      },
+      "status": {
+        "state": "stale",
+        "message": "Binance · BTCUSDT USD-M Perp · History loaded · waiting for live update",
+        "lastUpdate": 0,
+        "nativeHistory": {
+          "state": "ready",
+          "loadedBars": 5000
+        }
+      },
+      "series": {
+        "venue": "binance",
+        "market": "perpetual",
+        "interval": "1m",
+        "type": "candle",
+        "studies": [],
+        "rowPrice": 25,
+        "candleElapsedTimer": true,
+        "tradingOverlay": false,
+        "grid": true,
+        "wheelMode": "tradingview",
+        "drawingMagnet": "weak",
+        "floatingDrawingToolbar": {
+          "visible": false,
+          "tools": [],
+          "x": 0.55,
+          "y": 0.14
+        },
+        "footprintUnits": "btc",
+        "footprint": {
+          "displayMode": "bidask",
+          "cellStyle": "ladder",
+          "statsPosition": "bottom",
+          "opacity": 0.85,
+          "showCandle": true,
+          "showPoc": true,
+          "showValueArea": true,
+          "showDiagonalImbalances": true,
+          "stackedImbalances": false,
+          "imbalanceRatio": 3,
+          "imbalanceThreshold": 0.01
+        },
+        "heatmap": {
+          "enabled": false,
+          "rowPrice": 10,
+          "bucketMs": 500,
+          "mode": "average",
+          "contrast": "enhanced",
+          "opacity": 0.85,
+          "intensity": 100,
+          "minimum": 0.01,
+          "labels": "auto",
+          "bids": true,
+          "asks": true
+        },
+        "indicatorVersion": 1,
+        "indicators": [
+          {
+            "instanceId": "native.daily-vwap",
+            "definitionId": "native.daily-vwap",
+            "settingsVersion": 1,
+            "visible": true,
+            "source": {
+              "kind": "chart"
+            },
+            "placement": "overlay",
+            "settings": {
+              "source": "hlc3",
+              "bands": true,
+              "secondDeviation": false,
+              "thirdDeviation": false,
+              "readout": true,
+              "nakedGaps": true,
+              "multiplier": 1,
+              "lineColor": "#2962ff",
+              "bandColor": "#4b9b38",
+              "lineWidth": 1,
+              "fillOpacity": 0.04
+            }
+          },
+          {
+            "instanceId": "native.footprint-totals",
+            "definitionId": "native.footprint-totals",
+            "settingsVersion": 1,
+            "visible": true,
+            "source": {
+              "kind": "chart"
+            },
+            "placement": "pane",
+            "settings": {
+              "rows": [
+                "volume",
+                "bidVolume",
+                "askVolume",
+                "delta"
+              ],
+              "highlightHighest": false,
+              "highlightDeltaFlips": true,
+              "deltaFlipTarget": "delta-cell",
+              "deltaFlipLookback": 50,
+              "deltaFlipMinimumStrength": 0.25,
+              "showDeltaFlipLivePreview": true
+            }
+          }
+        ],
+        "composition": {
+          "version": 1,
+          "panes": [],
+          "embeddedBands": [],
+          "plots": [],
+          "scales": [],
+          "opaqueLegacyPanes": []
+        },
+        "paneOrder": [],
+        "indicatorPaneLayout": [],
+        "basePriceVisible": true
+      },
+      "last": {
+        "t": 1796218560000,
+        "o": 83529.047829294,
+        "h": 83547.047829294,
+        "l": 83496.97673352211,
+        "c": 83518.97673352211,
+        "v": 4
+      },
+      "footprint": {
+        "bars": 0,
+        "paint": {
+          "at": 0,
+          "draws": 0,
+          "ms": 0,
+          "times": [],
+          "cells": 0
+        },
+        "latest": null,
+        "status": {
+          "state": "loading",
+          "message": "Loading Binance USD-M perpetual BTCUSDT tick size…",
+          "lastUpdate": 0,
+          "tickSize": null,
+          "rowSize": null,
+          "collectionStartedAt": 1796218563084,
+          "firstTradeAt": null,
+          "lastTradeAt": null,
+          "eventTime": null,
+          "outages": 0,
+          "lateRecords": 0,
+          "capacityDrops": 0,
+          "unknownSideRecords": 0,
+          "unknownSideVolume": 0,
+          "coverage": "waiting",
+          "retentionStart": null
+        },
+        "needsSync": true,
+        "initialViewSet": false,
+        "primitiveSets": 1,
+        "surfaceMounted": false,
+        "hover": null
+      },
+      "footprintTotals": [
+        {
+          "id": "native.footprint-totals",
+          "paneIndex": 1,
+          "autoHeight": 104,
+          "autoWeight": 0.14899713467048714,
+          "manuallyResized": false,
+          "paneHeight": 103.99999999999989,
+          "mounted": true,
+          "rows": [
+            "volume",
+            "bidVolume",
+            "askVolume",
+            "delta"
+          ],
+          "units": "btc",
+          "highlightHighest": false,
+          "deltaFlip": {
+            "enabled": true,
+            "target": "delta-cell",
+            "lookback": 50,
+            "minimumStrength": 0.25,
+            "showLivePreview": true,
+            "summaries": 0,
+            "candidates": 0,
+            "analysisEvaluations": 0,
+            "baselineEvaluations": 0,
+            "cachedBaselines": 0,
+            "highlighted": 0
+          },
+          "statsBars": 0,
+          "firstTime": null,
+          "lastTime": null,
+          "presentation": {
+            "font": 11,
+            "rowHeight": 18,
+            "labelWidth": 150,
+            "buyTextColor": "#58a65c",
+            "sellTextColor": "#ad5858"
+          }
+        }
+      ],
+      "tpo": {
+        "mounted": false,
+        "settings": {
+          "tickSize": 0.1,
+          "bracketMinutes": 30,
+          "rowTicks": "auto",
+          "valueAreaPercent": 70,
+          "openingRangeMinutes": 30,
+          "openingRangeMidpoint": false,
+          "initialBalanceMinutes": 60,
+          "initialBalanceCompletedOnly": false,
+          "showProfile": true,
+          "profileMode": "adaptive",
+          "profileWidthPercent": 70,
+          "profileOpacity": 55,
+          "shadeValueArea": true,
+          "highlightPoc": true,
+          "theme": "chart",
+          "profileColor": "#8191a1",
+          "pocColor": "#e1bb62",
+          "valueAreaColor": "#86a4c5",
+          "profileLevelsExtend": true,
+          "pocLineVisible": true,
+          "vahLineVisible": true,
+          "valLineVisible": true,
+          "pocLineStyle": "solid",
+          "vahLineStyle": "dashed",
+          "valLineStyle": "dashed",
+          "levelLineThickness": 1,
+          "openingRangeEnabled": true,
+          "openingRangeShade": true,
+          "openingRangeExtend": true,
+          "openingRangeHighVisible": true,
+          "openingRangeLowVisible": true,
+          "openingRangeLineStyle": "solid",
+          "openingRangeColor": "#57a88b",
+          "openingRangeThickness": 1,
+          "openingRangeOpacity": 62,
+          "initialBalanceEnabled": true,
+          "initialBalanceExtend": true,
+          "initialBalanceMidpoint": false,
+          "initialBalanceShade": false,
+          "initialBalanceHighVisible": true,
+          "initialBalanceLowVisible": true,
+          "initialBalanceLineStyle": "dashed",
+          "initialBalanceColor": "#6299c7",
+          "initialBalanceThickness": 1,
+          "initialBalanceOpacity": 62,
+          "projectionHalf": false,
+          "projectionFull": false,
+          "nakedEnabled": true,
+          "nakedDays": 90,
+          "nakedPoc": true,
+          "nakedVah": true,
+          "nakedVal": true,
+          "nakedActiveOnly": false,
+          "testedLevels": "fade",
+          "nakedLabels": "age-price",
+          "nakedPocColor": "#e1bb62",
+          "nakedVahColor": "#57a88b",
+          "nakedValColor": "#d56b76",
+          "nakedPocLineStyle": "dashed",
+          "nakedVahLineStyle": "dotted",
+          "nakedValLineStyle": "dotted",
+          "nakedLineThickness": 1
+        }
+      },
+      "heatmap": {
+        "mounted": false,
+        "settings": {
+          "enabled": false,
+          "rowPrice": 10,
+          "bucketMs": 500,
+          "mode": "average",
+          "contrast": "enhanced",
+          "opacity": 0.85,
+          "intensity": 100,
+          "minimum": 0.01,
+          "labels": "auto",
+          "bids": true,
+          "asks": true
+        }
+      },
+      "netPositioning": {
+        "panes": [],
+        "request": "",
+        "histories": [],
+        "errors": {}
+      },
+      "positioningRange": {
+        "active": false,
+        "range": null
+      },
+      "executionHoverRay": {
+        "active": false,
+        "executionId": null,
+        "geometry": null
+      },
+      "orderWalls": {
+        "mounted": false,
+        "retainedSegments": 0,
+        "archiveSegments": 0,
+        "directSegments": 0,
+        "valueRuns": 0,
+        "archiveValueRuns": 0,
+        "directValueRuns": 0,
+        "valueHistoryLimited": false,
+        "episodeHistoryLimited": false,
+        "settings": {
+          "enabled": false,
+          "mode": "top-levels",
+          "topLevels": 8,
+          "searchRangePercent": 10,
+          "minimumNotionalEnabled": false,
+          "minimumNotionalUsd": 100000,
+          "highContrast": true,
+          "visibleRangeOnly": true,
+          "strengthThickness": true,
+          "historyEpisodes": 2000,
+          "showHistory": true,
+          "showPriceLines": false,
+          "method": "relative",
+          "thresholdUsd": 500000,
+          "relativeFloorUsd": 250000,
+          "relativePercentile": 95,
+          "exitRatio": 0.85,
+          "minDurationMs": 0,
+          "aggregation": "native",
+          "colorMode": "heat",
+          "opacity": 0.85,
+          "thicknessPx": 3
+        }
+      },
+      "studies": {
+        "context": {
+          "symbol": "BTCUSDT",
+          "exchange": "Binance USD-M",
+          "interval": "1m"
+        },
+        "attached": 0,
+        "workers": 0,
+        "compositionWork": {
+          "workerResults": 0,
+          "workerFailures": 0,
+          "dataNotifications": 0,
+          "statusNotifications": 0,
+          "configurationNotifications": 0,
+          "listenerCalls": 0,
+          "dataListenerCalls": 0,
+          "uiListenerCalls": 0,
+          "workers": []
+        },
+        "numericOutputs": {
+          "chartId": "chart-e34fdd8e-68f4-478f-8efc-eb5980eda313",
+          "revision": 0,
+          "outputs": [],
+          "consumers": []
+        },
+        "depthBands": [],
+        "statuses": []
+      },
+      "compositionWork": {
+        "indicatorReconciles": 3,
+        "activeIndicatorRenders": 10,
+        "objectRefreshes": 3,
+        "scriptObjectProviderSyncs": 3,
+        "dataCallbacks": 0,
+        "visibleRangeScaleUpdates": 0,
+        "autoscaleValuesScanned": 0,
+        "sma": {
+          "fullCalls": 0,
+          "fullInputValues": 0,
+          "tailCalls": 0,
+          "tailInputValues": 0,
+          "tailValuesProcessed": 0,
+          "registryRevisions": 0,
+          "registryFullValuesProcessed": 0,
+          "registryTailValuesProcessed": 0,
+          "derivedPublications": 0
+        }
+      },
+      "managedPaneResolutions": []
+    },
+    "memory": 22136440
+  }
+}

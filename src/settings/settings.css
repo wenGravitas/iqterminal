@@ -64,3 +64,6 @@ dialog.indicator-settings.chart-object-settings { width: min(560px, calc(100vw -
 .indicator-template-menu { width: 300px; padding: 8px; }
 .indicator-template-menu > button { display: block; text-align: left; width: 100%; margin: 2px 0; }
 .indicator-template-menu h2, .indicator-template-menu h3 { font-size: 11px; margin: 7px 0 4px; }
+dialog.indicator-settings.indicator-template-manager { padding: 10px; }
+dialog.indicator-settings.indicator-template-menu { width: min(320px, calc(100vw - 24px)); padding: 10px; }
+.chart-settings-help:not([hidden]) { padding-top: 6px; border-top: 1px solid var(--divider); }
