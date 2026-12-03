@@ -1,4 +1,5 @@
 [
+  { "path": "/market-data/v1/trade-size", "upstream": "tradeSize", "pool": "none", "timeoutMs": 12000 },
   { "path": "/market-data/v1/alerts", "upstream": "alerts", "pool": "none", "timeoutMs": 45000 },
   {"path": "/market-data/v2/liquidation-map", "upstream": "liquidationHeatmap", "pool": "heatmap", "timeoutMs": 10000},
   { "path": "/market-data/v1/public-markets/", "upstream": "publicMarkets", "pool": "none", "timeoutMs": 20000 },

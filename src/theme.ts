@@ -40,6 +40,13 @@ export const CHART_THEMES: Record<ThemeName, ChartTheme> = {
     lastPriceDown: '#b54436', lastPriceText: '#ffffff', axisFontSize: 10 },
 };
 
+/** Executed-volume cells stay clearer than resting-liquidity backgrounds. */
+export function footprintPalette(name: ThemeName) {
+  const theme = CHART_THEMES[name];
+  return isLightTheme(name) ? { buy: theme.upColor, sell: theme.downColor }
+    : { buy: name === 'terminal' ? theme.upColor : '#6cbe73', sell: name === 'terminal' ? theme.downColor : '#cf6a6a' };
+}
+
 /** Global appearance only: never rebuild panels, feeds, studies or chart data. */
 export class ThemeController {
   private media: MediaQueryList | undefined;

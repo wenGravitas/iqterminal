@@ -27,8 +27,8 @@ function assertLoopbackOrigin(value, label) {
 export function stagingUpstreams(preset = 'server', env = process.env) {
   if (preset !== 'server' && preset !== 'pi') throw new Error('IQ_TARGET_PRESET must be server or pi');
   const defaults = preset === 'server'
-    ? { alerts:'18920', publicMarkets:'18910', liquidationHeatmap:'18895', liquidationMap:'18894', current: '18911', history: '18911', wallHistory: '18892', wallControl: '18892', nativeHistory: '18911', liquidations: '18911', liquidationStream: '18911', watch: '18911' }
-    : { alerts:'18920', publicMarkets:'18780', liquidationHeatmap:'18895', liquidationMap:'18894', current: '18781', history: '18780', wallHistory: '18882', wallControl: '18883', nativeHistory: '18780', liquidations: '18780', liquidationStream: '18781', watch: '18781' };
+    ? { tradeSize:'18930', alerts:'18920', publicMarkets:'18910', liquidationHeatmap:'18895', liquidationMap:'18894', current: '18911', history: '18911', wallHistory: '18892', wallControl: '18892', nativeHistory: '18911', liquidations: '18911', liquidationStream: '18911', watch: '18911' }
+    : { tradeSize:'18930', alerts:'18920', publicMarkets:'18780', liquidationHeatmap:'18895', liquidationMap:'18894', current: '18781', history: '18780', wallHistory: '18882', wallControl: '18883', nativeHistory: '18780', liquidations: '18780', liquidationStream: '18781', watch: '18781' };
   const result = {};
   for (const key of Object.keys(defaults)) {
     const explicit = env[`IQ_UPSTREAM_${key.replace(/[A-Z]/g, letter => `_${letter}`).toUpperCase()}`];

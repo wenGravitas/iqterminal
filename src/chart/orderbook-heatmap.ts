@@ -92,7 +92,7 @@ const palette = (stops: number[][]) => Array.from({ length: 256 }, (_, n) => {
 });
 export const LIQUIDITY_PALETTE = palette(stops);
 const LIGHT_LIQUIDITY_PALETTE = palette(lightStops);
-const ENHANCED_PALETTE = palette([[51, 28, 74], [39, 75, 111], [34, 122, 128], [91, 151, 112], [205, 185, 105]]);
+const ENHANCED_PALETTE = palette([[31, 21, 42], [26, 46, 66], [23, 75, 78], [53, 91, 66], [123, 113, 65]]);
 const ENHANCED_LIGHT_PALETTE = palette([[225, 213, 235], [194, 214, 235], [161, 213, 208], [165, 206, 153], [213, 197, 133]]);
 function backgroundPalette(background: string, contrast: HeatmapSettings['contrast'] = 'muted') {
   const rgb = /^#[\da-f]{6}$/i.test(background) ? [1, 3, 5].map(i => parseInt(background.slice(i, i + 2), 16)) : [9, 9, 9];

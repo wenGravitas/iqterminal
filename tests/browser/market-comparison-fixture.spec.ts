@@ -13,9 +13,9 @@ async function expectReservedLabelGutter(panel: Locator) {
       axisLeft: priceAxis ? host.left + priceAxis.x : null,
       labels: [...element.querySelectorAll('.market-comparison-right-label')].map(label => ({ left: label.getBoundingClientRect().left, right: label.getBoundingClientRect().right })) };
   });
-  expect(bounds.width).toBe(90);
+  expect(bounds.width).toBe(64);
   expect(bounds.plotRight).toBeLessThanOrEqual(bounds.gutterLeft);
-  if (bounds.axisLeft !== null) expect(bounds.gutterRight).toBeLessThanOrEqual(bounds.axisLeft);
+  if (bounds.axisLeft !== null) expect(bounds.gutterLeft).toBeCloseTo(bounds.axisLeft,0);
   for (const label of bounds.labels) {
     expect(label.left).toBeGreaterThanOrEqual(bounds.gutterLeft);
     expect(label.right).toBeLessThanOrEqual(bounds.gutterRight);
@@ -198,9 +198,9 @@ test('compact mode keeps live instrument labels with direction icons and restore
   await expect(restored.locator('.market-comparison-canvas-host')).toBeVisible();
   await expect(restored.locator('.market-comparison-legend')).toBeVisible();
   await expect.poll(() => restored.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(236);
-  await expect.poll(() => restored.locator('.market-comparison-labels').evaluate(element => element.getBoundingClientRect().width)).toBe(90);
+  await expect.poll(() => restored.locator('.market-comparison-labels').evaluate(element => element.getBoundingClientRect().width)).toBe(64);
   await expectReservedLabelGutter(restored);
-  await expect(restored.locator('.market-comparison-right-label svg')).toHaveCount(5);
+  await expect(restored.locator('.market-comparison-label-value')).toHaveCount(5);
 });
 
 test('comparison controls rebase the full selected window and persist colors, visibility, theme, and timezone', async ({ page }) => {

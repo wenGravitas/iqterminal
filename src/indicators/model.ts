@@ -1,3 +1,4 @@
+import {TSIZE_ID,tsizeSettings} from '../trade-size/settings';
 import { parseTimeframeVisibility, allTimeframes, timeframeAllowed, type TimeframeVisibility } from '../settings/timeframe-visibility';
 import {LIQUIDATION_MAP_ID,mapSettings} from '../liquidation-map/model';
 import { JOURNAL_DEFINITION } from '../journal/indicator';
@@ -123,6 +124,13 @@ export interface IndicatorInstance {
 }
 export const DEFAULT_FOOTPRINT_VIEW = { displayMode: 'bidask' as const, cellStyle: 'ladder' as const, statsPosition: 'bottom' as const, opacity: .85, showCandle: true, showPoc: true, showValueArea: true, showDiagonalImbalances: true, stackedImbalances: false, imbalanceRatio: 3 as const, imbalanceThreshold: .01 };
 export const NATIVE_DEFINITIONS: readonly IndicatorDefinition[] = [
+  {id:TSIZE_ID,name:'Trade Size',description:'Trade-size segmented aggressor notional and event counts · selected chart market only',category:'Order Flow',implementation:'builtin',settingsVersion:1,defaults:{...tsizeSettings(undefined)},settingsSchema:[
+    {key:'mode',label:'Display mode',kind:'select',defaultValue:'delta'},
+    {key:'classification',label:'Trade size classification',kind:'select',defaultValue:'fixed'},
+    {key:'boundaries',label:'Custom size boundaries',kind:'native',defaultValue:[...tsizeSettings(undefined).boundaries]},
+    {key:'minimum',label:'Minimum displayed notional',kind:'number',defaultValue:50000}],
+   placements:['pane'],dataRequirements:['classified-normalized-executions'],sourceBinding:'chart',multiplicity:'single',capabilities:{editScript:false,duplicate:false}},
+
   JOURNAL_DEFINITION,
   {id:LIQUIDATION_MAP_ID,name:'Liquidation Map',description:'Conditional observed and modelled BTC perpetual exposure with explicit source coverage',category:'Order Flow',implementation:'builtin',settingsVersion:1,defaults:{...mapSettings(undefined)},settingsSchema:[],placements:['overlay'],dataRequirements:['conditional-exposure'],sourceBinding:'chart',multiplicity:'single',capabilities:{editScript:false,duplicate:false}},
   {id:LIQUIDATIONS_ID,name:'Liquidations',description:'Actual reported long/short liquidations · Bybit bankruptcy prices / sampled Binance',category:'Order Flow',implementation:'builtin',settingsVersion:1,defaults:{...liquidationSettings(undefined)},settingsSchema:[],placements:['pane'],dataRequirements:['actual-liquidation-reports'],sourceBinding:'chart',multiplicity:'single',capabilities:{editScript:false,duplicate:false}},
@@ -162,12 +170,12 @@ export const NATIVE_DEFINITIONS: readonly IndicatorDefinition[] = [
       { key: 'showDeltaFlipLivePreview', label: 'Show live preview', kind: 'boolean', defaultValue: true }],
     placements: ['pane'], dataRequirements: ['executions'], sourceBinding: 'chart', multiplicity: 'single', capabilities: { editScript: false, duplicate: false } },
   { id: HEATMAP_ID, name: 'Order-book Heatmap', description: 'Observed resting liquidity · Binance BTCUSDT Spot and USD-M Perp', category: 'Order Flow', implementation: 'builtin',
-    settingsVersion: 1, defaults: { rowPrice: 10, bucketMs: 500, mode: 'average', opacity: .85, intensity: 100, minimum: .01, labels: 'auto', bids: true, asks: true },
+    settingsVersion: 1, defaults: { presentationVersion: 2, rowPrice: 10, bucketMs: 500, mode: 'average', opacity: .55, intensity: 100, minimum: .01, labels: 'auto', bids: true, asks: true },
     settingsSchema: [
       { key: 'rowPrice', label: 'Price row (USDT)', kind: 'number', defaultValue: 10 },
       { key: 'bucketMs', label: 'Time bucket', kind: 'select', defaultValue: 500 },
       { key: 'mode', label: 'Resting quantity', kind: 'select', defaultValue: 'average' },
-      ...['opacity', 'intensity', 'minimum'].map(key => ({ key, label: key, kind: 'number', defaultValue: key === 'opacity' ? .85 : key === 'intensity' ? 100 : .01 })),
+      ...['opacity', 'intensity', 'minimum'].map(key => ({ key, label: key, kind: 'number', defaultValue: key === 'opacity' ? .55 : key === 'intensity' ? 100 : .01 })),
       { key: 'labels', label: 'Quantity labels', kind: 'select', defaultValue: 'auto' },
       ...['bids', 'asks'].map(key => ({ key, label: `Show ${key}`, kind: 'boolean', defaultValue: true }))],
     placements: ['overlay'], dataRequirements: ['synchronized-book'], sourceBinding: 'chart', multiplicity: 'single', capabilities: { editScript: false, duplicate: false } },
@@ -245,7 +253,7 @@ export function studyPins(instances: readonly IndicatorInstance[]): StudyPin[] {
     ...(i.plotScaleIds ? { plotScaleIds: validatePlotScaleIds(i.plotScaleIds) } : {}) })));
 }
 export function nativeInstance(id: string, settings: Record<string, unknown>, visible = true, options: { instanceId?: string; placement?: Placement; paneId?: string; numericInputs?: unknown; plotScaleIds?: unknown } = {}): IndicatorInstance {
-  const placement = options.placement ?? (id === FOOTPRINT_ID ? 'price-presentation' : id === LIQUIDATIONS_ID || id === CVD_ID || id === OPEN_INTEREST_ID || id === FOOTPRINT_TOTALS_ID || id === MARKET_CONDITIONS_ID || NET_POSITIONING_IDS.includes(id as typeof NET_POSITIONING_IDS[number]) || LEGACY_NET_POSITIONING_IDS.includes(id as typeof LEGACY_NET_POSITIONING_IDS[number]) ? 'pane' : 'overlay');
+  const placement = options.placement ?? (id === FOOTPRINT_ID ? 'price-presentation' : id === LIQUIDATIONS_ID || id === TSIZE_ID || id === CVD_ID || id === OPEN_INTEREST_ID || id === FOOTPRINT_TOTALS_ID || id === MARKET_CONDITIONS_ID || NET_POSITIONING_IDS.includes(id as typeof NET_POSITIONING_IDS[number]) || LEGACY_NET_POSITIONING_IDS.includes(id as typeof LEGACY_NET_POSITIONING_IDS[number]) ? 'pane' : 'overlay');
   return { instanceId: options.instanceId ?? (id === COMPOSITION_SMA_ID ? `sma-${crypto.randomUUID()}` : id), definitionId: id, settingsVersion: 1, visible, source: { kind: 'chart' }, placement, settings,
     ...(options.paneId ? { paneId: options.paneId } : {}),
     ...(options.numericInputs ? { numericInputs: validateNumericInputs(options.numericInputs) } : {}),
@@ -293,6 +301,7 @@ export function validateInstances(value: unknown): IndicatorInstance[] {
     if (copy.definitionId === FOOTPRINT_TOTALS_ID && copy.settingsVersion === 1) copy.settings = { ...footprintTotalsSettings(copy.settings) };
     if(copy.definitionId===LIQUIDATION_MAP_ID&&copy.settingsVersion===1)copy.settings={...mapSettings(copy.settings)};
     if (copy.definitionId === LIQUIDATIONS_ID && copy.settingsVersion === 1) copy.settings = {...liquidationSettings(copy.settings)};
+    if (copy.definitionId === TSIZE_ID && copy.settingsVersion === 1) copy.settings = { ...tsizeSettings(copy.settings) };
     if (copy.definitionId === CVD_ID && copy.settingsVersion === 1) copy.settings = { ...cvdSettings(copy.settings) };
     if (copy.definitionId === OPEN_INTEREST_ID && copy.settingsVersion === 1) copy.settings = { ...openInterestSettings(copy.settings) };
     if (copy.definitionId === TRADE_BUBBLES_ID && copy.settingsVersion === 1) copy.settings = { ...tradeBubbleSettings(copy.settings) };

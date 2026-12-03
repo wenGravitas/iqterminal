@@ -1,3 +1,5 @@
+import {tsizeFields} from '../trade-size/fields';
+import {TSIZE_ID,tsizeValues} from '../trade-size/settings';
 import { journalMarkerSettings } from '../journal/indicator';
 import { conditionsSettings, DEFAULT_CONDITIONS, EVENTS, CALC_KEYS } from '../market-conditions/settings';
 import { liquidationSettings } from '../liquidations/settings';
@@ -20,6 +22,7 @@ export const numericList = (key: string, name: string, min: number, max: number,
 }, validate: value => !Array.isArray(value) || value.length < minCount || value.length > maxCount || new Set(value).size !== value.length || value.some(v => typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) ? `Enter ${minCount}–${maxCount} distinct values from ${min} to ${max}, separated by commas.` : undefined });
 
 export function advancedIndicatorSchema(id: string, current: Values, tierSources: readonly TradeTickerTierSource[] = []): IndicatorSchema | undefined {
+  if (id === TSIZE_ID) return {fields:tsizeFields,defaults:tsizeValues(undefined),normalize:tsizeValues,help:'Classifies each published event before candle aggregation. Binance events may contain multiple fills. USD proxy means one USDT/USDC unit per dollar. Custom boundaries reaggregate retained history exactly; native session sources cannot backfill earlier classifications. Per-candle bars compare visible groups; per-row bars compare visible candles; one scale compares all visible cells. Fixed scaling clips bar length only. Thresholds, colours and group visibility never change aggregation.'};
   if (id === 'native.chart-journal') return { fields: [number('clusterDistance', 'Marker cluster distance (px)', 12, 64, 'Style', 'render', { integer: true }), bool('previews', 'Show entry previews', 'Text')], defaults: { ...journalMarkerSettings(undefined) }, normalize: values => ({ ...journalMarkerSettings(values) }), help: 'Local entries for this instrument. Removing or hiding markers never deletes entries.' };
   if (id === 'native.market-conditions') return { fields: conditionsFields, defaults: structuredClone(DEFAULT_CONDITIONS), normalize: values => ({ ...conditionsSettings(values) }), help: 'Completed OHLC candles. Heuristic conditions, not a buy/sell signal. Source follows the chart unless overridden. STRONG does not mean safe to chase.' };
   if (id === 'native.liquidations') return { fields: liquidationFields, defaults: liquidationValues({}), normalize: liquidationValues, help: 'Actual reports: LONG liquidations are red; SHORT liquidations are cyan. Bybit reports bankruptcy prices. Binance sampled cumulative snapshots may overlap. Replay and settings changes remain silent.' };

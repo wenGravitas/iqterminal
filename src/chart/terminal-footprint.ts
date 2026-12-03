@@ -438,7 +438,7 @@ export class TerminalFootprint extends Footprint {
   private drawCandles(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
     const o = this.style, dpr = rc.dpr;
     const rows = o.tableRows.length || (o.statsPosition === 'bottom' ? o.statsRows.length : 0);
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, rc.plotWidth * dpr, Math.max(0, rc.plotHeight - rows * this.statsHeight) * dpr); ctx.clip();
+    ctx.save(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(0, 0, rc.plotWidth * dpr, Math.max(0, rc.plotHeight - rows * this.statsHeight) * dpr); ctx.clip();
     for (const bar of this.bars) {
       const index = rc.dataLayer.timeToIndex(bar.time);
       if (index === undefined || bar.open === undefined || bar.close === undefined || bar.high === undefined || bar.low === undefined) continue;

@@ -57,7 +57,7 @@ export function axisGridGeometry(rc: PrimitiveRenderContext, measure: (text: str
 export class AxisGrid implements IPrimitive {
   private host?: PrimitiveHost;
   private enabled = true;
-  constructor(private timezone = 'UTC') {}
+  constructor(private timezone = 'UTC', private axes: { time?: boolean; price?: boolean } = {}) {}
   geometry: GridGeometry = { time: [], price: [] };
   zOrder() { return 'bottom' as const; }
   attached(host: PrimitiveHost) { this.host = host; }
@@ -75,8 +75,8 @@ export class AxisGrid implements IPrimitive {
     ctx.strokeStyle = rc.theme.grid; ctx.lineWidth = Math.max(1, Math.round(dpr)); ctx.setLineDash([]);
     const align = (coordinate: number) => Math.round(coordinate * dpr) + (ctx.lineWidth % 2 ? .5 : 0);
     ctx.beginPath();
-    for (const tick of this.geometry.time) { const x = align(tick.coordinate); ctx.moveTo(x, 0); ctx.lineTo(x, rc.plotHeight * dpr); }
-    for (const tick of this.geometry.price) { const y = align(tick.coordinate); ctx.moveTo(0, y); ctx.lineTo(rc.plotWidth * dpr, y); }
+    for (const tick of this.axes.time === false ? [] : this.geometry.time) { const x = align(tick.coordinate); ctx.moveTo(x, 0); ctx.lineTo(x, rc.plotHeight * dpr); }
+    for (const tick of this.axes.price === false ? [] : this.geometry.price) { const y = align(tick.coordinate); ctx.moveTo(0, y); ctx.lineTo(rc.plotWidth * dpr, y); }
     ctx.stroke(); ctx.restore();
   }
 }

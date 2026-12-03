@@ -1,0 +1,183 @@
+{
+  "observedAt": 1796312421788,
+  "health": {
+    "perpetual": {
+      "version": 1,
+      "market": "perpetual",
+      "instrument": "binance:perpetual:BTCUSDT",
+      "collector": {
+        "state": "live",
+        "message": "Durable WebSocket aggregate executions",
+        "lastUpdate": 1796312421531,
+        "retries": 0
+      },
+      "watermark": {
+        "id": 3570156475,
+        "timeMs": 1796312420950
+      },
+      "bybit": {
+        "collector": {
+          "state": "live",
+          "lastUpdate": 1796312421587,
+          "message": "Observed Bybit trades; no backfill"
+        },
+        "feed": {
+          "state": "live",
+          "source": "bybit:v5/market/tickers:singleOpenInterest",
+          "lastObservedAt": 1796312416843,
+          "lastError": null,
+          "epoch": 1796311904244,
+          "lastTradeAt": 1796312420932,
+          "overflows": 80,
+          "reconnects": 163
+        },
+        "watermark": {
+          "id": 47903067,
+          "timeMs": 1796312420932
+        }
+      }
+    },
+    "spot": {
+      "version": 1,
+      "market": "spot",
+      "instrument": "binance:spot:BTCUSDT",
+      "collector": {
+        "state": "live",
+        "message": "Durable WebSocket aggregate executions",
+        "lastUpdate": 1796312421414,
+        "retries": 0
+      },
+      "watermark": {
+        "id": 4143208759,
+        "timeMs": 1796312420941
+      },
+      "bybit": null
+    }
+  },
+  "checkpoints": {
+    "perpetual": {
+      "version": 1,
+      "coverageStart": 1791788760000,
+      "last": {
+        "id": 3570156475,
+        "timeMs": 1796312420950
+      },
+      "gaps": [],
+      "oiLast": 1796312412513,
+      "oiGaps": [],
+      "retentionStart": 1795707612653,
+      "oiStart": 1791789712768,
+      "oiError": null
+    },
+    "spot": {
+      "version": 1,
+      "coverageStart": 1792230720000,
+      "last": {
+        "id": 4143208759,
+        "timeMs": 1796312420941
+      },
+      "gaps": [],
+      "oiLast": null,
+      "oiGaps": [],
+      "retentionStart": 1795707607193
+    }
+  },
+  "sqlProxy": {
+    "version": 1,
+    "build": "18579d938364e5fd5a9c7631bb19681a043f1b66",
+    "completed": 48570626,
+    "cancelled": 313,
+    "rejected": 0,
+    "peakActive": 2,
+    "peakQueued": 6,
+    "waitMs": 1732067966.0623174,
+    "maxWaitMs": 14998.415631055832,
+    "active": 1,
+    "history": 1,
+    "queued": 0,
+    "waiting": {
+      "current": 0,
+      "visible": 0,
+      "background": 0
+    },
+    "limit": 2,
+    "reservedCurrent": 1,
+    "oldestWaitMs": 0,
+    "rss": 110133248
+  },
+  "recentBybitSessions": [
+    {
+      "epoch": "1796311904244",
+      "startMs": "1796311904244",
+      "endMs": "1796312420932",
+      "cursor": "47903067"
+    },
+    {
+      "epoch": "1796311731678",
+      "startMs": "1796311731678",
+      "endMs": "1796311901771",
+      "cursor": "47794151"
+    },
+    {
+      "epoch": "1796311274320",
+      "startMs": "1796311274320",
+      "endMs": "1796311729506",
+      "cursor": "47758998"
+    },
+    {
+      "epoch": "1796310393442",
+      "startMs": "1796310393442",
+      "endMs": "1796311242373",
+      "cursor": "47672797"
+    },
+    {
+      "epoch": "1796310330165",
+      "startMs": "1796310330165",
+      "endMs": "1796310390647",
+      "cursor": "47494458"
+    },
+    {
+      "epoch": "1796310313189",
+      "startMs": "1796310313189",
+      "endMs": "1796310325698",
+      "cursor": "47484283"
+    },
+    {
+      "epoch": "1796310148382",
+      "startMs": "1796310148382",
+      "endMs": "1796310310706",
+      "cursor": "47481649"
+    },
+    {
+      "epoch": "1796310119046",
+      "startMs": "1796310119046",
+      "endMs": "1796310145592",
+      "cursor": "47444387"
+    },
+    {
+      "epoch": "1796310073512",
+      "startMs": "1796310073512",
+      "endMs": "1796310116540",
+      "cursor": "47439454"
+    },
+    {
+      "epoch": "1796309863485",
+      "startMs": "1796309863485",
+      "endMs": "1796310041566",
+      "cursor": "47431530"
+    },
+    {
+      "epoch": "1796309443934",
+      "startMs": "1796309443934",
+      "endMs": "1796309831485",
+      "cursor": "47392429"
+    },
+    {
+      "epoch": "1796309204304",
+      "startMs": "1796309204304",
+      "endMs": "1796309441443",
+      "cursor": "47294206"
+    }
+  ],
+  "sessionQueryExit": 0
+}

@@ -1,5 +1,5 @@
 import { workspacePanelVisible, onWorkspaceVisibilityChange } from '../workspaces/visibility';
-import type { ComparisonHandle, CrosshairMoveEvent, SeriesApi, Chart as OpenAlgoChart, SeriesDataItem, IPrimitive } from 'openalgo-charts';
+import type { ComparisonHandle, CrosshairMoveEvent, SeriesApi, Chart as OpenAlgoChart, SeriesDataItem } from 'openalgo-charts';
 import { comparisonController, createChart, epochMsToUtcSeconds } from 'openalgo-charts';
 import type { IDockviewPanelProps, IContentRenderer, DockviewGroupPanel } from 'dockview-core';
 import type { Scheduler, Drawable } from '../chart/scheduler';
@@ -11,6 +11,8 @@ import {
 } from '../feed/comparison';
 import { CHART_THEMES, currentTheme, THEME_EVENT } from '../theme';
 import { getDisplayTimezone, TIMEZONE_EVENT } from '../timezone';
+import { ComparisonEndpointGuides, type ComparisonEndpoint } from './endpoint-guides';
+import { AxisGrid } from '../chart/axis-grid';
 import { indicatorIcon } from '../indicators/icons';
 import {
   comparisonRequest, comparisonDirection, defaultMarketComparisonConfig, marketComparisonConfig,
@@ -20,8 +22,7 @@ import {
 } from './model';
 
 const MIN_LABEL_GAP = 13;
-const LABEL_GUTTER_SCALE = 'overlay:market-comparison-labels';
-const LABEL_COLUMN_WIDTH = 90;
+const LABEL_COLUMN_WIDTH = 64;
 const dataItems = (candles: readonly Candle[]): SeriesDataItem[] => candles.map(candle => ({
   time: epochMsToUtcSeconds(candle.t), open: candle.o, high: candle.h, low: candle.l, close: candle.c, volume: candle.v,
 }));
@@ -97,8 +98,9 @@ export class MarketComparisonPanel implements IContentRenderer {
   private feedGeneration = 0;
   private disposed = false;
   private applyingViewport = false;
-  // A bound, non-data primitive reserves one native axis column for DOM labels.
-  private labelGutter: IPrimitive = { zOrder: () => 'bottom', draw: () => {}, autoscaleInfo: () => null };
+  // Tick guides and end labels share one native percentage-axis column.
+  private priceGrid = new AxisGrid(getDisplayTimezone(), { time: false });
+  private endpointGuides = new ComparisonEndpointGuides(() => this.currentEndpoints(), () => this.config.showPriceLines);
   private viewportAdjusted = false;
   private compactViewport?: { from: number; to: number };
   private constraintGroup?: DockviewGroupPanel;
@@ -173,9 +175,8 @@ export class MarketComparisonPanel implements IContentRenderer {
     params.api.setTitle('Market Comparison');
     this.chartHost = new ScheduledComparisonChart(this.chartSurface, this.scheduler, () => this.renderRightLabels());
     this.primarySeries = this.chartHost.chart.addSeries('line', { style: { color: MARKET_COMPARISON_COLORS.BTC, precision: 2, priceLineVisible: this.config.showPriceLines, lastValueVisible: false, title: 'BTC' } });
-    this.chartHost.chart.addPrimitive(this.labelGutter);
-    this.chartHost.chart.panes()[this.chartHost.chart.primaryPaneIndex()]!.bindPrimitiveScale(this.labelGutter, LABEL_GUTTER_SCALE);
-    this.chartHost.chart.setPriceAxisPlacement(this.chartHost.chart.primaryPaneIndex(), LABEL_GUTTER_SCALE, 'right', 0);
+    this.chartHost.chart.addPrimitive(this.priceGrid);
+    this.chartHost.chart.addPrimitive(this.endpointGuides);
     this.syncPriceAxisSpace();
     this.controller = comparisonController(this.chartHost.chart, { mode: 'percentage', baseline: 'common' });
     this.controller.setBaseline('common');
@@ -236,7 +237,7 @@ export class MarketComparisonPanel implements IContentRenderer {
     window.addEventListener(TIMEZONE_EVENT, event => {
       const detail = (event as CustomEvent<{ zone?: string }>).detail;
       this.displayZone = detail?.zone ?? getDisplayTimezone();
-      this.syncBaseline(); this.updateReadout(); this.chartHost?.chart.setTimezone(this.displayZone); this.chartHost?.invalidate();
+      this.syncBaseline(); this.updateReadout(); this.priceGrid.setTimezone(this.displayZone); this.chartHost?.chart.setTimezone(this.displayZone); this.chartHost?.invalidate();
     }, options);
     document.addEventListener('visibilitychange', () => { this.pageVisible = !document.hidden; this.syncVisibleState(); }, options);
   }
@@ -432,15 +433,14 @@ export class MarketComparisonPanel implements IContentRenderer {
   private syncPriceAxisSpace() {
     const chart = this.chartHost?.chart;
     if (!chart) return;
-    // Preserve at least 136 px of plot at the minimum widget width. The gutter
-    // still quotes every market's percentage when the duplicate axis is hidden.
-    const side = this.chartSurface.clientWidth < 2 * LABEL_COLUMN_WIDTH + 136 ? 'hidden' : 'right';
+    // Keep one compact native scale; end labels share it with percentage ticks.
+    const side = this.chartSurface.clientWidth < LABEL_COLUMN_WIDTH + 136 ? 'hidden' : 'right';
     const pane = chart.primaryPaneIndex();
     const placement = chart.priceAxisPlacement(pane, 'right');
-    if (placement?.side === side && placement.order === 1) return;
+    if (placement?.side === side && placement.order === 0) return;
     const applying = this.applyingViewport;
     this.applyingViewport = true;
-    try { chart.setPriceAxisPlacement(pane, 'right', side, 1); }
+    try { chart.setPriceAxisPlacement(pane, 'right', side, 0); }
     finally { this.applyingViewport = applying; }
   }
 
@@ -533,7 +533,10 @@ export class MarketComparisonPanel implements IContentRenderer {
     const current = chart.getVisibleLogicalRange();
     if (!reset && current && current.to >= last && current.to - current.from >= count * .75) return;
     this.applyingViewport = true;
-    chart.setVisibleLogicalRange({ from: Math.max(0, last - count + 1), to: last + 1.5 });
+    // Keep the forming endpoint visibly inside the plot, including narrow docks.
+    const plotWidth = chart.plotRect(chart.primaryPaneIndex())?.width ?? 240;
+    const tail = Math.max(1.5, 8 * count / Math.max(136, plotWidth));
+    chart.setVisibleLogicalRange({ from: Math.max(0, last - count + 1), to: last + tail });
     this.applyingViewport = false;
     this.initialViewSet = true;
     this.refreshBaseline();
@@ -644,10 +647,22 @@ export class MarketComparisonPanel implements IContentRenderer {
     return this.sources.get(symbol)?.candles.find(candle => candle.t === time)?.c ?? null;
   }
 
+  private currentEndpoints(): ComparisonEndpoint[] {
+    const chart = this.chartHost?.chart;
+    if (!chart) return [];
+    return this.config.instruments.filter(item => item.visible).flatMap(item => {
+      const symbol = item.identity.symbol, series = this.handles.get(symbol)?.series ?? (symbol === this.currentPrimary ? this.primarySeries : undefined);
+      const latest = this.sources.get(symbol)?.candles.at(-1), scale = series?.priceScale();
+      if (!latest || !scale?.scaled) return [];
+      const index = chart.dataLayer.timeToIndex(latest.t / 1000);
+      return index === undefined ? [] : [{symbol,x:chart.timeScale.indexToX(index),y:scale.priceToY(latest.c),color:item.color,primary:symbol===this.currentPrimary}];
+    });
+  }
+
   private renderRightLabels() {
     const chart = this.chartHost?.chart;
     if (!chart || !this.chartHost?.visible) return;
-    const gutter = chart.priceAxisLayout().find(slot => slot.scaleId === LABEL_GUTTER_SCALE);
+    const gutter = chart.priceAxisLayout().find(slot => slot.scaleId === 'right');
     if (gutter && !this.config.compact) {
       this.labelLayer.style.left = `${gutter.x}px`;
       this.labelLayer.style.width = `${gutter.width}px`;
@@ -669,8 +684,8 @@ export class MarketComparisonPanel implements IContentRenderer {
       if (!source?.candles.length || source.status.state === 'failed' || source.status.state === 'unavailable'
         || !baseline || baseline <= 0 || latest === undefined) return null;
       const percent = (latest / baseline - 1) * 100;
-      const syntheticPrimaryPrice = primaryBase * (1 + percent / 100);
-      const y = chart.priceToCoordinate(syntheticPrimaryPrice, paneIndex);
+      const endpoint = this.currentEndpoints().find(point => point.symbol === item.identity.symbol);
+      const y = endpoint ? endpoint.y + plot.top : null;
       return y === null || !Number.isFinite(y) ? null : { symbol: item.identity.symbol, color: item.color, label: comparisonMarket(item.identity.symbol)!.shortLabel, percent, y };
     }).filter((item): item is NonNullable<typeof item> => item !== null).sort((a, b) => a.y - b.y);
     if (!candidates.length) { this.labelLayer.replaceChildren(); return; }
@@ -698,10 +713,10 @@ export class MarketComparisonPanel implements IContentRenderer {
       label.dataset.direction = direction;
       label.setAttribute('role', 'listitem');
       label.setAttribute('aria-label', `${candidate.label} ${candidate.percent.toFixed(2)}%, ${direction === 'equal' ? 'unchanged' : direction}`);
-      label.append(indicatorIcon(`change-${direction}`));
-      const text = document.createElement('span');
-      text.textContent = `${candidate.label} ${candidate.percent >= 0 ? '+' : ''}${candidate.percent.toFixed(2)}%`;
-      label.append(text);
+      if (this.config.compact) label.append(indicatorIcon(`change-${direction}`));
+      const name = document.createElement('span'); name.className = 'market-comparison-label-symbol'; name.textContent = `${candidate.label} `;
+      const value = document.createElement('span'); value.className = 'market-comparison-label-value'; value.textContent = `${candidate.percent >= 0 ? '+' : ''}${candidate.percent.toFixed(2)}%`;
+      label.append(name, value);
       fragment.append(label);
     }
     this.labelLayer.replaceChildren(fragment);

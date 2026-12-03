@@ -2,6 +2,9 @@ import { PublicDataError } from './public-request';
 import { type Candle, type Command, type Event, type Series, type Status, type ConnectionKey, canonicalSeries, connectionKey, keyOf, duration, instrumentOf, instrumentLabel } from './protocol';
 import { Reconciler, PatchQueue } from './reconcile';
 import { history, HttpError, parseLive, socketURL, subscription, polledCandles } from './adapters';
+import type { ExecutionConsumer, ExecutionFeed } from './bybit-service';
+import { parseHyperliquidTrades } from './hyperliquid-trades';
+import type { Listing } from '../market-identity';
 export interface Transport { history:typeof history; socket:(url:string)=>WebSocket; now:()=>number; random:()=>number }
 interface Entry { series:Series; ids:Set<string>; data:Reconciler; queue:PatchQueue; status:Status; generation:number; abort?:AbortController; ready:boolean; retryAt:number; attempts:number; hard:boolean; historyLoaded?:boolean; historyCount?:number; pollAt?:number; pageAbort?:AbortController }
 interface Connection { ws?:WebSocket; attempts:number; timer?:ReturnType<typeof setTimeout>; heartbeat?:ReturnType<typeof setInterval>; lifetime?:ReturnType<typeof setTimeout>; lastMessage:number; opened:boolean; opening?:ReturnType<typeof setTimeout> }
@@ -9,12 +12,27 @@ export class MarketService {
   readonly entries=new Map<string,Entry>();
   private clients=new Map<string,string>();
   private connections=new Map<ConnectionKey,Connection>();
+  private tradeGroups=new Map<ConnectionKey,{series:Series;instrument:Listing;consumers:Map<string,ExecutionConsumer>;started:number;status:Status}>();
   private wireCommands=new Map<ConnectionKey,Map<string,{series:Series;subscribe:boolean}>>();
   private lastControl=new Map<ConnectionKey,number>();private sequence=0; private online=true; private dead=false;
   private flushTimer:ReturnType<typeof setInterval>;private checkTimer:ReturnType<typeof setInterval>;
   constructor(private emit:(event:Event)=>void,private transport:Transport={history,socket:url=>new WebSocket(url),now:Date.now,random:Math.random}) {
     this.flushTimer=setInterval(()=>this.flush(),50);this.checkTimer=setInterval(()=>this.check(),1000);
   }
+  /** Hyperliquid trades share the incumbent public candle connection. */
+  executionFeed(series:Series,instrument:Listing):ExecutionFeed|undefined {
+    if(series.venue!=='hyperliquid'||instrument.venue!=='hyperliquid'||instrument.product!=='perpetual'||instrument.quantityUnit==='contracts')return;
+    return {retry:()=>this.connect(connectionKey(series)),subscribeExecutions:(id,consumer)=>{
+      const owner=connectionKey(series);let group=this.tradeGroups.get(owner);
+      if(group&&(group.instrument.id!==instrument.id||group.instrument.quote!==instrument.quote||group.instrument.base!==instrument.base))throw Error('Hyperliquid Trade Size supports one instrument at a time in R1. Close the other Hyperliquid Trade Size source, then Retry.');
+      if(!group){group={series,instrument:{...instrument},consumers:new Map(),started:this.transport.now(),status:{state:'loading',message:'Connecting shared Hyperliquid public trades; session only',lastUpdate:0}};this.tradeGroups.set(owner,group);}
+      group.consumers.set(id,consumer);consumer([],group.status,group.started);
+      if(group.consumers.size===1)this.sendTrades(owner,true);this.connect(owner);
+      let released=false;return()=>{if(released)return;released=true;group!.consumers.delete(id);if(!group!.consumers.size){this.sendTrades(owner,false);this.tradeGroups.delete(owner);if(!this.active(owner).length){this.closeSocket(owner);this.connections.delete(owner);}}};
+    }};
+  }
+  private sendTrades(owner:ConnectionKey,subscribe:boolean){const group=this.tradeGroups.get(owner),ws=this.connections.get(owner)?.ws;if(group&&ws?.readyState===1)ws.send(JSON.stringify({method:subscribe?'subscribe':'unsubscribe',subscription:{type:'trades',coin:group.instrument.native}}));}
+  private tradeState(owner:ConnectionKey,state:Status['state'],message:string){const group=this.tradeGroups.get(owner);if(!group)return;group.status={...group.status,state,message};for(const consumer of group.consumers.values())consumer([],group.status,group.started);}
   command(c:Command) {
     if(c.type==='subscribe')this.subscribe(c.id,c.series);
     else if(c.type==='unsubscribe')this.unsubscribe(c.id);
@@ -36,7 +54,7 @@ export class MarketService {
   unsubscribe(id:string) {
     const key=this.clients.get(id);this.clients.delete(id);if(!key)return;
     const e=this.entries.get(key);if(!e)return;e.ids.delete(id);
-    if(!e.ids.size){const owner=connectionKey(e.series);e.generation++;e.abort?.abort();e.pageAbort?.abort();this.send(e.series,false);this.entries.delete(key);if(!this.active(owner).length){this.closeSocket(owner);this.connections.delete(owner);} }
+    if(!e.ids.size){const owner=connectionKey(e.series);e.generation++;e.abort?.abort();e.pageAbort?.abort();this.send(e.series,false);this.entries.delete(key);if(!this.active(owner).length&&!this.tradeGroups.get(owner)?.consumers.size){this.closeSocket(owner);this.connections.delete(owner);} }
   }
   private active(owner:ConnectionKey) { return [...this.entries.values()].filter(e=>connectionKey(e.series)===owner); }
   private state(e:Entry,state:Status['state'],message:string) {
@@ -89,31 +107,35 @@ export class MarketService {
   private backoff(attempt:number) { return Math.min(30000,1000*2**Math.min(attempt,5))*(.75+this.transport.random()*.5); }
   private connect(owner:ConnectionKey) {
     const active=this.active(owner);
+    const tradeGroup=this.tradeGroups.get(owner),series=active[0]?.series??tradeGroup?.series;
     if(active[0]&&polledCandles(active[0].series)){for(const e of active)e.pollAt=this.transport.now()+3000;return;}
-    if(this.dead||!this.online||!active.some(e=>!e.hard))return;
+    if(this.dead||!this.online||!series||!active.some(e=>!e.hard)&&!tradeGroup?.consumers.size)return;
     let conn=this.connections.get(owner);
     if(conn?.ws&&conn.ws.readyState<=1)return;
     if(!conn){conn={attempts:0,lastMessage:0,opened:false};this.connections.set(owner,conn);}
     clearTimeout(conn.timer);const current=conn;
-    const ws=this.transport.socket(socketURL(active[0]!.series));current.ws=ws;current.opened=false;
+    const ws=this.transport.socket(socketURL(series));current.ws=ws;current.opened=false;
     const opening=current.opening=setTimeout(()=>{if(ws.readyState===0)ws.close();},12000);
     ws.onopen=()=>{
       clearTimeout(opening);current.opened=true;current.attempts=0;current.lastMessage=this.transport.now();
       for(const e of this.active(owner)){this.send(e.series,true);if(!e.abort)this.fetchHistory(e);}
-      if(active[0]!.series.venue==='hyperliquid')current.heartbeat=setInterval(()=>{if(ws.readyState===1){ws.send(JSON.stringify({method:'ping'}));if(this.transport.now()-current.lastMessage>60000)ws.close();}},25000);
-      else if(active[0]!.series.venue==='bybit')current.heartbeat=setInterval(()=>{if(ws.readyState===1)ws.send(JSON.stringify({op:'ping'}));},20000);
+      const trades=this.tradeGroups.get(owner);if(trades){trades.started=this.transport.now();this.sendTrades(owner,true);this.tradeState(owner,'loading','Waiting for shared Hyperliquid public trades; no historical backfill');}
+      if(series.venue==='hyperliquid')current.heartbeat=setInterval(()=>{if(ws.readyState===1){ws.send(JSON.stringify({method:'ping'}));if(this.transport.now()-current.lastMessage>60000)ws.close();}},25000);
+      else if(series.venue==='bybit')current.heartbeat=setInterval(()=>{if(ws.readyState===1)ws.send(JSON.stringify({op:'ping'}));},20000);
       else current.lifetime=setTimeout(()=>ws.close(),23*60*60*1000+55*60*1000);
     };
     ws.onmessage=event=> {
       current.lastMessage=this.transport.now();
       let raw:unknown;try{raw=JSON.parse(String(event.data));}catch{return;}
       for(const e of this.active(owner))this.ingest(e,parseLive(raw,e.series));
+      const group=this.tradeGroups.get(owner);if(group){try{const trades=parseHyperliquidTrades(raw,group.instrument,this.transport.now()).filter(trade=>trade.timeMs>=group.started);if(trades.length){group.status={state:'live',message:'Shared Hyperliquid public matched trades · session observations only',lastUpdate:this.transport.now()};for(const consumer of group.consumers.values())consumer(trades,group.status,group.started);}}catch{this.tradeState(owner,'failed','Invalid Hyperliquid execution data; session coverage interrupted');}}
     };
-    ws.onerror=()=> { for(const e of this.active(owner))this.state(e,e.data.bars.size?'stale':'reconnecting','WebSocket unavailable'); };
+    ws.onerror=()=> { for(const e of this.active(owner))this.state(e,e.data.bars.size?'stale':'reconnecting','WebSocket unavailable');this.tradeState(owner,'reconnecting','Shared Hyperliquid execution connection unavailable'); };
     ws.onclose=()=>{
       this.wireCommands.delete(owner);this.lastControl.delete(owner);
       clearTimeout(opening);clearInterval(current.heartbeat);clearTimeout(current.lifetime);current.ws=undefined;current.opened=false;
-      if(this.dead||!this.online||!this.active(owner).length)return;
+      this.tradeState(owner,'reconnecting','Shared Hyperliquid execution connection lost; no backfill');
+      if(this.dead||!this.online||!this.active(owner).length&&!this.tradeGroups.get(owner)?.consumers.size)return;
       current.attempts++;
       for(const e of this.active(owner))this.state(e,e.data.bars.size?'reconnecting':'failed','Connection lost · repairing on reconnect');
       // Stop blind retries after repeated handshakes fail (browser hides HTTP rejection).
@@ -182,5 +204,5 @@ export class MarketService {
     finally{clearTimeout(timer);if(e.pageAbort===abort)e.pageAbort=undefined;}
   }
   diagnostics() {return {series:this.entries.size,subscriptions:this.clients.size,sockets:[...this.connections.values()].filter(c=>c.ws&&c.ws.readyState<=1).length,caches:[...this.entries].map(([key,e])=>({key,bars:e.data.bars.size,clients:e.ids.size,pending:e.queue.size})),inactiveCaches:0};}
-  dispose(){this.dead=true;clearInterval(this.flushTimer);clearInterval(this.checkTimer);for(const e of this.entries.values()){e.generation++;e.abort?.abort();e.pageAbort?.abort();}for(const owner of this.connections.keys())this.closeSocket(owner);this.entries.clear();this.clients.clear();}
+  dispose(){this.dead=true;clearInterval(this.flushTimer);clearInterval(this.checkTimer);for(const e of this.entries.values()){e.generation++;e.abort?.abort();e.pageAbort?.abort();}for(const owner of this.connections.keys())this.closeSocket(owner);this.entries.clear();this.clients.clear();this.tradeGroups.clear();}
 }

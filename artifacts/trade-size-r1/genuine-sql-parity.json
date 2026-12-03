@@ -1,0 +1,288 @@
+{
+  "kind": "genuine-staging-readonly-sql-parity",
+  "observedAt": 1796312369945,
+  "windows": [
+    {
+      "table": "executions",
+      "window": "recent",
+      "from": 1796312220000,
+      "to": 1796312280000,
+      "records": 8457,
+      "maxId": 3570135933,
+      "notionalProductMismatch": 0,
+      "classifications": [
+        {
+          "mode": "fixed",
+          "boundaries": [
+            "10000",
+            "25000",
+            "50000",
+            "100000",
+            "200000",
+            "300000"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "21344198.9857",
+          "sell": "23418558.7379",
+          "delta": "-2074359.7522",
+          "buyCount": 3967,
+          "sellCount": 4490,
+          "groupsPopulated": 7
+        },
+        {
+          "mode": "custom",
+          "boundaries": [
+            "123.45",
+            "1234.56",
+            "12345.67",
+            "34567.89",
+            "98765.43",
+            "234567.89"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "21344198.9857",
+          "sell": "23418558.7379",
+          "delta": "-2074359.7522",
+          "buyCount": 3967,
+          "sellCount": 4490,
+          "groupsPopulated": 7
+        }
+      ]
+    },
+    {
+      "table": "executions",
+      "window": "historical-24h",
+      "from": 1796225880000,
+      "to": 1796225940000,
+      "records": 1970,
+      "maxId": 3562951815,
+      "notionalProductMismatch": 0,
+      "classifications": [
+        {
+          "mode": "fixed",
+          "boundaries": [
+            "10000",
+            "25000",
+            "50000",
+            "100000",
+            "200000",
+            "300000"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "8239268.7335",
+          "sell": "8863331.9698",
+          "delta": "-624063.2363",
+          "buyCount": 736,
+          "sellCount": 1234,
+          "groupsPopulated": 7
+        },
+        {
+          "mode": "custom",
+          "boundaries": [
+            "123.45",
+            "1234.56",
+            "12345.67",
+            "34567.89",
+            "98765.43",
+            "234567.89"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "8239268.7335",
+          "sell": "8863331.9698",
+          "delta": "-624063.2363",
+          "buyCount": 736,
+          "sellCount": 1234,
+          "groupsPopulated": 7
+        }
+      ]
+    },
+    {
+      "table": "spot_executions",
+      "window": "recent",
+      "from": 1796312220000,
+      "to": 1796312280000,
+      "records": 3746,
+      "maxId": 4143200018,
+      "notionalProductMismatch": 0,
+      "classifications": [
+        {
+          "mode": "fixed",
+          "boundaries": [
+            "10000",
+            "25000",
+            "50000",
+            "100000",
+            "200000",
+            "300000"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "1980117.0845212",
+          "sell": "3345013.3114958",
+          "delta": "-1364896.2269746",
+          "buyCount": 1617,
+          "sellCount": 2129,
+          "groupsPopulated": 6
+        },
+        {
+          "mode": "custom",
+          "boundaries": [
+            "123.45",
+            "1234.56",
+            "12345.67",
+            "34567.89",
+            "98765.43",
+            "234567.89"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "1980117.0845212",
+          "sell": "3345013.3114958",
+          "delta": "-1364896.2269746",
+          "buyCount": 1617,
+          "sellCount": 2129,
+          "groupsPopulated": 7
+        }
+      ]
+    },
+    {
+      "table": "spot_executions",
+      "window": "historical-24h",
+      "from": 1796225880000,
+      "to": 1796225940000,
+      "records": 1239,
+      "maxId": 4139582874,
+      "notionalProductMismatch": 0,
+      "classifications": [
+        {
+          "mode": "fixed",
+          "boundaries": [
+            "10000",
+            "25000",
+            "50000",
+            "100000",
+            "200000",
+            "300000"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "408765.1367936",
+          "sell": "354043.6966380",
+          "delta": "54721.4401556",
+          "buyCount": 473,
+          "sellCount": 766,
+          "groupsPopulated": 2
+        },
+        {
+          "mode": "custom",
+          "boundaries": [
+            "123.45",
+            "1234.56",
+            "12345.67",
+            "34567.89",
+            "98765.43",
+            "234567.89"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "408765.1367936",
+          "sell": "354043.6966380",
+          "delta": "54721.4401556",
+          "buyCount": 473,
+          "sellCount": 766,
+          "groupsPopulated": 4
+        }
+      ]
+    },
+    {
+      "table": "bybit_executions",
+      "window": "recent",
+      "from": 1796312220000,
+      "to": 1796312280000,
+      "records": 9742,
+      "maxId": 47885680,
+      "notionalProductMismatch": 0,
+      "classifications": [
+        {
+          "mode": "fixed",
+          "boundaries": [
+            "10000",
+            "25000",
+            "50000",
+            "100000",
+            "200000",
+            "300000"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "4058327.3896",
+          "sell": "7244318.4094",
+          "delta": "-3185991.0198",
+          "buyCount": 4441,
+          "sellCount": 5301,
+          "groupsPopulated": 6
+        },
+        {
+          "mode": "custom",
+          "boundaries": [
+            "123.45",
+            "1234.56",
+            "12345.67",
+            "34567.89",
+            "98765.43",
+            "234567.89"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "4058327.3896",
+          "sell": "7244318.4094",
+          "delta": "-3185991.0198",
+          "buyCount": 4441,
+          "sellCount": 5301,
+          "groupsPopulated": 7
+        }
+      ]
+    },
+    {
+      "table": "bybit_executions",
+      "window": "historical-24h",
+      "from": 1796225880000,
+      "to": 1796225940000,
+      "records": 2292,
+      "maxId": 40136705,
+      "notionalProductMismatch": 0,
+      "classifications": [
+        {
+          "mode": "fixed",
+          "boundaries": [
+            "10000",
+            "25000",
+            "50000",
+            "100000",
+            "200000",
+            "300000"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "406252.6405",
+          "sell": "3029016.5294",
+          "delta": "-2622763.8889",
+          "buyCount": 932,
+          "sellCount": 1360,
+          "groupsPopulated": 6
+        },
+        {
+          "mode": "custom",
+          "boundaries": [
+            "123.45",
+            "1234.56",
+            "12345.67",
+            "34567.89",
+            "98765.43",
+            "234567.89"
+          ],
+          "exactPerBucketParity": true,
+          "buy": "406252.6405",
+          "sell": "3029016.5294",
+          "delta": "-2622763.8889",
+          "buyCount": 932,
+          "sellCount": 1360,
+          "groupsPopulated": 6
+        }
+      ]
+    }
+  ]
+}

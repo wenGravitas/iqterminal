@@ -832,10 +832,12 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 .market-comparison-toolbar .market-comparison-follow[data-state=paused]{color:var(--muted)}
 .market-comparison-stage{position:relative;display:flex;flex:1;min-width:0;min-height:70px;overflow:hidden;margin:5px 4px 0;background:var(--chart)}
 .market-comparison-canvas-host{flex:1;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
-.market-comparison-labels{position:absolute;top:0;bottom:0;width:90px;z-index:2;overflow:hidden;pointer-events:auto;background:var(--chart)}
+.market-comparison-labels{position:absolute;top:0;bottom:0;width:64px;z-index:2;overflow:hidden;pointer-events:auto;background:transparent}
 .market-comparison-right-label{position:absolute;display:flex;align-items:center;gap:2px;width:max-content;overflow:hidden;padding:1px 3px;background:var(--overlay);font-size:9px;line-height:11px;text-align:right;white-space:nowrap}
 .market-comparison-right-label svg{width:7px;height:9px;flex:none}
 .market-comparison-right-label>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.market-comparison-right-label .market-comparison-label-symbol{flex:1 1 auto;white-space:pre}
+.market-comparison-right-label .market-comparison-label-value{flex:none;text-overflow:clip}
 .market-comparison-panel[data-compact=true] .market-comparison-toolbar{justify-content:flex-end;border-bottom:0;background:var(--chart)}
 .market-comparison-panel[data-compact=true] .market-comparison-toolbar>:not(.market-comparison-compact),.market-comparison-panel[data-compact=true] .market-comparison-legend,.market-comparison-panel[data-compact=true] .market-comparison-status,.market-comparison-panel[data-compact=true] .market-comparison-readout{display:none}
 .market-comparison-panel[data-compact=true] .market-comparison-canvas-host{position:absolute;inset:0 auto 0 0;width:var(--comparison-compact-chart-width,240px)!important;visibility:hidden;pointer-events:none}

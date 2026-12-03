@@ -93,3 +93,7 @@ For eight seconds, the test injected one synthetic candle patch per browser anim
 A standalone repeat on the same host and plot width recorded 221 submitted frames, 221 draws, and 220 intervals: p50 32.5 ms, p95 58.6 ms, maximum 225.9 ms. It recorded 12 long tasks with p95 and maximum 226 ms. These samples show run-to-run timing variation and are reported separately.
 
 This is a local synthetic-input stress run on the named Pi 5. It does not measure live venue timing or a normal market update cadence, and it does not support a 60 fps claim. Reproduce it with a diagnostics-enabled staging build, `?fixture=1`, and `tests/browser/market-comparison-performance.spec.ts`; the test blocks the public comparison history endpoint and uses only the selected in-worker fixture transport.
+
+## Compact scale and endpoint guides
+
+The percentage axis and end labels share one 64px native column. Full percentages remain visible; long market captions ellipsize with their complete name/value on hover. Horizontal grid lines follow native percentage ticks. Endpoint dots and per-market price guides use each managed series scale and the existing Price lines control. Live following leaves approximately eight CSS pixels after the forming endpoint. Compact mode retains the direction icons and saved layout behavior.

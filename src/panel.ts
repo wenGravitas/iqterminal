@@ -1,3 +1,6 @@
+import { footprintPalette } from './theme';
+import {TSIZE_ID} from './trade-size/settings';
+import {TSizeView} from './trade-size/view';
 import { ChartActionMenu } from './chart/action-menu';
 import { AlertsChartBridge } from './alerts/chart-bridge';
 import type { AlertsController } from './alerts/controller';
@@ -272,6 +275,7 @@ export class CandlePanel implements IContentRenderer {
   private heatmapControls!: HeatmapControls;
   private conditionsView?: ConditionsView;
   private cvdView?: CvdView;
+  private tradeSizeView?: TSizeView;
   private cvdData?: CvdDataController;
   private openInterestView?: OpenInterestView;
   private openInterestData?: OpenInterestDataController;
@@ -1324,6 +1328,7 @@ export class CandlePanel implements IContentRenderer {
       { id: TRADE_BUBBLES_ID, kind: 'indicator' as const, name: 'Trade Bubbles' },
       { id: FOOTPRINT_ID, kind: 'profile' as const, name: 'Footprint' },
       { id: FOOTPRINT_TOTALS_ID, kind: 'indicator' as const, name: 'Footprint Totals' },
+      { id: TSIZE_ID, kind: 'indicator' as const, name: 'Trade Size' },
       { id: HEATMAP_ID, kind: 'indicator' as const, name: 'Order-book Heatmap' },
       { id: ORDER_WALLS_ID, kind: 'indicator' as const, name: 'Order Walls' },
     ];
@@ -2713,7 +2718,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private applyFootprintOptions() {
-    const view = this.selection.footprint;
+    const view = this.selection.footprint, colors = footprintPalette(currentTheme());
     this.engine?.setFootprintNativeCandles(supportsNativeFootprint(this.selection));
     this.engine?.setFixedProfileStep(this.selection.type === 'footprint' ? this.selection.rowPrice : this.selection.market === 'spot' ? .01 : .1);
     this.engine?.setFootprintUnits(this.displayFootprintUnits);
@@ -2726,10 +2731,10 @@ export class CandlePanel implements IContentRenderer {
       showValueArea: view.showValueArea,
       pocStyle: 'outline',
       pocColor: '#858585',
-      buyColor: '#58a65c',
-      buyTextColor: '#58a65c',
-      sellColor: '#ad5858',
-      sellTextColor: '#ad5858',
+      buyColor: colors.buy,
+      buyTextColor: colors.buy,
+      sellColor: colors.sell,
+      sellTextColor: colors.sell,
       radius: 0,
       imbalanceRatio: view.imbalanceRatio,
       imbalanceThreshold: view.showDiagonalImbalances ? view.imbalanceThreshold : Number.MAX_VALUE,
@@ -2799,6 +2804,7 @@ export class CandlePanel implements IContentRenderer {
     else if (id === FOOTPRINT_TOTALS_ID) this.syncFootprintTotals();
     else if (id === ORDER_WALLS_ID) this.syncOrderWalls();
     else if (id === HEATMAP_ID) this.syncHeatmap();
+    else if (id === TSIZE_ID) this.syncTradeSize();
     else if (id === CVD_ID) this.syncCvd();
     else if (id === OPEN_INTEREST_ID) this.syncOpenInterest();
     else if (id === LIQUIDATIONS_ID) this.syncLiquidations();
@@ -3630,6 +3636,15 @@ export class CandlePanel implements IContentRenderer {
     if(!this.liquidationsView)this.liquidationsView=new LiquidationsView(this.engine.chart,this.feed,this.scheduler,this.selection,settings=>this.changeIndicator(instance.instanceId,{settings:{...settings}}),this.notifications);
     this.liquidationsView.onSettings = () => { const saved = this.selection.indicators.find(item => item.definitionId === LIQUIDATIONS_ID); if (saved) this.openIndicatorSettings(saved); }; this.liquidationsView.configure(instance.settings,this.selection);this.liquidationsView.setHostCandles(this.candles);this.liquidationsView.setTimeframeVisible(instance.visible);this.liquidationsView.setVisible(this.visible&&instance.visible);
   }
+  private syncTradeSize() {
+    if(!this.engine||this.dead)return;
+    const instance=this.nativeIndicator(TSIZE_ID);
+    if(!instance?.visible){const pane=this.tradeSizeView?.paneElement();this.tradeSizeView?.dispose();this.tradeSizeView=undefined;if(pane)this.compositionPlacement?.cleanupPaneIfUnshared(pane);return;}
+    if(!this.tradeSizeView)this.tradeSizeView=new TSizeView(this.engine.chart,this.feed,this.scheduler,this.params.api.id,instance.instanceId,this.selection,instance.settings);
+    this.tradeSizeView.onSettings=()=>{const saved=this.selection.indicators.find(i=>i.instanceId===instance.instanceId);if(saved)this.openIndicatorSettings(saved);};
+    this.tradeSizeView.configure(instance.settings,this.selection);this.tradeSizeView.setHostCandles(this.candles);this.tradeSizeView.setVisible(this.visible);
+  }
+
   private syncCvd() {
     if (!this.engine || this.dead) return;
     const instance=this.nativeIndicator(CVD_ID);
@@ -3920,7 +3935,7 @@ export class CandlePanel implements IContentRenderer {
 
   private syncNativeIndicators() {
     if (!this.engine || this.dead) return;
-    this.syncDailyVwap(); this.syncCvd(); this.syncLiquidations(); this.syncTradeBubbles(); this.syncLiquidationMap();
+    this.syncDailyVwap(); this.syncTradeSize(); this.syncCvd(); this.syncLiquidations(); this.syncTradeBubbles(); this.syncLiquidationMap();
     const oldMode = this.engine.displayMode;
     this.applyFootprintOptions(); this.engine.setBasePriceVisible(this.selection.basePriceVisible);
     this.engine.setDisplayMode(this.selection.type, true);
@@ -4294,6 +4309,7 @@ export class CandlePanel implements IContentRenderer {
     if (!this.engine || !instance.visible || instance.placement !== 'pane') return -1;
     if (instance.definitionId === EFFORT_RESULT_ID) return this.effortView?.paneIndex() ?? -1;
     if (instance.definitionId === LIQUIDATIONS_ID) return this.liquidationsView?.paneIndex() ?? -1;
+    if (instance.definitionId === TSIZE_ID) return this.tradeSizeView?.paneIndex() ?? -1;
     if (instance.definitionId === CVD_ID) return this.cvdView?.paneIndex() ?? -1;
     if (instance.definitionId === OPEN_INTEREST_ID) return this.openInterestView?.paneIndex() ?? -1;
     if (instance.definitionId === MARKET_CONDITIONS_ID) return this.conditionsView?.paneIndex() ?? -1;
@@ -4485,7 +4501,7 @@ export class CandlePanel implements IContentRenderer {
     const collapsed = chart.paneCollapsed(paneIndex);
     const nativeChrome = rows.some(row => {
       const definition = row.dataset.definitionId;
-      return definition === CVD_ID || definition === OPEN_INTEREST_ID || definition === LIQUIDATIONS_ID
+      return definition === TSIZE_ID || definition === CVD_ID || definition === OPEN_INTEREST_ID || definition === LIQUIDATIONS_ID
         || NET_POSITIONING_IDS.includes(definition as typeof NET_POSITIONING_IDS[number]);
     });
     // Keep every native option group in the same header strip as its indicator
@@ -4512,6 +4528,7 @@ export class CandlePanel implements IContentRenderer {
 
   private setNativePaneControlsHost(paneIndex: number, home: HTMLElement | null) {
     const elements: HTMLElement[] = [];
+    if (this.tradeSizeView?.paneIndex() === paneIndex) { const element=this.tradeSizeView.paneControlElement();this.tradeSizeView.setPaneControlHost(home);if(home)elements.push(element); }
     if (this.cvdView?.paneIndex() === paneIndex) {
       const element = this.cvdView.paneControlElement(); this.cvdView.setPaneControlHost(home); if (home) elements.push(element);
     }
@@ -5344,7 +5361,7 @@ export class CandlePanel implements IContentRenderer {
         else this.candles = event.candles.length > 5_000 ? event.candles.slice(-5_000) : [...event.candles];
         this.nativeCandleVersions.retain(this.candles);
         this.engine?.setSnapshot(this.candles, !this.resetViewOnSnapshot || Boolean(this.pendingHistoryView) || (this.selection.type === 'footprint' && this.footprintHasInitialView));
-        this.studyHost?.setSnapshot(this.candles); this.cvdData?.setHostCandles(this.candles); this.cvdView?.setHostCandles(this.candles); this.openInterestData?.setHostCandles(this.candles); this.openInterestView?.setHostCandles(this.candles); this.liquidationsView?.setHostCandles(this.candles); this.orderFlowPaneView?.invalidate();
+        this.studyHost?.setSnapshot(this.candles); this.cvdData?.setHostCandles(this.candles); this.cvdView?.setHostCandles(this.candles); this.tradeSizeView?.setHostCandles(this.candles); this.openInterestData?.setHostCandles(this.candles); this.openInterestView?.setHostCandles(this.candles); this.liquidationsView?.setHostCandles(this.candles); this.orderFlowPaneView?.invalidate();
         this.schedulePaneIndicatorLayout();
         if(this.selection.type==='candle'||supportsNativeFootprint(this.selection)){
           if(this.pendingHistoryView)this.restorePendingNativeHistoryView();
@@ -5357,7 +5374,7 @@ export class CandlePanel implements IContentRenderer {
       } else if (event.type === 'patch') {
         const retainedView=this.mergeCandles(event.candles);
         if(firstPrice||retainedView){this.engine?.setSnapshot(this.candles,true);this.studyHost?.setSnapshot(this.candles);}
-        else{this.engine?.applyPatch(event.candles,preserveNativeTimeView);this.studyHost?.applyPatch(event.candles);} this.cvdData?.setHostCandles(this.candles); this.cvdView?.setHostCandles(this.candles); this.openInterestData?.setHostCandles(this.candles); this.openInterestView?.setHostCandles(this.candles); this.liquidationsView?.setHostCandles(this.candles); this.orderFlowPaneView?.invalidate();
+        else{this.engine?.applyPatch(event.candles,preserveNativeTimeView);this.studyHost?.applyPatch(event.candles);} this.cvdData?.setHostCandles(this.candles); this.cvdView?.setHostCandles(this.candles); this.tradeSizeView?.setHostCandles(this.candles); this.openInterestData?.setHostCandles(this.candles); this.openInterestView?.setHostCandles(this.candles); this.liquidationsView?.setHostCandles(this.candles); this.orderFlowPaneView?.invalidate();
         this.refreshFootprintCellTooltip();
         if(event.candles.length&&event.nativeVersion?.request===undefined)this.status = { ...this.status, lastUpdate: Date.now() };
       }
@@ -5371,7 +5388,7 @@ export class CandlePanel implements IContentRenderer {
     this.syncOrderWalls();
     this.syncNetPositioning();
     this.syncMarketConditions();
-    this.syncEffortResult(); this.syncCvd(); this.syncLiquidations();
+    this.syncEffortResult(); this.syncTradeSize(); this.syncCvd(); this.syncLiquidations();
   }
 
   private changeHeatmap(settings: HeatmapSettings, units: FootprintUnits) {
@@ -5861,7 +5878,7 @@ export class CandlePanel implements IContentRenderer {
     this.studyHost?.setVisible(this.visible);
     this.orderFlowPaneView?.setVisible(this.visible);
     this.cvdData?.setHostVisible(this.visible);
-    this.liquidationMapView?.setVisible(this.visible&&Boolean(this.nativeIndicator(LIQUIDATION_MAP_ID)?.visible));this.conditionsView?.setVisible(this.visible && Boolean(this.nativeIndicator(MARKET_CONDITIONS_ID)?.visible)); this.cvdView?.setVisible(this.visible); this.openInterestView?.setVisible(this.visible); this.openInterestData?.setHostVisible(this.visible); this.liquidationsView?.setVisible(this.visible && Boolean(this.nativeIndicator(LIQUIDATIONS_ID)?.visible));
+    this.liquidationMapView?.setVisible(this.visible&&Boolean(this.nativeIndicator(LIQUIDATION_MAP_ID)?.visible));this.conditionsView?.setVisible(this.visible && Boolean(this.nativeIndicator(MARKET_CONDITIONS_ID)?.visible)); this.cvdView?.setVisible(this.visible); this.tradeSizeView?.setVisible(this.visible); this.openInterestView?.setVisible(this.visible); this.openInterestData?.setHostVisible(this.visible); this.liquidationsView?.setVisible(this.visible && Boolean(this.nativeIndicator(LIQUIDATIONS_ID)?.visible));
     this.tradeBubblesView?.setHostVisible(this.visible);
     this.effortView?.setVisible(this.visible);
     if (this.engine) {
@@ -6161,6 +6178,7 @@ export class CandlePanel implements IContentRenderer {
         hover: this.hoveredFootprint,
       },
       footprintTotals: this.engine?.footprintTotalsDiagnostics() ?? [],
+      tradeSize: this.tradeSizeView?.diagnostics(),
       cvd: this.cvdView?.diagnostics(),
       openInterest: this.openInterestView?.diagnostics(),
       tradeBubbles: this.tradeBubblesView?.diagnostics(),
@@ -6233,7 +6251,7 @@ export class CandlePanel implements IContentRenderer {
     this.liquidationMapView?.dispose();this.liquidationMapView=undefined;
     this.liquidationsView?.dispose(); this.liquidationsView=undefined;this.tradeBubblesView?.dispose(); this.tradeBubblesView = undefined;
     this.disposeOrderFlowPane();
-    this.cvdView?.dispose(); this.cvdView=undefined; this.cvdData?.dispose();this.cvdData=undefined;this.openInterestView?.dispose(); this.openInterestView = undefined; this.openInterestData?.dispose(); this.openInterestData = undefined;
+    this.tradeSizeView?.dispose(); this.tradeSizeView=undefined; this.cvdView?.dispose(); this.cvdView=undefined; this.cvdData?.dispose();this.cvdData=undefined;this.openInterestView?.dispose(); this.openInterestView = undefined; this.openInterestData?.dispose(); this.openInterestData = undefined;
     this.conditionsView?.dispose(); this.conditionsView = undefined; this.releaseNetPositioning?.(); this.releaseNetPositioning = undefined; this.netPositioningGeneration++;
     this.releaseOrderWalls?.(); this.orderWallsGeneration++; this.orderWallsControls.dispose();
     this.releaseTpo?.(); this.tpoGeneration++; this.releaseFootprint?.(); this.footprintGeneration++;

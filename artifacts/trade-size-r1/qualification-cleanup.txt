@@ -1,0 +1,12 @@
+iqterminal-tsize-qualification
+qualification-pid-stopped
+qualification-private-files-removed
+iqterminal-history-api|Up 4 days (healthy)
+iqterminal-server|Up 4 days (healthy)
+iqterminal-spot-server|Up 4 days (healthy)
+iqterminal-footprint-materializer|Up 12 days (healthy)
+iqterminal-spot-history-materializer|Up 3 weeks (healthy)
+iqterminal-history-materializer|Up 3 weeks (healthy)
+iqterminal-spot-footprint-materializer|Up 3 weeks (healthy)
+iqterminal-sql-admission|Up 3 weeks (healthy)
+{"version":1,"build":"18579d938364e5fd5a9c7631bb19681a043f1b66","completed":48584975,"cancelled":313,"rejected":0,"peakActive":2,"peakQueued":6,"waitMs":1732911175.1810865,"maxWaitMs":14998.415631055832,"active":1,"history":1,"queued":0,"waiting":{"current":0,"visible":0,"background":0},"limit":2,"reservedCurrent":1,"oldestWaitMs":0,"rss":110133248}Independent socket/PID/container checks: remote18930/18931 absent; local18932/18933 absent; docker diagnostic container absent; private /tmp/iq-tsize-qualification absent. Only owned tunnelPIDs1735912/1735590 stopped after exact command identity validation.

@@ -1,3 +1,4 @@
+import { footprintPalette } from '../theme';
 import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visibility';
 import { instrumentKey, instrumentOf } from '../feed/protocol';
 import { registerFixedRangeProfile, setFixedProfileStep } from './fixed-range-volume-profile';
@@ -382,8 +383,9 @@ export class OpenAlgoCandleChart {
     this.series.applyOptions({ upColor: palette.upColor, downColor: palette.downColor,
       borderUpColor: palette.upColor, borderDownColor: palette.downColor,
       wickUpColor: palette.wickUpColor, wickDownColor: palette.wickDownColor });
-    this.footprintOptions = { ...this.footprintOptions, buyColor: palette.upColor, buyTextColor: palette.upColor,
-      sellColor: palette.downColor, sellTextColor: palette.downColor, pocColor: palette.axisText };
+    const executed = footprintPalette(name);
+    this.footprintOptions = { ...this.footprintOptions, buyColor: executed.buy, buyTextColor: executed.buy,
+      sellColor: executed.sell, sellTextColor: executed.sell, pocColor: palette.axisText };
     this.footprint?.setOptions({...this.footprintOptions,showCandle:this.nativeFootprintCandles?false:this.footprintOptions.showCandle});
     this.syncFootprintTotalsPresentation();
     for (const [id, view] of this.netPositioningPanes) {

@@ -1,3 +1,4 @@
+import {TSizeService,readTSizePage} from '../trade-size/service';
 import{HeatmapTileSender}from'../liquidation-map/tile-wire';
 import {materializedHeatmapEnabled} from '../liquidation-map/feature';
 import {LiquidationHeatmapService} from './liquidation-heatmap-service';
@@ -111,6 +112,13 @@ const cvdHistory = new CvdHistoryOwner(tieredCvdEnabled);
 const nativeCvdSources=new NativeCvdSourcePool({current:saved=>fixture?null:lighterExecutions.current(saved),get:saved=>fixture?undefined:lighterExecutions.get(saved),refresh:()=>{if(!fixture)catalogue.load('lighter:all',true);}});
 const tieredCvd = new TieredCvdService(cvdHistory,e=>scope.postMessage(e),Date.now,()=>performance.now(),nativeCvdSources);
 const cvd = new CvdService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e=>scope.postMessage(e), stagingMode,undefined,Date.now,nativeCvdSources);
+const tradeSize = new TSizeService(event=>scope.postMessage(event),{now:Date.now,read:readTSizePage,native:(instrument,series)=>{
+  if(fixture)return undefined;
+  if(instrument.venue==='bybit'&&instrument.product==='perpetual'&&instrument.native==='BTCUSDT')return bybitExecutions;
+  if(instrument.venue==='lighter')return lighterExecutions.get(instrument)?.feed;
+  if(instrument.venue==='hyperliquid')return service.executionFeed(series,instrument);
+  return undefined;
+}});
 let comparison = new ComparisonService(e=>scope.postMessage(e));
 const staging = stagingMode ? new StagingFeedService(e => scope.postMessage(e)) : undefined;
 const stagingHeatmap = stagingMode ? new StagingHeatmapService(e=>scope.postMessage(e)) : undefined;
@@ -179,7 +187,7 @@ const watchTransport=new LevelWatchTransport(message=>scope.postMessage(message)
 let burst:ReturnType<typeof setInterval>|undefined;let revision=1;let received=0;
 scope.onmessage=(event:MessageEvent<Command>)=>{
   if((import.meta.env.DEV||import.meta.env.VITE_DIAGNOSTICS==='1')&&(event.data as unknown as {type:string}).type==='initFixture'){
-    fixture=true; nativeFootprints.dispose();nativeFootprints=createNativeFootprints();nativeCvdSources.dispose();tieredCvd.dispose(); void cvdHistory.dispose(); cvd.setFixture(true); liquidations.setFixture(true);
+    fixture=true; tradeSize.setFixture(true); nativeFootprints.dispose();nativeFootprints=createNativeFootprints();nativeCvdSources.dispose();tieredCvd.dispose(); void cvdHistory.dispose(); cvd.setFixture(true); liquidations.setFixture(true);
     tradeBubbles.setFixture(true);
     stagingNetPositioning.setEnabled(false);
     stagingRawOpenInterest.setFixtureSelected(true); historicalRawOpenInterest.setEnabled(false);
@@ -220,7 +228,8 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='trade-bubbles-ack'){tradeBubbles.ack(c.id,c.generation,c.batchId);return;}
   if(c.type==='trade-bubbles-retry'){tradeBubbles.retry();return;}
   if(c.type==='trade-bubbles-fixture'){if(fixture)tradeBubbles.ingestFixture(c.source,c.records);return;}
-  if(c.type==='online'){cvd.setOnline(c.online);tieredCvd.setOnline(c.online);bybitExecutions.setOnline(c.online);}
+  if(c.type.startsWith('trade-size-')){tradeSize.command(c as import('../trade-size/protocol').TSizeCommand);return;}
+  if(c.type==='online'){tradeSize.setOnline(c.online);cvd.setOnline(c.online);tieredCvd.setOnline(c.online);bybitExecutions.setOnline(c.online);}
   if(c.type==='effort-claim'){void efforts.claim(c.id,c.key,c.eventId,c.state);return;}
   if(c.type==='effort-alerted'){efforts.alerted(c.key,c.eventId,c.state,c.at);return;}
   if(c.type==='effort-export'){efforts.export(c.id,c.key);return;}
@@ -311,6 +320,6 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='footprint-retry'){footprint.command(c);spotFootprint.command(c);return;}
   if(c.type==='footprint-ack'){footprint.command(c);spotFootprint.command(c);return;}
   if(c.type==='online'){depth.setOnline(c.online);footprint.setOnline(c.online);spotFootprint.setOnline(c.online);}
-  if(c.type==='diagnostics'){scope.postMessage({type:'diagnostics',data:{...service.diagnostics(),comparison:comparison.diagnostics(),cvd:cvd.diagnostics(),cvdHistory:cvdHistory.diagnostics(),cvdTiered:tieredCvd.diagnostics(),liquidations:liquidations.diagnostics(),tpo:tpoService.diagnostics(),staging:staging?.diagnostics(),depth:depth.diagnostics(),heatmap:stagingMode&&!fixture?stagingHeatmap?.diagnostics():heatmap.diagnostics(),orderWalls:stagingMode&&!fixture?stagingOrderWalls?.diagnostics():directOrderWalls.diagnostics(),orderWallsArchive:archivedOrderWalls.diagnostics(),depthMatrix:fixture?depthMatrixFixtures.diagnostics():stagingDepthMatrix?.diagnostics(),netPositioning:stagingNetPositioning.diagnostics(),rawOpenInterest:stagingRawOpenInterest.diagnostics(),rawOpenInterestHistory:historicalRawOpenInterest.diagnostics(),nativeFootprint:nativeFootprints.diagnostics(),footprint:footprint.diagnostics(),spotFootprint:spotFootprint.diagnostics(),tickers:tickers.diagnostics(),tradeBubbles:tradeBubbles.diagnostics(),effortResult:efforts.diagnostics(),fixture,networkSockets:fixture?0:service.diagnostics().sockets,syntheticMessages:received}});return;}
+  if(c.type==='diagnostics'){scope.postMessage({type:'diagnostics',data:{...service.diagnostics(),comparison:comparison.diagnostics(),tradeSize:tradeSize.diagnostics(),cvd:cvd.diagnostics(),cvdHistory:cvdHistory.diagnostics(),cvdTiered:tieredCvd.diagnostics(),liquidations:liquidations.diagnostics(),tpo:tpoService.diagnostics(),staging:staging?.diagnostics(),depth:depth.diagnostics(),heatmap:stagingMode&&!fixture?stagingHeatmap?.diagnostics():heatmap.diagnostics(),orderWalls:stagingMode&&!fixture?stagingOrderWalls?.diagnostics():directOrderWalls.diagnostics(),orderWallsArchive:archivedOrderWalls.diagnostics(),depthMatrix:fixture?depthMatrixFixtures.diagnostics():stagingDepthMatrix?.diagnostics(),netPositioning:stagingNetPositioning.diagnostics(),rawOpenInterest:stagingRawOpenInterest.diagnostics(),rawOpenInterestHistory:historicalRawOpenInterest.diagnostics(),nativeFootprint:nativeFootprints.diagnostics(),footprint:footprint.diagnostics(),spotFootprint:spotFootprint.diagnostics(),tickers:tickers.diagnostics(),tradeBubbles:tradeBubbles.diagnostics(),effortResult:efforts.diagnostics(),fixture,networkSockets:fixture?0:service.diagnostics().sockets,syntheticMessages:received}});return;}
   service.command(c);
 };

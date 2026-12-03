@@ -1,0 +1,190 @@
+{
+  "config": {
+    "argv": [
+      "/home/daz/.nvm/versions/node/v22.19.0/bin/node",
+      "/home/daz/workarea/iqterminal/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "scripts/trade-size-browser.playwright.config.ts",
+      "tests/browser/chart-contrast-refinement.spec.ts"
+    ],
+    "configFile": "/home/daz/workarea/iqterminal/scripts/trade-size-browser.playwright.config.ts",
+    "rootDir": "/home/daz/workarea/iqterminal/tests/browser",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "/home/daz/workarea/iqterminal/scripts/test-browser-i3-setup.mjs",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/daz/workarea/iqterminal/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/daz/workarea/iqterminal/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "snapshotDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4202",
+          "storageState": {
+            "cookies": [],
+            "origins": [
+              {
+                "origin": "http://127.0.0.1:4173",
+                "localStorage": [
+                  {
+                    "name": "basis.layout.v1",
+                    "value": "{\"version\":5,\"layout\":{\"grid\":{\"root\":{\"type\":\"branch\",\"data\":[{\"type\":\"leaf\",\"data\":{\"views\":[\"chart-binance\"],\"activeView\":\"chart-binance\",\"id\":\"1\"},\"size\":680},{\"type\":\"leaf\",\"data\":{\"views\":[\"chart-hyperliquid\"],\"activeView\":\"chart-hyperliquid\",\"id\":\"2\"},\"size\":680}],\"size\":700},\"width\":1366,\"height\":700,\"orientation\":\"HORIZONTAL\"},\"panels\":{\"chart-binance\":{\"id\":\"chart-binance\",\"contentComponent\":\"candle\",\"tabComponent\":\"compact-chart\",\"title\":\"Candles\",\"params\":{\"venue\":\"binance\",\"market\":\"perpetual\",\"interval\":\"1m\",\"type\":\"candle\",\"studies\":[]},\"minimumHeight\":140,\"minimumWidth\":220},\"chart-hyperliquid\":{\"id\":\"chart-hyperliquid\",\"contentComponent\":\"candle\",\"tabComponent\":\"compact-chart\",\"title\":\"Candles\",\"params\":{\"venue\":\"hyperliquid\",\"market\":\"perpetual\",\"interval\":\"1m\",\"type\":\"candle\",\"studies\":[]},\"minimumHeight\":140,\"minimumWidth\":220}},\"activeGroup\":\"2\"}}"
+                  },
+                  {
+                    "name": "iqterminal:object-tree-sidebar:v1:chart-binance",
+                    "value": "{\"version\":1,\"width\":280,\"collapsed\":false}"
+                  },
+                  {
+                    "name": "iqterminal:object-tree-sidebar:v1:chart-hyperliquid",
+                    "value": "{\"version\":1,\"width\":280,\"collapsed\":false}"
+                  }
+                ]
+              }
+            ]
+          },
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "launchOptions": {
+            "executablePath": "/usr/bin/chromium",
+            "args": [
+              "--class=IQTerminalPerf",
+              "--name=IQTerminalPerf",
+              "--ozone-platform=x11",
+              "--no-sandbox",
+              "--enable-webgl",
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          },
+          "actionTimeout": 30000,
+          "deviceScaleFactor": 1
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../artifacts/trade-size-r1/browser-functional.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "chart-contrast-refinement.spec.ts",
+      "file": "chart-contrast-refinement.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "native heatmap stays behind opaque candles and Footprint while comparison shares a compact tick-aligned scale",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 26102,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\"developmentFixture\":true,\"layer\":{\"options\":{\"presentationVersion\":2,\"enabled\":true,\"rowPrice\":10,\"bucketMs\":500,\"mode\":\"average\",\"contrast\":\"enhanced\",\"opacity\":0.55,\"intensity\":100,\"minimum\":0.01,\"labels\":\"auto\",\"bids\":true,\"asks\":true},\"heatmapBand\":\"bottom\",\"candles\":35},\"comparison\":{\"axes\":[{\"scaleId\":\"right\",\"side\":\"right\",\"order\":0,\"width\":64,\"x\":284}],\"plot\":{\"left\":0,\"top\":0,\"width\":284,\"height\":733},\"labels\":[{\"top\":401.3125,\"bottom\":414.3125,\"width\":56.609375,\"text\":\"CL +0.18%\"},{\"top\":480.640625,\"bottom\":493.640625,\"width\":62,\"text\":\"BTC +0.07%\"},{\"top\":506.015625,\"bottom\":519.015625,\"width\":62,\"text\":\"GOLD +0.03%\"},{\"top\":602.984375,\"bottom\":615.984375,\"width\":62,\"text\":\"XYZ100 -0.10%\"},{\"top\":615.984375,\"bottom\":628.984375,\"width\":62,\"text\":\"SP500 -0.11%\"}],\"grid\":[{\"value\":99678.91150317309,\"coordinate\":719},{\"value\":99728.9260096975,\"coordinate\":684},{\"value\":99778.94051622192,\"coordinate\":649},{\"value\":99828.95502274635,\"coordinate\":614},{\"value\":99878.96952927075,\"coordinate\":579},{\"value\":99928.9840357952,\"coordinate\":544},{\"value\":99978.9985423196,\"coordinate\":509},{\"value\":100029.01304884403,\"coordinate\":474},{\"value\":100079.02755536845,\"coordinate\":439},{\"value\":100129.04206189288,\"coordinate\":404},{\"value\":100179.0565684173,\"coordinate\":369},{\"value\":100229.07107494172,\"coordinate\":334},{\"value\":100279.08558146615,\"coordinate\":299},{\"value\":100329.10008799056,\"coordinate\":264},{\"value\":100379.11459451499,\"coordinate\":229},{\"value\":100429.12910103942,\"coordinate\":194},{\"value\":100479.14360756385,\"coordinate\":159},{\"value\":100529.15811408825,\"coordinate\":124},{\"value\":100579.17262061268,\"coordinate\":89},{\"value\":100629.18712713709,\"coordinate\":54},{\"value\":100679.20163366152,\"coordinate\":19}],\"lines\":[{\"symbol\":\"BTC\",\"last\":{\"time\":1796313720,\"open\":100099.99999999999,\"high\":100150.04999999997,\"low\":100049.95,\"close\":100099.99999999999,\"volume\":2},\"source\":{\"t\":1796313720000,\"o\":100099.99999999999,\"h\":100150.04999999997,\"l\":100049.95,\"c\":100099.99999999999,\"v\":2,\"revision\":1,\"closed\":false},\"index\":242,\"x\":282.22869022869025,\"y\":424.15140593464815,\"baseline\":100029.01304884403,\"range\":{\"min\":99658.91733627341,\"max\":100705.75257763169},\"expectedPercent\":0.07096636165078163},{\"symbol\":\"xyz:XYZ100\",\"last\":{\"time\":1796313720,\"open\":5004.999999999999,\"high\":5007.502499999999,\"low\":5002.4974999999995,\"close\":5004.999999999999,\"volume\":2},\"source\":{\"t\":1796313720000,\"o\":5004.999999999999,\"h\":5007.502499999999,\"l\":5002.4974999999995,\"c\":5004.999999999999,\"v\":2,\"revision\":1,\"closed\":false},\"index\":242,\"x\":282.22869022869025,\"y\":546.4949028872708,\"baseline\":5010.195976081541,\"range\":{\"min\":4991.658833772829,\"max\":5044.092118417081},\"expectedPercent\":-0.10370804069036454},{\"symbol\":\"xyz:SP500\",\"last\":{\"time\":1796313720,\"open\":5505.499999999999,\"high\":5508.252749999999,\"low\":5502.747249999999,\"close\":5505.499999999999,\"volume\":2},\"source\":{\"t\":1796313720000,\"o\":5505.499999999999,\"h\":5508.252749999999,\"l\":5502.747249999999,\"c\":5505.499999999999,\"v\":2,\"revision\":1,\"closed\":false},\"index\":242,\"x\":282.22869022869025,\"y\":552.4783966448078,\"baseline\":5511.6869181320835,\"range\":{\"min\":5491.294317672892,\"max\":5548.975863550154},\"expectedPercent\":-0.11225089929783882},{\"symbol\":\"xyz:GOLD\",\"last\":{\"time\":1796313720,\"open\":2001.9999999999998,\"high\":2003.0009999999997,\"low\":2000.9989999999998,\"close\":2001.9999999999998,\"volume\":2},\"source\":{\"t\":1796313720000,\"o\":2001.9999999999998,\"h\":2003.0009999999997,\"l\":2000.9989999999998,\"c\":2001.9999999999998,\"v\":2,\"revision\":1,\"closed\":false},\"index\":242,\"x\":282.22869022869025,\"y\":449.52060297749944,\"baseline\":2001.3046305578407,\"range\":{\"min\":1993.90003622324,\"max\":2014.8443218070481},\"expectedPercent\":0.0347458068872486},{\"symbol\":\"xyz:CL\",\"last\":{\"time\":1796313720,\"open\":100.1,\"high\":100.15005,\"low\":100.04995,\"close\":100.1,\"volume\":2},\"source\":{\"t\":1796313720000,\"o\":100.1,\"h\":100.15005,\"l\":100.04995,\"c\":100.1,\"v\":2,\"revision\":1,\"closed\":false},\"index\":242,\"x\":282.22869022869025,\"y\":344.8185058098694,\"baseline\":99.91592197874802,\"range\":{\"min\":99.54624468998163,\"max\":100.59189639754256},\"expectedPercent\":0.1842329206461546}],\"range\":{\"from\":3,\"to\":243.5}},\"errors\":[]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T16:02:00.764Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cdedd130808d19560697-86f911badb4ebfdbbae8",
+          "file": "chart-contrast-refinement.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-03T16:01:55.072Z",
+    "duration": 38843.385,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

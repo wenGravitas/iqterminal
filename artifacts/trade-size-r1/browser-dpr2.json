@@ -1,0 +1,228 @@
+{
+  "config": {
+    "argv": [
+      "/home/daz/.nvm/versions/node/v22.19.0/bin/node",
+      "/home/daz/workarea/iqterminal/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "scripts/trade-size-browser.playwright.config.ts",
+      "tests/browser/trade-size-r1.spec.ts"
+    ],
+    "configFile": "/home/daz/workarea/iqterminal/scripts/trade-size-browser.playwright.config.ts",
+    "rootDir": "/home/daz/workarea/iqterminal/tests/browser",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "/home/daz/workarea/iqterminal/scripts/test-browser-i3-setup.mjs",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/daz/workarea/iqterminal/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/daz/workarea/iqterminal/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "snapshotDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4202",
+          "storageState": {
+            "cookies": [],
+            "origins": [
+              {
+                "origin": "http://127.0.0.1:4173",
+                "localStorage": [
+                  {
+                    "name": "basis.layout.v1",
+                    "value": "{\"version\":5,\"layout\":{\"grid\":{\"root\":{\"type\":\"branch\",\"data\":[{\"type\":\"leaf\",\"data\":{\"views\":[\"chart-binance\"],\"activeView\":\"chart-binance\",\"id\":\"1\"},\"size\":680},{\"type\":\"leaf\",\"data\":{\"views\":[\"chart-hyperliquid\"],\"activeView\":\"chart-hyperliquid\",\"id\":\"2\"},\"size\":680}],\"size\":700},\"width\":1366,\"height\":700,\"orientation\":\"HORIZONTAL\"},\"panels\":{\"chart-binance\":{\"id\":\"chart-binance\",\"contentComponent\":\"candle\",\"tabComponent\":\"compact-chart\",\"title\":\"Candles\",\"params\":{\"venue\":\"binance\",\"market\":\"perpetual\",\"interval\":\"1m\",\"type\":\"candle\",\"studies\":[]},\"minimumHeight\":140,\"minimumWidth\":220},\"chart-hyperliquid\":{\"id\":\"chart-hyperliquid\",\"contentComponent\":\"candle\",\"tabComponent\":\"compact-chart\",\"title\":\"Candles\",\"params\":{\"venue\":\"hyperliquid\",\"market\":\"perpetual\",\"interval\":\"1m\",\"type\":\"candle\",\"studies\":[]},\"minimumHeight\":140,\"minimumWidth\":220}},\"activeGroup\":\"2\"}}"
+                  },
+                  {
+                    "name": "iqterminal:object-tree-sidebar:v1:chart-binance",
+                    "value": "{\"version\":1,\"width\":280,\"collapsed\":false}"
+                  },
+                  {
+                    "name": "iqterminal:object-tree-sidebar:v1:chart-hyperliquid",
+                    "value": "{\"version\":1,\"width\":280,\"collapsed\":false}"
+                  }
+                ]
+              }
+            ]
+          },
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "launchOptions": {
+            "executablePath": "/usr/bin/chromium",
+            "args": [
+              "--class=IQTerminalPerf",
+              "--name=IQTerminalPerf",
+              "--ozone-platform=x11",
+              "--no-sandbox",
+              "--enable-webgl",
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          },
+          "actionTimeout": 30000,
+          "deviceScaleFactor": 2
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../artifacts/trade-size-r1/browser-dpr2.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "trade-size-r1.spec.ts",
+      "file": "trade-size-r1.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Trade Size aligns every column and row through zoom, pan, resize, modes, templates and footprint presentation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 58775,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\"fixture\":true,\"seeded\":{\"first\":1796309340000,\"last\":1796312880000,\"records\":3060},\"alignmentColumns\":35,\"errors\":[],\"render\":{\"draws\":10,\"lastMs\":9.800000011920929,\"maxMs\":64.80000001192093,\"paintedCells\":198,\"labels\":198,\"suppressedLabels\":0,\"columns\":33,\"samples\":[0.4000000059604645,0.09999999403953552,11.900000005960464,9.099999994039536,64.80000001192093,49.5,6.300000011920929,11,29.099999994039536,9.800000011920929]}}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T15:49:26.022Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "409678a4baec873d8a1e-dd990026681d7464d798",
+          "file": "trade-size-r1.spec.ts",
+          "line": 9,
+          "column": 1
+        },
+        {
+          "title": "Trade Size uses genuine Binance source-backed pages and preserves exact minute matrices through live updates and market changes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 33515,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\"genuine\":true,\"initial\":{\"instrument\":{\"venue\":\"binance\",\"product\":\"perpetual\",\"native\":\"BTCUSDT\",\"settlement\":\"USDT\",\"id\":\"binance:perpetual:BTCUSDT:USDT\",\"base\":\"BTC\",\"quote\":\"USDT\",\"name\":\"BTCUSDT\",\"status\":\"active\",\"sector\":\"Crypto\",\"quantityUnit\":\"base\"},\"boundaries\":[\"10000\",\"25000\",\"50000\",\"100000\",\"200000\",\"300000\"],\"state\":\"live\",\"message\":\"Retained Binance published aggregate trades · USDT notional at USD proxy parity.\",\"semantics\":\"published-usdm-100ms-aggregate-trade\",\"coverage\":{\"from\":1796302800000,\"to\":1796313045882,\"gaps\":[],\"kind\":\"recorded\"},\"loadingPages\":1,\"loadedPages\":3},\"final\":{\"minutes\":111,\"cachedCandles\":178,\"derivedCandles\":886,\"revision\":44,\"info\":{\"instrument\":{\"venue\":\"binance\",\"product\":\"spot\",\"native\":\"BTCUSDT\",\"id\":\"binance:spot:BTCUSDT:\",\"base\":\"BTC\",\"quote\":\"USDT\",\"name\":\"BTCUSDT\",\"status\":\"active\",\"sector\":\"Crypto\",\"quantityUnit\":\"base\"},\"boundaries\":[\"12000\",\"25000\",\"50000\",\"100000\",\"200000\",\"300000\"],\"state\":\"live\",\"message\":\"Retained Binance published aggregate trades · USDT notional at USD proxy parity.\",\"semantics\":\"published-spot-aggregate-trade\",\"coverage\":{\"from\":1796306400000,\"to\":1796313058704,\"gaps\":[],\"kind\":\"recorded\"},\"loadingPages\":2,\"loadedPages\":2}},\"errors\":[]}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T15:50:28.605Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "409678a4baec873d8a1e-e77be778476e1d75f6c1",
+          "file": "trade-size-r1.spec.ts",
+          "line": 37,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-03T15:49:18.868Z",
+    "duration": 104967.25099999999,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

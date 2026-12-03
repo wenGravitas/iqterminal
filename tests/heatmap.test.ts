@@ -222,10 +222,17 @@ describe('heatmap chart boundary', () => {
     expect(p.hoverAt(50, 91)?.side).toBe('bid'); expect(p.hoverAt(50, 99)?.side).toBe('bid');
   });
 
+  it('migrates only the unversioned incumbent heatmap opacity default and preserves explicit new edits', () => {
+    expect(heatmapSettings({opacity:.85})).toMatchObject({presentationVersion:2,opacity:.55});
+    expect(heatmapSettings({opacity:.4})).toMatchObject({opacity:.4});
+    expect(heatmapSettings({presentationVersion:2,opacity:.85})).toMatchObject({opacity:.85});
+    expect(heatmapSettings(heatmapSettings({opacity:.85}))).toMatchObject({opacity:.55});
+  });
+
   it('validates settings, migrates absent layouts and clears caches on detach', () => {
     expect(config({ venue: 'binance', interval: '1m' }).heatmap).toMatchObject({ enabled: false, rowPrice: 10, bucketMs: 500 });
     const opts = heatmapSettings({ enabled: true, rowPrice: Infinity, opacity: 99, mode: 'unsafe', bucketMs: 250 });
-    expect(opts).toMatchObject({ enabled: true, rowPrice: 10, opacity: .85, mode: 'average', bucketMs: 250 });
+    expect(opts).toMatchObject({ enabled: true, rowPrice: 10, opacity: .55, mode: 'average', bucketMs: 250 });
     const c = new LiquidityCollector({ rowPrice: 10, bucketMs: 500 }, 1); c.transition(state(), 0, 1); c.advance(500);
     const primitive = new OrderBookHeatmap(60000); primitive.update(c.snapshot(), true, 0);
     expect(primitive.stats.bytes).toBeGreaterThan(0); primitive.detached(); expect(primitive.stats.bytes).toBe(0); expect(primitive.autoscaleInfo()).toBeNull();

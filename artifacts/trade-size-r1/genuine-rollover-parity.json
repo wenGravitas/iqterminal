@@ -1,0 +1,16 @@
+{
+  "kind": "genuine-candle-rollover",
+  "from": 1796312880000,
+  "to": 1796313000000,
+  "initialWatermark": "3570214880",
+  "updatedWatermark": "3570217276",
+  "initialRecords": 5617,
+  "updatedRecords": 8013,
+  "minutes": [
+    1796312880000,
+    1796312940000
+  ],
+  "replaceFrom": 1796312880000,
+  "exactPerBucketSourceCutParity": true,
+  "waitSeconds": 16.708
+}

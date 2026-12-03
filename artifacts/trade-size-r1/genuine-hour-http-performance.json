@@ -1,0 +1,126 @@
+{
+  "kind": "genuine-chained-candidate-one-hour-http-performance",
+  "checks": [
+    {
+      "market": "spot",
+      "mode": "fixed",
+      "from": 1796309340000,
+      "to": 1796312940000,
+      "attempts": [
+        {
+          "phase": "initial",
+          "status": 200,
+          "ms": 275.43,
+          "bytes": 31677,
+          "dbQueries": "1",
+          "minutes": 60,
+          "watermark": "4143242173",
+          "coverage": {
+            "from": 1796309340000,
+            "to": 1796312940000,
+            "gaps": [],
+            "kind": "recorded"
+          }
+        },
+        {
+          "phase": "conditional",
+          "status": 304,
+          "ms": 241.96,
+          "bytes": 0,
+          "dbQueries": "1"
+        }
+      ]
+    },
+    {
+      "market": "spot",
+      "mode": "custom",
+      "from": 1796309340000,
+      "to": 1796312940000,
+      "attempts": [
+        {
+          "phase": "initial",
+          "status": 200,
+          "ms": 71.46,
+          "bytes": 33519,
+          "dbQueries": "1",
+          "minutes": 60,
+          "watermark": "4143242250",
+          "coverage": {
+            "from": 1796309340000,
+            "to": 1796312940000,
+            "gaps": [],
+            "kind": "recorded"
+          }
+        },
+        {
+          "phase": "conditional",
+          "status": 304,
+          "ms": 6.41,
+          "bytes": 0,
+          "dbQueries": "0"
+        }
+      ]
+    },
+    {
+      "market": "perpetual",
+      "mode": "fixed",
+      "from": 1796309340000,
+      "to": 1796312940000,
+      "attempts": [
+        {
+          "phase": "initial",
+          "status": 200,
+          "ms": 74.32,
+          "bytes": 33535,
+          "dbQueries": "1",
+          "minutes": 60,
+          "watermark": "3570234714",
+          "coverage": {
+            "from": 1796309340000,
+            "to": 1796312940000,
+            "gaps": [],
+            "kind": "recorded"
+          }
+        },
+        {
+          "phase": "conditional",
+          "status": 304,
+          "ms": 3.27,
+          "bytes": 0,
+          "dbQueries": "0"
+        }
+      ]
+    },
+    {
+      "market": "perpetual",
+      "mode": "custom",
+      "from": 1796309340000,
+      "to": 1796312940000,
+      "attempts": [
+        {
+          "phase": "initial",
+          "status": 200,
+          "ms": 311.23,
+          "bytes": 34007,
+          "dbQueries": "1",
+          "minutes": 60,
+          "watermark": "3570234714",
+          "coverage": {
+            "from": 1796309340000,
+            "to": 1796312940000,
+            "gaps": [],
+            "kind": "recorded"
+          }
+        },
+        {
+          "phase": "conditional",
+          "status": 304,
+          "ms": 540.82,
+          "bytes": 0,
+          "dbQueries": "1"
+        }
+      ]
+    }
+  ],
+  "observedAt": 1796313014644
+}
