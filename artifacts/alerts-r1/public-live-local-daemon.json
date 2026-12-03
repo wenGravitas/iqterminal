@@ -1,0 +1,28 @@
+{
+  "fixture": false,
+  "frontendConnected": false,
+  "source": "existing private Binance durable collectors via SSH; no exchange orders",
+  "results": [
+    {
+      "product": "perpetual",
+      "alertId": "b350211b-4a85-4a3a-882d-250a38b2da45",
+      "eventId": "840bc63781e8d862db2066c6e19ea22f09e991da388b9c3e2fe4459d09adb679",
+      "price": "55935.2",
+      "eventAt": 1796287110261,
+      "committedAt": 1796287111606,
+      "recovered": true,
+      "elapsedMs": 2456.024621
+    },
+    {
+      "product": "spot",
+      "alertId": "e6a19ad8-a2ba-45ca-9100-6718a7683183",
+      "eventId": "42c7992fad084c0ec182b40ecb8eca6208163c73e3308236d5e252914204d859",
+      "price": "55973.2",
+      "eventAt": 1796287112490,
+      "committedAt": 1796287113644,
+      "recovered": true,
+      "elapsedMs": 1899.3572379999996
+    }
+  ],
+  "passed": true
+}

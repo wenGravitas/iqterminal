@@ -1,0 +1,60 @@
+{
+  "fixture": true,
+  "scope": "Explicit development cache/DOM bound check; not server monitoring or an FPS certification",
+  "results": [
+    {
+      "population": 100,
+      "fixture": true,
+      "ingestMs": 9.799999982118607,
+      "controllerFlushes": 1,
+      "controllerMs": 1,
+      "cacheToRenderedMs": 1668.699999988079,
+      "domRows": 100,
+      "guideCount": 99,
+      "rangeBefore": {
+        "min": 83146.93860355196,
+        "max": 83752.51523609608
+      },
+      "rangeAfter": {
+        "min": 83146.93860355196,
+        "max": 83752.51523609608
+      }
+    },
+    {
+      "population": 1000,
+      "fixture": true,
+      "ingestMs": 185.90000000596046,
+      "controllerFlushes": 1,
+      "controllerMs": 2.5,
+      "cacheToRenderedMs": 1310.6000000238419,
+      "domRows": 100,
+      "guideCount": 128,
+      "rangeBefore": {
+        "min": 83146.93860355196,
+        "max": 83752.51523609608
+      },
+      "rangeAfter": {
+        "min": 83146.93860355196,
+        "max": 83752.51523609608
+      }
+    },
+    {
+      "population": 10000,
+      "fixture": true,
+      "ingestMs": 1050.7000000178814,
+      "controllerFlushes": 1,
+      "controllerMs": 22.200000017881393,
+      "cacheToRenderedMs": 2367.800000011921,
+      "domRows": 100,
+      "guideCount": 128,
+      "rangeBefore": {
+        "min": 83146.93860355196,
+        "max": 83752.51523609608
+      },
+      "rangeAfter": {
+        "min": 83146.93860355196,
+        "max": 83752.51523609608
+      }
+    }
+  ]
+}

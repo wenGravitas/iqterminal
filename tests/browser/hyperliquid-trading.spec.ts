@@ -676,6 +676,8 @@ test('chart context drafts and draggable trade lines stay outside the drawing in
   await expect.poll(() => page.evaluate(() => (window as any).__tradingMock.dragEvents.length)).toBeGreaterThan(0);
   const modifyDraft = chartPanel.locator('.hl-chart-draft');
   await expect(modifyDraft).toBeVisible();
+  await page.evaluate(id => (window as any).__terminal.panels.get(id).engine.chart._emit('drag:cancel', { id: 'iq-alert:fixture-cancel', paneIndex: 0, reason: 'escape' }), panelId);
+  await expect(modifyDraft).toBeVisible();
   await expect(modifyDraft).toContainText('Modify order #77');
   await expect(modifyDraft.locator('.hl-chart-draft-status')).toContainText('Price draft only');
   const draftedPrice = Number(await modifyDraft.getByLabel('Draft order price').inputValue());
@@ -730,6 +732,7 @@ test('chart context drafts and draggable trade lines stay outside the drawing in
 
   await chartPanel.locator('.chart-stage').click({ button: 'right', position: { x: Math.floor(coordinates.width * .1), y: Math.floor(coordinates.y - (await chartPanel.locator('.chart-stage').evaluate(el => el.getBoundingClientRect().top))) } });
   await expect.poll(() => page.evaluate(() => (window as any).__tradingMock.contextEvents.length)).toBeGreaterThan(0);
+  await page.getByRole('menu', { name: 'Chart actions', exact: true }).getByRole('menuitem', { name: /^New order at / }).click();
   const newDraft = chartPanel.locator('.hl-chart-draft');
   await expect(newDraft).toBeVisible();
   await expect(newDraft.locator('.hl-chart-draft-status')).toContainText('price snapped to BTC tick');

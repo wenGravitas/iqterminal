@@ -1,5 +1,5 @@
 import type { Sound } from './ticker/model';
-export interface NotificationRequest { eventId: string; ruleId: string; owner: string; timeMs: number; fresh: boolean; title: string; text: string; sound: Sound; volume: number; toast: boolean; muted?: boolean }
+export interface NotificationRequest { eventId: string; ruleId: string; owner: string; timeMs: number; fresh: boolean; title: string; text: string; sound: Sound; volume: number; toast: boolean; muted?: boolean; desktop?: boolean }
 /** Delivery policy is reusable and has no ticker/row dependencies. */
 export class NotificationGate {
   private recent = new Map<string,number>(); private cooldown = new Map<string,number>(); private rates: number[] = [];
@@ -33,9 +33,15 @@ export class Notifications {
   private tones = new Set<OscillatorNode>(); private timers = new Set<ReturnType<typeof setTimeout>>();
   private toasts = document.createElement('aside'); private dialog = document.createElement('dialog');
   private status = document.createElement('p'); private abort = new AbortController();
+  private syncPreferenceInputs?: () => void;
+  private desktopNotifications = new Set<Notification>();
   private settings = { version: 1, muted: false, volume: .5 };
   constructor() {
     try { const v = JSON.parse(localStorage.getItem('basis.notifications.v1') ?? 'null'); if (v?.version === 1) this.settings = { version: 1, muted: v.muted === true, volume: typeof v.volume === 'number' && Number.isFinite(v.volume) ? Math.max(0,Math.min(1,v.volume)) : .5 }; } catch { /* session defaults */ }
+    window.addEventListener('storage', event => {
+      if (event.key !== 'basis.notifications.v1') return;
+      try { const value = JSON.parse(event.newValue ?? 'null'); if (value?.version === 1 && typeof value.muted === 'boolean' && Number.isFinite(value.volume)) { this.settings = { version: 1, muted: value.muted, volume: Math.max(0, Math.min(1, value.volume)) }; if (value.muted) this.stopTones(); this.syncPreferenceInputs?.(); this.updateStatus(); } } catch { /* Preserve current settings on malformed cross-tab input. */ }
+    }, { signal: this.abort.signal });
     this.toasts.className = 'notification-toasts'; this.toasts.setAttribute('aria-label','Notifications'); this.toasts.setAttribute('aria-live','polite');
     this.dialog.className = 'indicator-settings notification-settings'; this.dialog.setAttribute('aria-label','Notifications settings');
     const form = document.createElement('div'); form.className = 'indicator-settings-form';
@@ -44,13 +50,20 @@ export class Notifications {
     const enable = document.createElement('button'); enable.textContent = 'Enable audio'; enable.onclick = () => void this.enable();
     const mute = document.createElement('input'); mute.type = 'checkbox'; mute.checked = this.settings.muted;
     const volume = document.createElement('input'); volume.type = 'range'; volume.min = '0'; volume.max = '100'; volume.value = String(this.settings.volume*100);
+    this.syncPreferenceInputs = () => { mute.checked = this.settings.muted; volume.value = String(this.settings.volume * 100); };
     const field = (name: string, input: HTMLElement) => { const l = document.createElement('label'); l.className = 'indicator-setting-field'; const text = document.createElement('span'); text.textContent = name; l.append(text,input); return l; };
     mute.onchange = () => { this.settings.muted = mute.checked; if (mute.checked) this.stopTones(); this.persist(); this.updateStatus(); }; volume.oninput = () => { this.settings.volume = Number(volume.value)/100; this.persist(); this.updateStatus(); };
     fields.append(enable,field('Master mute',mute),field('Master volume',volume),this.status);
     for (const sound of ['bell','chime','alarm'] as const) { const b = document.createElement('button'); b.textContent = `Preview ${sound}`; b.onclick = () => { this.preview(sound); }; fields.append(b); }
     const footer = document.createElement('footer'), close = document.createElement('button'); close.textContent = 'Close'; close.onclick = () => this.dialog.close(); footer.append(close); form.append(header,fields,footer); this.dialog.append(form); document.body.append(this.toasts,this.dialog); this.updateStatus();
   }
-  open() { this.updateStatus(); this.dialog.showModal(); }
+  open() { this.syncPreferenceInputs?.(); this.updateStatus(); this.dialog.showModal(); }
+  isMuted() { return this.settings.muted; }
+  desktopPermission(): NotificationPermission | 'unavailable' { return typeof Notification === 'undefined' ? 'unavailable' : Notification.permission; }
+  async enableDesktop() {
+    if (typeof Notification === 'undefined') return 'unavailable' as const;
+    try { return await Notification.requestPermission(); } catch { return Notification.permission; }
+  }
   audioEnabled() { return this.audio?.state === 'running' && !this.audioMuted && !this.settings.muted && this.settings.volume > 0; }
   subscribeAudio(listener: () => void, signal: AbortSignal) {
     this.audioListeners.add(listener);
@@ -111,9 +124,17 @@ export class Notifications {
   }
   preview(sound: Sound) { void this.test({ eventId: `preview-${crypto.randomUUID()}`, ruleId: 'preview', owner: 'preview', timeMs: Date.now(), fresh: true, title: 'Sound preview', text: sound, sound, volume: 1, toast: false }).then(message => { this.status.textContent = message; }); }
   deliver(r: NotificationRequest, preview = false) {
-    if (this.settings.muted || !this.gate.accept(r,Date.now(),document.hidden,preview)) return false;
+    if (this.settings.muted || !this.gate.accept(r,Date.now(),document.hidden && !(r.desktop && this.desktopPermission() === 'granted'),preview)) return false;
     if (r.sound !== 'silent') this.play(r.sound,r.volume);
     if (r.toast) this.toast(r.title,r.text);
+    if (r.desktop && this.desktopPermission() === 'granted') {
+      try {
+        while (this.desktopNotifications.size >= 10) { const first = this.desktopNotifications.values().next().value!; first.close(); this.desktopNotifications.delete(first); }
+        const notification = new Notification(r.title, { body: r.text, tag: r.eventId }); this.desktopNotifications.add(notification);
+        notification.onclose = () => this.desktopNotifications.delete(notification);
+        notification.onclick = () => { window.focus(); window.dispatchEvent(new CustomEvent('iqterminal-open-alerts')); notification.close(); };
+      } catch { /* Durable alert history remains available when the browser refuses delivery. */ }
+    }
     return true;
   }
   private play(sound: Exclude<Sound,'silent'>, volume: number) {
@@ -142,5 +163,6 @@ export class Notifications {
   }
   release(owner: string) { this.gate.release(owner); }
   diagnostics() { return { ...this.gate.diagnostics(), audio: this.audio?.state ?? 'disabled', audioEnabled: this.audioEnabled(), audioMuted: this.audioMuted, muted: this.settings.muted, volume: this.settings.volume, voices: this.tones.size, toasts: this.toasts.childElementCount }; }
-  dispose() { this.abort.abort(); this.audioListeners.clear(); if (this.audio) this.audio.onstatechange = null; for (const timer of this.timers) clearTimeout(timer); this.timers.clear(); for (const tone of this.tones) { tone.onended = null; try { tone.stop(); } catch {} tone.disconnect(); } this.tones.clear(); this.output?.disconnect(); this.outputHeadroom?.disconnect(); void this.audio?.close(); if(this.dialog.open)this.dialog.close(); this.dialog.remove(); this.toasts.remove(); }
+  dispose() {
+    for (const notification of this.desktopNotifications) notification.close(); this.desktopNotifications.clear(); this.abort.abort(); this.audioListeners.clear(); if (this.audio) this.audio.onstatechange = null; for (const timer of this.timers) clearTimeout(timer); this.timers.clear(); for (const tone of this.tones) { tone.onended = null; try { tone.stop(); } catch {} tone.disconnect(); } this.tones.clear(); this.output?.disconnect(); this.outputHeadroom?.disconnect(); void this.audio?.close(); if(this.dialog.open)this.dialog.close(); this.dialog.remove(); this.toasts.remove(); }
 }

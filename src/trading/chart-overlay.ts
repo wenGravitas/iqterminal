@@ -1,3 +1,4 @@
+import type { ChartActionMenu } from '../chart/action-menu';
 import type {VenueOrder} from './foundation/domain';
 import {TradingDraftPrimitive} from './draft-overlay';
 import type {OrderDraft} from './order-draft';
@@ -145,7 +146,7 @@ export class HyperliquidTradingChartOverlay {
   private primitiveAttached = false;
   private dead = false;
 
-  constructor(private readonly chart: Chart, private readonly stage: HTMLElement, private readonly controller: TradingController) {
+  constructor(private readonly chart: Chart, private readonly stage: HTMLElement, private readonly controller: TradingController, actions?: ChartActionMenu) {
     this.state = controller.state;
     this.sharedPrimitive=new TradingDraftPrimitive(controller.draft,order=>controller.orderEditReason(order)===null);
     this.root.className = 'hl-chart-overlay';
@@ -202,8 +203,8 @@ export class HyperliquidTradingChartOverlay {
     this.eventRelease.push(chart.on('drag:start', event => this.dragStart(event.id, event.price)));
     this.eventRelease.push(chart.on('drag', event => this.dragMove(event.id, event.price)));
     this.eventRelease.push(chart.on('drag:end', event => this.dragEnd(event.id, event.price)));
-    this.eventRelease.push(chart.on('drag:cancel', () => this.cancelDrag()));
-    this.eventRelease.push(chart.on('contextmenu', event => this.contextMenu(event)));
+    this.eventRelease.push(chart.on('drag:cancel', event => { if (/^(hyperliquid-order:|execution-order:|execution-draft:)/.test(event.id)) this.cancelDrag(); }));
+    this.eventRelease.push(actions ? actions.register(event => this.overlayAvailable() && event.paneIndex === chart.primaryPaneIndex() && event.price !== null ? [{ label: 'New order at ' + event.price, run: () => this.openNewDraft(String(event.price)) }] : []) : chart.on('contextmenu', event => this.contextMenu(event)));
   }
 
   private quickSize!: HTMLInputElement;

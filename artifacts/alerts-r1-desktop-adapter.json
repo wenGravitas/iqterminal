@@ -1,0 +1,8 @@
+{
+  "fixture": true,
+  "scope": "Simulated Notification adapter and hidden state; does not certify OS popups or speaker output",
+  "permissionRequests": 1,
+  "notifications": 1,
+  "stableTag": true,
+  "durableOccurrences": 2
+}

@@ -1,3 +1,4 @@
+import type { ChartActionMenu } from '../chart/action-menu';
 import { indicatorTimeframeAllowed } from '../indicators/model';
 import type { IndicatorInstance } from '../indicators/model';
 import type { ContextMenuEvent } from 'openalgo-charts';
@@ -12,7 +13,7 @@ import { canonicalMarket, marketIdentity, type JournalMarket } from './model';
 import { duration } from '../feed/protocol';
 
 export interface JournalBridgeHost {
-  id: string; frame: HTMLElement; chartRoot: HTMLElement; toolbar: HTMLElement; engine: OpenAlgoCandleChart; scheduler: Scheduler;
+  actions?: ChartActionMenu; id: string; frame: HTMLElement; chartRoot: HTMLElement; toolbar: HTMLElement; engine: OpenAlgoCandleChart; scheduler: Scheduler;
   config(): PanelConfig; snapshotInput(): SnapshotInput; captureImage(): HTMLCanvasElement; currentMarketTime(): number | null;
   enableMarkers(): void; changeSettings(settings: Record<string, unknown>): void; visible(): boolean; active(): boolean;
 }
@@ -54,7 +55,10 @@ export class JournalChartBridge {
     this.menu.setAttribute('aria-label', 'Chart image actions');
     this.menu.hidden = true;
     document.body.append(this.menu);
-    this.release = host.engine.chart.on('contextmenu', event => {
+    this.release = host.actions ? host.actions.register(event => {
+      const anchor = event.time === null ? undefined : Math.round(event.time * 1000);
+      return ACTIONS.map(item => ({ label: item.label, run: () => { this.anchor = anchor; if (item.action === 'add') void this.addToJournal(); else if (item.action === 'copy') void this.copyImage(); else void this.downloadImage(); } }));
+    }) : host.engine.chart.on('contextmenu', event => {
       this.anchor = event.time === null ? undefined : Math.round(event.time * 1000);
       if (event.target.kind === 'drawing') return;
       event.preventDefault();

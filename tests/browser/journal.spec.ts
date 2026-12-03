@@ -332,7 +332,9 @@ test('historical chart Add uses its market-time anchor and backup import restore
   await journal.getByRole('button', { name: 'Export matches and drafts', exact: true }).click();
   const backupPath = await (await downloadPromise).path();
   expect(backupPath).toBeTruthy();
+  await journal.locator('.journal-v2-tools summary').click();
   page.once('dialog', dialog => { void dialog.accept(); });
+  await journal.locator(`.journal-v2-post[data-entry-id="${entry.id}"] .journal-v2-entry-menu>summary`).click();
   await journal.locator(`.journal-v2-post[data-entry-id="${entry.id}"]`).getByRole('button', { name: 'Delete Historical chart note', exact: true }).click();
   await expect.poll(async () => counts(page)).toMatchObject({ entries: 0, drafts: 0, assets: 0 });
   await journal.getByLabel('Import journal backup', { exact: true }).setInputFiles(backupPath!);
@@ -519,6 +521,7 @@ test('native arrow, projected path and bounded brush share drawing history, pers
   await expect(page.getByRole('menuitem', { name: 'Settings', exact: true })).toBeVisible(); await page.keyboard.press('Escape');
   await page.screenshot({ path: 'artifacts/journal-everyday-drawings.png' });
   const saved = await state(); await page.reload();
+  await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   await expect.poll(async () => (await state()).drawings.length).toBe(4);
   expect((await state()).drawings.map((drawing: any) => drawing.points)).toEqual(saved.drawings.map((drawing: any) => drawing.points));
   expect((await state()).drawings.at(-1).id).toBe(extended);

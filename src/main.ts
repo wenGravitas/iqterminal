@@ -1,3 +1,6 @@
+import { AlertsController } from './alerts/controller';
+import { AlertsWidget } from './alerts/widget';
+import { seriesForAlert } from './alerts/view-model';
 import './workspaces/borders.css';
 import { borderMenu, installBorders, BorderHeaderAction, moveToBorder } from './workspaces/borders';
 import {latestOnStartupLayout,startVisibleChartFeeds} from './feed/restore-bootstrap';
@@ -51,6 +54,7 @@ const trading = new TradingController({ fixtureMode: fixture });
 const tickers = new Map<string,TradeTickerPanel>();
 const library = new ScriptLibrary();
 const journal = JournalController.create(library);
+const alerts = new AlertsController(feed, notifications, openAlerts, (record, at) => { const id = addChart(seriesForAlert(record.definition.source.instrument)); if (id && at) panels.get(id)?.focusAlert(at); }, !fixture || diagnosticsEnabled && query.get('alertsFixture') === '1', scheduler);
 const panels = new Map<string, CandlePanelInstance>();
 const journalPanels = new Map<string, GlobalJournalPanel>();
 const marketComparisons = new Map<string, MarketComparisonPanel>();
@@ -88,8 +92,9 @@ function flushLayoutSave() {
 
 function addChart(series: Series = { venue: 'binance', market: 'perpetual', interval: '1m' }) {
   if (chartContextCount() >= PANEL_BUDGET) return;
+  const id = `chart-${crypto.randomUUID()}`;
   dock.addPanel({
-    id: `chart-${crypto.randomUUID()}`,
+    id,
     component: 'candle',
     title: 'Candles',
     params: { ...series, type: 'candle', studies: [] },
@@ -97,7 +102,7 @@ function addChart(series: Series = { venue: 'binance', market: 'perpetual', inte
     minimumWidth: 220,
     minimumHeight: 140,
   });
-  save();
+  save(); return id;
 }
 
 function addMarketComparison() {
@@ -209,6 +214,11 @@ async function restoreJournalSnapshot(snapshot: ChartSnapshot) {
   return panel.applyJournalRestore(restored);
 }
 
+function openAlerts() {
+  const existing = dock.getPanel('global-alerts'); if (existing) { existing.api.setActive(); return; }
+  dock.addPanel({ id: 'global-alerts', component: 'global-alerts', title: 'Alerts', params: {}, position: dock.activePanel ? { referencePanel: dock.activePanel, direction: 'right' } : undefined, minimumWidth: 240, minimumHeight: 160 }); save();
+}
+
 function openJournal(options?: JournalOpenOptions) {
   const id = 'global-journal', existing = dock.getPanel(id);
   if (existing) {
@@ -239,6 +249,7 @@ dock = createDockview(root, {
   createTabComponent: () => new CompactChartTab(),
   createPrefixHeaderActionComponent: group => new TabCycleHeaderAction(group),
   createComponent: options => {
+    if (options.name === 'global-alerts') return new AlertsWidget(alerts, scheduler);
     if (options.name === 'global-journal') {
       const panel = new GlobalJournalPanel(journal.repository, { restore: restoreJournalSnapshot, onPublished: entry => journal.published(entry) });
       journalPanels.set(options.id, panel);
@@ -275,7 +286,7 @@ dock = createDockview(root, {
         else {executionHover.registerChart(id,null);panels.delete(id);}
         editor?.refreshTargets();
       }, openEditor, id => executionHover.refreshChart(id), notifications,
-      () => [...tickers.values()].flatMap(panel => {const snapshot=panel.tierSnapshot();return snapshot?[snapshot]:[];}), trading, journal);
+      () => [...tickers.values()].flatMap(panel => {const snapshot=panel.tierSnapshot();return snapshot?[snapshot]:[];}), trading, journal, alerts);
     }
     if (options.name === 'script-editor') {
       editor = new LazyScriptEditorPanel(library, () => [...panels].map(([id, panel]) => ({ id, panel })), save);
@@ -328,7 +339,7 @@ const registry = widgetRegistry({ chart: addChart, comparison: addMarketComparis
  trading: addHyperliquidTrading, accounts: addTradingAccounts, positions: () => addHyperliquidTradingWidget('positions'), orders: () => addHyperliquidTradingWidget('open-orders'),
  orderHistory: () => addHyperliquidTradingWidget('order-history'), tradeHistory: () => addHyperliquidTradingWidget('trade-history'), watches: openWatches,
  editor: () => { const existing = dock.getPanel('script-editor'); if (existing) { existing.api.setActive(); return; } const panel = dock.activePanel && panels.get(dock.activePanel.id) || panels.values().next().value; if (panel) openEditor([...panels].find(([,value]) => value === panel)![0]); },
- journal: () => journal.open(),
+ alerts: openAlerts, journal: () => journal.open(),
  count: component => dock.panels.filter(panel => panel.view.contentComponent === component).length, has: id => Boolean(dock.getPanel(id)),
 });
 const footer = new TerminalFooter(workspaceManager, registry, diagnosticsEnabled ? () => ({ workspace: workspaceManager!.active.id, panels: dock.panels.length, feeds: feed.protocolDiagnostics() }) : undefined);
@@ -375,8 +386,8 @@ let perf: PerformanceObserver | undefined;
 if (diagnosticsEnabled) {
   try { perf = new PerformanceObserver(list => { for (const entry of list.getEntries()) longTasks.push(entry.duration); }); perf.observe({ entryTypes: ['longtask'] }); } catch { /* long-task API is optional */ }
   const debug = {
-    dock, dispose, addChart, addMarketComparison, addTicker, addLiquidationTicker, addHyperliquidTrading, openWatches, tickers, notifications, openEditor, feed, panels, marketComparisons, library, fixture, trading,
-    marketPulse, connectionStatus, journal, workspaces: workspaceManager, widgetRegistry: registry,
+    dock, scheduler, dispose, addChart, addMarketComparison, addTicker, addLiquidationTicker, addHyperliquidTrading, openWatches, tickers, notifications, openEditor, feed, panels, marketComparisons, library, fixture, trading,
+    marketPulse, connectionStatus, journal, alerts, openAlerts, workspaces: workspaceManager, widgetRegistry: registry,
     stats: () => ({ panels: [...panels.values()].map(panel => panel.diagnostics()), marketComparisons: [...marketComparisons.values()].map(panel => panel.diagnostics()), feed: feed.diagnostics, feedProtocol: feed.protocolDiagnostics(), frameIntervals: scheduler.intervals, longTasks, domPanels: document.querySelectorAll('.candle-panel').length, marketPulse: marketPulse.diagnostics() }),
     resetMetrics: () => { scheduler.intervals.length = 0; longTasks.length = 0; feed.resetProtocolDiagnostics(); for (const panel of panels.values()) panel.resetCompositionDiagnostics(); },
   };
@@ -385,7 +396,7 @@ if (diagnosticsEnabled) {
 
 function dispose() {
   if (disposed) return;
-  journal.dispose();
+  alerts.dispose(); journal.dispose();
   // HMR also tears down the app, without necessarily firing pagehide first.
   // Flush while Dockview still owns the user's panels and parameters.
   flushLayoutSave();

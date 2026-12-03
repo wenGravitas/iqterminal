@@ -1,3 +1,7 @@
+import { ChartActionMenu } from './chart/action-menu';
+import { AlertsChartBridge } from './alerts/chart-bridge';
+import type { AlertsController } from './alerts/controller';
+import { alertInstrumentFromSeries } from './alerts/view-model';
 import { keyOf } from './feed/protocol';
 import { localIndicatorTemplates, indicatorPreset, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
 import { effectiveIndicator, indicatorTimeframeAllowed } from './indicators/model';
@@ -313,7 +317,7 @@ export class CandlePanel implements IContentRenderer {
   private nativeCandleViewKey='';
   private toolbarWrap = document.createElement('div');
   private tradingOverlayButton = document.createElement('button');
-  private journalBridge?: JournalChartBridge;
+  private journalBridge?: JournalChartBridge; private chartActions?: ChartActionMenu; private alertsBridge?: AlertsChartBridge; private pendingAlertTime?: number;
   private chartFrame = document.createElement('div');
   private chartWorkspace = document.createElement('div');
   private floatingDrawingToolbar?: FloatingDrawingToolbar;
@@ -511,6 +515,8 @@ export class CandlePanel implements IContentRenderer {
     return true;
   }
   setWatchZones(watches:LevelWatch[]){this.watchList=watches;const supported=instrumentKey(this.selection)==='binance:perpetual';if(this.watchButton){this.watchButton.disabled=!supported;this.watchButton.title=supported?'Select two zone boundaries':'Level Watch requires Binance BTCUSDT USD-M perpetual';}this.engine?.setWatchZones(supported&&this.watchZonesVisible?watches:[]);this.engine?.objects.refresh();}
+  focusAlert(timeMs?: number) { this.params.api.setActive(); if (timeMs) { this.pendingAlertTime = timeMs; this.applyAlertTime(); } }
+  private applyAlertTime() { if (this.pendingAlertTime && this.engine?.series.getData().length) { this.focusAlertTime(this.pendingAlertTime); this.pendingAlertTime = undefined; } }
   focusLiquidation(event:import('./liquidations/model').LiquidationEvent){if(instrumentOf(this.selection).base!=='BTC')return false;this.params.api.setActive();const chart=this.engine?.chart;if(!chart)return false;const bars=this.engine?.series.getData();if(!bars?.length||event.timeMs<bars[0]!.time*1000||event.timeMs>(bars.at(-1)!.time*1000+duration[this.selection.interval]))return false;const index=chart.dataLayer.timeToIndexFloat(event.timeMs/1000);if(!Number.isFinite(index))return false;chart.setVisibleLogicalRange({from:index-30,to:index+30});return true;}
   focusWatch(w:LevelWatch){if(instrumentKey(this.selection)!=='binance:perpetual')return;this.params.api.setActive();const padding=Math.max(10,(w.definition.upper-w.definition.invalidation)*.5);this.engine?.focusWatch(w.definition.invalidation-padding,w.definition.upper+padding);}
   beginWatchZone(done:(bounds:{lower:number;upper:number})=>void){
@@ -566,6 +572,7 @@ export class CandlePanel implements IContentRenderer {
     private tickerTierSources: () => TradeTickerTierSource[] = () => [],
     private tradingController?: TradingController,
     private journal?: JournalController,
+    private alerts?: AlertsController,
   ) {
     const persist = this.save; this.save = () => { if (!this.applyingIndicatorTemplate) persist(); };
     this.element.className = 'candle-panel';
@@ -1014,6 +1021,8 @@ export class CandlePanel implements IContentRenderer {
     }, options);
     if(import.meta.env.VITE_DATA_MODE==='staging'){const watch=this.watchButton=document.createElement('button');watch.textContent='Watch level';watch.title='Select two zone boundaries for Binance BTCUSDT USD-M perpetual';watch.addEventListener('click',()=>this.beginWatchZone(bounds=>window.dispatchEvent(new CustomEvent('iqterminal-watch-zone',{detail:bounds}))),options);this.toolbar.append(watch);this.toolbarResizeObserver?.observe(watch);}
     this.engine = new OpenAlgoCandleChart(this.chart, this.scheduler, 'canvas2d', params.api.id, this.selection);
+    this.chartActions = new ChartActionMenu(this.engine.chart, this.chart);
+    if (this.alerts) this.alertsBridge = new AlertsChartBridge(this.alerts, this.engine.chart, this.chart, this.chartActions, () => ({ instrument: alertInstrumentFromSeries(this.selection), series: this.selection, price: String(this.candles.at(-1)?.c ?? ''), tickSize: String(this.engine?.series.priceScale().options.minMove || '0.01') }), () => this.params.api.isActive, params.api.id, time => { this.params.api.setActive(); if (time) this.focusAlert(time); });
     this.marketNotice.className='chart-market-notice';this.marketNotice.setAttribute('role','status');this.marketNotice.hidden=!this.marketIntervalNotice;this.chart.append(this.marketNotice);
     this.positioningMeasure=new NetPositioningMeasure(this.chart,this.scheduler,{
       enabled:()=>!this.chart.hasAttribute('data-drawing-placement')&&!this.engine!.drawings.erasing(),
@@ -1023,7 +1032,7 @@ export class CandlePanel implements IContentRenderer {
       frame:s=>this.selection.indicators.some(i=>i.instanceId===s.id&&i.visible)?this.engine?.netPositioningMeasureFrame(s.id,s.timeMs,s.endMs,s.side)??null:null,
     });
     for(const event of ['pan','zoom','resize','paneResized','paneMoved','paneMaximized','paneCollapsed','data:update'] as const)this.subscriptions.push({dispose:this.engine.chart.on(event,()=>this.positioningMeasure?.invalidate())});
-    if (this.tradingController) this.tradingChartOverlay = new HyperliquidTradingChartOverlay(this.engine.chart, this.chart, this.tradingController);
+    if (this.tradingController) this.tradingChartOverlay = new HyperliquidTradingChartOverlay(this.engine.chart, this.chart, this.tradingController, this.chartActions);
     this.syncTradingOverlay();
     this.engine.drawings.setOptions({ magnet: this.selection.drawingMagnet });
     this.releaseWatchObjects = this.engine.objects.register({
@@ -1194,7 +1203,7 @@ export class CandlePanel implements IContentRenderer {
       if (isFocused) this.updateObjectsSummary();
     }));
     if (this.journal) this.journalBridge = new JournalChartBridge(this.journal, {
-      id: params.api.id, frame: this.chartFrame, chartRoot: this.chart, toolbar: this.toolbar, engine: this.engine!, scheduler: this.scheduler,
+      actions: this.chartActions, id: params.api.id, frame: this.chartFrame, chartRoot: this.chart, toolbar: this.toolbar, engine: this.engine!, scheduler: this.scheduler,
       config: () => this.selection, snapshotInput: () => this.journalSnapshotInput(), currentMarketTime: () => this.status.state === 'loading' ? null : this.candles.at(-1)?.t ?? null,
       captureImage: () => { this.cvdView?.draw(); this.openInterestView?.draw(); this.orderFlowPaneView?.draw(); return this.engine!.captureJournalImage(); },
       enableMarkers: () => { if (!this.dead && !this.selection.indicators.some(instance => instance.definitionId === JOURNAL_INDICATOR_ID)) this.addNativeIndicator(JOURNAL_INDICATOR_ID); },
@@ -1209,7 +1218,7 @@ export class CandlePanel implements IContentRenderer {
     this.visibility();
     this.timer = setInterval(() => {
       if (this.visible && !document.hidden) {
-        this.engine?.tickCandleTimer();
+        this.applyAlertTime(); this.engine?.tickCandleTimer();
         this.updateStatus();
         this.refreshFootprintCellTooltip();
       }
@@ -5255,6 +5264,8 @@ export class CandlePanel implements IContentRenderer {
     }
   }
 
+  private focusAlertTime(timeMs: number) { const chart = this.engine?.chart; if (!chart) return; const index = chart.dataLayer.timeToIndexFloat(timeMs / 1000); if (Number.isFinite(index)) chart.setVisibleLogicalRange({ from: index - 30, to: index + 30 }); }
+
   private returnToPresent(){
     this.takeNativeHistoryViewControl();
     this.pendingHistoryView=undefined;
@@ -6233,6 +6244,7 @@ export class CandlePanel implements IContentRenderer {
     for (const binding of this.compositionSmaBindings.values()) binding.release(); this.compositionSmaBindings.clear();
     this.releaseOutputRegistry?.(); this.releaseOutputRegistry = undefined;
     this.outputRegistry?.dispose();
+    this.alertsBridge?.dispose(); this.chartActions?.dispose();
     this.engine?.dispose();
     this.tradingChartOverlay?.dispose(); this.tradingChartOverlay = undefined;
     this.register(this.params.api.id, null);

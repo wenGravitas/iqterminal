@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { restoreValue } from '../src/layout';
 
 describe('layout persistence', () => {
+  it('restores the installation Alerts widget without storing definitions or credentials in layout params', () => {
+    const layout={grid:{},panels:{'global-alerts':{id:'global-alerts',contentComponent:'global-alerts',params:{}}}};
+    expect(restoreValue(JSON.stringify({version:12,layout}))).toEqual(layout);
+    expect(restoreValue(JSON.stringify({version:11,layout}))).toBeNull();
+    expect(restoreValue(JSON.stringify({version:12,layout:{...layout,panels:{'global-alerts':{...layout.panels['global-alerts'],params:{alerts:[]}}}}}))).toBeNull();
+  });
   it('restores the singleton account planner with public-empty layout params only', () => {
     const layout = { grid: {}, panels: { 'trading-accounts': { id: 'trading-accounts', contentComponent: 'trading-foundation', params: {} } } };
     expect(restoreValue(JSON.stringify({ version: 11, layout }))).toEqual(layout);

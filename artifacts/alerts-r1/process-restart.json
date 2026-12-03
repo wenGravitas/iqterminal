@@ -1,0 +1,10 @@
+{
+  "fixture": true,
+  "node": "v22.19.0",
+  "secondAuthorityRejected": true,
+  "forcedCrash": "SIGKILL",
+  "restarted": true,
+  "durableTriggers": 2,
+  "recoveredTriggers": 1,
+  "durableDeliveryClaimRetained": true
+}

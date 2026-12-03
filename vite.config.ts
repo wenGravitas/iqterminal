@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => {
   const staging = mode === 'staging' || process.env.VITE_DATA_MODE === 'staging' || loadEnv(mode, process.cwd()).VITE_DATA_MODE === 'staging';
   const liquidationTarget=process.env.VITE_LIQUIDATION_API_URL;
   if(liquidationTarget){const target=new URL(liquidationTarget);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname))throw Error('Liquidation development target must be loopback HTTP');}
+  const alertsTarget=process.env.VITE_ALERTS_API_URL;
+  if(alertsTarget){const target=new URL(alertsTarget);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname)||target.username||target.password||target.search||target.hash||target.pathname!=='/')throw Error('Alerts development target must be an unauthenticated loopback HTTP origin');}
   const watchTarget=process.env.VITE_WATCH_API_URL;
   if(watchTarget){const target=new URL(watchTarget);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname)||target.username||target.password||target.search||target.hash||target.pathname!=='/')throw Error('Watch development target must be an unauthenticated loopback HTTP origin');}
   const currentTarget=process.env.VITE_CURRENT_API_URL??'http://127.0.0.1:18781';
@@ -29,6 +31,7 @@ export default defineConfig(({ mode }) => {
   const heatmapAgent=staging?new Agent({keepAlive:true,maxSockets:3,maxTotalSockets:3,maxFreeSockets:3,timeout:15000}):undefined;
   const mapAgent=staging?new Agent({keepAlive:true,maxSockets:1,maxTotalSockets:1,maxFreeSockets:1,timeout:15000}):undefined;
   const targets={
+    alerts:alertsTarget??'http://127.0.0.1:18920',
     publicMarkets:process.env.VITE_PUBLIC_MARKETS_API_URL??historyTarget??'http://127.0.0.1:18780',
     liquidationMap:'http://127.0.0.1:18894',
     liquidationHeatmap:'http://127.0.0.1:18895',
