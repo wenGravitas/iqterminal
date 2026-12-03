@@ -146,7 +146,8 @@ and the adjacent page/row captures.
 
 The active display clearly identifies Top Levels versus legacy Threshold
 Walls. Existing saved Threshold settings remain unchanged. Visible Range Only
-changes presentation scaling only; it does not recalculate historical ranking.
+defaults off; enabling it explicitly changes presentation scaling only and does
+not recalculate historical ranking. Saved explicit preferences are preserved.
 “Fit Walls” adjusts the vertical price scale once, on request, without changing
 time range or continuously overriding the user viewport.
 

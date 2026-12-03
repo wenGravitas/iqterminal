@@ -41,9 +41,11 @@ Exact source hashes, CPU, memory, batch, cold-start, queue and durable-subscribe
 
 The preliminary daemon check used the incumbent Binance public execution collectors over private SSH forwards, with **no frontend connected**. Both BTCUSDT USD-M Perpetual and Spot produced durable events, marked recovered where appropriate. Create-to-history observation was 2.456 s / 1.899 s. Probe definitions were deleted and history retained in the isolated probe state. The temporary daemon and its own forwards were then stopped. See [public-feed receipt](../../artifacts/alerts-r1/public-live-local-daemon.json). This is genuine public-feed integration, distinct from the fixture suite and the verified staging candidate receipt.
 
-## Remaining existing gate failures and manual limits
+## Subsequent Order Walls repair and manual limits
 
-The broad frontend run reported 2,220 passes, six failures, one expected failure and four skips. Three failures were five-second timeout limits in unchanged vault/open-interest/checkpoint checks; all **25 tests in those files passed** when rechecked with a twenty-second timeout. Three unchanged Order Walls expectations remain failing: default `visibleRangeOnly`, style reference colors, and a fake panel missing its incumbent tooltip element. No Order Walls production behavior or those expectations were changed by Alerts R1. Do not label the whole existing frontend suite green.
+The initial Alerts qualification found three stale Order Walls assertions: the intentional default-off `visibleRangeOnly` setting, a renderer test implicitly relying on its former default, and a panel mock missing the new tooltip element. The subsequent repair updates the default contract, explicitly enables visible-range styling in its renderer test, and supplies the tooltip mock while checking cancellation. All **59 tests in the three affected files pass**. Dark/light browser coverage now uses the shared settings dialog, opts into visible-range styling, checks that the source request remains unchanged, and verifies persistence after reload; **both checks pass**. Production wall behavior remains unchanged.
+
+The subsequent full frontend run passed **2,230 tests**, with one expected failure and four skips, across 249 passing files. It ran serially on the shared Pi with a sixty-second test timeout. See [Order Walls repair qualification](../order-walls-test-repair.md).
 
 Actual desktop permission, OS popup display and audible speaker output still require user interaction on the intended browser/OS. No funded account or real order was used. Continuous coverage is limited to Binance BTCUSDT Spot and USD-M Perpetual; all other canonical instruments remain explicitly unsupported, with no browser fallback.
 

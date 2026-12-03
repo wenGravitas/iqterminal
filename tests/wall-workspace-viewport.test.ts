@@ -7,16 +7,17 @@ test('ordinary wall workspace saves the latest visible viewport in milliseconds,
 test('current-only, unsupported and footprint charts retain their existing capture paths',()=>{expect(capture({}, {...DEFAULT_ORDER_WALLS_SETTINGS,showHistory:false})).toBeUndefined();expect(capture({type:'footprint'})).toBeUndefined();expect(capture({venue:'hyperliquid'})).toBeUndefined();});
 
 test('indicator visibility retains the active wall source; hiding the chart still releases it',()=>{
- const release=vi.fn(),update=vi.fn();
+ const release=vi.fn(),update=vi.fn(),cancelTooltip=vi.fn();
  const instance={visible:false,settings:{...DEFAULT_ORDER_WALLS_SETTINGS,enabled:true}};
  const panel:any={selection:{venue:'binance',market:'perpetual'},visible:true,nativeIndicator:()=>instance,
   orderWallsControls:{sync(){},setStatus(){}},heatmapControls:{showSharedTooltip(){}},
+  positioningTooltip:{dataset:{tooltipKind:'order-walls'}},cancelIndicatorTooltip:cancelTooltip,
   engine:{setOrderWalls:vi.fn(),setOrderWallSnapshot:vi.fn()},releaseOrderWalls:release,
   orderWallsSubscriptionKey:'binance:perpetual',orderWallsGeneration:1,updateOrderWallsViewport:update};
  // Use the actual source identity, independent of the display label.
  panel.orderWallsSubscriptionKey=orderWallMarket(panel.selection);
  const sync=()=> (CandlePanel.prototype as any).syncOrderWalls.call(panel);
- sync();expect(release).not.toHaveBeenCalled();expect(panel.releaseOrderWalls).toBe(release);
+ sync();expect(cancelTooltip).toHaveBeenCalledOnce();expect(release).not.toHaveBeenCalled();expect(panel.releaseOrderWalls).toBe(release);
  instance.visible=true;sync();expect(update).toHaveBeenCalledOnce();expect(release).not.toHaveBeenCalled();
  panel.visible=false;sync();expect(release).toHaveBeenCalledOnce();expect(panel.releaseOrderWalls).toBeUndefined();
 });
