@@ -107,7 +107,7 @@ export class OpenAlgoCandleChart {
   private netPositioningPanes = new Map<string, { series: SeriesApi; primitive: NetPositioningPane; paneIndex: number; cumulativeLayout?: boolean }>();
   onNetPositioningVenueToggle?: (id: string, venue: NetPositioningVenue) => void;
   private netPositioningLegends = new Map<string, { element: HTMLElement; abort: AbortController; venuesKey: string }>();
-  private footprintTotalsPanes = new Map<string, { series: SeriesApi; primitive: FootprintTotalsPane; paneIndex: number; autoHeight: number; autoWeight: number | null; manuallyResized: boolean }>();
+  private footprintTotalsPanes = new Map<string, { series: SeriesApi; primitive: FootprintTotalsPane; paneIndex: number; autoHeight: number; autoWeight: number | null }>();
   private footprintAnalysisSummaries: readonly FootprintAnalysisSummary[] = [];
   private footprintAnalysisNeedsSync = false;
   private readonly netPositioningViewportSubscriptions: (() => void)[] = [];
@@ -214,7 +214,6 @@ export class OpenAlgoCandleChart {
   };
   private readonly viewSubscriptions: (() => void)[] = [];
   private resizeSubscription?: () => void;
-  private readonly footprintTotalsSizeSubscriptions: (() => void)[] = [];
   private footprintTotalsFitQueued = false;
 
   private readonly persistentWallRendering:boolean;
@@ -269,11 +268,10 @@ export class OpenAlgoCandleChart {
     // work after refreshing the viewport-dependent footprint slice.
     this.resizeSubscription = this.chart.on('resize', () => {
       if (this.mode === 'footprint' || this.footprintTotalsPanes.size) this.enqueueFootprintRefresh();
-      this.queueFootprintTotalsFit(true);
+      this.queueFootprintTotalsFit();
       this.syncNetPositioningViewport();
       this.scheduler.flush(this);
     });
-    this.footprintTotalsSizeSubscriptions.push(this.chart.on('paneResized', payload => this.recordFootprintTotalsManualResize(payload.paneIndex)));
     // The drawing tier is deliberately attached only to native candle charts.
     // It shares this chart's existing renderer and RAF scheduler.
     if (!drawingToolsRegistered) { registerBuiltinDrawingTools(); drawingToolsRegistered = true; }
@@ -297,9 +295,9 @@ export class OpenAlgoCandleChart {
         if (!ids) { this.drawingPreviews.clear(); return; }
         for (const id of ids) this.drawingPreviews.delete(id);
       }),
-      this.chart.on('paneAdded', payload => { this.shiftNetPositioningPanes('add', payload.paneIndex); this.syncNetPositioningViewport(); this.drawingPreviews.clear(); this.syncDrawingAxisLabels(); this.queueFootprintTotalsFit(true); }),
-      this.chart.on('paneRemoved', payload => { this.shiftNetPositioningPanes('remove', payload.paneIndex); this.syncNetPositioningViewport(); this.drawingPreviews.clear(); this.syncDrawingAxisLabels(); this.queueFootprintTotalsFit(true); }),
-      this.chart.on('paneMoved', payload => { this.shiftNetPositioningPanes('move', payload.from, payload.to); this.syncNetPositioningViewport(); this.drawingPreviews.clear(); this.syncDrawingAxisLabels(); this.queueFootprintTotalsFit(true); }),
+      this.chart.on('paneAdded', payload => { this.shiftNetPositioningPanes('add', payload.paneIndex); this.syncNetPositioningViewport(); this.drawingPreviews.clear(); this.syncDrawingAxisLabels(); this.queueFootprintTotalsFit(); }),
+      this.chart.on('paneRemoved', payload => { this.shiftNetPositioningPanes('remove', payload.paneIndex); this.syncNetPositioningViewport(); this.drawingPreviews.clear(); this.syncDrawingAxisLabels(); this.queueFootprintTotalsFit(); }),
+      this.chart.on('paneMoved', payload => { this.shiftNetPositioningPanes('move', payload.from, payload.to); this.syncNetPositioningViewport(); this.drawingPreviews.clear(); this.syncDrawingAxisLabels(); this.queueFootprintTotalsFit(); }),
     );
     this.scopedDrawings = new InstrumentDrawings(this.chart, this.drawings, {
       store: safeDrawingStore(),
@@ -336,6 +334,15 @@ export class OpenAlgoCandleChart {
       const zone = detail?.zone ?? getDisplayTimezone();
       this.chart.setTimezone(zone);
       this.axisGrid.setTimezone(zone);
+    }, { signal: this.inputAbort.signal });
+    // Prevent native divider gestures from expanding the content-sized table.
+    // The rest of the plot and other dividers retain their native input path.
+    container.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !this.fixedFootprintDivider(event.clientY)) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+    }, { capture: true, signal: this.inputAbort.signal });
+    container.addEventListener('pointermove', event => {
+      if (this.fixedFootprintDivider(event.clientY)) container.style.cursor = 'default';
     }, { signal: this.inputAbort.signal });
     // Keep native axis zoom, Ctrl/Meta cursor zoom and Shift/trackpad pan.
     // The plot gesture selects right-anchored time zoom or legacy two-axis zoom.
@@ -579,7 +586,7 @@ export class OpenAlgoCandleChart {
       series.setData([]);
       this.chart.addPrimitive(primitive, paneIndex);
       this.chart.addPrimitive(primitive.highlightOverlay, paneIndex);
-      view = { series, primitive, paneIndex, autoHeight: 0, autoWeight: null, manuallyResized: false };
+      view = { series, primitive, paneIndex, autoHeight: 0, autoWeight: null };
       this.footprintTotalsPanes.set(id, view);
       // A new pane still needs the current shared stats when the visible
       // footprint slice is unchanged and the refresh can skip recalculation.
@@ -608,51 +615,63 @@ export class OpenAlgoCandleChart {
     }
   }
 
-  private queueFootprintTotalsFit(force: boolean) {
+  private queueFootprintTotalsFit() {
     if (this.footprintTotalsFitQueued || this.disposed) return;
     this.footprintTotalsFitQueued = true;
     queueMicrotask(() => {
       this.footprintTotalsFitQueued = false;
       if (this.disposed) return;
-      for (const view of this.footprintTotalsPanes.values()) this.fitFootprintTotalsPane(view, force);
+      for (const view of this.footprintTotalsPanes.values()) this.fitFootprintTotalsPane(view);
     });
   }
 
-  private fitFootprintTotalsPane(view: NonNullable<ReturnType<typeof this.footprintTotalsPanes.get>>, force = false) {
+  private fitFootprintTotalsPane(view: NonNullable<ReturnType<typeof this.footprintTotalsPanes.get>>) {
     const targetHeight = view.primitive.preferredHeight();
-    const targetChanged = targetHeight !== view.autoHeight;
     view.autoHeight = targetHeight;
-    if (view.manuallyResized || (!force && !targetChanged)) return;
+    if (this.chart.paneCollapsed(view.paneIndex) || this.chart.maximizedPane() !== null) return;
 
     const panes = this.chart.panes();
     if (view.paneIndex < 0 || view.paneIndex >= panes.length || !panes[view.paneIndex]) return;
-    const totalHeight = panes.reduce((sum, pane) => sum + pane.base.mediaHeight, 0);
+    if (Math.abs(panes[view.paneIndex]!.base.mediaHeight - targetHeight) <= 1) return;
+    const totalHeight = panes.reduce((sum, pane, index) => sum + (this.chart.paneCollapsed(index) ? 0 : pane.base.mediaHeight), 0);
     // There must be room for both Totals and the rest of the native chart.
     if (!Number.isFinite(totalHeight) || totalHeight <= targetHeight + 1) return;
-    const otherWeight = panes.reduce((sum, _pane, index) => index === view.paneIndex ? sum : sum + this.chart.paneWeight(index), 0);
+    const otherWeight = panes.reduce((sum, _pane, index) => index === view.paneIndex || this.chart.paneCollapsed(index) ? sum : sum + this.chart.paneWeight(index), 0);
     if (!(otherWeight > 0)) return;
-    const weight = targetHeight * otherWeight / (totalHeight - targetHeight);
+    let weight = targetHeight * otherWeight / (totalHeight - targetHeight);
     if (!Number.isFinite(weight) || weight <= 0) return;
+    // Native weights have a .05 floor. Scale the flexible panes together on
+    // tall charts so the floor cannot inflate a small statistics table.
+    if (weight < .05) {
+      const scale = .05 / weight;
+      for (let index = 0; index < panes.length; index++) {
+        if (index !== view.paneIndex && !this.chart.paneCollapsed(index)) this.chart.setPaneWeight(index, this.chart.paneWeight(index) * scale);
+      }
+      weight = .05;
+    }
     const currentWeight = this.chart.paneWeight(view.paneIndex);
     view.autoWeight = currentWeight;
     if (Math.abs(currentWeight - weight) > Math.max(.001, weight * .002)) {
-      // setPaneWeight does not emit paneResized. The expected actual value is
-      // stored below so only a subsequent divider drag can mark manual sizing.
+      // Reassert content height after native layout or saved-weight changes.
+      // No manual pane-height override is retained for this table.
       this.chart.setPaneWeight(view.paneIndex, weight);
     }
     view.autoWeight = this.chart.paneWeight(view.paneIndex);
   }
 
-  private recordFootprintTotalsManualResize(eventPaneIndex: number) {
-    for (const view of this.footprintTotalsPanes.values()) {
-      // A divider event reports either adjacent pane, depending on which side
-      // received the pointer. Weight changes are the stable signal.
-      if (view.manuallyResized || view.autoWeight === null || Math.abs(view.paneIndex - eventPaneIndex) > 1) continue;
-      const weight = this.chart.paneWeight(view.paneIndex);
-      if (Math.abs(weight - view.autoWeight) <= Math.max(.001, Math.abs(view.autoWeight) * .005)) continue;
-      view.manuallyResized = true;
-      view.autoWeight = weight;
+  /** Native 2.6 divider grab is ±4 CSS px and skips collapsed neighbours. */
+  private fixedFootprintDivider(clientY: number) {
+    if (!this.footprintTotalsPanes.size || this.chart.maximizedPane() !== null) return false;
+    const panes = this.chart.panes();
+    const fixed = new Set([...this.footprintTotalsPanes.values()].map(view => view.paneIndex));
+    for (let index = 0; index < panes.length - 1; index++) {
+      if (Math.abs(clientY - panes[index]!.element.getBoundingClientRect().bottom) > 4) continue;
+      let before = index, after = index + 1;
+      while (before >= 0 && this.chart.paneCollapsed(before)) before--;
+      while (after < panes.length && this.chart.paneCollapsed(after)) after++;
+      return before >= 0 && after < panes.length && (fixed.has(before) || fixed.has(after));
     }
+    return false;
   }
 
   removeFootprintTotalsPane(id: string) {
@@ -678,9 +697,9 @@ export class OpenAlgoCandleChart {
   restoreFootprintTotalsPaneWeight(id: string, weight: number) {
     const view = this.footprintTotalsPanes.get(id);
     if (!view || !Number.isFinite(weight) || weight <= 0) return;
-    // A saved template size is an explicit user choice, like a divider drag.
-    view.manuallyResized = true; view.autoWeight = weight;
-    this.chart.setPaneWeight(view.paneIndex, weight);
+    // Legacy templates may contain stretched weights. Rows now own the height.
+    this.fitFootprintTotalsPane(view);
+    this.queueFootprintTotalsFit();
   }
 
   footprintTotalsPaneIndex(id: string) { return this.footprintTotalsPanes.get(id)?.paneIndex ?? -1; }
@@ -704,7 +723,7 @@ export class OpenAlgoCandleChart {
     return { ...hit, other, coverage: bar.coverage, gapBefore: bar.gapBefore };
   }
   footprintPaintDiagnostics(){return this.footprint?{...this.footprint.paint,times:[...this.footprint.paint.times]}:null;}
-  footprintTotalsDiagnostics() { return [...this.footprintTotalsPanes.entries()].map(([id, view]) => ({ id, paneIndex: view.paneIndex, autoHeight: view.autoHeight, autoWeight: view.autoWeight, manuallyResized: view.manuallyResized, paneHeight: this.chart.panes()[view.paneIndex]?.base.mediaHeight ?? 0, ...view.primitive.diagnostics() })); }
+  footprintTotalsDiagnostics() { return [...this.footprintTotalsPanes.entries()].map(([id, view]) => ({ id, paneIndex: view.paneIndex, autoHeight: view.autoHeight, autoWeight: view.autoWeight, manuallyResized: false, fixedHeight: true, paneHeight: this.chart.panes()[view.paneIndex]?.base.mediaHeight ?? 0, ...view.primitive.diagnostics() })); }
 
   setNetPositioningSnapshot(id: string, candles: readonly NetPositioningCandle[], feeds: Partial<Record<NetPositioningVenue, NetPositioningFeedStatus>>, units: Partial<Record<NetPositioningVenue, NetPositioningUnitVerification>>, pending: number, error = '') {
     const view = this.netPositioningPanes.get(id); if (!view) return;
@@ -1377,6 +1396,7 @@ export class OpenAlgoCandleChart {
   }
   draw() {
     if (!this.visible || document.hidden || this.disposed) return;
+    for (const view of this.footprintTotalsPanes.values()) this.fitFootprintTotalsPane(view);
     this.applyFootprintAnalysisSummaries();
     const visibleCallbacks = [...this.visibleCallbacks.values()];
     this.visibleCallbacks.clear();
@@ -1425,8 +1445,6 @@ export class OpenAlgoCandleChart {
     this.inputAbort.abort();
     this.resizeSubscription?.();
     this.resizeSubscription = undefined;
-    for (const unsubscribe of this.footprintTotalsSizeSubscriptions) unsubscribe();
-    this.footprintTotalsSizeSubscriptions.length = 0;
     for (const unsubscribe of this.drawingSubscriptions) unsubscribe();
     this.drawingSubscriptions.length = 0;
     for (const primitive of this.drawingAxisLabels) this.chart.removePrimitive(primitive);

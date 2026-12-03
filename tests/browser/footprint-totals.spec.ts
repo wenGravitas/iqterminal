@@ -276,12 +276,12 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
     const t = (window as any).__terminal, p = [...t.panels.values()].find((item: any) => item.engine?.footprintTotalsDiagnostics().length) as any;
     const view = p.engine.footprintTotalsDiagnostics()[0];
     return { manuallyResized: view.manuallyResized, paneHeight: view.paneHeight };
-  })).toMatchObject({ manuallyResized: true });
-  const manuallySizedPaneHeight = await page.evaluate(() => {
+  })).toMatchObject({ manuallyResized: false });
+  const fixedPaneHeight = await page.evaluate(() => {
     const t = (window as any).__terminal, p = [...t.panels.values()].find((item: any) => item.engine?.footprintTotalsDiagnostics().length) as any;
     return p.engine.footprintTotalsDiagnostics()[0].paneHeight;
   });
-  expect(manuallySizedPaneHeight).toBeGreaterThan(compactPaneHeight + 25);
+  expect(Math.abs(fixedPaneHeight - compactPaneHeight)).toBeLessThanOrEqual(1);
 
   await panel.getByRole('button', { name: 'Footprint Totals settings', exact: true }).click();
   const expandedRows = panel.getByRole('dialog', { name: 'Footprint Totals settings', exact: true });
@@ -292,12 +292,12 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
     const t = (window as any).__terminal, p = [...t.panels.values()].find((item: any) => item.engine?.footprintTotalsDiagnostics().length) as any;
     const view = p.engine.footprintTotalsDiagnostics()[0];
     return { rows: view.rows.length, autoHeight: view.autoHeight, manuallyResized: view.manuallyResized, paneHeight: view.paneHeight };
-  })).toMatchObject({ rows: 4, autoHeight: 104, manuallyResized: true });
-  const preservedPaneHeight = await page.evaluate(() => {
+  })).toMatchObject({ rows: 4, autoHeight: 104, manuallyResized: false });
+  const expandedPaneHeight = await page.evaluate(() => {
     const t = (window as any).__terminal, p = [...t.panels.values()].find((item: any) => item.engine?.footprintTotalsDiagnostics().length) as any;
     return p.engine.footprintTotalsDiagnostics()[0].paneHeight;
   });
-  expect(Math.abs(preservedPaneHeight - manuallySizedPaneHeight)).toBeLessThan(4);
+  expect(Math.abs(expandedPaneHeight - 104)).toBeLessThanOrEqual(4);
 
   await panel.getByRole('button', { name: 'Footprint Totals settings', exact: true }).click();
   const compactAgain = panel.getByRole('dialog', { name: 'Footprint Totals settings', exact: true });

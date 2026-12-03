@@ -394,6 +394,9 @@ export class CandlePanel implements IContentRenderer {
   private primaryPaneCollapsedHeader = document.createElement('div');
   private indicatorRowViews = new Map<string, { element: HTMLDivElement; name: HTMLSpanElement; warning: HTMLElement; controls: HTMLDivElement; buttons: Map<string, HTMLButtonElement>; actionsKey: string }>();
   private paneIndicatorHosts = new Map<number, HTMLDivElement>();
+  private paneGeometryObserver?: ResizeObserver;
+  private observedPaneElements = new Set<HTMLElement>();
+
   private paneControlHosts = new Map<number, { element: HTMLDivElement; buttons: Map<string, HTMLButtonElement> }>();
   private primaryPaneCollapsed = false;
   private primaryPaneOriginalWeight?: number;
@@ -4250,11 +4253,16 @@ export class CandlePanel implements IContentRenderer {
     return true;
   }
 
+  private contentSizedPane(paneIndex: number) {
+    return this.selection.indicators.some(instance => instance.definitionId === FOOTPRINT_TOTALS_ID && this.indicatorPaneIndex(instance) === paneIndex);
+  }
+
   private applyPaneHeaderAction(action: string, paneIndex: number) {
     if (this.dead) return false;
     const chart = this.engine?.chart;
     if (!chart || !Number.isInteger(paneIndex) || paneIndex < 0 || paneIndex >= chart.panes().length) return false;
     const isPrimary = paneIndex === chart.primaryPaneIndex();
+    if (action === 'maximize' && this.contentSizedPane(paneIndex)) return false;
     const changed = action === 'move-up' ? chart.movePane(paneIndex, -1)
       : action === 'move-down' ? chart.movePane(paneIndex, 1)
         : action === 'collapse' ? isPrimary ? this.setPrimaryPaneCollapsed(true) : chart.setPaneCollapsed(paneIndex, true)
@@ -4395,7 +4403,7 @@ export class CandlePanel implements IContentRenderer {
     if (!chart || this.primaryPaneCollapsed === collapsed) return false;
     const panes = chart.panes();
     const primaryIndex = chart.primaryPaneIndex();
-    if (collapsed && !panes.some((_, index) => index !== primaryIndex && !chart.paneCollapsed(index))) return false;
+    if (collapsed && !panes.some((_, index) => index !== primaryIndex && !chart.paneCollapsed(index) && !this.contentSizedPane(index))) return false;
     if (collapsed) {
       this.primaryPaneOriginalWeight = chart.paneWeight(primaryIndex);
       this.primaryPaneOtherOriginalWeights = new Map(panes
@@ -4424,7 +4432,7 @@ export class CandlePanel implements IContentRenderer {
     if (!chart || !this.primaryPaneCollapsed) return;
     const panes = chart.panes();
     const primaryIndex = chart.primaryPaneIndex();
-    const openOtherPanes = panes.reduce((count, _, index) => count + (index !== primaryIndex && !chart.paneCollapsed(index) ? 1 : 0), 0);
+    const openOtherPanes = panes.reduce((count, _, index) => count + (index !== primaryIndex && !chart.paneCollapsed(index) && !this.contentSizedPane(index) ? 1 : 0), 0);
     if (panes.length < 2 || openOtherPanes === 0) {
       this.setPrimaryPaneCollapsed(false);
       return;
@@ -4661,7 +4669,32 @@ export class CandlePanel implements IContentRenderer {
     while (cursor) { const next = cursor.nextElementSibling as HTMLElement | null; cursor.remove(); cursor = next; }
   }
 
+  /** Native paneResized fires on release; observe live canvas-pane sizes too. */
+  private observePaneGeometry() {
+    if (!this.engine || this.dead) return;
+    this.paneGeometryObserver ??= new ResizeObserver(() => {
+      if (this.dead) return;
+      for (const [paneIndex, host] of this.paneIndicatorHosts) {
+        const rows = [...host.querySelectorAll<HTMLDivElement>('.active-indicator')];
+        const geometry = this.paneIndicatorGeometry(paneIndex, rows);
+        host.hidden = !geometry;
+        if (!geometry) continue;
+        host.style.left = `${geometry.left}px`; host.style.top = `${geometry.top}px`;
+        host.style.width = `${geometry.width}px`; host.style.height = `${geometry.height}px`;
+      }
+      this.syncPaneLayoutControls();
+    });
+    const elements = new Set(this.engine.chart.panes().map(pane => pane.element));
+    for (const element of this.observedPaneElements) if (!elements.has(element)) {
+      this.paneGeometryObserver.unobserve(element); this.observedPaneElements.delete(element);
+    }
+    for (const element of elements) if (!this.observedPaneElements.has(element)) {
+      this.observedPaneElements.add(element); this.paneGeometryObserver.observe(element);
+    }
+  }
+
   private syncPaneIndicatorRows(rowsByPane: Map<number, HTMLDivElement[]>) {
+    this.observePaneGeometry();
     for (const [paneIndex, host] of this.paneIndicatorHosts) {
       if (rowsByPane.has(paneIndex)) continue;
       this.setNativePaneControlsHost(paneIndex, null);
@@ -4775,13 +4808,14 @@ export class CandlePanel implements IContentRenderer {
       view.element.setAttribute('aria-label', `${isPrimary ? 'Main chart' : `Pane ${paneIndex + 1}`} controls`);
       const collapsed = chart.paneCollapsed(paneIndex) || isPrimary && this.primaryPaneCollapsed;
       const maximized = maximizedPane === paneIndex;
-      const otherOpenPanes = panes.reduce((count, _, index) => count + (index !== primaryPaneIndex && !chart.paneCollapsed(index) ? 1 : 0), 0);
+      const otherOpenPanes = panes.reduce((count, _, index) => count + (index !== primaryPaneIndex && !chart.paneCollapsed(index) && !this.contentSizedPane(index) ? 1 : 0), 0);
+      const contentSized = this.contentSizedPane(paneIndex);
       const labels: Record<string, { label: string; icon: string; disabled: boolean; title?: string }> = {
         'move-up': { label: `Move ${prefix} up`, icon: 'pane-up', disabled: paneIndex === 0, title: 'Move pane up' },
         'move-down': { label: `Move ${prefix} down`, icon: 'pane-down', disabled: paneIndex === panes.length - 1, title: 'Move pane down' },
         collapse: { label: collapsed ? `Expand ${prefix}` : `Collapse ${prefix} to header only`, icon: collapsed ? 'pane-expand' : 'pane-collapse',
-          disabled: !collapsed && (isPrimary ? otherOpenPanes === 0 : this.primaryPaneCollapsed && otherOpenPanes <= 1) },
-        maximize: { label: maximized ? 'Restore all panes' : `Maximize ${prefix}`, icon: maximized ? 'pane-restore' : 'pane-maximize', disabled: !maximized && panes.length < 2 },
+          disabled: !collapsed && (isPrimary ? otherOpenPanes === 0 : this.primaryPaneCollapsed && !contentSized && otherOpenPanes <= 1) },
+        maximize: { label: maximized ? 'Restore all panes' : `Maximize ${prefix}`, icon: maximized ? 'pane-restore' : 'pane-maximize', disabled: !maximized && (panes.length < 2 || contentSized), title: contentSized ? 'Height fits the selected statistics rows' : undefined },
       };
       for (const [action, button] of view.buttons) {
         const state = labels[action]!;
@@ -6156,6 +6190,7 @@ export class CandlePanel implements IContentRenderer {
     this.selectionEpoch++;
     clearInterval(this.timer);
     if(this.historyViewSaveTimer!==undefined)clearTimeout(this.historyViewSaveTimer);
+    this.paneGeometryObserver?.disconnect(); this.observedPaneElements.clear();
     this.toolbarResizeObserver?.disconnect();
     this.chartFooterObserver?.disconnect();
     this.feed.clearChartStatus(this.params.api.id);
