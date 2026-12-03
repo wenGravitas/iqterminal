@@ -39,7 +39,7 @@ Exact source hashes, CPU, memory, batch, cold-start, queue and durable-subscribe
 
 ## Genuine public integration
 
-The preliminary daemon check used the incumbent Binance public execution collectors over private SSH forwards, with **no frontend connected**. Both BTCUSDT USD-M Perpetual and Spot produced durable events, marked recovered where appropriate. Create-to-history observation was 2.456 s / 1.899 s. Probe definitions were deleted and history retained in the isolated probe state. The temporary daemon and its own forwards were then stopped. See [public-feed receipt](../../artifacts/alerts-r1/public-live-local-daemon.json). This is genuine public-feed integration, distinct from the fixture suite and the forthcoming staging candidate receipt.
+The preliminary daemon check used the incumbent Binance public execution collectors over private SSH forwards, with **no frontend connected**. Both BTCUSDT USD-M Perpetual and Spot produced durable events, marked recovered where appropriate. Create-to-history observation was 2.456 s / 1.899 s. Probe definitions were deleted and history retained in the isolated probe state. The temporary daemon and its own forwards were then stopped. See [public-feed receipt](../../artifacts/alerts-r1/public-live-local-daemon.json). This is genuine public-feed integration, distinct from the fixture suite and the verified staging candidate receipt.
 
 ## Remaining existing gate failures and manual limits
 
@@ -49,4 +49,4 @@ Actual desktop permission, OS popup display and audible speaker output still req
 
 ## Staging candidate
 
-Packaging and deployment use an independent state directory, evaluator 18920, frontend 4190 and private HTTPS 8446. The integrated production build guard remains unchanged. The exact deployed source revisions, live restart/continuity result and rollback commands will be recorded in the deployment receipt after candidate qualification.
+The isolated private HTTPS candidate is deployed and healthy. Genuine Spot and Perpetual alerts triggered without a frontend, retained their single event across authority restart, and advanced their source cursors. The production browser independently verified chart creation, a real toast, reload persistence, deletion and retained history with diagnostics disabled. Disposable definitions were removed. See [deployment and rollback](deployment.md) and [live restart receipt](../../artifacts/alerts-r1/staging-live.json).

@@ -1,0 +1,45 @@
+{
+  "fixture": false,
+  "phase": "verified",
+  "frontendConnected": false,
+  "authorityInstanceId": "839ba428-9dd1-429c-9403-f9087509b1af",
+  "source": "Incumbent normalized Binance durable execution collectors",
+  "createdAt": 1796295739095,
+  "probes": [
+    {
+      "product": "perpetual",
+      "alertId": "55c9c1cd-b0a2-49de-a75a-56219f47c422",
+      "eventId": "5db5251ea6ba0bc60d03d52054e8472df9c848551de94aec5f23a0fa6dd24337",
+      "occurrence": 1,
+      "sourceId": "binance:perpetual:BTCUSDT:USDT",
+      "sourceSequence": "3566738710",
+      "price": "53036.1",
+      "recovered": false,
+      "eventAt": 1796295739027,
+      "committedAt": 1796295739953,
+      "createToHistoryMs": 1094.402412,
+      "observedCursor": "3566738782",
+      "restartVerified": true,
+      "definitionDeleted": true
+    },
+    {
+      "product": "spot",
+      "alertId": "c7974b5d-5740-491d-80dd-acbfff4ea335",
+      "eventId": "2101cab34383932413edd04557fa9ac2fc0e7705a34f5c60768005657a54f7da",
+      "occurrence": 1,
+      "sourceId": "binance:spot:BTCUSDT:",
+      "sourceSequence": "4141756899",
+      "price": "53044.4",
+      "recovered": false,
+      "eventAt": 1796295740126,
+      "committedAt": 1796295741146,
+      "createToHistoryMs": 1054.0140350000001,
+      "observedCursor": "4141756913",
+      "restartVerified": true,
+      "definitionDeleted": true
+    }
+  ],
+  "restartedAuthorityInstanceId": "5c566325-2590-4c7f-a67c-de1edfe89fd9",
+  "verifiedAt": 1796295920531,
+  "restartObservationMs": 10076
+}
