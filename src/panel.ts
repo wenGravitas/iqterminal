@@ -41,6 +41,7 @@ import { EffortView } from './effort-result/view';
 import { EFFORT_RESULT_ID, DEFAULT_EFFORT, effortRecord, effortSettings } from './effort-result/settings';
 import { PaneLoading, type PaneDataState } from './pane-loading';
 import { renderPositioningTooltip } from './net-positioning-tooltip';
+import { renderOrderWallTooltip, orderWallTooltipPosition } from './order-walls-tooltip';
 import { TooltipDwell } from './tooltip-dwell';
 import { IndicatorTitleHints } from './indicator-title-hints';
 import { ConditionsView } from './market-conditions/view';
@@ -5410,7 +5411,10 @@ export class CandlePanel implements IContentRenderer {
     const settings = orderWallsSettings(instance?.settings ?? DEFAULT_ORDER_WALLS_SETTINGS);
     this.orderWallsControls.sync(settings, supported, Boolean(instance), Boolean(instance?.visible), this.selection);
     this.engine?.setOrderWalls({ ...settings, enabled: Boolean(instance?.visible && settings.enabled) }, duration[this.selection.interval]);
-    if (!instance?.visible) this.heatmapControls.showSharedTooltip(null);
+    if (!instance?.visible || !settings.enabled || !supported || !indicatorTimeframeAllowed(instance, this.selection.interval)) {
+      this.heatmapControls.showSharedTooltip(null);
+      if (this.positioningTooltip.dataset.tooltipKind === 'order-walls') this.cancelIndicatorTooltip();
+    }
 
     const sourceKey = orderWallMarket(this.selection);
     if (this.orderWallsSubscriptionKey && this.orderWallsSubscriptionKey !== sourceKey) {
@@ -5726,9 +5730,17 @@ export class CandlePanel implements IContentRenderer {
     const heatHit = point && plot ? this.engine?.heatmapAt(point.x - plot.left, point.y - plot.top) ?? null : null;
     if (wallHit && this.nativeIndicator(ORDER_WALLS_ID)?.visible) {
       const text = this.orderWallsControls.tooltip(wallHit, this.selection, this.orderWallsStatus);
-      const show = () => { if (!this.dead && this.visible && this.nativeIndicator(ORDER_WALLS_ID)?.visible) this.heatmapControls.showSharedTooltip(text); };
-      if (this.indicatorTooltipReady('order-walls', show)) show();
-      else this.heatmapControls.showSharedTooltip(null);
+      const show = () => {
+        if (this.dead || !this.visible || !plot || !this.nativeIndicator(ORDER_WALLS_ID)?.visible) return;
+        this.setPositioningTooltipKind('order-walls');
+        renderOrderWallTooltip(this.positioningTooltip, text);
+        this.positioningTooltip.hidden = false;
+        const position = orderWallTooltipPosition({ x: plot.left + wallHit.x, y: plot.top + wallHit.y },
+          { width: this.positioningTooltip.offsetWidth, height: this.positioningTooltip.offsetHeight },
+          { width: this.chart.clientWidth, height: this.chart.clientHeight });
+        this.positioningTooltip.style.left = `${position.left}px`; this.positioningTooltip.style.top = `${position.top}px`;
+      };
+      if (this.indicatorTooltipReady(`order-walls:${wallHit.segment.id}`, show)) show();
     } else if (heatHit) {
       const show = () => { if (!this.dead && this.visible && this.nativeIndicator(HEATMAP_ID)?.visible) this.heatmapControls.hover(heatHit); };
       if (this.indicatorTooltipReady('heatmap', show)) show();
@@ -5907,7 +5919,7 @@ export class CandlePanel implements IContentRenderer {
     this.showFootprintCellTooltip(this.footprintCellTooltipIdentity);
   }
 
-  private setPositioningTooltipKind(kind: '' | 'net-positioning' | 'footprint-totals' | 'footprint-cell') {
+  private setPositioningTooltipKind(kind: '' | 'net-positioning' | 'footprint-totals' | 'footprint-cell' | 'order-walls') {
     this.positioningTooltip.classList.remove('footprint-totals-tooltip', 'footprint-cell-tooltip');
     this.positioningTooltip.dataset.tooltipKind = kind;
     if (kind === 'footprint-totals') this.positioningTooltip.classList.add('footprint-totals-tooltip');

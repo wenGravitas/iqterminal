@@ -290,3 +290,9 @@ present. It rebuilt/replaced only the history API and Spot/perpetual
 materializers. The original pre-R2 rollback baseline remains
 `15e9175bf6d397ddb0ca29f055b7b37386f35b71`. Spot and USD-M collector IDs and
 start times were unchanged. Production was not deployed.
+
+### Contextual wall tooltip
+
+Order Walls now uses the same compact, themed indicator tooltip card as Net Longs/Shorts. After the existing hover dwell it appears next to the wall under the pointer, flips to the left near the right edge and stays within the chart bounds. Moving along a wall updates its historical hit value; leaving, dragging/zooming, hiding the indicator or switching context dismisses it. The fixed heatmap readout is no longer used for wall details. Existing historical notional, observed rank, unknown/censored bounds and coverage wording remain authoritative.
+
+Validated with 16 focused tests, typecheck/build, and two explicit-fixture Chromium scenarios using real rendered-wall hit testing in Dark and Ivory, including edge placement and dismissal. These checks do not establish live exchange connectivity. Screenshots: `artifacts/order-walls-tooltip-dark.png` and `artifacts/order-walls-tooltip-light.png`.
