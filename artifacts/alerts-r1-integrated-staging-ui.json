@@ -1,0 +1,19 @@
+{
+  "fixture": false,
+  "url": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+  "frontendCommit": "05c1953d84ec9825a203f142226a444da303166e",
+  "backendCommit": "e7e198aeea96d41948cb96331c17c99253cefcc8",
+  "diagnostics": false,
+  "source": "Genuine Binance continuous collector",
+  "capturedPrice": "52549.3",
+  "name": "R1 UI LIVE QUALIFICATION a9143018",
+  "alertId": "da637bb3-74d3-406b-8d01-58a06565c4ac",
+  "eventId": "0b408e47bb9d56e1ff2ade4255a821006dbfec320a4f1fdf543986e5a022a0d3",
+  "price": "51161.7",
+  "recovered": false,
+  "createToToastMs": 7662,
+  "reloadPersisted": true,
+  "definitionDeleted": true,
+  "historyRetained": true,
+  "pageErrors": []
+}
