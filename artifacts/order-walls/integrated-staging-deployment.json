@@ -1,1 +1,24 @@
-{"releaseId":"05c1953d84ec9825a203f142226a444da303166e-e7e198aeea96d41948cb96331c17c99253cefcc8","frontendImage":"iqterminal-staging-web:05c1953d84ec9825a203f142226a444da303166e-e7e198aeea96d41948cb96331c17c99253cefcc8","frontendImageId":"sha256:416ffb3e26cc156ca694e7b55c968f4d5d74137c9574163217b29365bf30ac70","backendRuntimeBase":"iqterminal-personal:8a13e9d","backendRuntimeBaseImageId":"sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f","backendMainSource":"e7e198aeea96d41948cb96331c17c99253cefcc8","container":"iqterminal-web-05c1953d84ec-4181","loopbackPort":4181,"httpsPort":8443,"url":"https://sd-fn-01.tailc14e8b.ts.net:8443/","health":"passed","deployedAt":"2026-12-03T13:47:33+01:00"}
+{
+  "releaseId": "05c1953d84ec9825a203f142226a444da303166e-e7e198aeea96d41948cb96331c17c99253cefcc8",
+  "frontendImage": "iqterminal-staging-web:05c1953d84ec9825a203f142226a444da303166e-e7e198aeea96d41948cb96331c17c99253cefcc8",
+  "frontendImageId": "sha256:416ffb3e26cc156ca694e7b55c968f4d5d74137c9574163217b29365bf30ac70",
+  "backendRuntimeBase": "iqterminal-personal:8a13e9d",
+  "backendRuntimeBaseImageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+  "backendMainSource": "e7e198aeea96d41948cb96331c17c99253cefcc8",
+  "container": "iqterminal-web-05c1953d84ec-4181",
+  "loopbackPort": 4181,
+  "httpsPort": 8443,
+  "url": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+  "health": "passed",
+  "deployedAt": "2026-12-03T13:47:33+01:00",
+  "alerts": {
+    "image": "iqterminal-alerts-r1:e7e198aeea96d41948cb96331c17c99253cefcc8",
+    "imageId": "sha256:e6dc717bc07d1086b15aafb5db4b38b604d8e4d9d53c576b6363e061fe424c00",
+    "health": "healthy"
+  },
+  "preservedServePorts": [
+    8444,
+    8446
+  ],
+  "backendRuntimeBaseNote": "Reused Node runtime base and incumbent market-data services; Alerts evaluator image is identified separately."
+}

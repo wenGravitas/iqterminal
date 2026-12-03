@@ -2,7 +2,7 @@
 
 ## Deterministic gates
 
-- Companion: **32 tests passed** across tick-safe conditions, equality/touches/jumps/rearming, once/repeat/cooldown, expiration, owner isolation, revision conflicts, atomic retarget, idempotency, persistence rollback, provenance rejection, metadata changes, gap recovery, retention resynchronization, private HTTP/SSE, multi-client claims and real process recovery.
+- Companion: **35 tests passed** across tick-safe conditions, equality/touches/jumps/rearming, once/repeat/cooldown, expiration, owner isolation, revision conflicts, atomic retarget, idempotency, persistence rollback, provenance rejection, metadata changes, gap recovery, retention resynchronization, private HTTP/SSE, multi-client claims and real process recovery.
 - The process test obtains a real OS flock, rejects a second evaluator, kills the authority with SIGKILL, restarts it against the same SQLite state, recovers a retained execution and verifies durable event IDs and delivery deduplication.
 - Frontend: **13 client/layout/registry tests passed**. Snapshot/stream races, deletion tombstones, uncertain-write keys, delayed clock frames and authoritative availability refresh after tick changes are included.
 - Frontend typecheck and vanilla production build passed, with output isolated under `/tmp/iq-alerts-r1-production-check`. Companion typecheck, full production build and the final Alerts entry-point rebuild passed. Shared contract sync and diff checks passed. Static gateway: **11 tests passed**.
@@ -52,3 +52,5 @@ Actual desktop permission, OS popup display and audible speaker output still req
 ## Staging candidate
 
 The isolated private HTTPS candidate is deployed and healthy. Genuine Spot and Perpetual alerts triggered without a frontend, retained their single event across authority restart, and advanced their source cursors. The production browser independently verified chart creation, a real toast, reload persistence, deletion and retained history with diagnostics disabled. Disposable definitions were removed. See [deployment and rollback](deployment.md) and [live restart receipt](../../artifacts/alerts-r1/staging-live.json).
+
+The integrated staging promotion also fixed a new-activation baseline bug discovered by the genuine cold-source UI check. The additional greater/less and crossing-gap regressions pass; see [repair and deployment qualification](../order-walls-test-repair.md). The final private production UI check passed against the corrected merged companion revision, including a real toast, reload persistence, deletion and retained history.
