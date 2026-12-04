@@ -93,13 +93,15 @@ export class TSizePrimitive implements IPrimitive {
           const width = Math.max(Math.min(half, .5), half * ratio), barLeft = side === 'left' ? x - width : x;
           ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillRect(barLeft, top + Math.min(2, rowHeight / 5), width, Math.max(.5, rowHeight - Math.min(4, rowHeight / 2))); this.metrics.paintedCells++;
           const across = s.mode !== 'bid-ask', room = across ? slot - 4 : half - 3;
-          if (!s.showValues || room < 11 || rowHeight < s.fontSize + 2) { if (s.showValues) this.metrics.suppressedLabels++; return; }
+          // Reserve a stable reading width even for short values, so zoomed-out
+          // columns show bars rather than a patchwork of tightly packed numbers.
+          if (!s.showValues || room < s.fontSize * 8 || rowHeight < s.fontSize + 4) { if (s.showValues) this.metrics.suppressedLabels++; return; }
           const signed = s.mode === 'delta', label = tsizeCompact(side === 'left' && signed ? -amount : amount, s.compact, signed);
           const widthKey = `${s.fontSize}:${label}`;
           let textWidth = this.textWidths.get(widthKey);
           if (textWidth === undefined) { textWidth = ctx.measureText(label).width; if (this.textWidths.size >= 2048) this.textWidths.clear(); this.textWidths.set(widthKey, textWidth); }
           const available = room;
-          if (s.showValues && textWidth <= available && rowHeight >= s.fontSize + 2) {
+          if (s.showValues && textWidth + s.fontSize * 2 <= available && rowHeight >= s.fontSize + 4) {
             const textX = across ? x : side === 'left' ? x - 2 : x + 2, textY = top + rowHeight / 2;
             ctx.globalAlpha = 1; ctx.textAlign = across ? 'center' : side === 'left' ? 'right' : 'left';
             const onFill = !across && width >= textWidth + 3;
