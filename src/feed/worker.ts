@@ -1,3 +1,6 @@
+import {AggregationMarketService} from './aggregation-service';
+import {historyScheduler} from './history-scheduler';
+import {aggregationKey,legacyAggregation} from '../aggregation/spec';
 import {TSizeService,readTSizePage} from '../trade-size/service';
 import{HeatmapTileSender}from'../liquidation-map/tile-wire';
 import {materializedHeatmapEnabled} from '../liquidation-map/feature';
@@ -20,7 +23,7 @@ import { RemoteEffortService } from '../effort-result/remote';
 /// <reference lib="webworker" />
 import { LevelWatchTransport } from './level-watch';
 import type { WatchCommand } from '../level-watch/types';
-import { parseLive } from './adapters';
+import { parseLive,history } from './adapters';
 import { MarketService } from './service';
 import { ComparisonService, createComparisonFixtureTransport } from './comparison-service';
 import { StagingHeatmapService } from './staging-heatmap';
@@ -43,7 +46,7 @@ import { TpoService } from './tpo-service';
 import { StagingFeedService, stagingMarket } from './staging-service';
 import { heatmapKey } from './heatmap-model';
 import { fixtureBars } from './fixtures';
-import { duration, marketOf, type Command, type Event, type Series } from './protocol';
+import { duration, marketOf,footprintKeyOf,seriesAggregation,keyOf, type Command, type Event, type Series } from './protocol';
 import type { OrderWallRequest } from './order-walls';
 import { MINUTE_MS, type TpoMinute } from '../indicators/tpo-engine';
 const scope=self as unknown as DedicatedWorkerGlobalScope;
@@ -76,11 +79,18 @@ lighterDepthRoute=new LighterDepthRoute(catalogue,event=>scope.postMessage(event
 const stagingMode = import.meta.env.VITE_DATA_MODE === 'staging';
 const emitDirect = (e: Event) => scope.postMessage(stagingMode && e.type === 'status' ? { ...e, status: { ...e.status, message: `Direct venue · ${e.status.message}` } } : e);
 let tpoService: TpoService;
-const marketEvent = (event: Event) => {
+let candleAggregations:AggregationMarketService|undefined;
+const marketEvent = (incoming: Event) => {
+  const event=candleAggregations?candleAggregations.consume(incoming):incoming;if(!event)return;
   emitDirect(event);
   if (event.type === 'snapshot' || event.type === 'patch') tpoService?.marketEvent(event);
 };
 let service=new MarketService(marketEvent);
+const createCandleAggregations=()=>new AggregationMarketService({
+ command:c=>service.command(c),emit:e=>emitDirect(e),
+ history:(series,signal,from,to)=>historyScheduler.read(JSON.stringify(['aggregation-native-v1',keyOf(series),from,to]),'candles',signal,async sharedSignal=>fixture?(await fixtureOptions().history(series)).filter(c=>(from===undefined||c.t>=from)&&(to===undefined||c.t<to)):history(series,sharedSignal,from,to)),
+});
+candleAggregations=createCandleAggregations();
 const createTpoService = (fixtureMinutes?: Map<string, TpoMinute[]>) => new TpoService({
   emit: event => scope.postMessage(event),
   marketCommand: command => service.command(command),
@@ -196,13 +206,19 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
     comparison.dispose();
     comparison=new ComparisonService(e=>scope.postMessage(e),createComparisonFixtureTransport(),undefined,'fixture');
     tpoService.dispose();
+    candleAggregations?.dispose();
     service.dispose();
     service=new MarketService(marketEvent,fixtureOptions());
+    candleAggregations=createCandleAggregations();
     tpoService=createTpoService(new Map());
     return;
   }
   if(event.data.type.startsWith('watch-')){watchTransport.command(event.data as unknown as WatchCommand);return;}
   const c=event.data;
+  if(candleAggregations?.command(c))return;
+  if(c.type==='footprint-subscribe'&&c.series.aggregation&&aggregationKey(seriesAggregation(c.series))!==aggregationKey(legacyAggregation(c.series.interval))){
+   scope.postMessage({type:'footprint-status',key:footprintKeyOf(c.series,c.rowPrice),ids:[c.id],generation:0,batchId:0,status:{state:'failed',message:'This aggregation requires its ordered execution footprint source',lastUpdate:0,tickSize:null,rowSize:null,collectionStartedAt:null,firstTradeAt:null,lastTradeAt:null,eventTime:null,outages:0,capacityDrops:0,unknownSideRecords:0,unknownSideVolume:0,lateRecords:0,retentionStart:null,coverage:'waiting'}} satisfies Event);return;
+  }
   if(c.type==='catalogue-load'){catalogue.load();return;}
   if(c.type==='comparison-subscribe'||c.type==='comparison-unsubscribe'||c.type==='comparison-retry'){comparison.command(c);return;}
   if(c.type==='online')comparison.setOnline(c.online);
@@ -320,6 +336,6 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='footprint-retry'){footprint.command(c);spotFootprint.command(c);return;}
   if(c.type==='footprint-ack'){footprint.command(c);spotFootprint.command(c);return;}
   if(c.type==='online'){depth.setOnline(c.online);footprint.setOnline(c.online);spotFootprint.setOnline(c.online);}
-  if(c.type==='diagnostics'){scope.postMessage({type:'diagnostics',data:{...service.diagnostics(),comparison:comparison.diagnostics(),tradeSize:tradeSize.diagnostics(),cvd:cvd.diagnostics(),cvdHistory:cvdHistory.diagnostics(),cvdTiered:tieredCvd.diagnostics(),liquidations:liquidations.diagnostics(),tpo:tpoService.diagnostics(),staging:staging?.diagnostics(),depth:depth.diagnostics(),heatmap:stagingMode&&!fixture?stagingHeatmap?.diagnostics():heatmap.diagnostics(),orderWalls:stagingMode&&!fixture?stagingOrderWalls?.diagnostics():directOrderWalls.diagnostics(),orderWallsArchive:archivedOrderWalls.diagnostics(),depthMatrix:fixture?depthMatrixFixtures.diagnostics():stagingDepthMatrix?.diagnostics(),netPositioning:stagingNetPositioning.diagnostics(),rawOpenInterest:stagingRawOpenInterest.diagnostics(),rawOpenInterestHistory:historicalRawOpenInterest.diagnostics(),nativeFootprint:nativeFootprints.diagnostics(),footprint:footprint.diagnostics(),spotFootprint:spotFootprint.diagnostics(),tickers:tickers.diagnostics(),tradeBubbles:tradeBubbles.diagnostics(),effortResult:efforts.diagnostics(),fixture,networkSockets:fixture?0:service.diagnostics().sockets,syntheticMessages:received}});return;}
+  if(c.type==='diagnostics'){scope.postMessage({type:'diagnostics',data:{...service.diagnostics(),aggregation:candleAggregations?.diagnostics(),comparison:comparison.diagnostics(),tradeSize:tradeSize.diagnostics(),cvd:cvd.diagnostics(),cvdHistory:cvdHistory.diagnostics(),cvdTiered:tieredCvd.diagnostics(),liquidations:liquidations.diagnostics(),tpo:tpoService.diagnostics(),staging:staging?.diagnostics(),depth:depth.diagnostics(),heatmap:stagingMode&&!fixture?stagingHeatmap?.diagnostics():heatmap.diagnostics(),orderWalls:stagingMode&&!fixture?stagingOrderWalls?.diagnostics():directOrderWalls.diagnostics(),orderWallsArchive:archivedOrderWalls.diagnostics(),depthMatrix:fixture?depthMatrixFixtures.diagnostics():stagingDepthMatrix?.diagnostics(),netPositioning:stagingNetPositioning.diagnostics(),rawOpenInterest:stagingRawOpenInterest.diagnostics(),rawOpenInterestHistory:historicalRawOpenInterest.diagnostics(),nativeFootprint:nativeFootprints.diagnostics(),footprint:footprint.diagnostics(),spotFootprint:spotFootprint.diagnostics(),tickers:tickers.diagnostics(),tradeBubbles:tradeBubbles.diagnostics(),effortResult:efforts.diagnostics(),fixture,networkSockets:fixture?0:service.diagnostics().sockets,syntheticMessages:received}});return;}
   service.command(c);
 };

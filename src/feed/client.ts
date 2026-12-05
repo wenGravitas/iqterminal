@@ -1,3 +1,4 @@
+import {aggregationLabel} from '../aggregation/spec';
 import{HeatmapTileReceiver}from'../liquidation-map/tile-wire';
 
 import {tickerMarketLabel} from '../ticker/model';
@@ -5,7 +6,7 @@ import { updateCatalogue } from '../market-catalogue';
 import {unpackMap} from '../liquidation-map/wire';
 import type {WatchMessage,WatchSnapshot} from '../level-watch/types';
 import { heatmapKey, type HeatmapResolution } from './heatmap-model';
-import { type Command, type Event, type FootprintAnalysisDemand, type Market, type Series, connectionKey, instrumentOf, footprintKeyOf, keyOf, marketOf, validDepthBand, validFootprintRowPrice } from './protocol';
+import { type Command, type Event, type FootprintAnalysisDemand, type Market, type Series, connectionKey, instrumentOf, footprintKeyOf, seriesAggregation, keyOf, marketOf, validDepthBand, validFootprintRowPrice } from './protocol';
 import type { OrderWallRequest, OrderWallsSettings } from './order-walls';
 import type { NetPositioningEvent, NetPositioningRequest } from './net-positioning';
 import type { DepthMatrixSettings, DepthMatrixViewport } from './depth-matrix';
@@ -224,7 +225,7 @@ export class FeedClient {
     const previous=this.current.get(id);if(previous){this.removeObservedFeed(this.listeners.get(previous)?.status.key??'');this.listeners.delete(previous);this.send({type:'unsubscribe',id:previous});}
     const token=`${id}:${++this.sequence}`;
     const source=connectionKey(s), instrument=instrumentOf(s);
-    const meta:FeedStatusMeta={key:`candles:${token}`,kind:'candles',source,label:`${instrument.native} · ${s.interval} candles`,mode:this.feedMode('candles',source)};
+    const meta:FeedStatusMeta={key:`candles:${token}`,kind:'candles',source,label:`${instrument.native} · ${aggregationLabel(seriesAggregation(s))} candles`,mode:this.feedMode('candles',source)};
     this.current.set(id,token);this.listeners.set(token,{key:keyOf(s),callback,status:meta});this.startObservedFeed(meta);this.send({type:'subscribe',id:token,series:s});
     return ()=>{this.listeners.delete(token);if(this.current.get(id)===token)this.current.delete(id);this.removeObservedFeed(meta.key);this.send({type:'unsubscribe',id:token});};
   }

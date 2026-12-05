@@ -1,6 +1,6 @@
 # Candle aggregation R1: implementation status and contracts
 
-Status: aggregation foundation, preset persistence and the chart-header selector are implemented; the requested end-to-end R1 is **not complete**. The selector currently enables intervals supported by the incumbent data path. Custom time and TRev presets can be managed, but their new data paths are not yet enabled. Do not describe this as deployed aggregation support.
+Status: aggregation foundation, preset persistence, the chart-header selector and worker-side lower-candle composition are implemented; the requested end-to-end R1 is **not complete**. The selector currently enables intervals supported by the incumbent chart integration. Custom time and TRev presets can be managed, but are not yet selectable as chart data sources. Do not describe this as deployed aggregation support.
 
 ## Repository investigation
 
@@ -64,7 +64,7 @@ No incomplete combination is silently enabled. There are no benchmark or product
 
 `src/aggregation/presets.ts` implements a bounded global preference repository with optional instrument overrides. It seeds all 33 requested presets and familiar time favourites. Add/edit/duplicate/delete/reorder/favourite operations preserve instance identity, validate before publication, and retain the previous session state if storage refuses a write. Invalid saved data is reported without overwriting it. The chart-header selector consumes this repository, including storage-event refresh across charts.
 
-`src/aggregation/source-plan.ts` selects native candles or the coarsest aligned lower-level candles from supplied venue capabilities. It refuses upsampling and requires ordered executions for TRev and execution-derived statistics. Historical and live-only availability are distinct. Its bounded linear lower-candle projection keeps leading, interior and trailing missing source coverage explicit and never manufactures empty candles. The worker still needs to consume this plan.
+`src/aggregation/source-plan.ts` selects native candles or the coarsest aligned lower-level candles from supplied venue capabilities. It refuses upsampling and requires ordered executions for TRev and execution-derived statistics. Historical and live-only availability are distinct. Its bounded linear lower-candle projection keeps leading, interior and trailing missing source coverage explicit and never manufactures empty candles. The dedicated worker consumes this plan through `AggregationMarketService` for compatible native-candle compositions.
 
 Additional deterministic tests cover preference CRUD/reload/isolation/capacity/storage refusal and source planning/composition/missing coverage. No new user-visible aggregation is enabled by these modules alone.
 
@@ -77,3 +77,13 @@ The component caches its toolbar presentation to avoid recreating controls on un
 The isolated UI browser fixture exercises time and TRev preset CRUD, favourites, tick-distance descriptions, keyboard navigation, narrow layout and disposal. Separate native-chart checks exercise actual interval changes, source candle spacing, reload persistence and dialog disposal. These are deterministic fixture checks, not live venue or staging aggregation acceptance.
 
 The header integration currently passes 48 focused aggregation/preset/source/layout/indicator tests and build/typecheck. UI browser checks pass preset CRUD and keyboard/narrow-layout behaviour, header-to-native-feed fixture interval switching with verified candle spacing and reload persistence, no subscription changes from favourite edits, chart-tab keyboard ownership/reordering/reload, and selector cleanup. These counts describe this increment only; they do not satisfy the remaining execution aggregation, cross-venue historical handoff, staging or performance requirements.
+
+## Worker composition integration
+
+`Series.aggregation` carries the validated versioned spec independently from the legacy native adapter interval. Semantic candle identities use the aggregation spec rather than that adapter interval; equivalent legacy durations retain existing keys. Derived candles include a stable instrument/spec/bucket identity, actual bucket ending time and explicit lower-source coverage counts. These counts describe native OHLCV coverage, not execution or footprint coverage.
+
+`src/feed/aggregation-service.ts` subscribes internally through the incumbent `MarketService`; it creates no exchange connections. Equivalent derived requests share one projection, and ordinary charts can share its native source. Worker-internal subscriber identities never escape to the client. Historical pages use the existing native history adapter and shared history scheduler with consumer-specific cancellation. A changed view cancels only that consumer; stale responses cannot mutate its replacement. Repeated ready, pending or failed demands do not initiate repeated reads; failures require an explicit retry.
+
+`src/aggregation/time-composer.ts` applies cumulative native replacements, recomputing only affected target buckets. It validates a batch before mutation and retains at most 5,000 source candles per projection, preferring whole live buckets and then visible historical ranges. Evicted source revision hints and empty target buckets are released. Partial target coverage remains explicit. The service bounds projections and consumers to 32 each; unsupported execution-derived paths report unavailability instead of using the legacy adapter interval.
+
+Deterministic tests cover shared sources, canonical identities, revisions and corrections, atomic refusal of malformed batches, bounded source/consumer state, independent cancellation, stale responses, repeated demands and explicit retry. The dedicated-worker browser fixture verifies two equivalent 7-minute requests share the existing source, source and derived live volumes reconcile, internal identities do not leak and unsupported TRev/footprint requests fail explicitly. This is fixture evidence. Selected custom aggregation persistence, full chart integration, durable derived caches/checkpoints, live venue acceptance and performance benchmarks remain outstanding.

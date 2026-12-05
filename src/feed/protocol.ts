@@ -1,3 +1,4 @@
+import {aggregationSpec,aggregationKey,legacyAggregation,type AggregationSpec} from '../aggregation/spec';
 import { validListing, listingLabel, type Listing, type MarketVenue } from '../market-identity.ts';
 import type { HeatmapResolution, HeatmapStatus, LiquidityBucket } from './heatmap-model';
 import type { OrderWallPatch, OrderWallRequest, OrderWallSegment, OrderWallsSettings, OrderWallStatus } from './order-walls';
@@ -12,7 +13,7 @@ export type Interval = typeof intervals[number];
 export type Venue = MarketVenue;
 export type Market = 'spot' | 'perpetual';
 /** `market` is optional at deserialization boundaries so legacy layouts default to perpetual. */
-export interface Series { venue: Venue; interval: Interval; market?: Market; instrument?: Listing }
+export interface Series { venue: Venue; interval: Interval; market?: Market; instrument?: Listing; aggregation?:AggregationSpec }
 export interface CanonicalSeries extends Series { market: Market }
 export interface InstrumentInfo { label: string; native: string; base: string; quote: string; settlement?: string; kind: string; tickSize?: number; quantityDecimals?: number }
 export const instruments: Record<string, InstrumentInfo> = {
@@ -43,7 +44,13 @@ export function instrumentLabel(s: InstrumentSeries) { return instrumentOf(s).la
 /** Socket ownership is venue/product; individual native symbols route inside it. */
 export function connectionKey(s: InstrumentSeries): ConnectionKey { return `${s.venue}:${marketOf(s)}${s.instrument?.namespace?`:${s.instrument.namespace}`:''}` as ConnectionKey; }
 export type ConnectionKey = 'binance:spot' | 'binance:perpetual' | 'hyperliquid:perpetual' | 'bybit:perpetual' | `${Venue}:${Market}:${string}`;
-export const keyOf = (s: Series) => `${instrumentKey(s)}:${instrumentOf(s).native}:${s.interval}`;
+export function seriesAggregation(s:Series):AggregationSpec{return s.aggregation?aggregationSpec(s.aggregation):legacyAggregation(s.interval);}
+export const keyOf = (s: Series) => {
+ const base=`${instrumentKey(s)}:${instrumentOf(s).native}`;
+ const key=aggregationKey(seriesAggregation(s));
+ const native=intervals.find(interval=>aggregationKey(legacyAggregation(interval))===key);
+ return `${base}:${native??key}`;
+};
 const discovered = new Map<string, Listing>();
 export function registerListings(rows: readonly Listing[]) { for (const row of rows) if (validListing(row)) {discovered.set(row.id, row);if(discovered.size>50000)discovered.delete(discovered.keys().next().value!);} }
 export function seriesForListing(instrument: Listing, interval: Interval): CanonicalSeries { return {venue:instrument.venue,market:instrument.product,interval,instrument}; }
@@ -57,13 +64,16 @@ export function canonicalSeries(value: unknown): CanonicalSeries | null {
   if (!value || typeof value !== 'object') return null;
   const s = value as Partial<Series>;
   if (!intervals.includes(s.interval as Interval)) return null;
+  let aggregation:AggregationSpec|undefined;
+  try{if(s.aggregation!==undefined)aggregation=aggregationSpec(s.aggregation);}catch{return null;}
+  const extra=aggregation?{aggregation}:{};
   const market = s.market ?? 'perpetual';
   if (s.instrument !== undefined) {
     if (!validListing(s.instrument) || s.instrument.venue !== s.venue || s.instrument.product !== market) return null;
-    return seriesForListing(s.instrument, s.interval as Interval);
+    return {...seriesForListing(s.instrument, s.interval as Interval),...extra};
   }
   if (!instruments[`${s.venue}:${market}`]) return null;
-  return { venue: s.venue!, market, interval: s.interval as Interval };
+  return { venue: s.venue!, market, interval: s.interval as Interval,...extra };
 }
 export function supportsDepth(s: Series) { return s.venue === 'binance' && instrumentOf(s).native === 'BTCUSDT'; }
 /** Structural UI eligibility only; the worker still requires fresh catalogue proof. */
@@ -78,7 +88,10 @@ export function supportsFootprint(s: Series) { return supportsDepth(s)||supports
 /** Incumbent collectors and script books only cover the exact original BTC markets. */
 export function supportsScriptDepth(s: Series) { return supportsDepth(s) && marketOf(s) === 'perpetual'; }
 // All times are UTC epoch milliseconds; volume is cumulative native base, never a delta.
-export interface Candle { t: number; o: number; h: number; l: number; c: number; v: number; revision: number; closed: boolean }
+export interface Candle {
+ /** Stable aggregation identity and honest native-source coverage, independent of chart display. */
+ aggregationId?:string;aggregationEndMs?:number;aggregationCoverage?:{complete:boolean;sourceBars:number;missingSourceBars:number};
+ t: number; o: number; h: number; l: number; c: number; v: number; revision: number; closed: boolean }
 export type FeedState = 'loading' | 'live' | 'reconnecting' | 'stale' | 'failed';
 export interface Status { state: FeedState; message: string; lastUpdate: number; nativeHistory?: { state:'loading'|'ready'|'failed'; error?:string; loadedBars:number; viewport?:import('./native-candle-history').NativeCandleViewProgress } }
 export type DepthState = 'syncing' | 'live' | 'stale' | 'failed' | 'unsupported';
@@ -118,7 +131,7 @@ export function footprintTicksForPrice(rowPrice: number, tickSize: number): numb
   return Number.isSafeInteger(nearest) && nearest > 0 && Math.abs(count - nearest) <= tolerance ? nearest : null;
 }
 export const footprintKeyOf = (series: Series, rowPrice: number) =>
-  `${instrumentKey(series)}:${instrumentOf(series).native}:footprint:${series.interval}:p${canonicalFootprintRowPrice(rowPrice)}`;
+  `${instrumentKey(series)}:${instrumentOf(series).native}:footprint:${aggregationKey(seriesAggregation(series))===aggregationKey(legacyAggregation(series.interval))?series.interval:aggregationKey(seriesAggregation(series))}:p${canonicalFootprintRowPrice(rowPrice)}`;
 /** Stable semantic identity shared by direct, durable and prepared aggTrade summaries. */
 export const footprintAnalysisSourceKey = (market: Market, interval: Interval) =>
   `binance:${market}:BTCUSDT:aggregate-trade:${interval}`;
