@@ -21,10 +21,8 @@ export class DailyVwapPrimitive implements IPrimitive {
       const band = point.deviation * this.settings.multiplier * outerDeviation;
       min = Math.min(min, point.value - band); max = Math.max(max, point.value + band);
     }
-    if (this.settings.nakedGaps) for (const gap of this.calculation.nakedGaps) {
-      if (gap.availableAt > range.to) continue;
-      min = Math.min(min, gap.value); max = Math.max(max, gap.value);
-    }
+    // Naked gaps are reference levels, like price lines. Distant sessions
+    // must not stretch the visible candles when price autoscale resumes.
     return Number.isFinite(min + max) ? { min, max } : null;
   }
   attached(host: PrimitiveHost) { this.host = host; }

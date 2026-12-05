@@ -17,6 +17,11 @@ describe('daily UTC candle VWAP',()=>{
     expect(overlay.autoscaleInfo()).toEqual({min:107.5,max:107.5});
     range={from:0,to:0}; expect(overlay.autoscaleInfo()).toBeNull();
   });
+  it('does not autoscale distant naked gap references into current candles',()=>{
+    const overlay=new DailyVwapPrimitive({...DEFAULT_DAILY_VWAP,bands:false,nakedGaps:true},()=>({from:day+86400,to:day+86460}));
+    overlay.setData([bar(day,54000,1),bar(day+43200,54000,1),bar(day+86400,43000,1),bar(day+86460,43100,1)],60);
+    expect(overlay.autoscaleInfo()).toEqual({min:43000,max:43050});
+  });
   it('keeps untouched completed daily VWAPs and removes inclusive later wick touches',()=>{
     const calc = new DailyVwapCalculation(), step = 43200;
     const bars = [bar(day,100,1),bar(day+step,100,1),bar(day+86400,120,1),bar(day+86400+step,120,1),bar(day+172800,140,1)];
@@ -56,10 +61,10 @@ describe('daily UTC candle VWAP',()=>{
     const old = nativeInstance(DAILY_VWAP_ID,{});
     expect(validateInstances([old])[0]!.settings).toMatchObject({nakedGaps:true,readout:true,secondDeviation:false,thirdDeviation:false});
   });
-  it('includes visible gap prices in autoscale only while the option is enabled',()=>{
+  it('keeps reference gap visibility independent of autoscale',()=>{
     const overlay = new DailyVwapPrimitive({...DEFAULT_DAILY_VWAP,bands:false},()=>({from:day+86400,to:day+86400}));
     overlay.setData([bar(day,100,1),bar(day+43200,100,1),bar(day+86400,120,1)],43200);
-    expect(overlay.autoscaleInfo()).toEqual({min:100,max:120});
+    expect(overlay.autoscaleInfo()).toEqual({min:120,max:120});
     overlay.configure({...DEFAULT_DAILY_VWAP,bands:false,nakedGaps:false});
     expect(overlay.autoscaleInfo()).toEqual({min:120,max:120});
   });
