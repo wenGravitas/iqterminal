@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js';
+import {Decimal} from 'decimal.js';
 import {aggregationKey,timeBucket,type AggregationSpec} from './spec';
 import type {AggregationCheckpoint,AggregatedCell} from './engine';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
@@ -38,7 +38,7 @@ export function validateAggregationCheckpoint(value:unknown,context:Context):Agg
   if(!Array.isArray(fingerprint)||fingerprint.length!==6||JSON.stringify(fingerprint)!==entry[1])throw Error('Invalid checkpoint fingerprint');
   const [sequence,time,price,quantity,notional,side]=fingerprint;
   if(typeof sequence!=='string'||! /^(0|[1-9]\d{0,39})$/.test(sequence)||BigInt(sequence)<=previous||integer(time)<previousTime||!['buy','sell'].includes(side))throw Error('Invalid checkpoint duplicate order');
-  if(decimal(price,0).lte(0)||!decimal(price).div(tick).isInteger()||decimal(quantity,0).lte(0))throw Error('Invalid checkpoint execution');decimal(notional,0);
+  if(decimal(price,0).lte(0)||decimal(quantity,0).lte(0))throw Error('Invalid checkpoint execution');decimal(notional,0);
   previous=BigInt(sequence);previousTime=time;last=fingerprint;
  }
  if(previous.toString()!==c.sequence||previousTime!==c.time)throw Error('Checkpoint duplicate cursor mismatch');
@@ -55,7 +55,7 @@ export function validateAggregationCheckpoint(value:unknown,context:Context):Agg
   if(bucket.from!==b.openTimeMs||bucket.to!==b.bucketEndMs)throw Error('Checkpoint calendar boundary mismatch');
  }else if(b.bucketEndMs!==null||b.openTimeMs<0)throw Error('Invalid event candle timestamp');
  const open=decimal(b.open,0),high=decimal(b.high,0),low=decimal(b.low,0),close=decimal(b.close,0);
- if([open,high,low,close].some(p=>p.lte(0)||!p.div(tick).isInteger())||high.lt(open)||high.lt(close)||low.gt(open)||low.gt(close)||low.gt(high))throw Error('Invalid checkpoint OHLC');
+ if([open,high,low,close].some(p=>p.lte(0))||high.lt(open)||high.lt(close)||low.gt(open)||low.gt(close)||low.gt(high))throw Error('Invalid checkpoint OHLC');
  if(context.spec.kind==='trend-reversal'){
   const multiplier=context.spec.distanceUnit==='ticks'?tick:new Exact(1),change=close.sub(open).mul(c.direction);
   if(c.direction===0&&(!high.eq(open)||!low.eq(open))||c.direction!==0&&(change.gte(new Exact(context.spec.continuation).mul(multiplier))||change.lte(new Exact(context.spec.reversal).mul(multiplier).neg())))throw Error('Checkpoint candle already crossed its threshold');

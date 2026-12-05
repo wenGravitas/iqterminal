@@ -1,6 +1,6 @@
 # Candle aggregation R1: implementation status and contracts
 
-Status: compatible custom minute/hour/day/week/month candles are selectable, rendered and persisted through the existing worker/native sources. Presets, explicit indicator compatibility gates and aggregation-aware visibility are integrated. The requested end-to-end R1 is **not complete**: seconds, trade-backed custom footprints, TRev chart integration, durable execution aggregation, the remaining indicator adapters and staging/performance acceptance remain outstanding. No staging aggregation deployment is claimed.
+Status: compatible custom minute/hour/day/week/month candles are selectable, rendered and persisted through the existing worker/native sources. Presets, explicit indicator compatibility gates and aggregation-aware visibility are integrated. An opt-in execution-derived server route and bounded warm cache are implemented. The requested end-to-end R1 is **not complete**: seconds/footprint/TRev client integration, historical checkpoint pagination, the remaining indicator adapters and staging/performance acceptance remain outstanding. No staging aggregation deployment is claimed.
 
 ## Repository investigation
 
@@ -18,7 +18,7 @@ Backend inspected in the adjacent `iqterminal-server` checkout:
 
 - `src/execution-rows.ts` defines bounded exact canonical execution batches with monotonic execution IDs, decimal prices/quantities/notional, instrument identity and event/received timestamps.
 - `src/execution-checkpoint.ts` projects durable execution horizon, retention and explicit gaps.
-- Existing execution store, checkpoint/journal, history reader, footprint materializer/publication and storage canonical partitions are the intended reuse points. No second collector, database schema, server endpoint, deployment or persistence migration has been introduced.
+- Existing execution store, checkpoint/journal, history reader, footprint materializer/publication and storage canonical partitions are reused. The new opt-in derived endpoint runs inside the existing footprint materializer and history gateway. No second collector, SQL schema/publication migration or deployment has been introduced.
 
 ## New contract
 
@@ -39,13 +39,13 @@ The isolated reducer in `src/aggregation/engine.ts` currently implements these e
 5. Same timestamps are ordered by canonical execution sequence. Event candles have stable source/spec/first-execution identities and independent logical ordinals, opening and closing timestamps.
 6. Retained exact duplicates are ignored. Conflicting duplicates, decreasing sequences and backwards execution times throw before changing state. Older duplicates outside the bounded ledger require authoritative reconciliation. Reordering is a caller-owned source concern, not an undocumented reducer sort.
 7. Price, quantity, quote notional, directional totals and per-price cells use exact decimal arithmetic. Footprint grouping uses the instrument tick grid. Quote delta uses supplied execution notional.
-   Absolute quote-distance thresholds may lie between native ticks; only actual execution prices and footprint grouping must align to the tick grid. The first actual crossing retains its real traded price, without volume at the mathematical threshold.
+   Absolute quote-distance thresholds may lie between native ticks. Executed prices can also be finer than the order-entry tick, as supported by the incumbent footprint path; those real prices are retained. The native tick scales tick-based thresholds and footprint grouping, without rounding actual executions onto it. The first actual crossing retains its real traded price, without volume at the mathematical threshold.
 8. Cell and duplicate state are bounded. Capacity refusal is atomic; it never silently discards executions or presents truncated cells as complete.
 9. Versioned reducer checkpoints retain current candle/cells, direction, ordinal and execution horizon. Restore accepts an unknown decoded payload and validates exact fields, source/aggregation/grouping identity, cursor and duplicate order, OHLC/grid/boundaries, candle position, threshold state, footprint totals and retained execution contributions before publishing any state. Invalid restores leave the running reducer unchanged. Durable server envelopes still need independently bound provenance, checksums, source epochs, canonical coverage and historical anchor policies; reducer validation does not establish those.
 
 ## Validation performed
 
-Fourteen deterministic tests exercise spec validation, defaults, UTC weekly/monthly/leap-year boundaries, equivalent duration keys, equality, continuation and reversal, overshoots, same-timestamp identities, duplicate conflicts, out-of-order refusal, atomic cell bounds, exact OHLC/quantity/notional/cell reconciliation and checkpoint replay equivalence.
+Fifteen deterministic tests exercise spec validation, defaults, UTC weekly/monthly/leap-year boundaries, equivalent duration keys, equality, continuation and reversal, overshoots, same-timestamp identities, duplicate conflicts, out-of-order refusal, atomic cell bounds, exact OHLC/quantity/notional/cell reconciliation, executions finer than the order-entry tick and checkpoint replay equivalence.
 
 Eight additional checkpoint cases exercise untrusted JSON round trips, atomic malformed-state rejection, footprint/cursor reconciliation, UTC boundaries including the epoch-crossing week, bounded duplicate eviction, canonical scientific decimal strings and replay at every split of a repeated-timestamp/gapped-price stream. Validation is linear in the retained cells and duplicate window. These are deterministic reducer tests, not durable storage or live reconnect acceptance.
 
@@ -142,3 +142,15 @@ Staged native-source composition borrows the existing `StagingFeedService` subsc
 - The opt-in `staging-custom-time-aggregation.spec.ts` performs real-source checks with no fixture fallback. Its initial attempt timed out before custom selection: the existing native Binance chart received history but reported expired stream heartbeat. Read-only probes confirmed a live execution collector, 1,000 current native REST candles and direct native WebSocket packets through the current tunnel. The local Vite WebSocket proxy did not complete the same handshake, including after a development-server restart. No live custom-aggregation, deployed-release or staging performance pass is claimed from this attempt.
 
 Remaining R1 acceptance includes real-source replay and reconnect reconciliation, execution-backed seconds/TRev/footprints, the required indicator adapters, stable event-candle renderer identity, bounded durable caches/checkpoints, cold/warm/switch/pagination/network/memory benchmarks across the requested venues and a deployed staging browser run. These remain R1 work, not work silently deferred to R2.
+
+## Execution-derived server integration in progress
+
+The server now synchronizes the same spec, reducer and checkpoint validator from this checkout using `iqterminal-server/ops/sync-aggregation-contract.mjs`; `--check` detects drift. The only transform adds NodeNext import extensions. Both environments use pinned Decimal.js 10.6.0 with its MIT notice retained.
+
+`iqterminal-server/src/aggregation-build.ts` consumes exact-string pages from the existing footprint execution reader. It retains the existing canonical `FINAL`, source scope, watermark, ID ordering and 2,000-row/1 MiB query bounds. A page advances atomically. No independent collector, raw-trade browser transfer or SQL publication table is added. Time history can mark a nonempty candle closed through confirmed source coverage without adding a synthetic execution. Output IDs include the source epoch and, for TRev, its persistent initialization anchor.
+
+`AggregationJobs` runs one such quantum alongside the existing footprint materializer. It retains at most eight on-demand geometries, 500 closed candles plus a developing candle, 18,000 cells and 8 MiB of serialized state per geometry. Disposable derivatives have a one-day idle TTL and LRU eviction. Checksummed, atomically written checkpoints reopen under an independently configured source epoch; other epochs are not adopted. Warm extensions query only unread time/ID tails and can continue after already-processed raw data leaves retention. Newly reported gaps or missing unread retention refuse the result. Requests are serialized and bounded to 32 pending commands; jobs receive round-robin quanta. Ready polls avoid rewriting checkpoints except for coalesced idle-use metadata.
+
+The existing history gateway proxies `/v2/history/aggregation` through its historical admission slots to the market-local footprint materializer. The route is opt-in while integration/benchmarks remain incomplete. It shares existing disk headroom and background SQL admission. Current viewports build only the observed source prefix and report the missing future tail explicitly. Internal wire parameters do not add chart settings UI.
+
+This is not complete historical pagination or live chart acceptance. The current bounded cache reports discarded older candles rather than claiming full coverage; indexed checkpoint segments for backward pagination are still required. First-use TRev initialization scans from its explicit continuous retained source anchor, so fast initial loading still needs measured checkpoint/warm-start work. The worker/renderer bridge, footprint adapter, other venue execution sources, real-source/staging replay and requested performance matrix remain R1 work. Server operator details and test boundaries are in `iqterminal-server/docs/candle-aggregation-r1.md`.

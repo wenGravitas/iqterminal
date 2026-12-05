@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js';
+import {Decimal} from 'decimal.js';
 import {aggregationKey,aggregationSpec,timeBucket,type AggregationSpec} from './spec';
 import {validateAggregationCheckpoint} from './checkpoint';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
@@ -34,14 +34,13 @@ export class CandleAggregator {
   if(this.spec.kind==='trend-reversal'){
    const multiplier=this.spec.distanceUnit==='ticks'?this.tick:new Exact(1);
    this.continuation=new Exact(this.spec.continuation).mul(multiplier);this.reversal=new Exact(this.spec.reversal).mul(multiplier);
-   // Quote-distance thresholds may lie between native ticks. Only actual
-   // execution prices must be on-grid; a crossing retains its real overshoot.
+   // Quote-distance thresholds may lie between native ticks. Actual execution
+   // prices can be finer than the order-entry tick and retain their overshoot.
   }
  }
  push(trade:AggregationTrade):{closed:AggregatedCandle|null;duplicate:boolean}{
   if(!trade||typeof trade.id!=='string'||!trade.id.length||trade.id.length>256||!/^\d{1,40}$/.test(trade.sequence)||!Number.isSafeInteger(trade.timeMs)||trade.timeMs<0||!['buy','sell'].includes(trade.side))throw Error('Invalid execution');
   const price=positive(trade.price),qty=positive(trade.quantity),quote=positive(trade.quoteNotional,true),sequence=BigInt(trade.sequence);
-  if(!price.div(this.tick).isInteger())throw Error('Off-grid execution price');
   const fingerprint=JSON.stringify([sequence.toString(),trade.timeMs,price.toString(),qty.toString(),quote.toString(),trade.side]);
   const seen=this.dedup.get(trade.id);
   if(seen!==undefined){if(seen!==fingerprint)throw Error('Conflicting duplicate execution');return {closed:null,duplicate:true};}

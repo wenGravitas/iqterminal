@@ -69,4 +69,11 @@ describe('ordered trade aggregation',()=>{
   price.push(trade(4,101));expect(price.push(trade(5,100.5)).closed).toMatchObject({close:'100.5',trades:2,volume:'0.2'});
   const a=new CandleAggregator({...options,tickSize:'0.5',rowPrice:'1'});a.push(trade(1,100));expect(a.push(trade(2,106)).closed).not.toBeNull();
  });
+ it('preserves executions finer than the order-entry tick while scaling tick thresholds by the native order tick',()=>{
+  const config={...options,tickSize:'0.1',rowPrice:'25'},a=new CandleAggregator(config);
+  a.push({...trade(1,57086.83),quoteNotional:'5708.683'});
+  const state=a.checkpoint(),restored=new CandleAggregator(config);restored.restore(JSON.parse(JSON.stringify(state)));
+  const result=restored.push({...trade(2,57088.04),quoteNotional:'5708.804'}).closed!;
+  expect(result).toMatchObject({open:'57086.83',close:'57088.04',trades:2,volume:'0.2'});expect(result.cells.map(c=>c.price)).toEqual(['57075']);
+ });
 });
