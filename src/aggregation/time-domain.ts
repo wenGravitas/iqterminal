@@ -14,6 +14,13 @@ export function timeAtOffset(spec:TimeSpec,timeMs:number,offset:number):number {
  result.setUTCFullYear(Math.floor(index/12),((index%12)+12)%12,1);
  const at=result.getTime();if(!Number.isSafeInteger(at))throw Error('Calendar interval outside supported date range');return at;
 }
+/** Inverse of boundary interpolation for whitespace outside loaded bars. */
+export function timeOffsetAt(spec:TimeSpec,anchorMs:number,targetMs:number):number {
+ if(!Number.isFinite(targetMs)||Math.abs(targetMs)>8.64e15)throw Error('Invalid target candle time');
+ const anchor=timeBucket(spec,anchorMs).from,width=fixedTimeDuration(spec);if(width!==null)return (targetMs-anchor)/width;
+ const a=new Date(anchor),b=new Date(targetMs),n=Math.floor(((b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth())/spec.period);
+ const from=timeAtOffset(spec,anchorMs,n),to=timeAtOffset(spec,anchorMs,n+1);return n+(targetMs-from)/(to-from);
+}
 /** Count target buckets without iterating a potentially huge viewport. */
 export function timeBucketCount(spec:TimeSpec,from:number,to:number):number {
  if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<0||from>=to)throw Error('Invalid candle range');

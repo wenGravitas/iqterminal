@@ -91,6 +91,8 @@ export function supportsScriptDepth(s: Series) { return supportsDepth(s) && mark
 export interface Candle {
  /** Stable aggregation identity and honest native-source coverage, independent of chart display. */
  aggregationId?:string;aggregationEndMs?:number;aggregationCoverage?:{complete:boolean;sourceBars:number;missingSourceBars:number};
+ /** Event candles use a stable source ordinal for logical placement, retaining real UTC times. */
+ aggregationOrdinal?:number;aggregationCloseMs?:number;
  t: number; o: number; h: number; l: number; c: number; v: number; revision: number; closed: boolean }
 export type FeedState = 'loading' | 'live' | 'reconnecting' | 'stale' | 'failed';
 export interface Status { state: FeedState; message: string; lastUpdate: number; nativeHistory?: { state:'loading'|'ready'|'failed'; error?:string; loadedBars:number; viewport?:import('./native-candle-history').NativeCandleViewProgress } }
@@ -224,8 +226,15 @@ export function validSeries(s: unknown): s is Series {
   return canonicalSeries(s) !== null;
 }
 export function validCandle(c: Candle): boolean {
-  return [c.t,c.o,c.h,c.l,c.c,c.v,c.revision].every(Number.isFinite) && Number.isSafeInteger(c.t) && c.t > 0 && c.l > 0 && c.v >= 0 && c.h >= Math.max(c.o,c.c,c.l) && c.l <= Math.min(c.o,c.c);
+  return Boolean(c)&&[c.t,c.o,c.h,c.l,c.c,c.v,c.revision].every(Number.isFinite) && Number.isSafeInteger(c.t) && c.t > 0 && c.l > 0 && c.v >= 0 && c.h >= Math.max(c.o,c.c,c.l) && c.l <= Math.min(c.o,c.c)
+   &&(c.aggregationId===undefined||typeof c.aggregationId==='string'&&c.aggregationId.length>0&&c.aggregationId.length<=2048)
+   &&(c.aggregationCloseMs===undefined||Number.isSafeInteger(c.aggregationCloseMs)&&c.aggregationCloseMs>=c.t)
+   &&(c.aggregationOrdinal===undefined||Number.isSafeInteger(c.aggregationOrdinal)&&c.aggregationOrdinal>=0&&c.aggregationOrdinal<Number.MAX_SAFE_INTEGER&&typeof c.aggregationId==='string'&&c.aggregationCloseMs!==undefined);
 }
+/** Native time identities stay byte-for-byte compatible with existing ledgers. */
+export function candleIdentity(c:Candle):number|string{return c.aggregationOrdinal===undefined?c.t:c.aggregationId!;}
+export function candlePosition(c:Candle):number{return c.aggregationOrdinal??c.t;}
+export function compareCandles(a:Candle,b:Candle):number{return candlePosition(a)-candlePosition(b);}
 export function validDepthBand(value: unknown): value is number {
   return typeof value === 'number' && depthBandsPercent.includes(value);
 }

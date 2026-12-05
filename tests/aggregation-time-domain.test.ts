@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {fixedTimeDuration,timeAtOffset,timeBucketCount,closedTimeViewport,type TimeSpec} from '../src/aggregation/time-domain';
+import {fixedTimeDuration,timeAtOffset,timeOffsetAt,timeBucketCount,closedTimeViewport,type TimeSpec} from '../src/aggregation/time-domain';
 import {legacyAggregation} from '../src/aggregation/spec';
 import {timeBucket} from '../src/aggregation/spec';
 const t=(s:string)=>legacyAggregation(s) as TimeSpec;
@@ -23,4 +23,10 @@ it('snaps fractional time coordinates and excludes forming calendar/fixed bucket
  expect(closedTimeViewport(t('1M'),Date.UTC(2024,0,10)+.2,Date.UTC(2024,3,20),Date.UTC(2024,2,15))).toEqual({from:Date.UTC(2024,0,1),to:Date.UTC(2024,2,1)});
  expect(()=>closedTimeViewport(t('1m'),-1,100,1000)).toThrow();
  expect(()=>timeAtOffset(t('1M'),Date.UTC(2024,0,1),Infinity)).toThrow();
+});
+it('inverts fixed and calendar whitespace navigation with fractional candle offsets',()=>{
+ for(const label of ['7m','1h','1w','1M','7M']){
+  const spec=t(label),anchor=Date.UTC(2024,1,20);
+  for(const offset of [-4.25,-1,0,.5,2.75,8]){const n=Math.floor(offset),a=timeAtOffset(spec,anchor,n),b=timeAtOffset(spec,anchor,n+1);expect(timeOffsetAt(spec,anchor,a+(b-a)*(offset-n))).toBeCloseTo(offset,8);}
+ }
 });

@@ -8,7 +8,7 @@ export interface GridGeometry { time: GridLine[]; price: GridLine[] }
  * See /licenses/axis-grid-NOTICE.txt. The display zone follows the chart axis.
  * No synthetic bars, independent scales, viewport writes or autoscale contribution.
  */
-export function axisGridGeometry(rc: PrimitiveRenderContext, measure: (text: string) => number, timezone = 'UTC'): GridGeometry {
+export function axisGridGeometry(rc: PrimitiveRenderContext, measure: (text: string) => number, timezone = 'UTC',projectTime?:(coordinate:number)=>number|undefined): GridGeometry {
   const { timeScale: time, dataLayer: data, plotWidth: width, plotHeight: height, dpr } = rc;
   const scale = rc.readoutPriceScale ?? rc.priceScale;
   const price = scale.scaled ? scale.ticks(Math.max(2, Math.min(30, Math.round(height / 32))))
@@ -18,9 +18,10 @@ export function axisGridGeometry(rc: PrimitiveRenderContext, measure: (text: str
   if (last < first) return { time: [], price };
   const step = Math.max(1, Math.round(80 / Math.max(1, time.barSpacing)));
   const boundaries = new Set<number>();
-  let previous = data.indexToTime(first), interval = Infinity, subMinute = Infinity;
+  const at=(index:number)=>{const value=data.indexToTime(index);return value===undefined?undefined:projectTime?projectTime(value):value;};
+  let previous = at(first), interval = Infinity, subMinute = Infinity;
   for (let i = first + 1; i <= last; i++) {
-    const value = data.indexToTime(i);
+    const value = at(i);
     if (value !== undefined && previous !== undefined) {
       const difference = value - previous;
       if (difference > 0) {
@@ -37,7 +38,7 @@ export function axisGridGeometry(rc: PrimitiveRenderContext, measure: (text: str
   const candidates: (GridLine & { half: number; boundary: boolean })[] = [];
   previous = undefined;
   for (const index of [...indexes].sort((a, b) => a - b)) {
-    const value = data.indexToTime(index);
+    const value = at(index);
     if (value === undefined) continue;
     const x = Math.round(time.indexToX(index) * dpr) / dpr;
     if (x < 0 || x > width) { previous = value; continue; }
@@ -57,6 +58,7 @@ export function axisGridGeometry(rc: PrimitiveRenderContext, measure: (text: str
 export class AxisGrid implements IPrimitive {
   private host?: PrimitiveHost;
   private enabled = true;
+  private timeProjection?: (coordinate:number)=>number|undefined;
   constructor(private timezone = 'UTC', private axes: { time?: boolean; price?: boolean } = {}) {}
   geometry: GridGeometry = { time: [], price: [] };
   zOrder() { return 'bottom' as const; }
@@ -64,13 +66,14 @@ export class AxisGrid implements IPrimitive {
   detached() { this.host = undefined; this.geometry = { time: [], price: [] }; }
   setEnabled(enabled: boolean) { this.enabled = enabled; if (!enabled) this.geometry = { time: [], price: [] }; this.host?.requestUpdate(); }
   setTimezone(timezone: string) { if (timezone === this.timezone) return; this.timezone = timezone; this.host?.requestUpdate(); }
+  setTimeProjection(projection?: (coordinate:number)=>number|undefined){this.timeProjection=projection;this.host?.requestUpdate();}
   draw(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
     if (!this.enabled) return;
     const dpr = rc.dpr;
     ctx.save();
     // Axis labels use the public resolved scale font, in device pixels.
     ctx.font = resolveScaleStyle(rc.theme, undefined).font.replace(/(\d+(?:\.\d+)?)px/, (_, size: string) => `${Number(size) * dpr}px`);
-    this.geometry = axisGridGeometry(rc, label => ctx.measureText(label).width, this.timezone);
+    this.geometry = axisGridGeometry(rc, label => ctx.measureText(label).width, this.timezone,this.timeProjection);
     ctx.beginPath(); ctx.rect(0, 0, rc.plotWidth * dpr, rc.plotHeight * dpr); ctx.clip();
     ctx.strokeStyle = rc.theme.grid; ctx.lineWidth = Math.max(1, Math.round(dpr)); ctx.setLineDash([]);
     const align = (coordinate: number) => Math.round(coordinate * dpr) + (ctx.lineWidth % 2 ? .5 : 0);

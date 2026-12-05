@@ -1,4 +1,4 @@
-import { type Candle, validCandle } from './protocol';
+import { type Candle, validCandle,candleIdentity,compareCandles } from './protocol';
 export const MAX_BARS = 5000;
 // History has revision=0. Live has venue event time (Binance), or trade count
 // (Hyperliquid lacks an event sequence). Equal revisions use last receipt; older
@@ -7,31 +7,43 @@ export function newer(a: Candle, b: Candle): boolean {
   return a.revision > b.revision || (a.revision === b.revision && (!b.closed || a.closed));
 }
 export class Reconciler {
-  readonly bars = new Map<number, Candle>();
+  readonly bars = new Map<number|string, Candle>();
+  private ordinals=new Map<number,string>();private eventDomain:boolean|null=null;
   merge(candles: Candle[]): Candle[] {
+    const valid=candles.filter(validCandle),ordinals=new Map<number,string>(),identities=new Map<string,number>();let eventDomain=this.eventDomain;
+    for(const c of valid){const event=c.aggregationOrdinal!==undefined;
+      if(eventDomain!==null&&eventDomain!==event)throw Error('Mixed candle domains require a source reset');eventDomain=event;
+      if(event){const ordinal=c.aggregationOrdinal!,id=c.aggregationId!,old=this.bars.get(id),known=ordinals.get(ordinal)??this.ordinals.get(ordinal),position=identities.get(id)??old?.aggregationOrdinal;
+        if(known!==undefined&&known!==id||position!==undefined&&position!==ordinal)throw Error('Candle identity/ordinal conflict requires reconciliation');ordinals.set(ordinal,id);identities.set(id,ordinal);}
+    }
+    this.eventDomain=eventDomain;
     const changed: Candle[] = [];
-    for (const c of candles) {
-      if (!validCandle(c)) continue;
-      const old = this.bars.get(c.t);
+    for (const c of valid) {
+      const key=candleIdentity(c),old = this.bars.get(key);
       if (old && !newer(c,old)) continue;
-      if (old && ['o','h','l','c','v','revision','closed'].every(k => old[k as keyof Candle] === c[k as keyof Candle])) continue;
-      this.bars.set(c.t,c); changed.push(c);
+      if (old && ['o','h','l','c','v','revision','closed','aggregationCloseMs','aggregationEndMs','aggregationId','aggregationOrdinal'].every(k => old[k as keyof Candle] === c[k as keyof Candle])) continue;
+      this.bars.set(key,c);if(c.aggregationOrdinal!==undefined)this.ordinals.set(c.aggregationOrdinal,c.aggregationId!);changed.push(c);
     }
     if (this.bars.size > MAX_BARS) {
-      const times = [...this.bars.keys()].sort((a,b)=>a-b);
-      for (const t of times.slice(0,Math.max(changed.length<128?128:0,times.length-MAX_BARS))) this.bars.delete(t);
+      const rows = this.snapshot();
+      for (const row of rows.slice(0,Math.max(changed.length<128?128:0,rows.length-MAX_BARS))){this.bars.delete(candleIdentity(row));if(row.aggregationOrdinal!==undefined)this.ordinals.delete(row.aggregationOrdinal);}
     }
-    return changed.sort((a,b)=>a.t-b.t);
+    return changed.sort(compareCandles);
   }
-  snapshot() { return [...this.bars.values()].sort((a,b)=>a.t-b.t); }
+  snapshot() { return [...this.bars.values()].sort(compareCandles); }
+  clear(){this.bars.clear();this.ordinals.clear();this.eventDomain=null;}
 }
 export class PatchQueue {
-  private pending = new Map<number,Candle>();
+  private pending = new Map<number|string,Candle>();private ordinals=new Map<number,string>();private eventDomain:boolean|null=null;
   overflow = false;
   get size(){return this.pending.size;}
   add(c: Candle) {
-    if (this.pending.size >= 512 && !this.pending.has(c.t)) { this.pending.clear(); this.overflow = true; }
-    this.pending.set(c.t,c);
+    if(!validCandle(c))return;const event=c.aggregationOrdinal!==undefined,key=candleIdentity(c),old=this.pending.get(key);
+    if(this.eventDomain!==null&&this.eventDomain!==event)throw Error('Mixed candle patch domains');
+    if(event){const id=this.ordinals.get(c.aggregationOrdinal!);if(id!==undefined&&id!==c.aggregationId||old&&old.aggregationOrdinal!==c.aggregationOrdinal)throw Error('Candle patch identity/ordinal conflict');}
+    if(old&&!newer(c,old))return;
+    if (this.pending.size >= 512 && !this.pending.has(key)) { this.pending.clear();this.ordinals.clear(); this.overflow = true; }
+    this.eventDomain=event;this.pending.set(key,c);if(event)this.ordinals.set(c.aggregationOrdinal!,c.aggregationId!);
   }
-  drain() { const result = [...this.pending.values()].sort((a,b)=>a.t-b.t); this.pending.clear(); return result; }
+  drain() { const result = [...this.pending.values()].sort(compareCandles); this.pending.clear();this.ordinals.clear();this.eventDomain=null; return result; }
 }

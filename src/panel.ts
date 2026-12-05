@@ -10,7 +10,7 @@ import { ChartActionMenu } from './chart/action-menu';
 import { AlertsChartBridge } from './alerts/chart-bridge';
 import type { AlertsController } from './alerts/controller';
 import { alertInstrumentFromSeries } from './alerts/view-model';
-import { keyOf,seriesAggregation } from './feed/protocol';
+import { keyOf,seriesAggregation,candleIdentity,candlePosition } from './feed/protocol';
 import { localIndicatorTemplates, indicatorPreset, indicatorCollectionSeries, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
 import { effectiveIndicator, indicatorTimeframeAllowed } from './indicators/model';
 import type { ChartSettingsDialog } from './settings/dialog';
@@ -5823,7 +5823,7 @@ export class CandlePanel implements IContentRenderer {
       this.hoveredFootprint = footprintHover;
     } else {
       this.hoveredFootprint = null;
-      this.hoveredBar = event.bar;
+      this.hoveredBar = event.time===null?null:this.engine?.barAtAxisCoordinate(event.time)??event.bar;
     }
   }
 
@@ -6144,18 +6144,30 @@ export class CandlePanel implements IContentRenderer {
   get series() { return this.selection; }
 
   private mergeCandles(patch: import('./feed/protocol').Candle[]) {
+    const eventDomain=patch[0]?.aggregationOrdinal!==undefined;
+    if(patch.length&&this.candles.length&&(this.candles[0]?.aggregationOrdinal!==undefined)!==eventDomain)throw Error('Candle domain changed without a source reset');
+    if(patch.some(candle=>(candle.aggregationOrdinal!==undefined)!==eventDomain))throw Error('Mixed candle domains');
+    if(eventDomain){const positions=new Map<number,number|string>(),identities=new Map<number|string,number>();
+    for(const candle of patch){
+      const at=candlePosition(candle),id=candleIdentity(candle),existing=this.candles[lowerBoundCandlePosition(this.candles,at)];
+      const known=positions.get(at)??(existing&&candlePosition(existing)===at?candleIdentity(existing):undefined);
+      const old=this.engine?.candleForIdentity(id)??(!this.engine?this.candles.find(c=>candleIdentity(c)===id):undefined),previous=identities.get(id)??(old?candlePosition(old):undefined);
+      if(known!==undefined&&known!==id||previous!==undefined&&previous!==at)throw Error('Candle identity changed without a source reset');
+      positions.set(at,id);identities.set(id,at);
+    }
+    }
     for (const candle of patch) {
-      const index = lowerBoundCandle(this.candles, candle.t);
-      if (this.candles[index]?.t === candle.t) this.candles[index] = candle;
+      const index=lowerBoundCandlePosition(this.candles,candlePosition(candle));
+      if (this.candles[index]&&candleIdentity(this.candles[index]!) === candleIdentity(candle)) this.candles[index] = candle;
       else this.candles.splice(index, 0, candle);
     }
     const trimmed=this.candles.length>5000;
     if(trimmed){
-      if(this.nativeCandleDemand)this.candles=retainNativeViewport(this.candles,this.nativeCandleDemand.from,this.nativeCandleDemand.to);
+      if(this.nativeCandleDemand&&this.candles[0]?.aggregationOrdinal===undefined)this.candles=retainNativeViewport(this.candles,this.nativeCandleDemand.from,this.nativeCandleDemand.to);
       else this.candles.splice(0,this.candles.length-5000);
       this.nativeCandleVersions.retain(this.candles);
     }
-    return trimmed&&Boolean(this.nativeCandleDemand);
+    return trimmed&&Boolean(this.nativeCandleDemand)&&this.candles[0]?.aggregationOrdinal===undefined;
   }
 
   private journalSnapshotInput() {
@@ -6318,6 +6330,9 @@ function lowerBoundCandle(candles: readonly import('./feed/protocol').Candle[], 
   let lo = 0, hi = candles.length;
   while (lo < hi) { const mid = (lo + hi) >>> 1; if (candles[mid]!.t < time) lo = mid + 1; else hi = mid; }
   return lo;
+}
+function lowerBoundCandlePosition(candles:readonly import('./feed/protocol').Candle[],position:number){
+  let lo=0,hi=candles.length;while(lo<hi){const mid=(lo+hi)>>>1;if(candlePosition(candles[mid]!)<position)lo=mid+1;else hi=mid;}return lo;
 }
 
 function lowerBoundFootprintBar(bars: readonly FootprintBar[], time: number) {

@@ -3,6 +3,8 @@ import {OpenAlgoCandleChart} from '../src/chart/openalgo';
 import {supportsDepth,supportsFootprint,supportsNativeFootprint,type Candle,type FootprintBar} from '../src/feed/protocol';
 import {config} from '../src/panel';
 import type {Listing} from '../src/market-identity';
+import {CandleDomain} from '../src/aggregation/candle-domain';
+import {legacyAggregation} from '../src/aggregation/spec';
 const market:Listing={id:'lighter:perpetual:0:USDC',venue:'lighter',product:'perpetual',native:'0',base:'ETH',quote:'USD',settlement:'USDC',name:'ETH',tickSize:.01,status:'active',sector:'Other'};
 const selection={venue:'lighter' as const,market:'perpetual' as const,interval:'1m' as const,instrument:market};
 const candle=(t=120000,c=100):Candle=>({t,o:90,h:110,l:80,c,v:500,closed:false,revision:1});
@@ -11,6 +13,7 @@ function series(){let data:any[]=[];return {applyOptions:vi.fn(),setData:vi.fn((
 function harness(native=true){
  const engine=Object.create(OpenAlgoCandleChart.prototype) as any,index=series(),prices=series(),painted={setOptions:vi.fn(),setBars:vi.fn(),stats:()=>[]};
  Object.assign(engine,{mode:'footprint',nativeFootprintCandles:false,disposed:false,visible:false,series:prices,footprintIndexSeries:index,footprint:painted,footprintTotalsPanes:new Map(),netPositioningPanes:new Map(),footprintBars:[],footprintTimes:[],candleTimes:[],pendingView:null,footprintActivity:{clear:vi.fn()},captureView:()=>null,restoreView:vi.fn(),enqueueFootprintRefresh:vi.fn(),footprintUnits:'btc',footprintOptions:{imbalanceThreshold:0},stats:{footprintSets:0},chart:{getVisibleLogicalRange:()=>({from:0,to:10}),dataLayer:{indexToTimeFloat:(i:number)=>60+i*60,timeToIndex:()=>1}}});
+ Object.assign(engine,{candleDomain:new CandleDomain('time'),aggregation:legacyAggregation('1m'),candleTimer:{configure:vi.fn()},candleTimerEnabled:true});
  engine.setFootprintNativeCandles(native);return {engine,index,prices,painted};
 }
 it('native footprint capability and restore do not authorize collected BTC depth or totals',()=>{

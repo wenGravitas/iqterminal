@@ -129,7 +129,7 @@ it('approaching the loaded left edge pages older native history before the chart
  try{service.subscribe('chart',series);await vi.advanceTimersByTimeAsync(1);service.command({type:'candle-viewport',id:'chart',from:first+60000,to:first+120000,known:[]});await vi.advanceTimersByTimeAsync(1);expect(calls[1]).toEqual({start:first-1000*60000,end:first});expect(service.entries.values().next().value!.data.snapshot()[0].t).toBe(first-60000);}finally{service.dispose();}
 });
 it('native candle viewport demand extrapolates outside retained bars without inventing price data',async()=>{
- const {OpenAlgoCandleChart}=await import('../src/chart/openalgo');const chart=Object.create(OpenAlgoCandleChart.prototype) as any,first=1795941000;chart.candleTimerInterval=60;
+ const {OpenAlgoCandleChart}=await import('../src/chart/openalgo');const {CandleDomain}=await import('../src/aggregation/candle-domain');const chart=Object.create(OpenAlgoCandleChart.prototype) as any,first=1795941000;chart.candleDomain=new CandleDomain('time');chart.aggregation={version:1,kind:'time',period:1,unit:'minute'};chart.candleTimerInterval=60;
  chart.chart={getVisibleLogicalRange:()=>({from:-5,to:10}),dataLayer:{length:1000,indexToTimeFloat:(i:number)=>i<0||i>999?NaN:first+i*60}};
  expect(chart.visibleTimeRange()).toEqual({from:first-300,to:first+600});
 });
