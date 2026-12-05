@@ -148,7 +148,7 @@ Profile widths use one shared maximum for bid and ask quantities within each can
 
 Staging mode restores a bounded durable snapshot into the same pure accumulator, then ingests acknowledged execution cursor batches in the worker. Reconnects replay stored IDs; staging collector repairs through supported REST history and reports unrecoverable gaps. Native candles remain independent script inputs. See [staging development](staging-market-data.md).
 
-Delta-flip outlines now carry a subtle 3.2-second repeating inset pulse for both solid confirmed and dashed live states. The base border remains visible throughout; closed historical flips retain their emphasis while they qualify. The quantity text stays steady. Reduced-motion preference produces a steady accent. Animation uses the existing scheduler and overlay canvas, without rerunning flip analysis, and stops for hidden/collapsed panes or absent visible highlights.
+Delta-flip outlines carry a subtle 3.2-second repeating border pulse for both solid confirmed and dashed live states. The base border remains visible throughout; closed historical flips retain their emphasis while they qualify. Cell fills, base borders and pulse borders share backing-pixel-aligned bounds, including the table gutter; no second inset box is drawn. The quantity text stays steady. Reduced-motion preference produces a steady accent. Animation uses the existing scheduler and overlay canvas, without rerunning flip analysis, and stops for hidden/collapsed panes or absent visible highlights.
 
 ### Lighter native OHLC behind session footprints
 

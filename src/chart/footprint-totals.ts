@@ -87,14 +87,11 @@ export class FootprintTotalsPane implements IPrimitive {
         ctx.strokeStyle = cell.color;
         ctx.setLineDash(cell.flip.lifecycle === 'live' ? [3 * dpr, 2 * dpr] : []);
         const strength = cell.flip.strengthBand === 'small' ? .7 : 1;
-        const lineWidth = Math.min(2 * dpr, cell.width / 4, cell.height / 4);
+        const bounds = totalsCellBounds(cell.left, cell.top, cell.width, cell.height, dpr);
+        const lineWidth = deltaFlipLineWidth(cell.width, cell.flip, dpr);
         ctx.lineWidth = lineWidth; ctx.globalAlpha = (.2 + .38 * pulse) * strength;
         const inset = lineWidth / 2;
-        ctx.strokeRect(cell.left + inset, cell.top + inset, Math.max(0, cell.width - lineWidth), Math.max(0, cell.height - lineWidth));
-        if (cell.width >= 12 * dpr && cell.height >= 10 * dpr) {
-          ctx.lineWidth = dpr; ctx.globalAlpha = (.05 + .1 * pulse) * strength;
-          ctx.strokeRect(cell.left + 2.5 * dpr, cell.top + 2.5 * dpr, cell.width - 5 * dpr, cell.height - 5 * dpr);
-        }
+        ctx.strokeRect(bounds.left + inset, bounds.top + inset, Math.max(0, bounds.width - lineWidth), Math.max(0, bounds.height - lineWidth));
       }
       this.needsAnimationFrame = painted && !reduced;
     } finally { ctx.restore(); }
@@ -279,7 +276,8 @@ export class FootprintTotalsPane implements IPrimitive {
         ctx.fillStyle = footprintTotalsCellColor(row, numeric, maxima.get(row) ?? 1, {
           background: theme.background, axisText: theme.axisText, buy, sell,
         });
-        ctx.fillRect(left, top + dpr, Math.max(0, slot - dpr), Math.max(0, rowHeight * dpr - dpr));
+        const bounds = totalsCellBounds(left, top, slot, rowHeight * dpr, dpr);
+        ctx.fillRect(bounds.left, bounds.top, bounds.width, bounds.height);
         const dayExtreme = row === 'volume' && this.highlightUtcDayExtremes ? this.dayExtremes.at(stats.time) : undefined;
         if (dayExtreme) {
           const cellHeight = Math.max(0, rowHeight * dpr - dpr), cellWidth = Math.max(0, slot - dpr);
@@ -323,6 +321,15 @@ export class FootprintTotalsPane implements IPrimitive {
   }
 }
 
+/** Same backing-pixel bounds for the cell fill and both outline layers. */
+function totalsCellBounds(left:number, top:number, width:number, height:number, dpr:number) {
+  const x=Math.round(left), y=Math.round(top+dpr);
+  return {left:x,top:y,width:Math.max(0,Math.round(left+width-dpr)-x),height:Math.max(0,Math.round(top+height)-y)};
+}
+function deltaFlipLineWidth(slot:number,flip:Extract<DeltaFlipAssessment,{kind:'flip'}>,dpr:number) {
+  return Math.max(1,Math.floor(Math.min((flip.strengthBand==='strong'?2:1)*dpr,Math.max(1,slot*.24))));
+}
+
 function drawDeltaFlipOutline(
   ctx: CanvasRenderingContext2D,
   left: number,
@@ -336,14 +343,14 @@ function drawDeltaFlipOutline(
   dpr: number,
 ) {
   if (height <= 0 || slot <= 0) return 0;
-  const strong = flip.strengthBand === 'strong';
   const base = flip.direction === 'positive' ? buy : sell;
   ctx.save();
   ctx.strokeStyle = blendFootprintTotalsColor(background, base, flip.strengthBand === 'small' ? .48 : flip.strengthBand === 'medium' ? .82 : 1);
-  ctx.lineWidth = Math.max(1, Math.floor(Math.min((strong ? 2 : 1) * dpr, Math.max(1, slot * .24))));
+  ctx.lineWidth = deltaFlipLineWidth(slot, flip, dpr);
   ctx.setLineDash(flip.lifecycle === 'live' ? [3 * dpr, 2 * dpr] : []);
   const inset = ctx.lineWidth / 2;
-  ctx.strokeRect(left + inset, top + inset, Math.max(0, slot - ctx.lineWidth), Math.max(0, height - ctx.lineWidth));
+  const bounds = totalsCellBounds(left, top, slot, height, dpr);
+  ctx.strokeRect(bounds.left + inset, bounds.top + inset, Math.max(0, bounds.width - ctx.lineWidth), Math.max(0, bounds.height - ctx.lineWidth));
   const width = ctx.lineWidth;
   ctx.restore();
   return width;

@@ -172,7 +172,7 @@ describe('Footprint Totals pane', () => {
       plotWidth: 300, plotHeight: 100, dataLayer: { timeToIndex: (time: number) => time === 1260 ? 1 : undefined }, timeScale: { barSpacing: 24, indexToX: () => 190 } };
     pane.draw(ctx, rc);
     expect(strokes.filter(stroke => stroke.color.startsWith('rgb('))).toHaveLength(1);
-    expect(strokes.find(stroke => stroke.color.startsWith('rgb('))).toMatchObject({ width: 2, dash: [], rect: [179, 31, 22, 34] });
+    expect(strokes.find(stroke => stroke.color.startsWith('rgb('))).toMatchObject({ width: 2, dash: [], rect: [179, 32, 21, 33] });
     expect(fills.some(([x, y, width, height]) => x === 196 && y === 51 && width === 3 && height === 3)).toBe(true);
     const lastCellFill = actions.findIndex(action => action.kind === 'fill' && action.values[0] === 178 && action.values[1] === 49);
     const columnOutline = actions.findIndex(action => action.kind === 'strokeRect' && action.values[0] === 179);
@@ -257,4 +257,19 @@ it('highlights Total Volume by UTC price extremes rather than volume, and can tu
   pane.setSettings(['volume'], 'btc', false, undefined, false); fills.length = 0; pane.draw(ctx, rc);
   expect(fills.some(cell => ['#55aa66', '#dd5555'].includes(cell.color))).toBe(false);
   expect(pane.hoverSummary(day, 180, 39)?.dayExtreme).toBeNull();
+});
+
+for(const dpr of [1,1.25,2]) it(`aligns the flip base and pulse to the same cell at DPR ${dpr}`,()=>{
+ const pane=new FootprintTotalsPane('aligned');pane.setSettings(['delta'],'btc',false,flipPresentation());
+ pane.setAnalysisSummaries(Array.from({length:22},(_,i)=>flipSummary(i*60,i<20?20:i===20?-40:60)));
+ pane.setStats([{...stats,time:1260,delta:60}]);
+ const strokes:number[][]=[];let lineWidth=1;
+ const canvas:any={globalAlpha:1,save(){},restore(){},measureText:()=>({width:10}),fillRect(){},fillText(){},setLineDash(){},
+  get lineWidth(){return lineWidth;},set lineWidth(value:number){lineWidth=value;},strokeRect(...rect:number[]){strokes.push([...rect,lineWidth]);}};
+ const ctx=new Proxy(canvas,{get:(target,key)=>key in target?target[key]:()=>{}});
+ const rc:any={dpr,plotWidth:400,plotHeight:70,theme:{background:'#090909',axisText:'#858585',upColor:'#58a65c',downColor:'#ad5858'},timeScale:{barSpacing:40.3,indexToX:()=>220.25},dataLayer:{timeToIndex:()=>0}};
+ pane.draw(ctx,rc);const base=strokes.at(-1)!;strokes.length=0;pane.highlightOverlay.draw(ctx,rc);
+ expect(strokes).toEqual([base]);
+ const [x,y,width,height,stroke]=base;
+ for(const edge of [x!-stroke!/2,y!-stroke!/2,x!+width!+stroke!/2,y!+height!+stroke!/2])expect(Number.isInteger(edge)).toBe(true);
 });
