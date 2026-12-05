@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { test, expect } from '@playwright/test';
 import { installDepthFixture } from './depth-fixture';
 import { addIndicator, chooseChartMarket } from './indicator-actions';
@@ -81,7 +82,7 @@ test('Order Walls settings persist and remain a single viewport consumer alongsi
   expect(await page.evaluate(() => (window as any).__orderWallsUiCalls.subscribe)).toHaveLength(2);
   expect(await page.evaluate(() => {const c=(window as any).__orderWallsUiCalls;return c.subscribe.length-c.unsubscribe.length;})).toBe(1);
 
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   const viewportCount = await page.evaluate(() => (window as any).__orderWallsUiCalls.viewport.length);
   await page.evaluate(() => {
     const engine = ([...(window as any).__terminal.panels.values()][0] as any).engine;

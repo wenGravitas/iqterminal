@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { addIndicator, chooseChartMarket, expectHeatmapLiveQuiet, setFootprint, setPriceLevel } from './indicator-actions';
@@ -541,7 +542,7 @@ test('marker timeframes and touch access preserve autoscale; saved-chart restore
   await publish(composer, page, 'Touch marker');
   await expect(panel.locator('.journal-marker')).toHaveCount(1);
   expect(await range()).toEqual(before);
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.interval)).toBe('5m');
   await expect(panel.locator('.journal-marker')).toHaveCount(1);
   await panel.locator('.journal-marker').tap();

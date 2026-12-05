@@ -1,0 +1,47 @@
+import {test,expect} from '@playwright/test';
+
+test('interval selector creates manages and restores custom presets with keyboard access',async({page})=>{
+ test.setTimeout(90000);
+ await page.setViewportSize({width:1440,height:900});
+ await page.emulateMedia({colorScheme:'dark'});
+ await page.goto('/?fixture=1');
+ await page.waitForFunction(()=>!!(window as any).__terminal?.panels.size);
+ await page.evaluate(async()=>{
+  const {IntervalSelector}=await import('../../src/aggregation/selector.ts');
+  const {legacyAggregation}=await import('../../src/aggregation/spec.ts');
+  localStorage.removeItem('basis.interval-preferences.v1');
+  const t=(window as any).__terminal,first=[...t.panels.keys()][0];for(const p of [...t.dock.panels])if(p.id!==first)t.dock.removePanel(p);
+  const state=window as any;state.intervalTestContext={selected:legacyAggregation('5m'),instrument:'binance:perpetual:BTCUSDT',instrumentLabel:'Binance BTCUSDT',tickSize:'0.1'};
+  state.intervalSelector=new IntervalSelector({context:()=>state.intervalTestContext,select:spec=>{state.intervalTestContext.selected=spec;},unavailable:()=>null});
+  const marker=document.createElement('span'),p=[...t.panels.values()][0] as any;
+  document.querySelector('.chart-toolbar .interval-selector')!.replaceWith(marker);p.intervalSelector?.dispose();marker.replaceWith(state.intervalSelector.element);
+ });
+ const trigger=page.getByRole('button',{name:'Choose interval',exact:true});await trigger.click();
+ const dialog=page.getByRole('dialog',{name:'Candle interval',exact:true});await expect(dialog).toBeVisible();
+ for(const heading of ['Seconds','Minutes','Hours','Calendar','Trend reversal'])await expect(dialog.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+ await dialog.getByRole('button',{name:'Select TR 50–29',exact:true}).hover();await expect(dialog.getByRole('button',{name:'Select TR 50–29',exact:true})).toHaveAttribute('title',/continuation 5, reversal 2.9/);
+ await dialog.getByRole('button',{name:'Add custom interval',exact:true}).click();
+ await dialog.getByLabel('Period',{exact:true}).fill('7');await dialog.getByLabel('Time unit',{exact:true}).selectOption('minute');
+ await dialog.getByRole('button',{name:'Save interval preset',exact:true}).click();
+ await expect(dialog.getByRole('button',{name:'Select 7m',exact:true})).toBeVisible();
+ await dialog.getByRole('button',{name:'Add 7m to favourites',exact:true}).click();
+ await dialog.getByRole('button',{name:'Select 7m',exact:true}).click();await expect(dialog).not.toBeVisible();
+ await expect(trigger).toHaveText('7m ▾');
+ await trigger.click();await dialog.getByRole('button',{name:'Add custom interval',exact:true}).click();
+ await dialog.getByLabel('Aggregation',{exact:true}).selectOption('trend-reversal');
+ await dialog.getByLabel('Continuation',{exact:true}).fill('70');await dialog.getByLabel('Reversal',{exact:true}).fill('42');await dialog.getByLabel('Distance unit',{exact:true}).selectOption('price');
+ await dialog.getByLabel('Preset name',{exact:true}).fill('My price rotation');await dialog.getByRole('button',{name:'Save interval preset',exact:true}).click();
+ await dialog.getByRole('button',{name:'Duplicate My price rotation',exact:true}).click();
+ await expect(dialog.getByRole('button',{name:'Edit My price rotation copy',exact:true})).toBeVisible();
+ await dialog.getByRole('button',{name:'Edit My price rotation copy',exact:true}).click();await dialog.getByLabel('Continuation',{exact:true}).fill('71');await dialog.getByRole('button',{name:'Save interval preset',exact:true}).click();
+ await dialog.getByRole('button',{name:'Delete My price rotation copy',exact:true}).click();await expect(dialog.getByRole('button',{name:'Edit My price rotation copy',exact:true})).toHaveCount(0);
+ await dialog.getByRole('button',{name:'Manage interval presets',exact:true}).click();
+ await dialog.getByRole('button',{name:'Select 7m',exact:true}).focus();await page.keyboard.press('ArrowDown');await expect(dialog.getByRole('button',{name:'Remove 7m from favourites',exact:true})).toBeFocused();
+ await page.screenshot({path:'/tmp/iq-interval-selector-dark.png'});
+ await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('basis.interval-preferences.v1')!));expect(saved.global.presets.some((p:any)=>p.name==='My price rotation')).toBe(true);
+ await page.setViewportSize({width:375,height:812});await trigger.click();await expect(dialog).toBeVisible();
+ const bounds=await dialog.boundingBox();expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(375);
+ await page.screenshot({path:'/tmp/iq-interval-selector-narrow.png'});
+ await page.evaluate(()=>{const state=window as any;state.intervalSelector.dispose();});await expect(page.locator('.interval-dialog')).toHaveCount(0);
+});

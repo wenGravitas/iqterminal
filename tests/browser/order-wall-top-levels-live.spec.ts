@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import {test,expect} from '@playwright/test';
 import {addIndicator,chooseChartMarket} from './indicator-actions';
 
@@ -9,7 +10,7 @@ test('explicit live Spot 5m Top 8 capture follows real depth and retains active 
  await page.waitForFunction(()=>(window as any).__terminal?.stats().panels[0]?.bars>0,{},{timeout:90000});
  const id=await page.locator('.candle-panel').first().getAttribute('data-panel-id');
  await page.evaluate(id=>{const t=(window as any).__terminal;for(const panel of [...t.dock.panels])if(panel.id!==id)t.dock.removePanel(panel);},id);
- const panel=page.locator(`.candle-panel[data-panel-id="${id}"]`);await chooseChartMarket(panel,'Binance · BTCUSDT Spot');await panel.getByLabel('Timeframe',{exact:true}).selectOption('5m');
+ const panel=page.locator(`.candle-panel[data-panel-id="${id}"]`);await chooseChartMarket(panel,'Binance · BTCUSDT Spot');await selectChartInterval(panel,'5m');
  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).diagnostics().series.market,id)).toBe('spot');
  await page.waitForFunction(id=>(window as any).__terminal.panels.get(id)?.engine.barCount>0,id,{timeout:90000});
  await page.evaluate(id=>{const e=(window as any).__terminal.panels.get(id).engine,base=e.chart.dataLayer.baseIndex;e.setRange({from:base-3,to:base+1.5});},id);

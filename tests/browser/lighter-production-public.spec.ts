@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import {test,expect,type Page} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {selectTheme} from './footer-actions';
@@ -57,7 +58,7 @@ test('immutable production UI receives genuine Lighter books, prints and native 
  const rows=await ticker.locator('.ticker-row').allTextContents();await page.getByRole('button',{name:'Close Trade Ticker · ETH',exact:true}).click();
  await expect.poll(()=>worker.evaluate(()=>(self as any).__productionPublicProbe.closed)).toBe(1);
  const socketPhase=await worker.evaluate(()=>({opened:(self as any).__productionPublicProbe.opened,closed:(self as any).__productionPublicProbe.closed}));
- const chart=page.locator('.candle-panel').first();await chart.getByLabel('Timeframe',{exact:true}).selectOption('1m');
+ const chart=page.locator('.candle-panel').first();await selectChartInterval(chart,'1m');
  await chart.getByRole('button',{name:'Chart market',exact:true}).click();await pick(page,'Chart market');
  await expect.poll(()=>worker.evaluate(()=>(self as any).__productionPublicProbe.candles.some((c:any)=>c.type==='snapshot'&&c.count>5)),{timeout:40000}).toBe(true);
  const history=await worker.evaluate(()=>(self as any).__productionPublicProbe.candles.find((c:any)=>c.type==='snapshot'&&c.count>5));

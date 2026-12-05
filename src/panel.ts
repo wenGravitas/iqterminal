@@ -1,3 +1,5 @@
+import {IntervalSelector} from './aggregation/selector';
+import {aggregationKey,legacyAggregation,type AggregationSpec} from './aggregation/spec';
 import { footprintPalette } from './theme';
 import {TSIZE_ID} from './trade-size/settings';
 import {TSizeView} from './trade-size/view';
@@ -467,6 +469,7 @@ export class CandlePanel implements IContentRenderer {
   private footprintSubscriptionKey = '';
   private baseVisible = document.createElement('input');
   private interval = document.createElement('select');
+  private intervalSelector?: IntervalSelector;
   private metadata = document.createElement('span');
   private retry = document.createElement('button');
   private latest = document.createElement('button');
@@ -628,7 +631,7 @@ export class CandlePanel implements IContentRenderer {
     this.abort.signal.addEventListener('abort',releaseCatalogue,{once:true});
     for (const [value, info] of Object.entries(instruments)) this.instrument.add(new Option(info.label, value));
     this.interval.setAttribute('aria-label', 'Timeframe');
-    for (const value of chartIntervals) this.interval.add(new Option(value, value));
+    for (const value of intervals) this.interval.add(new Option(value, value));
 
     const settingsIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     settingsIcon.setAttribute('aria-hidden', 'true');
@@ -838,6 +841,15 @@ export class CandlePanel implements IContentRenderer {
     params.api.updateParameters(this.selection);
     this.instrument.value = instrumentKey(this.selection); this.marketButton.textContent = instrumentLabel(this.selection);
     this.interval.value = this.selection.interval;
+    const nativeInterval=(spec:AggregationSpec)=>spec.kind==='time'?intervals.find(interval=>supportedIntervals(this.selection).includes(interval)&&aggregationKey(legacyAggregation(interval))===aggregationKey(spec)):undefined;
+    try {
+      this.intervalSelector=new IntervalSelector({
+        context:()=>({selected:legacyAggregation(this.selection.interval),instrument:`${instrumentKey(this.selection)}:${instrumentOf(this.selection).native}`,instrumentLabel:instrumentLabel(this.selection),tickSize:String(instrumentOf(this.selection).tickSize??this.footprintStatus.tickSize??'')}),
+        unavailable:spec=>nativeInterval(spec)?null:'History for this aggregation is not available on this market yet.',
+        select:spec=>{const interval=nativeInterval(spec);if(!interval)throw Error('History for this aggregation is not available on this market yet.');this.interval.value=interval;this.select();},
+      });
+      this.interval.replaceWith(this.intervalSelector.element);
+    } catch(error) { this.marketIntervalNotice=`Interval presets could not be loaded: ${error instanceof Error?error.message:String(error)}`; }
     this.updateFootprintControls();
     const options = { signal: this.abort.signal };
     this.objectsCollapse.addEventListener('click', () => this.setObjectTreeCollapsed(!this.objectTreeSidebarPreferences.collapsed), options);
@@ -2749,6 +2761,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private updateFootprintControls() {
+    this.intervalSelector?.sync();
     this.chart.setAttribute('aria-label', `${instrumentLabel(this.selection)} ${this.selection.type === 'footprint' ? 'Footprint' : 'candlestick'} chart`);
     this.metadata.dataset.mode = this.selection.type;
     if (this.selection.type === 'footprint') this.updateFootprintMetadata(); else this.updateInstrumentMetadata();
@@ -5999,6 +6012,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private updateInstrumentMetadata() {
+    this.intervalSelector?.sync();
     const info = instrumentOf(this.selection);
     this.metadata.textContent = marketOf(this.selection) === 'spot'
       ? `${info.quote} quote · ${info.base} volume · UTC`
@@ -6263,6 +6277,7 @@ export class CandlePanel implements IContentRenderer {
     this.releaseOutputRegistry?.(); this.releaseOutputRegistry = undefined;
     this.outputRegistry?.dispose();
     this.alertsBridge?.dispose(); this.chartActions?.dispose();
+    this.intervalSelector?.dispose();
     this.engine?.dispose();
     this.tradingChartOverlay?.dispose(); this.tradingChartOverlay = undefined;
     this.register(this.params.api.id, null);

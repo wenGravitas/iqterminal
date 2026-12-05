@@ -41,6 +41,7 @@ export class IntervalPresetRepository{
   if(raw===null)this.state=defaultIntervalPreferences();
   else {if(raw.length>524288)throw Error('Interval preference capacity exceeded');this.state=intervalPreferences(JSON.parse(raw));}
  }
+ reload(){const raw=this.storage.getItem(INTERVAL_PREFERENCES_KEY);if(raw!==null&&raw.length>524288)throw Error('Interval preference capacity exceeded');this.state=raw===null?defaultIntervalPreferences():intervalPreferences(JSON.parse(raw));}
  snapshot(){return structuredClone(this.state);}
  effective(instrument?:string):IntervalPresetSet{
   if(instrument!==undefined&&!instrumentId(instrument))throw Error('Invalid instrument override');

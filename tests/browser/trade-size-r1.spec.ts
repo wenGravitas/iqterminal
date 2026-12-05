@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import {test,expect,type Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 const captureRoot='artifacts/trade-size-r1';mkdirSync(captureRoot,{recursive:true});
@@ -36,7 +37,7 @@ test('Trade Size aligns every column and row through zoom, pan, resize, modes, t
  await setFootprint(panel,true);await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).diagnostics().footprint.surfaceMounted,id)).toBe(true);await expect(pane).toBeVisible();await page.screenshot({path:`${captureRoot}/footprint-with-trade-size.png`});await setFootprint(panel,false);await expect(pane).toBeVisible();
  // Native time-scale interaction and pane resize preserve data ownership.
  const before=await diagnostic(page,id);await page.evaluate(id=>{const p=(window as any).__terminal.panels.get(id),chart=p.engine.chart,d=p.diagnostics().tradeSize,range=p.engine.visibleRange();p.engine.setRange({from:range.from-5,to:range.to-8});chart.setPaneWeight(d.paneIndex,.6);},id);await expect.poll(async()=> (await diagnostic(page,id)).geometry.height).toBeGreaterThan(before.geometry.height);const after=await diagnostic(page,id);expect(after.model.minutes).toBe(before.model.minutes);expect(after.settings.boundaries[0]).toBe('12000');
- await panel.getByLabel('Timeframe',{exact:true}).selectOption('5m');await expect.poll(async()=> (await diagnostic(page,id))?.hostTimes?.length??0).toBeGreaterThan(0);await expect(pane).toBeVisible();await expect.poll(async()=> (await diagnostic(page,id))?.settings.boundaries[0]).toBe('12000');await panel.getByLabel('Timeframe',{exact:true}).selectOption('1m');await expect(pane).toBeVisible();
+ await selectChartInterval(panel,'5m');await expect.poll(async()=> (await diagnostic(page,id))?.hostTimes?.length??0).toBeGreaterThan(0);await expect(pane).toBeVisible();await expect.poll(async()=> (await diagnostic(page,id))?.settings.boundaries[0]).toBe('12000');await selectChartInterval(panel,'1m');await expect(pane).toBeVisible();
  expect(errors).toEqual([]);console.log(JSON.stringify({fixture:true,seeded,alignmentColumns:alignment.length,errors,render:after.render}));
 });
 
@@ -59,7 +60,7 @@ test('Trade Size uses genuine Binance source-backed pages and preserves exact mi
  await page.screenshot({path:`${captureRoot}/genuine-binance-perpetual.png`});
  await panel.getByRole('button',{name:'Trade Size settings',exact:true}).click();const dialog=page.locator('dialog.chart-object-settings[open]');await dialog.locator('[data-setting-path=classification]').selectOption('custom');await dialog.getByLabel('Level 2 starts at (USD proxy)',{exact:true}).fill('12000');await dialog.getByRole('button',{name:'OK',exact:true}).click();
  await expect.poll(async()=>(await diagnostic(page,id))?.model.info?.boundaries[0],{timeout:90000}).toBe('12000');await expect.poll(async()=>(await diagnostic(page,id))?.model.minutes??0,{timeout:90000}).toBeGreaterThan(5);
- await panel.getByLabel('Timeframe',{exact:true}).selectOption('5m');await expect(panel.locator('[data-trade-size=true]')).toBeVisible();await expect.poll(async()=>(await diagnostic(page,id))?.model.minutes??0,{timeout:30000}).toBeGreaterThan(5);
+ await selectChartInterval(panel,'5m');await expect(panel.locator('[data-trade-size=true]')).toBeVisible();await expect.poll(async()=>(await diagnostic(page,id))?.model.minutes??0,{timeout:30000}).toBeGreaterThan(5);
  await page.evaluate(id=>(window as any).__terminal.panels.get(id).select({venue:'binance',market:'spot',interval:'1m',instrument:undefined}),id);
  await expect.poll(async()=>(await diagnostic(page,id))?.model.info?.instrument.product,{timeout:90000}).toBe('spot');await expect.poll(async()=>(await diagnostic(page,id))?.model.minutes??0,{timeout:90000}).toBeGreaterThan(5);
  await page.screenshot({path:`${captureRoot}/genuine-binance-spot.png`});expect(errors).toEqual([]);console.log(JSON.stringify({genuine:true,initial:initial.model.info,final:(await diagnostic(page,id)).model,errors}));

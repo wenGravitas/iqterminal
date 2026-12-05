@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { selectTheme } from './footer-actions';
 import { expect, test, type BrowserContext, type Route } from '@playwright/test';
 import { addIndicator, setFootprint } from './indicator-actions';
@@ -237,7 +238,7 @@ test('staging worker history warms delta flips, accepts corrections, and streams
     for(const p of [...t.dock.panels]) if(p.id!==first)t.dock.removePanel(p);
   });
   const panel = page.locator('.candle-panel').first();
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await setFootprint(panel, true);
   await expect.poll(() => page.evaluate(() => {
     const t = (window as any).__terminal;

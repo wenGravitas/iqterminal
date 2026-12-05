@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import {test,expect,type BrowserContext} from '@playwright/test';
 import {addIndicator,setFootprint} from './indicator-actions';
 const HOUR=3600000;
@@ -44,7 +45,7 @@ for(const mode of ['footprint','candle-totals'] as const)test(`prepared ${mode} 
   return json({version:1,cursor:0,watches:[],events:[]});
  });
  await page.goto('/');await page.waitForFunction(()=>(window as any).__terminal?.panels.size>0);
- const panel=page.locator('.candle-panel').first();await panel.getByRole('combobox',{name:'Timeframe',exact:true}).selectOption('1h');
+ const panel=page.locator('.candle-panel').first();await selectChartInterval(panel,'1h');
  if(mode==='footprint')await setFootprint(panel,true);
  await addIndicator(panel,'Footprint Totals');
  await expect.poll(()=>page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return p.footprintBars.length;})).toBeGreaterThan(2);

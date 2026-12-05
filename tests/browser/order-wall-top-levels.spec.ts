@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import {test,expect} from '@playwright/test';
 import {topLevelsFixture} from '../fixtures/top-levels-depth';
 import {addIndicator,chooseChartMarket,setFootprint} from './indicator-actions';
@@ -9,7 +10,7 @@ for(const theme of ['dark','light'])test(`Top Levels Spot 5m has stable episodes
  const id=await page.locator('.candle-panel').first().getAttribute('data-panel-id');
  await page.evaluate(id=>{const t=(window as any).__terminal;for(const p of [...t.dock.panels])if(p.id!==id)t.dock.removePanel(p);t.feed.subscribeOrderWalls=(_id:string,request:any,callback:any)=>{(window as any).__topRequest=request;(window as any).__topCallback=callback;return()=>{};};},id);
  const panel=page.locator(`.candle-panel[data-panel-id="${id}"]`);
- await chooseChartMarket(panel,'Binance · BTCUSDT Spot');await panel.getByLabel('Timeframe',{exact:true}).selectOption('5m');
+ await chooseChartMarket(panel,'Binance · BTCUSDT Spot');await selectChartInterval(panel,'5m');
  await page.waitForFunction(()=>(window as any).__terminal.stats().panels[0]?.bars>0);
  await addIndicator(panel,'Order Walls');
  const input=await page.evaluate(id=>{const p=(window as any).__terminal.panels.get(id),bar=p.engine.latestCandle();return {center:Math.round(bar.close/100)*100,to:bar.time*1000};},id);

@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import {test,expect} from '@playwright/test';
 import {addIndicator,chooseChartMarket} from './indicator-actions';
 import {twoChartWorkspaceState} from './workspace-state';
@@ -59,7 +60,7 @@ for(const market of ['spot','perpetual'] as const)test(`compiled ${market} 30h c
   t.feed.updateOrderWallsViewport=()=>{(window as any).__wallReplay.viewports++;};
  },id);
  await chooseChartMarket(panel,market==='spot'?'Binance · BTCUSDT Spot':'Binance · BTCUSDT USD-M Perp');
- const interval=market==='spot'?300000:900000;await panel.getByLabel('Timeframe',{exact:true}).selectOption(market==='spot'?'5m':'15m');
+ const interval=market==='spot'?300000:900000;await selectChartInterval(panel,market==='spot'?'5m':'15m');
  await page.waitForFunction(()=>(window as any).__terminal.stats().panels[0]?.bars>1000);await addIndicator(panel,'Order Walls');
  const input=await page.evaluate(({id,interval})=>{
   const p=(window as any).__terminal.panels.get(id),e=p.engine,base=e.chart.dataLayer.baseIndex,center=Math.round(e.latestCandle().close/100)*100;
@@ -100,7 +101,7 @@ test('compiled chart retains overlap while its real archive adapter fetches only
  test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/?fixture=1&fixtureTime=now');await page.waitForFunction(()=>(window as any).__terminal?.stats().panels.every((p:any)=>p.bars>1000));
  const id=await page.locator('.candle-panel').first().getAttribute('data-panel-id'),panel=page.locator(`.candle-panel[data-panel-id="${id}"]`);
- await chooseChartMarket(panel,'Binance · BTCUSDT USD-M Perp');await panel.getByLabel('Timeframe',{exact:true}).selectOption('15m');await page.waitForFunction(()=>(window as any).__terminal.stats().panels[0]?.bars>1000);
+ await chooseChartMarket(panel,'Binance · BTCUSDT USD-M Perp');await selectChartInterval(panel,'15m');await page.waitForFunction(()=>(window as any).__terminal.stats().panels[0]?.bars>1000);
  await page.evaluate(async id=>{
   const t=(window as any).__terminal;for(const p of [...t.dock.panels])if(p.id!==id)t.dock.removePanel(p);
   const iframe=document.createElement('iframe');iframe.hidden=true;iframe.src='/tests/browser/fixtures/wall-navigation.html';document.body.append(iframe);await new Promise<void>(resolve=>iframe.onload=()=>resolve());

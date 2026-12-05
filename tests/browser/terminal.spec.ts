@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { chooseChartMarket } from './indicator-actions';
 import { addIndicator, setFootprint, setPriceLevel, setUnits, footprintSettings } from './indicator-actions';
 import {test,expect} from '@playwright/test';
@@ -32,7 +33,7 @@ test('Latest returns a historical chart to present with a 112px right gutter',as
 
 test('unified catalogue exposes native layers and keeps unsupported chart markets unchanged',async({page})=>{
   const panels=page.locator('.candle-panel');
-  expect(await panels.first().locator('.chart-toolbar select').evaluateAll(selects=>selects.map(s=>s.getAttribute('aria-label')))).toEqual(['Timeframe']);
+  await expect(panels.first().getByRole('button',{name:'Choose interval',exact:true})).toBeVisible();
   await expect(page.locator('select[aria-label="Chart type"]')).toHaveCount(0);
   await panels.nth(1).getByRole('button',{name:'Indicators',exact:true}).click();
   await expect(panels.nth(1).getByRole('button',{name:'Add Footprint',exact:true})).toContainText('Binance BTCUSDT USD-M only');
@@ -429,18 +430,18 @@ test('held mouse drags time and price, live patches preserve the view, Latest re
 test('charts render, controls persist, corrupt layout recovers',async({page})=>{
   await expect(page.getByRole('button',{name:'Chart market',exact:true})).toHaveCount(2);
   await expect(page.locator('.chart-stage canvas')).toHaveCount(4);
-  await page.locator('select[aria-label=Timeframe]').first().selectOption('15m');
+  await selectChartInterval(page.locator('.candle-panel').first(),'15m');
   await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.stats().panels[0].bars)).toBe(5000);
   await page.getByRole('link',{name:'Third-party licences'}).click();
   await expect(page).toHaveURL(/\/licenses\/$/);
   await expect(page.getByRole('heading',{name:'OpenAlgo Charts 2.6.0'})).toBeVisible();
   await expect(page.getByRole('link',{name:'Full Apache License 2.0'}).first()).toHaveAttribute('href','/licenses/openalgo-charts/LICENSE');
   await page.goto('/?fixture=1');
-  await expect(page.locator('select[aria-label=Timeframe]').first()).toHaveValue('15m');
+  await expect(page.getByRole('button',{name:'Choose interval',exact:true}).first()).toHaveText('15m ▾');
   await page.reload();
-  await expect(page.locator('select[aria-label=Timeframe]').first()).toHaveValue('15m');
+  await expect(page.getByRole('button',{name:'Choose interval',exact:true}).first()).toHaveText('15m ▾');
   await page.evaluate(()=>{localStorage.removeItem('iqterminal:workspaces:v1');localStorage.setItem('basis.layout.v1','{broken');});
-  await page.reload();await expect(page.locator('select[aria-label=Timeframe]').first()).toHaveValue('1m');
+  await page.reload();await expect(page.getByRole('button',{name:'Choose interval',exact:true}).first()).toHaveText('1m ▾');
 });
 
 test('Binance Spot stays a distinct BTCUSDT series and legacy layouts keep defaulting to Perp',async({page})=>{

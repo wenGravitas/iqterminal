@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { selectTheme } from './footer-actions';
 import { test, expect } from '@playwright/test';
 import { addIndicator, chooseChartMarket } from './indicator-actions';
@@ -103,7 +104,7 @@ test('Daily VWAP renders blue/green daily segments, updates correctly and persis
   await chooseChartMarket(panel,'Hyperliquid · BTC Perp');
   await expect.poll(async()=>(await diagnostics()).points).toBe(5000);
   await expect(row).not.toContainText('Unavailable');
-  await panel.getByLabel('Timeframe',{exact:true}).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(async()=>(await diagnostics()).intervalSeconds).toBe(300);
   await expect.poll(async()=>(await diagnostics()).points).toBe(5000);
   await expect.poll(async()=>(await diagnostics()).latest.partial).toBe(false);
@@ -112,7 +113,7 @@ test('Daily VWAP renders blue/green daily segments, updates correctly and persis
     e.setDailyVwap(settings,86400);const points=e.dailyVwapDiagnostics().points;e.setDailyVwap(settings,300);return points;
   });
   expect(dailyGuard).toBe(0);
-  await panel.getByLabel('Timeframe',{exact:true}).selectOption('1m');
+  await selectChartInterval(panel,'1m');
   await expect.poll(async()=>(await diagnostics()).points).toBe(5000);
   await panel.getByRole('button',{name:'Remove Daily VWAP',exact:true}).click();
   await expect.poll(async()=>(await diagnostics()).mounted).toBe(false);

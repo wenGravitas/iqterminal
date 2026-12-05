@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { test, expect } from '@playwright/test';
 const nativeIds = ['native.daily-vwap','native.footprint-totals','native.tpo','native.order-walls','native.net-longs-shorts-estimated','native.orderbook-heatmap','native.liquidation-map','native.effort-result','native.market-conditions','native.liquidations','native.trade-bubbles','native.multi-venue-cvd','native.raw-open-interest','native.chart-journal'];
 
@@ -59,10 +60,10 @@ test('script timeframe hiding preserves manual state and revision pins', async (
   const dialog = page.locator('dialog.chart-object-settings[open]');
   await dialog.getByRole('tab', { name: 'Visibility' }).click();
   await dialog.getByLabel('Timeframe shortcut').selectOption('current'); await dialog.getByRole('button', { name: 'OK', exact: true }).click(); await expect(dialog).not.toBeVisible();
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(() => page.evaluate(id => { const p = [...(window as any).__terminal.panels.values()][0] as any; return p.studyHost.apiForAttachment(id)?.visible(); }, initial.instanceId)).toBe(false);
   expect(await page.evaluate(id => { const p = [...(window as any).__terminal.panels.values()][0] as any; return p.selection.indicators.find((i: any) => i.instanceId === id).visible; }, initial.instanceId)).toBe(true);
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('1m');
+  await selectChartInterval(panel,'1m');
   await expect.poll(() => page.evaluate(id => { const p = [...(window as any).__terminal.panels.values()][0] as any; return p.studyHost.apiForAttachment(id)?.visible(); }, initial.instanceId)).toBe(true);
   expect(await page.evaluate(id => { const p = [...(window as any).__terminal.panels.values()][0] as any; return p.selection.indicators.find((i: any) => i.instanceId === id).script.revisionId; }, initial.instanceId)).toBe(initial.script.revisionId);
 });

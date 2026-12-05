@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { selectTheme } from './footer-actions';
 import { addIndicator, chooseChartMarket } from './indicator-actions';
 import { expect, test, type Browser, type Page } from '@playwright/test';
@@ -81,7 +82,7 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
   expect(afterAppearance.profileRecomputes).toBe(beforeSettings.profileRecomputes);
   await expect(ema).toBeVisible();
 
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('15m');
+  await selectChartInterval(panel,'15m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.interval)).toBe('15m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].bars)).toBeGreaterThan(100);
   await page.evaluate(() => {
@@ -156,7 +157,7 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
   expect(afterCalculation.groups).toHaveLength(1);
   expect(afterCalculation.profileRecomputes).toBeGreaterThan(afterAppearance.profileRecomputes);
 
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.interval)).toBe('5m');
   await expect(ema).toBeVisible(); await expect(tpo).toBeVisible();
   await page.evaluate(() => {
@@ -229,7 +230,7 @@ test('UTC TPO uses plot CSS coordinates on a DPR 2 canvas across UTC day boundar
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].tpo.profiles)).toBeGreaterThan(0);
   const collapse = panel.locator('.chart-objects-panel').getByRole('button', { name: 'Close Object Tree', exact: true });
   if (await collapse.count()) await collapse.click();
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('15m');
+  await selectChartInterval(panel,'15m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.interval)).toBe('15m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].bars)).toBeGreaterThan(100);
   await page.evaluate(() => {

@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { chooseChartMarket } from './indicator-actions';
 import { test, expect } from '@playwright/test';
 import { installDepthFixture } from './depth-fixture';
@@ -79,7 +80,7 @@ test('unified catalogue, independent scripts and native ownership through hide, 
   await setFootprint(panel,true); await expect.poll(() => worker.evaluate(() => (self as any).__executionFixture.active)).toBe(1);
   await panel.getByRole('button',{name:'Remove Order-book Heatmap',exact:true}).click(); expect(await worker.evaluate(() => (self as any).__executionFixture.active)).toBe(1);
   await addIndicator(panel,'Order-book Heatmap');
-  await panel.getByLabel('Timeframe',{exact:true}).selectOption('5m'); await chooseChartMarket(panel,'Binance · BTCUSDT Spot');
+  await selectChartInterval(panel,'5m'); await chooseChartMarket(panel,'Binance · BTCUSDT Spot');
   await expect(panel.locator('.active-indicator[data-definition-id="native.footprint"]')).toContainText('Unavailable');
   await expect(panel.locator('.heatmap-notice')).toContainText('unavailable');
   await page.waitForTimeout(350); await page.reload(); await page.waitForFunction(() => (window as any).__terminal?.panels.size === 2);

@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { expect, test } from '@playwright/test';
 import { addIndicator } from './indicator-actions';
 
@@ -148,7 +149,7 @@ test('explicit raw BTC Open Interest fixture feeds a chart-scoped SMA and surviv
     current.outputRegistry.unregisterConsumer(sma.instanceId);
   }, panelId);
   await expect.poll(async () => (await read()).consumer).toBeUndefined();
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(() => page.evaluate(id => {
     const current = (window as any).__terminal.panels.get(id);
     return current.selection.interval;

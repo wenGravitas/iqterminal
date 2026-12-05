@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { expect, test } from '@playwright/test';
 import { addIndicator } from './indicator-actions';
 
@@ -22,7 +23,7 @@ test('UTC TPO letters start at the day boundary and advance left to right', asyn
   await page.waitForFunction(() => (window as any).__terminal?.stats().panels.every((panel: any) => panel.bars === 5000 && panel.renderer?.draws > 0));
   const panel = page.locator('.candle-panel').first();
   await addIndicator(panel, 'TPO Profile');
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('15m');
+  await selectChartInterval(panel,'15m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].series.interval)).toBe('15m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].bars)).toBeGreaterThan(100);
   await panel.getByRole('button', { name: 'TPO Profile settings', exact: true }).click();

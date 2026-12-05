@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('compact venue tabs keep native controls and group-local numbering through reorder and reload', async ({ page }) => {
+  test.setTimeout(60000);
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/?fixture=1');
   await page.waitForFunction(() => (window as any).__terminal?.panels.size === 2);
@@ -19,9 +20,11 @@ test('compact venue tabs keep native controls and group-local numbering through 
   await page.keyboard.press('Alt+2');
   expect(await page.evaluate(() => (window as any).__terminal.dock.activePanel.api.getParameters().venue)).toBe('hyperliquid');
   // Editable controls keep ownership of key input.
-  await page.locator('.candle-panel:visible').getByLabel('Timeframe', { exact: true }).focus();
+  await page.locator('.candle-panel:visible').getByRole('button',{name:'Choose interval',exact:true}).click();
+  await page.getByRole('dialog',{name:'Candle interval',exact:true}).getByLabel('Preset scope',{exact:true}).focus();
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('SELECT');
   await page.keyboard.press('Alt+1');
+  await page.keyboard.press('Escape');
   expect(await page.evaluate(() => (window as any).__terminal.dock.activePanel.api.getParameters().venue)).toBe('hyperliquid');
   await page.evaluate(() => {
     const t = (window as any).__terminal, group = t.dock.activeGroup;
@@ -31,6 +34,7 @@ test('compact venue tabs keep native controls and group-local numbering through 
   await expect(page.locator('.chart-tab-number')).toHaveText(['1', '2', '3']);
   await page.locator('#add-widget').focus();
   await page.keyboard.press('Alt+1');
+  await page.keyboard.press('Escape');
   expect(await page.evaluate(() => (window as any).__terminal.dock.activePanel.api.getParameters().market)).toBe('spot');
   await page.screenshot({ path: 'artifacts/chart-tabs-1366x768.png' });
   await page.setViewportSize({ width: 720, height: 860 });

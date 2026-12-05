@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { installDepthFixture } from './depth-fixture';
 import { expect,test } from '@playwright/test';
 import { addIndicator, chooseChartMarket, expectHeatmapLiveQuiet, setFootprint } from './indicator-actions';
@@ -23,7 +24,7 @@ test('Market Conditions switches modes in one native pane and persists configura
  await page.waitForTimeout(400);await page.reload();const restored=page.locator('.market-conditions-surface');await expect(restored).toHaveAttribute('data-mode','dashboard');await expect(restored).toHaveAttribute('data-density','detailed');await expect(restored.locator('tbody tr')).toHaveCount(3);
  await restored.getByLabel('Market Conditions component').selectOption('volatility');await expect(restored.locator('.market-conditions-summary')).not.toContainText('TRADEABILITY:');
  await restored.getByLabel('Market Conditions component').selectOption('tradeability');await expect(restored.locator('.market-conditions-summary')).not.toContainText('VOL:');
- await page.locator('.candle-panel').first().getByRole('combobox',{name:'Timeframe',exact:true}).selectOption('5m');
+ await selectChartInterval(page.locator('.candle-panel').first(),'5m');
  await expect.poll(()=>page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].diagnostics().marketConditions.timeframes[0]?.interval)).toBe('5m');
  await chooseChartMarket(page.locator('.candle-panel').first(),'Hyperliquid · BTC Perp');
  await expect(restored).toHaveAttribute('aria-label',/Hyperliquid/);await expect(restored).toHaveAttribute('data-mode','dashboard');

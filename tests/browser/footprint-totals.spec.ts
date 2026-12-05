@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { openGlobalSettings, selectTheme } from './footer-actions';
 import { test, expect } from '@playwright/test';
 import { installDepthFixture } from './depth-fixture';
@@ -215,7 +216,7 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.profileSubscriptions)).toBe(1);
   expect(await page.evaluate(() => (window as any).__terminal.stats().panels[0].footprintTotals[0].statsBars)).toBe(3);
 
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(() => page.evaluate(() => {
     const t = (window as any).__terminal, p = [...t.panels.values()][0] as any, view = p.engine.footprintTotalsDiagnostics()[0];
     return view?.statsBars === 3 && view.lastTime === p.engine.latestBar.time;

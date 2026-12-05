@@ -179,3 +179,7 @@ shared notification policy, retaining any already loaded map.
 ### Shared execution draft
 
 The existing trading ticket owns the account selector, execution instrument, size and optional stop/target fields. Advanced sizing stays collapsed. The main chart uses the same draft: dashed entry/protection lines carry the destination venue and actual destination prices, using the incumbent neutral/red/green trading palette. Public account mode is labelled read-only and keeps submission locked; incomplete authenticated orders are described as unavailable rather than an empty account.
+
+### Candle interval selector
+
+The interval selector is an Operate control in the existing compact native-DOM header. A short selected-interval button follows restrained inline favourites. Its square, viewport-bounded native dialog groups Seconds, Minutes, Hours, Calendar and Trend reversal, with small adjacent favourite controls. Global presets and instrument overrides use the same native scope selector. A paired-column editor offers period/unit or continuation/reversal with explicit native-tick versus quote-price units and effective price-distance feedback. Management keeps editing, duplication, deletion and within-group ordering explicit. Availability reasons describe unsupported data combinations; disabled presets do not start subscriptions. Focus remains visible, Escape returns to the trigger, arrow keys navigate choices, and narrow chart panes reduce the favourite strip before relying on the existing toolbar overflow.

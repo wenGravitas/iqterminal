@@ -28,3 +28,8 @@ it('bounds custom presets and rejects invalid favourites, names and order atomic
  const before=repo.snapshot();for(const action of [()=>repo.add(legacyAggregation('8m')),()=>repo.favourite('missing',true),()=>repo.move(before.global.presets[0]!.id,-1),()=>repo.edit(before.global.presets[0]!.id,{name:'\n'})]){expect(action).toThrow();expect(repo.snapshot()).toEqual(before);}
  const bad=defaultIntervalPreferences();bad.global.favourites=['missing'];expect(()=>intervalPreferences(bad)).toThrow();
 });
+
+it('refreshes shared preference changes without publishing corrupt external writes',()=>{
+ const {repo,storage,rows}=fixture();const other=new IntervalPresetRepository(storage,()=>"external");other.add(legacyAggregation('11m'));repo.reload();expect(repo.effective().presets.at(-1)?.name).toBe('11m');
+ const before=repo.snapshot();rows.set(INTERVAL_PREFERENCES_KEY,'broken');expect(()=>repo.reload()).toThrow();expect(repo.snapshot()).toEqual(before);
+});

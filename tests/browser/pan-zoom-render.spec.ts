@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { selectTheme } from './footer-actions';
 import { test, expect, type Page } from '@playwright/test';
 import { installDepthFixture } from './depth-fixture';
@@ -43,7 +44,7 @@ test('keeps 5m Footprint and Order Walls painted across gestures and container r
   await installDepthFixture(page);
   await selectTheme(page, 'dark');
   const panel = page.locator('.candle-panel').first();
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].bars)).toBe(5000);
 
   await page.evaluate(() => {
@@ -303,7 +304,7 @@ test('keeps 5m Footprint and Order Walls painted across gestures and container r
   });
 
   const intervalSubs = await page.evaluate(() => (window as any).__panZoomFeed.footprintEvents);
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('1m');
+  await selectChartInterval(panel,'1m');
   await expect.poll(() => page.evaluate(() => (window as any).__panZoomFeed.footprintEvents)).toBeGreaterThan(intervalSubs);
   const timeframeReset = await page.evaluate(() => {
     const terminal = (window as any).__terminal, diag = (window as any).__panZoomDiag;

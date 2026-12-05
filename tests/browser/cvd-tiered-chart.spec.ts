@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import {test,expect} from '@playwright/test';
 import {recordedMinuteWire} from '../helpers/recorded-minute-wire';
 import type {MinuteHistoryRequest} from '../../src/feed/recorded-minute-history';
@@ -34,7 +35,7 @@ for(const mode of ['warm','native-correction'] as const)test(`opt-in tiered CVD 
  await expect.poll(state,{timeout:30000}).toMatchObject({bars:576,points:576,partial:false,last:{baseText:'24.00000024'}});await expect.poll(async()=>(await state()).segments).toBeGreaterThan(0);
  let expected='24.00000024';if(mode==='native-correction'){corrected=true;releaseCorrection();expected='25.00000025';await expect.poll(state,{timeout:15000}).toMatchObject({partial:false,last:{baseText:expected}});expect(repairHeaders.length).toBeGreaterThan(0);}
  const requests=archiveCalls.length;expect(requests).toBe(mode==='warm'?48:0);offline=true;
- await page.locator('.candle-panel').first().getByLabel('Timeframe',{exact:true}).selectOption('1h');
+ await selectChartInterval(page.locator('.candle-panel').first(),'1h');
  await expect.poll(state).toMatchObject({bars:48,points:48,partial:false,last:{baseText:expected}});await expect.poll(async()=>(await state()).segments).toBeGreaterThan(0);expect(archiveCalls).toHaveLength(requests);
  await page.evaluate(id=>{const p=(window as any).__terminal.panels.get(id);p.engine.setRange({from:6,to:24});},id);
  await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));expect(archiveCalls).toHaveLength(requests);

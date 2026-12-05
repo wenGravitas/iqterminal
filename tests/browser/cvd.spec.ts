@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { selectTheme,openGlobalSettings } from './footer-actions';
 import {test,expect,type Page}from '@playwright/test';
 import {addIndicator}from './indicator-actions';
@@ -157,7 +158,7 @@ test('CVD pane reuses sources, separates visibility and membership, persists nam
   const current=await state(page);expect(current.settings.sources).toEqual(['binance:perpetual']);
   expect(current.lines.find((l:any)=>l.id==='total').latest.value).toBe(current.sources[0].latest.base);
   const origin=current.settings.origin,subscribed=await subscribeCount(page);
-  await panel.getByLabel('Timeframe',{exact:true}).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(async()=>(await state(page)).segments).toBeGreaterThan(0);
   expect((await state(page)).settings.origin).toBe(origin);expect(await subscribeCount(page)).toBe(subscribed);
   await panel.getByRole('button',{name:'Multi-Venue CVD settings',exact:true}).click();
@@ -274,7 +275,7 @@ test('CVD global currency, crosshair, incomplete coverage and corrected history 
 
 test('CVD hover dot follows minute segments inside five-minute bars and hides at nulls, gaps, hidden lines and disposal',async({page})=>{
   test.setTimeout(120_000);const panel=await setup(page),pane=panel.locator('[data-cvd=true]');
-  await panel.getByLabel('Timeframe',{exact:true}).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(()=>page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].cvdView.series.interval)).toBe('5m');
   const from=Math.floor(Date.now()/300_000)*300_000-1_500_000;
   await page.evaluate(({from})=>{

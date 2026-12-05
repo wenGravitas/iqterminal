@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import {test,expect} from '@playwright/test';
 import {installHealthyStagingWorker} from './staging-worker-fixture';
 import {oiHistoryWire} from '../helpers/oi-history-wire';
@@ -44,7 +45,7 @@ test('explicit staging transport loads OI history through the real worker and re
  await page.evaluate(()=>(window as any).__terminal.feed.send({type:'diagnostics'}));
  await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.feed.diagnostics.rawOpenInterestHistory.requests)).toBe(workerRequests);
  expect(await page.evaluate(({id,target})=>{const p=(window as any).__terminal.panels.get(id);return p.openInterestData.history.observations(['binance'],target.from,target.to).map((r:any)=>[r.sourceTimeMs,r.valueDecimal,r.epoch]);},{id,target})).toEqual(before);
- await page.locator('.candle-panel').first().getByLabel('Timeframe',{exact:true}).selectOption('5m',{timeout:5000});
+ await selectChartInterval(page.locator('.candle-panel').first(),'5m');
  await expect.poll(()=>page.evaluate(id=>{const p=(window as any).__terminal.panels.get(id);return p.openInterestData.series.interval==='5m'&&p.candles.length>100&&p.candles[1].t-p.candles[0].t===5*60000;},id)).toBe(true);
  await navigate(target.from,target.to);
  await expect.poll(()=>page.evaluate(({id,target})=>(window as any).__terminal.panels.get(id).openInterestData.viewFrame().lines.get('binance').points.some((p:any)=>p.time>=target.from&&p.time<target.to&&p.value!==null),{id,target})).toBe(true);

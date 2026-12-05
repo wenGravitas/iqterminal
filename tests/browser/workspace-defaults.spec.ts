@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { addWidget, resetCurrentWorkspace } from './footer-actions';
 import { test, expect } from '@playwright/test';
 
@@ -30,13 +31,13 @@ test('fresh and reset workspaces use one Binance chart with Object Tree hidden',
 test('reload retains multiple charts, parameters, and explicit open Object Tree state', async ({ page }) => {
   await ready(page);
   await addWidget(page, 'Chart');
-  await page.locator('select[aria-label="Timeframe"]').first().selectOption('15m');
+  await selectChartInterval(page.locator('.candle-panel').first(),'15m');
   const first = page.locator('.candle-panel').first();
   await first.locator('.chart-objects-toggle').click();
   await expect(first.locator('.chart-objects-panel')).toHaveAttribute('data-collapsed', 'false');
   await page.reload();
   await expect(page.locator('.candle-panel')).toHaveCount(2);
-  await expect(page.locator('select[aria-label="Timeframe"]').first()).toHaveValue('15m');
+  await expect(page.getByRole('button',{name:'Choose interval',exact:true}).first()).toHaveText('15m ▾');
   await expect(page.locator('.chart-objects-panel').first()).toHaveAttribute('data-collapsed', 'false');
   await expect(page.locator('.chart-objects-panel').last()).toHaveAttribute('data-collapsed', 'true');
 });
@@ -55,5 +56,5 @@ test('app teardown flushes a pending layout before Dockview removes the panels',
   expect(Object.values(saved.layout.panels).some((p: any) => p.params.venue === 'hyperliquid' && p.params.interval === '5m')).toBe(true);
   await page.reload();
   await expect(page.locator('.candle-panel')).toHaveCount(2);
-  await expect(page.locator('select[aria-label="Timeframe"]').last()).toHaveValue('5m');
+  await expect(page.getByRole('button',{name:'Choose interval',exact:true}).last()).toHaveText('5m ▾');
 });

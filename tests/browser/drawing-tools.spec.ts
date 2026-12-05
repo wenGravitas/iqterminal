@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { instruments } from '../../src/feed/protocol';
 import { listingId, type Listing } from '../../src/market-identity';
 import { savedPanelRecord } from './footer-actions';
@@ -622,7 +623,7 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().feed.subscriptions)).toBe(originalPanelCount + 1);
   const feedSubscriptions = await page.evaluate(() => (window as any).__terminal.stats().feed.subscriptions);
 
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('1h');
+  await selectChartInterval(panel,'1h');
   await expect.poll(async () => (await drawingState(page, panel)).hidden.length).toBeGreaterThanOrEqual(2);
   expect((await drawingState(page, panel)).drawings).toHaveLength(3);
   const binanceKey = `iqterminal:drawings:${encodeURIComponent(panelId!)}:binance%3Aperpetual:BTCUSDT`;

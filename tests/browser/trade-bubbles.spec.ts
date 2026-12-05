@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { addWidget } from './footer-actions';
 import { expect, test, type Page } from '@playwright/test';
 import { addIndicator, expectHeatmapLiveQuiet, setFootprint } from './indicator-actions';
@@ -163,7 +164,7 @@ test('Trade Bubbles shares native order-flow charts and keeps collecting through
   await sourceSettings.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect.poll(() => page.evaluate(id => (window as any).__terminal.panels.get(id).diagnostics().tradeBubbles?.records, panelId)).toBe(0);
   const subscriptionsBeforeInterval = await page.evaluate(() => (window as any).__tradeBubbleCommands.filter((message: any) => message.type === 'trade-bubbles-subscribe').length);
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect.poll(() => page.evaluate(id => (window as any).__terminal.panels.get(id).diagnostics().series.interval, panelId)).toBe('5m');
   expect(await page.evaluate(() => (window as any).__tradeBubbleCommands.filter((message: any) => message.type === 'trade-bubbles-subscribe').length)).toBe(subscriptionsBeforeInterval);
   await inject(page, panelId, 'spot', 5);

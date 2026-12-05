@@ -1,6 +1,6 @@
 # Candle aggregation R1: implementation status and contracts
 
-Status: foundation implemented and tested; the requested end-to-end R1 is **not complete**. The new module is deliberately not exposed by the existing selector yet. Existing charts and feed protocols still use their incumbent intervals. Do not describe this as deployed aggregation support.
+Status: aggregation foundation, preset persistence and the chart-header selector are implemented; the requested end-to-end R1 is **not complete**. The selector currently enables intervals supported by the incumbent data path. Custom time and TRev presets can be managed, but their new data paths are not yet enabled. Do not describe this as deployed aggregation support.
 
 ## Repository investigation
 
@@ -53,7 +53,7 @@ This is deterministic reducer evidence only. No Exocharts reference-stream compa
 - Integrate shared spec and stable candle identity across frontend/backend wire contracts, native history, chart persistence and all subscription/cache identities.
 - Implement bounded canonical execution queries, deterministic historical anchors, validated durable checkpoints, on-demand derived caches, progressive pages and historical/live reconciliation using existing storage infrastructure.
 - Add native/lower-level source planning for arbitrary fixed and calendar intervals without upsampling coarse candles. Distinguish venue-specific historical availability.
-- Implement native-DOM selector, custom/favourite/global/instrument preset management and workspace migrations, preserving old selected intervals.
+- Complete selector capability integration with new time/TRev worker paths and selected-aggregation workspace migrations, preserving old selected intervals. The native-DOM selector and preset management are implemented.
 - Bridge execution IDs and logical ordinals into the renderer while retaining real opening/closing times for crosshair, drawings, synchronization and session semantics. Disable time countdown for TRev.
 - Audit every indicator and publish the verified compatibility matrix; block unsupported combinations explicitly.
 - Perform realistic replay integration tests, browser tests, cold/warm/pagination/switching/latency/transfer/memory benchmarks across available Binance, Hyperliquid and Lighter sources, staging deployment and resource-constrained-client acceptance.
@@ -62,8 +62,18 @@ No incomplete combination is silently enabled. There are no benchmark or product
 
 ## Preset persistence and source planning progress
 
-`src/aggregation/presets.ts` implements a bounded global preference repository with optional instrument overrides. It seeds all 33 requested presets and familiar time favourites. Add/edit/duplicate/delete/reorder/favourite operations preserve instance identity, validate before publication, and retain the previous session state if storage refuses a write. Invalid saved data is reported without overwriting it. The selector UI still needs to consume this repository.
+`src/aggregation/presets.ts` implements a bounded global preference repository with optional instrument overrides. It seeds all 33 requested presets and familiar time favourites. Add/edit/duplicate/delete/reorder/favourite operations preserve instance identity, validate before publication, and retain the previous session state if storage refuses a write. Invalid saved data is reported without overwriting it. The chart-header selector consumes this repository, including storage-event refresh across charts.
 
 `src/aggregation/source-plan.ts` selects native candles or the coarsest aligned lower-level candles from supplied venue capabilities. It refuses upsampling and requires ordered executions for TRev and execution-derived statistics. Historical and live-only availability are distinct. Its bounded linear lower-candle projection keeps leading, interior and trailing missing source coverage explicit and never manufactures empty candles. The worker still needs to consume this plan.
 
 Additional deterministic tests cover preference CRUD/reload/isolation/capacity/storage refusal and source planning/composition/missing coverage. No new user-visible aggregation is enabled by these modules alone.
+
+## Selector and header integration progress
+
+`src/aggregation/selector.ts` and its token-based stylesheet provide grouped time/TRev choices, compact toolbar favourites, custom period/unit and tick/price editors, effective tick-distance previews, preset editing/duplication/deletion/reordering, global/instrument scopes, native modal keyboard focus, arrow-key navigation and Escape dismissal. The chart header uses this selector for currently supported native intervals; a damaged preference document leaves the incumbent native control available and preserves saved bytes. Availability reasons keep unfinished data combinations disabled rather than sending invalid requests.
+
+The component caches its toolbar presentation to avoid recreating controls on unchanged chart metadata updates, responds to narrow chart widths with a disposed ResizeObserver, and disposes window listeners and its modal when the chart closes. Browser helpers now operate the visible selector instead of the replaced native dropdown. Existing selected native intervals continue to persist in the incumbent workspace schema. This is not yet selected-TRev persistence or a new aggregation data pipeline.
+
+The isolated UI browser fixture exercises time and TRev preset CRUD, favourites, tick-distance descriptions, keyboard navigation, narrow layout and disposal. Separate native-chart checks exercise actual interval changes, source candle spacing, reload persistence and dialog disposal. These are deterministic fixture checks, not live venue or staging aggregation acceptance.
+
+The header integration currently passes 48 focused aggregation/preset/source/layout/indicator tests and build/typecheck. UI browser checks pass preset CRUD and keyboard/narrow-layout behaviour, header-to-native-feed fixture interval switching with verified candle spacing and reload persistence, no subscription changes from favourite edits, chart-tab keyboard ownership/reordering/reload, and selector cleanup. These counts describe this increment only; they do not satisfy the remaining execution aggregation, cross-venue historical handoff, staging or performance requirements.

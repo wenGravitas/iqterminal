@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { test, expect } from '@playwright/test';
 test('all exposed drawing adapters preserve geometry; independent timeframe groups persist', async ({ page }) => {
   await page.goto('/?fixture=1&fixtureTime=now');
@@ -20,7 +21,7 @@ test('all exposed drawing adapters preserve geometry; independent timeframe grou
   const state = () => page.evaluate(id => { const p = [...(window as any).__terminal.panels.values()][0] as any; return { hidden: p.engine.drawings.hiddenOnInterval().includes(id), drawing: p.engine.drawings.get(id) }; }, id);
   expect((await state()).hidden).toBe(false);
   for (const [interval, hidden] of [['1h', true], ['4h', false], ['15m', false]] as const) {
-    await panel.getByLabel('Timeframe', { exact: true }).selectOption(interval); await expect.poll(async () => (await state()).hidden).toBe(hidden);
+    await selectChartInterval(panel,interval); await expect.poll(async () => (await state()).hidden).toBe(hidden);
     expect((await state()).drawing.visible).not.toBe(false);
   }
   await page.reload(); await page.waitForFunction(() => [...(window as any).__terminal?.panels.values() ?? []][0]?.diagnostics().bars > 20);

@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { savedPanelRecord } from './footer-actions';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { addIndicator, chooseChartMarket } from './indicator-actions';
@@ -372,7 +373,7 @@ test('per-chart Object Tree resizes, nests by drag, and groups native visibility
   const storedNested = saved.entries.find((entry: any) => entry.type === 'folder' && entry.name === 'Plans')?.children.find((entry: any) => entry.type === 'folder' && entry.name === 'Intraday');
   expect(storedNested?.children).toHaveLength(3);
 
-  await restored.getByLabel('Timeframe', { exact: true }).selectOption('1h');
+  await selectChartInterval(restored,'1h');
   await expect.poll(async () => (await restored.locator('.chart-object-tree .chart-object-folder-name').filter({ hasText: 'Plans' }).count())).toBe(1);
   await chooseChartMarket(restored, 'Hyperliquid · BTC Perp');
   await expect(restored.locator('.chart-object-folder-name')).toHaveCount(0);
@@ -511,7 +512,7 @@ test('indicators share nested drawing folders, sidebar toggles and persistence w
   await expect(nested.locator('[data-tree-kind="indicator"]')).toHaveCount(2);
   await expect(indicator('Open Interest').getByRole('button', { name: 'Show object', exact: true })).toBeVisible();
   await expect(pinned).toHaveAttribute('data-visibility-state', 'mixed');
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
+  await selectChartInterval(panel,'5m');
   await expect(nested.locator('[data-tree-kind="indicator"]')).toHaveCount(2);
   await pinned.click(); await expect(nested.locator('[data-object-action="visible"][data-icon="eye"]')).toHaveCount(3);
   await folder.locator(':scope > .chart-object-folder-row .chart-object-tree-more').click();

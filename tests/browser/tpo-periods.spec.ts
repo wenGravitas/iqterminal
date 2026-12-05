@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { expect,test } from '@playwright/test';
 import { mkdir,writeFile } from 'node:fs/promises';
 import { addIndicator } from './indicator-actions';
@@ -8,7 +9,7 @@ test.use({storageState:{cookies:[],origins:[]},timezoneId:'America/New_York'});
 test('TPO period selection follows Market Pulse, preserves its source and survives presets/reload',async({page})=>{
  test.setTimeout(120000);await page.setViewportSize({width:1600,height:900});
  await page.goto('/?fixture=1&fixtureTime=now');await page.waitForFunction(()=> (window as any).__terminal?.stats().panels[0]?.bars>0);
- const panel=page.locator('.candle-panel').first();await panel.getByLabel('Timeframe',{exact:true}).selectOption('15m');await addIndicator(panel,'TPO Profile');
+ const panel=page.locator('.candle-panel').first();await selectChartInterval(panel,'15m');await addIndicator(panel,'TPO Profile');
  await expect.poll(()=>page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].tpoSessions.size)).toBeGreaterThan(0);
  await page.waitForFunction(()=>[...(window as any).__terminal.panels.values()][0].tpoStatus.state!=='loading');
  await page.evaluate(()=>{const f=(window as any).__terminal.feed;f.send({type:'diagnostics'});});await page.waitForFunction(()=>(window as any).__terminal.feed.diagnostics.tpo);

@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import { openGlobalSettings, selectTheme } from './footer-actions';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -142,7 +143,7 @@ test('combined positioning keeps independent signed bands, shared settings, hit 
     const element = document.querySelector('.candle-panel'), panels = [...(window as any).__terminal.panels.values()];
     return panels.find((item: any) => item.element === element).engine.latestBar.time * 1000;
   });
-  await panel.getByLabel('Timeframe', { exact: true }).selectOption('1m');
+  await selectChartInterval(panel,'1m');
   await addIndicator(panel, 'Net Longs & Shorts');
   const row = panel.locator(`.active-indicator[data-definition-id="${POSITIONING_ID}"]`);
   const sources = panel.getByRole('group', { name: 'Net Longs & Shorts sources', exact: true });
