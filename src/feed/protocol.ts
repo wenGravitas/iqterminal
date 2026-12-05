@@ -130,8 +130,11 @@ export function footprintTicksForPrice(rowPrice: number, tickSize: number): numb
   const tolerance = Math.min(1e-7, Math.max(1, Math.abs(count)) * Number.EPSILON * 8);
   return Number.isSafeInteger(nearest) && nearest > 0 && Math.abs(count - nearest) <= tolerance ? nearest : null;
 }
-export const footprintKeyOf = (series: Series, rowPrice: number) =>
-  `${instrumentKey(series)}:${instrumentOf(series).native}:footprint:${aggregationKey(seriesAggregation(series))===aggregationKey(legacyAggregation(series.interval))?series.interval:aggregationKey(seriesAggregation(series))}:p${canonicalFootprintRowPrice(rowPrice)}`;
+export const footprintKeyOf = (series: Series, rowPrice: number) => {
+ const key=aggregationKey(seriesAggregation(series));
+ const native=intervals.find(interval=>aggregationKey(legacyAggregation(interval))===key);
+ return `${instrumentKey(series)}:${instrumentOf(series).native}:footprint:${native??key}:p${canonicalFootprintRowPrice(rowPrice)}`;
+};
 /** Stable semantic identity shared by direct, durable and prepared aggTrade summaries. */
 export const footprintAnalysisSourceKey = (market: Market, interval: Interval) =>
   `binance:${market}:BTCUSDT:aggregate-trade:${interval}`;

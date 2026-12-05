@@ -8,7 +8,7 @@ import { AlertsChartBridge } from './alerts/chart-bridge';
 import type { AlertsController } from './alerts/controller';
 import { alertInstrumentFromSeries } from './alerts/view-model';
 import { keyOf } from './feed/protocol';
-import { localIndicatorTemplates, indicatorPreset, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
+import { localIndicatorTemplates, indicatorPreset, indicatorCollectionSeries, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
 import { effectiveIndicator, indicatorTimeframeAllowed } from './indicators/model';
 import type { ChartSettingsDialog } from './settings/dialog';
 import type { SettingsImpact, SettingsValues } from './settings/schema';
@@ -202,7 +202,7 @@ export interface FootprintViewOptions {
 export interface PanelConfig extends CanonicalSeries { indicatorPaneLayout?: IndicatorPaneLayout[]; historyViewport?:{from:number;to:number}; candleElapsedTimer: boolean; tradingOverlay: boolean; floatingDrawingToolbar: FloatingDrawingToolbarSettings; paneOrder?: string[]; composition: IndicatorCompositionState; indicatorVersion: number; indicators: IndicatorInstance[]; basePriceVisible: boolean; type: 'candle' | 'footprint'; grid: boolean; wheelMode: 'tradingview' | 'both-axes'; drawingMagnet: MagnetMode; rowPrice: number; footprintUnits: FootprintUnits; footprint: FootprintViewOptions; heatmap: HeatmapSettings; studies: StudyPin[] }
 function legacyConfig(value: unknown) {
   const source = value && typeof value === 'object' ? value as Record<string, unknown> : {};
-  const series = canonicalSeries(value) ?? { venue: 'binance' as const, market: 'perpetual' as const, interval: '1m' as const };
+  const series = canonicalSeries(value) ?? canonicalSeries({...source,aggregation:undefined}) ?? { venue: 'binance' as const, market: 'perpetual' as const, interval: '1m' as const };
   const savedFootprint = source.footprint && typeof source.footprint === 'object' ? source.footprint as Record<string, unknown> : {};
   const footprint: FootprintViewOptions = {
     displayMode: savedFootprint.displayMode === 'delta' || savedFootprint.displayMode === 'volume' ? savedFootprint.displayMode : 'bidask',
@@ -224,7 +224,7 @@ function legacyConfig(value: unknown) {
       : legacyRowPrice(source.rowTicks);
   const drawingMagnet: MagnetMode = source.drawingMagnet === 'off' || source.drawingMagnet === 'strong' ? source.drawingMagnet : 'weak';
   const wantsFootprint = source.type === 'footprint' && supportsFootprint(series);
-  return { ...series, type: wantsFootprint ? 'footprint' as const : 'candle' as const, rowPrice,
+  return { ...series, aggregation:series.aggregation, type: wantsFootprint ? 'footprint' as const : 'candle' as const, rowPrice,
     candleElapsedTimer: source.candleElapsedTimer !== false,
     tradingOverlay: source.tradingOverlay === true && instrumentKey(series) === 'hyperliquid:perpetual',
     grid: typeof source.grid === 'boolean' ? source.grid : true,
@@ -2836,7 +2836,7 @@ export class CandlePanel implements IContentRenderer {
     const ids = new Set(indicators.map(i => i.instanceId));
     return structuredClone({ indicators, quantityUnits: this.selection.footprintUnits, paneLayout: this.captureIndicatorPaneLayout().map(p => ({ ...p, members: p.members.filter(id => id === '@price' || ids.has(id)) })).filter(p => p.members.length), composition: validateComposition(this.selection.composition, [...ids]), paneOrder: (this.selection.paneOrder ?? []).filter(id => id === '@price' || ids.has(id)),
       ...(options.market ? { market: { venue: this.selection.venue, market: this.selection.market, interval: this.selection.interval, ...(this.selection.instrument ? { instrument: this.selection.instrument } : {}) } } : {}),
-      ...(options.interval ? { interval: this.selection.interval } : {}), ...(options.chartType ? { chartType: this.selection.type } : {}) });
+      ...(options.interval ? { interval: this.selection.interval, aggregation:this.selection.aggregation } : {}), ...(options.chartType ? { chartType: this.selection.type } : {}) });
   }
 
   private async openIndicatorTemplates() {
@@ -2845,7 +2845,7 @@ export class CandlePanel implements IContentRenderer {
     if (this.dead) return;
     const apply = async (record: import('./indicators/templates').IndicatorTemplateRecord) => {
       if (!record.collection) throw Error('This record is not an indicator collection.');
-      const changes = [record.collection.market ? 'market and venue' : '', record.collection.interval ? 'timeframe' : '', record.collection.chartType ? 'chart type' : ''].filter(Boolean);
+      const changes = [record.collection.market ? 'market and venue' : '', record.collection.interval||record.collection.aggregation ? 'interval' : '', record.collection.chartType ? 'chart type' : ''].filter(Boolean);
       if (changes.length && !window.confirm(`Apply “${record.name}”? This replaces the indicators and changes ${changes.join(', ')} on this chart.`)) return;
       await this.applyIndicatorTemplate(record.collection);
     };
@@ -2898,7 +2898,7 @@ export class CandlePanel implements IContentRenderer {
       const old = this.selection.indicators, previousContext = keyOf(this.selection);
       const footprint = this.selection.indicators.filter(i => i.definitionId === FOOTPRINT_ID).map(i => collection.quantityUnits ? { ...i, settings: { ...i.settings, units: collection.quantityUnits } } : i);
       const indicators = collection.chartType ? collection.indicators : [...collection.indicators.filter(i => i.definitionId !== FOOTPRINT_ID), ...footprint];
-      const market = collection.market ? { ...collection.market, interval: collection.interval ?? this.selection.interval } : { interval: collection.interval ?? this.selection.interval };
+      const market = indicatorCollectionSeries(collection,this.selection);
       const next = config({ ...this.selection, ...market, footprintUnits: collection.quantityUnits ?? this.selection.footprintUnits, indicators, indicatorPaneLayout: collection.paneLayout, composition: collection.composition, paneOrder: collection.paneOrder, ...(collection.chartType ? { type: collection.chartType } : {}) }, true);
       if (collection.chartType === 'footprint' && next.type !== 'footprint') throw Error('Saved Footprint configuration is not supported by the target market.');
       const context = numericOutputContextId(next), units = chartFollowingOutputUnits(next.indicators,next);

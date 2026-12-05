@@ -1,4 +1,5 @@
 import { indicatorPreset, presetKey, type IndicatorPreset, type IndicatorCollection, type IndicatorTemplateRecord, type IndicatorTemplateRepository } from '../indicators/templates';
+import {aggregationLabel} from '../aggregation/spec';
 import type { IndicatorInstance } from '../indicators/model';
 import type { SettingsAction } from './dialog';
 import type { SettingsValues } from './schema';
@@ -36,7 +37,7 @@ export function openTemplateManager(parent: HTMLElement, repository: IndicatorTe
     for (const record of records) {
       const row = document.createElement('section'); row.className = 'indicator-template-row';
       const name = document.createElement('strong'); name.textContent = record.name;
-      const info = document.createElement('small'); info.textContent = record.collection ? `${record.collection.indicators.length} indicators${record.collection.market ? ' · remembers market' : ''}${record.collection.interval ? ' · ' + record.collection.interval : ''}${record.collection.chartType ? ' · ' + record.collection.chartType : ''}` : `${record.preset!.definitionId} · settings v${record.preset!.settingsVersion}${record.preset!.revisionId ? ' · pinned revision ' + record.preset!.revisionId : ''}`;
+      const info = document.createElement('small'); info.textContent = record.collection ? `${record.collection.indicators.length} indicators${record.collection.market ? ' · remembers market' : ''}${record.collection.aggregation ? ' · '+aggregationLabel(record.collection.aggregation) : record.collection.interval ? ' · ' + record.collection.interval : ''}${record.collection.chartType ? ' · ' + record.collection.chartType : ''}` : `${record.preset!.definitionId} · settings v${record.preset!.settingsVersion}${record.preset!.revisionId ? ' · pinned revision ' + record.preset!.revisionId : ''}`;
       const actions = document.createElement('div'); actions.className = 'indicator-template-actions';
       if (options.apply) actions.append(button('Apply', async () => { await options.apply!(record); dialog.close(); }));
       actions.append(button(record.favorite ? 'Unfavourite' : 'Favourite', () => { repository.edit(record.id,{favorite:!record.favorite}); }), button('Rename', () => { const name = window.prompt('Template name',record.name); if (name?.trim()) repository.edit(record.id,{name:name.trim()}); }), button('Duplicate', () => { repository.edit(record.id,'duplicate'); }), button('Update', () => { if (window.confirm(`Replace “${record.name}” with the current configuration?`)) repository.save(record.name,options.current(record),record.id); }), button('Delete', () => { if (window.confirm(`Delete “${record.name}”?`)) repository.edit(record.id,'delete'); }));

@@ -2,6 +2,15 @@ import { expect, it } from 'vitest';
 import { config } from '../src/panel';
 import { DEFAULT_FOOTPRINT_TOTALS_SETTINGS, FOOTPRINT_TOTALS_ID, footprintTotalsSettings, NATIVE_DEFINITIONS } from '../src/indicators/model';
 
+it('retains versioned aggregation independently of display and price grouping and removes invalid saved specs',()=>{
+ const aggregation={version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'ticks'} as const;
+ const source={venue:'binance',interval:'5m',type:'footprint',rowPrice:25,aggregation};
+ const restored=config(JSON.parse(JSON.stringify(source)));
+ expect(restored).toMatchObject(source);expect(config({...restored,type:'candle',rowPrice:50}).aggregation).toEqual(aggregation);
+ expect(config({venue:'binance',interval:'4h',type:'candle'}).interval).toBe('4h');
+ expect(config({...source,aggregation:{...aggregation,version:2}})).toMatchObject({interval:'5m',aggregation:undefined});
+});
+
 it('migrates existing candle panels and enables native Footprint only on supported Binance markets', () => {
   const legacy = config({ venue: 'binance', interval: '1m', type: 'candle' });
   expect(legacy).toMatchObject({ venue: 'binance', market: 'perpetual', type: 'candle', rowPrice: 25 });

@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { restoreValue } from '../src/layout';
 
 describe('layout persistence', () => {
+  it('preserves valid versioned aggregation while rejecting unsupported saved versions',()=>{
+    const aggregation={version:1,kind:'time',period:7,unit:'minute'};
+    const layout={grid:{},panels:{'chart-aggregation':{id:'chart-aggregation',contentComponent:'candle',params:{venue:'binance',interval:'1m',type:'candle',aggregation}}}};
+    expect(restoreValue(JSON.stringify({version:12,layout}))).toEqual(layout);
+    aggregation.version=2;expect(restoreValue(JSON.stringify({version:12,layout}))).toBeNull();
+  });
   it('restores the installation Alerts widget without storing definitions or credentials in layout params', () => {
     const layout={grid:{},panels:{'global-alerts':{id:'global-alerts',contentComponent:'global-alerts',params:{}}}};
     expect(restoreValue(JSON.stringify({version:12,layout}))).toEqual(layout);

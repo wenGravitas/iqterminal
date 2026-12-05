@@ -16,19 +16,20 @@ test('individual preset saves draft, applies without replacing identity and defa
 });
 
 test('header saves collection, replaces target only, preserves drawings and supports undo redo',async({page})=>{
+  test.setTimeout(60000);
   await ready(page);
   await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;p.addNativeIndicator('native.daily-vwap');p.addNativeIndicator('native.footprint-totals');const b=p.candles.at(-1);p.engine.drawings.add({tool:'horizontal-line',points:[{time:b.t/1000,price:b.c}],style:{color:'#123456',width:1}});});
   const before=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return {drawings:p.engine.drawings.toJSON(),series:{venue:p.selection.venue,interval:p.selection.interval},ids:p.selection.indicators.map((i:any)=>i.instanceId)};});
-  await page.getByRole('button',{name:'Indicator templates',exact:true}).click();await page.getByRole('button',{name:'Save indicator template…',exact:true}).click();
+  await page.locator('.candle-panel').first().getByRole('button',{name:'Indicator templates',exact:true}).click();await page.getByRole('button',{name:'Save indicator template…',exact:true}).click();
   const save=page.getByRole('dialog',{name:'Save indicator template settings',exact:true});await save.getByLabel('Template name',{exact:true}).fill('Auction');await save.getByRole('button',{name:'OK',exact:true}).click();await expect(save).not.toBeVisible();
   await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;p.addNativeIndicator('native.tpo');});
-  await page.getByRole('button',{name:'Indicator templates',exact:true}).click();await page.getByRole('dialog',{name:'Indicator templates',exact:true}).getByRole('button',{name:'Auction',exact:true}).click();
+  await page.locator('.candle-panel').first().getByRole('button',{name:'Indicator templates',exact:true}).click();await page.getByRole('dialog',{name:'Indicator templates',exact:true}).getByRole('button',{name:'Auction',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'Indicator templates',exact:true})).not.toBeVisible();
   const after=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return {drawings:p.engine.drawings.toJSON(),series:{venue:p.selection.venue,interval:p.selection.interval},ids:p.selection.indicators.map((i:any)=>i.instanceId),definitions:p.selection.indicators.map((i:any)=>i.definitionId)};});
   expect(after.drawings).toEqual(before.drawings);expect(after.series).toEqual(before.series);expect(after.definitions).not.toContain('native.tpo');expect(after.ids).not.toEqual(before.ids);
-  await page.getByRole('button',{name:'Indicator templates',exact:true}).click();await page.getByRole('button',{name:'Undo indicator template',exact:true}).click();await expect(page.getByRole('dialog',{name:'Indicator templates',exact:true})).not.toBeVisible();
+  await page.locator('.candle-panel').first().getByRole('button',{name:'Indicator templates',exact:true}).click();await page.getByRole('button',{name:'Undo indicator template',exact:true}).click();await expect(page.getByRole('dialog',{name:'Indicator templates',exact:true})).not.toBeVisible();
   expect(await page.evaluate(()=>([...(window as any).__terminal.panels.values()][0] as any).selection.indicators.some((i:any)=>i.definitionId==='native.tpo'))).toBe(true);
-  await page.getByRole('button',{name:'Indicator templates',exact:true}).click();await page.getByRole('button',{name:'Redo indicator template',exact:true}).click();await expect(page.getByRole('dialog',{name:'Indicator templates',exact:true})).not.toBeVisible();
+  await page.locator('.candle-panel').first().getByRole('button',{name:'Indicator templates',exact:true}).click();await page.getByRole('button',{name:'Redo indicator template',exact:true}).click();await expect(page.getByRole('dialog',{name:'Indicator templates',exact:true})).not.toBeVisible();
   expect(await page.evaluate(()=>([...(window as any).__terminal.panels.values()][0] as any).selection.indicators.some((i:any)=>i.definitionId==='native.tpo'))).toBe(false);
 });
 

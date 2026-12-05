@@ -1,7 +1,8 @@
 import { MAX_STUDIES_PER_CHART } from '../scripts/host';
+import {aggregationSpec,type AggregationSpec} from '../aggregation/spec';
 import { nativeDefinition, validateInstances, studyPins, type IndicatorInstance } from './model';
 import { validateComposition, numericOutputId, numericOutputScaleId, compositionPaneId, compositionScaleId, type IndicatorCompositionState } from '../scripts/composition';
-import { canonicalSeries, chartIntervals, type CanonicalSeries, type Interval } from '../feed/protocol';
+import { canonicalSeries, intervals, type CanonicalSeries, type Interval } from '../feed/protocol';
 import { parseTimeframeVisibility } from '../settings/timeframe-visibility';
 import type { IQDrawingTemplateStorage } from '../chart/drawing-templates';
 
@@ -14,7 +15,14 @@ export interface IndicatorPaneLayout { members: string[]; weight: number; collap
 export interface IndicatorCollection {
   paneLayout?: IndicatorPaneLayout[]; quantityUnits?: 'btc' | 'usdt';
   indicators: IndicatorInstance[]; composition: IndicatorCompositionState; paneOrder: string[];
-  market?: CanonicalSeries; interval?: Interval; chartType?: 'candle' | 'footprint';
+  market?: CanonicalSeries; interval?: Interval; aggregation?:AggregationSpec; chartType?: 'candle' | 'footprint';
+}
+/** A market-only template retains the chart's aggregation. A legacy timeframe
+ * template replaces any custom aggregation with that saved fixed interval. */
+export function indicatorCollectionSeries(collection:IndicatorCollection,current:CanonicalSeries):CanonicalSeries {
+ const market=collection.market??current;
+ return {...market,instrument:market.instrument,interval:collection.interval??current.interval,
+  aggregation:collection.aggregation??(collection.interval?undefined:current.aggregation)};
 }
 export interface IndicatorTemplateRecord {
   id: string; name: string; favorite: boolean; revision: number; updatedAt: number;
@@ -103,10 +111,11 @@ export function parseIndicatorCollection(value: unknown): IndicatorCollection {
   }
   if (!Array.isArray(raw.paneOrder) || raw.paneOrder.length > 64 || raw.paneOrder.some((id: unknown) => typeof id !== 'string' || id.length > 160)) fail('Invalid pane order.');
   const market = raw.market === undefined ? undefined : canonicalSeries(raw.market) ?? fail('Unsupported saved market.');
-  if (raw.interval !== undefined && !chartIntervals.includes(raw.interval)) fail('Unsupported saved timeframe.');
+  if (raw.interval !== undefined && !intervals.includes(raw.interval)) fail('Unsupported saved timeframe.');
+  const aggregation=raw.aggregation===undefined?undefined:aggregationSpec(raw.aggregation);
   if (raw.chartType !== undefined && !['candle','footprint'].includes(raw.chartType)) fail('Unsupported chart type.');
   if (raw.quantityUnits !== undefined && raw.quantityUnits !== 'btc' && raw.quantityUnits !== 'usdt') fail('Unsupported quantity unit.');
-  return { indicators: instances, composition, ...(raw.quantityUnits ? { quantityUnits: raw.quantityUnits } : {}), paneLayout: parseIndicatorPaneLayout(raw.paneLayout, ids), paneOrder: [...raw.paneOrder], ...(market ? { market } : {}), ...(raw.interval ? { interval: raw.interval } : {}), ...(raw.chartType ? { chartType: raw.chartType } : {}) };
+  return { indicators: instances, composition, ...(raw.quantityUnits ? { quantityUnits: raw.quantityUnits } : {}), paneLayout: parseIndicatorPaneLayout(raw.paneLayout, ids), paneOrder: [...raw.paneOrder], ...(market ? { market } : {}), ...(raw.interval ? { interval: raw.interval } : {}), ...(aggregation?{aggregation}:{}), ...(raw.chartType ? { chartType: raw.chartType } : {}) };
 }
 export function orderIndicatorDependencies(instances: readonly IndicatorInstance[]): IndicatorInstance[] {
   const byId = new Map(instances.map(i => [i.instanceId, i])), visited = new Set<string>(), active = new Set<string>(), result: IndicatorInstance[] = [];

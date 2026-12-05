@@ -1,12 +1,25 @@
 import { DAILY_VWAP_ID } from '../src/indicators/daily-vwap';
 import { describe, expect, it } from 'vitest';
-import { IndicatorTemplateRepository, applyIndicatorPreset, indicatorPreset, parseIndicatorCollection, remapIndicatorCollection, parseIndicatorTemplateCatalog, assertCollectionCompatible } from '../src/indicators/templates';
+import { IndicatorTemplateRepository, applyIndicatorPreset, indicatorPreset, indicatorCollectionSeries, parseIndicatorCollection, remapIndicatorCollection, parseIndicatorTemplateCatalog, assertCollectionCompatible } from '../src/indicators/templates';
 import { nativeInstance, COMPOSITION_SMA_ID } from '../src/indicators/model';
 import { migrateComposition, numericOutputId, numericOutputSchemaId } from '../src/scripts/composition';
 const provider = () => nativeInstance(DAILY_VWAP_ID, { color: '#abcdef' });
 function collection() { const i = provider(); return { indicators: [i], composition: migrateComposition(undefined, [i]), paneOrder: [] }; }
 const storage = () => { let value: string | null = null; return { read: () => value, write: (v: string) => { value = v; } }; };
 describe('indicator presets and collections', () => {
+  it('round-trips actual aggregation settings and retains legacy timeframe semantics',()=>{
+    const aggregation={version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'ticks'} as const;
+    const store=storage(),repo=new IndicatorTemplateRepository(store,()=> 'aggregation-template');
+    repo.save('Reversal',{collection:{...collection(),interval:'1m',aggregation,chartType:'footprint'}});
+    const saved=new IndicatorTemplateRepository(store).load().records[0]!.collection!;
+    expect(saved.aggregation).toEqual(aggregation);expect(remapIndicatorCollection(saved).aggregation).toEqual(aggregation);
+    const current={venue:'binance',market:'perpetual',interval:'5m',aggregation} as const;
+    expect(indicatorCollectionSeries(saved,current)).toMatchObject({interval:'1m',aggregation});
+    expect(indicatorCollectionSeries({...collection(),interval:'30m'},current)).toMatchObject({interval:'30m',aggregation:undefined});
+    expect(indicatorCollectionSeries({...collection(),market:{venue:'hyperliquid',market:'perpetual',interval:'1h'}},current)).toMatchObject({venue:'hyperliquid',interval:'5m',aggregation,instrument:undefined});
+    expect(()=>parseIndicatorCollection({...collection(),aggregation:{...aggregation,version:99}})).toThrow(/version/);
+    expect(parseIndicatorCollection({...collection(),interval:'1d'}).interval).toBe('1d');
+  });
   it('persists defaults, copies independently and preserves target identity', () => {
     const store = storage(), repo = new IndicatorTemplateRepository(store, () => 'one');
     const instance = provider(), preset = indicatorPreset(instance), id = repo.save('My VWAP', { preset }); repo.setDefault(instance.definitionId, id);

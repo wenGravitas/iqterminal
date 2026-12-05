@@ -11,6 +11,7 @@ it('preserves versioned aggregation specs across canonicalization and semantic i
  expect(keyOf(series)).toBe(keyOf({...series,interval:'5m'}));expect(keyOf({...series,aggregation:legacyAggregation('8m')})).not.toBe(keyOf(series));
  expect(keyOf({...series,aggregation:legacyAggregation('60m')})).toBe(keyOf({venue:'binance',interval:'1h'}));
  expect(footprintKeyOf(series,25)).not.toBe(footprintKeyOf({...series,aggregation:undefined},25));
+ expect(footprintKeyOf({...series,aggregation:legacyAggregation('60m')},25)).toBe(footprintKeyOf({venue:'binance',interval:'1h'},25));
  expect(canonicalSeries({...series,aggregation:{version:2,kind:'time',period:7,unit:'minute'}})).toBeNull();
 });
 it('shares a native source for equivalent derived requests and never leaks internal recipients',()=>{
