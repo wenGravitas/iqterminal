@@ -61,6 +61,7 @@ test('5m lookback warmup covers more than four hours in lower-priority summary-o
  const candidateFrom=epoch+25*3_600_000,analysisFrom=candidateFrom-51*step;
  const calls:Array<{from:number;to:number;known:string}> = [],cache=new Cache(),published:any[]=[];
  const request:any=async(url:string)=>{
+  if(new URL(url,'http://localhost').pathname.endsWith('/footprints-batch')) return new Response('',{status:404});
   const query=new URL(url,'http://localhost').searchParams,from=Number(query.get('from')),to=Number(query.get('to'));
   calls.push({from,to,known:query.get('known')??''});
   const tiles=[];
@@ -74,12 +75,13 @@ test('5m lookback warmup covers more than four hours in lower-priority summary-o
  const client=new PreparedFootprints(request,cache);
  await client.load(visibleFrom,visibleTo,'5m',25,new AbortController().signal,
   (bars,complete,validated,analysis)=>published.push({bars,complete,validated,analysis}),'perpetual',analysisFrom);
- expect(calls).toEqual([
-  {from:visibleFrom,to:visibleTo,known:''},
-  {from:analysisFrom,to:analysisFrom+4*3_600_000,known:''},
-  {from:analysisFrom+4*3_600_000,to:visibleFrom,known:''},
- ]);
- expect(calls.every(call=>call.to-call.from<=14_400_000)).toBe(true);
+ expect(calls.every(call=>call.to-call.from<=3_600_000)).toBe(true);
+ const visibleCalls=calls.filter(call=>call.from>=visibleFrom).sort((a,b)=>a.from-b.from);
+ expect(visibleCalls).toHaveLength(4);
+ expect(visibleCalls[0]!.from).toBe(visibleFrom);expect(visibleCalls.at(-1)!.to).toBe(visibleTo);
+ const warmup=calls.filter(call=>call.from<visibleFrom);
+ expect(warmup[0]!.from).toBe(analysisFrom);expect(warmup.at(-1)!.to).toBe(visibleFrom);
+ for(let i=1;i<warmup.length;i++) expect(warmup[i]!.from).toBe(warmup[i-1]!.to);
  expect(published.at(-1).analysis.summaries).toHaveLength(111);
  expect(Math.min(...published.at(-1).analysis.summaries.map((summary:any)=>summary.time))).toBe(analysisFrom/1000);
  expect(published.at(-1).analysis.summaries.find((summary:any)=>summary.time===analysisFrom/1000)).toMatchObject({revisionSource:'prepared-content-hash',coverageEvidence:{validated:true}});

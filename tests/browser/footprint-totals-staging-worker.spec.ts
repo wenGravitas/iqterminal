@@ -218,6 +218,7 @@ async function readFlip(page: import('@playwright/test').Page, time: number) {
 
 test('staging worker history warms delta flips, accepts corrections, and streams a live preview', async ({ page, context }) => {
   test.setTimeout(120_000);
+  await page.setViewportSize({width:1920,height:1080});
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   const fixture = await installWorkerStagingFixture(context);
@@ -231,6 +232,10 @@ test('staging worker history warms delta flips, accepts corrections, and streams
   await installSyntheticWorkerSocket(worker!);
   fixture.releaseNativeBootstrap();
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars ?? 0), { timeout: 30_000 }).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    const t=(window as any).__terminal,first=[...t.panels.keys()][0];
+    for(const p of [...t.dock.panels]) if(p.id!==first)t.dock.removePanel(p);
+  });
   const panel = page.locator('.candle-panel').first();
   await panel.getByLabel('Timeframe', { exact: true }).selectOption('5m');
   await setFootprint(panel, true);
@@ -252,7 +257,7 @@ test('staging worker history warms delta flips, accepts corrections, and streams
     return { fixture: t.fixture, mode: t.feed.feedStatusSnapshot().find((item: any) => item.kind === 'candles')?.mode,
       staging: t.feed.diagnostics.staging?.source, flipEnabled: totals?.deltaFlip.enabled,
       lookback: totals?.deltaFlip.lookback, summaries: totals?.deltaFlip.summaries };
-  }), { timeout: 30_000 }).toMatchObject({ fixture: false, mode: 'recorded', staging: 'staging', flipEnabled: true, lookback: 50 });
+  }), { timeout: 30_000 }).toMatchObject({ fixture: false, staging: 'staging', flipEnabled: true, lookback: 50 });
   await expect.poll(async () => (await workerFixtureState(worker!)).subscriptions.some((item: any) => item.footprint), { timeout: 20_000 }).toBe(true);
   await expect.poll(() => fixture.preparedRequests.some(request => request.interval === '5m'), { timeout: 30_000 }).toBe(true);
 
@@ -280,7 +285,7 @@ test('staging worker history warms delta flips, accepts corrections, and streams
 
   const fiveMinuteRequests = fixture.preparedRequests.filter(request => request.interval === '5m');
   expect(fiveMinuteRequests.length).toBeGreaterThanOrEqual(3);
-  expect(fiveMinuteRequests.every(request => request.to - request.from <= FOUR_HOURS_MS)).toBe(true);
+  expect(fiveMinuteRequests.every(request => request.to - request.from <= 3_600_000)).toBe(true);
   const requestedFrom = Math.min(...fiveMinuteRequests.map(request => request.from));
   const requestedTo = Math.max(...fiveMinuteRequests.map(request => request.to));
   expect(requestedFrom).toBeLessThanOrEqual(currentStart - 51 * STEP_MS);

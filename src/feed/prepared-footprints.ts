@@ -312,7 +312,10 @@ function chunkRange(from: number, to: number, priority: number, step: number) {
   // The prepared-history endpoint caps every footprint request at four hours.
   // A 5m lookback still takes multiple lower-priority requests (50 bars alone
   // exceed that cap); never widen a page to fit an arbitrary candle count.
-  const span = 14_400_000;
+  // Five-minute aggregation can exceed the server's bounded raw-read budget
+  // over four hours during active sessions. Page the same full reference window
+  // in one-hour commands; do not shorten or rebase the strength history.
+  const span = step === 300_000 ? 3_600_000 : 14_400_000;
   for (let start = from; start < to; start += span) chunks.push({ from: start, to: Math.min(to, start + span), priority });
   return chunks;
 }
