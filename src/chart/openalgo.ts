@@ -107,6 +107,7 @@ export class OpenAlgoCandleChart {
   private dailyVwapInterval = 60;
   private netPositioningPanes = new Map<string, { series: SeriesApi; primitive: NetPositioningPane; paneIndex: number; cumulativeLayout?: boolean }>();
   onNetPositioningVenueToggle?: (id: string, venue: NetPositioningVenue) => void;
+  private netPositioningAxes = new Map<string, HTMLElement>();
   private netPositioningLegends = new Map<string, { element: HTMLElement; abort: AbortController; venuesKey: string }>();
   private footprintTotalsPanes = new Map<string, { series: SeriesApi; primitive: FootprintTotalsPane; paneIndex: number; autoHeight: number; autoWeight: number | null }>();
   private footprintAnalysisSummaries: readonly FootprintAnalysisSummary[] = [];
@@ -431,6 +432,28 @@ export class OpenAlgoCandleChart {
       });
       series.setData([]);
       this.chart.addPrimitive(primitive, paneIndex);
+      const axisLabels = document.createElement('div');
+      axisLabels.className = 'net-positioning-axis';
+      axisLabels.style.cssText = 'position:absolute;pointer-events:none;overflow:hidden;z-index:2;font:11px ui-monospace,SFMono-Regular,Menlo,monospace';
+      this.netPositioningAxes.set(id, axisLabels);
+      let axisKey = '';
+      primitive.onAxisLabels = (labels, color) => {
+        const current = this.netPositioningPanes.get(id);
+        if (!current) return;
+        const pane = this.chart.panes()[current.paneIndex], plot = this.chart.plotRect(current.paneIndex);
+        if (!pane || !plot) { axisLabels.hidden = true; return; }
+        if (axisLabels.parentElement !== pane.element) pane.element.append(axisLabels);
+        const width = Math.max(0, pane.element.clientWidth - plot.left - plot.width);
+        const key = JSON.stringify([labels,color,plot.left,plot.top,plot.width,plot.height,width]);
+        if (axisKey === key) return;
+        axisKey = key; axisLabels.hidden = !labels.length;
+        Object.assign(axisLabels.style, {left:`${plot.left+plot.width}px`,top:`0px`,width:`${width}px`,height:`${plot.height}px`,color});
+        axisLabels.replaceChildren(...labels.map(label => {
+          const tick = document.createElement('span'); tick.textContent = label.text;
+          tick.style.cssText = `position:absolute;left:5px;right:2px;top:${label.y-9}px;line-height:12px;white-space:nowrap;overflow:hidden`;
+          return tick;
+        }));
+      };
       view = { series, primitive, paneIndex };
       this.netPositioningPanes.set(id, view);
       primitive.setHostSnapshot(this.candlesFromSeries());
@@ -558,6 +581,7 @@ export class OpenAlgoCandleChart {
   }
 
   removeNetPositioningPane(id: string) {
+    this.netPositioningAxes.get(id)?.remove(); this.netPositioningAxes.delete(id);
     const view = this.netPositioningPanes.get(id); if (!view) return;
     this.netPositioningPanes.delete(id);
     // Removing the series and primitive leaves their explicitly created pane

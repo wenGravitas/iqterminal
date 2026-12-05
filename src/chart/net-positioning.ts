@@ -57,6 +57,7 @@ export class NetPositioningPane implements IPrimitive {
   private method: NetPositioningMethod = 'price-oi';
   private venues: NetPositioningVenue[] = ['binance'];
   private display: NetPositioningDisplay = 'stacked';
+  onAxisLabels?: (labels: readonly {text:string;y:number}[], color:string) => void;
   private labels: NetPositioningLabels = 'auto';
   private cumulative = false;
   private cumulativeCache?: Record<NetPositioningSide,Map<number,ReturnType<typeof cumulativePositioning>[number]>>;
@@ -290,13 +291,16 @@ export class NetPositioningPane implements IPrimitive {
     const from=Math.max(0,Math.floor(range.from)-1),to=Math.min(axis?axis.baseIndex+1:this.hostTimes.length,Math.ceil(range.to)+1);
     const bands=netPositioningBands(rc.plotHeight,this.showLongs,this.showShorts,this.reverseOrder,PANE_HEADER_HEIGHT+(this.error?18:3),3);
     this.renderedBands=bands;
-    const axisWidth=Math.min(76,rc.plotWidth*.22),width=rc.plotWidth-axisWidth;
+    const axisWidth=this.onAxisLabels ? 0 : Math.min(76,rc.plotWidth*.22),width=rc.plotWidth-axisWidth;
+    const axisLabels: {text:string;y:number}[] = [];
+
     const rows=this.cumulativeRows();
     ctx.save();ctx.font=`${11*d}px ui-monospace, SFMono-Regular, Menlo, monospace`;
     ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillStyle=rc.theme.axisText;ctx.globalAlpha=.7;
     const health=this.error;
     if(health)ctx.fillText(health,6*d,(PANE_HEADER_HEIGHT+11)*d,Math.max(0,width*d-12*d));
     if(!bands.length||!this.candles.size||!this.hostTimes.length||!this.venues.length){
+      this.onAxisLabels?.([],rc.theme.axisText);
       ctx.fillText(!bands.length?'Both sides are hidden in settings':!this.venues.length?'No venues selected':'Waiting for recorded source intervals · no values are filled or interpolated',6*d,(PANE_HEADER_HEIGHT+28)*d,Math.max(0,width*d-12*d));ctx.restore();return;
     }
     for(const band of bands){
@@ -323,7 +327,9 @@ export class NetPositioningPane implements IPrimitive {
         ctx.globalAlpha=.15;ctx.strokeStyle=rc.theme.axisText;ctx.lineWidth=d;
         ctx.beginPath();ctx.moveTo(0,Math.round(py*d)+.5);ctx.lineTo(rc.plotWidth*d,Math.round(py*d)+.5);ctx.stroke();
         ctx.globalAlpha=.8;ctx.fillStyle=rc.theme.axisText;ctx.textAlign='right';
-        ctx.fillText(v.toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<10?2:0}),(rc.plotWidth-4)*d,labelY*d,Math.max(0,(axisWidth-7)*d));
+        const text=v.toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<10?2:0});
+        if(this.onAxisLabels) axisLabels.push({text,y:labelY});
+        else ctx.fillText(text,(rc.plotWidth-4)*d,labelY*d,Math.max(0,(axisWidth-7)*d));
       }
       ctx.restore();
       const barRects:Array<{left:number;right:number;top:number;bottom:number}>=[],labels:Array<{text:string;x:number;y:number;left:number;right:number;top:number;bottom:number}>=[];
@@ -360,6 +366,7 @@ export class NetPositioningPane implements IPrimitive {
       ctx.globalAlpha=.3;ctx.strokeStyle=rc.theme.axisText;ctx.beginPath();ctx.moveTo(0,band.bottom*d);ctx.lineTo(rc.plotWidth*d,band.bottom*d);ctx.stroke();
     }
     ctx.restore();
+    this.onAxisLabels?.(axisLabels,rc.theme.axisText);
   }
 
   draw(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
@@ -369,6 +376,7 @@ export class NetPositioningPane implements IPrimitive {
     this.renderedBands = [];
     if (rc.plotWidth <= 0 || rc.plotHeight <= 0) return;
     if(this.cumulative){this.drawCumulative(ctx,rc);return;}
+    this.onAxisLabels?.([],rc.theme.axisText);
     const range = rc.timeScale.visibleRange();
     const from = Math.max(0, Math.floor(range.from) - 1);
     const axis = this.timeAxis ?? rc.dataLayer;
