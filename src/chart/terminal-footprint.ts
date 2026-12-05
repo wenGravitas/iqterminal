@@ -169,7 +169,7 @@ export class TerminalFootprint extends Footprint {
             // The native renderer starts each price row here. A zero side must
             // not borrow the preceding row's paint, even when rows share pixels.
             this.previousCellPaint = null; this.lastCellPaint = null;
-            value = `600 ${this.cellFontPx}px ${FOOTPRINT_FONT_FAMILY}`;
+            value = `400 ${this.cellFontPx}px ${FOOTPRINT_FONT_FAMILY}`;
           }
           return Reflect.set(target, key, value, target);
         },
@@ -540,6 +540,12 @@ function readableTextColor(color: string, backgrounds: readonly RgbColor[], glob
   const black = { r: 0, g: 0, b: 0, a: 1 }, white = { r: 255, g: 255, b: 255, a: 1 };
   const minimumContrast = (foreground: RgbColor) => backgrounds.length
     ? Math.min(...backgrounds.map(background => contrastRatio(foreground, background))) : 0;
+  // Prefer the terminal's quiet quantity ink before extreme black/white.
+  // Retain the same contrast floor on every surface crossed by a glyph.
+  for (const value of [184, 48]) {
+    const ink = { r: value, g: value, b: value, a: 1 };
+    if (minimumContrast(ink) >= 4.5) return { color: `rgb(${value}, ${value}, ${value})`, alpha: 1 };
+  }
   const whiteContrast = minimumContrast(white), blackContrast = minimumContrast(black);
   if (whiteContrast >= 4.5 || blackContrast >= 4.5) {
     return whiteContrast >= blackContrast

@@ -42,7 +42,7 @@ test('installed footprint draws larger fitted text and translucent cells without
   p.setBars([{ time: 0, delta: 32710, rowSize: 25, open: 100, high: 110, low: 100, close: 110, cells: [{ price: 112.5, bidVol: 3990, askVol: 36700 }] }]);
   const outlines: { width: number; color: string }[] = [];
   const fills: number[] = [], labels: { alpha: number; font: string; x: number; y: number; color: string }[] = [];
-  const canvas: any = { globalAlpha: 1, font: '', measureText(text: string) { return { width: text.length * parseFloat(this.font.replace('600 ', '')) * .6 }; },
+  const canvas: any = { globalAlpha: 1, font: '', measureText(text: string) { return { width: text.length * parseFloat(this.font.replace('400 ', '')) * .6 }; },
     save() {}, restore() {}, setLineDash() {}, stroke(path?: RecordedPath2D) { if (path) outlines.push({ width: this.lineWidth, color: this.strokeStyle }); },
     fill() { fills.push(this.globalAlpha); }, fillText(_text: string, x: number, y: number) { labels.push({ alpha: this.globalAlpha, font: this.font, x, y, color: this.fillStyle }); } };
   const ctx = new Proxy(canvas, { get: (target, key) => key in target ? target[key] : () => {} });
@@ -56,15 +56,15 @@ test('installed footprint draws larger fitted text and translucent cells without
   expect(fills).toEqual([.85, .85]);
   expect(outlines).toContainEqual({ width: 1, color: '#b5a0cd' });
   expect(p.cellFont).toBe(24);
-  expect(labels.some(l => l.font.startsWith('600 24px'))).toBe(true);
+  expect(labels.some(l => l.font.startsWith('400 24px'))).toBe(true);
   expect(labels.every(l => l.alpha === 1)).toBe(true);
-  expect(labels.filter(l => l.font.startsWith('600 ')).every(l => Number.isInteger(l.x) && Number.isInteger(l.y))).toBe(true);
-  expect(labels.filter(l => l.font.startsWith('600 ')).every(l => !l.color.startsWith('rgba('))).toBe(true);
+  expect(labels.filter(l => l.font.startsWith('400 ')).every(l => Number.isInteger(l.x) && Number.isInteger(l.y))).toBe(true);
+  expect(labels.filter(l => l.font.startsWith('400 ')).every(l => !l.color.startsWith('rgba('))).toBe(true);
   expect(labels.some(l => l.font.startsWith('8.5px'))).toBe(true);
   spacing = 80; p.setCellOpacity(.3); fills.length = 0; p.draw(ctx, rc);
   expect(p.cellFont).toBeGreaterThanOrEqual(9); expect(p.cellFont).toBeLessThan(24); expect(fills).toEqual([.3, .3]);
   spacing = 200; dpr = 2; labels.length = 0; p.draw(ctx, rc);
-  expect(labels.some(l => l.font.startsWith(`600 ${p.cellFont*2}px`)), `cellFont=${p.cellFont}; styleFont=${p.options().font}; fonts=${labels.map(l => l.font).join('|')}`).toBe(true);
+  expect(labels.some(l => l.font.startsWith(`400 ${p.cellFont*2}px`)), `cellFont=${p.cellFont}; styleFont=${p.options().font}; fonts=${labels.map(l => l.font).join('|')}`).toBe(true);
 });
 
 for (const theme of [
@@ -227,7 +227,7 @@ for (const dpr of [1, 2]) test(`partial profile bars use a thin keyline that res
   const labels: string[] = [], profileFillAlphas: number[] = [];
   const canvas: any = { globalAlpha: 1, font: '', fillStyle: '', strokeStyle: '#345678', lineWidth: 3, lineJoin: 'bevel', textAlign: 'center',
     shadowBlur: 4, shadowColor: '#ff0000', shadowOffsetX: 2, shadowOffsetY: 3, dash: [2, 6], stack: [] as any[],
-    measureText(text: string) { return { width: text.length * parseFloat(this.font.match(/600 ([\d.]+)px/)?.[1] ?? '20') * .6 }; },
+    measureText(text: string) { return { width: text.length * parseFloat(this.font.match(/400 ([\d.]+)px/)?.[1] ?? '20') * .6 }; },
     save() { this.stack.push({ strokeStyle: this.strokeStyle, lineWidth: this.lineWidth, lineJoin: this.lineJoin, dash: [...this.dash],
       shadowBlur: this.shadowBlur, shadowColor: this.shadowColor, shadowOffsetX: this.shadowOffsetX, shadowOffsetY: this.shadowOffsetY }); },
     restore() { Object.assign(this, this.stack.pop()); },
@@ -302,7 +302,7 @@ for (const dpr of [1, 2]) {
     const guides: { color: string; width: number }[] = [], outlines: { path: RecordedPath2D; color: string; width: number; dash: number[] }[] = [];
     let dash: number[] = [];
     const canvas: any = { globalAlpha: 1, font: '', strokeStyle: '', fillStyle: '', lineWidth: 1,
-      measureText(value: string) { return { width: value.length * parseFloat(this.font.replace('600 ', '')) * .6 }; },
+      measureText(value: string) { return { width: value.length * parseFloat(this.font.replace('400 ', '')) * .6 }; },
       save() {}, restore() {}, beginPath() {}, fill() {},
       roundRect(...args: number[]) { rects.push(args); }, fillRect(...args: number[]) { candles.push(args); },
       fillText(_value: string, x: number, y: number) { text.push({ font: this.font, x, y }); },
@@ -323,10 +323,10 @@ for (const dpr of [1, 2]) {
     const offset = dpr === 1 ? .5 : 0;
     expect(rects.length).toBeGreaterThan(0);
     expect(rects.every(([x, y, width, height]) => [x, y, width, height].every(Number.isInteger))).toBe(true);
-    const cellLabels = text.filter(label => label.font.startsWith('600 '));
+    const cellLabels = text.filter(label => label.font.startsWith('400 '));
     expect(cellLabels.length).toBeGreaterThan(0);
     expect(cellLabels.every(label => Number.isInteger(label.x) && Number.isInteger(label.y))).toBe(true);
-    expect(cellLabels.every(({ font }) => Number.isInteger(Number(font.match(/^600 ([\d.]+)px/)?.[1])))).toBe(true);
+    expect(cellLabels.every(({ font }) => Number.isInteger(Number(font.match(/^400 ([\d.]+)px/)?.[1])))).toBe(true);
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.flat().every(value => Number.isInteger(value - offset))).toBe(true);
     expect(guides).toContainEqual({ color: '#795a96', width: dpr });
@@ -591,7 +591,7 @@ test('large profile labels do not erase a smaller proportional bid bar', () => {
   const p = new TerminalFootprint({ ...DEFAULT_FOOTPRINT_OPTIONS, font: 9, cellStyle: 'profile', displayMode: 'bidask', showCandle: true, showPoc: false, statsRows: [], tableRows: [] });
   p.setBars([{ time: 0, rowSize: 25, delta: 4.29, open: 100, high: 115, low: 100, close: 115, cells: [{ price: 112.5, bidVol: 4.07, askVol: 8.36 }] }]);
   const profiles:number[][]=[], rectangles:{color:string;args:number[]}[]=[], labels:string[]=[];
-  const canvas:any={globalAlpha:1,font:'',measureText(text:string){return{width:text.length*parseFloat(this.font.replace('600 ',''))*.6};},roundRect:(...args:number[])=>profiles.push(args),fillRect(...args:number[]){rectangles.push({color:this.fillStyle,args});},fillText(text:string){labels.push(text);} };
+  const canvas:any={globalAlpha:1,font:'',measureText(text:string){return{width:text.length*parseFloat(this.font.replace('400 ',''))*.6};},roundRect:(...args:number[])=>profiles.push(args),fillRect(...args:number[]){rectangles.push({color:this.fillStyle,args});},fillText(text:string){labels.push(text);} };
   const ctx=new Proxy(canvas,{get:(t,key)=>key in t?t[key]:()=>{}});
   const rc:any={dpr:1,plotWidth:400,plotHeight:400,theme:{background:'#090909',axisText:'#cccccc',upColor:'#58a65c',downColor:'#ad5858'},timeScale:{barSpacing:160,visibleRange:()=>({from:0,to:1}),indexToX:()=>150},priceScale:{priceRange:()=>({min:75,max:150}),priceToY:(v:number)=>600-v*4},dataLayer:{timeToIndex:()=>0}};
   p.draw(ctx,rc);
