@@ -88,7 +88,7 @@ export class FootprintTotalsPane implements IPrimitive {
         ctx.setLineDash(cell.flip.lifecycle === 'live' ? [3 * dpr, 2 * dpr] : []);
         const strength = cell.flip.strengthBand === 'small' ? .7 : 1;
         const bounds = totalsCellBounds(cell.left, cell.top, cell.width, cell.height, dpr);
-        const lineWidth = deltaFlipLineWidth(cell.width, cell.flip, dpr);
+        const lineWidth = deltaFlipLineWidth(cell.width, dpr);
         ctx.lineWidth = lineWidth; ctx.globalAlpha = (.2 + .38 * pulse) * strength;
         const inset = lineWidth / 2;
         ctx.strokeRect(bounds.left + inset, bounds.top + inset, Math.max(0, bounds.width - lineWidth), Math.max(0, bounds.height - lineWidth));
@@ -326,8 +326,9 @@ function totalsCellBounds(left:number, top:number, width:number, height:number, 
   const x=Math.round(left), y=Math.round(top+dpr);
   return {left:x,top:y,width:Math.max(0,Math.round(left+width-dpr)-x),height:Math.max(0,Math.round(top+height)-y)};
 }
-function deltaFlipLineWidth(slot:number,flip:Extract<DeltaFlipAssessment,{kind:'flip'}>,dpr:number) {
-  return Math.max(1,Math.floor(Math.min((flip.strengthBand==='strong'?2:1)*dpr,Math.max(1,slot*.24))));
+function deltaFlipLineWidth(slot:number,dpr:number) {
+  // Keep every grade on the same row outline; intensity carries strength.
+  return Math.max(1,Math.round(Math.min(dpr,Math.max(1,slot*.24))));
 }
 
 function drawDeltaFlipOutline(
@@ -346,7 +347,7 @@ function drawDeltaFlipOutline(
   const base = flip.direction === 'positive' ? buy : sell;
   ctx.save();
   ctx.strokeStyle = blendFootprintTotalsColor(background, base, flip.strengthBand === 'small' ? .48 : flip.strengthBand === 'medium' ? .82 : 1);
-  ctx.lineWidth = deltaFlipLineWidth(slot, flip, dpr);
+  ctx.lineWidth = deltaFlipLineWidth(slot, dpr);
   ctx.setLineDash(flip.lifecycle === 'live' ? [3 * dpr, 2 * dpr] : []);
   const inset = ctx.lineWidth / 2;
   const bounds = totalsCellBounds(left, top, slot, height, dpr);
