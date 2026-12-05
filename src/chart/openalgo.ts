@@ -1174,7 +1174,13 @@ export class OpenAlgoCandleChart {
   }
 
   resetView() {
-    if (this.mode === 'footprint') this.focusFootprintLatest();
+    if (this.mode === 'footprint') {
+      const spacing = this.chart.timeScale.barSpacing;
+      this.chart.resetScale();
+      // Returning to live is navigation; retain the user's footprint zoom.
+      this.chart.timeScale.setBarSpacing(Number.isFinite(spacing) && spacing > 0 ? spacing : 112);
+      this.applyPresentRightGutter();
+    }
     else { this.chart.resetScale(); this.applyPresentRightGutter(); }
   }
 

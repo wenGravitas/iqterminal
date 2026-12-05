@@ -14,10 +14,18 @@ test('Return to Present leaves a 112px candle gutter after resetting the chart',
 });
 
 test('Return to Present keeps the readable footprint spacing and matching gutter',()=>{
- const{engine,timeScale}=harness('footprint');engine.resetView();
+ const{engine,timeScale}=harness('footprint');timeScale.spacing=112;engine.resetView();
  expect(timeScale.barSpacing).toBe(112);expect(timeScale.offset*timeScale.barSpacing).toBeCloseTo(112,8);
 });
 
 test.each(['candle','footprint'] as const)('Return to Present keeps the latest %s inside a narrow plot',mode=>{
  const {engine,timeScale}=harness(mode,86.328125);engine.resetView();const gutter=timeScale.offset*timeScale.barSpacing;expect(gutter).toBeLessThan(timeScale.width/2);expect(timeScale.width-gutter).toBeGreaterThan(timeScale.width/2);
+});
+
+test.each([64, 180, 280])('Return to Present preserves footprint spacing %s across a scale reset', spacing => {
+ const {engine,timeScale}=harness('footprint');timeScale.spacing=spacing;
+ engine.chart.resetScale=()=>{timeScale.spacing=7;timeScale.offset=0;};
+ engine.resetView();
+ expect(timeScale.barSpacing).toBe(spacing);
+ expect(timeScale.offset*spacing).toBeCloseTo(112,8);
 });
