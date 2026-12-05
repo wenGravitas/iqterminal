@@ -1,0 +1,91 @@
+import Decimal from 'decimal.js';
+import {aggregationKey,timeBucket,type AggregationSpec} from './spec';
+import type {AggregationCheckpoint,AggregatedCell} from './engine';
+const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
+interface Context {key:string;source:string;spec:AggregationSpec;tick:string;row:string;maxCells:number;dedupCapacity:number}
+function fields(value:unknown,names:string):asserts value is Record<string,any>{
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).sort().join(',')!==names)throw Error('Invalid aggregation checkpoint fields');
+}
+function integer(value:unknown,min=0){if(!Number.isSafeInteger(value)||Number(value)<min)throw Error('Invalid aggregation checkpoint integer');return Number(value);}
+function executionId(value:unknown):asserts value is string {if(typeof value!=='string'||!value.length||value.length>256)throw Error('Invalid checkpoint execution identity');}
+function decimal(value:unknown,minimum?:number){
+ if(typeof value!=='string'||value.length>100||!/^[-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/.test(value))throw Error('Invalid checkpoint decimal');
+ const number=new Exact(value);
+ if(!number.isFinite()||number.toString()!==value||number.sd()>80||minimum!==undefined&&number.lt(minimum))throw Error('Invalid checkpoint decimal');
+ return number;
+}
+/** Validate the complete reducer state before publishing any restored value.
+ * This validates an untrusted decoded payload, not its storage provenance.
+ * Durable readers must additionally bind its source epoch/frontier and checksum.
+ */
+export function validateAggregationCheckpoint(value:unknown,context:Context):AggregationCheckpoint {
+ fields(value,'current,dedup,direction,key,ordinal,sequence,time,version');
+ const c=value;
+ if(c.version!==1||c.key!==context.key||![-1,0,1].includes(c.direction)||context.spec.kind==='time'&&c.direction!==0)throw Error('Incompatible aggregation checkpoint');
+ integer(c.ordinal);integer(c.time,-1);
+ if(!Array.isArray(c.dedup)||c.dedup.length>context.dedupCapacity)throw Error('Checkpoint duplicate capacity');
+ if(c.sequence===null){
+  if(c.time!==-1||c.ordinal!==0||c.direction!==0||c.current!==null||c.dedup.length)throw Error('Invalid empty aggregation checkpoint');
+  return structuredClone(c) as AggregationCheckpoint;
+ }
+ if(typeof c.sequence!=='string'||! /^(0|[1-9]\d{0,39})$/.test(c.sequence)||c.time<0||c.ordinal<1||!c.dedup.length)throw Error('Invalid checkpoint cursor');
+ const tick=new Exact(context.tick),row=new Exact(context.row),ids=new Set<string>();
+ let previous=-1n,previousTime=-1,last:any[]|undefined;
+ for(const entry of c.dedup){
+  if(!Array.isArray(entry)||entry.length!==2||typeof entry[1]!=='string'||entry[1].length>512)throw Error('Invalid checkpoint duplicate entry');
+  executionId(entry[0]);if(ids.has(entry[0]))throw Error('Duplicate checkpoint identity');ids.add(entry[0]);
+  let fingerprint:unknown;try{fingerprint=JSON.parse(entry[1]);}catch{throw Error('Invalid checkpoint fingerprint');}
+  if(!Array.isArray(fingerprint)||fingerprint.length!==6||JSON.stringify(fingerprint)!==entry[1])throw Error('Invalid checkpoint fingerprint');
+  const [sequence,time,price,quantity,notional,side]=fingerprint;
+  if(typeof sequence!=='string'||! /^(0|[1-9]\d{0,39})$/.test(sequence)||BigInt(sequence)<=previous||integer(time)<previousTime||!['buy','sell'].includes(side))throw Error('Invalid checkpoint duplicate order');
+  if(decimal(price,0).lte(0)||!decimal(price).div(tick).isInteger()||decimal(quantity,0).lte(0))throw Error('Invalid checkpoint execution');decimal(notional,0);
+  previous=BigInt(sequence);previousTime=time;last=fingerprint;
+ }
+ if(previous.toString()!==c.sequence||previousTime!==c.time)throw Error('Checkpoint duplicate cursor mismatch');
+ if(c.current===null){if(context.spec.kind==='time'||c.direction===0)throw Error('Missing developing candle');return structuredClone(c) as AggregationCheckpoint;}
+ fields(c.current,'bucketEndMs,cells,close,closeTimeMs,closed,delta,firstExecution,high,id,lastExecution,low,open,openTimeMs,ordinal,quoteDelta,quoteVolume,trades,volume');
+ const b=c.current;
+ if(b.closed!==false||integer(b.ordinal)!==c.ordinal-1||integer(b.closeTimeMs)!==c.time||!Number.isSafeInteger(b.openTimeMs)||b.openTimeMs>b.closeTimeMs)throw Error('Invalid checkpoint candle position');
+ executionId(b.firstExecution);executionId(b.lastExecution);
+ if(b.lastExecution!==c.dedup.at(-1)[0]||b.close!==last![2])throw Error('Checkpoint last execution mismatch');
+ const identity=context.spec.kind==='time'?String(b.openTimeMs):b.firstExecution;
+ if(b.id!==JSON.stringify([context.source,aggregationKey(context.spec),identity]))throw Error('Checkpoint candle identity mismatch');
+ if(context.spec.kind==='time'){
+  const bucket=timeBucket(context.spec,b.closeTimeMs);
+  if(bucket.from!==b.openTimeMs||bucket.to!==b.bucketEndMs)throw Error('Checkpoint calendar boundary mismatch');
+ }else if(b.bucketEndMs!==null||b.openTimeMs<0)throw Error('Invalid event candle timestamp');
+ const open=decimal(b.open,0),high=decimal(b.high,0),low=decimal(b.low,0),close=decimal(b.close,0);
+ if([open,high,low,close].some(p=>p.lte(0)||!p.div(tick).isInteger())||high.lt(open)||high.lt(close)||low.gt(open)||low.gt(close)||low.gt(high))throw Error('Invalid checkpoint OHLC');
+ if(context.spec.kind==='trend-reversal'){
+  const multiplier=context.spec.distanceUnit==='ticks'?tick:new Exact(1),change=close.sub(open).mul(c.direction);
+  if(c.direction===0&&(!high.eq(open)||!low.eq(open))||c.direction!==0&&(change.gte(new Exact(context.spec.continuation).mul(multiplier))||change.lte(new Exact(context.spec.reversal).mul(multiplier).neg())))throw Error('Checkpoint candle already crossed its threshold');
+ }
+ if(!Array.isArray(b.cells)||!b.cells.length||b.cells.length>context.maxCells)throw Error('Invalid checkpoint cells');
+ let volume=new Exact(0),quote=new Exact(0),delta=new Exact(0),quoteDelta=new Exact(0),trades=0,previousPrice=new Exact(-1);
+ const cells=new Map<string,AggregatedCell>();
+ const lower=low.div(row).floor().mul(row),upper=high.div(row).floor().mul(row);
+ for(const cell of b.cells){
+  fields(cell,'buy,buyNotional,price,sell,sellNotional,trades');
+  const price=decimal(cell.price,0),buy=decimal(cell.buy,0),sell=decimal(cell.sell,0),bn=decimal(cell.buyNotional,0),sn=decimal(cell.sellNotional,0);
+  if(price.lte(previousPrice)||!price.div(row).isInteger()||price.lt(lower)||price.gt(upper)||buy.add(sell).lte(0)||buy.isZero()&&!bn.isZero()||sell.isZero()&&!sn.isZero())throw Error('Invalid checkpoint footprint row');
+  previousPrice=price;trades+=integer(cell.trades,1);if(!Number.isSafeInteger(trades))throw Error('Checkpoint trade count overflow');
+  cells.set(cell.price,cell as AggregatedCell);
+  volume=volume.add(buy).add(sell);quote=quote.add(bn).add(sn);delta=delta.add(buy).sub(sell);quoteDelta=quoteDelta.add(bn).sub(sn);
+ }
+ if(integer(b.trades,1)!==trades||!volume.eq(decimal(b.volume,0))||!quote.eq(decimal(b.quoteVolume,0))||!delta.eq(decimal(b.delta))||!quoteDelta.eq(decimal(b.quoteDelta)))throw Error('Checkpoint candle and footprint totals disagree');
+ // These fields are in the retained duplicate window even when the first
+ // execution of a long-running candle has already been evicted.
+ const first=c.dedup.findIndex((entry:string[])=>entry[0]===b.firstExecution);
+ if(first<0&&b.trades<=c.dedup.length||first>=0&&b.trades!==c.dedup.length-first)throw Error('Checkpoint candle execution count mismatch');
+ if(first>=0){const initial=JSON.parse(c.dedup[first][1]);if(initial[2]!==b.open||context.spec.kind==='trend-reversal'&&initial[1]!==b.openTimeMs)throw Error('Checkpoint opening execution mismatch');}
+ const retained=new Map<string,{buy:Decimal;sell:Decimal;buyNotional:Decimal;sellNotional:Decimal;trades:number}>();
+ for(const [,fingerprint] of c.dedup.slice(Math.max(0,first))){
+  const [,time,price,quantity,notional,side]=JSON.parse(fingerprint);
+  if(time<b.openTimeMs||time>b.closeTimeMs)throw Error('Checkpoint candle execution time mismatch');
+  const key=new Exact(price).div(row).floor().mul(row).toString(),cell=cells.get(key);
+  const sums=retained.get(key)??{buy:new Exact(0),sell:new Exact(0),buyNotional:new Exact(0),sellNotional:new Exact(0),trades:0};
+  if(side==='buy'){sums.buy=sums.buy.add(quantity);sums.buyNotional=sums.buyNotional.add(notional);}else{sums.sell=sums.sell.add(quantity);sums.sellNotional=sums.sellNotional.add(notional);}sums.trades++;retained.set(key,sums);
+  if(!cell||sums.buy.gt(cell.buy)||sums.sell.gt(cell.sell)||sums.buyNotional.gt(cell.buyNotional)||sums.sellNotional.gt(cell.sellNotional)||sums.trades>cell.trades)throw Error('Checkpoint execution absent from footprint');
+ }
+ return structuredClone(c) as unknown as AggregationCheckpoint;
+}

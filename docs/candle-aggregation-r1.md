@@ -41,11 +41,13 @@ The isolated reducer in `src/aggregation/engine.ts` currently implements these e
 7. Price, quantity, quote notional, directional totals and per-price cells use exact decimal arithmetic. Footprint grouping uses the instrument tick grid. Quote delta uses supplied execution notional.
    Absolute quote-distance thresholds may lie between native ticks; only actual execution prices and footprint grouping must align to the tick grid. The first actual crossing retains its real traded price, without volume at the mathematical threshold.
 8. Cell and duplicate state are bounded. Capacity refusal is atomic; it never silently discards executions or presents truncated cells as complete.
-9. Typed in-process checkpoints retain current candle/cells, direction, ordinal and execution horizon. Source, aggregation and grouping identities must match on restore. These are not yet untrusted persisted server envelopes; storage validation, schema migration, canonical coverage and historical anchor policies remain required.
+9. Versioned reducer checkpoints retain current candle/cells, direction, ordinal and execution horizon. Restore accepts an unknown decoded payload and validates exact fields, source/aggregation/grouping identity, cursor and duplicate order, OHLC/grid/boundaries, candle position, threshold state, footprint totals and retained execution contributions before publishing any state. Invalid restores leave the running reducer unchanged. Durable server envelopes still need independently bound provenance, checksums, source epochs, canonical coverage and historical anchor policies; reducer validation does not establish those.
 
 ## Validation performed
 
 Fourteen deterministic tests exercise spec validation, defaults, UTC weekly/monthly/leap-year boundaries, equivalent duration keys, equality, continuation and reversal, overshoots, same-timestamp identities, duplicate conflicts, out-of-order refusal, atomic cell bounds, exact OHLC/quantity/notional/cell reconciliation and checkpoint replay equivalence.
+
+Eight additional checkpoint cases exercise untrusted JSON round trips, atomic malformed-state rejection, footprint/cursor reconciliation, UTC boundaries including the epoch-crossing week, bounded duplicate eviction, canonical scientific decimal strings and replay at every split of a repeated-timestamp/gapped-price stream. Validation is linear in the retained cells and duplicate window. These are deterministic reducer tests, not durable storage or live reconnect acceptance.
 
 This is deterministic reducer evidence only. No Exocharts reference-stream comparison, genuine-venue aggregation acceptance, load benchmark, staging deployment or foreground Pi measurement has been performed.
 

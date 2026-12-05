@@ -1,5 +1,6 @@
 import Decimal from 'decimal.js';
 import {aggregationKey,aggregationSpec,timeBucket,type AggregationSpec} from './spec';
+import {validateAggregationCheckpoint} from './checkpoint';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
 export interface AggregationTrade {id:string;sequence:string;timeMs:number;price:string;quantity:string;quoteNotional:string;side:'buy'|'sell'}
 export interface AggregatedCell {price:string;buy:string;sell:string;buyNotional:string;sellNotional:string;trades:number}
@@ -9,6 +10,7 @@ export interface AggregatedCandle {
  firstExecution:string;lastExecution:string;closed:boolean;cells:AggregatedCell[];
 }
 export interface AggregationOptions {source:string;spec:AggregationSpec;tickSize:string;rowPrice:string;maxCells?:number;dedupCapacity?:number}
+export interface AggregationCheckpoint {version:1;key:string;current:AggregatedCandle|null;direction:number;ordinal:number;sequence:string|null;time:number;dedup:[string,string][]}
 function positive(value:string,zero=false) {
  if(typeof value!=='string'||value.length>64||!/^\d+(?:\.\d+)?$/.test(value))throw Error('Invalid trade decimal');
  const d=new Exact(value);if(zero?d.lt(0):d.lte(0))throw Error('Invalid trade decimal');return d;
@@ -74,10 +76,9 @@ export class CandleAggregator {
   return {closed,duplicate:false};
  }
  snapshot():AggregatedCandle|null{return this.current?{...this.current,cells:[...this.cells.values()].map(c=>({...c})).sort((a,b)=>new Exact(a.price).cmp(b.price))}:null;}
- /** Typed in-process checkpoint; persistence envelopes must validate before restore. */
- checkpoint(){return {version:1 as const,key:this.key,current:this.snapshot(),direction:this.direction,ordinal:this.ordinal,sequence:this.sequence?.toString()??null,time:this.time,dedup:[...this.dedup]};}
- restore(checkpoint:ReturnType<CandleAggregator['checkpoint']>){
-  if(checkpoint.version!==1||checkpoint.key!==this.key||![-1,0,1].includes(checkpoint.direction)||!Number.isSafeInteger(checkpoint.ordinal)||checkpoint.ordinal<0||checkpoint.dedup.length>this.dedupCapacity||(checkpoint.current?.cells.length??0)>this.maxCells)throw Error('Incompatible checkpoint');
-  const copy=structuredClone(checkpoint);this.current=copy.current;this.direction=copy.direction;this.ordinal=copy.ordinal;this.sequence=copy.sequence===null?null:BigInt(copy.sequence);this.time=copy.time;this.dedup=new Map(copy.dedup);this.cells=new Map(copy.current?.cells.map(c=>[c.price,c])??[]);
+ checkpoint():AggregationCheckpoint{return {version:1,key:this.key,current:this.snapshot(),direction:this.direction,ordinal:this.ordinal,sequence:this.sequence?.toString()??null,time:this.time,dedup:[...this.dedup]};}
+ restore(checkpoint:unknown){
+  const copy=validateAggregationCheckpoint(checkpoint,{key:this.key,source:this.source,spec:this.spec,tick:this.tick.toString(),row:this.row.toString(),maxCells:this.maxCells,dedupCapacity:this.dedupCapacity});
+  this.current=copy.current;this.direction=copy.direction;this.ordinal=copy.ordinal;this.sequence=copy.sequence===null?null:BigInt(copy.sequence);this.time=copy.time;this.dedup=new Map(copy.dedup);this.cells=new Map(copy.current?.cells.map(c=>[c.price,c])??[]);
  }
 }
