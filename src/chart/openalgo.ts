@@ -1,6 +1,8 @@
 import { footprintPalette } from '../theme';
 import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visibility';
-import { instrumentKey, instrumentOf } from '../feed/protocol';
+import { instrumentKey, instrumentOf,seriesAggregation } from '../feed/protocol';
+import {aggregationLabel,legacyAggregation,timeBucket,type AggregationSpec} from '../aggregation/spec';
+import {timeAtOffset} from '../aggregation/time-domain';
 import { registerFixedRangeProfile, setFixedProfileStep } from './fixed-range-volume-profile';
 import { workspacePanelStorage } from '../workspaces/panel-storage';
 import { RectangleDragPreview } from './rectangle-drag-preview';
@@ -39,7 +41,7 @@ import {
 } from 'openalgo-charts';
 import { ChartObjects } from 'openalgo-charts';
 import { DrawingController, InstrumentDrawings, memoryDrawingStore, registerBuiltinDrawingTools, registeredDrawingTools, type Drawing, type DrawingDocumentStore } from 'openalgo-charts/draw';
-import { duration, type CanonicalSeries } from '../feed/protocol';
+import { type CanonicalSeries } from '../feed/protocol';
 import { DEFAULT_FOOTPRINT_OPTIONS, type FootprintBar as OpenAlgoFootprintBar, type FootprintHover, type FootprintOptions } from 'openalgo-charts/profile';
 import type { Candle, FootprintAnalysisDemand, FootprintAnalysisSummary, FootprintBar } from '../feed/protocol';
 import { MAX_BARS } from '../feed/reconcile';
@@ -152,14 +154,26 @@ export class OpenAlgoCandleChart {
   private latestTime = -Infinity;
   private latestBar: Bar | null = null;
   private candleTimerEnabled = true;
+  private aggregation:AggregationSpec=legacyAggregation('1m');
   private candleTimerInterval = 60;
   private readonly candleTimer = new CandleElapsedTimer(
     () => this.mode === 'footprint' || this.basePriceVisible ? this.latestBar : null,
     spacing => this.mode === 'footprint' ? footprintColumn(this.footprintOptions, spacing).column / 2 + 8 : spacing * .4,
   );
-  setCandleTimerEnabled(enabled: boolean) { this.candleTimerEnabled = enabled; this.candleTimer.configure(enabled, this.candleTimerInterval); }
-  tickCandleTimer() { if (!this.disposed) this.candleTimer.tick(); }
+  setCandleTimerEnabled(enabled: boolean) { this.candleTimerEnabled = enabled;this.refreshAggregationClock(); }
+  tickCandleTimer() { if (!this.disposed){this.refreshAggregationClock();this.candleTimer.tick();} }
   candleTimerDiagnostics() { return this.candleTimer.diagnostics(); }
+  private refreshAggregationClock(){
+    const spec=this.aggregation;
+    if(spec.kind!=='time'){this.candleTimerInterval=0;this.candleTimer.configure(false,0);return;}
+    const time=Number.isFinite(this.latestTime)?Math.max(0,Math.floor(this.latestTime*1000)):Date.now(),bucket=timeBucket(spec,time);
+    this.candleTimerInterval=(bucket.to-bucket.from)/1000;
+    this.candleTimer.configure(this.candleTimerEnabled,this.candleTimerInterval);
+  }
+  private extrapolatedTime(anchor:number,offset:number){
+    const spec=this.aggregation;if(spec.kind!=='time')return NaN;
+    try{const n=Math.floor(offset),fraction=offset-n,a=timeAtOffset(spec,Math.floor(anchor*1000),n),b=timeAtOffset(spec,Math.floor(anchor*1000),n+1);return (a+(b-a)*fraction)/1000;}catch{return NaN;}
+  }
   private candleTimes: number[] = [];
   private footprintTimes: number[] = [];
   private footprintBars: FootprintBar[] = [];
@@ -281,7 +295,7 @@ export class OpenAlgoCandleChart {
     registerFixedRangeProfile();
     this.drawings = new DrawingController(this.chart, { magnet: 'weak', visibilityFilter: (drawing, interval) => {
       if (!drawing.props?.iqterminalTimeframes) return true;
-      try { return interval !== null && timeframeAllowed(drawingTimeframes(drawing.props), interval); } catch { return false; }
+      try { return interval !== null && timeframeAllowed(drawingTimeframes(drawing.props), this.aggregation); } catch { return false; }
     } });
     this.rectangleDragPreview = new RectangleDragPreview(this.chart, this.drawings, container);
     this.syncDrawingAxisLabels();
@@ -362,12 +376,11 @@ export class OpenAlgoCandleChart {
     const formatter=new Intl.NumberFormat('en-US',decimals===null?{maximumSignificantDigits:8}:{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
     this.instrumentPriceFormatter=value=>formatter.format(value);
     this.series.priceScale().setOptions({minMove:info.tickSize??0,minPrecision:decimals??6});
-    this.candleTimerInterval = duration[series.interval] / 1000;
-    this.candleTimer.configure(this.candleTimerEnabled, this.candleTimerInterval);
+    this.aggregation=seriesAggregation(series);this.refreshAggregationClock();
     this.chart.setDataContext({
       exchange: instrumentKey(series),
       symbol: instrumentOf(series).native,
-      interval: series.interval,
+      interval: aggregationLabel(this.aggregation),
     });
   }
 
@@ -1021,6 +1034,7 @@ export class OpenAlgoCandleChart {
       this.latestTime = this.latestBar?.time ?? -Infinity;
     }
     if (this.mode === 'footprint' && this.nativeFootprintCandles) this.syncNativeFootprintIndex();
+    this.refreshAggregationClock();
     this.restoreView(view);
   }
 
@@ -1193,6 +1207,7 @@ export class OpenAlgoCandleChart {
       if (trim) this.syncNativeFootprintIndex();
       else { this.footprintTimes = this.candleTimes.slice(); this.times = this.footprintTimes; this.footprintSliceKey = ''; this.enqueueFootprintRefresh(); }
     }
+    this.refreshAggregationClock();
     if(footprintView&&(axisChanged||trim))this.restoreView(footprintView);
     this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? this.series.getData() : [], this.dailyVwapInterval);
   }
@@ -1238,10 +1253,9 @@ export class OpenAlgoCandleChart {
     if (!range || !this.chart.dataLayer.length) return null;
     const layer=this.chart.dataLayer;
     const at=(index:number)=>{
-      const native=layer.indexToTimeFloat(index);if(Number.isFinite(native))return native;
-      if(index<0)return layer.indexToTimeFloat(0)+index*this.candleTimerInterval;
-      if(index>layer.length-1)return layer.indexToTimeFloat(layer.length-1)+(index-layer.length+1)*this.candleTimerInterval;
-      return NaN;
+      if(index<0)return this.extrapolatedTime(layer.indexToTimeFloat(0),index);
+      if(index>layer.length-1)return this.extrapolatedTime(layer.indexToTimeFloat(layer.length-1),index-layer.length+1);
+      return layer.indexToTimeFloat(index);
     };
     const from=at(range.from),to=at(range.to);
     return Number.isFinite(from) && Number.isFinite(to) ? { from, to } : null;
@@ -1438,8 +1452,8 @@ export class OpenAlgoCandleChart {
       // A viewport beyond loaded bars still expresses a real history demand.
       // Extrapolate only outside the native domain; never synthesize candles.
       if(visible)this.onCandleViewport(Math.floor(visible.from*1000),Math.ceil(visible.to*1000));
-      else if(logical){const step=this.candleTimerInterval,first=this.candleTimes[0]!,last=this.candleTimes.at(-1)!;
-        const time=(i:number)=>i<0?first+i*step:i>=this.candleTimes.length?last+(i-this.candleTimes.length+1)*step:this.chart.dataLayer.indexToTimeFloat(i);
+      else if(logical){const first=this.candleTimes[0]!,last=this.candleTimes.at(-1)!;
+        const time=(i:number)=>i<0?this.extrapolatedTime(first,i):i>=this.candleTimes.length?this.extrapolatedTime(last,i-this.candleTimes.length+1):this.chart.dataLayer.indexToTimeFloat(i);
         const from=time(logical.from),to=time(logical.to);if(Number.isFinite(from)&&Number.isFinite(to))this.onCandleViewport(Math.floor(from*1000),Math.ceil(to*1000));}
     }
     if((this.mode==='footprint'||this.footprintTotalsPanes.size)&&this.onFootprintViewport){

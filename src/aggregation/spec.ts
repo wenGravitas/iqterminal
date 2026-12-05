@@ -29,8 +29,8 @@ export function timeBucket(spec:Extract<AggregationSpec,{kind:'time'}>,timeMs:nu
  if(!Number.isSafeInteger(timeMs)||timeMs<0)throw Error('Invalid execution time');
  const s=aggregationSpec(spec) as typeof spec;
  if(s.unit==='month'){
-  const date=new Date(timeMs),index=date.getUTCFullYear()*12+date.getUTCMonth(),start=Math.floor(index/s.period)*s.period;
-  const boundary=(month:number)=>{const d=new Date(0);d.setUTCFullYear(Math.floor(month/12),month%12,1);return d.getTime();};
+  const date=new Date(timeMs),index=(date.getUTCFullYear()-1970)*12+date.getUTCMonth(),start=Math.floor(index/s.period)*s.period;
+  const boundary=(month:number)=>{const d=new Date(0);d.setUTCFullYear(1970+Math.floor(month/12),((month%12)+12)%12,1);return d.getTime();};
   const from=boundary(start),end=start+s.period,to=boundary(end);
   if(!Number.isFinite(from)||!Number.isFinite(to))throw Error('Calendar interval outside supported date range');
   return {from,to};

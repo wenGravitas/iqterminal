@@ -32,8 +32,11 @@ dialog.indicator-settings.chart-object-settings { width: min(560px, calc(100vw -
 .chart-setting-row .chart-setting-color input[type=color] { width: 28px; }
 .chart-setting-row .chart-setting-color input[type=text] { width: 82px; }
 .chart-setting-row .chart-setting-color select { width: 70px; }
-.chart-timeframe-row { display: grid; grid-template-columns: 1fr 55px 20px 55px; align-items: center; gap: 5px; margin-top: 6px; }
+.chart-setting-row:has(.chart-timeframes) { display: block; }
+.chart-timeframe-row { display: grid; grid-template-columns: minmax(75px,1fr) minmax(55px,85px) 14px minmax(55px,85px); align-items: center; gap: 5px; margin-top: 6px; }
 .chart-timeframe-row label { display: flex; align-items: center; gap: 5px; }
+.chart-timeframe-row input[type=number] { width: 100%; min-width: 0; box-sizing: border-box; }
+.chart-timeframe-reversal { display: flex; align-items: center; gap: 5px; margin-top: 6px; }
 .chart-level-row { display: grid; grid-template-columns: 18px 65px minmax(80px,1fr) minmax(50px,1fr) 24px; gap: 4px; align-items: center; margin-bottom: 5px; }
 .chart-level-row input { min-width: 0; width: 100%; }
 .chart-level-row .chart-setting-color select { display: none; }

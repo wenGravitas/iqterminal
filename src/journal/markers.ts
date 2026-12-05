@@ -26,12 +26,14 @@ export function clusterMarkers(links: readonly JournalChartLink[], coordinate: (
 }
 
 /** Never extrapolate an observation into missing history or a future interval. */
-export function coveredMarkerIndex(marketTime: number, data: { length: number; indexToTime(index: number): number | undefined; timeToIndexFloat(time: number): number }, stepMs: number | null): number | null {
+export function coveredMarkerIndex(marketTime: number, data: { length: number; indexToTime(index: number): number | undefined; timeToIndexFloat(time: number): number }, stepMs: number | null,endAt?:(openSeconds:number)=>number|null): number | null {
   if (!data.length) return null;
   const time = marketTime / 1000, first = data.indexToTime(0), last = data.indexToTime(data.length - 1);
-  if (first === undefined || last === undefined || time < first || time >= last + (stepMs ?? 1) / 1000) return null;
+  if (first === undefined || last === undefined || time < first) return null;
+  const lastEnd=endAt?endAt(last):last+(stepMs??1)/1000;if(lastEnd===null||time>=lastEnd)return null;
   const index = data.timeToIndexFloat(time), before = data.indexToTime(Math.max(0, Math.min(data.length - 1, Math.floor(index))));
   if (before === undefined || !Number.isFinite(index)) return null;
+  if(endAt){const end=endAt(before);return end!==null&&end>before&&time<end?Math.floor(index)+(time-before)/(end-before):null;}
   if (stepMs === null) return before === time ? Math.floor(index) : null;
   return time - before < stepMs / 1000 ? index : null;
 }
@@ -74,7 +76,7 @@ export class JournalMarkers implements Drawable {
   setSettings(settings: JournalMarkerSettings) { this.settings = settings; }
 
   constructor(private chart: Chart, chartRoot: HTMLElement, private scheduler: Scheduler, private repository: JournalRepository,
-    private market: () => JournalMarket, private stepMs: () => number | null, private open: (id: string, entryAt: number, attachmentId: string) => void) {
+    private market: () => JournalMarket, private stepMs: () => number | null, private open: (id: string, entryAt: number, attachmentId: string) => void,private candleEnd?:(openSeconds:number)=>number|null) {
     this.element.className = 'journal-marker-lane'; this.element.setAttribute('aria-label', 'Journal chart attachments'); this.element.hidden = true; chartRoot.append(this.element);
     this.preview.className = 'journal-marker-preview'; this.preview.hidden = true; this.preview.setAttribute('aria-label', 'Journal marker preview'); document.body.append(this.preview);
     const invalidate = () => { if (!this.dead && this.visible) { this.scheduler.invalidate(this); this.scheduleQuery(); } };
@@ -161,7 +163,7 @@ export class JournalMarkers implements Drawable {
     this.element.style.top = `${plot.top + 4}px`;
     this.element.style.width = `${plot.width}px`;
     const clusters = clusterMarkers(this.links, time => {
-      const index = coveredMarkerIndex(time, this.chart.dataLayer, this.stepMs());
+      const index = coveredMarkerIndex(time, this.chart.dataLayer, this.stepMs(),this.candleEnd);
       return index === null ? null : this.chart.timeScale.indexToX(index);
     }, plot.width, this.settings.clusterDistance);
     this.clusters = clusters.slice(0, 100); this.diagnostics.clusters = this.clusters.length;

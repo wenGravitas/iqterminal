@@ -9,7 +9,7 @@ export interface SnapshotInput {
   config: PanelConfig; chart: Chart; drawings: DrawingController; objectTree: IQObjectTreeCatalog;
   paneForInstance(id: string): number; layers: LayerCoverage[]; dataAsOf: number | null;
 }
-const CONFIG_KEYS: readonly (keyof PanelConfig)[] = ['venue', 'market', 'instrument', 'interval', 'type', 'indicators', 'studies', 'indicatorVersion', 'paneOrder', 'composition', 'basePriceVisible', 'grid', 'wheelMode', 'drawingMagnet', 'rowPrice', 'footprintUnits', 'footprint', 'heatmap', 'candleElapsedTimer', 'floatingDrawingToolbar'];
+const CONFIG_KEYS: readonly (keyof PanelConfig)[] = ['venue', 'market', 'instrument', 'interval','aggregation', 'type', 'indicators', 'studies', 'indicatorVersion', 'paneOrder', 'composition', 'basePriceVisible', 'grid', 'wheelMode', 'drawingMagnet', 'rowPrice', 'footprintUnits', 'footprint', 'heatmap', 'candleElapsedTimer', 'floatingDrawingToolbar'];
 export function freezeSnapshot(input: SnapshotInput, capturedAt: number): ChartSnapshot {
   const { chart, config } = input;
   const savedConfig = Object.fromEntries(CONFIG_KEYS.filter(key => config[key] !== undefined).map(key => [key, config[key]]));

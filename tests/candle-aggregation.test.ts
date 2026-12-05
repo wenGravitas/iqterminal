@@ -61,9 +61,12 @@ describe('ordered trade aggregation',()=>{
   const a=new CandleAggregator({...options,spec:{version:1,kind:'time',period:15,unit:'second'}});a.push(trade(1,100,1000));const b=a.push(trade(2,101,45000)).closed!;
   expect(b).toMatchObject({openTimeMs:0,closeTimeMs:1000,bucketEndMs:15000,trades:1});expect(a.snapshot()).toMatchObject({ordinal:1,openTimeMs:45000,trades:1});
  });
- it('validates instrument-grid distances independently of footprint grouping',()=>{
+ it('validates instrument ticks and footprint grouping while allowing absolute price thresholds between ticks',()=>{
   expect(()=>new CandleAggregator({...options,tickSize:'0.5',rowPrice:'0.7'})).toThrow();
-  expect(()=>new CandleAggregator({...options,tickSize:'0.5',spec:{...spec,distanceUnit:'price',continuation:'0.7'}})).toThrow();
+  const price=new CandleAggregator({...options,tickSize:'0.5',spec:{...spec,distanceUnit:'price',continuation:'0.7',reversal:'0.3'}});
+  price.push(trade(1,100));expect(price.push(trade(2,100.5)).closed).toBeNull();const continued=price.push(trade(3,101)).closed!;
+  expect(continued).toMatchObject({close:'101',trades:3,volume:'0.3'});expect(continued.cells.some(c=>c.price==='100.7')).toBe(false);
+  price.push(trade(4,101));expect(price.push(trade(5,100.5)).closed).toMatchObject({close:'100.5',trades:2,volume:'0.2'});
   const a=new CandleAggregator({...options,tickSize:'0.5',rowPrice:'1'});a.push(trade(1,100));expect(a.push(trade(2,106)).closed).not.toBeNull();
  });
 });

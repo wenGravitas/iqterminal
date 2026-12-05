@@ -1,6 +1,7 @@
 import { compositionPaneId, numericOutputScaleId, compositionScaleId } from '../scripts/composition';
 import { migrateDrawings } from 'openalgo-charts/draw';
 import { config, type PanelConfig } from '../panel';
+import {aggregationSpec} from '../aggregation/spec';
 import { parseIQObjectTreeCatalog, type ObjectTreeEntry } from '../chart/object-tree';
 import { marketSeries, type ChartSnapshot } from './model';
 import type { ScriptLibrary } from '../scripts/library';
@@ -8,13 +9,14 @@ import type { ScriptLibrary } from '../scripts/library';
 export interface RestoredChart { config: PanelConfig; drawings: Record<string, unknown>; objectTree: ReturnType<typeof parseIQObjectTreeCatalog>; snapshot: ChartSnapshot; paneIds: Map<string, string>; instanceIds: Map<string, string>; scaleIds: Map<string, string>; warnings: string[] }
 /** Remap identity references, including embedded output/scale IDs, without touching titles or notes. */
 function remap(value: any, ids: Map<string, string>, key = ''): any {
-  if (['definitionId', 'scriptId', 'revisionId', 'title', 'name', 'contentHash'].includes(key)) return value;
+  if (['definitionId', 'scriptId', 'revisionId', 'title', 'name', 'contentHash','aggregation'].includes(key)) return value;
   if (typeof value === 'string') { let result = value; for (const [old, fresh] of [...ids].sort((a, b) => b[0].length - a[0].length)) { if (result === old) return fresh; if (/^(?:pane:|output:|plot:|scale:|overlay:|composition:|numeric:)/.test(result)) result = result.split(old).join(fresh); } return result; }
   if (Array.isArray(value)) return value.map(item => remap(item, ids));
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, remap(child, ids, key)]));
   return value;
 }
 export async function prepareRestore(snapshot: ChartSnapshot, library: ScriptLibrary): Promise<RestoredChart> {
+  if(snapshot.config.aggregation!==undefined)aggregationSpec(snapshot.config.aggregation);
   const series = marketSeries(snapshot.market, snapshot.config.interval); if (!series) throw Error('This exact market or aggregation is not supported for restoration. No substitute was opened.');
   const original = config(snapshot.config), ids = new Map<string, string>(), instanceIds = new Map<string, string>(), paneIds = new Map<string, string>();
   for (const instance of original.indicators) { const fresh = `journal-${crypto.randomUUID()}`; instanceIds.set(instance.instanceId, fresh); ids.set(instance.instanceId, fresh); }

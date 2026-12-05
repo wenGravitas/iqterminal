@@ -1,6 +1,7 @@
+import {aggregationLabel} from './aggregation/spec';
 import { venueIconPath } from './chart/venue-label';
 import { DefaultTab, type DockviewApi, type GroupPanelPartInitParameters } from 'dockview-core';
-import { canonicalSeries, instrumentLabel, instrumentOf, marketOf } from './feed/protocol';
+import { canonicalSeries, seriesAggregation,instrumentLabel, instrumentOf, marketOf } from './feed/protocol';
 
 /** Decorate Dockview's stock tab so close, drag, focus and context menus stay native. */
 export class CompactChartTab extends DefaultTab {
@@ -11,7 +12,7 @@ export class CompactChartTab extends DefaultTab {
       const content = this.element.querySelector<HTMLElement>('.dv-default-tab-content')!;
       const series = params.api.component === 'candle' ? canonicalSeries(params.api.getParameters()) : null;
       const position = params.api.group.panels.findIndex(panel => panel.id === params.api.id) + 1;
-      const key = JSON.stringify([position, params.api.title, series && [series.venue, marketOf(series), instrumentOf(series).native, series.interval]]);
+      const key = JSON.stringify([position, params.api.title, series && [series.venue, marketOf(series), instrumentOf(series).native, seriesAggregation(series)]]);
       // Layout events also fire throughout splitter drags. Keep tab DOM and
       // venue images resident unless their displayed content actually changed.
       if (key === renderedKey) return;
@@ -27,7 +28,7 @@ export class CompactChartTab extends DefaultTab {
         content.replaceChildren(number, logo, label, market);
       } else content.replaceChildren(number, label);
       content.classList.add('compact-chart-tab');
-      const fullTitle = series ? `${instrumentLabel(series)} · ${series.interval}` : params.api.title ?? 'OpenScript';
+      const fullTitle = series ? `${instrumentLabel(series)} · ${aggregationLabel(seriesAggregation(series))}` : params.api.title ?? 'OpenScript';
       this.element.title = `${fullTitle}${position > 0 && position <= 9 ? ` · Alt+${position}` : ''}`;
       this.element.setAttribute('aria-keyshortcuts', position > 0 && position <= 9 ? `Alt+${position}` : '');
     };

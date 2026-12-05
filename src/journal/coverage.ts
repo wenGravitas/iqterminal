@@ -1,9 +1,10 @@
-import { duration, instrumentKey, type Candle, type CanonicalSeries } from '../feed/protocol';
+import { instrumentKey,seriesAggregation, type Candle, type CanonicalSeries } from '../feed/protocol';
+import {timeBucket} from '../aggregation/spec';
 import type { LayerCoverage } from './model';
 const ms = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 1_230_768_000_000 ? value : null;
 /** Read only published provenance. Unknown coverage stays unknown; no candle-derived order flow. */
 export function snapshotLayers(series: CanonicalSeries, candles: readonly Candle[], diagnostics: any): LayerCoverage[] {
-  const first = candles[0], last = candles.at(-1), source = instrumentKey(series), result: LayerCoverage[] = [{ layer: 'candles', source, dataAsOf: ms(diagnostics.status?.lastUpdate), from: first?.t ?? null, to: last ? last.t + duration[series.interval] : null,
+  const spec=seriesAggregation(series),first = candles[0], last = candles.at(-1), source = instrumentKey(series), result: LayerCoverage[] = [{ layer: 'candles', source, dataAsOf: ms(diagnostics.status?.lastUpdate), from: first?.t ?? null, to: last ? last.aggregationEndMs??(spec.kind==='time'?timeBucket(spec,last.t).to:null) : null,
     quality: diagnostics.status?.state ?? 'unavailable', gaps: [], detail: last ? `${candles.length} retained bars; last bar ${last.closed ? 'closed' : 'forming / partial'}, open ${new Date(last.t).toISOString()}. dataAsOf is the local receipt time of the latest chart update, not a preserved execution cutoff.` : 'No candle coverage available.' }];
   const footprint = diagnostics.footprint?.status;
   if (series && (diagnostics.series?.type === 'footprint' || diagnostics.footprintTotals?.length)) result.push({ layer: 'executions / footprint', source, dataAsOf: ms(footprint?.eventTime ?? footprint?.lastTradeAt), from: ms(footprint?.retentionStart ?? footprint?.firstTradeAt), to: ms(footprint?.lastTradeAt), quality: footprint?.coverage ?? 'unknown', gaps: [], detail: 'Final cells are not ordered execution playback. No execution history was pinned.' });

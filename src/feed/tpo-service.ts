@@ -24,7 +24,7 @@ export const defaultTpoTransport: TpoTransport = {
   now: Date.now,
   fetch: (...args) => fetch(...args),
   async page(series, from, to, signal) {
-    const source = { ...series, interval: '1m' as const };
+    const source = { ...series, aggregation:undefined,interval: '1m' as const };
     const bars=await candleHistory(source,signal,from,to);
     return bars.map(candle=>({time:candle.t,open:candle.o,high:candle.h,low:candle.l,close:candle.c,revision:candle.revision,closed:candle.closed}));
   },
@@ -74,7 +74,7 @@ export class TpoService {
       this.emit({ type: 'tpo-status', ids: [id], key: '', status: emptyStatus('failed', 'TPO supports Binance BTCUSDT spot or USD-M perpetual and Hyperliquid BTC perpetual.', 0, 0) });
       return;
     }
-    const sourceSeries: Series = { ...canonical, interval: '1m' };
+    const sourceSeries: Series = { ...canonical,aggregation:undefined, interval: '1m' };
     const key = tpoSourceKey(sourceSeries);
     let group = this.groups.get(key);
     if (!group) {

@@ -30,6 +30,15 @@ describe('immutable local journal model', () => {
 });
 
 describe('bounded journal marker geometry',()=>{
+  it('uses actual calendar ends and leaves missing months without anchors',()=>{
+    const times=[Date.UTC(2024,0,1)/1000,Date.UTC(2024,1,1)/1000,Date.UTC(2024,3,1)/1000];
+    const data={length:3,indexToTime:(i:number)=>times[i],timeToIndexFloat:(t:number)=>t<times[1]!?((t-times[0]!)/(times[1]!-times[0]!)):1+(t-times[1]!)/(times[2]!-times[1]!)};
+    const end=(open:number)=>{const d=new Date(open*1000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)/1000;};
+    expect(coveredMarkerIndex(Date.UTC(2024,1,15,12),data,null,end)).toBeCloseTo(1.5);
+    expect(coveredMarkerIndex(Date.UTC(2024,2,10),data,null,end)).toBeNull();
+    expect(coveredMarkerIndex(Date.UTC(2024,3,16),data,null,end)).toBeCloseTo(2.5);
+    expect(coveredMarkerIndex(Date.UTC(2024,4,1),data,null,end)).toBeNull();
+  });
   it('clusters by pixels without changing timestamps or creating missing-history anchors',()=>{
     const bundle=journalBundle();const links=Array.from({length:500},(_,i)=>({entry:{...bundle.entry,id:String(i),entryAt:journalTime+i*1000},attachment:{id:`attachment-${i}`,kind:'chart-capture' as const,assetId:'chart-image',chartCapture:{...bundle.capture,marketTime:journalTime+i*1000}}}));const clusters=clusterMarkers(links,time=>(time-journalTime)/1000,500,24);expect(clusters.length).toBeLessThan(40);expect(clusters.flatMap(c=>c.links)).toHaveLength(500);expect(links[0]!.attachment.chartCapture.marketTime).toBe(journalTime);
     const sameEntryLinks=[101,102].map((marketTime,i)=>({entry:bundle.entry,attachment:{id:`same-entry-attachment-${i}`,kind:'chart-capture' as const,assetId:`image-${i}`,chartCapture:{...bundle.capture,marketTime}}}));const sameEntryCluster=clusterMarkers(sameEntryLinks,time=>(time-100)/1000,500,24);expect(sameEntryCluster).toHaveLength(1);expect(sameEntryCluster[0]!.links.map(link=>link.attachment.id)).toEqual(['same-entry-attachment-0','same-entry-attachment-1']);

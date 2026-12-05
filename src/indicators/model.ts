@@ -275,7 +275,7 @@ export function validateInstances(value: unknown): IndicatorInstance[] {
     if (typeof raw.priceGrid !== 'boolean') delete copy.priceGrid;
     if (raw.timeframes !== undefined) {
       try { copy.timeframes = parseTimeframeVisibility(raw.timeframes); }
-      catch { const closed = allTimeframes(); for (const range of Object.values(closed.groups)) range.enabled = false; copy.timeframes = closed; }
+      catch { const closed = allTimeframes(); for (const range of Object.values(closed.groups)) range.enabled = false;closed.trendReversal=false; copy.timeframes = closed; }
     }
     copy.visible = raw.visible !== false; copy.source = raw.source && typeof raw.source === 'object' && typeof raw.source.kind === 'string' ? copy.source : { kind: 'chart' };
     copy.placement = definition?.placements.includes(raw.placement as Placement) ? raw.placement as Placement
@@ -415,9 +415,9 @@ export class IndicatorLifecycle {
 }
 
 /** Runtime visibility never rewrites the user's manual state or persistent identity. */
-export function indicatorTimeframeAllowed(instance: IndicatorInstance, interval: string): boolean {
+export function indicatorTimeframeAllowed(instance: IndicatorInstance, interval: import('../settings/timeframe-visibility').VisibilityInterval): boolean {
   return timeframeAllowed(instance.timeframes, interval);
 }
-export function effectiveIndicator(instance: IndicatorInstance, interval: string): IndicatorInstance {
+export function effectiveIndicator(instance: IndicatorInstance, interval: import('../settings/timeframe-visibility').VisibilityInterval): IndicatorInstance {
   return instance.visible && !indicatorTimeframeAllowed(instance, interval) ? { ...instance, visible: false } : instance;
 }

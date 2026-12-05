@@ -1,4 +1,5 @@
 import {AggregationMarketService} from './aggregation-service';
+import {AggregationNativeReader} from './aggregation-native-reader';
 import {historyScheduler} from './history-scheduler';
 import {aggregationKey,legacyAggregation} from '../aggregation/spec';
 import {TSizeService,readTSizePage} from '../trade-size/service';
@@ -80,25 +81,32 @@ const stagingMode = import.meta.env.VITE_DATA_MODE === 'staging';
 const emitDirect = (e: Event) => scope.postMessage(stagingMode && e.type === 'status' ? { ...e, status: { ...e.status, message: `Direct venue · ${e.status.message}` } } : e);
 let tpoService: TpoService;
 let candleAggregations:AggregationMarketService|undefined;
-const marketEvent = (incoming: Event) => {
+let stagingHistoryReader:AggregationNativeReader|undefined;
+const marketEvent = (incoming: Event,direct=true) => {
   const event=candleAggregations?candleAggregations.consume(incoming):incoming;if(!event)return;
-  emitDirect(event);
+  if(direct)emitDirect(event);else scope.postMessage(event);
   if (event.type === 'snapshot' || event.type === 'patch') tpoService?.marketEvent(event);
 };
 let service=new MarketService(marketEvent);
 const createCandleAggregations=()=>new AggregationMarketService({
- command:c=>service.command(c),emit:e=>emitDirect(e),
- history:(series,signal,from,to)=>historyScheduler.read(JSON.stringify(['aggregation-native-v1',keyOf(series),from,to]),'candles',signal,async sharedSignal=>fixture?(await fixtureOptions().history(series)).filter(c=>(from===undefined||c.t>=from)&&(to===undefined||c.t<to)):history(series,sharedSignal,from,to)),
+ command:c=>nativeCandleCommand(c),emit:e=>scope.postMessage(e),historyTimeoutMs:series=>!fixture&&stagedNativeSeries(series)?60000:15000,
+ history:(series,signal,from,to)=>{
+  if(!fixture&&stagingHistoryReader&&stagedNativeSeries(series)){
+   if(import.meta.env.VITE_HISTORY_TILES==='0')return Promise.reject(Error('Native history paging is disabled for this source'));
+   return stagingHistoryReader.read(series,signal,from,to);
+  }
+  return historyScheduler.read(JSON.stringify(['aggregation-native-v1',keyOf(series),from,to]),'candles',signal,async sharedSignal=>fixture?(await fixtureOptions().history(series)).filter(c=>c.t>=from&&c.t<to):history(series,sharedSignal,from,to));
+ },
 });
 candleAggregations=createCandleAggregations();
 const createTpoService = (fixtureMinutes?: Map<string, TpoMinute[]>) => new TpoService({
   emit: event => scope.postMessage(event),
-  marketCommand: command => service.command(command),
+  marketCommand: command => nativeCandleCommand(command),
   ...(fixtureMinutes ? { transport: { now: Date.now, page: async (series: Series, from: number, to: number) => {
     const key = `${series.venue}:${marketOf(series)}`;
     let bars = fixtureMinutes.get(key);
     if (!bars) {
-      const source = { ...series, interval: '1m' as const };
+      const source = { ...series,aggregation:undefined, interval: '1m' as const };
       const raw = fixtureBars(source);
       const shift = Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS - raw.at(-1)!.t;
       bars = raw.map(candle => ({ time: candle.t + shift, open: candle.o, high: candle.h, low: candle.l, close: candle.c, revision: candle.revision, closed: candle.closed }));
@@ -130,7 +138,8 @@ const tradeSize = new TSizeService(event=>scope.postMessage(event),{now:Date.now
   return undefined;
 }});
 let comparison = new ComparisonService(e=>scope.postMessage(e));
-const staging = stagingMode ? new StagingFeedService(e => scope.postMessage(e)) : undefined;
+const staging = stagingMode ? new StagingFeedService(e => {const rest=stagingHistoryReader?stagingHistoryReader.consume(e):e;if(rest)marketEvent(rest,false);}) : undefined;
+stagingHistoryReader=staging?new AggregationNativeReader(c=>staging.command(c)):undefined;
 const stagingHeatmap = stagingMode ? new StagingHeatmapService(e=>scope.postMessage(e)) : undefined;
 const directOrderWalls = new DirectOrderWallsService(depth, emitDirect);
 const stagingOrderWalls = stagingHeatmap ? new StagingOrderWallsService(stagingHeatmap, e=>scope.postMessage(e)) : undefined;
@@ -193,6 +202,12 @@ function handleOrderWallCommand(command: Extract<Command, { type: 'order-wall-su
   else directOrderWalls.command(command);
 }
 const stagingClients = new Set<string>();
+function stagedNativeSeries(series:Series){return stagingMode&&stagingMarket(series)&&series.interval!=='30m'&&series.interval!=='1d';}
+function nativeCandleCommand(c:Command){
+ if(staging&&(c.type==='unsubscribe'||c.type==='retry')&&stagingClients.has(c.id)){staging.command(c);if(c.type!=='retry')stagingClients.delete(c.id);return;}
+ if(staging&&!fixture&&c.type==='subscribe'&&stagedNativeSeries(c.series)){stagingClients.add(c.id);staging.command(c);return;}
+ service.command(c);
+}
 const watchTransport=new LevelWatchTransport(message=>scope.postMessage(message),()=>stagingMode&&!fixture);
 let burst:ReturnType<typeof setInterval>|undefined;let revision=1;let received=0;
 scope.onmessage=(event:MessageEvent<Command>)=>{
@@ -206,6 +221,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
     comparison.dispose();
     comparison=new ComparisonService(e=>scope.postMessage(e),createComparisonFixtureTransport(),undefined,'fixture');
     tpoService.dispose();
+    stagingHistoryReader?.dispose();
     candleAggregations?.dispose();
     service.dispose();
     service=new MarketService(marketEvent,fixtureOptions());

@@ -1,6 +1,6 @@
 # Candle aggregation R1: implementation status and contracts
 
-Status: aggregation foundation, preset persistence, the chart-header selector and worker-side lower-candle composition are implemented; the requested end-to-end R1 is **not complete**. The selector currently enables intervals supported by the incumbent chart integration. Custom time and TRev presets can be managed, but are not yet selectable as chart data sources. Do not describe this as deployed aggregation support.
+Status: compatible custom minute/hour/day/week/month candles are selectable, rendered and persisted through the existing worker/native sources. Presets, explicit indicator compatibility gates and aggregation-aware visibility are integrated. The requested end-to-end R1 is **not complete**: seconds, trade-backed custom footprints, TRev chart integration, durable execution aggregation, the remaining indicator adapters and staging/performance acceptance remain outstanding. No staging aggregation deployment is claimed.
 
 ## Repository investigation
 
@@ -24,7 +24,7 @@ Backend inspected in the adjacent `iqterminal-server` checkout:
 
 `src/aggregation/spec.ts` defines validated, versioned time and asymmetric trend-reversal specs, canonical identities, labels, all 24 requested time defaults and all nine tick-based TRev presets. Equivalent fixed durations share keys. Calendar months remain calendar periods. Unit aliases preserve the distinction between minutes (`m`) and months (`M`).
 
-UTC fixed periods align to epoch boundaries; weeks align to Monday. Calendar months use calendar boundaries, not a 30-day duration. Missing buckets produce no fabricated candles. Display mode and footprint row width are not aggregation parameters. Materialized footprint identities additionally include normalized row price and native tick size.
+UTC fixed periods align to epoch boundaries; weeks align to Monday. Calendar periods count actual months from January 1970, not a 30-day duration. This also defines nonstandard multi-month alignment, such as seven-month periods. Missing buckets produce no fabricated candles. Display mode and footprint row width are not aggregation parameters. Materialized footprint identities additionally include normalized row price and native tick size.
 
 ## Explicit TRev reducer semantics
 
@@ -39,6 +39,7 @@ The isolated reducer in `src/aggregation/engine.ts` currently implements these e
 5. Same timestamps are ordered by canonical execution sequence. Event candles have stable source/spec/first-execution identities and independent logical ordinals, opening and closing timestamps.
 6. Retained exact duplicates are ignored. Conflicting duplicates, decreasing sequences and backwards execution times throw before changing state. Older duplicates outside the bounded ledger require authoritative reconciliation. Reordering is a caller-owned source concern, not an undocumented reducer sort.
 7. Price, quantity, quote notional, directional totals and per-price cells use exact decimal arithmetic. Footprint grouping uses the instrument tick grid. Quote delta uses supplied execution notional.
+   Absolute quote-distance thresholds may lie between native ticks; only actual execution prices and footprint grouping must align to the tick grid. The first actual crossing retains its real traded price, without volume at the mathematical threshold.
 8. Cell and duplicate state are bounded. Capacity refusal is atomic; it never silently discards executions or presents truncated cells as complete.
 9. Typed in-process checkpoints retain current candle/cells, direction, ordinal and execution horizon. Source, aggregation and grouping identities must match on restore. These are not yet untrusted persisted server envelopes; storage validation, schema migration, canonical coverage and historical anchor policies remain required.
 
@@ -52,10 +53,10 @@ This is deterministic reducer evidence only. No Exocharts reference-stream compa
 
 - Integrate shared spec and stable candle identity across frontend/backend wire contracts, native history, chart persistence and all subscription/cache identities.
 - Implement bounded canonical execution queries, deterministic historical anchors, validated durable checkpoints, on-demand derived caches, progressive pages and historical/live reconciliation using existing storage infrastructure.
-- Add native/lower-level source planning for arbitrary fixed and calendar intervals without upsampling coarse candles. Distinguish venue-specific historical availability.
-- Complete selector capability integration with new time/TRev worker paths and selected-aggregation workspace migrations, preserving old selected intervals. The native-DOM selector and preset management are implemented.
+- Supply ordered executions for second intervals and custom footprints. Native/lower-level time-candle composition is integrated; execution coverage and venue-specific availability still require acceptance.
+- Complete selector integration with the TRev worker path. Compatible custom time selection and its workspace/template persistence are integrated.
 - Bridge execution IDs and logical ordinals into the renderer while retaining real opening/closing times for crosshair, drawings, synchronization and session semantics. Disable time countdown for TRev.
-- Audit every indicator and publish the verified compatibility matrix; block unsupported combinations explicitly.
+- Complete the required trade/time/session indicator adapters. All installed native definitions are classified and incomplete combinations are blocked explicitly; this is not full TRev indicator support.
 - Perform realistic replay integration tests, browser tests, cold/warm/pagination/switching/latency/transfer/memory benchmarks across available Binance, Hyperliquid and Lighter sources, staging deployment and resource-constrained-client acceptance.
 
 No incomplete combination is silently enabled. There are no benchmark or production-readiness claims for the requested R1 at this stage.
@@ -70,9 +71,9 @@ Additional deterministic tests cover preference CRUD/reload/isolation/capacity/s
 
 ## Selector and header integration progress
 
-`src/aggregation/selector.ts` and its token-based stylesheet provide grouped time/TRev choices, compact toolbar favourites, custom period/unit and tick/price editors, effective tick-distance previews, preset editing/duplication/deletion/reordering, global/instrument scopes, native modal keyboard focus, arrow-key navigation and Escape dismissal. The chart header uses this selector for currently supported native intervals; a damaged preference document leaves the incumbent native control available and preserves saved bytes. Availability reasons keep unfinished data combinations disabled rather than sending invalid requests.
+`src/aggregation/selector.ts` and its token-based stylesheet provide grouped time/TRev choices, compact toolbar favourites, custom period/unit and tick/price editors, effective tick-distance previews, preset editing/duplication/deletion/reordering, global/instrument scopes, native modal keyboard focus, arrow-key navigation and Escape dismissal. The chart header uses this selector for native intervals and compatible composed time intervals; a damaged preference document leaves the incumbent native control available and preserves saved bytes. Availability reasons keep unfinished data combinations disabled rather than sending invalid requests.
 
-The component caches its toolbar presentation to avoid recreating controls on unchanged chart metadata updates, responds to narrow chart widths with a disposed ResizeObserver, and disposes window listeners and its modal when the chart closes. Browser helpers now operate the visible selector instead of the replaced native dropdown. Existing selected native intervals continue to persist in the incumbent workspace schema. This is not yet selected-TRev persistence or a new aggregation data pipeline.
+The component caches its toolbar presentation to avoid recreating controls on unchanged chart metadata updates, responds to narrow chart widths with a disposed ResizeObserver, and disposes window listeners and its modal when the chart closes. Browser helpers now operate the visible selector instead of the replaced native dropdown. Existing native intervals and compatible custom time selections persist in the workspace schema. TRev configuration can be retained, but its execution-backed chart path remains gated.
 
 The isolated UI browser fixture exercises time and TRev preset CRUD, favourites, tick-distance descriptions, keyboard navigation, narrow layout and disposal. Separate native-chart checks exercise actual interval changes, source candle spacing, reload persistence and dialog disposal. These are deterministic fixture checks, not live venue or staging aggregation acceptance.
 
@@ -86,10 +87,56 @@ The header integration currently passes 48 focused aggregation/preset/source/lay
 
 `src/aggregation/time-composer.ts` applies cumulative native replacements, recomputing only affected target buckets. It validates a batch before mutation and retains at most 5,000 source candles per projection, preferring whole live buckets and then visible historical ranges. Evicted source revision hints and empty target buckets are released. Partial target coverage remains explicit. The service bounds projections and consumers to 32 each; unsupported execution-derived paths report unavailability instead of using the legacy adapter interval.
 
-Deterministic tests cover shared sources, canonical identities, revisions and corrections, atomic refusal of malformed batches, bounded source/consumer state, independent cancellation, stale responses, repeated demands and explicit retry. The dedicated-worker browser fixture verifies two equivalent 7-minute requests share the existing source, source and derived live volumes reconcile, internal identities do not leak and unsupported TRev/footprint requests fail explicitly. This is fixture evidence. Selected custom aggregation persistence, full chart integration, durable derived caches/checkpoints, live venue acceptance and performance benchmarks remain outstanding.
+Deterministic tests cover shared sources, canonical identities, revisions and corrections, atomic refusal of malformed batches, bounded source/consumer state, independent cancellation, stale responses, repeated demands and explicit retry. The dedicated-worker browser fixture verifies two equivalent 7-minute requests share the existing source, source and derived live volumes reconcile, internal identities do not leak and unsupported TRev/footprint requests fail explicitly. This is fixture evidence. TRev chart integration, durable derived caches/checkpoints, live venue acceptance and performance benchmarks remain outstanding.
 
 ## Configuration and template aggregation identity
 
 The chart configuration, layout validator and indicator collection template parser retain a valid versioned aggregation spec independently from display mode and footprint grouping. Invalid versions are rejected at strict layout/template boundaries; chart configuration repair drops an invalid aggregation while retaining a valid legacy market and interval. Existing fixed timeframe templates continue to select that timeframe, clearing a previous custom aggregation. Market-only templates preserve the target chart's selected aggregation. Explicit aggregation templates retain the actual spec through storage, reload and instance remapping, and the template manager displays its compact interval label.
 
-Equivalent native intervals now share footprint cache identities even when represented by a different legacy adapter interval. This increment does not enable custom aggregation on a chart: renderer, indicator eligibility and history-demand integration still need to use the actual spec before selector capability gates can be removed.
+Equivalent native intervals now share footprint cache identities even when represented by a different legacy adapter interval. Compatible time candles now use the actual aggregation for their selector, chart title, script context, history demand and drawing/indicator visibility. Seconds and TRev remain gated until their ordered execution paths are integrated.
+
+## Time chart and visibility integration
+
+`aggregation/selection.ts` resolves the actual selected spec and a compatible native adapter independently. For example, 7m uses 1m source candles, 20m uses 5m, 45m uses 15m and calendar months use 1d. Native intervals continue through the incumbent data path. The legacy native identity path avoids repeated spec scans. Market changes retain the actual requested aggregation when the destination can compose it.
+
+`aggregation/time-domain.ts` provides fixed-duration detection, actual calendar navigation, constant-time bucket counting and closed-bucket viewport alignment. Renderer extrapolation outside loaded time candles uses these boundaries. Calendar countdown/elapsed duration uses the actual developing month's start/end. A TRev context disables the time annotation; TRev logical identity rendering remains separate unfinished work. Fractional viewport coordinates are snapped before worker reads.
+
+Visibility schema v2 covers seconds, minutes, hours, days, weeks, months and a separate TRev eligibility flag. Numeric min/max periods support custom intervals. Full legacy v1 defaults migrate to unrestricted visibility; explicitly restricted v1 settings retain their minute/hour ranges and disable new families. Fixed-duration lower/higher shortcuts compare durations across units. Calendar-month shortcuts compare months only. Manual visibility is never rewritten by eligibility. Shared settings controls, indicator/drawing templates and journal marker configuration use this model.
+
+The worker reports missing target slots, partial source coverage, failed reads and bounded source capacity through the existing history progress contract. It neither fabricates missing bars nor presents partial native OHLCV as complete execution history. Calendar and arbitrary-interval history use the same bounded source projection; no derived-data durability is claimed yet.
+
+## Indicator audit and current compatibility
+
+`aggregation/indicator-compatibility.ts` classifies every installed native registration; a registry-coverage test prevents newly registered definitions being omitted. This table describes current integration, not final R1 acceptance. Incomplete paths keep saved instances/settings, release their data consumers, and display a compatibility reason. Native-interval behavior is retained.
+
+| Indicator | Source/time semantics | Custom time integration |
+| --- | --- | --- |
+| EMA and Volume scripts | Candle counts and actual candle OHLCV | Integrated; receives selected aggregation and context |
+| Binance depth-band script | Timestamped book samples projected onto candles | Uses selected time bucket boundaries; venue eligibility remains authoritative |
+| Composition SMA | Candle-count window over a declared output | Integrated; unavailable source outputs remain unavailable |
+| Journal | Actual observation timestamps | Capture retains aggregation; markers use actual bucket ends |
+| TPO, session levels and opening ranges | Session/timestamp, independent one-minute history | Integrated; source requests explicitly clear the displayed aggregation |
+| Trade Bubbles | Actual execution timestamps/prices | Independent execution clock retained |
+| Footprint and per-candle profiles | Ordered trades assigned to candles | Custom execution path pending; blocked |
+| Footprint Totals, delta flips, POC/value area/imbalances | Candle execution statistics; UTC extrema retain sessions | Custom execution path pending; blocked |
+| Trade Size | Trade classification projected onto candle windows | Projection adapter pending; blocked |
+| Multi-Venue CVD | Signed executions with actual session/reset times | Projection adapter pending; blocked |
+| Open Interest | Timestamped observed levels | Target ending-time adapter pending; blocked |
+| Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Projection adapter pending; blocked; legacy records migrate normally |
+| Daily VWAP | Session-based candle-volume price proxy | Independent session source needed when candles cross UTC boundaries; blocked |
+| Effort–Result | Execution windows and time-based outcomes | Window adapter pending; blocked |
+| Market Conditions | Candle-count metrics plus duration/annualized volatility | Time context/continuity adapter pending; blocked |
+| Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Rendering projection adapter pending; blocked |
+
+All TRev runtime indicator adapters remain gated with the TRev renderer. Dynamic script inputs retain real timestamps; this audit does not claim verification of arbitrary user-authored script semantics or exact Exocharts behavior.
+
+Staged native-source composition borrows the existing `StagingFeedService` subscription and `NativeCandleHistory` viewport owner through `AggregationNativeReader`. It does not open a parallel public feed or bypass native history validation. Source stream/read versions remain separate from incomparable REST receipt and exchange event clocks. Provisional archive presentation is not promoted into complete derived candles. Each historical read releases only its own native consumer; internal readers never reach the UI. The incumbent 60-second staged history timeout and direct native routes for 30m/1d are retained. Direct/fixture native sources continue through `MarketService`.
+
+## Current validation boundary
+
+- 224 focused unit/integration cases pass across aggregation, presets, native history/reconciliation, staged source sharing, script context/composition, templates, visibility, journal capture/restore and incumbent feed services. The staged source integration uses an explicit local transport fixture and verifies one shared native socket and cache, independent historical consumers and release.
+- Four dedicated-worker/chart browser fixture cases pass: source sharing and volume reconciliation, custom 7m creation/reload plus 45m/calendar selection, actual Volume/EMA output reconciliation at 20m, and native selector/reload preservation. Drawing and indicator visibility browser checks separately exercise no-op settings, restrictions, reload and responsive controls.
+- Typecheck and Vite build pass. Existing chunk-size/static-versus-dynamic-import warnings remain; this is not a measured rendering-performance result.
+- The opt-in `staging-custom-time-aggregation.spec.ts` performs real-source checks with no fixture fallback. Its initial attempt timed out before custom selection: the existing native Binance chart received history but reported expired stream heartbeat. Read-only probes confirmed a live execution collector, 1,000 current native REST candles and direct native WebSocket packets through the current tunnel. The local Vite WebSocket proxy did not complete the same handshake, including after a development-server restart. No live custom-aggregation, deployed-release or staging performance pass is claimed from this attempt.
+
+Remaining R1 acceptance includes real-source replay and reconnect reconciliation, execution-backed seconds/TRev/footprints, the required indicator adapters, stable event-candle renderer identity, bounded durable caches/checkpoints, cold/warm/switch/pagination/network/memory benchmarks across the requested venues and a deployed staging browser run. These remain R1 work, not work silently deferred to R2.

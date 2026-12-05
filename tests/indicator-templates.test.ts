@@ -7,6 +7,11 @@ const provider = () => nativeInstance(DAILY_VWAP_ID, { color: '#abcdef' });
 function collection() { const i = provider(); return { indicators: [i], composition: migrateComposition(undefined, [i]), paneOrder: [] }; }
 const storage = () => { let value: string | null = null; return { read: () => value, write: (v: string) => { value = v; } }; };
 describe('indicator presets and collections', () => {
+  it('never rewrites aggregation distances that happen to equal an instance identifier',()=>{
+    const item=collection();item.indicators[0]!.instanceId='50';item.composition=migrateComposition(undefined,item.indicators);
+    const aggregation={version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'price'} as const;
+    expect(remapIndicatorCollection({...item,aggregation}).aggregation).toEqual(aggregation);
+  });
   it('round-trips actual aggregation settings and retains legacy timeframe semantics',()=>{
     const aggregation={version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'ticks'} as const;
     const store=storage(),repo=new IndicatorTemplateRepository(store,()=> 'aggregation-template');

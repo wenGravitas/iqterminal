@@ -1,0 +1,33 @@
+import {aggregationKey,aggregationLabel,legacyAggregation,type AggregationSpec} from './spec';
+export type IndicatorTimeSemantics='candle'|'trade'|'timestamp'|'session';
+interface Audit {semantics:readonly IndicatorTimeSemantics[];customTime:boolean;note:string}
+/** Audited source semantics. `customTime` describes integrated paths, not a
+ * promise that a venue has the underlying observations or history. */
+export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
+ 'native.trade-size':{semantics:['trade','candle'],customTime:false,note:'Trade-size projection still uses fixed native candle windows.'},
+ 'native.chart-journal':{semantics:['timestamp'],customTime:true,note:'Journal timestamps retain their actual event times.'},
+ 'native.liquidation-map':{semantics:['timestamp'],customTime:false,note:'Exposure time windows require an aggregation-aware renderer adapter.'},
+ 'native.liquidations':{semantics:['trade','timestamp'],customTime:false,note:'Liquidation histogram windows still use fixed native intervals.'},
+ 'native.multi-venue-cvd':{semantics:['trade','session'],customTime:false,note:'CVD resets retain real sessions; chart-window projection needs an aggregation adapter.'},
+ 'native.raw-open-interest':{semantics:['timestamp'],customTime:false,note:'Open-interest observations need actual target window ending times.'},
+ 'native.trade-bubbles':{semantics:['trade','timestamp'],customTime:true,note:'Executions retain their original times and prices.'},
+ 'native.daily-vwap':{semantics:['session','candle'],customTime:false,note:'Daily VWAP needs an independent session source when chart candles cross UTC boundaries.'},
+ 'native.effort-result':{semantics:['trade','timestamp'],customTime:false,note:'Detector windows and outcome seconds must remain time-based.'},
+ 'native.market-conditions':{semantics:['candle','timestamp'],customTime:false,note:'Annualized volatility and continuity checks still require a fixed duration.'},
+ 'native.footprint':{semantics:['trade','candle'],customTime:false,note:'Custom footprint windows require their ordered execution source.'},
+ 'native.footprint-totals':{semantics:['trade','candle','session'],customTime:false,note:'Totals and delta flips require footprints from the selected aggregation.'},
+ 'native.orderbook-heatmap':{semantics:['timestamp'],customTime:false,note:'Observed book samples retain time; display bucketing needs an aggregation adapter.'},
+ 'native.order-walls':{semantics:['timestamp'],customTime:false,note:'Wall lifetimes retain actual time; display bucketing needs an aggregation adapter.'},
+ 'native.tpo':{semantics:['session','timestamp'],customTime:true,note:'TPO and opening ranges use independent one-minute/session history.'},
+ 'native.net-longs-shorts-estimated':{semantics:['timestamp','trade'],customTime:false,note:'Positioning intervals and aggressor-flow inputs need aggregation-aware projection.'},
+ 'native.composition-sma':{semantics:['candle'],customTime:true,note:'Length counts declared chart-candle outputs; source availability remains authoritative.'},
+ 'native.net-longs-estimated':{semantics:['timestamp','trade'],customTime:false,note:'Legacy positioning settings migrate to the combined indicator.'},
+ 'native.net-shorts-estimated':{semantics:['timestamp','trade'],customTime:false,note:'Legacy positioning settings migrate to the combined indicator.'},
+};
+export function indicatorAggregationUnavailable(definitionId:string,spec:AggregationSpec,carrier:string):string|null {
+ if(aggregationKey(spec)===aggregationKey(legacyAggregation(carrier)))return null;
+ if(spec.kind==='trend-reversal')return `Not available on ${aggregationLabel(spec)} yet. Settings retained.`;
+ const audit=INDICATOR_AGGREGATION_AUDIT[definitionId];
+ if(definitionId.startsWith('script:'))return null;
+ return audit?.customTime?null:`Not available on ${aggregationLabel(spec)} yet. Settings retained.`;
+}

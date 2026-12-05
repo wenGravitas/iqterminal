@@ -62,7 +62,7 @@ export class IntervalSelector {
  }
  sync(){
   const context=this.options.context(),set=this.repository.effective(context.instrument);
-  const key=JSON.stringify([context.instrument,context.tickSize,aggregationKey(context.selected),this.pending,set.favourites.map(id=>{const p=set.presets.find(p=>p.id===id);return p?[p.id,p.name,aggregationKey(p.spec),this.options.unavailable(p.spec)]:id;})]);
+  const key=JSON.stringify([context.instrument,context.tickSize,aggregationKey(context.selected),aggregationLabel(context.selected),this.pending,set.favourites.map(id=>{const p=set.presets.find(p=>p.id===id);return p?[p.id,p.name,aggregationKey(p.spec),this.options.unavailable(p.spec)]:id;})]);
   if(key===this.syncKey)return;this.syncKey=key;
   this.trigger.textContent=`${aggregationLabel(context.selected)} ▾`;this.trigger.title=this.title(context.selected);
   this.favourites.replaceChildren();

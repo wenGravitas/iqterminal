@@ -16,9 +16,14 @@ export function retainNativeViewport<T extends Candle>(candles:T[],from:number,t
  * sequence. The ledger is pruned with the existing chart cache, never a journal. */
 export class NativeCandleVersions {
  private values=new Map<number,{stream:number;request:number}>();
- accept(candle:Candle,version:NativeCandleVersion,existing?:Candle){
+ canAccept(candle:Candle,version:NativeCandleVersion,existing?:Candle){
   const old=this.values.get(candle.t)??{stream:0,request:0};
   if(existing?.closed&&!candle.closed)return false;
+  return version.request!==undefined?old.stream<=version.stream&&old.request<=version.request:old.stream<=version.stream;
+ }
+ accept(candle:Candle,version:NativeCandleVersion,existing?:Candle){
+  if(!this.canAccept(candle,version,existing))return false;
+  const old=this.values.get(candle.t)??{stream:0,request:0};
   if(version.request!==undefined){
    if(old.stream>version.stream||old.request>version.request)return false;
    this.values.set(candle.t,{stream:old.stream,request:version.request});

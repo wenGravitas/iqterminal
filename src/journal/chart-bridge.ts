@@ -10,7 +10,9 @@ import { JournalMarkers } from './markers';
 import { JOURNAL_INDICATOR_ID, journalMarkerSettings } from './indicator';
 import type { SnapshotInput } from './snapshot';
 import { canonicalMarket, marketIdentity, type JournalMarket } from './model';
-import { duration } from '../feed/protocol';
+import { seriesAggregation } from '../feed/protocol';
+import {fixedTimeDuration} from '../aggregation/time-domain';
+import {timeBucket} from '../aggregation/spec';
 
 export interface JournalBridgeHost {
   actions?: ChartActionMenu; id: string; frame: HTMLElement; chartRoot: HTMLElement; toolbar: HTMLElement; engine: OpenAlgoCandleChart; scheduler: Scheduler;
@@ -104,15 +106,15 @@ export class JournalChartBridge {
     }, { signal: this.abort.signal });
 
     this.markers = new JournalMarkers(host.engine.chart, host.chartRoot, host.scheduler, controller.repository,
-      () => canonicalMarket(host.config()), () => duration[host.config().interval] ?? null,
-      (id, entryAt, attachmentId) => controller.openEntry(id, entryAt, attachmentId));
+      () => canonicalMarket(host.config()), () => fixedTimeDuration(seriesAggregation(host.config())),
+      (id, entryAt, attachmentId) => controller.openEntry(id, entryAt, attachmentId),open=>{const spec=seriesAggregation(host.config());return spec.kind==='time'?timeBucket(spec,Math.floor(open*1000)).to/1000:null;});
     this.configure();
   }
 
   configure(preview?: { visible: boolean; settings: Record<string, unknown> }) {
     const instance = preview ?? this.host.config().indicators.find(item => item.definitionId === JOURNAL_INDICATOR_ID);
     this.markers.setSettings(journalMarkerSettings(instance?.settings));
-    this.markers.configure(Boolean(instance?.visible && indicatorTimeframeAllowed(instance as IndicatorInstance, this.host.config().interval)), this.host.visible());
+    this.markers.configure(Boolean(instance?.visible && indicatorTimeframeAllowed(instance as IndicatorInstance, seriesAggregation(this.host.config()))), this.host.visible());
   }
 
   private port() {

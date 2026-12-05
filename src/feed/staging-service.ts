@@ -85,7 +85,7 @@ export class StagingFeedService {
           changed:()=>{if(!this.dead&&this.groups.get(g.key)===g)this.nativeStatus(g);}});
       }
       group.ids.add(c.id); this.clients.set(c.id, key);
-      if (group.candles.length) this.emit({ type: 'snapshot', key, ids: [c.id], candles: group.candles });
+      if (group.candles.length) this.emit({ type: 'snapshot', key, ids: [c.id], candles: group.candles,...(group.native?{nativeVersion:{stream:group.native.sequence,...(group.native.readOrder?{request:group.native.readOrder}:{})}}:{}) });
       if (group.bars.length && group.lastStatus) this.publish(group, { type: 'footprint-snapshot', key, ids: [...group.ids], generation: group.generation, batchId: 0, bars: group.bars, analysisSummaries: [...group.analysisSummaries.values()], retentionStart: group.bars[0]?.time ?? null, status: group.lastStatus });
       // A second view shares the acknowledged live accumulator. Its history
       // demand must not revoke previews or downgrade every existing subscriber.

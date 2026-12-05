@@ -45,11 +45,11 @@ export function instrumentLabel(s: InstrumentSeries) { return instrumentOf(s).la
 export function connectionKey(s: InstrumentSeries): ConnectionKey { return `${s.venue}:${marketOf(s)}${s.instrument?.namespace?`:${s.instrument.namespace}`:''}` as ConnectionKey; }
 export type ConnectionKey = 'binance:spot' | 'binance:perpetual' | 'hyperliquid:perpetual' | 'bybit:perpetual' | `${Venue}:${Market}:${string}`;
 export function seriesAggregation(s:Series):AggregationSpec{return s.aggregation?aggregationSpec(s.aggregation):legacyAggregation(s.interval);}
+const nativeAggregationIntervals=new Map(intervals.map(interval=>[aggregationKey(legacyAggregation(interval)),interval]));
+function aggregationIntervalIdentity(s:Series){if(!s.aggregation)return s.interval;const key=aggregationKey(s.aggregation);return nativeAggregationIntervals.get(key)??key;}
 export const keyOf = (s: Series) => {
  const base=`${instrumentKey(s)}:${instrumentOf(s).native}`;
- const key=aggregationKey(seriesAggregation(s));
- const native=intervals.find(interval=>aggregationKey(legacyAggregation(interval))===key);
- return `${base}:${native??key}`;
+ return `${base}:${aggregationIntervalIdentity(s)}`;
 };
 const discovered = new Map<string, Listing>();
 export function registerListings(rows: readonly Listing[]) { for (const row of rows) if (validListing(row)) {discovered.set(row.id, row);if(discovered.size>50000)discovered.delete(discovered.keys().next().value!);} }
@@ -131,9 +131,7 @@ export function footprintTicksForPrice(rowPrice: number, tickSize: number): numb
   return Number.isSafeInteger(nearest) && nearest > 0 && Math.abs(count - nearest) <= tolerance ? nearest : null;
 }
 export const footprintKeyOf = (series: Series, rowPrice: number) => {
- const key=aggregationKey(seriesAggregation(series));
- const native=intervals.find(interval=>aggregationKey(legacyAggregation(interval))===key);
- return `${instrumentKey(series)}:${instrumentOf(series).native}:footprint:${native??key}:p${canonicalFootprintRowPrice(rowPrice)}`;
+ return `${instrumentKey(series)}:${instrumentOf(series).native}:footprint:${aggregationIntervalIdentity(series)}:p${canonicalFootprintRowPrice(rowPrice)}`;
 };
 /** Stable semantic identity shared by direct, durable and prepared aggTrade summaries. */
 export const footprintAnalysisSourceKey = (market: Market, interval: Interval) =>

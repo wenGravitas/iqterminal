@@ -1,7 +1,9 @@
+import {aggregationLabel,timeBucket} from '../aggregation/spec';
+import {seriesAggregation} from '../feed/protocol';
 import { venueName } from '../market-identity';
 import { registerIndicator, type Bar, type IndicatorApi } from 'openalgo-charts';
 import { FeedClient } from '../feed/client';
-import { keyOf, depthSeriesNames, duration, type Candle, type DepthObservation, type DepthStatus, type Event, type Series, instrumentLabel, instrumentOf, marketOf, supportsScriptDepth } from '../feed/protocol';
+import { keyOf, depthSeriesNames, type Candle, type DepthObservation, type DepthStatus, type Event, type Series, instrumentLabel, instrumentOf, marketOf, supportsScriptDepth } from '../feed/protocol';
 import { OpenAlgoCandleChart } from '../chart/openalgo';
 import { browserScriptWorker, ScriptWorkerClient } from './client';
 import { createScriptChartBridge, depthBandFor, requiresDepth } from './chart-adapter';
@@ -777,13 +779,13 @@ export class ScriptStudyHost {
       exchange: this.series.venue === 'hyperliquid' ? 'Hyperliquid'
         : this.series.venue === 'binance' ? marketOf(this.series) === 'spot' ? 'Binance Spot' : 'Binance USD-M'
           : `${venueName(this.series.venue)} ${marketOf(this.series)==='spot'?'Spot':this.series.instrument?.namespace==='inverse'?'Inverse Perpetual':'Perpetual'}`,
-      interval: this.series.interval,
+      interval: aggregationLabel(seriesAggregation(this.series)),
     };
   }
 
   private addBucketSample(band: BandState, observation: DepthObservation) {
-    const intervalMs = duration[this.series.interval];
-    const bucket = Math.floor(observation.sampledAt / intervalMs) * intervalMs;
+    const spec=seriesAggregation(this.series);if(spec.kind!=='time')return;
+    const bucket=timeBucket(spec,Math.floor(observation.sampledAt)).from;
     const previous = band.bucketed.get(bucket);
     if (!previous || observation.sampledAt > previous.sampledAt) band.bucketed.set(bucket, observation);
   }

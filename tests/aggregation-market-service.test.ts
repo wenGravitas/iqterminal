@@ -4,7 +4,7 @@ import {canonicalSeries,keyOf,footprintKeyOf,type Command,type Event,type Series
 import {legacyAggregation} from '../src/aggregation/spec';
 const series:Series={venue:'binance',market:'perpetual',interval:'1m',aggregation:legacyAggregation('7m')};
 const candle=(i:number,revision=1,volume=2):Candle=>({t:i*60000,o:100+i,h:102+i,l:99+i,c:101+i,v:volume,revision,closed:true});
-function harness(history?:any){const commands:Command[]=[],events:Event[]=[];const service=new AggregationMarketService({command:c=>commands.push(c),emit:e=>events.push(e),history,now:()=>3_600_000});return {commands,events,service};}
+function harness(history?:any,now=3_600_000){const commands:Command[]=[],events:Event[]=[];const service=new AggregationMarketService({command:c=>commands.push(c),emit:e=>events.push(e),history,now:()=>now});return {commands,events,service};}
 function sourceId(h:ReturnType<typeof harness>){const c=h.commands.find(c=>c.type==='subscribe');if(c?.type!=='subscribe')throw Error('No source');return c.id;}
 it('preserves versioned aggregation specs across canonicalization and semantic identities',()=>{
  expect(canonicalSeries(series)?.aggregation).toEqual(series.aggregation);
@@ -27,9 +27,16 @@ it('shares a native source for equivalent derived requests and never leaks inter
 it('handles source corrections incrementally and ignores older source revisions',()=>{
  const h=harness();h.service.command({type:'subscribe',id:'a',series});const id=sourceId(h);
  h.service.consume({type:'snapshot',key:'native',ids:[id],candles:Array.from({length:21},(_,i)=>candle(i))});h.events.length=0;
- h.service.consume({type:'patch',key:'native',ids:[id],candles:[candle(8,2,9)]});const event=h.events.at(-1);expect(event).toMatchObject({type:'patch'});
+ h.service.consume({type:'patch',key:'native',ids:[id],candles:[candle(8,2,9)]});const event=h.events.filter(e=>e.type==='patch').at(-1);expect(event).toMatchObject({type:'patch'});
  if(event?.type==='patch'){expect(event.candles).toHaveLength(1);expect(event.candles[0]?.v).toBe(21);}
  const count=h.events.length;h.service.consume({type:'patch',key:'native',ids:[id],candles:[candle(8,1,1)]});expect(h.events).toHaveLength(count);
+});
+it('keeps native stream/read order separate from incomparable exchange and REST revision clocks',()=>{
+ const h=harness();h.service.command({type:'subscribe',id:'a',series});const id=sourceId(h);
+ h.service.consume({type:'snapshot',key:'native',ids:[id],nativeVersion:{stream:1,request:1},candles:[candle(0,100,2)]});
+ h.service.consume({type:'patch',key:'native',ids:[id],nativeVersion:{stream:2},candles:[candle(0,2,9)]});
+ const patch=h.events.filter(e=>e.type==='patch').at(-1);expect(patch).toMatchObject({candles:[{v:9}]});const count=h.events.length;
+ h.service.consume({type:'snapshot',key:'native',ids:[id],nativeVersion:{stream:1,request:2},candles:[candle(0,200,99)]});expect(h.events).toHaveLength(count);
 });
 it('keeps per-view cancellation independent and coalesces repeated pending or ready demand',async()=>{
  const pending:Array<{signal:AbortSignal;resolve:(rows:Candle[])=>void}>=[];
@@ -41,6 +48,26 @@ it('keeps per-view cancellation independent and coalesces repeated pending or re
  pending[0]!.resolve([candle(0)]);pending[1]!.resolve(Array.from({length:7},(_,i)=>candle(i+7)));pending[2]!.resolve(Array.from({length:7},(_,i)=>candle(i+14)));await Promise.resolve();await Promise.resolve();
  expect(h.events.filter(e=>e.type==='snapshot').flatMap(e=>e.type==='snapshot'?e.candles:[]).some(c=>c.t===0)).toBe(false);
  view('b',420000,840000);expect(read).toHaveBeenCalledTimes(3);h.service.dispose();expect(h.service.diagnostics().clients).toBe(0);
+});
+it('accepts fractional viewport coordinates from the renderer without discarding demand',async()=>{
+ const read=vi.fn(async()=>[candle(0)]),h=harness(read);h.service.command({type:'subscribe',id:'a',series});
+ h.service.command({type:'candle-viewport',id:'a',from:.125,to:419999.75,known:[]});await Promise.resolve();await Promise.resolve();
+ expect(read).toHaveBeenCalledTimes(1);expect(read.mock.calls[0]?.slice(2)).toEqual([0,420000]);
+ h.service.dispose();
+});
+it('reports sparse history as partial and updates coverage when native reconciliation fills the holes',async()=>{
+ const h=harness(async()=>[candle(0)]);h.service.command({type:'subscribe',id:'a',series});
+ h.service.command({type:'candle-viewport',id:'a',from:0,to:420000,known:[]});await Promise.resolve();await Promise.resolve();
+ expect(h.events.at(-1)).toMatchObject({type:'status',status:{nativeHistory:{viewport:{state:'partial',requestedSlots:1,loadedSlots:0,unloaded:[{from:0,to:420000,reason:'not-returned'}]}}}});
+ h.service.consume({type:'snapshot',key:'native',ids:[sourceId(h)],candles:Array.from({length:7},(_,i)=>candle(i))});
+ expect(h.events.at(-1)).toMatchObject({type:'status',status:{nativeHistory:{viewport:{state:'ready',requestedSlots:1,loadedSlots:1,unloaded:[]}}}});
+ h.service.dispose();
+});
+it('bounds history work and reports source capacity instead of claiming full target coverage',async()=>{
+ const end=420000*1000,read=vi.fn(async()=>[]),h=harness(read,end+420000);h.service.command({type:'subscribe',id:'a',series});
+ h.service.command({type:'candle-viewport',id:'a',from:0,to:end,known:[]});
+ await vi.waitFor(()=>expect(h.events.at(-1)).toMatchObject({type:'status',status:{nativeHistory:{viewport:{state:'capacity-limited',requestedSlots:1000,loadedSlots:0,capacityLimited:true}}}}));
+ expect(read).toHaveBeenCalledTimes(5);h.service.dispose();
 });
 it('does not refetch covered native slots and preserves failed-read status until explicit retry',async()=>{
  const read=vi.fn(async()=>{throw Error('history unavailable');});const h=harness(read);h.service.command({type:'subscribe',id:'a',series});

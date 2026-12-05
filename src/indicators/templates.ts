@@ -155,7 +155,7 @@ export function remapIndicatorCollection(value: IndicatorCollection, id: () => s
     entries.forEach(([,fresh], n) => { result = result.split(`\u0000${n}\u0000`).join(fresh); }); return result;
   };
   const remap = (value: any, key = ''): any => {
-    if (['settings','script','title','name','definitionId','contextId','schemaId','outputKey','plotKey','unit'].includes(key)) return value;
+    if (['settings','script','title','name','definitionId','contextId','schemaId','outputKey','plotKey','unit','aggregation'].includes(key)) return value;
     if (typeof value === 'string') return reference(value);
     if (Array.isArray(value)) return value.map(v => remap(v));
     if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, remap(v,k)]));

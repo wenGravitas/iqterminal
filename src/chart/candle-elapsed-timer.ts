@@ -34,7 +34,7 @@ export class CandleElapsedTimer implements IPrimitive {
     this.lastTickText = text;
     this.host?.requestUpdate();
   }
-  diagnostics() { return { enabled: this.enabled, geometry: this.geometry }; }
+  diagnostics() { return { enabled: this.enabled,intervalSeconds:this.intervalSeconds, geometry: this.geometry }; }
 
   draw(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
     this.geometry = null;

@@ -1,5 +1,8 @@
 import {IntervalSelector} from './aggregation/selector';
-import {aggregationKey,legacyAggregation,type AggregationSpec} from './aggregation/spec';
+import {aggregationLabel,timeBucket,type AggregationSpec} from './aggregation/spec';
+import {aggregationSelection} from './aggregation/selection';
+import {closedTimeViewport} from './aggregation/time-domain';
+import {indicatorAggregationUnavailable} from './aggregation/indicator-compatibility';
 import { footprintPalette } from './theme';
 import {TSIZE_ID} from './trade-size/settings';
 import {TSizeView} from './trade-size/view';
@@ -7,12 +10,12 @@ import { ChartActionMenu } from './chart/action-menu';
 import { AlertsChartBridge } from './alerts/chart-bridge';
 import type { AlertsController } from './alerts/controller';
 import { alertInstrumentFromSeries } from './alerts/view-model';
-import { keyOf } from './feed/protocol';
+import { keyOf,seriesAggregation } from './feed/protocol';
 import { localIndicatorTemplates, indicatorPreset, indicatorCollectionSeries, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
 import { effectiveIndicator, indicatorTimeframeAllowed } from './indicators/model';
 import type { ChartSettingsDialog } from './settings/dialog';
 import type { SettingsImpact, SettingsValues } from './settings/schema';
-import { listingAvailability, observeCatalogue } from './market-catalogue';
+import { listingAvailability, observeCatalogue,catalogueRows } from './market-catalogue';
 import {NetPositioningMeasure} from './net-positioning-measure';
 import {LIQUIDATION_MAP_ID,mapSettings} from './liquidation-map/model';
 import {LiquidationMapView} from './liquidation-map/view';
@@ -524,7 +527,7 @@ export class CandlePanel implements IContentRenderer {
   setWatchZones(watches:LevelWatch[]){this.watchList=watches;const supported=instrumentKey(this.selection)==='binance:perpetual';if(this.watchButton){this.watchButton.disabled=!supported;this.watchButton.title=supported?'Select two zone boundaries':'Level Watch requires Binance BTCUSDT USD-M perpetual';}this.engine?.setWatchZones(supported&&this.watchZonesVisible?watches:[]);this.engine?.objects.refresh();}
   focusAlert(timeMs?: number) { this.params.api.setActive(); if (timeMs) { this.pendingAlertTime = timeMs; this.applyAlertTime(); } }
   private applyAlertTime() { if (this.pendingAlertTime && this.engine?.series.getData().length) { this.focusAlertTime(this.pendingAlertTime); this.pendingAlertTime = undefined; } }
-  focusLiquidation(event:import('./liquidations/model').LiquidationEvent){if(instrumentOf(this.selection).base!=='BTC')return false;this.params.api.setActive();const chart=this.engine?.chart;if(!chart)return false;const bars=this.engine?.series.getData();if(!bars?.length||event.timeMs<bars[0]!.time*1000||event.timeMs>(bars.at(-1)!.time*1000+duration[this.selection.interval]))return false;const index=chart.dataLayer.timeToIndexFloat(event.timeMs/1000);if(!Number.isFinite(index))return false;chart.setVisibleLogicalRange({from:index-30,to:index+30});return true;}
+  focusLiquidation(event:import('./liquidations/model').LiquidationEvent){if(instrumentOf(this.selection).base!=='BTC')return false;this.params.api.setActive();const chart=this.engine?.chart;if(!chart)return false;const bars=this.engine?.series.getData();if(!bars?.length||event.timeMs<bars[0]!.time*1000||event.timeMs>(bars.at(-1)!.time*1000+this.candleIntervalMs()))return false;const index=chart.dataLayer.timeToIndexFloat(event.timeMs/1000);if(!Number.isFinite(index))return false;chart.setVisibleLogicalRange({from:index-30,to:index+30});return true;}
   focusWatch(w:LevelWatch){if(instrumentKey(this.selection)!=='binance:perpetual')return;this.params.api.setActive();const padding=Math.max(10,(w.definition.upper-w.definition.invalidation)*.5);this.engine?.focusWatch(w.definition.invalidation-padding,w.definition.upper+padding);}
   beginWatchZone(done:(bounds:{lower:number;upper:number})=>void){
     this.cancelWatchPick?.();if(instrumentKey(this.selection)!=='binance:perpetual'||!this.engine)return;
@@ -841,12 +844,12 @@ export class CandlePanel implements IContentRenderer {
     params.api.updateParameters(this.selection);
     this.instrument.value = instrumentKey(this.selection); this.marketButton.textContent = instrumentLabel(this.selection);
     this.interval.value = this.selection.interval;
-    const nativeInterval=(spec:AggregationSpec)=>spec.kind==='time'?intervals.find(interval=>supportedIntervals(this.selection).includes(interval)&&aggregationKey(legacyAggregation(interval))===aggregationKey(spec)):undefined;
+
     try {
       this.intervalSelector=new IntervalSelector({
-        context:()=>({selected:legacyAggregation(this.selection.interval),instrument:`${instrumentKey(this.selection)}:${instrumentOf(this.selection).native}`,instrumentLabel:instrumentLabel(this.selection),tickSize:String(instrumentOf(this.selection).tickSize??this.footprintStatus.tickSize??'')}),
-        unavailable:spec=>nativeInterval(spec)?null:'History for this aggregation is not available on this market yet.',
-        select:spec=>{const interval=nativeInterval(spec);if(!interval)throw Error('History for this aggregation is not available on this market yet.');this.interval.value=interval;this.select();},
+        context:()=>({selected:seriesAggregation(this.selection),instrument:`${instrumentKey(this.selection)}:${instrumentOf(this.selection).native}`,instrumentLabel:instrumentLabel(this.selection),tickSize:this.aggregationTickSize()}),
+        unavailable:spec=>this.aggregationUnavailable(spec),
+        select:spec=>{const reason=this.aggregationUnavailable(spec);if(reason)throw Error(reason);const choice=aggregationSelection(this.selection,spec);if('unavailable' in choice)throw Error(choice.unavailable);this.interval.value=choice.series.interval;this.select(choice.series);},
       });
       this.interval.replaceWith(this.intervalSelector.element);
     } catch(error) { this.marketIntervalNotice=`Interval presets could not be loaded: ${error instanceof Error?error.message:String(error)}`; }
@@ -899,10 +902,10 @@ export class CandlePanel implements IContentRenderer {
     this.objectsTreeResize.addEventListener('pointerdown', event => this.objectTreeResizeStart(event), options);
     this.objectsTreeResize.addEventListener('keydown', event => this.objectTreeResizeKeydown(event), options);
     this.marketButton.addEventListener('click', () => this.marketPicker.open(this.selection, market => {
-      let interval=this.selection.interval;this.marketIntervalNotice='';
-      const candidate=seriesForListing(market,interval);
-      if(!supportedIntervals(candidate).includes(interval)){this.marketIntervalNotice=`${interval} unavailable on ${market.venue}; using 1h`;interval='1h';this.interval.value=interval;}
-      this.select(seriesForListing(market,interval));
+      this.marketIntervalNotice='';
+      const choice=aggregationSelection(seriesForListing(market,this.selection.interval),seriesAggregation(this.selection));
+      if('unavailable' in choice){this.marketIntervalNotice=choice.unavailable;this.updateInstrumentMetadata();return;}
+      this.interval.value=choice.series.interval;this.select(choice.series);
     }), options);
     this.interval.addEventListener('change', () => this.select(), options);
     this.tradingOverlayButton.addEventListener('click', () => {
@@ -1229,7 +1232,7 @@ export class CandlePanel implements IContentRenderer {
     this.register(params.api.id, this);
     this.subscribe();
     queueMicrotask(() => {
-      if (!this.dead) this.params.api.setTitle(`${'journalRestored' in this.selection ? 'Restored settings · ' : ''}${instrumentLabel(this.selection)} · ${this.selection.interval}`);
+      if (!this.dead) this.params.api.setTitle(`${'journalRestored' in this.selection ? 'Restored settings · ' : ''}${instrumentLabel(this.selection)} · ${aggregationLabel(seriesAggregation(this.selection))}`);
     });
     this.visibility();
     this.timer = setInterval(() => {
@@ -1537,9 +1540,9 @@ export class CandlePanel implements IContentRenderer {
     const defaultId = this.templateCatalog?.defaults.find(item => item.tool === live.tool)?.templateId;
     const defaults = this.templateCatalog?.templates.find(item => item.id === defaultId);
     if (live.tool === 'brush' && live.points.length > 512) draw.update(live.id, { points: boundedBrushPoints(live.points) }, { force: true });
-    const initial = initialDrawingMetadata(live, this.selection.interval);
+    const initial = initialDrawingMetadata(live, aggregationLabel(seriesAggregation(this.selection)));
     const initialProps = initial.props ?? {};
-    const patch = defaults ? this.drawingTemplatePatch(live, defaults, this.selection.interval) : initial;
+    const patch = defaults ? this.drawingTemplatePatch(live, defaults, aggregationLabel(seriesAggregation(this.selection))) : initial;
     draw.update(live.id, { ...patch, props: { ...initialProps, ...(patch.props ?? {}) } }, { force: true });
     this.engine?.objects.refresh();
     this.syncDrawingActions();
@@ -1775,7 +1778,7 @@ export class CandlePanel implements IContentRenderer {
     return { id: `iq-indicator:${instance.instanceId}`, sourceId: instance.instanceId, kind: 'indicator',
       name: instance.definitionId === COMPOSITION_SMA_ID ? this.compositionSmaTitle(instance) : nativeDefinition(instance.definitionId)?.name ?? instance.script?.title ?? 'Unavailable indicator',
       paneIndex: Math.max(0, this.indicatorPaneIndex(instance)), visible: instance.visible && (![HEATMAP_ID, ORDER_WALLS_ID].includes(instance.definitionId) || instance.settings.enabled !== false),
-      hiddenOnInterval: !indicatorTimeframeAllowed(instance, this.selection.interval), selected: false, capabilities: { select: true, focus: true, visibility: true, lock: false,
+      hiddenOnInterval: !indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)), selected: false, capabilities: { select: true, focus: true, visibility: true, lock: false,
         settings: Boolean(nativeDefinition(instance.definitionId) || instance.script), remove: !dependent && !(instance.script && this.studyHost?.removeBlockReason(instance.instanceId)) } };
   }
 
@@ -2523,7 +2526,7 @@ export class CandlePanel implements IContentRenderer {
   private updateObjectsSummary() {
     const instrument = instrumentOf(this.selection).native;
     const focus = this.params?.api.isActive ? ' · active' : '';
-    this.objectsSummary.textContent = `Objects · ${instrument} · ${this.selection.interval} · ${this.params?.api.id ?? 'chart'}${focus}`;
+    this.objectsSummary.textContent = `Objects · ${instrument} · ${aggregationLabel(seriesAggregation(this.selection))} · ${this.params?.api.id ?? 'chart'}${focus}`;
     this.objectsPanel.dataset.focused = String(this.params?.api.isFocused ?? false);
   }
 
@@ -2798,10 +2801,32 @@ export class CandlePanel implements IContentRenderer {
     return button;
   }
 
+  private candleIntervalMs(at=Date.now()) {
+    const spec=seriesAggregation(this.selection);if(spec.kind!=='time')return 0;
+    const bucket=timeBucket(spec,Math.max(0,Math.floor(at)));return bucket.to-bucket.from;
+  }
+
+  private aggregationTickSize(){
+    const info=instrumentOf(this.selection),listing=catalogueRows().find(row=>row.venue===this.selection.venue&&row.product===marketOf(this.selection)&&row.native===info.native&&row.quote===info.quote&&row.settlement===info.settlement&&row.namespace===this.selection.instrument?.namespace);
+    return String(info.tickSize??listing?.tickSize??this.footprintStatus.tickSize??'');
+  }
+
+  private aggregationUnavailable(spec:AggregationSpec):string|null {
+    const choice=aggregationSelection(this.selection,spec);
+    if('unavailable' in choice)return choice.unavailable;
+    if(this.selection.type==='footprint'&&choice.plan.kind!=='native')return 'Footprint history is not available for this interval yet. Select Candlesticks to view price candles.';
+    return null;
+  }
+
+  private indicatorAggregationReason(instance:IndicatorInstance) {
+    return indicatorAggregationUnavailable(instance.definitionId,seriesAggregation(this.selection),this.selection.interval);
+  }
+
   private nativeIndicator(id: string) {
     const instance = this.selection?.indicators.find(i => i.definitionId === id && i.settingsVersion === (nativeDefinition(id)?.settingsVersion ?? 1) && i.source.kind === 'chart');
+    if(instance&&this.indicatorAggregationReason(instance))return undefined;
     const settings = instance && this.settingsPreviews.get(instance.instanceId);
-    return instance ? effectiveIndicator(settings ? { ...instance, settings } : instance, this.selection.interval) : undefined;
+    return instance ? effectiveIndicator(settings ? { ...instance, settings } : instance, seriesAggregation(this.selection)) : undefined;
   }
 
   private syncSettingsIndicator(id: string) {
@@ -2955,7 +2980,7 @@ export class CandlePanel implements IContentRenderer {
   private async openSharedDrawingSettings(drawing: Drawing) {
     const [{ drawingSettingsAdapter, previewDrawing }, dialog] = await Promise.all([import('./settings/drawing-adapter'), this.settingsDialogOwner()]);
     const draw = this.engine?.drawings; if (!dialog || !draw || !draw.get(drawing.id) || this.dead) return;
-    const adapter = drawingSettingsAdapter(drawing, this.engine?.chart.theme(), this.selection.interval);
+    const adapter = drawingSettingsAdapter(drawing, this.engine?.chart.theme(), seriesAggregation(this.selection));
     const preview = (values: SettingsValues) => { const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key])); draw.setLinkedPreview(drawing.id, previewDrawing(drawing, adapter.patch(values, keys))); };
     dialog.open({ title: `${drawing.tool} settings`, ariaLabel: 'Drawing settings', className: 'drawing-settings-dialog', fields: adapter.fields, values: adapter.values, defaults: adapter.defaults,
       preview, cancel: () => draw.setLinkedPreview(drawing.id, null),
@@ -2989,7 +3014,7 @@ export class CandlePanel implements IContentRenderer {
     const sourceFields = instance.definitionId === LIQUIDATION_MAP_ID ? [(await import('./settings/source-details')).mapSourceDetails(this.liquidationMapView?.sources ?? [])] : [];
     const presets = await this.presetActions(instance, serialize, adapter.normalize);
     const cancel = () => { this.settingsPreviews.delete(instance.instanceId); this.syncSettingsIndicator(instance.definitionId); };
-    dialog.open({ title: nativeDefinition(instance.definitionId)?.name ?? instance.definitionId, className: instance.definitionId === FOOTPRINT_TOTALS_ID ? 'footprint-totals-settings' : instance.definitionId === TPO_ID ? 'tpo-settings' : '', fields: [...sourceFields, ...adapter.fields.map(field => instance.definitionId === HEATMAP_ID && field.key === 'rowPrice' ? { ...field, enabled: () => !this.nativeIndicator(FOOTPRINT_ID), validate: (value: unknown) => this.heatmapStatus?.tickSize && footprintTicksForPrice(Number(value), this.heatmapStatus.tickSize) === null ? `Enter a multiple of the exchange tick size, ${this.heatmapStatus.tickSize}.` : undefined } : instance.definitionId === CVD_ID && field.key === 'units' && getCurrencyPreference().enabled ? { ...field, enabled: () => false, tooltip: 'Follows the global currency override.' } : field), ...(instance.definitionId === HEATMAP_ID ? [{ key: '$units', label: 'Quantity units', kind: 'select' as const, tab: 'Inputs' as const, impact: 'compute' as const, options: [{ value: 'btc', label: 'BTC' }, { value: 'usdt', label: 'USDT notional' }], enabled: () => !getCurrencyPreference().enabled }] : []), indicatorVisibilityField(this.selection.interval)], values: { ...adapter.normalize(instance.settings), ...(instance.definitionId === HEATMAP_ID ? { $units: this.selection.footprintUnits } : {}), $timeframes: instance.timeframes ?? allTimeframes() }, defaults: () => ({ ...structuredClone(adapter.defaults), ...(instance.definitionId === HEATMAP_ID ? { $units: this.selection.footprintUnits } : {}), $timeframes: allTimeframes() }), help: adapter.help + (instance.definitionId === TPO_ID ? ' ' + (this.tpoStatus?.message ?? '') : ''),
+    dialog.open({ title: nativeDefinition(instance.definitionId)?.name ?? instance.definitionId, className: instance.definitionId === FOOTPRINT_TOTALS_ID ? 'footprint-totals-settings' : instance.definitionId === TPO_ID ? 'tpo-settings' : '', fields: [...sourceFields, ...adapter.fields.map(field => instance.definitionId === HEATMAP_ID && field.key === 'rowPrice' ? { ...field, enabled: () => !this.nativeIndicator(FOOTPRINT_ID), validate: (value: unknown) => this.heatmapStatus?.tickSize && footprintTicksForPrice(Number(value), this.heatmapStatus.tickSize) === null ? `Enter a multiple of the exchange tick size, ${this.heatmapStatus.tickSize}.` : undefined } : instance.definitionId === CVD_ID && field.key === 'units' && getCurrencyPreference().enabled ? { ...field, enabled: () => false, tooltip: 'Follows the global currency override.' } : field), ...(instance.definitionId === HEATMAP_ID ? [{ key: '$units', label: 'Quantity units', kind: 'select' as const, tab: 'Inputs' as const, impact: 'compute' as const, options: [{ value: 'btc', label: 'BTC' }, { value: 'usdt', label: 'USDT notional' }], enabled: () => !getCurrencyPreference().enabled }] : []), indicatorVisibilityField(seriesAggregation(this.selection))], values: { ...adapter.normalize(instance.settings), ...(instance.definitionId === HEATMAP_ID ? { $units: this.selection.footprintUnits } : {}), $timeframes: instance.timeframes ?? allTimeframes() }, defaults: () => ({ ...structuredClone(adapter.defaults), ...(instance.definitionId === HEATMAP_ID ? { $units: this.selection.footprintUnits } : {}), $timeframes: allTimeframes() }), help: adapter.help + (instance.definitionId === TPO_ID ? ' ' + (this.tpoStatus?.message ?? '') : ''),
       actions: [...presets, ...(instance.definitionId === HEATMAP_ID ? [{ id: 'retry-depth', label: 'Retry depth', run: () => { this.feed.retryDepth(); } }] : instance.definitionId === ORDER_WALLS_ID ? [{ id: 'fit-walls', label: 'Fit Top Levels in view', run: () => { if (!this.engine?.fitOrderWalls()) throw Error('No current Top Levels to fit.'); } }, { id: 'resume-walls', label: 'Resume wall history', run: () => { this.retryOrderWallsHistory(); } }] : instance.definitionId === TPO_ID ? [{ id: 'retry-source', label: 'Retry TPO source', run: () => { this.feed.retryTpo(this.params.api.id); } }] : instance.definitionId === LIQUIDATION_MAP_ID ? [{ id: 'swing', label: 'Swing scenarios', run: (values: SettingsValues) => ({ ...values, leverage: [3,5,10] }) }, { id: 'scalping', label: 'Scalping scenarios', run: (values: SettingsValues) => ({ ...values, leverage: [25,50,100] }) }] : [])],
       preview: values => { this.settingsPreviews.set(instance.instanceId, serialize(values)); this.syncSettingsIndicator(instance.definitionId); }, cancel,
       commit: (values, impact, changed) => { this.settingsPreviews.delete(instance.instanceId); if (instance.definitionId === HEATMAP_ID && changed.includes('$units')) this.changeHeatmap(heatmapSettings(serialize(values)), values.$units === 'usdt' ? 'usdt' : 'btc'); if (changed.length) this.changeIndicator(instance.instanceId, { settings: serialize(values), timeframes: parseTimeframeVisibility(values.$timeframes ?? allTimeframes()) }, impact); else this.syncSettingsIndicator(instance.definitionId); },
@@ -3006,7 +3031,7 @@ export class CandlePanel implements IContentRenderer {
     dialog.open({ title: 'Open Interest', values, defaults: () => ({ ...openInterestSettings(native ? { instrument: source } : undefined), $timeframes: allTimeframes() }), fields: [
       sourceDetails,
       { key: 'venues', label: 'Verified BTC perpetual venues', kind: 'multiselect', tab: 'Inputs', impact: 'data', options: RAW_OPEN_INTEREST_VENUES.map(value => ({ value, label: value })), visible: value => !Object.hasOwn(value, 'instrument'), validate: value => Array.isArray(value) && value.length ? undefined : 'Select at least one verified venue.' },
-      indicatorVisibilityField(this.selection.interval),
+      indicatorVisibilityField(seriesAggregation(this.selection)),
     ], help: native ? `Fixed Lighter source: ${source ? source.base + ' · market ' + source.native : 'unavailable'}. Venue-reported USD notional also changes with mark price. ${frame?.history ?? 'Waiting for observations.'}` : `Total requires fresh verified BTC observations from every selected venue. Missing or stale observations remain gaps. ${frame?.history ?? ''}`,
       actions: [...await this.presetActions(instance, values => ({ ...openInterestSettings(values) })),
         ...(this.selection.instrument?.venue === 'lighter' && this.selection.instrument.product === 'perpetual' ? [{ id: 'chart-source', label: 'Use chart Lighter market', run: (draft: SettingsValues) => ({ ...draft, ...openInterestSettings({ ...draft, instrument: this.selection.instrument }) }) }] : []),
@@ -3033,14 +3058,14 @@ export class CandlePanel implements IContentRenderer {
     return undefined;
   }
 
-  private syncScriptTimeframeVisibility() { this.studyHost?.setTimeframeVisibility(new Map(this.selection.indicators.filter(instance => instance.script).map(instance => [instance.instanceId, indicatorTimeframeAllowed(instance, this.selection.interval)]))); }
+  private syncScriptTimeframeVisibility() { this.studyHost?.setTimeframeVisibility(new Map(this.selection.indicators.filter(instance => instance.script).map(instance => [instance.instanceId, indicatorTimeframeAllowed(instance, seriesAggregation(this.selection))]))); }
 
   private reconcileIndicators() {
     if (this.dead) return;
     this.compositionWork.indicatorReconciles++;
     this.syncScriptTimeframeVisibility();
     this.syncCompositionDependencies();
-    this.indicatorLifecycle?.reconcile(this.selection.indicators.map(instance => effectiveIndicator(instance, this.selection.interval)));
+    this.indicatorLifecycle?.reconcile(this.selection.indicators.map(instance => effectiveIndicator(instance, seriesAggregation(this.selection))));
     this.syncCompositionIndicators();
     this.syncCvd();
     this.syncOpenInterest();
@@ -3096,7 +3121,7 @@ export class CandlePanel implements IContentRenderer {
     const demandedScripts = new Set<string>();
     const demandedCvd = new Set<string>();
     const demandedOpenInterest = new Set<string>();
-    const pending = this.selection.indicators.filter(instance => (instance.script || instance.definitionId === COMPOSITION_SMA_ID) && instance.visible && indicatorTimeframeAllowed(instance, this.selection.interval)).map(instance => instance.instanceId);
+    const pending = this.selection.indicators.filter(instance => (instance.script || instance.definitionId === COMPOSITION_SMA_ID) && instance.visible && indicatorTimeframeAllowed(instance, seriesAggregation(this.selection))).map(instance => instance.instanceId);
     while (pending.length) {
       const consumerId = pending.pop()!;
       if (activeConsumers.has(consumerId)) continue;
@@ -3310,7 +3335,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private syncCompositionSma(instance: IndicatorInstance, options: { recreateDetachedConsumer?: boolean } = {}) {
-    instance = effectiveIndicator(instance, this.selection.interval);
+    instance = effectiveIndicator(instance, seriesAggregation(this.selection));
     const chart = this.engine?.chart, host = this.studyHost, ref = instance.numericInputs?.source;
     if (!chart || !host) return null;
     if (!ref) { this.removeCompositionApi(instance.instanceId); this.releaseCompositionSmaBinding(instance.instanceId); return null; }
@@ -3436,7 +3461,7 @@ export class CandlePanel implements IContentRenderer {
       { key: 'length', label: 'Length', kind: 'number', tab: 'Inputs', impact: 'compute', min: 1, max: 250, integer: true },
       { key: 'color', label: 'Line colour', kind: 'color', tab: 'Style', impact: 'render' },
       { key: 'changeScale', label: 'Use the selected output scale', kind: 'boolean', tab: 'Inputs', impact: 'lifecycle', visible: () => Boolean(instance) },
-      indicatorVisibilityField(this.selection.interval),
+      indicatorVisibilityField(seriesAggregation(this.selection)),
     ], help: 'Uses the selected numeric output, preserving gaps. A different unit requires an explicit scale change. Existing pane placement is retained.', commit: (values, _impact, changed) => {
       if (instance && !changed.length) return;
       const choice = choices.find(choice => choice.output.outputId === values.source);
@@ -3619,7 +3644,7 @@ export class CandlePanel implements IContentRenderer {
   private syncEffortResult() {
     if (!this.engine || this.dead) return;
     const instance = this.nativeIndicator(EFFORT_RESULT_ID);
-    if (!instance || !indicatorTimeframeAllowed(instance, this.selection.interval) && !effortSettings(instance.settings).candidateAlerts && !effortSettings(instance.settings).outcomeAlerts) { this.effortView?.dispose(); this.effortView = undefined; return; }
+    if (!instance || !indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)) && !effortSettings(instance.settings).candidateAlerts && !effortSettings(instance.settings).outcomeAlerts) { this.effortView?.dispose(); this.effortView = undefined; return; }
     if (!this.effortView) {
       this.effortView = new EffortView(this.engine.chart, this.feed, this.scheduler, this.notifications,
         settings => this.changeIndicator(instance.instanceId, { settings: effortRecord(settings) }), this.chartFooter);
@@ -3943,7 +3968,7 @@ export class CandlePanel implements IContentRenderer {
   private syncDailyVwap() {
     if (!this.engine || this.dead) return;
     const instance = this.nativeIndicator(DAILY_VWAP_ID);
-    this.engine.setDailyVwap(instance?.visible ? dailyVwapSettings(instance.settings) : null, duration[this.selection.interval] / 1000);
+    this.engine.setDailyVwap(instance?.visible ? dailyVwapSettings(instance.settings) : null, this.candleIntervalMs() / 1000);
   }
 
   private syncNativeIndicators() {
@@ -3969,7 +3994,7 @@ export class CandlePanel implements IContentRenderer {
   private footprintDataWanted() {
     return Boolean(supportsFootprint(this.selection) && this.nativeIndicator(FOOTPRINT_ID)?.visible && this.selection.type === 'footprint'
       || supportsDepth(this.selection) && (this.nativeIndicator(FOOTPRINT_TOTALS_ID)?.visible
-      || this.visible && !document.hidden && this.selection.indicators.some(i=>i.visible&&indicatorTimeframeAllowed(i,this.selection.interval)&&i.settingsVersion===1&&i.source.kind==='chart'&&NET_POSITIONING_IDS.includes(i.definitionId as typeof NET_POSITIONING_IDS[number]))
+      || this.visible && !document.hidden && this.selection.indicators.some(i=>i.visible&&!this.indicatorAggregationReason(i)&&indicatorTimeframeAllowed(i, seriesAggregation(this.selection))&&i.settingsVersion===1&&i.source.kind==='chart'&&NET_POSITIONING_IDS.includes(i.definitionId as typeof NET_POSITIONING_IDS[number]))
     ));
   }
 
@@ -4083,12 +4108,12 @@ export class CandlePanel implements IContentRenderer {
       const venues = settings.venues.includes(venue) ? settings.venues.filter(item => item !== venue) : [...settings.venues, venue];
       this.changeNetPositioning(id, { ...settings, venues });
     };
-    const active = this.selection.indicators.map(instance => effectiveIndicator(this.settingsPreviews.has(instance.instanceId) ? { ...instance, settings: this.settingsPreviews.get(instance.instanceId)! } : instance, this.selection.interval)).filter(instance => instrumentOf(this.selection).base === 'BTC' && instance.visible && instance.settingsVersion === 1
+    const active = this.selection.indicators.filter(instance=>!this.indicatorAggregationReason(instance)).map(instance => effectiveIndicator(this.settingsPreviews.has(instance.instanceId) ? { ...instance, settings: this.settingsPreviews.get(instance.instanceId)! } : instance, seriesAggregation(this.selection))).filter(instance => instrumentOf(this.selection).base === 'BTC' && instance.visible && instance.settingsVersion === 1
       && instance.source.kind === 'chart' && NET_POSITIONING_IDS.includes(instance.definitionId as typeof NET_POSITIONING_IDS[number]));
     const activeIds = new Set(active.map(instance => instance.instanceId));
     for (const id of NET_POSITIONING_IDS) if (!activeIds.has(id)) engine.removeNetPositioningPane(id);
 
-    const intervalMs = duration[this.selection.interval];
+    const intervalMs = this.candleIntervalMs();
     const venues = [...new Set(active.flatMap(instance => netPositioningSettings(instance.settings).venues))] as NetPositioningVenue[];
     const methods = [...new Set(active.map(instance => netPositioningSettings(instance.settings).method))] as NetPositioningMethod[];
     for (const method of methods) {
@@ -4167,7 +4192,7 @@ export class CandlePanel implements IContentRenderer {
       : {};
     this.selection = config({ ...this.selection, ...footprintMode, indicators: this.selection.indicators.map(i => i.instanceId === instanceId ? { ...i, ...change } : i) });
     this.params.api.updateParameters(this.selection);
-    if (impact === 'render') { this.indicatorLifecycle?.reconcile(this.selection.indicators.map(instance => effectiveIndicator(instance, this.selection.interval))); this.renderActiveIndicators(); this.engine?.objects.refresh(); }
+    if (impact === 'render') { this.indicatorLifecycle?.reconcile(this.selection.indicators.map(instance => effectiveIndicator(instance, seriesAggregation(this.selection)))); this.renderActiveIndicators(); this.engine?.objects.refresh(); }
     else this.reconcileIndicators();
     this.save();
   }
@@ -4367,7 +4392,7 @@ export class CandlePanel implements IContentRenderer {
     const groups = new Map<number,string[]>();
     for (const entry of this.paneOrderEntries()) {
       const instance = this.selection.indicators.find(i => i.instanceId === entry.id);
-      if (instance && !indicatorTimeframeAllowed(instance,this.selection.interval)) continue;
+      if (instance && !indicatorTimeframeAllowed(instance, seriesAggregation(this.selection))) continue;
       const ids = groups.get(entry.index) ?? []; ids.push(entry.id); groups.set(entry.index,ids);
     }
     const managedIds = new Set(this.selection.composition.panes.flatMap(p => p.memberIds));
@@ -4380,7 +4405,7 @@ export class CandlePanel implements IContentRenderer {
     const chart=this.engine?.chart; if(!chart || this.applyingPaneOrder)return;
     this.applyingPaneOrder=true;
     try { for(const pane of this.selection.indicatorPaneLayout ?? []) {
-      const member = pane.members.map(id=>this.selection.indicators.find(i=>i.instanceId===id)).find(i=>i?.visible && indicatorTimeframeAllowed(i,this.selection.interval));
+      const member = pane.members.map(id=>this.selection.indicators.find(i=>i.instanceId===id)).find(i=>i?.visible && indicatorTimeframeAllowed(i, seriesAggregation(this.selection)));
       const index = pane.members.includes('@price') ? chart.primaryPaneIndex() : member ? this.indicatorPaneIndex(member) : -1;
       if(index<0)continue;
       if(member?.definitionId===FOOTPRINT_TOTALS_ID)this.engine?.restoreFootprintTotalsPaneWeight(member.instanceId,pane.weight);
@@ -4585,9 +4610,9 @@ export class CandlePanel implements IContentRenderer {
     view.element.dataset.definitionId = instance.definitionId;
     view.element.dataset.visible = String(instance.visible);
     view.name.textContent = row.name;
-    view.name.title = row.name + (!indicatorTimeframeAllowed(instance, this.selection.interval) ? ' · Hidden on this timeframe' : '');
-    view.element.dataset.timeframeHidden = String(!indicatorTimeframeAllowed(instance, this.selection.interval));
-    view.warning.textContent = !indicatorTimeframeAllowed(instance, this.selection.interval) ? 'Hidden on this timeframe' : row.warning;
+    view.name.title = row.name + (!indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)) ? ' · Hidden on this timeframe' : '');
+    view.element.dataset.timeframeHidden = String(!indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)));
+    view.warning.textContent = !indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)) ? 'Hidden on this timeframe' : row.warning;
     view.warning.hidden = !view.warning.textContent;
     for (const [action, button] of view.buttons) {
       const label = action === 'visibility' ? `${instance.visible ? 'Hide' : 'Show'} ${row.name}` : action === 'settings' ? `${row.name} settings`
@@ -4623,7 +4648,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private indicatorIsLoading(instance: IndicatorInstance, unavailable: boolean) {
-    if (!instance.visible || !indicatorTimeframeAllowed(instance, this.selection.interval) || unavailable) return false;
+    if (!instance.visible || this.indicatorAggregationReason(instance) || !indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)) || unavailable) return false;
     if (instance.definitionId === TPO_ID) return this.tpoStatus?.state === 'loading';
     if (instance.definitionId === ORDER_WALLS_ID) return this.orderWallsStatus?.state === 'loading';
     if (instance.definitionId === HEATMAP_ID) return this.heatmapStatus?.state === 'syncing';
@@ -4815,7 +4840,7 @@ export class CandlePanel implements IContentRenderer {
       const top = plot ? plot.top : paneRect.top - chartRect.top;
       const right = plot ? plot.left + plot.width : paneRect.right - chartRect.left - 80;
       const width = Math.max(0, right - left - 82 - 12);
-      const title = `Main chart · ${instrumentLabel(this.selection)} · ${this.selection.interval}`;
+      const title = `Main chart · ${instrumentLabel(this.selection)} · ${aggregationLabel(seriesAggregation(this.selection))}`;
       this.primaryPaneCollapsedHeader.textContent = title;
       this.primaryPaneCollapsedHeader.title = title;
       this.primaryPaneCollapsedHeader.style.left = `${left}px`;
@@ -4937,6 +4962,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private indicatorWarning(instance: IndicatorInstance, unavailable: boolean, study?: import('./scripts/host').StudyView) {
+    const aggregationReason=this.indicatorAggregationReason(instance);if(aggregationReason)return aggregationReason;
     if (unavailable) return 'Unavailable in this chart.';
     if(instance.definitionId===FOOTPRINT_ID){
       if(!supportsFootprint(this.selection))return 'Footprint unavailable for this market. Use Binance BTCUSDT or a supported Lighter market.';
@@ -5150,7 +5176,7 @@ export class CandlePanel implements IContentRenderer {
     const [{ scriptSettingsFields }, { indicatorVisibilityField }, { allTimeframes, parseTimeframeVisibility }, dialog] = await Promise.all([import('./settings/script-schema'), import('./settings/indicator-visibility'), import('./settings/timeframe-visibility'), this.settingsDialogOwner()]);
     if (!instance || !dialog || this.dead) return;
     const fields = scriptSettingsFields(study.inputs);
-    dialog.open({ actions: await this.presetActions(instance, values => Object.fromEntries(fields.map(field => [field.key, values[field.key]]))), title: study.title, fields: [...fields, indicatorVisibilityField(this.selection.interval)], values: { ...study.settings, $timeframes: instance.timeframes ?? allTimeframes() }, defaults: () => ({ ...Object.fromEntries(study.inputs.map(input => [input.key, input.defaultValue])), $timeframes: allTimeframes() }), help: 'Applies to this attachment. Its script identity, pinned revision, placement and composition references remain unchanged.',
+    dialog.open({ actions: await this.presetActions(instance, values => Object.fromEntries(fields.map(field => [field.key, values[field.key]]))), title: study.title, fields: [...fields, indicatorVisibilityField(seriesAggregation(this.selection))], values: { ...study.settings, $timeframes: instance.timeframes ?? allTimeframes() }, defaults: () => ({ ...Object.fromEntries(study.inputs.map(input => [input.key, input.defaultValue])), $timeframes: allTimeframes() }), help: 'Applies to this attachment. Its script identity, pinned revision, placement and composition references remain unchanged.',
       commit: async (values, _impact, changed) => {
         if (!changed.length) return;
         if (!this.studyHost?.views().some(view => view.attachmentId === attachmentId)) throw Error('This study was removed. Close these settings.');
@@ -5213,7 +5239,7 @@ export class CandlePanel implements IContentRenderer {
     if(!selectedSeries)this.marketIntervalNotice='';
     this.cancelIndicatorTooltip(); this.indicatorTitleHints.clear();
     this.engine?.setExecutionHoverRay(null);
-    const series = selectedSeries ?? (this.selection.instrument ? { ...this.selection, interval:this.interval.value as Interval } : seriesForInstrument(this.instrument.value, this.interval.value as Interval));
+    const series = selectedSeries ?? (this.selection.instrument ? { ...this.selection, interval:this.interval.value as Interval,aggregation:undefined } : {...seriesForInstrument(this.instrument.value, this.interval.value as Interval)!,aggregation:undefined});
     const wasFootprint = this.selection.type === 'footprint';
     if (series) this.marketButton.textContent = instrumentLabel(series);
     const previousContextId = numericOutputContextId(this.selection);
@@ -5319,7 +5345,9 @@ export class CandlePanel implements IContentRenderer {
     const saved=this.pendingHistoryView,visible=from===undefined||to===undefined?this.engine.visibleTimeRange():undefined;
     const rawFrom=saved?.from??from??(visible?visible.from*1000:NaN),rawTo=saved?.to??to??(visible?visible.to*1000:NaN);
     if(!Number.isFinite(rawFrom)||!Number.isFinite(rawTo)||rawFrom>=rawTo)return;
-    const step=duration[this.selection.interval],range=pastCandleViewport(rawFrom,rawTo,Date.now(),step),end=range.to,start=Math.min(range.from,end);
+    const spec=seriesAggregation(this.selection);if(spec.kind!=='time')return;
+    const step=this.candleIntervalMs(),choice=aggregationSelection(this.selection,spec),native='series' in choice&&choice.plan.kind==='native';
+    const range=native?pastCandleViewport(rawFrom,rawTo,Date.now(),step):closedTimeViewport(spec,rawFrom,rawTo,Date.now()),end=range.to,start=Math.min(range.from,end);
     // An explicit saved view must reach the worker before bootstrap finishes,
     // including a warm presentation hit within its last1000native slots.
     if(this.status.nativeHistory?.state==='loading'&&!saved&&start>=Math.floor(Date.now()/step)*step-1000*step)return;
@@ -5339,7 +5367,7 @@ export class CandlePanel implements IContentRenderer {
     this.engine?.setDrawingContext(selection);
     this.loadObjectTreeForSelection();
     this.syncDailyVwap();
-    this.params.api.setTitle(`${instrumentLabel(selection)} · ${selection.interval}`);
+    this.params.api.setTitle(`${instrumentLabel(selection)} · ${aggregationLabel(seriesAggregation(selection))}`);
     this.chart.setAttribute('aria-label', `${instrumentLabel(selection)} candlestick chart`);
     this.updateInstrumentMetadata();
     this.status = { state: 'loading', message: 'Loading native candles…', lastUpdate: 0 };
@@ -5351,7 +5379,7 @@ export class CandlePanel implements IContentRenderer {
       const vwapCoverage = this.dailyVwapCoverage();
       let firstPrice=false,preserveNativeTimeView=false;
       if(event.type==='snapshot'||event.type==='patch'){
-        const step=duration[this.selection.interval],closed=Math.floor(Date.now()/step)*step;
+        const step=this.candleIntervalMs(),spec=seriesAggregation(this.selection),closed=spec.kind==='time'?timeBucket(spec,Date.now()).from:0;
         const recentNative=event.nativeVersion?.request!==0&&event.candles.some(c=>c.t>=closed-step);
         const visible=this.selection.type==='candle'||supportsNativeFootprint(this.selection)?this.engine?.visibleTimeRange():undefined;
         // Adding closed-bootstrap and forming knots can each shift logical
@@ -5421,13 +5449,13 @@ export class CandlePanel implements IContentRenderer {
     this.params.api.updateParameters(this.selection); this.reconcileIndicators(); this.save();
   }
   private syncHeatmap() {
-    const supported = supportsDepth(this.selection), footprint = Boolean(this.nativeIndicator(FOOTPRINT_ID));
+    const supported = supportsDepth(this.selection)&&!indicatorAggregationUnavailable(HEATMAP_ID,seriesAggregation(this.selection),this.selection.interval), footprint = Boolean(this.nativeIndicator(FOOTPRINT_ID));
     const sourceSettings = heatmapSettings(this.nativeIndicator(HEATMAP_ID)?.settings ?? this.selection.heatmap);
-    const settings: HeatmapSettings = { ...(footprint ? { ...sourceSettings, rowPrice: this.selection.rowPrice, rowAlignment: 'footprint' as const } : sourceSettings), candleMs: duration[this.selection.interval] };
+    const settings: HeatmapSettings = { ...(footprint ? { ...sourceSettings, rowPrice: this.selection.rowPrice, rowAlignment: 'footprint' as const } : sourceSettings), candleMs: this.candleIntervalMs() };
     this.heatmapControls.sync(settings, supported, footprint); this.heatmapControls.setUnits(this.displayFootprintUnits);
     const instance = this.nativeIndicator(HEATMAP_ID);
-    this.engine?.setHeatmap({ ...settings, enabled: settings.enabled && supported && (instance?.visible ?? true) }, duration[this.selection.interval]);
-    const key = instance && indicatorTimeframeAllowed(instance, this.selection.interval) && supported ? `${instrumentKey(this.selection)}:${heatmapKey(settings)}` : '';
+    this.engine?.setHeatmap({ ...settings, enabled: settings.enabled && supported && (instance?.visible ?? true) }, this.candleIntervalMs());
+    const key = instance && indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)) && supported ? `${instrumentKey(this.selection)}:${heatmapKey(settings)}` : '';
     if (key === this.heatmapSubscriptionKey) return;
     this.releaseHeatmap?.(); this.releaseHeatmap = undefined; this.heatmapSubscriptionKey = key;
     const generation = ++this.heatmapGeneration; this.heatmapStatus = undefined; this.heatmapControls.setStatus(undefined); this.heatmapControls.hover(null);
@@ -5451,8 +5479,8 @@ export class CandlePanel implements IContentRenderer {
     const supported = supportsDepth(this.selection);
     const settings = orderWallsSettings(instance?.settings ?? DEFAULT_ORDER_WALLS_SETTINGS);
     this.orderWallsControls.sync(settings, supported, Boolean(instance), Boolean(instance?.visible), this.selection);
-    this.engine?.setOrderWalls({ ...settings, enabled: Boolean(instance?.visible && settings.enabled) }, duration[this.selection.interval]);
-    if (!instance?.visible || !settings.enabled || !supported || !indicatorTimeframeAllowed(instance, this.selection.interval)) {
+    this.engine?.setOrderWalls({ ...settings, enabled: Boolean(instance?.visible && settings.enabled) }, this.candleIntervalMs());
+    if (!instance?.visible || !settings.enabled || !supported || !indicatorTimeframeAllowed(instance, seriesAggregation(this.selection))) {
       this.heatmapControls.showSharedTooltip(null);
       if (this.positioningTooltip.dataset.tooltipKind === 'order-walls') this.cancelIndicatorTooltip();
     }
@@ -5464,7 +5492,7 @@ export class CandlePanel implements IContentRenderer {
       this.orderWallsStatus = undefined; this.engine?.setOrderWallSnapshot([], { state: 'loading', message: 'Waiting for the selected Binance book source.' });
     }
 
-    if (!instance || !indicatorTimeframeAllowed(instance, this.selection.interval) || !supported) {
+    if (!instance || !indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)) || !supported) {
       const status: OrderWallStatus | undefined = instance && !supported
         ? { state: 'unavailable', message: 'Order Walls requires the collected Binance BTCUSDT spot or USD-M book.' }
         : undefined;
@@ -5526,7 +5554,7 @@ export class CandlePanel implements IContentRenderer {
     const requestedFrom = from ?? (visible ? visible.from * 1000 : NaN);
     const requestedTo = to ?? (visible ? visible.to * 1000 : NaN);
     if (![requestedFrom, requestedTo].every(Number.isFinite) || requestedFrom >= requestedTo) return;
-    const intervalMs = duration[this.selection.interval];
+    const intervalMs = this.candleIntervalMs();
     const requestKey = `${Math.floor(requestedFrom / intervalMs) * intervalMs}:${Math.ceil(requestedTo / intervalMs) * intervalMs}`;
     const range = this.orderWallsRange(from, to);
     if (range) {
@@ -5546,7 +5574,7 @@ export class CandlePanel implements IContentRenderer {
     const visibleFrom = from ?? (visible ? visible.from * 1000 : NaN);
     const visibleTo = to ?? (visible ? visible.to * 1000 : NaN);
     if (!Number.isFinite(visibleFrom) || !Number.isFinite(visibleTo) || visibleFrom >= visibleTo) return null;
-    const intervalMs = duration[this.selection.interval];
+    const intervalMs = this.candleIntervalMs();
     const paddedFrom = Math.floor(visibleFrom / intervalMs) * intervalMs - intervalMs;
     const paddedTo = Math.ceil(visibleTo / intervalMs) * intervalMs + intervalMs;
     const retainedFrom = this.orderWallsStatus?.retentionStart;
@@ -5598,7 +5626,7 @@ export class CandlePanel implements IContentRenderer {
 
   private subscribeFootprint() {
     const wanted = this.footprintDataWanted();
-    const key = wanted ? `${this.selectionEpoch}:${instrumentKey(this.selection)}:${this.selection.interval}:${this.selection.rowPrice}` : '';
+    const key = wanted ? `${this.selectionEpoch}:${instrumentKey(this.selection)}:${aggregationLabel(seriesAggregation(this.selection))}:${this.selection.rowPrice}` : '';
     if (key === this.footprintSubscriptionKey) return;
     this.releaseFootprint?.(); this.releaseFootprint = undefined; this.footprintSubscriptionKey = key;
     const generation = ++this.footprintGeneration; this.footprintBars = []; this.footprintAnalysisSummaries.clear(); this.engine?.setFootprintAnalysisSummaries([]); this.footprintSnapshotSignature = undefined; this.footprintNeedsSync = true; this.footprintHasInitialView = false;
@@ -5916,7 +5944,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private footprintCellIdentity(hover: FootprintHover) {
-    return `${this.selectionEpoch}:${instrumentKey(this.selection)}:${this.selection.interval}:${this.selection.rowPrice}:${this.displayFootprintUnits}:${hover.time}:${hover.price}`;
+    return `${this.selectionEpoch}:${instrumentKey(this.selection)}:${aggregationLabel(seriesAggregation(this.selection))}:${this.selection.rowPrice}:${this.displayFootprintUnits}:${hover.time}:${hover.price}`;
   }
 
   private showFootprintCellTooltip(identity: string) {
@@ -6062,7 +6090,7 @@ export class CandlePanel implements IContentRenderer {
     const nativeHistoryText = isFootprint&&supportsNativeFootprint(this.selection)&&['failed','stale'].includes(this.status.state)?`Native candles unavailable · ${this.status.message}`:nativeHistory?.error ? `Candle history incomplete · ${nativeHistory.error}` : nativeHistory?.state === 'loading' ? `Candle history loading · ${displayedNativeBars} bar${displayedNativeBars===1?'':'s'} displayed` : '';
     const nativeView=nativeHistory?.viewport;
     const nativeRange=nativeView?`${new Date(nativeView.from).toISOString().slice(5,16).replace('T',' ')}–${new Date(nativeView.to).toISOString().slice(5,16).replace('T',' ')} UTC`:'';
-    const nativeViewText=nativeView?`Native prices ${nativeView.state==='ready'?'loaded':nativeView.state==='capacity-limited'?'capacity limited':nativeView.state} · ${nativeView.loadedSlots}/${nativeView.requestedSlots} closed bars${nativeView.cachedSlots?` · ${nativeView.cachedSlots} cached (${nativeView.state==='loading'?'validating':'unvalidated'})`:''} · ${nativeRange}${nativeView.error?` · ${nativeView.error}`:''}`:'';
+    const nativeViewText=nativeView?`Candle history ${nativeView.state==='ready'?'loaded':nativeView.state==='capacity-limited'?'capacity limited':nativeView.state} · ${nativeView.loadedSlots}/${nativeView.requestedSlots} closed bars${nativeView.cachedSlots?` · ${nativeView.cachedSlots} cached (${nativeView.state==='loading'?'validating':'unvalidated'})`:''} · ${nativeRange}${nativeView.error?` · ${nativeView.error}`:''}`:'';
     const text = [liveText, totalsLive, nativeHistoryText, nativeViewText, historyText].filter(Boolean).join(' · ');
     if (this.statusText.textContent !== text) { this.statusText.textContent = text; this.statusText.title = text; }
     if (this.statusNode.dataset.state !== status.state) this.statusNode.dataset.state = status.state;
@@ -6105,7 +6133,7 @@ export class CandlePanel implements IContentRenderer {
     const actions=notices.flatMap(child=>[...child.querySelectorAll<HTMLButtonElement>('button')].filter(button=>!button.hidden&&!button.disabled).map(button=>({label:button.textContent?.trim()||'Retry',run:()=>button.click()})));
     const message=[...new Set(details.filter(Boolean))].join('\n');
     const failure=notices.some(child=>['failed','unavailable'].includes((child as HTMLElement).dataset.state??''))||/incomplete|unavailable|failed|error/i.test(message);
-    this.feed.reportChartStatus(this.params.api.id,`${instrumentKey(this.selection)} · ${this.selection.interval}`,message,
+    this.feed.reportChartStatus(this.params.api.id,`${instrumentKey(this.selection)} · ${aggregationLabel(seriesAggregation(this.selection))}`,message,
       failure?'failed':state.state,state.lastUpdate,actions);
 
   }
@@ -6146,7 +6174,7 @@ export class CandlePanel implements IContentRenderer {
       sourceStyle: style => this.engine!.series.applyOptions(style),
       sourceScale: id => this.engine!.chart.setSeriesPriceScale(this.engine!.series, id),
       setObjectTree: catalog => { this.objectTreeCatalog = catalog; this.persistObjectTree(); this.renderDrawingObjects(); },
-      report: warnings => { this.params.api.setTitle(`Restored settings · ${instrumentLabel(this.selection)} · ${this.selection.interval}`); showRestoredNotice(this.chartFooter, warnings); this.save(); },
+      report: warnings => { this.params.api.setTitle(`Restored settings · ${instrumentLabel(this.selection)} · ${aggregationLabel(seriesAggregation(this.selection))}`); showRestoredNotice(this.chartFooter, warnings); this.save(); },
     }, restored);
   }
 

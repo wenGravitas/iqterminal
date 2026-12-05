@@ -1,4 +1,5 @@
 import type { ScriptLibrary } from '../scripts/library';
+import {aggregationLabel,aggregationSpec,legacyAggregation} from '../aggregation/spec';
 import { captureRecord, encodeFrame, freezeFrame, releaseFrame, type FrozenFrame } from './capture';
 import { immutableCopy, credentialSource, type ChartSnapshot, type JournalAttachment, type JournalDraft, type JournalEntry, type JournalMarket } from './model';
 import { freezeSnapshot, type SnapshotInput } from './snapshot';
@@ -112,7 +113,8 @@ export class JournalController {
       const input = port.input(), capturedAt = Date.now(), snapshot = freezeSnapshot(input, capturedAt);
       const entryAt = anchor ?? port.currentMarketTime();
       if (entryAt === null) throw Error('No observed chart time is available. Wait for chart data or add a note from the Journal.');
-      const title = `${snapshot.market.venue} · ${snapshot.market.symbol} ${snapshot.market.market} · ${snapshot.config.interval} · captured ${new Date(capturedAt).toISOString()}`;
+      const interval=aggregationLabel(snapshot.config.aggregation?aggregationSpec(snapshot.config.aggregation):legacyAggregation(String(snapshot.config.interval)));
+      const title = `${snapshot.market.venue} · ${snapshot.market.symbol} ${snapshot.market.market} · ${interval} · captured ${new Date(capturedAt).toISOString()}`;
       const frame = freezeFrame(port.chart, port.root, title, canvas);
       canvas = undefined;
       return { chartId: port.id, snapshot, frame, entryAt, captureId: crypto.randomUUID(), attachmentId: crypto.randomUUID() };

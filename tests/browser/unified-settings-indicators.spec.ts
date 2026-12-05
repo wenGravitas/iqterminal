@@ -25,7 +25,7 @@ test('indicator timeframe restriction persists separately from manual visibility
   await dialog.getByLabel('Timeframe shortcut').selectOption('current');
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   const saved = await page.evaluate(() => { const panel = [...(window as any).__terminal.panels.values()][0] as any; return panel.selection.indicators.find((i: any) => i.definitionId === 'native.daily-vwap'); });
-  expect(saved.visible).toBe(true); expect(saved.timeframes.version).toBe(1);
+  expect(saved.visible).toBe(true); expect(saved.timeframes.version).toBe(2);
   await page.reload();
   await page.waitForFunction(() => [...(window as any).__terminal?.panels.values() ?? []][0]?.diagnostics().bars > 20);
   expect(await page.evaluate(() => { const panel = [...(window as any).__terminal.panels.values()][0] as any; return panel.selection.indicators.find((i: any) => i.definitionId === 'native.daily-vwap'); })).toEqual(saved);

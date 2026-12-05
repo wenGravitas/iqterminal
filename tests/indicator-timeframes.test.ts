@@ -21,6 +21,7 @@ describe('indicator timeframe state', () => {
     expect(invalid.visible).toBe(true);
     expect(indicatorTimeframeAllowed(invalid, '1m')).toBe(false);
     expect(indicatorTimeframeAllowed(invalid, '4h')).toBe(false);
+    expect(indicatorTimeframeAllowed(invalid,{version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'ticks'})).toBe(false);
   });
   it('uses the incumbent lifecycle handle without destroying persisted instances', () => {
     const source = { ...nativeInstance('native.daily-vwap', { ...nativeDefinition('native.daily-vwap')!.defaults }), timeframes: timeframeShortcut('current', '5m') };

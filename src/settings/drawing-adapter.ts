@@ -1,10 +1,10 @@
 import type { Drawing, DrawingPatch, SettingsField } from 'openalgo-charts/draw';
 import { captureDrawingSettings, drawingSettingsPatch, iqDrawingSettingsSchema } from '../chart/drawing-settings';
-import { chartIntervals, intervals, type Interval } from '../feed/protocol';
+import { chartIntervals, intervals } from '../feed/protocol';
 import type { ChartSettingField, SettingsValues } from './schema';
 import { levelsControl } from './levels-control';
 import { timeframeControl } from './timeframe-control';
-import { allTimeframes, drawingTimeframes, parseTimeframeVisibility, timeframeAllowed } from './timeframe-visibility';
+import { allTimeframes, drawingTimeframes, parseTimeframeVisibility, timeframeAllowed,type VisibilityInterval } from './timeframe-visibility';
 function adaptField(field: SettingsField): ChartSettingField {
   const tab = field.path.startsWith('text.') || field.path === 'style.showLabels' ? 'Text' : field.kind === 'levels' || field.group === 'levels' ? 'Levels' : field.group === 'visibility' ? 'Visibility' : field.path === 'space' ? 'Coordinates' : 'Style';
   const options = field.kind === 'interval' ? [{ value: '', label: 'Any interval' }, ...intervals.map(value => ({ value, label: value }))] : field.kind === 'lineStyle' && !field.options?.length ? ['solid', 'dashed', 'dotted'].map(value => ({ value, label: value[0]!.toUpperCase() + value.slice(1) })) : field.options;
@@ -13,8 +13,9 @@ function adaptField(field: SettingsField): ChartSettingField {
     ...(field.kind === 'levels' ? { custom: levelsControl, validate: (value: unknown) => !Array.isArray(value) || value.length > 64 || value.some(level => !Number.isFinite(level.ratio) || typeof level.label !== 'string' && level.label !== undefined || level.label?.length > 80 || level.color && !/^#[\da-f]{6}$/i.test(level.color)) ? 'Enter valid level values, labels and HEX colours (up to 64 levels).' : undefined } : {}),
     defaultValue: field.defaultValue, min: field.min ?? (field.kind === 'opacity' ? 0 : undefined), max: field.max ?? (field.kind === 'opacity' ? 1 : undefined), step: field.step, options, impact: 'render' };
 }
-export function drawingSettingsAdapter(drawing: Drawing, theme?: Parameters<typeof captureDrawingSettings>[2], current: Interval = '1m') {
+export function drawingSettingsAdapter(drawing: Drawing, theme?: Parameters<typeof captureDrawingSettings>[2], current: VisibilityInterval = '1m') {
   const native = iqDrawingSettingsSchema(drawing.tool), fields = native.fields.filter(field => !field.path.startsWith('intervals.')).map(adaptField), values = captureDrawingSettings(drawing, native, theme);
+  for(const field of fields)if(field.key==='props.iqterminalAnalysisInterval'&&typeof values[field.key]==='string'&&values[field.key]&&!field.options?.some(option=>option.value===values[field.key]))field.options=[...(field.options??[]),{value:values[field.key] as string,label:values[field.key] as string}];
   for (const field of fields) if (field.kind === 'color' && (values[field.key] === undefined || drawing.tool === 'fib-retracement' && ['style.fillColor', 'text.color'].includes(field.key))) {
     field.allowEmpty = true; field.tooltip = 'Empty inherits the native per-level colour.'; values[field.key] ??= '';
   }

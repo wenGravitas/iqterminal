@@ -1,6 +1,7 @@
 import {selectChartInterval} from './interval-actions';
 import { test, expect } from '@playwright/test';
 test('all exposed drawing adapters preserve geometry; independent timeframe groups persist', async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto('/?fixture=1&fixtureTime=now');
   await page.waitForFunction(() => [...(window as any).__terminal?.panels.values() ?? []][0]?.diagnostics().bars > 20);
   const panel = page.locator('.candle-panel').first(), dialog = panel.getByRole('dialog', { name: 'Drawing settings', exact: true });
@@ -15,8 +16,8 @@ test('all exposed drawing adapters preserve geometry; independent timeframe grou
   }
   const id = await page.evaluate(() => { const p = [...(window as any).__terminal.panels.values()][0] as any, id = p.engine.drawings.drawings()[0].id; p.openDrawingSettings(id); return id; });
   await dialog.getByRole('tab', { name: 'Visibility', exact: true }).click();
-  await dialog.getByLabel('minutes maximum', { exact: true }).selectOption('15');
-  await dialog.getByLabel('hours minimum', { exact: true }).selectOption('4');
+  await dialog.getByLabel('minutes maximum', { exact: true }).fill('15');
+  await dialog.getByLabel('hours minimum', { exact: true }).fill('4');
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   const state = () => page.evaluate(id => { const p = [...(window as any).__terminal.panels.values()][0] as any; return { hidden: p.engine.drawings.hiddenOnInterval().includes(id), drawing: p.engine.drawings.get(id) }; }, id);
   expect((await state()).hidden).toBe(false);

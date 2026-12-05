@@ -32,7 +32,8 @@ export class CandleAggregator {
   if(this.spec.kind==='trend-reversal'){
    const multiplier=this.spec.distanceUnit==='ticks'?this.tick:new Exact(1);
    this.continuation=new Exact(this.spec.continuation).mul(multiplier);this.reversal=new Exact(this.spec.reversal).mul(multiplier);
-   if(!this.continuation.div(this.tick).isInteger()||!this.reversal.div(this.tick).isInteger())throw Error('Distances must align to native instrument ticks');
+   // Quote-distance thresholds may lie between native ticks. Only actual
+   // execution prices must be on-grid; a crossing retains its real overshoot.
   }
  }
  push(trade:AggregationTrade):{closed:AggregatedCandle|null;duplicate:boolean}{

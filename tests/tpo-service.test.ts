@@ -73,10 +73,11 @@ describe('TPO worker service', () => {
       now: () => now, page: async (_series, from) => { pages++; return [candle(from)]; },
     } });
     try {
-      service.subscribe('first', { venue: 'binance', market: 'spot', interval: '15m' }, DEFAULT_TPO_SETTINGS);
+      service.subscribe('first', { venue: 'binance', market: 'spot', interval: '15m',aggregation:{version:1,kind:'time',period:7,unit:'minute'} }, DEFAULT_TPO_SETTINGS);
       await waitForSnapshot(events); const loadedPages = pages;
       service.subscribe('second', { venue: 'binance', market: 'spot', interval: '1h' }, DEFAULT_TPO_SETTINGS);
       expect(commands.filter(command=>command.type==='subscribe')).toHaveLength(1);
+      expect(commands.find(command=>command.type==='subscribe')?.series).toMatchObject({interval:'1m',aggregation:undefined});
       await waitForSnapshotCount(events, 2);
       expect(pages).toBe(loadedPages);
       expect(service.diagnostics().groups).toHaveLength(1);

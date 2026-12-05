@@ -10,6 +10,13 @@ import { config } from '../src/panel';
 import type { ChartSnapshot } from '../src/journal/model';
 import type { ScriptLibrary } from '../src/scripts/library';
 describe('safe saved-chart preparation',()=>{
+  it('retains aggregation parameters without remapping distance strings or substituting invalid versions',async()=>{
+    const base=journalSnapshot(),aggregation={version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'ticks'},indicator={...nativeInstance(CVD_ID,{}),instanceId:'50'};
+    const snapshot={...base,config:{...base.config,aggregation,indicators:[indicator]}} as ChartSnapshot;
+    const library={getRevision:async()=>null} as unknown as ScriptLibrary;
+    expect((await prepareRestore(snapshot,library)).config.aggregation).toEqual(aggregation);
+    await expect(prepareRestore({...snapshot,config:{...snapshot.config,aggregation:{...aggregation,version:9}}},library)).rejects.toThrow(/version/);
+  });
   it('remaps native instance, pane and output identities while retaining definitions and original anchors',async()=>{
     const base=journalSnapshot(),cvd=nativeInstance(CVD_ID,{}),pane=compositionPaneId(cvd.instanceId),scale=numericOutputScaleId(pane,'','BTC');cvd.paneId=pane;
     const sma=nativeInstance(COMPOSITION_SMA_ID,{length:20},true,{instanceId:'sma',placement:'pane',paneId:pane,numericInputs:{source:{version:1,kind:'indicator-output',instanceId:cvd.instanceId,outputId:numericOutputId(cvd.instanceId,'cvdTotalBtc'),plotKey:'cvdTotalBtc',schemaId:'number:chart-candles-v1:cvdTotalBtc:BTC:1',unit:'BTC',domain:'chart-candles-v1',contextId:'binance:perpetual:BTCUSDT'}},plotScaleIds:{p0:scale}});sma.visible=true;
