@@ -1,0 +1,61 @@
+# Candle aggregation R1: implementation status and contracts
+
+Status: foundation implemented and tested; the requested end-to-end R1 is **not complete**. The new module is deliberately not exposed by the existing selector yet. Existing charts and feed protocols still use their incumbent intervals. Do not describe this as deployed aggregation support.
+
+## Repository investigation
+
+Frontend:
+
+- `src/feed/protocol.ts`: fixed `Interval` union, separate chart preset list, and a fixed millisecond duration table. `Series` combines interval and instrument; `Candle.t` is the identity throughout native reconciliation.
+- `src/panel.ts`: native chart-header selector, persisted chart selection, indicator lifecycle, history demand and footprint consumers. Aggregation must remain separate from display type and footprint row price.
+- `src/feed/native-candle-history.ts`: viewport requests, missing-slot traversal and cache seeding use fixed duration arithmetic and timestamp keys. Calendar months and execution-driven candles cannot enter this path unchanged.
+- `src/feed/native-candle-state.ts`: stream/REST reconciliation uses timestamp-keyed version ledgers. Replacing `t` with an artificial timestamp would corrupt actual-time semantics.
+- `src/chart/openalgo.ts`: renderer/index series, native candle/footprint handoff, countdown and viewport callbacks. The native timestamp domain must be bridged explicitly to stable execution-candle IDs before multiple same-timestamp candles are enabled.
+- `src/feed/prepared-footprints.ts`: fixed-time prepared tiles, independent full-cell and analysis-summary caches, bounded history scheduler and revision validation. These policies must survive the extension.
+- `src/indicators/templates.ts`, `src/workspaces/model.ts`, `src/workspaces/panel-storage.ts`: existing persistence boundaries; indicator collection templates intentionally exclude chart layout and execution state.
+
+Backend inspected in the adjacent `iqterminal-server` checkout:
+
+- `src/execution-rows.ts` defines bounded exact canonical execution batches with monotonic execution IDs, decimal prices/quantities/notional, instrument identity and event/received timestamps.
+- `src/execution-checkpoint.ts` projects durable execution horizon, retention and explicit gaps.
+- Existing execution store, checkpoint/journal, history reader, footprint materializer/publication and storage canonical partitions are the intended reuse points. No second collector, database schema, server endpoint, deployment or persistence migration has been introduced.
+
+## New contract
+
+`src/aggregation/spec.ts` defines validated, versioned time and asymmetric trend-reversal specs, canonical identities, labels, all 24 requested time defaults and all nine tick-based TRev presets. Equivalent fixed durations share keys. Calendar months remain calendar periods. Unit aliases preserve the distinction between minutes (`m`) and months (`M`).
+
+UTC fixed periods align to epoch boundaries; weeks align to Monday. Calendar months use calendar boundaries, not a 30-day duration. Missing buckets produce no fabricated candles. Display mode and footprint row width are not aggregation parameters. Materialized footprint identities additionally include normalized row price and native tick size.
+
+## Explicit TRev reducer semantics
+
+Reference: [Exocharts Range-Based Charts](https://help.exocharts.com/hc/en-us/articles/4406163805969-Range-Based-Charts). The reference describes separate trend and reversal distances, a larger trend distance in its example, and menu ordering as trend then reversal. It does not fully specify execution assignment across gaps. No ratio constraint is imposed here; neither the presets nor either independently editable parameter establishes exact Exocharts parity.
+
+The isolated reducer in `src/aggregation/engine.ts` currently implements these explicit rules:
+
+1. Every candle opens at its first actual execution. Initial direction is unknown until the first distinct execution price. Later candles inherit the last established direction.
+2. Thresholds are measured from the developing candle's opening price. In the established direction use continuation distance; in the opposite direction use reversal distance. Reversal switches direction. Equality crosses the threshold.
+3. The crossing execution belongs entirely to, and closes, the current candle. The next execution opens the next candle. No trade is split or assigned twice.
+4. Overshoots retain the real execution price. A gap can close at most one candle per execution; no synthetic intermediate candles or prices receive volume.
+5. Same timestamps are ordered by canonical execution sequence. Event candles have stable source/spec/first-execution identities and independent logical ordinals, opening and closing timestamps.
+6. Retained exact duplicates are ignored. Conflicting duplicates, decreasing sequences and backwards execution times throw before changing state. Older duplicates outside the bounded ledger require authoritative reconciliation. Reordering is a caller-owned source concern, not an undocumented reducer sort.
+7. Price, quantity, quote notional, directional totals and per-price cells use exact decimal arithmetic. Footprint grouping uses the instrument tick grid. Quote delta uses supplied execution notional.
+8. Cell and duplicate state are bounded. Capacity refusal is atomic; it never silently discards executions or presents truncated cells as complete.
+9. Typed in-process checkpoints retain current candle/cells, direction, ordinal and execution horizon. Source, aggregation and grouping identities must match on restore. These are not yet untrusted persisted server envelopes; storage validation, schema migration, canonical coverage and historical anchor policies remain required.
+
+## Validation performed
+
+Fourteen deterministic tests exercise spec validation, defaults, UTC weekly/monthly/leap-year boundaries, equivalent duration keys, equality, continuation and reversal, overshoots, same-timestamp identities, duplicate conflicts, out-of-order refusal, atomic cell bounds, exact OHLC/quantity/notional/cell reconciliation and checkpoint replay equivalence.
+
+This is deterministic reducer evidence only. No Exocharts reference-stream comparison, genuine-venue aggregation acceptance, load benchmark, staging deployment or foreground Pi measurement has been performed.
+
+## Remaining R1 work
+
+- Integrate shared spec and stable candle identity across frontend/backend wire contracts, native history, chart persistence and all subscription/cache identities.
+- Implement bounded canonical execution queries, deterministic historical anchors, validated durable checkpoints, on-demand derived caches, progressive pages and historical/live reconciliation using existing storage infrastructure.
+- Add native/lower-level source planning for arbitrary fixed and calendar intervals without upsampling coarse candles. Distinguish venue-specific historical availability.
+- Implement native-DOM selector, custom/favourite/global/instrument preset management and workspace migrations, preserving old selected intervals.
+- Bridge execution IDs and logical ordinals into the renderer while retaining real opening/closing times for crosshair, drawings, synchronization and session semantics. Disable time countdown for TRev.
+- Audit every indicator and publish the verified compatibility matrix; block unsupported combinations explicitly.
+- Perform realistic replay integration tests, browser tests, cold/warm/pagination/switching/latency/transfer/memory benchmarks across available Binance, Hyperliquid and Lighter sources, staging deployment and resource-constrained-client acceptance.
+
+No incomplete combination is silently enabled. There are no benchmark or production-readiness claims for the requested R1 at this stage.
