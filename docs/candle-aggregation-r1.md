@@ -59,3 +59,11 @@ This is deterministic reducer evidence only. No Exocharts reference-stream compa
 - Perform realistic replay integration tests, browser tests, cold/warm/pagination/switching/latency/transfer/memory benchmarks across available Binance, Hyperliquid and Lighter sources, staging deployment and resource-constrained-client acceptance.
 
 No incomplete combination is silently enabled. There are no benchmark or production-readiness claims for the requested R1 at this stage.
+
+## Preset persistence and source planning progress
+
+`src/aggregation/presets.ts` implements a bounded global preference repository with optional instrument overrides. It seeds all 33 requested presets and familiar time favourites. Add/edit/duplicate/delete/reorder/favourite operations preserve instance identity, validate before publication, and retain the previous session state if storage refuses a write. Invalid saved data is reported without overwriting it. The selector UI still needs to consume this repository.
+
+`src/aggregation/source-plan.ts` selects native candles or the coarsest aligned lower-level candles from supplied venue capabilities. It refuses upsampling and requires ordered executions for TRev and execution-derived statistics. Historical and live-only availability are distinct. Its bounded linear lower-candle projection keeps leading, interior and trailing missing source coverage explicit and never manufactures empty candles. The worker still needs to consume this plan.
+
+Additional deterministic tests cover preference CRUD/reload/isolation/capacity/storage refusal and source planning/composition/missing coverage. No new user-visible aggregation is enabled by these modules alone.
