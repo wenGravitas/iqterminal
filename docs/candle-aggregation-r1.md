@@ -953,3 +953,30 @@ tests and all 149 backend aggregation tests pass. Frontend/backend typecheck and
 build pass. Both certified fixture browser regressions pass (13.5 seconds total),
 covering stable positions/drawing anchors during prefix enrichment and canonical
 fallback. This is not a v6 component-rendering browser pass or staging acceptance.
+
+The maintained OpenAlgo patch now provides `DataLayer.setTimeFilter(keys | null)`
+in its module/standalone builds and declarations, with the lockfile updated.
+An active filter restricts the shared indexed axis to exact selected candle keys,
+including for hidden/interstitial indicator series. Existing raw series/time
+references remain retained. Reindexing visits at most the 5,000 selected keys,
+not every retained producer timestamp. Clearing the filter restores the complete
+time union. Last-bar lookup uses the last selected observation rather than an
+out-of-component current bar. Unsorted/sparse input is rejected before mutation.
+
+The real native DataLayer constructor is browser-tested for indexed/visible bars,
+hidden timestamps, interstitial keys, raw retention, reference release, empty and
+cleared filters, historical last-bar lookup and fractional precision near 2^40.
+The test forbids enumerating retained time references while filtering. It passed
+together with both existing certified fixture browser regressions (three tests,
+18 seconds). Typecheck/build pass. The initial fixture run loaded the old Vite
+optimized dependency; only the shared dev fixture server was restarted, after
+checking its process group and checkout. Current fixture server is on port 5173.
+No source throughput, FPS or staging acceptance claim follows from these checks.
+
+The primitive is not yet enabled by panel/component selection. That integration
+must also filter custom primitives' source arrays and indicator host candles:
+filtering the native time union alone does not hide a custom primitive that
+interpolates coordinates directly. Capture the view before changing the filter,
+refresh only the selected CandleDomain and retain canonical drawing documents.
+Profile arrivals must not reopen a newer price-candle endpoint in that domain.
+V6 application opt-in and staging deployment remain unchanged.
