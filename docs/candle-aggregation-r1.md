@@ -528,7 +528,42 @@ passed 90 with two local-S3 cases skipped. Compiled intake validation passed 18
 cases and the actual materializer source/bundle passed disk-pause route checks.
 Client status validation passed 49 cases, the frontend build/typecheck passed,
 and two selector/footprint browser fixtures passed. These are local deterministic
-and protocol checks. No new aggregation deployment or staging re-anchor was
-performed. R1 still requires generic TRev unread-gap segment recovery, indexed
+and protocol checks. The subsequent deployed checks are recorded below.
+R1 still requires generic TRev unread-gap segment recovery, indexed
 historical pagination, additional source owners and the complete deployed/performance
 acceptance work; this native recovery mechanism does not establish those.
+
+## Deployed source and native recovery checks
+
+The staging API and both footprint workers now use the R1 backend. Binance
+BTC perpetual capabilities use `144971d`; spot uses `3e8044c`, which adds the
+explicit `market=spot` parameter required by the incumbent collector metadata
+route. Both report source-bound native tick sizes and reducer generation four.
+Neither collector was restarted: IDs, start times and restart counts matched
+before and after the targeted rollout.
+
+The explicit one-hour native recovery produced checkpoint v3. Its parked
+predecessor preserves the original accumulator and pending repairs, verified
+against the immediately preceding checkpoint. The new current source reached
+ready and continued advancing, with the unresolved correction warning retained.
+All twelve previously failed historical jobs remain present. This operation
+restores current availability; the skipped correction interval remains unresolved.
+
+A first genuinely cold 30-second perpetual execution request returned thirty
+one-second footprint candles after two polls in 535.54 ms, transferring 41,280
+response bytes at the staging API client. Exact source totals report 878 trades.
+This isolated API measurement does not establish chart cold/warm performance,
+TRev initialization, historical completeness or the requested venue matrix.
+Immutable image/source receipts and limitations are recorded in
+`artifacts/candle-aggregation-r1/staging-backend-acceptance.json`.
+
+A real browser run on the ARM64 development client additionally selected one-second
+candles through the interval control, observed new live candles, loaded earlier
+history and switched to footprints without changing aggregation. The test checks
+the actual renderer and visible footprint statistics after using Latest. The
+renderer calculates statistics for its visible slice, so the assertion deliberately
+does not require all retained bars to be visible. The saved dark screenshot shows
+genuine footprint cells. This is a local client with a deployed backend, not a
+deployed frontend release or the full performance matrix. See
+`staging-execution-seconds.json`, `staging-seconds-footprint.png` and the explicitly
+gated `tests/browser/staging-execution-time-aggregation.spec.ts`.

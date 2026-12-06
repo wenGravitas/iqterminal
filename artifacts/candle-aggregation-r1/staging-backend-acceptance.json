@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "evidence": "Deployed staging backend; genuine canonical Binance trades; incomplete R1 acceptance",
+  "backendRevision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+  "spotMetadataRevision": "3e8044c52c7dfdfd6136ad815857a433b27b1156",
+  "sourceArchives": [
+    {
+      "revision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+      "archiveSha256": "52809ffa75f8180a951c0f12ea19dfe8f0094193ba219f0682cb5b71f564433e"
+    },
+    {
+      "revision": "3e8044c52c7dfdfd6136ad815857a433b27b1156",
+      "archiveSha256": "46d47892ae23cec6f43c7bf03b22f50e15335bc7c87157ab4fe08e7631d82c6e"
+    }
+  ],
+  "services": [
+    {
+      "name": "iqterminal-history-api",
+      "id": "25b5c4aa6d15c535f3d2454e88765c4fb89f12629467bf0cfdf1a46a5ac1c6af",
+      "image": "sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8",
+      "started": "2026-12-06T09:11:29.452261695Z",
+      "restarts": 0,
+      "healthResponded": true,
+      "timeMs": 1796548290756
+    },
+    {
+      "name": "iqterminal-footprint-materializer",
+      "id": "c194ecfc1a063350274ab8e8de2040ffc7128b2983502ab63eabbec9ec6789a7",
+      "image": "sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8",
+      "started": "2026-12-06T09:11:39.965124982Z",
+      "restarts": 0,
+      "healthResponded": true,
+      "timeMs": 1796548301282
+    },
+    {
+      "name": "iqterminal-spot-footprint-materializer",
+      "id": "44bd1075831f140cb96ee8366311d41156f4e9aee30e295f56841f79f4bd3440",
+      "image": "sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8",
+      "started": "2026-12-06T09:11:50.607158201Z",
+      "restarts": 0,
+      "healthResponded": true,
+      "timeMs": 1796548311883
+    }
+  ],
+  "spotFix": {
+    "revision": "3e8044c52c7dfdfd6136ad815857a433b27b1156",
+    "spotCapability": {
+      "version": 1,
+      "reducerVersion": 4,
+      "enabled": true,
+      "source": "binance:spot:BTCUSDT",
+      "epoch": "01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381",
+      "tickSize": "0.01",
+      "kinds": [
+        "time",
+        "trend-reversal"
+      ],
+      "coverage": {
+        "from": 1795943741810,
+        "through": 1796548546836,
+        "gaps": 0
+      },
+      "limits": {
+        "requestWindowMs": 604800000,
+        "candles": 500
+      }
+    },
+    "otherContainerIdsPreserved": true,
+    "imageId": "sha256:9cef956897633a1786b9f42442cd75d3dc2834d40d5cec94f35cc3a721924476"
+  },
+  "nativeRecovery": {
+    "collectors": [
+      {
+        "name": "iqterminal-server",
+        "id": "838bcd660602c0bffdadf55b4bf7d5877522658b06f816c0423173cd3a32d098",
+        "started": "2026-11-29T12:38:06.524507594Z",
+        "restarts": 0
+      },
+      {
+        "name": "iqterminal-spot-server",
+        "id": "9e087a4b08033e307acc68b411a21a8d8127aa43bd941ce395f7ef0d9a0a8c5e",
+        "started": "2026-11-29T12:37:58.596389525Z",
+        "restarts": 0
+      }
+    ],
+    "oldFailedHistoricalJobsRetained": 12,
+    "failedHistoricalJobIds": [
+      "history:5m:25:1795231800000:1795232100000",
+      "history:5m:25:1795232400000:1795232700000",
+      "history:5m:25:1795233300000:1795233600000",
+      "history:1h:25:1795230000000:1795233600000",
+      "history:5m:25:1795233600000:1795233900000",
+      "history:5m:25:1795233900000:1795234200000",
+      "history:1h:25:1795233600000:1795237200000",
+      "history:5m:25:1795241700000:1795242000000",
+      "history:1h:25:1795240800000:1795244400000",
+      "history:4h:25:1795233600000:1795248000000",
+      "history:4h:25:1795219200000:1795233600000",
+      "history:1h:25:1796425200000:1796428800000"
+    ],
+    "current": [
+      {
+        "id": "current:5m:25",
+        "cursor": 3600527489,
+        "watermark": 3600527489,
+        "failed": false,
+        "records": 92713423,
+        "sourceDiscontinuities": null
+      },
+      {
+        "id": "current:1h:25",
+        "cursor": 3600527489,
+        "watermark": 3600527489,
+        "failed": false,
+        "records": 53416,
+        "sourceDiscontinuities": [
+          {
+            "id": "c4a436da6a2b9e81e045d431ce90fdfabd29cabd74f47d19e707569b93799482",
+            "unresolved": true,
+            "independentlyImported": false,
+            "version": 1,
+            "observedAtMs": 1796548360044,
+            "source": "binance-usdm-aggtrade",
+            "skippedIds": {
+              "after": 3525691144,
+              "through": 3600474073
+            },
+            "previousWindow": {
+              "from": 1794736800000,
+              "to": 1794736958139
+            },
+            "replacement": {
+              "from": 1796547600000,
+              "to": 1796548359071,
+              "cursor": 3600474073,
+              "watermark": 3600520970
+            }
+          }
+        ]
+      }
+    ],
+    "paused": false,
+    "error": ""
+  },
+  "secondsApi": {
+    "kind": "real-staging-api-read",
+    "elapsedMs": 535.5423362925649,
+    "networkResponseBytes": 41280,
+    "requests": [
+      {
+        "ms": 30.949626117944717,
+        "bytes": 877,
+        "state": "building"
+      },
+      {
+        "ms": 4.079368896782398,
+        "bytes": 40403,
+        "state": "ready"
+      }
+    ],
+    "keys": [
+      "version",
+      "mode",
+      "detail",
+      "aggregation",
+      "source",
+      "epoch",
+      "anchorFrom",
+      "sourceTotals",
+      "identity",
+      "geometry",
+      "state",
+      "candles",
+      "coverage",
+      "progress"
+    ],
+    "resultState": "ready",
+    "error": null,
+    "window": {
+      "market": "perpetual",
+      "spec": "{\"version\": 1, \"kind\": \"time\", \"period\": 1, \"unit\": \"second\"}",
+      "rowPrice": "25",
+      "from": 1796548433000,
+      "to": 1796548463000,
+      "detail": "footprint"
+    },
+    "candleCount": 30
+  },
+  "limitations": [
+    "Unresolved expired native correction interval retained; original data not recovered",
+    "TRev deployed browser, indexed historical pagination and other venue acceptance remain outstanding",
+    "Single API measurement is not a chart cold/warm benchmark or FPS measurement",
+    "Local S3 transport acceptance not performed"
+  ]
+}

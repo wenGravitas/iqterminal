@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {selectChartInterval} from './interval-actions';
+import {selectTheme} from './footer-actions';
+
+test('real staging execution seconds reach candle and footprint panels and paginate',async({page})=>{
+ test.skip(process.env.IQ_AGGREGATION_STAGING_ACCEPTANCE!=='1','Explicit real staging selection required');
+ test.setTimeout(240000);
+ const errors:string[]=[],responses:{status:number;bytes:number}[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('response',response=>{if(response.url().includes('/v2/history/aggregation?'))responses.push({status:response.status(),bytes:Number(response.headers()['content-length']??0)});});
+ const started=Date.now();await page.goto('/');
+ await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.selection.venue==='binance'&&p.candles.length>100&&p.status.state==='live'),{},{timeout:90000});
+ const nativeReadyMs=Date.now()-started;
+ await selectTheme(page,'dark');for(const button of await page.locator('.chart-objects-panel').getByRole('button',{name:'Close Object Tree',exact:true}).all())if(await button.isVisible())await button.click();
+ await page.evaluate(()=>{const t=(window as any).__terminal;(window as any).__stagingSecondsPanel=[...t.panels.values()].find((p:any)=>p.selection.venue==='binance');t.feed.send({type:'diagnostics'});});
+ await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.feed.diagnostics.fixture)).toBe(false);
+ const panel=page.locator('.candle-panel').filter({has:page.getByRole('button',{name:'Chart market',exact:true}).filter({hasText:'Binance'})}).first();
+ const switched=Date.now();await selectChartInterval(panel,'1s');
+ await page.waitForFunction(()=>{const p=(window as any).__stagingSecondsPanel;return p.selection.aggregation?.unit==='second'&&p.candles.length>100&&p.candles.every((c:any)=>c.aggregationEndMs-c.t===1000)&&p.status.state==='live';},{},{timeout:90000});
+ const switchReadyMs=Date.now()-switched,first=await page.evaluate(()=>(window as any).__stagingSecondsPanel.candles[0].t),last=await page.evaluate(()=>(window as any).__stagingSecondsPanel.candles.at(-1).t);
+ await page.waitForFunction(last=>(window as any).__stagingSecondsPanel.candles.at(-1).t>last,last,{timeout:30000});
+ const historyAt=Date.now();await page.evaluate(()=>(window as any).__stagingSecondsPanel.engine.setRange({from:-36,to:0}));
+ await page.waitForFunction(first=>(window as any).__stagingSecondsPanel.candles[0].t<first,first,{timeout:60000});
+ const historyReadyMs=Date.now()-historyAt;
+ await page.evaluate(async()=>{const p=(window as any).__stagingSecondsPanel,{nativeInstance}=await import('../../src/indicators/model.ts'),footprint=nativeInstance('native.footprint',{rowPrice:25,units:'btc',view:p.selection.footprint});p.select({...p.selection,type:'footprint',rowPrice:25,indicators:[...p.selection.indicators.filter((i:any)=>i.definitionId!=='native.footprint'),footprint]});});
+ await page.waitForFunction(()=>{const p=(window as any).__stagingSecondsPanel;return p.selection.type==='footprint'&&p.selection.aggregation?.unit==='second'&&p.footprintBars.length>100&&p.engine.displayMode==='footprint';},{},{timeout:60000});
+ await panel.getByRole('button',{name:'Latest',exact:true}).click();
+ await page.waitForFunction(()=>(window as any).__stagingSecondsPanel.engine.footprint.stats().length>0,{},{timeout:30000});
+ await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+ await page.evaluate(()=>(window as any).__terminal.feed.send({type:'diagnostics'}));
+ await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.feed.diagnostics.executionAggregation?.requests)).toBeGreaterThan(0);
+ const result=await page.evaluate(()=>{const t=(window as any).__terminal,p=(window as any).__stagingSecondsPanel;return {fixture:t.feed.diagnostics.fixture,selected:p.selection.aggregation,display:p.selection.type,candles:p.candles.length,footprintBars:p.footprintBars.length,first:p.candles[0].t,last:p.candles.at(-1).t,status:p.status,displayMode:p.engine.displayMode,footprintStats:p.engine.footprint.stats().length,visibleTimeRange:p.engine.visibleTimeRange(),executionAggregation:t.feed.diagnostics.executionAggregation,userAgent:navigator.userAgent};});
+ expect(result.fixture).toBe(false);expect(errors).toEqual([]);expect(responses.some(r=>r.status===200)).toBe(true);
+ await mkdir('artifacts/candle-aggregation-r1',{recursive:true});await panel.screenshot({path:'artifacts/candle-aggregation-r1/staging-seconds-footprint.png'});
+ await writeFile('artifacts/candle-aggregation-r1/staging-execution-seconds.json',JSON.stringify({evidence:'Local development client with deployed staging backend and genuine trades; no fixture or TRev performance claim',platform:process.arch,nativeReadyMs,switchReadyMs,historyReadyMs,result,responses,errors},null,2));
+});

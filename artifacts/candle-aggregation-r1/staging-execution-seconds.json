@@ -1,0 +1,121 @@
+{
+  "evidence": "Local development client with deployed staging backend and genuine trades; no fixture or TRev performance claim",
+  "platform": "arm64",
+  "nativeReadyMs": 6367,
+  "switchReadyMs": 3923,
+  "historyReadyMs": 3555,
+  "result": {
+    "fixture": false,
+    "selected": {
+      "version": 1,
+      "kind": "time",
+      "period": 1,
+      "unit": "second"
+    },
+    "display": "footprint",
+    "candles": 447,
+    "footprintBars": 300,
+    "first": 1796548359000,
+    "last": 1796548805000,
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796548805649,
+      "message": "Preparing execution candles \u00b7 10,888 trades processed"
+    },
+    "displayMode": "footprint",
+    "footprintStats": 4,
+    "visibleTimeRange": {
+      "from": 1796548801.3839285,
+      "to": 1796548806
+    },
+    "executionAggregation": {
+      "groups": 2,
+      "clients": 2,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 747,
+      "vwapGroups": 0,
+      "sizeGroups": 0,
+      "footprintGroups": 1,
+      "footprintCells": 333,
+      "requests": 15,
+      "bytes": 920152,
+      "snapshots": 2,
+      "patches": 10,
+      "candleUpdates": 455,
+      "refused": 0,
+      "cancelled": 0,
+      "validationMs": 183.30000000447035,
+      "maxValidationMs": 68.60000000149012,
+      "applyMs": 39.30000000074506,
+      "maxApplyMs": 19.200000002980232
+    },
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "bytes": 495
+    },
+    {
+      "status": 200,
+      "bytes": 20056
+    },
+    {
+      "status": 200,
+      "bytes": 27819
+    },
+    {
+      "status": 200,
+      "bytes": 1041
+    },
+    {
+      "status": 200,
+      "bytes": 893
+    },
+    {
+      "status": 200,
+      "bytes": 490
+    },
+    {
+      "status": 200,
+      "bytes": 902
+    },
+    {
+      "status": 200,
+      "bytes": 5064
+    },
+    {
+      "status": 200,
+      "bytes": 1024
+    },
+    {
+      "status": 200,
+      "bytes": 497
+    },
+    {
+      "status": 200,
+      "bytes": 979
+    },
+    {
+      "status": 200,
+      "bytes": 8529
+    },
+    {
+      "status": 200,
+      "bytes": 886
+    },
+    {
+      "status": 200,
+      "bytes": 80886
+    },
+    {
+      "status": 200,
+      "bytes": 898
+    }
+  ],
+  "errors": [],
+  "clientApplicationRevision": "c8e7f9c07a1e5387cd21e9b90e3736d76bed9c16",
+  "renderer": "canvas2d",
+  "measurementScope": "One ARM64 local-development browser run using the deployed staging backend; shared workload, no FPS or representative distribution claim"
+}
