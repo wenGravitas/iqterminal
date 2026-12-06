@@ -4,8 +4,9 @@ import type {AggregationCheckpoint,AggregatedCell} from './engine';
 import {validDeltaExtrema} from './delta-extrema';
 import {validateSourceTotals,validateCandleSessionStatistics,observeUtcDay,validateRetainedUtcDays,type AggregationUtcDay} from './session-statistics';
 import {emptyAggregationSizes,observeAggregationSize,validateAggregationSizes,validateRetainedAggregationSizes} from './size-statistics';
+import {SessionVwapReducer,validateSessionVwapState,sameVwapData} from './session-vwap';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
-interface Context {key:string;source:string;spec:AggregationSpec;tick:string;row:string;maxCells:number;dedupCapacity:number;tradeSizeBoundaries?:string[]}
+interface Context {key:string;source:string;spec:AggregationSpec;tick:string;row:string;maxCells:number;dedupCapacity:number;tradeSizeBoundaries?:string[];sessionVwapAnchor?:number}
 function fields(value:unknown,names:string):asserts value is Record<string,any>{
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).sort().join(',')!==names)throw Error('Invalid aggregation checkpoint fields');
 }
@@ -22,14 +23,15 @@ function decimal(value:unknown,minimum?:number){
  * Durable readers must additionally bind its source epoch/frontier and checksum.
  */
 export function validateAggregationCheckpoint(value:unknown,context:Context):AggregationCheckpoint {
- fields(value,'current,dedup,direction,key,ordinal,sequence,sourceTotals,time,version');
+ fields(value,['current','dedup','direction','key','ordinal','sequence','sourceTotals','time','version',...(context.sessionVwapAnchor===undefined?[]:['sessionVwap'])].sort().join(','));
  const c=value;
- if(c.version!==3||c.key!==context.key||![-1,0,1].includes(c.direction)||context.spec.kind==='time'&&c.direction!==0)throw Error('Incompatible aggregation checkpoint');
+ if(c.version!==4||c.key!==context.key||![-1,0,1].includes(c.direction)||context.spec.kind==='time'&&c.direction!==0)throw Error('Incompatible aggregation checkpoint');
  validateSourceTotals(c.sourceTotals);
  integer(c.ordinal);integer(c.time,-1);
  if(!Array.isArray(c.dedup)||c.dedup.length>context.dedupCapacity)throw Error('Checkpoint duplicate capacity');
  if(c.sequence===null){
   if(c.time!==-1||c.ordinal!==0||c.direction!==0||c.current!==null||c.dedup.length||c.sourceTotals.trades!==0)throw Error('Invalid empty aggregation checkpoint');
+  if(context.sessionVwapAnchor!==undefined)validateSessionVwapState(c.sessionVwap,context.sessionVwapAnchor,c.sourceTotals,null,c.time);
   return structuredClone(c) as AggregationCheckpoint;
  }
  if(typeof c.sequence!=='string'||! /^(0|[1-9]\d{0,39})$/.test(c.sequence)||c.time<0||c.ordinal<1||!c.dedup.length)throw Error('Invalid checkpoint cursor');
@@ -50,8 +52,8 @@ export function validateAggregationCheckpoint(value:unknown,context:Context):Agg
  if(previous.toString()!==c.sequence||previousTime!==c.time)throw Error('Checkpoint duplicate cursor mismatch');
  const remainingVolume=new Exact(c.sourceTotals.volume).sub(retainedVolume),remainingQuote=new Exact(c.sourceTotals.quoteVolume).sub(retainedQuote),remainingDelta=new Exact(c.sourceTotals.delta).sub(retainedDelta),remainingQuoteDelta=new Exact(c.sourceTotals.quoteDelta).sub(retainedQuoteDelta);
  if(remainingVolume.lt(0)||remainingQuote.lt(0)||c.sourceTotals.trades>c.dedup.length&&remainingVolume.isZero()||remainingDelta.abs().gt(remainingVolume)||remainingQuoteDelta.abs().gt(remainingQuote)||c.sourceTotals.trades===c.dedup.length&&(!remainingVolume.isZero()||!remainingQuote.isZero()||!remainingDelta.isZero()||!remainingQuoteDelta.isZero()))throw Error('Checkpoint source totals and executions disagree');
- if(c.current===null){if(context.spec.kind==='time'||c.direction===0)throw Error('Missing developing candle');return structuredClone(c) as AggregationCheckpoint;}
- fields(c.current,['bucketEndMs','cells','close','closeTimeMs','closed','cumulativeDelta','cumulativeQuoteDelta','delta','firstExecution','high','id','lastExecution','low','maxDelta','maxQuoteDelta','minDelta','minQuoteDelta','open','openTimeMs','ordinal','quoteDelta','quoteVolume','trades','utcDays','volume',...(context.tradeSizeBoundaries?['tradeSizes']:[])].sort().join(','));
+ if(c.current===null){if(context.spec.kind==='time'||c.direction===0)throw Error('Missing developing candle');if(context.sessionVwapAnchor!==undefined)validateSessionVwapState(c.sessionVwap,context.sessionVwapAnchor,c.sourceTotals,null,c.time);return structuredClone(c) as AggregationCheckpoint;}
+ fields(c.current,['bucketEndMs','cells','close','closeTimeMs','closed','cumulativeDelta','cumulativeQuoteDelta','delta','firstExecution','high','id','lastExecution','low','maxDelta','maxQuoteDelta','minDelta','minQuoteDelta','open','openTimeMs','ordinal','quoteDelta','quoteVolume','trades','utcDays','volume',...(context.tradeSizeBoundaries?['tradeSizes']:[]),...(context.sessionVwapAnchor===undefined?[]:['sessionVwap'])].sort().join(','));
  const b=c.current;
  if(b.closed!==false||integer(b.ordinal)!==c.ordinal-1||integer(b.closeTimeMs)!==c.time||!Number.isSafeInteger(b.openTimeMs)||b.openTimeMs>b.closeTimeMs)throw Error('Invalid checkpoint candle position');
  executionId(b.firstExecution);executionId(b.lastExecution);
@@ -102,7 +104,7 @@ export function validateAggregationCheckpoint(value:unknown,context:Context):Agg
   const [,time,price,quantity,notional,side]=JSON.parse(fingerprint);
   if(observedSizes)observeAggregationSize(observedSizes,side,new Exact(notional));
   if(time<b.openTimeMs||time>b.closeTimeMs)throw Error('Checkpoint candle execution time mismatch');
-  const executionPrice=new Exact(price),key=executionPrice.div(row).floor().mul(row).toString(),cell=cells.get(key);observeUtcDay(observedDays,{id:execution,timeMs:time,price:executionPrice});retainedIds.add(execution);
+  const executionPrice=new Exact(price),key=executionPrice.div(row).floor().mul(row).toString(),cell=cells.get(key);observeUtcDay(observedDays,{id:execution,timeMs:time,price:executionPrice,quantity:new Exact(quantity)});retainedIds.add(execution);
   const sums=retained.get(key)??{buy:new Exact(0),sell:new Exact(0),buyNotional:new Exact(0),sellNotional:new Exact(0),trades:0};
   if(side==='buy'){sums.buy=sums.buy.add(quantity);sums.buyNotional=sums.buyNotional.add(notional);}else{sums.sell=sums.sell.add(quantity);sums.sellNotional=sums.sellNotional.add(notional);}sums.trades++;retained.set(key,sums);
   if(!cell||sums.buy.gt(cell.buy)||sums.sell.gt(cell.sell)||sums.buyNotional.gt(cell.buyNotional)||sums.sellNotional.gt(cell.sellNotional)||sums.trades>cell.trades)throw Error('Checkpoint execution absent from footprint');
@@ -111,6 +113,7 @@ export function validateAggregationCheckpoint(value:unknown,context:Context):Agg
  }
  if(pathMin.lt(minDelta)||pathMax.gt(maxDelta)||pathQuoteMin.lt(minQuoteDelta)||pathQuoteMax.gt(maxQuoteDelta)||first>=0&&(!pathMin.eq(minDelta)||!pathMax.eq(maxDelta)||!pathQuoteMin.eq(minQuoteDelta)||!pathQuoteMax.eq(maxQuoteDelta)))throw Error('Checkpoint execution path and delta extrema disagree');
  validateRetainedUtcDays(b.utcDays,observedDays,retainedIds,suffix.length===b.trades);
+ if(context.sessionVwapAnchor!==undefined){const vwap=new SessionVwapReducer(context.sessionVwapAnchor);vwap.restore(c.sessionVwap,c.sourceTotals,b as any,c.time);if(!sameVwapData(vwap.candleSnapshot(c.time),b.sessionVwap))throw Error('Checkpoint VWAP endpoint mismatch');}
  if(observedSizes)validateRetainedAggregationSizes(b.tradeSizes!,observedSizes,suffix.length===b.trades);
  return structuredClone(c) as unknown as AggregationCheckpoint;
 }

@@ -2,9 +2,10 @@ import type {ExecutionAggregationResponse} from '../aggregation/wire';
 /** Explicit development protocol fixture. Never selected by a transport error. */
 export function executionAggregationFixture(response:unknown,input:RequestInfo|URL):Response {
  const value=structuredClone(response) as ExecutionAggregationResponse,url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,'http://fixture.invalid');
- if(url.searchParams.get('detail')==='trade-size'){value.detail='trade-size';value.candles=value.candles.map(({cells,utcDays,...bar})=>bar);}
- else if(url.searchParams.get('detail')==='candles'){value.detail='candles';value.candles=value.candles.map(({cells,utcDays,tradeSizes,...bar})=>bar);}
- else value.candles=value.candles.map(({tradeSizes,...bar})=>bar);
+ if(url.searchParams.get('detail')==='session-vwap'){value.detail='session-vwap';value.candles=value.candles.map(({cells,tradeSizes,...bar})=>bar);}
+ else if(url.searchParams.get('detail')==='trade-size'){delete value.sessionVwap;value.detail='trade-size';value.candles=value.candles.map(({cells,utcDays,sessionVwap,...bar})=>bar);}
+ else if(url.searchParams.get('detail')==='candles'){delete value.sessionVwap;value.detail='candles';value.candles=value.candles.map(({cells,utcDays,tradeSizes,sessionVwap,...bar})=>bar);}
+ else{delete value.sessionVwap;value.candles=value.candles.map(({tradeSizes,sessionVwap,...bar})=>bar);}
  value.coverage.from=Number(url.searchParams.get('from'));value.coverage.to=Number(url.searchParams.get('to'));
  const after=url.searchParams.get('afterCursor'),ordinal=Number(url.searchParams.get('afterOrdinal'));
  value.mode=after!==null&&url.searchParams.get('afterEpoch')===value.epoch&&Number(url.searchParams.get('afterAnchor'))===value.anchorFrom&&Number(after)<=value.progress.cursor&&ordinal>=value.coverage.firstRetainedOrdinal-1?'patch':'snapshot';

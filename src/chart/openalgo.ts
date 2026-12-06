@@ -1,3 +1,5 @@
+import {ExecutionDailyVwapModel} from '../indicators/execution-daily-vwap';
+import type {SessionVwapBatch} from '../feed/execution-vwap';
 import {DrawingLifecycle} from './drawing-lifecycle';
 import {setDrawingTimeProjection} from 'openalgo-charts/draw';
 import {aggregatedFootprintStats,projectFootprintSummaries} from './footprint-aggregation-projection';
@@ -111,6 +113,7 @@ export class OpenAlgoCandleChart {
   private tpoProfile: TpoProfilePrimitive | null = null;
   private dailyVwap: DailyVwapPrimitive | null = null;
   private dailyVwapInterval = 60;
+  private dailyVwapExecution=false;private dailyVwapConfig:DailyVwapSettings|null=null;private executionVwap=new ExecutionDailyVwapModel();private dailyVwapSourceStatus:SessionVwapBatch['status']|undefined;
   private netPositioningPanes = new Map<string, { series: SeriesApi; primitive: NetPositioningPane; paneIndex: number; cumulativeLayout?: boolean }>();
   onNetPositioningVenueToggle?: (id: string, venue: NetPositioningVenue) => void;
   private netPositioningAxes = new Map<string, HTMLElement>();
@@ -396,6 +399,7 @@ export class OpenAlgoCandleChart {
     else this.applyDrawingContext(series,false);
   }
   private applyDrawingContext(series:CanonicalSeries,changed:boolean){
+    if(changed)this.clearExecutionVwap();
     const info=instrumentOf(series);let decimals:number|null=null;
     if(info.tickSize){decimals=0;while(decimals<12&&Math.abs(info.tickSize*10**decimals-Math.round(info.tickSize*10**decimals))>1e-8)decimals++;}
     const formatter=new Intl.NumberFormat('en-US',decimals===null?{maximumSignificantDigits:8}:{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
@@ -852,18 +856,22 @@ export class OpenAlgoCandleChart {
     if (!this.tpoProfile) { this.tpoProfile = new TpoProfilePrimitive(settings); this.chart.addPrimitive(this.tpoProfile, { anchor: 'primary-pane' }); }
     else this.tpoProfile.setSettings(settings);
   }
-  setDailyVwap(settings: DailyVwapSettings | null, intervalSeconds: number) {
+  setDailyVwap(settings: DailyVwapSettings | null, intervalSeconds: number,execution=false) {
+    const modeChanged=this.dailyVwapExecution!==execution;this.dailyVwapExecution=execution;this.dailyVwapConfig=settings;
     if (!settings) { if (this.dailyVwap) this.chart.removePrimitive(this.dailyVwap); this.dailyVwap = null; return; }
-    let recompute = !this.dailyVwap || this.dailyVwapInterval !== intervalSeconds;
+    let recompute = modeChanged||!this.dailyVwap || this.dailyVwapInterval !== intervalSeconds;
     this.dailyVwapInterval = intervalSeconds;
     if (!this.dailyVwap) { this.dailyVwap = new DailyVwapPrimitive(settings, () => {
       const range = this.chart.timeScale.visibleRange();
       return { from: this.chart.dataLayer.indexToTimeFloat(range.from - 1), to: this.chart.dataLayer.indexToTimeFloat(range.to + 1) };
     }); this.chart.addPrimitive(this.dailyVwap, { anchor: 'primary-pane' }); }
     else recompute = this.dailyVwap.configure(settings) || recompute;
-    if (recompute) this.dailyVwap.setData(intervalSeconds < 86400 ? this.series.getData() : [], intervalSeconds);
+    if (recompute){if(execution)this.refreshDailyVwap();else this.dailyVwap.setData(intervalSeconds < 86400 ? this.series.getData() : [], intervalSeconds);}
   }
-  dailyVwapDiagnostics() { return { ...(this.dailyVwap?.diagnostics() ?? { mounted: false }), intervalSeconds: this.dailyVwapInterval }; }
+  setExecutionVwap(batch:SessionVwapBatch){this.executionVwap.apply(batch);this.dailyVwapSourceStatus=batch.status;this.refreshDailyVwap();}
+  clearExecutionVwap(){this.executionVwap.clear();this.dailyVwapSourceStatus=undefined;this.refreshDailyVwap();}
+  private refreshDailyVwap(){if(this.dailyVwap&&this.dailyVwapExecution&&this.dailyVwapConfig)this.dailyVwap.setExecutionData(this.executionVwap.project(this.candleDomain,this.dailyVwapConfig.source,this.executionDomain));}
+  dailyVwapDiagnostics() { return { ...(this.dailyVwap?.diagnostics() ?? { mounted: false,latest:null,scope:undefined }), intervalSeconds: this.dailyVwapInterval,execution:this.dailyVwapExecution?{...this.executionVwap.diagnostics(),status:this.dailyVwapSourceStatus}:undefined }; }
   setTpoSnapshot(sessions: TpoSession[], naked: TpoNakedLevel[], asOf = 0) { this.tpoProfile?.setSnapshot(sessions, naked, asOf); }
   patchTpo(sessions: TpoSession[], naked: TpoNakedLevel[], asOf = 0) { this.tpoProfile?.patch(sessions, naked, asOf); }
   tpoDiagnostics() { return this.tpoProfile?.diagnostics() ?? { mounted: false }; }
@@ -1069,7 +1077,7 @@ export class OpenAlgoCandleChart {
     } else this.series.setData([]);
     this.candleTimes = bars.map(bar => bar.time);
     for (const view of this.footprintTotalsPanes.values()) view.primitive.setCandles(bars);
-    this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? bars : [], this.dailyVwapInterval);
+    if(this.dailyVwapExecution)this.refreshDailyVwap();else this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? bars : [], this.dailyVwapInterval);
     for (const view of this.netPositioningPanes.values()) view.primitive.setHostSnapshot(candles.slice(-MAX_BARS));
     if (this.mode === 'candle' || this.nativeFootprintCandles) {
       this.times = this.candleTimes;
@@ -1257,7 +1265,7 @@ export class OpenAlgoCandleChart {
     }
     this.refreshAggregationClock();
     if(footprintView&&(axisChanged||trim))this.restoreView(footprintView);
-    this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? this.series.getData() : [], this.dailyVwapInterval);
+    if(this.dailyVwapExecution)this.refreshDailyVwap();else this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? this.series.getData() : [], this.dailyVwapInterval);
   }
 
   resetView() {
@@ -1329,7 +1337,7 @@ export class OpenAlgoCandleChart {
   barAtAxisCoordinate(coordinate:number):Bar|null {const candle=this.candleDomain.at(coordinate);return candle?toBar(candle):null;}
   setExecutionCandleDomain(identity:string){
     if(identity===this.executionDomain)return false;const changed=Boolean(this.executionDomain);
-    this.drawingLifecycle.transition(()=>{this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed){this.pendingView=null;this.candleDomain=new CandleDomain(this.candleDomain.kind);}});return changed;
+    this.drawingLifecycle.transition(()=>{this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed){this.pendingView=null;this.candleDomain=new CandleDomain(this.candleDomain.kind);}});this.refreshDailyVwap();return changed;
   }
   drawingSettingsInfo(drawing:Drawing){return {...this.drawingLifecycle.settings(drawing),context:this.eventContextKey};}
   projectDrawingSettings(id:string,patch:import('openalgo-charts/draw').DrawingPatch,changed:readonly string[],values:Record<string,unknown>,context:string){if(context!==this.eventContextKey)throw Error('Chart interval changed; reopen drawing settings.');const drawing=this.drawings.get(id);if(!drawing)throw Error('Drawing no longer exists.');return this.drawingLifecycle.settingsPatch(drawing,patch,changed,values);}
@@ -1340,7 +1348,7 @@ export class OpenAlgoCandleChart {
   private projectExecutionFootprints(bars:readonly FootprintBar[]):FootprintBar[]{
     if(this.candleDomain.kind!=='event')return [...bars];
     this.candleDomain.patch(bars.map(bar=>({t:bar.aggregationOpenMs??bar.time*1000,o:bar.open,h:bar.high,l:bar.low,c:bar.close,v:bar.cells.reduce((sum,cell)=>sum+cell.bidVol+cell.askVol,0),revision:bar.revision,closed:bar.aggregationClosed??false,aggregationId:bar.aggregationId,aggregationOrdinal:bar.aggregationOrdinal,aggregationCloseMs:bar.aggregationCloseMs,aggregationFirstExecution:bar.aggregationFirstExecution,aggregationLastExecution:bar.aggregationLastExecution})));
-    this.drawingLifecycle.refresh();
+    this.drawingLifecycle.refresh();this.refreshDailyVwap();
     return bars.map(bar=>({...bar,time:bar.aggregationOrdinal!+1}));
   }
   candleAtAxisCoordinate(coordinate:number):Candle|null{return this.candleDomain.at(coordinate);}
@@ -1601,7 +1609,7 @@ export class OpenAlgoCandleChart {
     if (this.orderWalls) this.chart.removePrimitive(this.orderWalls);
     this.orderWalls = null;
     if (this.dailyVwap) this.chart.removePrimitive(this.dailyVwap);
-    this.dailyVwap = null;
+    this.dailyVwap = null;this.executionVwap.clear();
     this.chart.removePrimitive(this.watchZones);
     this.chart.removePrimitive(this.axisGrid);
     this.chart.removePrimitive(this.executionHoverRay);

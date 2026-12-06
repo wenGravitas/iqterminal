@@ -4,8 +4,9 @@ import {EXECUTION_AGGREGATION_LIMITS,executionAggregationIdentity,type Aggregati
 import {validDeltaExtrema} from './delta-extrema';
 import {validateSourceTotals,validateCumulativeStatistics,validateCandleSessionStatistics} from './session-statistics';
 import {aggregationSizeBoundaries,validateAggregationSizes} from './size-statistics';
+import {validateVwapEndpoint,validateVwapContinuation,validateSessionVwapSnapshot,sameVwapData,type VwapEndpoint} from './session-vwap';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
-export interface ExecutionAggregationExpected {source:string;spec:AggregationSpec;detail:AggregationDetail;rowPrice:string;tickSize?:string;from:number;to:number;after?:AggregationAfter;tradeSizeBoundaries?:string[]}
+export interface ExecutionAggregationExpected {source:string;spec:AggregationSpec;detail:AggregationDetail;rowPrice:string;tickSize?:string;from:number;to:number;after?:AggregationAfter;tradeSizeBoundaries?:string[];sessionVwap?:boolean}
 function object(value:any):asserts value is Record<string,any>{if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid aggregation response object');}
 function integer(value:any,min=0){if(!Number.isSafeInteger(value)||value<min)throw Error('Invalid aggregation response integer');return value as number;}
 function text(value:any,max=256){if(typeof value!=='string'||!value.length||value.length>max)throw Error('Invalid aggregation response text');return value as string;}
@@ -20,8 +21,10 @@ function decimal(value:any,minimum?:number,canonical=true){
 export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggregationExpected):ExecutionAggregationResponse {
  object(value);const v=value as any,spec=aggregationSpec(v.aggregation);
  const sizeBoundaries=expected.tradeSizeBoundaries===undefined?undefined:aggregationSizeBoundaries(expected.tradeSizeBoundaries);
+ const vwap=expected.detail==='session-vwap'||expected.sessionVwap===true;
+ if(vwap&&expected.detail!=='footprint'&&expected.detail!=='session-vwap')throw Error('Session VWAP requires UTC day parts');
  if(expected.detail==='trade-size'&&!sizeBoundaries)throw Error('Trade-size aggregation classification required');
- if(Object.keys(v).filter(k=>k!=='error').sort().join(',')!=='aggregation,anchorFrom,candles,coverage,detail,epoch,geometry,identity,mode,progress,source,sourceTotals,state,version'||v.version!==3||!['snapshot','patch'].includes(v.mode)||v.detail!==expected.detail||!['building','ready','unavailable'].includes(v.state)||v.source!==expected.source||aggregationKey(spec)!==aggregationKey(expected.spec)||! /^[a-f0-9]{64}$/.test(v.epoch)||v.error!==undefined&&(typeof v.error!=='string'||v.error.length>1024)||v.state==='unavailable'&&!v.error)throw Error('Aggregation response identity/state mismatch');
+ if(Object.keys(v).filter(k=>k!=='error'&&k!=='sessionVwap').sort().join(',')!=='aggregation,anchorFrom,candles,coverage,detail,epoch,geometry,identity,mode,progress,source,sourceTotals,state,version'||v.version!==4||!['snapshot','patch'].includes(v.mode)||v.detail!==expected.detail||!['building','ready','unavailable'].includes(v.state)||v.source!==expected.source||aggregationKey(spec)!==aggregationKey(expected.spec)||! /^[a-f0-9]{64}$/.test(v.epoch)||v.error!==undefined&&(typeof v.error!=='string'||v.error.length>1024)||v.state==='unavailable'&&!v.error||vwap!==(v.sessionVwap!==undefined))throw Error('Aggregation response identity/state mismatch');
  integer(v.anchorFrom,1);object(v.geometry);const tick=decimal(v.geometry.tickSize,0,false),row=decimal(v.geometry.rowPrice,0,false);
  if(tick.lte(0)||row.lt(tick)||!row.div(tick).isInteger()||expected.tickSize!==undefined&&!tick.eq(expected.tickSize)||v.detail==='footprint'&&!row.eq(expected.rowPrice))throw Error('Aggregation response price grouping mismatch');
  if(v.identity!==executionAggregationIdentity({epoch:v.epoch,source:v.source,aggregation:spec,tickSize:v.geometry.tickSize,anchorFrom:v.anchorFrom}))throw Error('Aggregation response domain mismatch');
@@ -51,9 +54,21 @@ export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggre
   validateCumulativeStatistics(b as any,v.sourceTotals);
   validateAggregationSizes(b.tradeSizes,sizeBoundaries,b as any);
   if(previous&&b.ordinal===previous.ordinal+1&&(!new Exact(previous.cumulativeDelta).add(b.delta).eq(b.cumulativeDelta)||!new Exact(previous.cumulativeQuoteDelta).add(b.quoteDelta).eq(b.cumulativeQuoteDelta)))throw Error('Aggregation cumulative sequence mismatch');
-  if(b.ordinal===v.progress.ordinal&&(b.cumulativeDelta!==v.sourceTotals.delta||b.cumulativeQuoteDelta!==v.sourceTotals.quoteDelta))throw Error('Aggregation cumulative endpoint mismatch');previous=b;
-  if(v.detail!=='footprint'){if(b.cells!==undefined||b.utcDays!==undefined)throw Error('Unexpected footprint data on thin aggregation response');continue;}
+  if(b.ordinal===v.progress.ordinal&&(b.cumulativeDelta!==v.sourceTotals.delta||b.cumulativeQuoteDelta!==v.sourceTotals.quoteDelta))throw Error('Aggregation cumulative endpoint mismatch');
+  if(!vwap&&b.sessionVwap!==undefined)throw Error('Unexpected session VWAP data');
+  if(v.detail!=='footprint'&&v.detail!=='session-vwap'){if(b.cells!==undefined||b.utcDays!==undefined)throw Error('Unexpected footprint data on thin aggregation response');previous=b;continue;}
   validateCandleSessionStatistics(b as any,v.sourceTotals,sequence);utcDays+=b.utcDays.length;if(utcDays>EXECUTION_AGGREGATION_LIMITS.utcDays)throw Error('Aggregation response UTC day capacity');
+  if(vwap){
+   if(!Array.isArray(b.sessionVwap)||b.sessionVwap.length!==b.utcDays.length)throw Error('VWAP candle day partition mismatch');
+   for(let i=0;i<b.sessionVwap.length;i++){
+    const point=b.sessionVwap[i] as VwapEndpoint;validateVwapEndpoint(point,v.anchorFrom,v.sourceTotals);
+    if(point.segment.candleId!==original||point.segment.openTimeMs!==b.openTimeMs||point.segment.bucketEndMs!==b.bucketEndMs||!sameVwapData(point.segment.part,b.utcDays[i])||point.supportToMs>coverage.sourceThrough||point.session.trades<point.segment.part.trades||sequence(point.session.firstExecution)>sequence(point.segment.part.firstExecution)||sequence(point.session.lastExecution)!==sequence(point.segment.part.lastExecution)||point.session.firstTimeMs>point.segment.part.firstTimeMs||new Exact(point.session.high).lt(point.segment.part.high)||new Exact(point.session.low).gt(point.segment.part.low))throw Error('VWAP endpoint candle/coverage mismatch');
+    const prior=i>0?undefined:previous&&b.ordinal===previous.ordinal+1?previous.sessionVwap?.at(-1)?.session:undefined;
+    if(i>0||prior||point.session.trades===point.segment.part.trades)validateVwapContinuation(point,prior);
+   }
+  }
+  previous=b;
+  if(v.detail==='session-vwap'){if(b.cells!==undefined)throw Error('Unexpected footprint rows on VWAP response');continue;}
   if(!Array.isArray(b.cells)||!b.cells.length||(cells+=b.cells.length)>EXECUTION_AGGREGATION_LIMITS.cells)throw Error('Aggregation response footprint capacity');
   let prior=new Exact(-1),quantity=new Exact(0),notional=new Exact(0),signed=new Exact(0),signedQuote=new Exact(0),trades=0;const prices=new Set<string>();
   const lower=low.div(row).floor().mul(row),upper=high.div(row).floor().mul(row);
@@ -64,5 +79,6 @@ export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggre
   }
   if(!quantity.eq(volume)||!notional.eq(quote)||!signed.eq(delta)||!signedQuote.eq(quoteDelta)||trades!==b.trades||[open,high,low,close].some(d=>!prices.has(d.div(row).floor().mul(row).toString())))throw Error('Aggregation footprint and candle totals disagree');
  }
+ if(vwap){const through=v.state==='ready'?coverage.sourceThrough:Math.max(v.anchorFrom,coverage.observedThrough);validateSessionVwapSnapshot(v.sessionVwap,v.anchorFrom,through,v.sourceTotals,coverage.observedThrough);if(v.sessionVwap.session&&sequence(v.sessionVwap.session.lastExecution)!==v.progress.cursor)throw Error('VWAP snapshot source execution mismatch');}
  return {...v,aggregation:spec} as ExecutionAggregationResponse;
 }

@@ -1,6 +1,6 @@
 # Candle aggregation R1: implementation status and contracts
 
-Status: compatible custom minute/hour/day/week/month candles are selectable, rendered and persisted through the existing worker/native sources. Presets, explicit indicator compatibility gates and aggregation-aware visibility are integrated. The opt-in execution-derived server route, bounded warm cache, worker candle/profile transport and stable event-column renderer are implemented with explicit Binance BTC fixture coverage. The requested end-to-end R1 is **not complete**: capability-aware seconds/TRev selector activation, drawing/synchronization adapters, historical checkpoint pagination, other venue execution sources, the remaining indicator adapters and staging/performance acceptance remain outstanding. No staging aggregation deployment is claimed.
+Status: compatible custom minute/hour/day/week/month candles are selectable, rendered and persisted through the existing worker/native sources. Presets, explicit indicator compatibility gates and aggregation-aware visibility are integrated. The opt-in execution-derived server route, bounded warm cache, worker candle/profile transport and stable event-column renderer are implemented with explicit Binance BTC fixture coverage. The requested end-to-end R1 is **not complete**: capability-aware seconds/TRev selector activation, cross-chart synchronization acceptance, historical checkpoint pagination, other venue execution sources, the remaining indicator adapters and staging/performance acceptance remain outstanding. No staging aggregation deployment is claimed.
 
 ## Repository investigation
 
@@ -371,3 +371,72 @@ These checks do not establish genuine market or deployed performance. Public
 selector capability activation, deeper event pagination, other source owners,
 remaining indicator adapters and final staging/benchmark acceptance remain
 R1 work.
+
+## Execution-derived Daily VWAP (generation 4)
+
+Daily VWAP now has an optional authoritative `session-vwap` source profile for
+custom time and TRev aggregation. The existing native minute-based path remains
+in use for native intervals. Both paths use the existing indicator settings,
+visibility, templates and disposal lifecycle. All three configured price sources
+are delivered together; changing HLC3, HL2, close, bands or labels does not restart
+subscriptions. This is selected-candle-price VWAP, not aggregation-invariant
+execution-price VWAP.
+
+Each candle is divided into observed UTC-day OHLCV segments. Each segment's base
+volume weights its selected HLC3, HL2 or closing price. Weighted Welford moments
+provide population deviation. Committed session moments are separate from the
+replaceable developing segment, persist independently of a current candle, and
+survive bounded candle eviction and warm reload. A midnight-spanning TRev candle
+can therefore contribute separately to two sessions while occupying one logical
+chart column. A verified source anchor after midnight makes that day's prefix
+explicitly partial; the first execution need not occur exactly at midnight.
+
+The ABV/BLW readout is a retrospective candle-duration proxy. Segment closing
+price is compared with the resulting session mean. Time candles use their actual
+bucket boundaries; event candles use actual opening and closing executions.
+Developing support stops at the source owner's verified horizon. Missing event
+intervals and empty UTC days accrue no duration; browser wall-clock time never
+extends source coverage. Equality contributes neutral duration.
+
+A complete session produces a naked VWAP level only after its UTC midnight has
+been verified by the source horizon. No execution at midnight is required.
+Subsequent UTC segments remove a level when their actual wick inclusively touches
+it. Session identities retain UTC day, source mode and canonical anchor rather
+than an event-axis coordinate. The source retains at most 512 naked levels across
+all three modes and exposes its dropped-level count; this is a bounded history
+scope, not a claim that every prior session is retained.
+
+This profile reuses the canonical execution jobs, history admission scheduler,
+worker delivery acknowledgements and source reconciliation. It transfers session
+moments, per-candle endpoints and actual UTC parts, without footprint price rows
+or historical raw trade streams. Worker and main-thread caches are bounded at
+512 candles / 18,000 UTC parts. The renderer maps only matching source-domain,
+candle-identity and execution-prefix data into private logical positions; UTC
+readouts retain actual timestamps. Scalar CVD offset bridges cannot reconcile
+VWAP moments from different anchors.
+
+Disposable reducer, wire and derived-cache generation is now 4. Recognized older
+derivatives rebuild from canonical executions instead of inventing missing day
+OHLCV or session prefixes. Saved aggregation specs, presets, chart settings,
+workspaces and templates retain their existing versions and migration contracts.
+Valid checksums alone cannot bypass financial, prefix, day-part or identity
+validation. This work does not activate unavailable public source capabilities.
+
+Deterministic evidence includes UTC clipping, exact-threshold event closures,
+current-null warm starts, every checkpoint split, source-horizon replacement,
+corrupt prefix rejection, tied event columns, epoch reset, render-only settings,
+empty time tails, and source-prefix retention after 1,002 event candles are
+reduced to the 500-candle cache tail. Browser fixture image:
+`artifacts/candle-aggregation-r1/execution-vwap-fixture.png`. These are controlled
+fixtures and protocol tests, not real venue, staging or performance acceptance.
+
+For this generation-4 change, the focused frontend regression run passed 174
+cases across 25 files, and the backend aggregation suite passed 39 cases.
+Frontend production build, backend typecheck, contract synchronization,
+materializer bundle, and the two native gateway tests against both source and
+bundled entry points passed. The backend change is `25bf6a5` on `dev`.
+The final browser regression run passed all five cases: native VWAP rendering,
+settings and persistence; native naked-level wick touch; execution Totals;
+execution Trade Size; and execution VWAP UTC clipping, source changes without
+resubscription, epoch reset and native-mode restoration. These used explicit
+fixtures on the local Chromium client, not a deployed aggregation source.

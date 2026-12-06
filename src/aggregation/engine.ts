@@ -3,9 +3,10 @@ import {aggregationKey,aggregationSpec,timeBucket,type AggregationSpec} from './
 import {validateAggregationCheckpoint} from './checkpoint';
 import {AGGREGATION_SESSION_LIMITS,emptySourceTotals,observeUtcDay,type AggregationSourceTotals,type AggregationUtcDay} from './session-statistics';
 import {aggregationSizeBoundaries,emptyAggregationSizes,observeAggregationSize,type AggregationSizeProfile} from './size-statistics';
+import {SessionVwapReducer,type SessionVwapState,type VwapEndpoint} from './session-vwap';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
 /** Disposable reducer/cache generation; independent of saved user specifications. */
-export const AGGREGATION_REDUCER_VERSION=3;
+export const AGGREGATION_REDUCER_VERSION=4;
 export interface AggregationTrade {id:string;sequence:string;timeMs:number;price:string;quantity:string;quoteNotional:string;side:'buy'|'sell'}
 export interface AggregatedCell {price:string;buy:string;sell:string;buyNotional:string;sellNotional:string;trades:number}
 export interface AggregatedCandle {
@@ -15,10 +16,11 @@ export interface AggregatedCandle {
  minDelta:string;maxDelta:string;minQuoteDelta:string;maxQuoteDelta:string;
  cumulativeDelta:string;cumulativeQuoteDelta:string;utcDays:AggregationUtcDay[];
  tradeSizes?:AggregationSizeProfile;
+ sessionVwap?:VwapEndpoint[];
  firstExecution:string;lastExecution:string;closed:boolean;cells:AggregatedCell[];
 }
-export interface AggregationOptions {source:string;spec:AggregationSpec;tickSize:string;rowPrice:string;maxCells?:number;dedupCapacity?:number;tradeSizeBoundaries?:string[]}
-export interface AggregationCheckpoint {version:3;key:string;current:AggregatedCandle|null;direction:number;ordinal:number;sequence:string|null;time:number;dedup:[string,string][];sourceTotals:AggregationSourceTotals}
+export interface AggregationOptions {source:string;spec:AggregationSpec;tickSize:string;rowPrice:string;maxCells?:number;dedupCapacity?:number;tradeSizeBoundaries?:string[];sessionVwap?:{anchorFrom:number}}
+export interface AggregationCheckpoint {version:4;key:string;current:AggregatedCandle|null;direction:number;ordinal:number;sequence:string|null;time:number;dedup:[string,string][];sourceTotals:AggregationSourceTotals;sessionVwap?:SessionVwapState}
 function positive(value:string,zero=false) {
  if(typeof value!=='string'||value.length>64||!/^\d+(?:\.\d+)?$/.test(value))throw Error('Invalid trade decimal');
  const d=new Exact(value);if(zero?d.lt(0):d.lte(0))throw Error('Invalid trade decimal');return d;
@@ -34,6 +36,7 @@ export class CandleAggregator {
  private direction=0;private ordinal=0;private sequence:bigint|null=null;private time=-1;
  private dedup=new Map<string,string>();private maxCells:number;private dedupCapacity:number;
  private readonly sizeBoundaries?:string[];
+ private readonly vwap?:SessionVwapReducer;
  constructor(options:AggregationOptions){
   this.source=options.source;
   this.spec=Object.freeze(aggregationSpec(options.spec));this.tick=positive(options.tickSize);this.row=positive(options.rowPrice);
@@ -41,7 +44,8 @@ export class CandleAggregator {
   this.maxCells=options.maxCells??18000;this.dedupCapacity=options.dedupCapacity??2048;
   if(!Number.isSafeInteger(this.maxCells)||this.maxCells<1||this.maxCells>18000||!Number.isSafeInteger(this.dedupCapacity)||this.dedupCapacity<1||this.dedupCapacity>8192)throw Error('Invalid aggregation bounds');
   this.sizeBoundaries=options.tradeSizeBoundaries===undefined?undefined:aggregationSizeBoundaries(options.tradeSizeBoundaries);
-  this.key=JSON.stringify([AGGREGATION_REDUCER_VERSION,options.source,aggregationKey(this.spec),this.tick.toString(),this.row.toString(),...(this.sizeBoundaries?[this.sizeBoundaries]:[])]);
+  if(options.sessionVwap)this.vwap=new SessionVwapReducer(options.sessionVwap.anchorFrom);
+  this.key=JSON.stringify([AGGREGATION_REDUCER_VERSION,options.source,aggregationKey(this.spec),this.tick.toString(),this.row.toString(),...(this.sizeBoundaries?[this.sizeBoundaries]:[]),...(this.vwap?[['session-vwap:1',this.vwap.anchorFrom]]:[])]);
   if(this.spec.kind==='trend-reversal'){
    const multiplier=this.spec.distanceUnit==='ticks'?this.tick:new Exact(1);
    this.continuation=new Exact(this.spec.continuation).mul(multiplier);this.reversal=new Exact(this.spec.reversal).mul(multiplier);
@@ -56,6 +60,7 @@ export class CandleAggregator {
   const seen=this.dedup.get(trade.id);
   if(seen!==undefined){if(seen!==fingerprint)throw Error('Conflicting duplicate execution');return {closed:null,duplicate:true};}
   if(this.sequence!==null&&sequence<=this.sequence||trade.timeMs<this.time)throw Error('Out-of-order execution: reconcile from an authoritative checkpoint');
+  if(this.vwap&&trade.timeMs<this.vwap.anchorFrom)throw Error('Execution predates session VWAP coverage');
   const bucket=this.spec.kind==='time'?timeBucket(this.spec,trade.timeMs):null;
   const cellPrice=price.div(this.row).floor().mul(this.row).toString();
   const newTimeBucket=!!this.current&&!!bucket&&bucket.from!==this.current.openTimeMs;
@@ -64,7 +69,7 @@ export class CandleAggregator {
   if(this.current&&!newTimeBucket&&!this.days.has(day)&&this.days.size>=AGGREGATION_SESSION_LIMITS.daysPerCandle)throw Error('Aggregation UTC day budget exceeded');
   if(this.current&&!newTimeBucket&&!this.cells.has(cellPrice)&&this.cells.size>=this.maxCells)throw Error('Footprint cell budget exceeded');
   let closed:AggregatedCandle|null=null;
-  if(newTimeBucket){this.current!.closed=true;closed=this.snapshot();this.current=null;this.cells.clear();this.days.clear();}
+  if(newTimeBucket){this.current!.closed=true;const through=this.current!.bucketEndMs!;closed=this.snapshot(through);this.vwap?.closeCandle(through);this.current=null;this.cells.clear();this.days.clear();}
   if(!this.current){
    const id=this.spec.kind==='time'?String(bucket!.from):trade.id;
    this.current={id:JSON.stringify([this.source,aggregationKey(this.spec),id]),ordinal:this.ordinal++,openTimeMs:bucket?.from??trade.timeMs,closeTimeMs:trade.timeMs,bucketEndMs:bucket?.to??null,
@@ -74,7 +79,8 @@ export class CandleAggregator {
   const b=this.current,sign=trade.side==='buy'?1:-1;
   const totals=this.sourceTotals;this.sourceTotals={volume:new Exact(totals.volume).add(qty).toString(),quoteVolume:new Exact(totals.quoteVolume).add(quote).toString(),delta:new Exact(totals.delta).add(qty.mul(sign)).toString(),quoteDelta:new Exact(totals.quoteDelta).add(quote.mul(sign)).toString(),trades:totals.trades+1};
   b.cumulativeDelta=this.sourceTotals.delta;b.cumulativeQuoteDelta=this.sourceTotals.quoteDelta;
-  observeUtcDay(this.days,{id:trade.id,timeMs:trade.timeMs,price});
+  observeUtcDay(this.days,{id:trade.id,timeMs:trade.timeMs,price,quantity:qty});
+  this.vwap?.observe(this.days.get(day)!,b);
   b.high=Exact.max(b.high,price).toString();b.low=Exact.min(b.low,price).toString();b.close=price.toString();b.closeTimeMs=trade.timeMs;b.lastExecution=trade.id;
   b.volume=new Exact(b.volume).add(qty).toString();b.quoteVolume=new Exact(b.quoteVolume).add(quote).toString();b.delta=new Exact(b.delta).add(qty.mul(sign)).toString();b.quoteDelta=new Exact(b.quoteDelta).add(quote.mul(sign)).toString();b.trades++;
   if(b.tradeSizes)observeAggregationSize(b.tradeSizes,trade.side,quote);
@@ -88,17 +94,19 @@ export class CandleAggregator {
    const directional=change.mul(this.direction);
    if(this.direction!==0&&(directional.gte(this.continuation!)||directional.lte(this.reversal!.neg()))){
     if(directional.lt(0))this.direction=-this.direction;
-    b.closed=true;closed=this.snapshot();this.current=null;this.cells.clear();this.days.clear();
+    b.closed=true;closed=this.snapshot();this.vwap?.closeCandle(trade.timeMs);this.current=null;this.cells.clear();this.days.clear();
    }
   }
   this.sequence=sequence;this.time=trade.timeMs;this.dedup.set(trade.id,fingerprint);
   while(this.dedup.size>this.dedupCapacity)this.dedup.delete(this.dedup.keys().next().value!);
   return {closed,duplicate:false};
  }
- snapshot():AggregatedCandle|null{return this.current?{...this.current,...(this.current.tradeSizes?{tradeSizes:structuredClone(this.current.tradeSizes)}:{}),cells:[...this.cells.values()].map(c=>({...c})).sort((a,b)=>new Exact(a.price).cmp(b.price)),utcDays:[...this.days.values()].map(part=>({...part}))}:null;}
- checkpoint():AggregationCheckpoint{return {version:AGGREGATION_REDUCER_VERSION,key:this.key,current:this.snapshot(),direction:this.direction,ordinal:this.ordinal,sequence:this.sequence?.toString()??null,time:this.time,dedup:[...this.dedup],sourceTotals:{...this.sourceTotals}};}
+ snapshot(throughMs=this.current?.closeTimeMs??this.time):AggregatedCandle|null{return this.current?{...this.current,...(this.current.tradeSizes?{tradeSizes:structuredClone(this.current.tradeSizes)}:{}),...(this.vwap?{sessionVwap:this.vwap.candleSnapshot(throughMs)}:{}),cells:[...this.cells.values()].map(c=>({...c})).sort((a,b)=>new Exact(a.price).cmp(b.price)),utcDays:[...this.days.values()].map(part=>({...part}))}:null;}
+ sessionVwapSnapshot(throughMs:number){return this.vwap?.snapshot(throughMs);}
+ checkpoint():AggregationCheckpoint{return {version:AGGREGATION_REDUCER_VERSION,key:this.key,current:this.snapshot(),direction:this.direction,ordinal:this.ordinal,sequence:this.sequence?.toString()??null,time:this.time,dedup:[...this.dedup],sourceTotals:{...this.sourceTotals},...(this.vwap?{sessionVwap:this.vwap.checkpoint()}:{})};}
  restore(checkpoint:unknown){
-  const copy=validateAggregationCheckpoint(checkpoint,{key:this.key,source:this.source,spec:this.spec,tick:this.tick.toString(),row:this.row.toString(),maxCells:this.maxCells,dedupCapacity:this.dedupCapacity,tradeSizeBoundaries:this.sizeBoundaries});
+  const copy=validateAggregationCheckpoint(checkpoint,{key:this.key,source:this.source,spec:this.spec,tick:this.tick.toString(),row:this.row.toString(),maxCells:this.maxCells,dedupCapacity:this.dedupCapacity,tradeSizeBoundaries:this.sizeBoundaries,sessionVwapAnchor:this.vwap?.anchorFrom});
+  this.vwap?.restore(copy.sessionVwap,copy.sourceTotals,copy.current,copy.time);
   this.current=copy.current;this.direction=copy.direction;this.ordinal=copy.ordinal;this.sequence=copy.sequence===null?null:BigInt(copy.sequence);this.time=copy.time;this.dedup=new Map(copy.dedup);this.cells=new Map(copy.current?.cells.map(c=>[c.price,c])??[]);
   this.days=new Map(copy.current?.utcDays.map(part=>[part.day,part])??[]);this.sourceTotals=copy.sourceTotals;
  }

@@ -10,8 +10,8 @@ it('keeps UTC extrema on their actual execution day when an event candle crosses
  const a=new CandleAggregator(options);a.push(input[0]!);const b=a.push(input[1]!).closed!;
  expect(b).toMatchObject({openTimeMs:midnight-1,closeTimeMs:midnight+1,delta:'1',cumulativeDelta:'1',cumulativeQuoteDelta:'94',trades:2});
  expect(b.utcDays).toEqual([
-  {day:midnight-86400000,firstTimeMs:midnight-1,lastTimeMs:midnight-1,firstExecution:'execution:1',lastExecution:'execution:1',trades:1,high:'100',low:'100',highTimeMs:midnight-1,lowTimeMs:midnight-1,highExecution:'execution:1',lowExecution:'execution:1'},
-  {day:midnight,firstTimeMs:midnight+1,lastTimeMs:midnight+1,firstExecution:'execution:2',lastExecution:'execution:2',trades:1,high:'106',low:'106',highTimeMs:midnight+1,lowTimeMs:midnight+1,highExecution:'execution:2',lowExecution:'execution:2'},
+  {day:midnight-86400000,firstTimeMs:midnight-1,lastTimeMs:midnight-1,firstExecution:'execution:1',lastExecution:'execution:1',trades:1,open:'100',close:'100',volume:'2',high:'100',low:'100',highTimeMs:midnight-1,lowTimeMs:midnight-1,highExecution:'execution:1',lowExecution:'execution:1'},
+  {day:midnight,firstTimeMs:midnight+1,lastTimeMs:midnight+1,firstExecution:'execution:2',lastExecution:'execution:2',trades:1,open:'106',close:'106',volume:'1',high:'106',low:'106',highTimeMs:midnight+1,lowTimeMs:midnight+1,highExecution:'execution:2',lowExecution:'execution:2'},
  ]);validateCandleSessionStatistics(b,a.checkpoint().sourceTotals);
 });
 

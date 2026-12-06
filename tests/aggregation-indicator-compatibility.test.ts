@@ -16,5 +16,6 @@ it('admits execution footprint projection while keeping unadapted time-based ind
  const event={version:1,kind:'trend-reversal',distanceUnit:'ticks',continuation:'50',reversal:'29'} as const;
  expect(indicatorAggregationUnavailable('native.trade-size',event,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.chart-journal',event,'1m')).toBeNull();expect(indicatorAggregationUnavailable('native.footprint-totals',event,'1m')).toBeNull();expect(indicatorAggregationUnavailable('native.footprint',event,'1m')).toBeNull();expect(indicatorAggregationUnavailable('native.footprint',legacyAggregation('7m'),'1m')).toBeNull();
- for(const id of ['native.daily-vwap','native.market-conditions'])expect(indicatorAggregationUnavailable(id,event,'1m')).toMatch(/Not available on TR/);
+ expect(indicatorAggregationUnavailable('native.daily-vwap',event,'1m')).toBeNull();
+ for(const id of ['native.market-conditions'])expect(indicatorAggregationUnavailable(id,event,'1m')).toMatch(/Not available on TR/);
 });

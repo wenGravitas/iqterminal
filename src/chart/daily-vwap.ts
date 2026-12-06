@@ -1,3 +1,4 @@
+import type {ProjectedSessionVwap} from '../indicators/execution-daily-vwap';
 import { PriceLine } from 'openalgo-charts';
 import type { Bar, IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
 import { DailyVwapCalculation, dailyVwapSettings, type DailyVwapSettings } from '../indicators/daily-vwap';
@@ -5,18 +6,22 @@ import { DailyVwapCalculation, dailyVwapSettings, type DailyVwapSettings } from 
 export class DailyVwapPrimitive implements IPrimitive {
   private host?: PrimitiveHost;
   private calculation = new DailyVwapCalculation();
+  private external?:ProjectedSessionVwap;
+  private get points(){return this.external?.points??this.calculation.points;}
+  private get nakedGaps(){return this.external?.nakedGaps??this.calculation.nakedGaps;}
+  private split(){return this.external?this.external.split:this.calculation.developingTimeSplit(Date.now()/1000);}
   private settings: DailyVwapSettings;
   private segments = 0;
-  private gapLines = new Map<number, PriceLine>();
-  private gapGeometry: { time: number; value: number; fromX: number; toX: number; y: number }[] = [];
-  private readoutGeometry: { time: number; x: number; y: number; width: number; height: number; plotWidth: number; plotHeight: number; lineX: number; lineY: number; curveMinY: number; curveMaxY: number; abovePercent: number; belowPercent: number; aboveBarWidth: number; belowBarWidth: number } | null = null;
+  private gapLines = new Map<string|number, PriceLine>();
+  private gapGeometry: { time: number;axisTime:number; value: number; fromX: number; toX: number; y: number }[] = [];
+  private readoutGeometry: { time: number;axisTime:number; x: number; y: number; width: number; height: number; plotWidth: number; plotHeight: number; lineX: number; lineY: number; curveMinY: number; curveMaxY: number; abovePercent: number; belowPercent: number; aboveBarWidth: number; belowBarWidth: number } | null = null;
   constructor(settings: DailyVwapSettings, private visibleTimeRange: () => { from: number; to: number }) { this.settings = settings; }
   zOrder() { return 'normal' as const; }
   autoscaleInfo() {
     const range = this.visibleTimeRange(); let min = Infinity, max = -Infinity;
     const deviationZones = this.deviationZones();
     const outerDeviation = deviationZones.at(-1) ?? 0;
-    for (const point of this.calculation.points) {
+    for (const point of this.points) {
       if (point.value === null || point.time < range.from || point.time > range.to) continue;
       const band = point.deviation * this.settings.multiplier * outerDeviation;
       min = Math.min(min, point.value - band); max = Math.max(max, point.value + band);
@@ -31,20 +36,21 @@ export class DailyVwapPrimitive implements IPrimitive {
     const next = dailyVwapSettings(settings), computationChanged = next.source !== this.settings.source;
     this.settings = next; this.host?.requestUpdate(); return computationChanged;
   }
+  setExecutionData(data:ProjectedSessionVwap){if(!this.external)this.calculation.update([],this.settings.source,0);this.external=data;const ids=new Set(data.nakedGaps.map(level=>level.id));for(const key of this.gapLines.keys())if(!ids.has(String(key)))this.gapLines.delete(key);this.host?.requestUpdate();}
   setData(bars: readonly Bar[], intervalSeconds: number) {
-    this.calculation.update(bars, this.settings.source, intervalSeconds);
-    const times = new Set(this.calculation.nakedGaps.map(gap => gap.time));
-    for (const time of this.gapLines.keys()) if (!times.has(time)) this.gapLines.delete(time);
+    this.external=undefined;this.calculation.update(bars, this.settings.source, intervalSeconds);
+    const times = new Set(this.nakedGaps.map(gap => gap.time));
+    for (const time of this.gapLines.keys()) if (typeof time!=='number'||!times.has(time)) this.gapLines.delete(time);
     this.host?.requestUpdate();
   }
-  diagnostics() { return { mounted: true, points: this.calculation.points.length, latest: this.calculation.points.at(-1) ?? null,
-    segments: this.segments, nakedGaps: this.calculation.nakedGaps, gapGeometry: this.gapGeometry, readout: this.settings.readout ? this.calculation.developingTimeSplit(Date.now() / 1000) : null,
+  diagnostics() { return { mounted: true, points: this.points.length, latest: this.points.at(-1)?{...this.points.at(-1)!,axisTime:this.points.at(-1)!.time,time:'actualTimeMs' in this.points.at(-1)!?Number((this.points.at(-1)! as any).actualTimeMs)/1000:this.points.at(-1)!.time}:null,scope:this.external?.scope,
+    segments: this.segments, nakedGaps: this.nakedGaps, gapGeometry: this.gapGeometry, readout: this.settings.readout ? this.split() : null,
     readoutGeometry: this.readoutGeometry, settings: this.settings }; }
   private deviationZones() {
     return [this.settings.bands ? 1 : 0, this.settings.secondDeviation ? 2 : 0, this.settings.thirdDeviation ? 3 : 0].filter(value => value > 0);
   }
   draw(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
-    const points = this.calculation.points, scale = rc.readoutPriceScale ?? rc.priceScale;
+    const points = this.points, scale = rc.readoutPriceScale ?? rc.priceScale;
     const visible = rc.timeScale.visibleRange();
     const zones = this.deviationZones(), outerZone = zones.at(-1) ?? 0;
     const groups: { x: number; mid: number; levels: { upper: number; lower: number }[] }[][] = [];
@@ -92,21 +98,21 @@ export class DailyVwapPrimitive implements IPrimitive {
     ctx.restore();
     this.gapGeometry = [];
     if (this.settings.nakedGaps && rc.plotWidth > 0) {
-      for (const gap of this.calculation.nakedGaps) {
+      for (const gap of this.nakedGaps) {
         if (gap.availableAt > toTime) continue;
         const index = rc.dataLayer.timeToIndex(gap.time);
         if (index === undefined) continue;
         const fromX = Math.max(0, rc.timeScale.indexToX(index)), y = scale.priceToY(gap.value);
         if (!Number.isFinite(fromX + y) || fromX >= rc.plotWidth || y < 0 || y > rc.plotHeight) continue;
-        let line = this.gapLines.get(gap.time);
+        const key='id' in gap?String(gap.id):gap.time;let line = this.gapLines.get(key);
         if (!line) {
-          line = new PriceLine({ id: `daily-vwap-gap:${gap.time}`, price: gap.value, color: this.settings.lineColor });
-          this.gapLines.set(gap.time, line);
+          line = new PriceLine({ id: `daily-vwap-gap:${key}`, price: gap.value, color: this.settings.lineColor });
+          this.gapLines.set(key, line);
         }
         line.setOptions({ price: gap.value, color: this.settings.lineColor, lineWidth: this.settings.lineWidth,
           lineStyle: 'dashed', extentFromRight: (rc.plotWidth - fromX) / rc.plotWidth });
         line.draw(ctx, { ...rc, priceScale: scale });
-        this.gapGeometry.push({ time: gap.time, value: gap.value, fromX, toX: rc.plotWidth, y });
+        this.gapGeometry.push({ time:'actualTimeMs' in gap?Number(gap.actualTimeMs)/1000:gap.time,axisTime:gap.time, value: gap.value, fromX, toX: rc.plotWidth, y });
       }
     }
     this.drawReadout(ctx, rc, scale, groups);
@@ -114,12 +120,12 @@ export class DailyVwapPrimitive implements IPrimitive {
   private drawReadout(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext, scale: PrimitiveRenderContext['priceScale'], groups: { x: number; mid: number }[][]) {
     this.readoutGeometry = null;
     if (!this.settings.readout || rc.plotWidth < 88 || rc.plotHeight < 42) return;
-    const point = this.calculation.points.at(-1);
+    const point = this.points.at(-1);
     if (!point || point.value === null) return;
     const visible = rc.timeScale.visibleRange(), index = rc.dataLayer.timeToIndex(point.time);
     if (index === undefined || index < visible.from || index > visible.to) return;
     const lineX = rc.timeScale.indexToX(index), lineY = scale.priceToY(point.value);
-    const split = this.calculation.developingTimeSplit(Date.now() / 1000);
+    const split = this.split();
     if (!split || !Number.isFinite(lineX + lineY) || lineY < 0 || lineY > rc.plotHeight) return;
     const width = 82, height = 36, x = Math.max(2, Math.min(lineX + 8, rc.plotWidth - width - 2));
     let y = Math.max(2, Math.min(lineY - height / 2, rc.plotHeight - height - 2));
@@ -149,6 +155,6 @@ export class DailyVwapPrimitive implements IPrimitive {
       ctx.globalAlpha = .95; ctx.fillStyle = row.color; if (row.barWidth > 0) ctx.fillRect(trackX, top + 10, row.barWidth, 3);
     });
     ctx.restore();
-    this.readoutGeometry = { time: point.time, x, y, width, height, plotWidth: rc.plotWidth, plotHeight: rc.plotHeight, lineX, lineY, curveMinY, curveMaxY, abovePercent: split.abovePercent, belowPercent: split.belowPercent, aboveBarWidth, belowBarWidth };
+    this.readoutGeometry = { time:'actualTimeMs' in point?Number(point.actualTimeMs)/1000:point.time,axisTime:point.time, x, y, width, height, plotWidth: rc.plotWidth, plotHeight: rc.plotHeight, lineX, lineY, curveMinY, curveMaxY, abovePercent: split.abovePercent, belowPercent: split.belowPercent, aboveBarWidth, belowBarWidth };
   }
 }

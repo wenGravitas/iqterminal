@@ -1,5 +1,5 @@
 import {IntervalSelector} from './aggregation/selector';
-import {aggregationLabel,timeBucket,type AggregationSpec} from './aggregation/spec';
+import {aggregationLabel,aggregationKey,legacyAggregation,timeBucket,type AggregationSpec} from './aggregation/spec';
 import {aggregationSelection} from './aggregation/selection';
 import {closedTimeViewport} from './aggregation/time-domain';
 import {indicatorAggregationUnavailable} from './aggregation/indicator-compatibility';
@@ -281,6 +281,7 @@ export class CandlePanel implements IContentRenderer {
   private conditionsView?: ConditionsView;
   private cvdView?: CvdView;
   private tradeSizeView?: TSizeView;
+  private dailyVwapRelease?:()=>void;private dailyVwapSourceKey='';private dailyVwapDataId='';
   private cvdData?: CvdDataController;
   private openInterestView?: OpenInterestView;
   private openInterestData?: OpenInterestDataController;
@@ -952,10 +953,12 @@ export class CandlePanel implements IContentRenderer {
     this.retry.addEventListener('click', () => {
       const footprintFailed=this.footprintDataWanted()&&(this.footprintStatus.history?.error||['failed','stale'].includes(this.footprintStatus.state)||this.selection.type==='footprint');
       const nativeFailed=(this.selection.type!=='footprint'||supportsNativeFootprint(this.selection))&&(this.status.nativeHistory?.error||this.status.nativeHistory?.viewport?.state==='failed'||['failed','stale'].includes(this.status.state));
+      const vwapFailed=this.dailyVwapSourceKey&&['failed','stale'].includes(this.engine?.dailyVwapDiagnostics().execution?.status?.state??'');
       // A partial native range must not hide a failed Totals job. Retry actual
       // failures first; a remaining partial native view keeps its own action.
       if(footprintFailed)this.feed.retryFootprint(params.api.id);
-      if(nativeFailed||!footprintFailed)this.feed.retry(params.api.id);
+      if(vwapFailed)this.feed.retrySessionVwap(this.dailyVwapDataId);
+      if(nativeFailed||!footprintFailed&&!vwapFailed)this.feed.retry(params.api.id);
     }, options);
     this.pickerSearch.addEventListener('input', () => this.renderPicker(), options);
     this.picker.addEventListener('click', event => {
@@ -1075,8 +1078,8 @@ export class CandlePanel implements IContentRenderer {
       { dispose: this.engine.chart.on('drawing:select', () => this.syncDrawingActions()) },
       { dispose: this.engine.chart.on('drawing:change', () => this.syncDrawingActions()) },
     );
-    this.engine.onCandleViewport=(from,to)=>{this.requestNativeCandleViewport(from,to);this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));};
-    this.engine.onFootprintViewport=(from,to,analysis)=>{
+    this.engine.onCandleViewport=(from,to)=>{this.requestNativeCandleViewport(from,to);this.updateDailyVwapViewport(from,to);this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));};
+    this.engine.onFootprintViewport=(from,to,analysis)=>{this.updateDailyVwapViewport(from,to);
       this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));
       if(supportsNativeFootprint(this.selection))this.syncPaneLoadingStates();
       const view=this.pendingHistoryView??{from,to};
@@ -3016,7 +3019,7 @@ export class CandlePanel implements IContentRenderer {
     const presets = await this.presetActions(instance, serialize, adapter.normalize);
     const cancel = () => { this.settingsPreviews.delete(instance.instanceId); this.syncSettingsIndicator(instance.definitionId); };
     dialog.open({ title: nativeDefinition(instance.definitionId)?.name ?? instance.definitionId, className: instance.definitionId === FOOTPRINT_TOTALS_ID ? 'footprint-totals-settings' : instance.definitionId === TPO_ID ? 'tpo-settings' : '', fields: [...sourceFields, ...adapter.fields.map(field => instance.definitionId === HEATMAP_ID && field.key === 'rowPrice' ? { ...field, enabled: () => !this.nativeIndicator(FOOTPRINT_ID), validate: (value: unknown) => this.heatmapStatus?.tickSize && footprintTicksForPrice(Number(value), this.heatmapStatus.tickSize) === null ? `Enter a multiple of the exchange tick size, ${this.heatmapStatus.tickSize}.` : undefined } : instance.definitionId === CVD_ID && field.key === 'units' && getCurrencyPreference().enabled ? { ...field, enabled: () => false, tooltip: 'Follows the global currency override.' } : field), ...(instance.definitionId === HEATMAP_ID ? [{ key: '$units', label: 'Quantity units', kind: 'select' as const, tab: 'Inputs' as const, impact: 'compute' as const, options: [{ value: 'btc', label: 'BTC' }, { value: 'usdt', label: 'USDT notional' }], enabled: () => !getCurrencyPreference().enabled }] : []), indicatorVisibilityField(seriesAggregation(this.selection))], values: { ...adapter.normalize(instance.settings), ...(instance.definitionId === HEATMAP_ID ? { $units: this.selection.footprintUnits } : {}), $timeframes: instance.timeframes ?? allTimeframes() }, defaults: () => ({ ...structuredClone(adapter.defaults), ...(instance.definitionId === HEATMAP_ID ? { $units: this.selection.footprintUnits } : {}), $timeframes: allTimeframes() }), help: adapter.help + (instance.definitionId === TPO_ID ? ' ' + (this.tpoStatus?.message ?? '') : ''),
-      actions: [...presets, ...(instance.definitionId === HEATMAP_ID ? [{ id: 'retry-depth', label: 'Retry depth', run: () => { this.feed.retryDepth(); } }] : instance.definitionId === ORDER_WALLS_ID ? [{ id: 'fit-walls', label: 'Fit Top Levels in view', run: () => { if (!this.engine?.fitOrderWalls()) throw Error('No current Top Levels to fit.'); } }, { id: 'resume-walls', label: 'Resume wall history', run: () => { this.retryOrderWallsHistory(); } }] : instance.definitionId === TPO_ID ? [{ id: 'retry-source', label: 'Retry TPO source', run: () => { this.feed.retryTpo(this.params.api.id); } }] : instance.definitionId === LIQUIDATION_MAP_ID ? [{ id: 'swing', label: 'Swing scenarios', run: (values: SettingsValues) => ({ ...values, leverage: [3,5,10] }) }, { id: 'scalping', label: 'Scalping scenarios', run: (values: SettingsValues) => ({ ...values, leverage: [25,50,100] }) }] : [])],
+      actions: [...presets, ...(instance.definitionId === HEATMAP_ID ? [{ id: 'retry-depth', label: 'Retry depth', run: () => { this.feed.retryDepth(); } }] : instance.definitionId === ORDER_WALLS_ID ? [{ id: 'fit-walls', label: 'Fit Top Levels in view', run: () => { if (!this.engine?.fitOrderWalls()) throw Error('No current Top Levels to fit.'); } }, { id: 'resume-walls', label: 'Resume wall history', run: () => { this.retryOrderWallsHistory(); } }] : instance.definitionId === DAILY_VWAP_ID&&this.dailyVwapSourceKey ? [{id:'retry-vwap',label:'Retry VWAP source',run:()=>{this.feed.retrySessionVwap(this.dailyVwapDataId);}}] : instance.definitionId === TPO_ID ? [{ id: 'retry-source', label: 'Retry TPO source', run: () => { this.feed.retryTpo(this.params.api.id); } }] : instance.definitionId === LIQUIDATION_MAP_ID ? [{ id: 'swing', label: 'Swing scenarios', run: (values: SettingsValues) => ({ ...values, leverage: [3,5,10] }) }, { id: 'scalping', label: 'Scalping scenarios', run: (values: SettingsValues) => ({ ...values, leverage: [25,50,100] }) }] : [])],
       preview: values => { this.settingsPreviews.set(instance.instanceId, serialize(values)); this.syncSettingsIndicator(instance.definitionId); }, cancel,
       commit: (values, impact, changed) => { this.settingsPreviews.delete(instance.instanceId); if (instance.definitionId === HEATMAP_ID && changed.includes('$units')) this.changeHeatmap(heatmapSettings(serialize(values)), values.$units === 'usdt' ? 'usdt' : 'btc'); if (changed.length) this.changeIndicator(instance.instanceId, { settings: serialize(values), timeframes: parseTimeframeVisibility(values.$timeframes ?? allTimeframes()) }, impact); else this.syncSettingsIndicator(instance.definitionId); },
     });
@@ -3966,10 +3969,17 @@ export class CandlePanel implements IContentRenderer {
     this.tradeBubblesView.setHostVisible(this.visible);
   }
 
+  private updateDailyVwapViewport(from:number,to:number){if(this.dailyVwapSourceKey&&Number.isFinite(from)&&Number.isFinite(to)&&to>from)this.feed.setSessionVwapViewport(this.dailyVwapDataId,Math.max(1,Math.floor(from)),Math.ceil(to));}
+
   private syncDailyVwap() {
     if (!this.engine || this.dead) return;
     const instance = this.nativeIndicator(DAILY_VWAP_ID);
-    this.engine.setDailyVwap(instance?.visible ? dailyVwapSettings(instance.settings) : null, this.candleIntervalMs() / 1000);
+    const spec=seriesAggregation(this.selection),execution=aggregationKey(spec)!==aggregationKey(legacyAggregation(this.selection.interval));
+    this.engine.setDailyVwap(instance?.visible ? dailyVwapSettings(instance.settings) : null, this.candleIntervalMs() / 1000,execution);
+    const key=execution&&instance?.visible?JSON.stringify([keyOf(this.selection),instance.instanceId]):'';
+    if(key!==this.dailyVwapSourceKey){this.dailyVwapRelease?.();this.dailyVwapRelease=undefined;this.dailyVwapSourceKey=key;this.engine.clearExecutionVwap();
+      if(key){this.dailyVwapDataId=`daily-vwap:${this.params.api.id}:${instance!.instanceId}`;this.dailyVwapRelease=this.feed.subscribeSessionVwap(this.dailyVwapDataId,this.selection,batch=>{if(this.dead||key!==this.dailyVwapSourceKey)return;const before=this.dailyVwapCoverage();this.engine?.setExecutionVwap(batch);if(before!==this.dailyVwapCoverage())this.renderActiveIndicators();this.updateStatus();});}
+    }
   }
 
   private syncNativeIndicators() {
@@ -4946,6 +4956,7 @@ export class CandlePanel implements IContentRenderer {
 
   private dailyVwapCoverage() {
     const state = this.engine?.dailyVwapDiagnostics();
+    if(state?.execution?.status&&['loading','failed','stale'].includes(state.execution.status.state))return state.execution.status.state==='failed'?'VWAP source unavailable':state.execution.status.state==='loading'?'Loading UTC session':'Stale UTC session';
     return state && 'latest' in state ? state.latest?.partial ? 'Partial UTC day' : state.latest?.value != null ? 'From UTC open' : 'Waiting for volume' : 'Loaded history';
   }
 
@@ -4959,12 +4970,13 @@ export class CandlePanel implements IContentRenderer {
       ? 'Use Binance BTCUSDT spot or futures charts to use it.'
       : instance.definitionId === ORDER_WALLS_ID && !supportsDepth(this.selection)
         ? 'Available on Binance BTCUSDT charts.' : undefined;
-    return indicatorInfoText(instance, { inputName: inputOutput?.title, unavailable, availabilityNote:instance.definitionId===FOOTPRINT_ID?(supportsNativeFootprint(this.selection)?'Native candle prices with observed session trades only; no footprint backfill.':!supportsFootprint(this.selection)?'Available on Binance BTCUSDT and supported Lighter markets.':undefined):availabilityNote });
+    return indicatorInfoText(instance, { inputName: inputOutput?.title, unavailable, availabilityNote:instance.definitionId===FOOTPRINT_ID?(supportsNativeFootprint(this.selection)?'Native candle prices with observed session trades only; no footprint backfill.':!supportsFootprint(this.selection)?'Available on Binance BTCUSDT and supported Lighter markets.':undefined):instance.definitionId===DAILY_VWAP_ID&&this.dailyVwapSourceKey?'Uses candle-price contributions clipped at UTC midnight. ABV/BLW is an observed candle-duration proxy.':availabilityNote });
   }
 
   private indicatorWarning(instance: IndicatorInstance, unavailable: boolean, study?: import('./scripts/host').StudyView) {
     const aggregationReason=this.indicatorAggregationReason(instance);if(aggregationReason)return aggregationReason;
     if (unavailable) return 'Unavailable in this chart.';
+    if(instance.definitionId===DAILY_VWAP_ID&&this.dailyVwapSourceKey){const state=this.engine?.dailyVwapDiagnostics();return state?.execution?.status?.state==='failed'?state.execution.status.message:state?.scope?.waiting?'Waiting for compatible candle history.':state?.latest?.partial?'Partial UTC session · earlier observations are missing.':'';}
     if(instance.definitionId===FOOTPRINT_ID){
       if(!supportsFootprint(this.selection))return 'Footprint unavailable for this market. Use Binance BTCUSDT or a supported Lighter market.';
       if(supportsNativeFootprint(this.selection))return 'Session trades only · no footprint backfill';
@@ -6106,11 +6118,13 @@ export class CandlePanel implements IContentRenderer {
     const nativeView=nativeHistory?.viewport;
     const nativeRange=nativeView?`${new Date(nativeView.from).toISOString().slice(5,16).replace('T',' ')}–${new Date(nativeView.to).toISOString().slice(5,16).replace('T',' ')} UTC`:'';
     const nativeViewText=nativeView?`Candle history ${nativeView.state==='ready'?'loaded':nativeView.state==='capacity-limited'?'capacity limited':nativeView.state} · ${nativeView.loadedSlots}/${nativeView.requestedSlots} closed bars${nativeView.cachedSlots?` · ${nativeView.cachedSlots} cached (${nativeView.state==='loading'?'validating':'unvalidated'})`:''} · ${nativeRange}${nativeView.error?` · ${nativeView.error}`:''}`:'';
-    const text = [liveText, totalsLive, nativeHistoryText, nativeViewText, historyText].filter(Boolean).join(' · ');
+    const vwapState=this.dailyVwapSourceKey?this.engine?.dailyVwapDiagnostics().execution?.status:undefined,vwapFailed=vwapState&&['failed','stale'].includes(vwapState.state);
+    const vwapText=vwapFailed?'Daily VWAP source unavailable':vwapState?.state==='loading'?'Loading Daily VWAP session…':'';
+    const text = [liveText, totalsLive,vwapText, nativeHistoryText, nativeViewText, historyText].filter(Boolean).join(' · ');
     if (this.statusText.textContent !== text) { this.statusText.textContent = text; this.statusText.title = text; }
     if (this.statusNode.dataset.state !== status.state) this.statusNode.dataset.state = status.state;
     this.statusNode.dataset.quoteAvailability = quoteUnavailable ? 'unavailable' : 'available';
-    const showRetry = status.state === 'failed' || status.state === 'stale' || Boolean(history?.error)
+    const showRetry = Boolean(vwapFailed)||status.state === 'failed' || status.state === 'stale' || Boolean(history?.error)
       || Boolean(isFootprint&&supportsNativeFootprint(this.selection)&&['failed','stale'].includes(this.status.state))
       || Boolean(nativeHistory?.error)||Boolean(nativeView?.retryable&&nativeView.state!=='loading') || Boolean(totalsLive && ['failed', 'stale'].includes(this.footprintStatus.state));
     if (this.statusText.parentElement !== this.statusNode || (this.retry.parentElement === this.statusNode) !== showRetry) {
@@ -6321,6 +6335,7 @@ export class CandlePanel implements IContentRenderer {
     this.liquidationMapView?.dispose();this.liquidationMapView=undefined;
     this.liquidationsView?.dispose(); this.liquidationsView=undefined;this.tradeBubblesView?.dispose(); this.tradeBubblesView = undefined;
     this.disposeOrderFlowPane();
+    this.dailyVwapRelease?.();this.dailyVwapRelease=undefined;
     this.tradeSizeView?.dispose(); this.tradeSizeView=undefined; this.cvdView?.dispose(); this.cvdView=undefined; this.cvdData?.dispose();this.cvdData=undefined;this.openInterestView?.dispose(); this.openInterestView = undefined; this.openInterestData?.dispose(); this.openInterestData = undefined;
     this.conditionsView?.dispose(); this.conditionsView = undefined; this.releaseNetPositioning?.(); this.releaseNetPositioning = undefined; this.netPositioningGeneration++;
     this.releaseOrderWalls?.(); this.orderWallsGeneration++; this.orderWallsControls.dispose();

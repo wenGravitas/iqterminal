@@ -24,6 +24,11 @@ it('validates thin classified candles against the requested groups and exact sig
  for(const edit of [(v:any)=>delete v.candles[0].tradeSizes,(v:any)=>v.candles[0].tradeSizes.version=2,(v:any)=>v.candles[0].tradeSizes.cells[1].buyCount=0,(v:any)=>v.candles[0].tradeSizes.cells[1].buy='10.1',(v:any)=>v.candles[0].tradeSizes.boundaries[0]='11',(v:any)=>v.candles[0].tradeSizes.cells.push({buy:'0',sell:'0',buyCount:0,sellCount:0})]){const value=make();edit(value);expect(()=>decodeExecutionAggregation(value,want)).toThrow();}
  const wrongKind=make();wrongKind.detail='candles';expect(()=>decodeExecutionAggregation(wrongKind,{...expected,detail:'candles'})).toThrow('Unexpected aggregation size');expect(()=>decodeExecutionAggregation(make(),{...want,tradeSizeBoundaries:undefined})).toThrow('classification');
 });
+it('binds UTC-clipped VWAP prefixes to actual candle parts, source settings and observed support',()=>{
+ const want={...expected,detail:'session-vwap' as const},make=()=>executionFixtureResponse(want),decoded=decodeExecutionAggregation(make(),want);
+ expect(decoded.sessionVwap!.session!.moments.hlc3.weight).toBe('0.4');expect(decoded.candles[0]!.cells).toBeUndefined();expect(decoded.candles[0]!.sessionVwap).toHaveLength(1);
+ for(const edit of [(v:any)=>v.sessionVwap.asOfMs++,(v:any)=>v.sessionVwap.anchorFrom++,(v:any)=>v.candles[0].sessionVwap[0].segment.part.volume='0.3',(v:any)=>v.candles[0].sessionVwap[0].session.moments.hlc3.mean='100',(v:any)=>v.candles[1].sessionVwap[0].session.moments.hlc3.weight='0.2',(v:any)=>v.candles[0].sessionVwap[0].supportToMs=expected.to+1,(v:any)=>v.sessionVwap.session.moments.hlc3.m2='999999']){const value=make();edit(value);expect(()=>decodeExecutionAggregation(value,want)).toThrow();}
+});
 it('refuses scope, version, grouping, identity, cursor and timestamp contradictions',()=>{
  const edits:Array<(v:any)=>void>=[v=>v.version=1,v=>v.source='other',v=>v.epoch='wrong',v=>v.mode='live',v=>v.geometry.rowPrice='1',v=>v.identity='other',v=>v.progress.cursor=0,v=>v.coverage.sourceThrough=v.coverage.observedThrough,v=>v.coverage.complete=true,v=>v.candles[0].id='other',v=>v.candles[0].bucketEndMs=NOW,v=>v.candles[0].closeTimeMs=NOW+5000,v=>v.candles[1].ordinal=0];
  for(const edit of edits){const v=response();edit(v);expect(()=>decodeExecutionAggregation(v,expected)).toThrow();}
