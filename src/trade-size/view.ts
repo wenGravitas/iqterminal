@@ -1,3 +1,4 @@
+import {isEventCandle,candleAxisPosition} from '../feed/protocol';
 import { InvalidationLevel, type Chart, type SeriesApi } from 'openalgo-charts';
 import type { FeedClient } from '../feed/client';
 import { duration,seriesAggregation, type Candle, type Series } from '../feed/protocol';
@@ -82,7 +83,7 @@ export class TSizeView implements Drawable {
   }
   setHostCandles(candles: readonly Candle[]) {
     this.hostCandles = candles;
-    const times = [...new Set(candles.slice(-5000).filter(c=>this.model.executionSpec?.kind!=='trend-reversal'||c.aggregationOrdinal!==undefined).map(c => this.model.executionSpec?.kind==='trend-reversal'?(c.aggregationOrdinal!+1)*1000:this.model.positionAt(c.t)))].sort((a, b) => a - b);
+    const times = [...new Set(candles.slice(-5000).filter(c=>this.model.executionSpec?.kind!=='trend-reversal'||isEventCandle(c)).map(c => this.model.executionSpec?.kind==='trend-reversal'?candleAxisPosition(c)*1000:this.model.positionAt(c.t)))].sort((a, b) => a - b);
     if (times.length !== this.times.length || times.some((time, index) => time !== this.times[index])) {
       this.times = times; this.anchor.setData(times.map(time => ({ time: time / 1000, open: 0, high: 0, low: 0, close: 0, volume: 0 }))); this.viewport(); this.invalidate();
     }

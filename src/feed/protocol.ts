@@ -1,3 +1,4 @@
+import {executionPosition,EVENT_POSITION_MAX} from '../aggregation/execution-key';
 import {aggregationSpec,aggregationKey,legacyAggregation,type AggregationSpec} from '../aggregation/spec';
 import { validListing, listingLabel, type Listing, type MarketVenue } from '../market-identity.ts';
 import type { HeatmapResolution, HeatmapStatus, LiquidityBucket } from './heatmap-model';
@@ -91,8 +92,8 @@ export function supportsScriptDepth(s: Series) { return supportsDepth(s) && mark
 export interface Candle {
  /** Stable aggregation identity and honest native-source coverage, independent of chart display. */
  aggregationId?:string;aggregationEndMs?:number;aggregationCoverage?:{complete:boolean;sourceBars:number;missingSourceBars:number};
- /** Event candles use a stable source ordinal for logical placement, retaining real UTC times. */
- aggregationOrdinal?:number;aggregationCloseMs?:number;
+ /** Event ordering keys are independent of optional canonical ordinal metadata; UTC times remain real. */
+ aggregationOrdinal?:number;aggregationOrderKey?:number;aggregationCloseMs?:number;
  aggregationFirstExecution?:string;aggregationLastExecution?:string;
  executionCoverage?:{complete:boolean;anchorFrom:number;observedThrough:number;cursor:number};
  t: number; o: number; h: number; l: number; c: number; v: number; revision: number; closed: boolean }
@@ -153,7 +154,7 @@ export interface FootprintBar {
   /** UTC interval opening time in seconds; normalized execution timeMs stays milliseconds. */
   time: number;
   /** Stable execution-candle identity. `time` remains actual UTC seconds. */
-  aggregationId?:string;aggregationOrdinal?:number;aggregationOpenMs?:number;aggregationCloseMs?:number;aggregationEndMs?:number;aggregationClosed?:boolean;
+  aggregationId?:string;aggregationOrdinal?:number;aggregationOrderKey?:number;aggregationOpenMs?:number;aggregationCloseMs?:number;aggregationEndMs?:number;aggregationClosed?:boolean;
   aggregationFirstExecution?:string;aggregationLastExecution?:string;
   aggregationCumulativeDelta?:number;aggregationCumulativeQuoteDelta?:number;aggregationCvdAnchorMs?:number;aggregationUtcDays?:FootprintUtcDay[];
   revision: number;
@@ -208,8 +209,10 @@ export interface FootprintAnalysisSummary {
   previewEligible: boolean;
   coverageEvidence: FootprintCoverageEvidence;
 }
-export function footprintIdentity(bar:FootprintBar):number|string{return bar.aggregationOrdinal===undefined?bar.time:bar.aggregationId!;}
-export function footprintPosition(bar:FootprintBar):number{return bar.aggregationOrdinal??bar.time;}
+export function isEventFootprint(bar:FootprintBar){return bar.aggregationOrdinal!==undefined||bar.aggregationOrderKey!==undefined;}
+export function footprintIdentity(bar:FootprintBar):number|string{return isEventFootprint(bar)?bar.aggregationId!:bar.time;}
+export function footprintPosition(bar:FootprintBar):number{return bar.aggregationOrderKey??bar.aggregationOrdinal??bar.time;}
+export function footprintAxisPosition(bar:FootprintBar):number{return bar.aggregationOrderKey??(bar.aggregationOrdinal===undefined?bar.time:bar.aggregationOrdinal+1);}
 export interface FootprintStatus extends Status {
   history?: {ready:boolean;validated:boolean;views:number;error?:string;capacityLimited?:boolean;ranges?:Array<{from:number;to:number;progress?:import('./prepared-footprints').PreparedFootprintProgress}>};
   transport?: { cursor: number; backendSentAtMs: number; workerReceivedAtMs: number; workerAppliedAtMs: number };
@@ -240,11 +243,15 @@ export function validCandle(c: Candle): boolean {
   return Boolean(c)&&[c.t,c.o,c.h,c.l,c.c,c.v,c.revision].every(Number.isFinite) && Number.isSafeInteger(c.t) && c.t > 0 && c.l > 0 && c.v >= 0 && c.h >= Math.max(c.o,c.c,c.l) && c.l <= Math.min(c.o,c.c)
    &&(c.aggregationId===undefined||typeof c.aggregationId==='string'&&c.aggregationId.length>0&&c.aggregationId.length<=2048)
    &&(c.aggregationCloseMs===undefined||Number.isSafeInteger(c.aggregationCloseMs)&&c.aggregationCloseMs>=c.t)
+   &&(c.aggregationOrderKey===undefined||Number.isSafeInteger(c.aggregationOrderKey)&&c.aggregationOrderKey>0&&c.aggregationOrderKey<=EVENT_POSITION_MAX&&typeof c.aggregationId==='string'&&c.aggregationCloseMs!==undefined&&typeof c.aggregationFirstExecution==='string'&&safeExecutionKey(c.aggregationFirstExecution)===c.aggregationOrderKey)
    &&(c.aggregationOrdinal===undefined||Number.isSafeInteger(c.aggregationOrdinal)&&c.aggregationOrdinal>=0&&c.aggregationOrdinal<Number.MAX_SAFE_INTEGER&&typeof c.aggregationId==='string'&&c.aggregationCloseMs!==undefined);
 }
+function safeExecutionKey(value:string){try{return executionPosition(value);}catch{return null;}}
+export function isEventCandle(c:Candle){return c.aggregationOrdinal!==undefined||c.aggregationOrderKey!==undefined;}
 /** Native time identities stay byte-for-byte compatible with existing ledgers. */
-export function candleIdentity(c:Candle):number|string{return c.aggregationOrdinal===undefined?c.t:c.aggregationId!;}
-export function candlePosition(c:Candle):number{return c.aggregationOrdinal??c.t;}
+export function candleIdentity(c:Candle):number|string{return isEventCandle(c)?c.aggregationId!:c.t;}
+export function candlePosition(c:Candle):number{return c.aggregationOrderKey??c.aggregationOrdinal??c.t;}
+export function candleAxisPosition(c:Candle):number{return c.aggregationOrderKey??(c.aggregationOrdinal===undefined?c.t/1000:c.aggregationOrdinal+1);}
 export function compareCandles(a:Candle,b:Candle):number{return candlePosition(a)-candlePosition(b);}
 export function validDepthBand(value: unknown): value is number {
   return typeof value === 'number' && depthBandsPercent.includes(value);

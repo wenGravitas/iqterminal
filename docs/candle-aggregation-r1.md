@@ -729,3 +729,20 @@ fixture browser test exercises sparse execution keys with actual native axis
 transforms, fractional/future offsets, undo/redo, history prepend and canonical
 restore, with no page errors. This is development-fixture geometry evidence, not
 real-source fast-start or deployed browser acceptance.
+
+## Optional ordinal presentation contract
+
+`Candle.aggregationOrderKey` now carries a validated first-execution ordering key
+independent of `aggregationOrdinal`. Reconciliation and patch queues distinguish
+native time, ordinal and execution-key contracts; mixed contracts require an
+explicit transition. Exact event identity remains separate from both coordinates.
+Ordinal metadata can arrive without moving a candle. Footprint position helpers,
+hover lookup and Trade Size candle positions honor the independent key; native
+viewport retention cannot mistake an ordinal-less event candle for a time bar.
+Current server/worker responses do not activate this contract yet.
+
+Validation: 45 focused domain, drawing and footprint tests pass; typecheck/build
+passes. Two fixture browser cases pass for ordinal-less execution-key drawing
+geometry and the incumbent worker/panel footprint flow. This does not establish
+certified-suffix transport, unknown-prefix indicator handling or real-source
+sequence pagination, which remain in progress.

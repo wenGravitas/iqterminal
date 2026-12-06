@@ -5,7 +5,7 @@ import {setDrawingTimeProjection} from 'openalgo-charts/draw';
 import {aggregatedFootprintStats,projectFootprintSummaries} from './footprint-aggregation-projection';
 import { footprintPalette } from '../theme';
 import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visibility';
-import { instrumentKey, instrumentOf,seriesAggregation } from '../feed/protocol';
+import { instrumentKey, instrumentOf,seriesAggregation,footprintAxisPosition } from '../feed/protocol';
 import {aggregationLabel,aggregationKey,legacyAggregation,timeBucket,type AggregationSpec} from '../aggregation/spec';
 import {timeAtOffset,timeOffsetAt} from '../aggregation/time-domain';
 import {CandleDomain} from '../aggregation/candle-domain';
@@ -1347,9 +1347,9 @@ export class OpenAlgoCandleChart {
   /** Only renderer-owned copies carry private event coordinates in `time`. */
   private projectExecutionFootprints(bars:readonly FootprintBar[]):FootprintBar[]{
     if(this.candleDomain.kind!=='event')return [...bars];
-    this.candleDomain.patch(bars.map(bar=>({t:bar.aggregationOpenMs??bar.time*1000,o:bar.open,h:bar.high,l:bar.low,c:bar.close,v:bar.cells.reduce((sum,cell)=>sum+cell.bidVol+cell.askVol,0),revision:bar.revision,closed:bar.aggregationClosed??false,aggregationId:bar.aggregationId,aggregationOrdinal:bar.aggregationOrdinal,aggregationCloseMs:bar.aggregationCloseMs,aggregationFirstExecution:bar.aggregationFirstExecution,aggregationLastExecution:bar.aggregationLastExecution})));
+    this.candleDomain.patch(bars.map(bar=>({t:bar.aggregationOpenMs??bar.time*1000,o:bar.open,h:bar.high,l:bar.low,c:bar.close,v:bar.cells.reduce((sum,cell)=>sum+cell.bidVol+cell.askVol,0),revision:bar.revision,closed:bar.aggregationClosed??false,aggregationId:bar.aggregationId,aggregationOrdinal:bar.aggregationOrdinal,aggregationOrderKey:bar.aggregationOrderKey,aggregationCloseMs:bar.aggregationCloseMs,aggregationFirstExecution:bar.aggregationFirstExecution,aggregationLastExecution:bar.aggregationLastExecution})));
     this.drawingLifecycle.refresh();this.refreshDailyVwap();
-    return bars.map(bar=>({...bar,time:bar.aggregationOrdinal!+1}));
+    return bars.map(bar=>({...bar,time:footprintAxisPosition(bar)}));
   }
   candleAtAxisCoordinate(coordinate:number):Candle|null{return this.candleDomain.at(coordinate);}
   candleForIdentity(id:number|string):Candle|null{return this.candleDomain.forIdentity(id);}

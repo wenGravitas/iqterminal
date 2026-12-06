@@ -11,7 +11,7 @@ import { ChartActionMenu } from './chart/action-menu';
 import { AlertsChartBridge } from './alerts/chart-bridge';
 import type { AlertsController } from './alerts/controller';
 import { alertInstrumentFromSeries } from './alerts/view-model';
-import { keyOf,seriesAggregation,candleIdentity,candlePosition,footprintIdentity,footprintPosition } from './feed/protocol';
+import { keyOf,seriesAggregation,candleIdentity,candlePosition,footprintIdentity,footprintPosition,footprintAxisPosition,isEventFootprint,isEventCandle } from './feed/protocol';
 import { localIndicatorTemplates, indicatorPreset, indicatorCollectionSeries, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
 import { effectiveIndicator, indicatorTimeframeAllowed } from './indicators/model';
 import type { ChartSettingsDialog } from './settings/dialog';
@@ -5720,7 +5720,7 @@ export class CandlePanel implements IContentRenderer {
           this.focusFootprintOnce();
           const hoveredTime = this.hoveredFootprint?.time;
           const hoveredBarRetained = hoveredTime === undefined || this.barAt(hoveredTime) !== undefined;
-          const hoveredBarUpdated = hoveredTime !== undefined && event.bars.some(bar => (bar.aggregationOrdinal===undefined?bar.time:bar.aggregationOrdinal+1) === hoveredTime);
+          const hoveredBarUpdated = hoveredTime !== undefined && event.bars.some(bar => footprintAxisPosition(bar) === hoveredTime);
           if (!hoveredBarRetained) { this.hoveredFootprint = null; this.footprintCellTooltipIdentity = ''; }
           if (!hoveredBarRetained || !this.hoveredFootprint || hoveredBarUpdated) this.refreshFootprintCellTooltip();
         } else this.footprintNeedsSync = true;
@@ -5743,10 +5743,10 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private mergeFootprints(patches: FootprintBar[], retentionStart: number | null,retentionOrdinal?:number) {
-    if(this.footprintBars[0]?.aggregationOrdinal!==undefined||patches.some(bar=>bar.aggregationOrdinal!==undefined)){
+    if(this.footprintBars.some(isEventFootprint)||patches.some(isEventFootprint)){
       const positions=new Map<number,string>(),identities=new Map<string,number>();
       for(const bar of [...this.footprintBars,...patches]){
-        const ordinal=bar.aggregationOrdinal,id=bar.aggregationId;
+        const ordinal=isEventFootprint(bar)?footprintPosition(bar):undefined,id=bar.aggregationId;
         if(ordinal===undefined||!Number.isSafeInteger(ordinal)||ordinal<0||typeof id!=='string'||!id.length)throw Error('Mixed or invalid footprint candle domains');
         const known=positions.get(ordinal),position=identities.get(id);
         if(known!==undefined&&known!==id||position!==undefined&&position!==ordinal)throw Error('Footprint identity/ordinal conflict requires reconciliation');
@@ -6058,7 +6058,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private barAt(time: number) {
-    if(seriesAggregation(this.selection).kind==='trend-reversal')return this.footprintBars.find(bar=>bar.aggregationOrdinal!==undefined&&bar.aggregationOrdinal+1===time);
+    if(seriesAggregation(this.selection).kind==='trend-reversal')return this.footprintBars.find(bar=>isEventFootprint(bar)&&footprintAxisPosition(bar)===time);
     const index = lowerBoundFootprintBar(this.footprintBars, time);
     return this.footprintBars[index]?.time === time ? this.footprintBars[index] : undefined;
   }
@@ -6199,9 +6199,9 @@ export class CandlePanel implements IContentRenderer {
   get series() { return this.selection; }
 
   private mergeCandles(patch: import('./feed/protocol').Candle[]) {
-    const eventDomain=patch[0]?.aggregationOrdinal!==undefined;
-    if(patch.length&&this.candles.length&&(this.candles[0]?.aggregationOrdinal!==undefined)!==eventDomain)throw Error('Candle domain changed without a source reset');
-    if(patch.some(candle=>(candle.aggregationOrdinal!==undefined)!==eventDomain))throw Error('Mixed candle domains');
+    const eventDomain=patch.length?isEventCandle(patch[0]!):false;
+    if(patch.length&&this.candles.length&&isEventCandle(this.candles[0]!)!==eventDomain)throw Error('Candle domain changed without a source reset');
+    if(patch.some(candle=>isEventCandle(candle)!==eventDomain))throw Error('Mixed candle domains');
     if(eventDomain){const positions=new Map<number,number|string>(),identities=new Map<number|string,number>();
     for(const candle of patch){
       const at=candlePosition(candle),id=candleIdentity(candle),existing=this.candles[lowerBoundCandlePosition(this.candles,at)];
@@ -6218,11 +6218,11 @@ export class CandlePanel implements IContentRenderer {
     }
     const trimmed=this.candles.length>5000;
     if(trimmed){
-      if(this.nativeCandleDemand&&this.candles[0]?.aggregationOrdinal===undefined)this.candles=retainNativeViewport(this.candles,this.nativeCandleDemand.from,this.nativeCandleDemand.to);
+      if(this.nativeCandleDemand&&this.candles[0]&&!isEventCandle(this.candles[0]))this.candles=retainNativeViewport(this.candles,this.nativeCandleDemand.from,this.nativeCandleDemand.to);
       else this.candles.splice(0,this.candles.length-5000);
       this.nativeCandleVersions.retain(this.candles);
     }
-    return trimmed&&Boolean(this.nativeCandleDemand)&&this.candles[0]?.aggregationOrdinal===undefined;
+    return trimmed&&Boolean(this.nativeCandleDemand)&&Boolean(this.candles[0]&&!isEventCandle(this.candles[0]));
   }
 
   private journalSnapshotInput() {
@@ -6403,7 +6403,7 @@ function lowerBoundFootprintPosition(bars:readonly FootprintBar[],position:numbe
 const footprintSnapshotFields: readonly (keyof FootprintBar)[] = [
   'time', 'revision', 'delta', 'minDelta', 'maxDelta', 'quoteDelta', 'minQuoteDelta', 'maxQuoteDelta', 'rowSize',
   'source', 'granularity', 'coverage', 'gapBefore', 'open', 'high', 'low', 'close', 'aggregateRecordCount',
-  'aggregationId','aggregationOrdinal','aggregationOpenMs','aggregationCloseMs','aggregationEndMs','aggregationClosed',
+  'aggregationId','aggregationOrdinal','aggregationOrderKey','aggregationOpenMs','aggregationCloseMs','aggregationEndMs','aggregationClosed',
   'aggregationFirstExecution','aggregationLastExecution',
   'aggregationCumulativeDelta','aggregationCumulativeQuoteDelta','aggregationCvdAnchorMs',
 ];

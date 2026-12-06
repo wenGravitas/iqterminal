@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {CandleDomain,executionPosition,EVENT_POSITION_MAX} from '../src/aggregation/candle-domain';
 import {Reconciler,PatchQueue,MAX_BARS} from '../src/feed/reconcile';
-import {candleIdentity,candlePosition,validCandle,type Candle} from '../src/feed/protocol';
+import {candleIdentity,candlePosition,validCandle,footprintIdentity,footprintPosition,footprintAxisPosition,type FootprintBar,type Candle} from '../src/feed/protocol';
 const event=(ordinal:number,t=1000):Candle=>({t,o:100,h:110,l:90,c:101,v:1,revision:1,closed:true,aggregationId:`event:${ordinal}`,aggregationOrdinal:ordinal,aggregationCloseMs:t});
 const native=(t=1000):Candle=>{const {aggregationId,aggregationOrdinal,aggregationCloseMs,...c}=event(0,t);return c;};
 describe('stable candle identity and updates',()=>{
@@ -79,4 +79,27 @@ describe('execution-key renderer domain foundation',()=>{
   const d=new CandleDomain('event',5000,'execution');d.setSnapshot([keyed(0,'2'),keyed(1,'1000'),keyed(2,'5000',2000)]);
   expect(d.atTime(1000,'first')).toBe(2);expect(d.atTime(1000,'last')).toBe(1000);expect(d.observedRange(2,1000)).toEqual({from:1000,to:1001});expect(d.realTime(999)).toBeNull();
  });
+});
+
+describe('optional canonical ordinal metadata',()=>{
+ const suffix=(key:number):Candle=>({...event(0),aggregationOrdinal:undefined,aggregationOrderKey:key,aggregationId:`exact:${key}`,aggregationFirstExecution:`source:agg:${key}`});
+ it('reconciles and renders exact same-time candles before ordinal metadata exists',()=>{
+  const a=suffix(100),b=suffix(10000),r=new Reconciler(),q=new PatchQueue(),d=new CandleDomain('event',5000,'execution');
+  expect(validCandle(a)).toBe(true);r.merge([b,a]);q.add(b);q.add(a);expect(q.drain().map(c=>c.aggregationOrderKey)).toEqual([100,10000]);
+  d.setSnapshot(r.snapshot());expect(d.snapshot().map(c=>d.coordinate(c))).toEqual([100,10000]);
+  const enriched={...a,aggregationOrdinal:900,revision:2};r.merge([enriched]);d.patch([enriched]);expect(r.snapshot()[0]!.aggregationOrdinal).toBe(900);expect(d.coordinate(d.forIdentity('exact:100')!)).toBe(100);
+  expect(()=>new CandleDomain('event').setSnapshot([a])).toThrow();
+ });
+ it('refuses mismatched or imprecise keys and mixed event coordinate contracts',()=>{
+  const a=suffix(100);expect(validCandle({...a,aggregationFirstExecution:'source:agg:101'})).toBe(false);expect(validCandle({...a,aggregationOrderKey:EVENT_POSITION_MAX+1})).toBe(false);
+  const r=new Reconciler();r.merge([a]);const before=r.snapshot();expect(()=>r.merge([event(2)])).toThrow('Mixed');expect(r.snapshot()).toEqual(before);
+  const q=new PatchQueue();q.add(a);expect(()=>q.add(event(2))).toThrow('Mixed');expect(q.drain()).toEqual([a]);
+ });
+});
+
+it('keeps footprint ordering keys separate from actual observation times and unknown ordinals',()=>{
+ const bar={time:1700000000,aggregationId:'exact:100',aggregationOrderKey:100} as FootprintBar;
+ expect(footprintIdentity(bar)).toBe('exact:100');expect(footprintPosition(bar)).toBe(100);expect(footprintAxisPosition(bar)).toBe(100);
+ expect(footprintAxisPosition({...bar,aggregationOrdinal:999})).toBe(100);
+ expect(footprintIdentity({time:1700000000} as FootprintBar)).toBe(1700000000);
 });
