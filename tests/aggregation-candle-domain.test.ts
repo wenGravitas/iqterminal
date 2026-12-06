@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {CandleDomain} from '../src/aggregation/candle-domain';
+import {CandleDomain,executionPosition,EVENT_POSITION_MAX} from '../src/aggregation/candle-domain';
 import {Reconciler,PatchQueue,MAX_BARS} from '../src/feed/reconcile';
 import {candleIdentity,candlePosition,validCandle,type Candle} from '../src/feed/protocol';
 const event=(ordinal:number,t=1000):Candle=>({t,o:100,h:110,l:90,c:101,v:1,revision:1,closed:true,aggregationId:`event:${ordinal}`,aggregationOrdinal:ordinal,aggregationCloseMs:t});
@@ -52,5 +52,31 @@ describe('renderer candle domain',()=>{
  it('leaves native/calendar timestamp coordinates exact and returns detached observation records',()=>{
   const d=new CandleDomain('time'),c=native(1796083200000);d.setSnapshot([c]);expect(d.coordinate(c)).toBe(c.t/1000);expect(d.realTime(c.t/1000)).toBe(c.t);expect(d.atTime(c.t+500)).toBe((c.t+500)/1000);
   d.at(c.t/1000)!.v=999;expect(d.at(c.t/1000)!.v).toBe(1);expect(()=>d.patch([event(1)])).toThrow();
+ });
+});
+
+describe('execution-key renderer domain foundation',()=>{
+ const keyed=(ordinal:number,sequence:string,t=1000):Candle=>({...event(ordinal,t),aggregationId:`stable:${sequence}`,aggregationFirstExecution:`source:agg:${sequence}`});
+ it('keeps exact private keys when canonical ordinal metadata arrives or changes',()=>{
+  const d=new CandleDomain('event',5000,'execution');d.setSnapshot([keyed(0,'100'),keyed(1,'10000')]);
+  expect(d.snapshot().map(c=>d.coordinate(c))).toEqual([100,10000]);expect(d.realTime(10000)).toBe(1000);
+  d.patch([{...keyed(900,'100'),revision:2},{...keyed(901,'10000'),revision:2}]);
+  expect(d.forIdentity('stable:100')?.aggregationOrdinal).toBe(900);expect(d.coordinate(d.forIdentity('stable:100')!)).toBe(100);
+  d.patch([keyed(899,'99')]);expect(d.snapshot().map(c=>d.coordinate(c))).toEqual([99,100,10000]);
+ });
+ it('refuses key collisions, moved identities, unsafe integers and malformed source sequences atomically',()=>{
+  const d=new CandleDomain('event',5000,'execution');d.setSnapshot([keyed(0,'100')]);const before=d.snapshot();
+  for(const rows of [[{...keyed(1,'100'),aggregationId:'other'}],[{...keyed(1,'101'),aggregationId:'stable:100'}],[keyed(1,'9007199254740993')],[keyed(1,'1.5')]]){expect(()=>d.patch(rows)).toThrow();expect(d.snapshot()).toEqual(before);}
+  for(const sequence of ['source:agg:0','source:agg:01','source:agg:9007199254740991','source:agg:1e4','source:agg:-1',undefined])expect(()=>executionPosition(sequence)).toThrow();
+  expect(()=>new CandleDomain('time',5000,'execution')).toThrow();
+ });
+ it('retains fractional geometry headroom at the supported ordering-key limit',()=>{
+  const key=executionPosition(`source:agg:${EVENT_POSITION_MAX}`);
+  for(const offset of [1/256,0.5,-1/256,-0.5])expect(key+offset-key).toBe(offset);
+  expect(()=>executionPosition(`source:agg:${EVENT_POSITION_MAX+1}`)).toThrow('Unsafe');
+ });
+ it('preserves tied real times and actual observation envelopes across sparse ordering keys',()=>{
+  const d=new CandleDomain('event',5000,'execution');d.setSnapshot([keyed(0,'2'),keyed(1,'1000'),keyed(2,'5000',2000)]);
+  expect(d.atTime(1000,'first')).toBe(2);expect(d.atTime(1000,'last')).toBe(1000);expect(d.observedRange(2,1000)).toEqual({from:1000,to:1001});expect(d.realTime(999)).toBeNull();
  });
 });

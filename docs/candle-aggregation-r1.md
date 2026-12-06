@@ -655,3 +655,52 @@ five. See `artifacts/candle-aggregation-r1/trev-convergence-sample.json`. This i
 offline boundary probe, not complete-history financial reconciliation or a
 production cold-load benchmark. Canonical replay remains authoritative until the
 positioning and cumulative-statistics contracts are integrated and validated.
+
+## Accepted fast-start contract (integration in progress)
+
+A recent certified suffix must contain exact canonical candle boundaries, not a
+provisional repartition that moves later. Keep the source epoch, canonical anchor,
+`execution-aggregation:4` semantic identity and candle IDs. Version wire and
+projection contracts separately. The event axis will use an independently
+validated first-execution ordering key; canonical ordinal becomes optional
+metadata. The renderer still gives candles consecutive logical positions.
+`CandleDomain` now has an explicit execution-key mode, unused by current feeds.
+Its bounded numeric keys leave Float64 headroom for fractional geometry; the
+ordinal mode remains the default. Larger venue IDs require an explicit bounded
+ordering-key owner, never lossy numeric conversion.
+
+Before enabling this path:
+
+- Persist source-bound proof provenance: normalized spec, effective thresholds,
+  native tick metadata, source/epoch, canonical anchor, complete ordered scan,
+  certified first execution/open/inherited direction, certifying execution,
+  pinned watermark and verified coverage revision. The standalone checker is
+  not sufficient provenance. Re-read the certified candle from its actual first
+  execution and initialize its inherited direction, not zero.
+- Type certified builds separately from canonical checkpoints. OHLCV, candle
+  delta/extrema, footprints, UTC parts and trade-size statistics can be exact
+  while canonical ordinal, anchored CVD and candle-price VWAP remain separately
+  pending or unavailable. Missing prefix metrics must be absent, never zero.
+  Exact prefix sums may enrich CVD without recovering ordinal or candle VWAP.
+- Use exclusive first-execution pagination and domain/execution continuations.
+  Historical suffixes must join through a verified overlapping boundary and
+  common-endpoint state, comparing closed financial fields. Disagreement is a
+  reconciliation failure. Continue live suffix updates while canonical prefix
+  work proceeds under bounded fair scheduling. Metadata promotion at an equal
+  endpoint must not roll back a newer developing candle.
+- Version the drawing projection context, preserving source identity. V2
+  anchors store stable identities and logical offsets using native
+  `timeToIndexFloat`/`indexToTimeFloat`. V1 ordinal offsets migrate only across a
+  proved contiguous run or known canonical ordinals; otherwise preserve them
+  unresolved. Test fractional/future geometry, undo, prepend, eviction and
+  numeric precision boundaries before activating the new axis.
+- Preserve an expired prefix as unavailable until a checkpoint/archive proves
+  it; do not silently change the canonical anchor or leave it pending forever.
+  Actual source gaps/epoch/tick changes retain explicit reconciliation rules.
+
+The next implementation order is optional metadata and stable keys, drawing
+migration, sequence pagination, typed certified builds/live extension, verified
+backward/canonical joins, and optional prefix enrichment. Cold acceptance still
+requires measured time to a useful verified viewport for novel large presets.
+If bounded convergence is insufficient, an exact threshold-seek/block-summary
+accelerator remains required; displaying progress does not satisfy fast loading.

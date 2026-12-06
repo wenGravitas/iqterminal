@@ -1,14 +1,27 @@
 import {validCandle,candleIdentity,type Candle} from '../feed/protocol';
 export type CandleDomainKind='time'|'event';
+export type EventPositionKind='ordinal'|'execution';
+/** Leave Float64 headroom for fractional geometry, not just integer ordering.
+ * Below 2^40, a 1/256-bar offset survives even between adjacent integer keys. */
+export const EVENT_POSITION_MAX=2**40-1;
+/** Canonical source adapters must supply exact, safely representable ordering
+ * keys. Never round a larger venue identifier into a chart coordinate. */
+export function executionPosition(firstExecution:unknown):number {
+ if(typeof firstExecution!=='string')throw Error('Missing execution position');
+ const sequence=firstExecution.slice(firstExecution.lastIndexOf(':')+1);
+ if(!/^[1-9]\d{0,15}$/.test(sequence))throw Error('Invalid execution position');
+ const position=Number(sequence);if(!Number.isSafeInteger(position)||position>EVENT_POSITION_MAX)throw Error('Unsafe execution position');return position;
+}
 const lower=(values:readonly number[],value:number)=>{let lo=0,hi=values.length;while(lo<hi){const mid=(lo+hi)>>>1;if(values[mid]!<value)lo=mid+1;else hi=mid;}return lo;};
-/** Renderer-only numeric axis coordinates. Event coordinates are ordinals, not
- * UTC timestamps. Every public time read must pass back through this mapping.
+/** Renderer-only numeric axis coordinates. Event keys are not UTC timestamps.
+ * An execution-key domain does not use canonical ordinal counts
+ * as coordinates. Every public time read passes back through this mapping.
  * No bars or time values are fabricated to disambiguate repeated timestamps.
  */
 export class CandleDomain {
  private byAxis=new Map<number,Candle>();private byId=new Map<number|string,number>();private axis:number[]=[];
- constructor(readonly kind:CandleDomainKind,readonly limit=5000){if(!Number.isSafeInteger(limit)||limit<1||limit>5000)throw Error('Invalid candle domain bound');}
- coordinate(candle:Candle){return this.kind==='event'?candle.aggregationOrdinal!+1:candle.t/1000;}
+ constructor(readonly kind:CandleDomainKind,readonly limit=5000,readonly eventPosition:EventPositionKind='ordinal'){if(!Number.isSafeInteger(limit)||limit<1||limit>5000)throw Error('Invalid candle domain bound');if(!['ordinal','execution'].includes(eventPosition)||kind==='time'&&eventPosition!=='ordinal')throw Error('Invalid candle position domain');}
+ coordinate(candle:Candle){return this.kind==='event'?(this.eventPosition==='execution'?executionPosition(candle.aggregationFirstExecution):candle.aggregationOrdinal!+1):candle.t/1000;}
  private validate(candle:Candle){if(!validCandle(candle)||(candle.aggregationOrdinal!==undefined)!==(this.kind==='event'))throw Error('Invalid candle domain input');}
  setSnapshot(candles:readonly Candle[]){
   if(candles.length>5000)throw Error('Candle domain snapshot capacity');
