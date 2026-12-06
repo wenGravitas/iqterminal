@@ -469,6 +469,7 @@ export class CandlePanel implements IContentRenderer {
   private compositionWork = { indicatorReconciles: 0, activeIndicatorRenders: 0, objectRefreshes: 0, scriptObjectProviderSyncs: 0, dataCallbacks: 0, visibleRangeScaleUpdates: 0, autoscaleValuesScanned: 0 };
   private readonly compositionScaleRangeOwner = {};
   private ownedCompositionScales = new Map<string, { scale: PriceScale; originalMarginTop: number; originalMarginBottom: number; marginTop: number; marginBottom: number }>();
+  private executionHistory=new Map<string,import('./feed/execution-ranges').ExecutionHistoryEvent>();
   private executionRetentionWindow:ExecutionRetentionWindow|null=null;
   private executionSourceRevision=0;private executionPresentationCache?:{source:Candle[];revision:number;keys:Set<number>;values:Candle[]};
   private executionSeriesKey='';private executionMetadataDomain?:string;private executionRenderedDomain?:string;private executionCatalogue:AggregationRangeCatalogue|null|undefined;
@@ -5392,7 +5393,7 @@ export class CandlePanel implements IContentRenderer {
       this.selection={...this.selection,historyViewport:undefined};
       this.params.api.updateParameters(this.selection);
     }
-    this.executionFollowing=true;this.executionRetentionWindow=null;if(this.executionRenderedDomain){this.feed.setExecutionPresentation(this.params.api.id,this.executionRenderedDomain,null);this.tradeSizeView?.setExecutionPresentation(this.executionRenderedDomain,null);}this.executionSelection.clear();this.syncExecutionComponent(true,[],true);this.engine?.resetView();
+    this.executionFollowing=true;this.executionHistory.clear();this.executionRetentionWindow=null;if(this.executionRenderedDomain){this.feed.setExecutionPresentation(this.params.api.id,this.executionRenderedDomain,null);this.tradeSizeView?.setExecutionPresentation(this.executionRenderedDomain,null);}this.executionSelection.clear();this.syncExecutionComponent(true,[],true);this.engine?.resetView();
     this.save();
   }
 
@@ -5440,7 +5441,7 @@ export class CandlePanel implements IContentRenderer {
     this.release?.();
     const epoch = ++this.selectionEpoch;
     this.nativeCandleVersions.clear();this.nativeCandleDataEpoch=0;this.nativeCandleDemand=undefined;this.nativeCandleViewKey='';
-    const selection = this.selection,executionKey=keyOf(selection);if(executionKey!==this.executionSeriesKey){this.executionSeriesKey=executionKey;this.executionRetentionWindow=null;this.executionMetadataDomain=undefined;this.executionRenderedDomain=undefined;this.executionCatalogue=undefined;this.executionComponent=undefined;this.executionKeys=undefined;this.executionFollowing=true;this.executionSelection.clear();}
+    const selection = this.selection,executionKey=keyOf(selection);if(executionKey!==this.executionSeriesKey){this.executionSeriesKey=executionKey;this.executionHistory.clear();this.executionRetentionWindow=null;this.executionMetadataDomain=undefined;this.executionRenderedDomain=undefined;this.executionCatalogue=undefined;this.executionComponent=undefined;this.executionKeys=undefined;this.executionFollowing=true;this.executionSelection.clear();}
     this.engine?.setDrawingContext(selection);
     this.loadObjectTreeForSelection();
     this.syncDailyVwap();
@@ -5453,12 +5454,13 @@ export class CandlePanel implements IContentRenderer {
     this.updateStatus();
     this.release = this.feed.subscribe(this.params.api.id, selection, event => {
       if (this.dead || epoch !== this.selectionEpoch) return;
+      if(event.type==='aggregation-history'){if(event.aggregationDomain===this.executionRenderedDomain){this.executionHistory.set(event.beforeFirstExecution,event);while(this.executionHistory.size>32)this.executionHistory.delete(this.executionHistory.keys().next().value!);this.updateStatus();}return;}
       if(event.type==='aggregation-ranges'){this.executionMetadataDomain=event.aggregationDomain;this.executionCatalogue=event.catalogue;this.syncExecutionComponent(true);return;}
       const vwapCoverage = this.dailyVwapCoverage();
       let firstPrice=false,preserveNativeTimeView=false;
       if(event.type==='snapshot'||event.type==='patch'){
         if(event.aggregationPosition==='execution'&&event.aggregationDomain&&this.executionMetadataDomain!==event.aggregationDomain){this.executionCatalogue=null;this.executionMetadataDomain=event.aggregationDomain;}
-        if(event.aggregationDomain&&event.aggregationDomain!==this.executionRenderedDomain){this.executionRenderedDomain=event.aggregationDomain;this.executionRetentionWindow=null;this.executionComponent=undefined;this.executionKeys=undefined;this.executionSelection.clear();this.executionFollowing=true;}
+        if(event.aggregationDomain&&event.aggregationDomain!==this.executionRenderedDomain){this.executionRenderedDomain=event.aggregationDomain;this.executionHistory.clear();this.executionRetentionWindow=null;this.executionComponent=undefined;this.executionKeys=undefined;this.executionSelection.clear();this.executionFollowing=true;}
         if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain,event.aggregationPosition)){this.resetViewOnSnapshot=true;this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];}
         const step=this.candleIntervalMs(),spec=seriesAggregation(this.selection),closed=spec.kind==='time'?timeBucket(spec,Date.now()).from:0;
         const recentNative=event.nativeVersion?.request!==0&&event.candles.some(c=>c.t>=closed-step);
@@ -5499,7 +5501,7 @@ export class CandlePanel implements IContentRenderer {
         if(firstPrice||retainedView||componentSnapshot||visibleRemoved){this.engine?.setSnapshot(this.presentationCandles(),true);this.studyHost?.setSnapshot(this.presentationCandles());}
         else{this.engine?.applyPatch(updates,preserveNativeTimeView);this.studyHost?.applyPatch(updates);} this.cvdData?.setHostCandles(this.presentationCandles()); this.cvdView?.setHostCandles(this.presentationCandles()); this.tradeSizeView?.setHostCandles(this.presentationCandles()); this.openInterestData?.setHostCandles(this.presentationCandles()); this.openInterestView?.setHostCandles(this.presentationCandles()); this.liquidationsView?.setHostCandles(this.presentationCandles()); this.orderFlowPaneView?.invalidate();
         this.refreshFootprintCellTooltip();
-        if(event.candles.length&&event.nativeVersion?.request===undefined)this.status = { ...this.status, lastUpdate: Date.now() };
+        if(event.candles.length&&!event.aggregationDomain&&event.nativeVersion?.request===undefined)this.status = { ...this.status, lastUpdate: Date.now() };
       }
       if(this.executionKeys&&this.executionFollowing)this.engine?.followExecutionLatest();
       if (this.nativeIndicator(DAILY_VWAP_ID) && vwapCoverage !== this.dailyVwapCoverage()) this.renderActiveIndicators();
@@ -6192,7 +6194,9 @@ export class CandlePanel implements IContentRenderer {
     const nativeViewText=nativeView?`Candle history ${nativeView.state==='ready'?'loaded':nativeView.state==='capacity-limited'?'capacity limited':nativeView.state} · ${nativeView.loadedSlots}/${nativeView.requestedSlots} closed bars${nativeView.cachedSlots?` · ${nativeView.cachedSlots} cached (${nativeView.state==='loading'?'validating':'unvalidated'})`:''} · ${nativeRange}${nativeView.error?` · ${nativeView.error}`:''}`:'';
     const vwapState=this.dailyVwapSourceKey?this.engine?.dailyVwapDiagnostics().execution?.status:undefined,vwapFailed=vwapState&&['failed','stale'].includes(vwapState.state);
     const vwapText=vwapFailed?'Daily VWAP source unavailable':vwapState?.state==='loading'?'Loading Daily VWAP session…':'';
-    const executionHistoryText=this.status.executionHistory?.capacityLimited?'Candle history capacity limited':'';
+    const firstExecution=this.presentationCandles()[0]?.aggregationFirstExecution,historyAtLeft=(this.engine?.chart.getVisibleLogicalRange()?.from??Infinity)<20;
+    const historical=firstExecution&&historyAtLeft?this.executionHistory.get(firstExecution):undefined;
+    const executionHistoryText=historical?.state==='loading'?'Loading earlier candles…':historical?.state==='unavailable'?'Earlier candle history unavailable':historical?.state==='exhausted'?'No earlier retained candles':this.status.executionHistory?.capacityLimited?'Candle history capacity limited':'';
     const text = [liveText, totalsLive,vwapText, nativeHistoryText, nativeViewText, executionHistoryText, historyText].filter(Boolean).join(' · ');
     if (this.statusText.textContent !== text) { this.statusText.textContent = text; this.statusText.title = text; }
     if (this.statusNode.dataset.state !== status.state) this.statusNode.dataset.state = status.state;

@@ -1,5 +1,5 @@
 import {retainExecutionWindows,type ExecutionRetentionWindow} from '../aggregation/execution-retention';
-import {executionInRange,executionRangeBoundaries,type ExecutionRangeContext} from './execution-ranges';
+import {executionInRange,executionRangeResponse,executionRangeBoundaries,type ExecutionRangeContext} from './execution-ranges';
 import type {CertifiedWireCandle,CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import {executionPosition} from '../aggregation/execution-key';
 import type {ExecutionAggregationCandle,ExecutionAggregationResponse} from '../aggregation/wire';
@@ -56,6 +56,7 @@ export class ExecutionFootprints {
  private remove(id:number|string){const old=this.bars.get(id);if(!old)return;if(isEventFootprint(old))this.ordinals.delete(footprintPosition(old));this.cells-=old.cells.length;this.utcDays-=old.aggregationUtcDays?.length??0;this.signatureBytes-=this.signatures.get(id)?.length??0;this.bars.delete(id);this.signatures.delete(id);this.pending.delete(id);}
  private evict(id:number|string){this.remove(id);if(!this.snapshotPending){this.removed.add(id);if(this.removed.size>EXECUTION_FOOTPRINT_LIMITS.bars){this.snapshotPending=true;this.removed.clear();}}}
  apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean,range?:ExecutionRangeContext,windows:readonly ExecutionRetentionWindow[]=[]){
+  response=executionRangeResponse(response,range);
   if(this.domain===response.identity&&this.coordinateFormat!==undefined&&this.coordinateFormat!==response.version)throw Error('Execution footprint coordinate contract requires transition');
   this.revision=revision;
   if(this.domain===response.identity&&response.aggregation.kind==='trend-reversal'){

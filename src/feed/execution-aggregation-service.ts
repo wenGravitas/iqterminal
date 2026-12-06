@@ -1,6 +1,7 @@
+import {CANONICAL_HISTORY_ORIGIN} from '../aggregation/range-wire';
 import {executionPosition} from '../aggregation/execution-key';
 import {retainExecutionWindows,validExecutionRetentionWindow,type ExecutionRetentionWindow} from '../aggregation/execution-retention';
-import {ExecutionRanges,executionInRange,type ExecutionRangeContext} from './execution-ranges';
+import {ExecutionRanges,executionInRange,executionRangeResponse,type ExecutionRangeContext} from './execution-ranges';
 import {decodeRangeAggregation} from '../aggregation/range-wire-validation';
 import type {RangeAggregationAfter} from '../aggregation/range-wire';
 import {decodeCertifiedResult} from '../aggregation/certified-wire-validation';
@@ -21,7 +22,7 @@ import {supportedIntervals} from './adapters';
 import {canonicalSeries,keyOf,instrumentKey,instrumentOf,marketOf,seriesAggregation,candleIdentity,footprintKeyOf,validFootprintRowPrice,canonicalFootprintRowPrice,footprintTicksForPrice,type Candle,type Command,type Event,type Series,type Status} from './protocol';
 import {Reconciler} from './reconcile';
 import {ExecutionFootprints,executionVersionOlder,executionCursor,executionCanonicalOrdinal} from './execution-footprints';
-interface Window {originId?:string;from:number;to:number;beforeOrdinal?:number;beforeFirstExecution?:string;historyDomain?:string;epoch?:string;after?:AggregationAfter|CertifiedAggregationAfter|RangeAggregationAfter;revision:number;done?:boolean}
+interface Window {failures?:number;retryAt?:number;originId?:string;from:number;to:number;beforeOrdinal?:number;beforeFirstExecution?:string;historyDomain?:string;epoch?:string;after?:AggregationAfter|CertifiedAggregationAfter|RangeAggregationAfter;revision:number;done?:boolean}
 function isRangeAfter(value:Window['after']):value is RangeAggregationAfter{return value!==undefined&&'scope' in value;}
 interface Group {presentation:Map<string,ExecutionRetentionWindow>;pages:Map<string,ExecutionRetentionWindow>;capacityLimited:boolean;ranges?:ExecutionRanges;wireVersion:4|5|6;key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;tickSize:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;earliestOrdinal?:number;earliestExecution?:string;live:Window;views:Map<string,Window>;historyDemands:Map<string,Extract<Command,{type:'candle-viewport'|'footprint-viewport'|'trade-size-viewport'|'session-vwap-viewport'}>>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
 type Subscription=Extract<Command,{type:'subscribe'|'footprint-subscribe'|'trade-size-subscribe'|'session-vwap-subscribe'}>;
@@ -79,7 +80,7 @@ export class ExecutionAggregationService {
   if(command.type==='retry'||command.type==='footprint-retry'||command.type==='trade-size-retry'||command.type==='session-vwap-retry'){
    if(!command.id)return false;
    const failed=this.failed.get(command.id);if(failed)return this.command(failed);
-   const group=this.clients.get(command.id);if(!group)return false;group.retry=true;group.hard=false;group.failures=0;group.live.after=undefined;for(const view of group.views.values()){view.done=false;view.after=undefined;}this.schedule(group,0);return true;
+   const group=this.clients.get(command.id);if(!group)return false;group.retry=true;group.hard=false;group.failures=0;group.live.after=undefined;for(const view of group.views.values()){view.done=false;view.after=undefined;view.failures=0;view.retryAt=undefined;}this.schedule(group,0);return true;
   }
   if(command.type==='candle-viewport'||command.type==='footprint-viewport'||command.type==='trade-size-viewport'||command.type==='session-vwap-viewport'){
    const group=this.clients.get(command.id);if(!group)return false;if(group.spec.kind!=='time'){
@@ -87,8 +88,8 @@ export class ExecutionAggregationService {
      const prefix=group.source+':agg:',requested=command.beforeFirstExecution;
      if(command.beforeOrdinal!==undefined||!requested.startsWith(prefix)||! /^[1-9]\d{0,15}$/.test(requested.slice(prefix.length))||!Number.isSafeInteger(executionCursor(requested)))return true;
      group.historyDemands.set(command.id,command);const anchor=group.live.after?.anchorFrom;if(anchor===undefined||!group.identity)return true;
-     const catalogue=group.ranges?.catalogue,originId=catalogue?[...catalogue.origins].reverse().find(o=>executionCursor(o.firstExecution)<executionCursor(requested))?.id:undefined;if(group.wireVersion===6&&!originId)return true;
-     const before=executionCursor(requested)>executionCursor(group.earliestExecution??requested)?requested:group.earliestExecution??requested,old=group.views.get(command.id);
+     const before=executionCursor(requested)>executionCursor(group.earliestExecution??requested)?requested:group.earliestExecution??requested,old=group.views.get(command.id),catalogue=group.ranges?.catalogue;
+     const originId=group.wireVersion===6?(catalogue?[...catalogue.origins].reverse().find(o=>executionCursor(o.retainedFirstExecution)<executionCursor(before))?.id??CANONICAL_HISTORY_ORIGIN:CANONICAL_HISTORY_ORIGIN):undefined;
      if(old?.beforeFirstExecution===before&&old.from===anchor&&old.historyDomain===group.identity&&old.originId===originId)return true;
      const shared=[...group.views.values()].find(view=>view.beforeFirstExecution===before&&view.from===anchor&&view.historyDomain===group.identity&&view.originId===originId);
      group.views.set(command.id,shared??{originId,from:anchor,to:group.live.to,beforeFirstExecution:before,historyDomain:group.identity,epoch:group.live.after?.epoch,revision:(old?.revision??0)+1});
@@ -115,12 +116,17 @@ export class ExecutionAggregationService {
  private evictIdle(){const now=this.now(),idle=[...this.groups.values()].filter(g=>!g.ids.size).sort((a,b)=>(a.idleAt??0)-(b.idleAt??0));let remaining=idle.length;for(const group of idle){if(now-(group.idleAt??0)<10000&&remaining<=4&&this.groups.size<8)continue;group.abort?.abort();if(group.timer)clearTimeout(group.timer);this.groups.delete(group.key);remaining--;}}
  private unsubscribe(id:string){const failed=this.failed.delete(id),group=this.clients.get(id);if(!group)return failed;this.clients.delete(id);group.ids.delete(id);group.presentation.delete(id);group.pages.delete(id);group.historyDemands.delete(id);const view=group.views.get(id);group.views.delete(id);if(view&&group.active===view&&![...group.views.values()].includes(view))group.abort?.abort();if(!group.ids.size){group.footprints?.suspend();group.sizes?.suspend();group.vwap?.suspend();group.idleAt=this.now();group.abort?.abort();if(group.timer)clearTimeout(group.timer);group.timer=setTimeout(()=>{group.timer=undefined;this.evictIdle();},10001);}return true;}
  private status(group:Group,status:Status){status={...status,executionHistory:{capacityLimited:group.footprints?.capacityLimited??group.sizes?.capacityLimited??group.capacityLimited,retainedBars:group.footprints?.size??group.sizes?.size??group.data.bars.size}};group.status=status;if(group.vwap)group.vwap.status(status);else if(group.sizes)group.sizes.status(status);else if(group.footprints)group.footprints.status(status);else if(group.ids.size)this.port.emit({type:'status',key:group.key,ids:[...group.ids],status});}
+ private historyStatus(group:Group,view:Window,state:import('./execution-ranges').ExecutionHistoryEvent['state'],loadedCandles=0,retryable=false){
+  if(view===group.live||!view.beforeFirstExecution||!group.identity||group.detail!=='candles')return;
+  const ids=[...group.views].filter(([,window])=>window===view).map(([id])=>id);if(ids.length)this.port.emit({type:'aggregation-history',key:group.key,ids,aggregationDomain:group.identity,beforeFirstExecution:view.beforeFirstExecution,state,loadedCandles,retryable});
+ }
  private hasData(group:Group){return group.vwap?group.vwap.size>0:group.sizes?group.sizes.size>0:group.footprints?group.footprints.size>0:group.data.bars.size>0;}
  private async read(group:Group){
   if(this.dead||!this.online||!group.ids.size||group.busy||group.hard)return;group.busy=true;
   const updatedTick=this.port.tickSize?.(group.series);if(updatedTick!==undefined&&updatedTick!==group.tickSize){group.tickSize=updatedTick;group.live.after=undefined;group.live.revision++;for(const prior of group.views.values()){prior.after=undefined;prior.done=false;prior.revision++;}}
-  const pending=[...group.views.values()].filter(v=>!v.done),view=group.turn++%2&&pending.length?pending[0]!:group.live;
+  const pending=[...group.views.values()].filter(v=>!v.done&&(v.retryAt??0)<=this.now()),view=group.turn++%2&&pending.length?pending[0]!:group.live;
   if(view===group.live)view.to=Math.floor(this.now()+5000);
+  this.historyStatus(group,view,'loading');
   const from=view.from,to=view.to,revision=view.revision,after=view.beforeOrdinal===undefined&&view.beforeFirstExecution===undefined?view.after:undefined,controller=new AbortController();group.abort=controller;group.active=view;
   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(60000)]);
   try{
@@ -140,28 +146,27 @@ export class ExecutionAggregationService {
    if(this.dead||controller.signal.aborted||this.groups.get(group.key)!==group||view.revision!==revision||view!==group.live&&![...group.views.values()].includes(view))return;
    this.metrics.bytes+=result.bytes;
    const payload=result.payload.version===6?result.payload.frame:result.payload;let range:ExecutionRangeContext|undefined;
-   if(result.payload.version===6){const previous=group.ranges!.catalogue;const transition=group.ranges!.accept(result.payload,view===group.live);if(!transition)return;range=group.ranges!.context(result.payload.scope);if(transition.changed){const current=group.ranges!.catalogue;for(const historical of group.views.values())if(historical!==view&&historical.originId){const before=previous?.origins.find(o=>o.id===historical.originId),now=current?.origins.find(o=>o.id===historical.originId);if(!now)historical.done=true;else if(before?.throughExecution!==now.throughExecution){historical.done=false;historical.revision++;}}}if(transition.changed)this.port.emit({type:'aggregation-ranges',key:group.key,ids:[...group.ids],aggregationDomain:payload.identity,catalogue:group.ranges!.catalogue});}
+   if(result.payload.version===6){const previous=group.ranges!.catalogue;const transition=group.ranges!.accept(result.payload,view===group.live);if(!transition)return;range=group.ranges!.context(result.payload.scope);if(transition.changed){const current=group.ranges!.catalogue;for(const historical of group.views.values())if(historical!==view&&historical.originId&&historical.originId!==CANONICAL_HISTORY_ORIGIN){const before=previous?.origins.find(o=>o.id===historical.originId),now=current?.origins.find(o=>o.id===historical.originId);if(!now)historical.done=true;else if(before?.throughExecution!==now.throughExecution){historical.done=false;historical.revision++;}}}if(transition.changed)this.port.emit({type:'aggregation-ranges',key:group.key,ids:[...group.ids],aggregationDomain:payload.identity,catalogue:group.ranges!.catalogue});}
 
    if('kind' in payload){
-    const unavailable=payload.state==='unavailable';group.failures=0;group.retry=false;
-    if(view===group.live)group.hard=unavailable;else if(unavailable)view.done=true;
-    this.status(group,{...group.status,state:this.hasData(group)?'stale':unavailable?'failed':'loading',message:unavailable?'Execution aggregation unavailable; use Retry':'Building execution candle history'});
+    const unavailable=payload.state==='unavailable';if(view===group.live)group.failures=0;group.retry=false;
+    if(view===group.live){group.hard=unavailable;this.status(group,{...group.status,state:this.hasData(group)?'stale':unavailable?'failed':'loading',message:unavailable?'Execution aggregation unavailable; use Retry':'Building execution candle history'});}else{if(unavailable)view.done=true;this.historyStatus(group,view,unavailable?'unavailable':'loading');}
     return;
    }
-   const applyStarted=performance.now();this.apply(group,payload,view===group.live,range);const applyMs=performance.now()-applyStarted;this.metrics.applyMs+=applyMs;this.metrics.maxApplyMs=Math.max(this.metrics.maxApplyMs,applyMs);group.failures=0;group.retry=false;if(payload.state==='unavailable')return;view.after=payload.version===5?{epoch:payload.epoch,anchorFrom:payload.anchorFrom,cursor:payload.progress.cursor,prefixRevision:payload.prefixRevision,...(result.payload.version===6&&result.payload.scope?{scope:result.payload.scope}:{})}:{epoch:payload.epoch,anchorFrom:payload.anchorFrom,cursor:payload.progress.cursor,ordinal:payload.progress.ordinal};
+   this.historyStatus(group,view,payload.state==='building'?'loading':payload.state==='unavailable'?'unavailable':payload.candles.length?'ready':payload.version===5&&payload.origin.kind==='canonical'&&payload.coverage.firstRetainedOriginOrdinal===0?'exhausted':'unavailable',payload.candles.length);const applyStarted=performance.now();this.apply(group,payload,view===group.live,range);const applyMs=performance.now()-applyStarted;this.metrics.applyMs+=applyMs;this.metrics.maxApplyMs=Math.max(this.metrics.maxApplyMs,applyMs);if(view===group.live)group.failures=0;view.failures=0;view.retryAt=undefined;group.retry=false;if(payload.state==='unavailable'){if(view!==group.live)view.done=true;return;}view.after=payload.version===5?{epoch:payload.epoch,anchorFrom:payload.anchorFrom,cursor:payload.progress.cursor,prefixRevision:payload.prefixRevision,...(result.payload.version===6&&result.payload.scope?{scope:result.payload.scope}:{})}:{epoch:payload.epoch,anchorFrom:payload.anchorFrom,cursor:payload.progress.cursor,ordinal:payload.progress.ordinal};
    if(view!==group.live&&payload.state==='ready')view.done=true;
    for(const demand of group.historyDemands.values())this.command(demand);
   }catch(error){
-   if(controller.signal.aborted||this.dead){this.metrics.cancelled++;return;}group.failures++;
-   const hard=error instanceof HistoryResponseFailure&&!error.retryable;if(view===group.live)group.hard=hard;else if(hard)view.done=true;
-   this.status(group,{state:this.hasData(group)?'stale':'failed',message:hard?'Execution candle history is unavailable or invalid; use Retry after checking the source':'Execution candle connection interrupted; reconciling the source cursor',lastUpdate:group.status.lastUpdate});
+   if(controller.signal.aborted||this.dead){this.metrics.cancelled++;return;}
+   const hard=error instanceof HistoryResponseFailure&&!error.retryable;if(view===group.live){group.failures++;group.hard=hard;this.status(group,{state:this.hasData(group)?'stale':'failed',message:hard?'Execution candle history is unavailable or invalid; use Retry after checking the source':'Execution candle connection interrupted; reconciling the source cursor',lastUpdate:group.status.lastUpdate});}else{view.failures=(view.failures??0)+1;view.retryAt=this.now()+Math.min(15000,500*2**Math.min(view.failures,5));if(hard)view.done=true;this.historyStatus(group,view,'unavailable',0,!hard);}
   }finally{
    if(group.abort===controller)group.abort=undefined;if(group.active===view)group.active=undefined;group.busy=false;
    this.schedule(group,group.failures?Math.min(15000,500*2**Math.min(group.failures,5)):500);
   }
  }
  private apply(group:Group,response:ExecutionAggregationResponse|CertifiedAggregationResponse,live:boolean,range?:ExecutionRangeContext){
-  if(response.state==='unavailable'){if(live)group.hard=true;this.status(group,{...group.status,state:this.hasData(group)?'stale':'failed',message:'Execution aggregation unavailable; use Retry'});return;}
+  response=executionRangeResponse(response,range);
+  if(response.state==='unavailable'){if(!live)return;group.hard=true;this.status(group,{...group.status,state:this.hasData(group)?'stale':'failed',message:'Execution aggregation unavailable; use Retry'});return;}
   const reset=group.identity!==undefined&&group.identity!==response.identity;
   if(reset){group.presentation.clear();group.pages.clear();group.capacityLimited=false;group.earliestExecution=undefined;group.earliestOrdinal=undefined;group.data.clear();group.signatures.clear();group.status={...group.status,lastUpdate:0};group.live.after=undefined;for(const view of group.views.values()){view.after=undefined;view.done=false;view.revision++;}}
   group.identity=response.identity;

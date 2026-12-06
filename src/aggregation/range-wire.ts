@@ -1,3 +1,5 @@
+/** Reserved request selector for the incumbent canonical history reader. */
+export const CANONICAL_HISTORY_ORIGIN='canonical';
 /** Local counters align retained source runs; they are never canonical ordinals. */
 export interface AggregationOriginPosition {firstExecution:string;ordinal:number}
 import type {CertifiedAggregationAfter,CertifiedAggregationPending,CertifiedAggregationResponse} from './certified-wire';

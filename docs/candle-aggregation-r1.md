@@ -1048,3 +1048,53 @@ off-component price identity performs no selected-chart snapshot, while removing
 the last selected profile clears its renderer without deleting unrelated cached
 profiles. These are local dev fixture checks; staging deployment and the unchanged
 genuine-live acceptance gate remain outstanding.
+
+V6 canonical-prefix pagination now uses the reserved request selector
+`originId=canonical` with an exclusive `beforeFirstExecution` and matching
+`historyDomain`. The incumbent job translates that cursor using its retained
+ordinal manifest, then projects bounded canonical candles into the existing
+financial v5 frame. A canonical history frame may carry the verified live
+catalogue for context, but may not be accepted as a live acknowledgement. The
+worker keeps its active catalogue and live cursor independent of that historical
+frame, including when canonical replay has progressed beyond the live task.
+Origin pagination selects by the actually retained first execution, so pruning a
+certified tail cannot make the earlier canonical archive unreachable.
+
+Historical canonical and certified-origin pages return closed candles only.
+An unfinished replay candle remains on its live producer; historical progress
+stays loading until the requested prefix is closed, without requiring replay to
+reach the current market head. Financial coverage remains explicitly incomplete.
+Already suspended forming observations are filtered before candle, footprint,
+Trade Size and CVD projection; a verified closed observation of the same identity
+is still accepted. Historical transport errors have their own bounded retry
+schedule and do not mark the live price stream stale or acknowledge its cursor.
+The primary chart footer reports loading, unavailable or exhausted earlier data.
+Neither historical patches nor other aggregate receipts refresh a source heartbeat
+from receipt time: the panel and feed observer use the worker's explicit status.
+
+Drawing projection now runs after the native axis receives snapshots and new
+candle keys. This matters when UTC timestamps tie or a future logical drawing
+offset resolves to a newly arrived execution key. Source identities and canonical
+drawing documents remain authoritative; no inferred execution IDs or synthetic
+elapsed time are persisted for those offsets.
+
+The server regression replays an explicit 14,001-record fixture, pages more than
+500 earlier candles from retained canonical segments, reconciles source counts,
+volume and cumulative delta, and proves that paging does not read raw trades,
+extend the build horizon or alter the live catalogue. It also proves a requested
+prefix can be ready while canonical replay is still incomplete. These remain
+local deterministic checks, not real-venue or staging performance evidence.
+Custom-time/ordinal-v4 history residency, per-indicator historical error UI,
+disconnected-history navigation controls, the complete worker-v6 fixture path,
+genuine staging acceptance and the performance matrix still require their R1
+completion checks. No staging deployment or flag change was made here.
+
+Validation for canonical-prefix routing and axis-ordered drawing projection:
+84 focused frontend tests in 13 files, all 151 backend aggregation tests, and
+frontend/backend typecheck/build pass. Six fixture browser scenarios pass. The
+panel scenario validates a decoded canonical page, separate earlier-history
+messages, unchanged source status, recovery of saved drawing anchors and a future
+logical offset moving to the actual new execution key without changing its saved
+document. Full worker-v6 transport and genuine staging acceptance are still not
+proved by these callback-driven renderer checks. Historical retry/navigation
+controls remain part of the outstanding history UI work.

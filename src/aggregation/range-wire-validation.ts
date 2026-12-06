@@ -1,6 +1,7 @@
 import {aggregationKey} from './spec';
 import {EXECUTION_AGGREGATION_LIMITS} from './wire';
 import {decodeCertifiedResult,type CertifiedAggregationExpected} from './certified-wire-validation';
+import {CANONICAL_HISTORY_ORIGIN} from './range-wire';
 import type {AggregationRangeCatalogue,AggregationRangeScope,RangeAggregationAfter,RangeAggregationResponse} from './range-wire';
 export type RangeAggregationExpected=Omit<CertifiedAggregationExpected,'after'>&{after?:RangeAggregationAfter;originId?:string};
 const hash=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
@@ -33,7 +34,12 @@ export function decodeRangeAggregation(value:unknown,expected:RangeAggregationEx
  const frame=decodeCertifiedResult(v.frame,{...expected,after:sameScope?after:undefined});
  if('kind' in frame){if(scope!==null||v.catalogue!==null)throw Error('Pending range cannot acknowledge a scope');return {...v,frame};}
  if(!scope)throw Error('Financial range requires scope');
- if(scope.kind==='canonical'){if(v.catalogue!==null||frame.origin.kind!=='canonical'||expected.originId!==undefined)throw Error('Invalid canonical range fallback');return {...v,scope,frame};}
+ if(scope.kind==='canonical'){
+  const history=expected.originId===CANONICAL_HISTORY_ORIGIN&&expected.beforeFirstExecution!==undefined&&after===undefined;
+  if(frame.origin.kind!=='canonical'||expected.originId!==undefined&&!history||v.catalogue!==null&&!history||history&&frame.mode!=='snapshot')throw Error('Invalid canonical range fallback');
+  const c=v.catalogue===null?null:catalogue(v.catalogue,frame.source,frame.epoch,frame.anchorFrom,aggregationKey(frame.aggregation));
+  return {...v,catalogue:c,scope,frame};
+ }
  const c=catalogue(v.catalogue,frame.source,frame.epoch,frame.anchorFrom,aggregationKey(frame.aggregation)),origin=c.origins.find(o=>o.id===scope.originId);
  if(scope.incarnation!==c.incarnation||scope.revision!==c.revision||!origin||expected.originId!==undefined&&expected.originId!==origin.id||frame.origin.kind==='canonical'||frame.origin.firstExecution!==origin.firstExecution||frame.progress.cursor!==Number(origin.throughExecution.slice(origin.throughExecution.lastIndexOf(':')+1)))throw Error('Range financial scope binding mismatch');
  return {...v,catalogue:c,scope,frame};

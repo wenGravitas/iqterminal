@@ -1,12 +1,22 @@
+import type {ExecutionAggregationResponse} from '../aggregation/wire';
+import type {CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import type {AggregationRangeCatalogue,AggregationRangeScope,RangeAggregationResponse} from '../aggregation/range-wire';
-export interface ExecutionRangeContext {catalogue:AggregationRangeCatalogue;originId:string}
+export interface ExecutionRangeContext {catalogue:AggregationRangeCatalogue;originId:string|null}
+export interface ExecutionHistoryEvent {type:'aggregation-history';key:string;ids:string[];aggregationDomain:string;beforeFirstExecution:string;state:'loading'|'ready'|'exhausted'|'unavailable';loadedCandles:number;retryable:boolean}
 export interface ExecutionRangeEvent {type:'aggregation-ranges';key:string;ids:string[];aggregationDomain:string;catalogue:AggregationRangeCatalogue|null}
 const sequence=(id:string)=>Number(id.slice(id.lastIndexOf(':')+1));
 export function executionInRange(context:ExecutionRangeContext|undefined,firstExecution:string){
  return executionKeyInRange(context,sequence(firstExecution));
 }
 export function executionKeyInRange(context:ExecutionRangeContext|undefined,key:number){
- if(!context)return true;const index=context.catalogue.origins.findIndex(o=>o.id===context.originId);if(index<0)return false;const first=context.catalogue.origins[index]!,next=context.catalogue.origins[index+1];return key>=sequence(first.firstExecution)&&(!next||key<sequence(next.firstExecution));
+ if(!context||context.originId===null)return true;const index=context.catalogue.origins.findIndex(o=>o.id===context.originId);if(index<0)return false;const first=context.catalogue.origins[index]!,next=context.catalogue.origins[index+1];return key>=sequence(first.firstExecution)&&(!next||key<sequence(next.firstExecution));
+}
+/** A revoked forming observation cannot regain authority through an older page.
+ * Its later verified close remains eligible, with exact original quantities. */
+export function executionRangeResponse(response:ExecutionAggregationResponse|CertifiedAggregationResponse,context?:ExecutionRangeContext):ExecutionAggregationResponse|CertifiedAggregationResponse {
+ if(!context?.catalogue.suspendedFormingIds.length)return response;
+ const suspended=new Set(context.catalogue.suspendedFormingIds),keep=(bar:{id:string;closed:boolean})=>bar.closed||!suspended.has(bar.id);
+ return response.version===5?{...response,candles:response.candles.filter(keep)}:{...response,candles:response.candles.filter(keep)};
 }
 /** Every disconnected cached run starts with an explicit boundary, including
  * when distinct execution ranges happen to share the same UTC timestamp. */
@@ -20,11 +30,12 @@ export function executionRangeBoundaries(catalogue:AggregationRangeCatalogue,pos
 export class ExecutionRanges {
  private identity?:string;private current:AggregationRangeCatalogue|null=null;private retired=new Set<string>();private liveCursor=0;
  get catalogue(){return this.current?structuredClone(this.current):null;}
- context(scope:AggregationRangeScope|null):ExecutionRangeContext|undefined{return scope?.kind==='origin'&&this.current?{catalogue:structuredClone(this.current),originId:scope.originId}:undefined;}
+ context(scope:AggregationRangeScope|null):ExecutionRangeContext|undefined{return scope&&this.current?{catalogue:structuredClone(this.current),originId:scope.kind==='origin'?scope.originId:null}:undefined;}
  accept(response:RangeAggregationResponse,live:boolean):{changed:boolean;reset:boolean}|null {
   const frame=response.frame;if('kind' in frame)return {changed:false,reset:false};
   const reset=this.identity!==undefined&&this.identity!==frame.identity,previous=reset?null:this.current,retired=reset?new Set<string>():this.retired,priorCursor=reset?0:this.liveCursor,next=response.catalogue;
   if(reset&&!live)return null;if(live&&frame.progress.cursor<priorCursor)return null;
+  if(!live&&response.scope?.kind==='canonical'){if(next?.incarnation!==previous?.incarnation)return null;return {changed:false,reset:false};}
   if(next){
    if(retired.has(next.incarnation))return null;
    if(previous?.incarnation===next.incarnation){

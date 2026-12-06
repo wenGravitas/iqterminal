@@ -1,5 +1,5 @@
 import {retainExecutionWindows,type ExecutionRetentionWindow} from '../aggregation/execution-retention';
-import {executionKeyInRange,type ExecutionRangeContext} from './execution-ranges';
+import {executionKeyInRange,executionRangeResponse,type ExecutionRangeContext} from './execution-ranges';
 import type {CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import {executionPosition} from '../aggregation/execution-key';
 import type {ExecutionAggregationResponse} from '../aggregation/wire';
@@ -26,6 +26,7 @@ export class ExecutionSizes {
  }
  get size(){return this.bars.size;}
  apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean,range?:ExecutionRangeContext,windows:readonly ExecutionRetentionWindow[]=[]){
+  response=executionRangeResponse(response,range);
   const reset=this.domain!==response.identity;if(!reset&&this.coordinateFormat!==undefined&&this.coordinateFormat!==response.version)throw Error('Trade Size coordinate contract requires transition');this.coordinateFormat=response.version;
   if(!reset&&response.aggregation.kind==='trend-reversal'){
    const ordinals=new Map([...this.bars.values()].map(bar=>[bar.orderKey??bar.ordinal,bar.id]));
