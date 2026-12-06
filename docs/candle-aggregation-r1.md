@@ -500,3 +500,35 @@ live execution cursor advanced. See
 Source-expiry recovery and native-profile readiness must be resolved before
 claiming staged R1 acceptance; replacing the failed prefix with fabricated
 history or calling this deployed validation would be incorrect.
+
+## Retained source gaps and current-profile recovery
+
+Execution-derived historical paging now retains its original SQL time window
+while advancing the canonical trade-ID cursor. `readFrom` remains a retention
+proof boundary rather than a moving query predicate. A higher ID with an earlier
+in-window timestamp therefore reaches the reducer's ordering guard instead of
+being silently omitted. Continuations require the incumbent execution-ID index
+and retain bounded SQL guards. A regression fixture verifies atomic refusal and
+unchanged financial totals for a nonmonotonic page. The 45-case aggregation suite
+and 19-case native footprint suite passed for this change (`075816b` backend).
+
+The stalled native current footprint path has a separate, explicit re-anchor
+mechanism (`d959fb6` backend; `docs/current-footprint-recovery.md` in the server
+repository). It probes an expired source pin, retains the entire predecessor,
+repairs and proof/generation references as unresolved local evidence, and only
+then checkpoints a new canonical current seed. Ordinary Retry does not reset
+progress. Unknown skipped IDs are not converted into invented timestamp gaps or
+empty candles. The client keeps a correction-coverage warning when live updates
+resume. The operation is disabled by default and requires the native publication
+owner and an explicit private-loopback plan/commit flow. Its v3 checkpoint
+requires compatible API and worker readers; old binaries fail closed.
+
+The final recovery suite passed 64 cases; separate publication/mutation checks
+passed 90 with two local-S3 cases skipped. Compiled intake validation passed 18
+cases and the actual materializer source/bundle passed disk-pause route checks.
+Client status validation passed 49 cases, the frontend build/typecheck passed,
+and two selector/footprint browser fixtures passed. These are local deterministic
+and protocol checks. No new aggregation deployment or staging re-anchor was
+performed. R1 still requires generic TRev unread-gap segment recovery, indexed
+historical pagination, additional source owners and the complete deployed/performance
+acceptance work; this native recovery mechanism does not establish those.

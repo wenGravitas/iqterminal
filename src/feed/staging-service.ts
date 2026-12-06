@@ -1,3 +1,4 @@
+import {unresolvedSourceDiscontinuities} from './source-discontinuities';
 import {historyTaskYieldMode} from './history-task-yield';
 import {pastCandleViewport,snapCandleViewportBoundary} from './candle-viewport';
 import {NativeCandlePresentationCache} from './native-candle-presentation-cache';
@@ -28,6 +29,7 @@ async function readStagingJson(response:Response,label:string){
   return data;
 }
 interface Group {
+  unresolvedSourceCorrections?:boolean;
   executionProof?:ExecutionProof;pendingExecutionAck?:number;
   native?: { readOrder:number;history?:NativeCandleHistory;ready:boolean; error?:string; retryAt:number; failures:number; sequence:number; receivedAt?:number; sourceState?:string; versions:Map<number,{sequence:number;revision:number}> };
   preparedTimes:Set<number>;views:Map<string,View>;
@@ -394,6 +396,7 @@ export class StagingFeedService {
       } else {
         const source = footprintSource(marketOf(g.series));
         if (data.version !== 1 || data.source !== source || !Array.isArray(data.bars) || data.bars.length > 300 || !data.bars.every((bar: unknown) => validBackendBar(bar, marketOf(g.series))) || !Number.isSafeInteger(data.watermark) || !data.coverage || !Number.isFinite(data.tickSize)) throw new Error('Invalid staging footprint contract');
+        g.unresolvedSourceCorrections=unresolvedSourceDiscontinuities(data.sourceDiscontinuities,source);
         const bootstrapBars = data.bars as FootprintBar[];
         g.bars = boundedFootprintHistory([...bootstrapBars, ...g.bars.filter(bar => g.preparedTimes.has(bar.time))]); g.cursor = data.cursor ?? data.watermark; g.from = data.coverage?.from ?? from;
         g.liveSummaryVersions.clear(); g.quoteAvailable.clear();
@@ -563,7 +566,8 @@ export class StagingFeedService {
   }
   private historyMessage(g: Group, message: string) {
     const current=message.split(' · older history incomplete:')[0]!.split(' · loading older history (')[0]!;
-    return current + (g.historyError ? ` · older history incomplete: ${g.historyError} · Retry available` : g.historyBusy ? ` · loading older history (${g.bars.length} bars)` : '');
+    const qualified=current+(g.unresolvedSourceCorrections&&!current.includes('earlier correction coverage unresolved')?' · earlier correction coverage unresolved':'');
+    return qualified + (g.historyError ? ` · older history incomplete: ${g.historyError} · Retry available` : g.historyBusy ? ` · loading older history (${g.bars.length} bars)` : '');
   }
   /** Load complete, disjoint older bars at one durable watermark; live bars always win. */
   private async loadOlder(g: Group) {

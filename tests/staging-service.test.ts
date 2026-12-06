@@ -657,3 +657,8 @@ for(const finishedBeforeJoin of [false,true])test(`native restore handoff retain
   service.command({type:'unsubscribe',id:'panel'});expect(service.diagnostics()).toMatchObject({groups:0,subscriptions:0});expect(sockets[0].closed).toBe(true);
  }finally{service.dispose();}
 });
+test('recovered current data retains a visible unresolved correction warning across live updates',async()=>{
+ const sourceDiscontinuities=[{version:1,id:'a'.repeat(64),source:'binance-usdm-aggtrade',unresolved:true,independentlyImported:false,observedAtMs:899000,skippedIds:{after:1,through:9},previousWindow:{from:60000,to:120000},replacement:{from:900000,to:900001,cursor:9,watermark:10}}],bootstrap={...response(),bars:[{...bar,time:900}],coverage:{confirmedFrom:900000,confirmedTo:900001,gaps:[]},sourceDiscontinuities};
+ const {service,events,sockets,ack}=await setup(bootstrap);
+ try{const first:any=events.find(e=>e.type==='footprint-snapshot');expect(first.status.message).toContain('earlier correction coverage unresolved');const live=packet(10,[11]);live.executions[0]!.timeMs=900001;live.coverage=bootstrap.coverage;sockets[0]!.receive(live);ack();expect((events.at(-1) as any).status.message).toContain('earlier correction coverage unresolved');expect((events.at(-1) as any).status.state).toBe('live');}finally{service.dispose();}
+});
