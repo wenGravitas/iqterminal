@@ -13,7 +13,7 @@ test('R2 chart attachment restores the saved Volume/SMA composition with fresh l
   await addIndicator(chart, 'Volume');
   await chart.locator('.active-indicator[data-definition-id="script:builtin.volume-histogram"]')
     .getByRole('button', { name: 'Add moving average to Volume', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Add moving average', exact: true }).getByRole('button', { name: 'Add SMA', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Add moving average', exact: true }).getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(() => [...(window as any).__terminal.panels.values()][0].compositionApis.size)).toBe(1);
   await page.evaluate(() => {
     const panel = [...(window as any).__terminal.panels.values()][0];

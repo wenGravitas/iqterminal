@@ -20,6 +20,12 @@ export interface JournalBridgeHost {
   enableMarkers(): void; changeSettings(settings: Record<string, unknown>): void; visible(): boolean; active(): boolean;
 }
 
+/** Journal records require integer epoch milliseconds, including native
+ * whitespace clicks whose chart-axis coordinate may be fractional. */
+export function journalTimeAnchor(time:number|null,resolve:(coordinate:number)=>number|null):number|undefined {
+  const actual=time===null?null:resolve(time);return actual===null||!Number.isFinite(actual)?undefined:Math.round(actual);
+}
+
 type CameraAction = 'copy' | 'add' | 'download';
 const ACTIONS: readonly { action: CameraAction; label: string }[] = [
   { action: 'copy', label: 'Copy chart image' },
@@ -58,10 +64,10 @@ export class JournalChartBridge {
     this.menu.hidden = true;
     document.body.append(this.menu);
     this.release = host.actions ? host.actions.register(event => {
-      const anchor = event.time === null ? undefined : Math.round(event.time * 1000);
+      const anchor = journalTimeAnchor(event.time,time=>host.engine.actualTimeAtAxis(time));
       return ACTIONS.map(item => ({ label: item.label, run: () => { this.anchor = anchor; if (item.action === 'add') void this.addToJournal(); else if (item.action === 'copy') void this.copyImage(); else void this.downloadImage(); } }));
     }) : host.engine.chart.on('contextmenu', event => {
-      this.anchor = event.time === null ? undefined : Math.round(event.time * 1000);
+      this.anchor = journalTimeAnchor(event.time,time=>host.engine.actualTimeAtAxis(time));
       if (event.target.kind === 'drawing') return;
       event.preventDefault();
       const box = host.chartRoot.getBoundingClientRect();
@@ -107,7 +113,11 @@ export class JournalChartBridge {
 
     this.markers = new JournalMarkers(host.engine.chart, host.chartRoot, host.scheduler, controller.repository,
       () => canonicalMarket(host.config()), () => fixedTimeDuration(seriesAggregation(host.config())),
-      (id, entryAt, attachmentId) => controller.openEntry(id, entryAt, attachmentId),open=>{const spec=seriesAggregation(host.config());return spec.kind==='time'?timeBucket(spec,Math.floor(open*1000)).to/1000:null;});
+      (id, entryAt, attachmentId) => controller.openEntry(id, entryAt, attachmentId),open=>{const spec=seriesAggregation(host.config());return spec.kind==='time'?timeBucket(spec,Math.floor(open*1000)).to/1000:null;},{
+        enabled:()=>seriesAggregation(host.config()).kind==='trend-reversal',
+        visibleRange:()=>{const range=host.engine.visibleTimeRange();return range?{from:range.from*1000,to:range.to*1000}:null;},
+        coordinate:time=>{const x=host.engine.coordinateAtActualTime(time),plot=host.engine.chart.plotRect(host.engine.chart.primaryPaneIndex());return x!==null&&plot?x-plot.left:null;},
+      });
     this.configure();
   }
 
@@ -146,7 +156,7 @@ export class JournalChartBridge {
     return this.controller.downloadChartImage(this.port());
   }
 
-  setContextAnchor(event: ContextMenuEvent) { this.anchor = event.time === null ? undefined : Math.round(event.time * 1000); }
+  setContextAnchor(event: ContextMenuEvent) { this.anchor = journalTimeAnchor(event.time,time=>this.host.engine.actualTimeAtAxis(time)); }
 
   appendContextActions(menu: HTMLElement) {
     for (const { label, action } of ACTIONS) {

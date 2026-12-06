@@ -5,7 +5,7 @@ interface Audit {semantics:readonly IndicatorTimeSemantics[];customTime:boolean;
  * promise that a venue has the underlying observations or history. */
 export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
  'native.trade-size':{semantics:['trade','candle'],customTime:false,note:'Trade-size projection still uses fixed native candle windows.'},
- 'native.chart-journal':{semantics:['timestamp'],customTime:true,note:'Journal timestamps retain their actual event times.'},
+ 'native.chart-journal':{semantics:['timestamp'],customTime:true,event:true,note:'Journal timestamps retain their actual event times.'},
  'native.liquidation-map':{semantics:['timestamp'],customTime:false,note:'Exposure time windows require an aggregation-aware renderer adapter.'},
  'native.liquidations':{semantics:['trade','timestamp'],customTime:false,note:'Liquidation histogram windows still use fixed native intervals.'},
  'native.multi-venue-cvd':{semantics:['trade','session'],customTime:false,note:'CVD resets retain real sessions; chart-window projection needs an aggregation adapter.'},

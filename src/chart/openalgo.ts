@@ -1306,6 +1306,12 @@ export class OpenAlgoCandleChart {
   zoom(factor: number) { this.chart.timeScale.setBarSpacing(this.chart.timeScale.barSpacing * factor); }
 
   latestCandle() {return this.latestBar&&this.candleDomain.kind==='event'?this.barAtAxisCoordinate(this.latestBar.time):this.latestBar;}
+  /** Public consumers receive actual epoch milliseconds, never event ordinals. */
+  actualTimeAtAxis(coordinate:number):number|null {return this.candleDomain.realTime(coordinate);}
+  coordinateAtActualTime(timeMs:number):number|null {
+    const coordinate=this.candleDomain.atTime(timeMs);if(coordinate===null)return null;
+    const x=this.chart.timeToCoordinate(coordinate);return Number.isFinite(x)?x:null;
+  }
   barAtAxisCoordinate(coordinate:number):Bar|null {const candle=this.candleDomain.at(coordinate);return candle?toBar(candle):null;}
   setExecutionCandleDomain(identity:string){if(identity===this.executionDomain)return false;const changed=Boolean(this.executionDomain);this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed){this.pendingView=null;this.candleDomain.clear();}return changed;}
   /** Only renderer-owned copies carry private event coordinates in `time`. */

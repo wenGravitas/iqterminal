@@ -6,6 +6,8 @@ import { canonicalMarket, publicCaptureCopy, type ChartSnapshot, type LayerCover
 
 export interface SnapshotInput {
   display: { timezone: string; theme: string; currency: unknown }; candleState: { count: number; firstTime: number | null; last: unknown };
+  /** Actual UTC milliseconds from the aggregation-aware renderer. Null means no observed range. */
+  visibleTimeRange?:{from:number;to:number}|null;
   config: PanelConfig; chart: Chart; drawings: DrawingController; objectTree: IQObjectTreeCatalog;
   paneForInstance(id: string): number; layers: LayerCoverage[]; dataAsOf: number | null;
 }
@@ -21,7 +23,8 @@ export function freezeSnapshot(input: SnapshotInput, capturedAt: number): ChartS
   const state = chart.getState() as unknown as Record<string, unknown>;
   const { alerts: _alerts, ...nativeState } = state;
   const range = chart.getVisibleLogicalRange();
-  const from = range ? chart.dataLayer.indexToTimeFloat(range.from) * 1000 : NaN, to = range ? chart.dataLayer.indexToTimeFloat(range.to) * 1000 : NaN;
+  const actual=input.visibleTimeRange;
+  const from = actual!==undefined?actual?.from??NaN:range?chart.dataLayer.indexToTimeFloat(range.from)*1000:NaN, to = actual!==undefined?actual?.to??NaN:range?chart.dataLayer.indexToTimeFloat(range.to)*1000:NaN;
   return publicCaptureCopy({ version: 1, app: 'iqterminal/0.1.0', engine: engineVersion(), capturedAt, market: canonicalMarket(config), config: savedConfig,
     nativeState, display: input.display, candleState: input.candleState, panes, drawings: input.drawings.toJSON() as unknown as Record<string, unknown>, objectTree: input.objectTree as unknown as Record<string, unknown>,
     visibleRange: Number.isFinite(from) && Number.isFinite(to) ? { from: Math.round(from), to: Math.round(to) } : null, dataAsOf: input.dataAsOf, layers: input.layers,

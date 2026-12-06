@@ -6,6 +6,11 @@ import { journalMarkerSettings, type JournalMarkerSettings } from './indicator';
 import type { JournalRepository } from './repository';
 
 export interface MarkerCluster { x: number; links: JournalChartLink[] }
+export interface JournalEventProjection {
+  enabled():boolean;
+  visibleRange():{from:number;to:number}|null; // actual UTC milliseconds
+  coordinate(timeMs:number):number|null; // local plot pixels; null outside observed candles
+}
 function anchorOf(link: JournalChartLink) { return link.attachment.chartCapture?.marketTime; }
 
 /** Cluster attachment links by pixels while retaining every entry/attachment target. */
@@ -76,7 +81,7 @@ export class JournalMarkers implements Drawable {
   setSettings(settings: JournalMarkerSettings) { this.settings = settings; }
 
   constructor(private chart: Chart, chartRoot: HTMLElement, private scheduler: Scheduler, private repository: JournalRepository,
-    private market: () => JournalMarket, private stepMs: () => number | null, private open: (id: string, entryAt: number, attachmentId: string) => void,private candleEnd?:(openSeconds:number)=>number|null) {
+    private market: () => JournalMarket, private stepMs: () => number | null, private open: (id: string, entryAt: number, attachmentId: string) => void,private candleEnd?:(openSeconds:number)=>number|null,private eventProjection?:JournalEventProjection) {
     this.element.className = 'journal-marker-lane'; this.element.setAttribute('aria-label', 'Journal chart attachments'); this.element.hidden = true; chartRoot.append(this.element);
     this.preview.className = 'journal-marker-preview'; this.preview.hidden = true; this.preview.setAttribute('aria-label', 'Journal marker preview'); document.body.append(this.preview);
     const invalidate = () => { if (!this.dead && this.visible) { this.scheduler.invalidate(this); this.scheduleQuery(); } };
@@ -135,7 +140,9 @@ export class JournalMarkers implements Drawable {
   private async query() {
     const range = this.chart.getVisibleLogicalRange(), data = this.chart.dataLayer;
     if (!this.visible || !range || !data.length) return;
-    const from = data.indexToTimeFloat(range.from) * 1000, to = data.indexToTimeFloat(range.to) * 1000;
+    const event=this.eventProjection?.enabled(),actual=event?this.eventProjection!.visibleRange():undefined;
+    if(event&&!actual)return;
+    const from = actual?actual.from:data.indexToTimeFloat(range.from)*1000, to = actual?actual.to:data.indexToTimeFloat(range.to)*1000;
     if (!Number.isFinite(from) || !Number.isFinite(to)) return;
     const margin = Math.max(60_000, (to - from) * .1), quantum = this.stepMs() ?? 60_000;
     const start = Math.max(0, Math.floor((from - margin) / quantum) * quantum), end = Math.ceil((to + margin) / quantum) * quantum;
@@ -163,6 +170,7 @@ export class JournalMarkers implements Drawable {
     this.element.style.top = `${plot.top + 4}px`;
     this.element.style.width = `${plot.width}px`;
     const clusters = clusterMarkers(this.links, time => {
+      if(this.eventProjection?.enabled())return this.eventProjection.coordinate(time);
       const index = coveredMarkerIndex(time, this.chart.dataLayer, this.stepMs(),this.candleEnd);
       return index === null ? null : this.chart.timeScale.indexToX(index);
     }, plot.width, this.settings.clusterDistance);

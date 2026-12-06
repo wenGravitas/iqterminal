@@ -6187,7 +6187,8 @@ export class CandlePanel implements IContentRenderer {
   private journalSnapshotInput() {
     if (!this.engine) throw new Error('Chart is not ready');
     const layers = snapshotLayers(this.selection, this.candles, this.diagnostics());
-    return { display: { timezone: getDisplayTimezone(), theme: currentTheme(), currency: getCurrencyPreference() }, candleState: { count: this.candles.length, firstTime: this.candles[0]?.t ?? null, last: this.candles.at(-1) ?? null }, config: this.selection, chart: this.engine.chart, drawings: this.engine.drawings, objectTree: this.objectTreeCatalog,
+    const visible=this.engine.visibleTimeRange(),visibleTimeRange=visible?{from:visible.from*1000,to:visible.to*1000}:null;
+    return { display: { timezone: getDisplayTimezone(), theme: currentTheme(), currency: getCurrencyPreference() }, candleState: { count: this.candles.length, firstTime: this.candles[0]?.t ?? null, last: this.candles.at(-1) ?? null }, config: this.selection, visibleTimeRange, chart: this.engine.chart, drawings: this.engine.drawings, objectTree: this.objectTreeCatalog,
       paneForInstance: (id: string) => { const instance = this.selection.indicators.find(item => item.instanceId === id); return instance ? this.indicatorPaneIndex(instance) : -1; },
       layers, dataAsOf: layers[0]?.dataAsOf ?? null };
   }
