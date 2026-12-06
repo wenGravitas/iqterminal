@@ -16,3 +16,29 @@ patch includes that whole line despite changing one expression.
 
 Regression: `tests/browser/price-scale-drag.spec.ts` checks continuous scaling
 across the pane boundary, outside the chart, and stopping on release.
+
+The drawing ESM tier also exposes `DrawingController.remapDrawingCoordinates`
+for the candle aggregation adapter. It stages a detached copy of each live and
+undo/redo drawing, maps only time coordinates and host metadata, and installs
+all documents only after validation. IDs, prices, pressure, viewport geometry,
+groups, policies, history step objects and external callbacks remain owned by
+the native controller. Tool editing constraints are not reapplied during a
+coordinate-domain change. Native pending host patches are materialized into
+historical snapshots before projection; no forced-update rebase replaces old
+movement geometry with the current points.
+
+Active drawing/study-anchor drags and temporary placement, measure, eraser and
+linked-preview overlays are cancelled before this document transaction. A
+rejected mapping restores the cancelled model to native layers and published
+chart drawing state. One successful `drawing:change` notification carries
+`remapped: true`; it creates no undo step. External study-anchor callbacks are
+opaque and cannot be transformed by this API.
+
+Regression: `tests/drawing-coordinate-history.test.ts` exercises the actual
+native controller with a chart-host harness, including history-only deleted
+drawings, readonly host patches, staging refusal, price/pressure preservation,
+collapsed destination coordinates and cancelled-preview cleanup. The browser
+case `tests/browser/execution-aggregation-drawing-history.spec.ts` separately
+checks native rendered coordinate conversion and toolbar undo/redo on an
+explicit event-candle fixture. This API is the dependency boundary; the host's
+canonical identity/time serialization is integrated separately.
