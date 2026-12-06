@@ -1211,3 +1211,72 @@ and custom-time residency). The genuine staging scenario is explicitly skipped
 in this local run. A fresh read of the staging perpetual worker still advertises
 wire versions 4 and 5 on the earlier b26a1d7 image; version 6 has not been deployed
 or accepted by these tests.
+
+### Scoped staging rollout
+
+Backend revision 35adaed2ea4713acaefbb489017f083138c9b0d8 was built from a
+SHA-256-verified immutable archive outside the dirty staging checkout. Only the
+perpetual and spot footprint materializers were replaced. Both advertise wire
+versions 4, 5 and 6 through the existing gateway. Source epochs, commands, mounts,
+384 MiB memory and half-CPU limits are preserved. Exact container identity,
+start-time and restart-count checks verified 48 protected containers unchanged.
+Native checkpoint backups were captured without restoring or resetting jobs.
+The sanitized receipt is `artifacts/candle-aggregation-r1/staging-scoped-rollout.json`.
+
+The genuine browser scenario creates the first Binance chart if the workspace is
+empty and requires version-6 responses. Its native-live, source
+advance and 90-second footprint catch-up gates remain unchanged. Initial attempts
+revealed failed chart construction and a stale dependency in the long-running local
+staging Vite process (`setTimeFilter` absent). The local process was refreshed
+with its environment preserved after verifying the shared dev checkout. These
+setup failures are not evidence of successful source freshness. Genuine browser
+acceptance remains pending until the gated run completes.
+
+With the dependency refreshed, native startup succeeds and the genuine scoped
+run reaches TRev. It then fails the unchanged 90-second first-data gate: the
+worker returns HTTP 503, `Certified segment publication discontinuity`. This is
+recorded in `staging-scoped-first-data-failure.json`; it is not acceptance.
+Investigation reproduced the same failure when a volatile candidate evicts more
+closed bars than its in-memory tail can retain before promotion. The backend fix
+is under validation and has not yet replaced the first scoped staging image.
+
+The volatile candidate-prefix fix passed all 154 backend aggregation tests,
+contract sync, typecheck and build, and is now deployed as backend revision
+56b6a017478bc87b93fdabf34df52d79837eef2f. Both scoped workers preserve the original
+source epochs and resource limits; the 48 protected containers remain unchanged.
+`staging-candidate-prefix-rollout.json` records this second isolated rollout.
+The genuine browser gates are being rerun without relaxing the live requirements.
+
+The candidate-prefix fix clears the range publication failure. The next genuine
+run passes native live startup, TRev first data and subsequent source advance, but
+fails footprint loading. A direct diagnostic receives 500 scoped price candles
+with HTTP 200 and an HTTP 503 profile response, `Aggregation execution coverage
+is incomplete`. The profile lookup incorrectly excludes the healthy certified
+owner because its independent canonical prefix has expired. That geometry-reuse
+fix is under backend validation; the live footprint catch-up gate is still open.
+
+### Genuine scoped browser gate passed; R1 remains open
+
+Backend 20c10ddc5078aac0e299e758d7fc93f044937f30 is deployed to both scoped workers.
+The unchanged genuine browser gates now pass on the ARM64 development client:
+native live data in 4,472 ms, TRev first data in 2,514 ms after selection, subsequent
+source advance by 5,745 ms, 300 footprint observations and a live final source
+status. The browser run completes in 16.2 seconds with no page errors, using
+version 6. Actual retained state includes two origins and one pending gap; all
+300 footprint canonical ordinals/CVD prefixes remain unknown. This is a real
+source/browser gate, not independent raw financial reconciliation, deployed-client
+acceptance or the complete performance matrix. The screenshot and
+`staging-certified-browser.json` record the result.
+
+A new, previously uncached Trade Size classification still returns HTTP 503 after
+the shared canonical warm prefix has expired. The classification cannot be
+reconstructed from price aggregates. Narrow architecture review recommends an
+explicit persisted job descriptor separating the stable semantic anchor/options
+from canonical replay availability, allowing the existing certified detail task
+to classify genuine retained trades under the same domain. Existing v6 identities,
+archives and sidecars must migrate without disposable-cache deletion. This fix
+and earlier retained-raw certification remain required R1 work, not R2 deferrals.
+Earlier closed persisted prefixes should also remain pageable when a later
+canonical replay fails. Cross-venue benchmarks, full independent TRev financial
+verification, remaining indicator/history integration and final documentation
+still require their completion checks.

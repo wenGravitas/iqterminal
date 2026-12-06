@@ -1,0 +1,18 @@
+{
+  "evidence": "Genuine new-classification probe; not acceptance",
+  "backendRevision": "20c10ddc5078aac0e299e758d7fc93f044937f30",
+  "request": {
+    "market": "perpetual",
+    "wireVersion": "6",
+    "detail": "trade-size",
+    "rowPrice": "0.1",
+    "tradeSizeBoundaries": "12345,23456,34567,45678,56789,67890",
+    "from": "1796578607917",
+    "to": "1796579512917",
+    "spec": "{\"version\": 1, \"kind\": \"trend-reversal\", \"continuation\": \"12\", \"reversal\": \"8\", \"distanceUnit\": \"ticks\"}"
+  },
+  "status": 503,
+  "error": "Aggregation execution coverage is incomplete",
+  "frameIdentity": null,
+  "state": null
+}

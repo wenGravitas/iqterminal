@@ -1,11 +1,26 @@
 {
   "evidence": "Local development client on ARM64 with deployed staging backend and canonical Binance trades; not independent raw reconciliation or complete benchmark acceptance",
-  "clientSourceRevision": "51bd252dac53246a6f2747dcdaacd790df6d5d92",
+  "clientSourceRevision": "0d3f4658c4df0e17a101ed6becdad0c758c3a671",
   "platform": "arm64",
   "renderer": "canvas2d",
-  "nativeReadyMs": 26790,
-  "firstDataMs": 3535,
-  "liveAdvanceMs": 5457,
+  "nativeReadyMs": 4472,
+  "firstDataMs": 2514,
+  "liveAdvanceMs": 5745,
+  "catchupSamples": [
+    {
+      "at": 1796579483039,
+      "status": {
+        "state": "live",
+        "lastUpdate": 1796579479610,
+        "message": "Preparing execution candles · 10,119 trades processed",
+        "executionHistory": {
+          "capacityLimited": false,
+          "retainedBars": 1021
+        }
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3603626652"
+    }
+  ],
   "result": {
     "fixture": false,
     "selected": {
@@ -16,39 +31,46 @@
       "distanceUnit": "ticks"
     },
     "status": {
-      "state": "stale",
-      "lastUpdate": 1796560152581,
-      "message": "Preparing execution candles \u00b7 13,690 trades processed"
+      "state": "live",
+      "lastUpdate": 1796579479610,
+      "message": "Preparing execution candles · 10,119 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 1021
+      }
     },
-    "candles": 983,
+    "candles": 1021,
     "footprintBars": 300,
-    "firstKey": 3601398284,
-    "lastKey": 3601400363,
-    "lastExecution": "binance:perpetual:BTCUSDT:agg:3601400363",
+    "firstKey": 3603623659,
+    "lastKey": 3603626652,
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3603626652",
     "unknownOrdinals": 300,
     "unknownCvd": 300,
     "footprintStats": 6,
+    "rangeRevision": 137,
+    "rangeOrigins": 2,
+    "rangeGaps": 1,
     "executionAggregation": {
       "groups": 2,
       "clients": 2,
       "failedSubscriptions": 0,
       "inactive": 0,
-      "bars": 1283,
+      "bars": 1321,
       "vwapGroups": 0,
       "sizeGroups": 0,
       "footprintGroups": 1,
-      "footprintCells": 687,
-      "requests": 5,
-      "bytes": 1546372,
-      "snapshots": 1,
-      "patches": 2,
-      "candleUpdates": 985,
+      "footprintCells": 694,
+      "requests": 6,
+      "bytes": 1581366,
+      "snapshots": 2,
+      "patches": 1,
+      "candleUpdates": 1023,
       "refused": 0,
       "cancelled": 0,
-      "validationMs": 797.8999999947846,
-      "maxValidationMs": 233.39999999850988,
-      "applyMs": 82.59999999776483,
-      "maxApplyMs": 32.79999999701977
+      "validationMs": 252.2000000104308,
+      "maxValidationMs": 104.5,
+      "applyMs": 51.099999994039536,
+      "maxApplyMs": 27.69999999552965
     },
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
   },
@@ -56,28 +78,39 @@
     {
       "status": 200,
       "detail": "candles",
-      "wireVersion": "5",
-      "elapsedMs": 31406
+      "wireVersion": "6",
+      "elapsedMs": 7382
     },
     {
       "status": 200,
       "detail": "candles",
-      "wireVersion": "5",
-      "elapsedMs": 33403
+      "wireVersion": "6",
+      "elapsedMs": 8472
     },
     {
       "status": 200,
       "detail": "candles",
-      "wireVersion": "5",
-      "elapsedMs": 34390
+      "wireVersion": "6",
+      "elapsedMs": 10664
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 12533
     },
     {
       "status": 200,
       "detail": "footprint",
-      "wireVersion": "5",
-      "elapsedMs": 35620
+      "wireVersion": "6",
+      "elapsedMs": 12804
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 13259
     }
   ],
-  "errors": [],
-  "acceptance": "Data delivery and rendering only; final status stale, live catch-up gate not yet passed"
+  "errors": []
 }

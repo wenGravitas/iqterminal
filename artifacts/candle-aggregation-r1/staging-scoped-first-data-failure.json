@@ -1,0 +1,16 @@
+{
+  "evidence": "Actual scoped staging response after failed first-data gate; not acceptance",
+  "request": {
+    "market": "perpetual",
+    "wireVersion": "6",
+    "detail": "candles",
+    "rowPrice": "0.1",
+    "from": "1796576900364",
+    "to": "1796577805364",
+    "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"12\",\"reversal\":\"8\",\"distanceUnit\":\"ticks\"}"
+  },
+  "status": 503,
+  "response": {
+    "error": "Certified segment publication discontinuity"
+  }
+}

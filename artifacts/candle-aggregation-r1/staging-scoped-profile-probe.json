@@ -1,0 +1,38 @@
+{
+  "evidence": "Actual staging diagnostic after footprint gate failure; not acceptance",
+  "backendRevision": "56b6a017478bc87b93fdabf34df52d79837eef2f",
+  "responses": [
+    {
+      "detail": "candles",
+      "status": 200,
+      "error": null,
+      "scope": {
+        "kind": "origin",
+        "incarnation": "39c55e79cd1acf0babd0f7ca141418714eb780848ed2c8a1f237107349cae003",
+        "originId": "892bfe0f00d7101c4c737b5dd2fcc4693fc540e15b0d0109f549797561c81279",
+        "revision": 132
+      },
+      "identity": "[\"execution-aggregation:4\",\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"binance:perpetual:BTCUSDT\",\"agg:1:trev:ticks:12:8\",\"0.1\",1795955327766]",
+      "anchor": 1795955327766,
+      "geometry": {
+        "tickSize": "0.1",
+        "rowPrice": "0.1"
+      },
+      "state": "building",
+      "candles": 500,
+      "cells": 0
+    },
+    {
+      "detail": "footprint",
+      "status": 503,
+      "error": "Aggregation execution coverage is incomplete",
+      "scope": null,
+      "identity": null,
+      "anchor": null,
+      "geometry": null,
+      "state": null,
+      "candles": 0,
+      "cells": 0
+    }
+  ]
+}

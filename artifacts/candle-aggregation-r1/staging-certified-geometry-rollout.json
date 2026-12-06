@@ -1,0 +1,80 @@
+{
+  "evidence": "Actual isolated certified-geometry fix rollout; not browser or performance acceptance",
+  "backendRevision": "20c10ddc5078aac0e299e758d7fc93f044937f30",
+  "sourceArchiveSha256": "ab9da97641bffdb9bb7e0f7c956a27e6a099032c6a1f1007e1ad77dd7d0e08b0",
+  "protectedContainersVerifiedUnchanged": 48,
+  "targets": [
+    {
+      "name": "iqterminal-footprint-materializer",
+      "id": "26e648941a7b947b5759eee07f38bdf4f697cf285dbfc5181ec66914ca8285dc",
+      "started": "2026-12-06T17:49:43.789787873Z",
+      "restarts": 0,
+      "imageId": "sha256:2138df03cc7194233227f3599a6d27378b4156e6c5b1836aa5a6e1a762f71674",
+      "capability": {
+        "version": 1,
+        "reducerVersion": 4,
+        "enabled": true,
+        "wireVersions": [
+          4,
+          5,
+          6
+        ],
+        "source": "binance:perpetual:BTCUSDT",
+        "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+        "tickSize": "0.1",
+        "kinds": [
+          "time",
+          "trend-reversal"
+        ],
+        "coverage": {
+          "from": 1795974558027,
+          "through": 1796579385967,
+          "gaps": 0
+        },
+        "limits": {
+          "requestWindowMs": 604800000,
+          "candles": 500
+        }
+      }
+    },
+    {
+      "name": "iqterminal-spot-footprint-materializer",
+      "id": "40dd4b6f80bddd0fbd53bc938f6e2c2360186ac5b927eabcb085f1f1364430cc",
+      "started": "2026-12-06T17:51:01.719556976Z",
+      "restarts": 0,
+      "imageId": "sha256:2138df03cc7194233227f3599a6d27378b4156e6c5b1836aa5a6e1a762f71674",
+      "capability": {
+        "version": 1,
+        "reducerVersion": 4,
+        "enabled": true,
+        "wireVersions": [
+          4,
+          5,
+          6
+        ],
+        "source": "binance:spot:BTCUSDT",
+        "epoch": "01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381",
+        "tickSize": "0.01",
+        "kinds": [
+          "time",
+          "trend-reversal"
+        ],
+        "coverage": {
+          "from": 1795974642761,
+          "through": 1796579462042,
+          "gaps": 0
+        },
+        "limits": {
+          "requestWindowMs": 604800000,
+          "candles": 500
+        }
+      }
+    }
+  ],
+  "resourceLimitsPreserved": true,
+  "mountsAndCommandsPreserved": true,
+  "nativeCheckpointBackups": {
+    "perpetual": "59b77203ec1c6b5576257f7f3b670860a8bf0cc813d547f213d44092756d2fc6",
+    "spot": "ecbb2213074774427086ee4ecd7f6bcdf751b04d3a153e2c46c8ff771ebf0aaa"
+  }
+}
