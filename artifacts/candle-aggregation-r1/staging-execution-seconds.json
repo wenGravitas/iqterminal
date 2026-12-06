@@ -1,9 +1,11 @@
 {
   "evidence": "Local development client with deployed staging backend and genuine trades; no fixture or TRev performance claim",
   "platform": "arm64",
-  "nativeReadyMs": 9489,
-  "switchReadyMs": 6244,
-  "historyReadyMs": 2551,
+  "clientSourceRevision": "3753ff32ca01d4105e6237dca68f8a7070fb99cb",
+  "renderer": "canvas2d",
+  "nativeReadyMs": 9298,
+  "switchReadyMs": 20365,
+  "historyReadyMs": 3671,
   "result": {
     "fixture": false,
     "selected": {
@@ -13,65 +15,57 @@
       "unit": "second"
     },
     "display": "footprint",
-    "candles": 451,
+    "candles": 475,
     "footprintBars": 300,
-    "first": 1796550032000,
-    "last": 1796550482000,
+    "first": 1796552274000,
+    "last": 1796552748000,
     "status": {
       "state": "live",
-      "lastUpdate": 1796550482645,
-      "message": "Preparing execution candles \u00b7 15,785 trades processed"
+      "lastUpdate": 1796552748129,
+      "message": "Preparing execution candles · 55,734 trades processed"
     },
     "displayMode": "footprint",
     "footprintStats": 4,
     "visibleTimeRange": {
-      "from": 1796550475.3839285,
-      "to": 1796550480
+      "from": 1796552733.3839285,
+      "to": 1796552738
     },
     "executionAggregation": {
       "groups": 2,
       "clients": 2,
       "failedSubscriptions": 0,
       "inactive": 0,
-      "bars": 751,
+      "bars": 775,
       "vwapGroups": 0,
       "sizeGroups": 0,
       "footprintGroups": 1,
-      "footprintCells": 366,
-      "requests": 20,
-      "bytes": 937076,
-      "snapshots": 2,
-      "patches": 12,
-      "candleUpdates": 460,
+      "footprintCells": 423,
+      "requests": 50,
+      "bytes": 1077244,
+      "snapshots": 4,
+      "patches": 30,
+      "candleUpdates": 502,
       "refused": 0,
       "cancelled": 0,
-      "validationMs": 357.3999999985099,
-      "maxValidationMs": 102.60000000149012,
-      "applyMs": 83,
-      "maxApplyMs": 16.399999998509884
+      "validationMs": 430.5000000074506,
+      "maxValidationMs": 63.80000000074506,
+      "applyMs": 168.10000002011657,
+      "maxApplyMs": 34.80000000074506
     },
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
   },
   "responses": [
     {
       "status": 200,
-      "bytes": 495
+      "bytes": 494
     },
     {
       "status": 200,
-      "bytes": 11839
+      "bytes": 2684
     },
     {
       "status": 200,
-      "bytes": 17922
-    },
-    {
-      "status": 200,
-      "bytes": 20127
-    },
-    {
-      "status": 200,
-      "bytes": 1389
+      "bytes": 2204
     },
     {
       "status": 200,
@@ -79,15 +73,87 @@
     },
     {
       "status": 200,
-      "bytes": 889
+      "bytes": 5056
     },
     {
       "status": 200,
-      "bytes": 5163
+      "bytes": 490
     },
     {
       "status": 200,
-      "bytes": 921
+      "bytes": 3334
+    },
+    {
+      "status": 200,
+      "bytes": 1729
+    },
+    {
+      "status": 200,
+      "bytes": 4506
+    },
+    {
+      "status": 200,
+      "bytes": 3267
+    },
+    {
+      "status": 200,
+      "bytes": 6641
+    },
+    {
+      "status": 200,
+      "bytes": 5033
+    },
+    {
+      "status": 200,
+      "bytes": 2531
+    },
+    {
+      "status": 200,
+      "bytes": 2677
+    },
+    {
+      "status": 200,
+      "bytes": 3206
+    },
+    {
+      "status": 200,
+      "bytes": 4163
+    },
+    {
+      "status": 200,
+      "bytes": 5045
+    },
+    {
+      "status": 200,
+      "bytes": 7398
+    },
+    {
+      "status": 200,
+      "bytes": 8436
+    },
+    {
+      "status": 200,
+      "bytes": 7000
+    },
+    {
+      "status": 200,
+      "bytes": 3381
+    },
+    {
+      "status": 200,
+      "bytes": 490
+    },
+    {
+      "status": 200,
+      "bytes": 781
+    },
+    {
+      "status": 200,
+      "bytes": 5276
+    },
+    {
+      "status": 200,
+      "bytes": 1090
     },
     {
       "status": 200,
@@ -95,31 +161,75 @@
     },
     {
       "status": 200,
-      "bytes": 1016
+      "bytes": 1188
     },
     {
       "status": 200,
-      "bytes": 8721
+      "bytes": 9612
     },
     {
       "status": 200,
-      "bytes": 887
+      "bytes": 917
     },
     {
       "status": 200,
-      "bytes": 30250
+      "bytes": 19088
     },
     {
       "status": 200,
-      "bytes": 898
+      "bytes": 917
     },
     {
       "status": 200,
-      "bytes": 32042
+      "bytes": 11248
     },
     {
       "status": 200,
-      "bytes": 1066
+      "bytes": 932
+    },
+    {
+      "status": 200,
+      "bytes": 8744
+    },
+    {
+      "status": 200,
+      "bytes": 945
+    },
+    {
+      "status": 200,
+      "bytes": 7311
+    },
+    {
+      "status": 200,
+      "bytes": 1070
+    },
+    {
+      "status": 200,
+      "bytes": 4043
+    },
+    {
+      "status": 200,
+      "bytes": 930
+    },
+    {
+      "status": 200,
+      "bytes": 8923
+    },
+    {
+      "status": 200,
+      "bytes": 1034
+    },
+    {
+      "status": 200,
+      "bytes": 9190
+    },
+    {
+      "status": 200,
+      "bytes": 766
+    },
+    {
+      "status": 200,
+      "bytes": 8795
     },
     {
       "status": 200,
@@ -127,15 +237,24 @@
     },
     {
       "status": 200,
-      "bytes": 24124
+      "bytes": 910
     },
     {
       "status": 200,
-      "bytes": 914
+      "bytes": 12408
+    },
+    {
+      "status": 200,
+      "bytes": 1018
+    },
+    {
+      "status": 200,
+      "bytes": 12511
+    },
+    {
+      "status": 200,
+      "bytes": 916
     }
   ],
-  "errors": [],
-  "clientSourceRevision": "7fbbc0ca682706694f59dd3565518d73709c1636",
-  "backendRevision": "2a8dcb498c17c926487c39e8be28c9dbccd0bc35",
-  "renderer": "canvas2d"
+  "errors": []
 }
