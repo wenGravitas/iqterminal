@@ -2,6 +2,7 @@ import {Decimal} from 'decimal.js';
 import {aggregationSpec,aggregationKey,timeBucket,type AggregationSpec} from './spec';
 import {EXECUTION_AGGREGATION_LIMITS,executionAggregationIdentity,type AggregationAfter,type AggregationDetail,type ExecutionAggregationResponse} from './wire';
 import {validDeltaExtrema} from './delta-extrema';
+import {validateSourceTotals,validateCumulativeStatistics,validateCandleSessionStatistics} from './session-statistics';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
 export interface ExecutionAggregationExpected {source:string;spec:AggregationSpec;detail:AggregationDetail;rowPrice:string;tickSize?:string;from:number;to:number;after?:AggregationAfter}
 function object(value:any):asserts value is Record<string,any>{if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid aggregation response object');}
@@ -17,18 +18,19 @@ function decimal(value:any,minimum?:number,canonical=true){
  */
 export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggregationExpected):ExecutionAggregationResponse {
  object(value);const v=value as any,spec=aggregationSpec(v.aggregation);
- if(Object.keys(v).filter(k=>k!=='error').sort().join(',')!=='aggregation,anchorFrom,candles,coverage,detail,epoch,geometry,identity,mode,progress,source,state,version'||v.version!==2||!['snapshot','patch'].includes(v.mode)||v.detail!==expected.detail||!['building','ready','unavailable'].includes(v.state)||v.source!==expected.source||aggregationKey(spec)!==aggregationKey(expected.spec)||! /^[a-f0-9]{64}$/.test(v.epoch)||v.error!==undefined&&(typeof v.error!=='string'||v.error.length>1024)||v.state==='unavailable'&&!v.error)throw Error('Aggregation response identity/state mismatch');
+ if(Object.keys(v).filter(k=>k!=='error').sort().join(',')!=='aggregation,anchorFrom,candles,coverage,detail,epoch,geometry,identity,mode,progress,source,sourceTotals,state,version'||v.version!==3||!['snapshot','patch'].includes(v.mode)||v.detail!==expected.detail||!['building','ready','unavailable'].includes(v.state)||v.source!==expected.source||aggregationKey(spec)!==aggregationKey(expected.spec)||! /^[a-f0-9]{64}$/.test(v.epoch)||v.error!==undefined&&(typeof v.error!=='string'||v.error.length>1024)||v.state==='unavailable'&&!v.error)throw Error('Aggregation response identity/state mismatch');
  integer(v.anchorFrom,1);object(v.geometry);const tick=decimal(v.geometry.tickSize,0,false),row=decimal(v.geometry.rowPrice,0,false);
  if(tick.lte(0)||row.lt(tick)||!row.div(tick).isInteger()||expected.tickSize!==undefined&&!tick.eq(expected.tickSize)||v.detail==='footprint'&&!row.eq(expected.rowPrice))throw Error('Aggregation response price grouping mismatch');
  if(v.identity!==executionAggregationIdentity({epoch:v.epoch,source:v.source,aggregation:spec,tickSize:v.geometry.tickSize,anchorFrom:v.anchorFrom}))throw Error('Aggregation response domain mismatch');
  object(v.progress);for(const key of ['records','pages','cursor','watermark'])integer(v.progress[key]);integer(v.progress.ordinal,-1);
  if(v.progress.cursor>v.progress.watermark||v.progress.records>v.progress.cursor||v.progress.ordinal>=v.progress.records)throw Error('Aggregation response cursor mismatch');
+ validateSourceTotals(v.sourceTotals);if(v.sourceTotals.trades!==v.progress.records)throw Error('Aggregation source execution count mismatch');
  if(v.mode==='patch'&&(!expected.after||expected.after.epoch!==v.epoch||expected.after.anchorFrom!==v.anchorFrom||expected.after.cursor>v.progress.cursor))throw Error('Aggregation response continuation mismatch');
  const coverage=v.coverage;object(coverage);
  for(const key of ['from','to','stateAnchor','sourceThrough'])integer(coverage[key],1);integer(coverage.observedThrough,-1);integer(coverage.discardedBars);integer(coverage.firstRetainedOrdinal);
  if(typeof coverage.complete!=='boolean'||coverage.from!==expected.from||coverage.to!==expected.to||coverage.to<=coverage.from||coverage.stateAnchor!==v.anchorFrom||coverage.sourceThrough<=v.anchorFrom||coverage.observedThrough>=coverage.sourceThrough||coverage.firstRetainedOrdinal!==coverage.discardedBars||coverage.discardedBars>v.progress.ordinal+1||coverage.complete&&(v.state!=='ready'||coverage.from<v.anchorFrom||coverage.to>coverage.sourceThrough||coverage.discardedBars>0))throw Error('Aggregation response coverage mismatch');
  if(!Array.isArray(v.candles)||v.candles.length>EXECUTION_AGGREGATION_LIMITS.candles)throw Error('Aggregation response candle capacity');
- let ordinal=-1,closedThrough=-1,cells=0;const ids=new Set<string>();
+ let ordinal=-1,closedThrough=-1,cells=0,utcDays=0;const ids=new Set<string>();let previous:any;
  const sequence=(id:unknown)=>{const textId=text(id),prefix=v.source+':agg:';if(!textId.startsWith(prefix)||! /^[1-9]\d{0,15}$/.test(textId.slice(prefix.length)))throw Error('Invalid aggregation execution identity');return integer(Number(textId.slice(prefix.length)),1);};
  for(const b of v.candles){
   object(b);integer(b.ordinal);integer(b.openTimeMs);integer(b.closeTimeMs);
@@ -43,7 +45,11 @@ export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggre
   const open=decimal(b.open,0),high=decimal(b.high,0),low=decimal(b.low,0),close=decimal(b.close,0),volume=decimal(b.volume,0),quote=decimal(b.quoteVolume,0),delta=decimal(b.delta),quoteDelta=decimal(b.quoteDelta);
   if([open,high,low,close,volume].some(d=>d.lte(0))||low.gt(open)||low.gt(close)||high.lt(open)||high.lt(close)||high.lt(low)||delta.abs().gt(volume)||quoteDelta.abs().gt(quote))throw Error('Invalid aggregation candle financial totals');
   if(!validDeltaExtrema(volume,delta,decimal(b.minDelta),decimal(b.maxDelta))||!validDeltaExtrema(quote,quoteDelta,decimal(b.minQuoteDelta),decimal(b.maxQuoteDelta)))throw Error('Invalid aggregation candle delta extrema');
-  if(v.detail==='candles'){if(b.cells!==undefined)throw Error('Unexpected footprint data on candle-only response');continue;}
+  validateCumulativeStatistics(b as any,v.sourceTotals);
+  if(previous&&b.ordinal===previous.ordinal+1&&(!new Exact(previous.cumulativeDelta).add(b.delta).eq(b.cumulativeDelta)||!new Exact(previous.cumulativeQuoteDelta).add(b.quoteDelta).eq(b.cumulativeQuoteDelta)))throw Error('Aggregation cumulative sequence mismatch');
+  if(b.ordinal===v.progress.ordinal&&(b.cumulativeDelta!==v.sourceTotals.delta||b.cumulativeQuoteDelta!==v.sourceTotals.quoteDelta))throw Error('Aggregation cumulative endpoint mismatch');previous=b;
+  if(v.detail==='candles'){if(b.cells!==undefined||b.utcDays!==undefined)throw Error('Unexpected footprint data on candle-only response');continue;}
+  validateCandleSessionStatistics(b as any,v.sourceTotals,sequence);utcDays+=b.utcDays.length;if(utcDays>EXECUTION_AGGREGATION_LIMITS.utcDays)throw Error('Aggregation response UTC day capacity');
   if(!Array.isArray(b.cells)||!b.cells.length||(cells+=b.cells.length)>EXECUTION_AGGREGATION_LIMITS.cells)throw Error('Aggregation response footprint capacity');
   let prior=new Exact(-1),quantity=new Exact(0),notional=new Exact(0),signed=new Exact(0),signedQuote=new Exact(0),trades=0;const prices=new Set<string>();
   const lower=low.div(row).floor().mul(row),upper=high.div(row).floor().mul(row);

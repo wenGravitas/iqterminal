@@ -6361,6 +6361,7 @@ const footprintSnapshotFields: readonly (keyof FootprintBar)[] = [
   'source', 'granularity', 'coverage', 'gapBefore', 'open', 'high', 'low', 'close', 'aggregateRecordCount',
   'aggregationId','aggregationOrdinal','aggregationOpenMs','aggregationCloseMs','aggregationEndMs','aggregationClosed',
   'aggregationFirstExecution','aggregationLastExecution',
+  'aggregationCumulativeDelta','aggregationCumulativeQuoteDelta','aggregationCvdAnchorMs',
 ];
 const footprintCellFields: readonly (keyof FootprintBar['cells'][number])[] = ['price', 'bidVol', 'askVol', 'bidNotional', 'askNotional'];
 
@@ -6369,6 +6370,7 @@ function footprintSnapshotSignature(bars: readonly FootprintBar[]) {
   return bars.map(bar => JSON.stringify([
     footprintSnapshotFields.map(field => bar[field]),
     bar.cells.map(cell => footprintCellFields.map(field => cell[field])),
+    bar.aggregationUtcDays,
   ]));
 }
 

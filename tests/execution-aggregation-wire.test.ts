@@ -8,6 +8,16 @@ it('checks exact execution volume, delta, notional and profile totals, including
  const trades=executionFixtureTrades().slice(0,2).map((t,i)=>({...t,price:i?'106.02':'100.01',quantity:'0.00000001',quoteNotional:i?'0.0000010602':'0.0000010001'}));
  const data=decodeExecutionAggregation(executionFixtureResponse({...expected,trades}),expected);expect(data.candles[0]).toMatchObject({open:'100.01',close:'106.02',volume:'2e-8',delta:'0',quoteVolume:'0.0000020603'});expect(data.candles[0]!.cells!.map(c=>c.price)).toEqual(['100','106']);
 });
+it('binds observed-prefix counters, consecutive CVD endpoints and actual UTC execution extrema',()=>{
+ const data=response();expect(data.sourceTotals).toEqual({volume:'0.4',quoteVolume:'42.4',delta:'0',quoteDelta:'-1.2',trades:4});expect(data.candles[0]).toMatchObject({cumulativeDelta:'0',cumulativeQuoteDelta:'-0.6'});
+ expect(data.candles[0]!.utcDays![0]).toMatchObject({high:'106',low:'100',firstTimeMs:NOW-1000,lastTimeMs:NOW-1000,highExecution:expect.stringMatching(/:2$/),lowExecution:expect.stringMatching(/:1$/)});
+ const edits:Array<(v:any)=>void>=[v=>v.sourceTotals.trades++,v=>v.sourceTotals.delta='0.1',v=>delete v.candles[0].cumulativeDelta,v=>v.candles[0].cumulativeDelta='0.1',v=>v.candles[1].cumulativeQuoteDelta='-0.6',v=>delete v.candles[0].utcDays,v=>v.candles[0].utcDays[0].day++,v=>v.candles[0].utcDays[0].highTimeMs=NOW+1000,v=>v.candles[0].utcDays[0].high='105',v=>v.candles[0].utcDays[0].trades++,v=>v.candles[0].utcDays[0].lastExecution='binance:perpetual:BTCUSDT:agg:4',v=>v.candles[0].utcDays[0].extra=true];
+ for(const edit of edits){const value=response();edit(value);expect(()=>decodeExecutionAggregation(value,expected)).toThrow();}
+});
+it('keeps day profiles out of candle-only responses while preserving the explicit CVD source anchor',()=>{
+ const price=executionFixtureResponse({...expected,detail:'candles'});expect(price.candles[0]!.utcDays).toBeUndefined();expect(price.sourceTotals.trades).toBe(4);expect(decodeExecutionAggregation(price,{...expected,detail:'candles'}).anchorFrom).toBe(expected.from);
+ price.candles[0]!.utcDays=response().candles[0]!.utcDays;expect(()=>decodeExecutionAggregation(price,{...expected,detail:'candles'})).toThrow('Unexpected footprint');
+});
 it('refuses scope, version, grouping, identity, cursor and timestamp contradictions',()=>{
  const edits:Array<(v:any)=>void>=[v=>v.version=1,v=>v.source='other',v=>v.epoch='wrong',v=>v.mode='live',v=>v.geometry.rowPrice='1',v=>v.identity='other',v=>v.progress.cursor=0,v=>v.coverage.sourceThrough=v.coverage.observedThrough,v=>v.coverage.complete=true,v=>v.candles[0].id='other',v=>v.candles[0].bucketEndMs=NOW,v=>v.candles[0].closeTimeMs=NOW+5000,v=>v.candles[1].ordinal=0];
  for(const edit of edits){const v=response();edit(v);expect(()=>decodeExecutionAggregation(v,expected)).toThrow();}

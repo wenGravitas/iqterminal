@@ -50,7 +50,7 @@ it('bounds cells across separately valid historical windows and keeps each retai
  const trades:AggregationTrade[]=Array.from({length:20000},(_,i)=>{const price=new Decimal(100).add(new Decimal(i%200).div(10));return {id:`binance:perpetual:BTCUSDT:agg:${i+1}`,sequence:String(i+1),timeMs:NOW-100000+Math.floor(i/200)*1000,price:price.toFixed(),quantity:'0.1',quoteNotional:price.mul('.1').toFixed(),side:i%2?'sell':'buy'};});
  const f=fixture(),spec={version:1,kind:'time',period:1,unit:'second'} as const;
  for(const [from,to,input] of [[NOW-100000,NOW-50000,trades.slice(0,10000)],[NOW-50000,NOW,trades.slice(10000)]] as const){
-  const r=response({spec,from,to,trades:[...input],anchorFrom:NOW-100000});decodeExecutionAggregation(r,{source:r.source,spec,detail:'footprint',rowPrice:'.1',from,to});f.apply(r);
+  const r=response({spec,from,to,trades:[...input]});decodeExecutionAggregation(r,{source:r.source,spec,detail:'footprint',rowPrice:'.1',from,to});f.apply(r);
  }
  f.status();expect(f.buffer.cellCount).toBe(18000);expect(f.buffer.size).toBe(90);expect(f.buffer.snapshot().every(bar=>bar.cells.length===200&&bar.aggregateRecordCount===200)).toBe(true);expect(f.buffer.diagnostics().pending).toBe(0);
 },15000);

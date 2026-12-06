@@ -147,6 +147,7 @@ export interface FootprintCell {
   /** Exact observed sum of execution price * base quantity, not bucket price * volume. */
   bidNotional?: number; askNotional?: number;
 }
+export type FootprintUtcDay=Omit<import('../aggregation/session-statistics').AggregationUtcDay,'high'|'low'>&{high:number;low:number};
 /** Classified execution observations. Native session sources carry exact identity and units. */
 export interface FootprintBar {
   /** UTC interval opening time in seconds; normalized execution timeMs stays milliseconds. */
@@ -154,6 +155,7 @@ export interface FootprintBar {
   /** Stable execution-candle identity. `time` remains actual UTC seconds. */
   aggregationId?:string;aggregationOrdinal?:number;aggregationOpenMs?:number;aggregationCloseMs?:number;aggregationEndMs?:number;aggregationClosed?:boolean;
   aggregationFirstExecution?:string;aggregationLastExecution?:string;
+  aggregationCumulativeDelta?:number;aggregationCumulativeQuoteDelta?:number;aggregationCvdAnchorMs?:number;aggregationUtcDays?:FootprintUtcDay[];
   revision: number;
   cells: FootprintCell[];
   delta: number;
