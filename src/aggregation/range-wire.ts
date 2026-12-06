@@ -1,0 +1,16 @@
+import type {CertifiedAggregationAfter,CertifiedAggregationPending,CertifiedAggregationResponse} from './certified-wire';
+/** The outer protocol scopes snapshots and acknowledgements. Financial payloads
+ * retain the independently validated v5 contract; catalogue IDs are not candles. */
+export interface AggregationRangeCatalogue {
+ incarnation:string;revision:number;activeOrigin:string;historyBefore:'pending'|'unavailable';
+ origins:{id:string;firstExecution:string;retainedFirstExecution:string;throughExecution:string}[];
+ gaps:{left:string;right:string;state:'pending'|'unavailable'}[];
+ joins:{left:string;right:string}[];
+ suspendedFormingIds:string[];
+}
+export type AggregationRangeScope={kind:'origin';incarnation:string;originId:string;revision:number}|{kind:'canonical'};
+export interface RangeAggregationAfter extends CertifiedAggregationAfter {scope:AggregationRangeScope}
+export interface RangeAggregationResponse {
+ version:6;catalogue:AggregationRangeCatalogue|null;scope:AggregationRangeScope|null;
+ frame:CertifiedAggregationResponse|CertifiedAggregationPending;
+}
