@@ -137,7 +137,7 @@ export class ExecutionAggregationService {
   const rows:Candle[]=[];
   if(live&&response.state==='ready'&&response.mode==='snapshot'&&!reset){const incoming=new Set(response.candles.map(bar=>group.spec.kind==='time'?bar.openTimeMs:bar.id));for(const old of group.data.bars.values())if(!old.closed&&old.t>=response.coverage.from&&(old.aggregationCloseMs??old.t)<=response.coverage.observedThrough&&executionCursor(old.aggregationLastExecution!)<=response.progress.cursor&&!incoming.has(candleIdentity(old))){group.data.remove(candleIdentity(old));group.signatures.delete(candleIdentity(old));}}
   for(const bar of response.candles){
-   const id=group.spec.kind==='time'?bar.openTimeMs:bar.id,signature=JSON.stringify([bar.lastExecution,bar.closeTimeMs,bar.open,bar.high,bar.low,bar.close,bar.volume,bar.closed]);
+   const id=group.spec.kind==='time'?bar.openTimeMs:bar.id,signature=JSON.stringify([bar.lastExecution,bar.closeTimeMs,bar.open,bar.high,bar.low,bar.close,bar.volume,bar.closed,bar.ordinal,bar.cumulativeDelta,bar.cumulativeQuoteDelta]);
    const old=group.data.bars.get(id);if(executionVersionOlder(bar,old?.aggregationLastExecution,old?.closed))continue;
    if(group.signatures.get(id)===signature)continue;
    group.signatures.set(id,signature);rows.push(this.candle(group,bar,response));

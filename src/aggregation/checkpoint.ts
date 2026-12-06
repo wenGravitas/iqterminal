@@ -1,12 +1,12 @@
 import {Decimal} from 'decimal.js';
 import {aggregationKey,timeBucket,type AggregationSpec} from './spec';
-import type {AggregationCheckpoint,AggregatedCell} from './engine';
+import type {AggregationCheckpoint,AggregatedCell,CertifiedAggregationStart} from './engine';
 import {validDeltaExtrema} from './delta-extrema';
 import {validateSourceTotals,validateCandleSessionStatistics,observeUtcDay,validateRetainedUtcDays,type AggregationUtcDay} from './session-statistics';
 import {emptyAggregationSizes,observeAggregationSize,validateAggregationSizes,validateRetainedAggregationSizes} from './size-statistics';
 import {SessionVwapReducer,validateSessionVwapState,sameVwapData} from './session-vwap';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
-interface Context {key:string;source:string;spec:AggregationSpec;tick:string;row:string;maxCells:number;dedupCapacity:number;tradeSizeBoundaries?:string[];sessionVwapAnchor?:number}
+interface Context {key:string;source:string;spec:AggregationSpec;tick:string;row:string;maxCells:number;dedupCapacity:number;tradeSizeBoundaries?:string[];sessionVwapAnchor?:number;certifiedStart?:CertifiedAggregationStart}
 function fields(value:unknown,names:string):asserts value is Record<string,any>{
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).sort().join(',')!==names)throw Error('Invalid aggregation checkpoint fields');
 }
@@ -25,12 +25,12 @@ function decimal(value:unknown,minimum?:number){
 export function validateAggregationCheckpoint(value:unknown,context:Context):AggregationCheckpoint {
  fields(value,['current','dedup','direction','key','ordinal','sequence','sourceTotals','time','version',...(context.sessionVwapAnchor===undefined?[]:['sessionVwap'])].sort().join(','));
  const c=value;
- if(c.version!==4||c.key!==context.key||![-1,0,1].includes(c.direction)||context.spec.kind==='time'&&c.direction!==0)throw Error('Incompatible aggregation checkpoint');
+ if(c.version!==4||c.key!==context.key||![-1,0,1].includes(c.direction)||context.spec.kind==='time'&&c.direction!==0||context.certifiedStart&&c.direction===0)throw Error('Incompatible aggregation checkpoint');
  validateSourceTotals(c.sourceTotals);
  integer(c.ordinal);integer(c.time,-1);
  if(!Array.isArray(c.dedup)||c.dedup.length>context.dedupCapacity)throw Error('Checkpoint duplicate capacity');
  if(c.sequence===null){
-  if(c.time!==-1||c.ordinal!==0||c.direction!==0||c.current!==null||c.dedup.length||c.sourceTotals.trades!==0)throw Error('Invalid empty aggregation checkpoint');
+  if(c.time!==-1||c.ordinal!==0||c.direction!==(context.certifiedStart?.direction??0)||c.current!==null||c.dedup.length||c.sourceTotals.trades!==0)throw Error('Invalid empty aggregation checkpoint');
   if(context.sessionVwapAnchor!==undefined)validateSessionVwapState(c.sessionVwap,context.sessionVwapAnchor,c.sourceTotals,null,c.time);
   return structuredClone(c) as AggregationCheckpoint;
  }
@@ -49,6 +49,7 @@ export function validateAggregationCheckpoint(value:unknown,context:Context):Agg
   const sign=side==='buy'?1:-1;retainedVolume=retainedVolume.add(q);retainedQuote=retainedQuote.add(n);retainedDelta=retainedDelta.add(q.mul(sign));retainedQuoteDelta=retainedQuoteDelta.add(n.mul(sign));
   previous=BigInt(sequence);previousTime=time;last=fingerprint;
  }
+ if(context.certifiedStart&&c.sourceTotals.trades===c.dedup.length&&(c.dedup[0][0]!==context.certifiedStart.firstExecution||JSON.parse(c.dedup[0][1])[2]!==context.certifiedStart.open))throw Error('Certified checkpoint opening mismatch');
  if(previous.toString()!==c.sequence||previousTime!==c.time)throw Error('Checkpoint duplicate cursor mismatch');
  const remainingVolume=new Exact(c.sourceTotals.volume).sub(retainedVolume),remainingQuote=new Exact(c.sourceTotals.quoteVolume).sub(retainedQuote),remainingDelta=new Exact(c.sourceTotals.delta).sub(retainedDelta),remainingQuoteDelta=new Exact(c.sourceTotals.quoteDelta).sub(retainedQuoteDelta);
  if(remainingVolume.lt(0)||remainingQuote.lt(0)||c.sourceTotals.trades>c.dedup.length&&remainingVolume.isZero()||remainingDelta.abs().gt(remainingVolume)||remainingQuoteDelta.abs().gt(remainingQuote)||c.sourceTotals.trades===c.dedup.length&&(!remainingVolume.isZero()||!remainingQuote.isZero()||!remainingDelta.isZero()||!remainingQuoteDelta.isZero()))throw Error('Checkpoint source totals and executions disagree');

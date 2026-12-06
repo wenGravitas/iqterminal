@@ -19,7 +19,8 @@ export interface AggregatedCandle {
  sessionVwap?:VwapEndpoint[];
  firstExecution:string;lastExecution:string;closed:boolean;cells:AggregatedCell[];
 }
-export interface AggregationOptions {source:string;spec:AggregationSpec;tickSize:string;rowPrice:string;maxCells?:number;dedupCapacity?:number;tradeSizeBoundaries?:string[];sessionVwap?:{anchorFrom:number}}
+export interface CertifiedAggregationStart {firstExecution:string;open:string;direction:1|-1}
+export interface AggregationOptions {certifiedStart?:CertifiedAggregationStart;source:string;spec:AggregationSpec;tickSize:string;rowPrice:string;maxCells?:number;dedupCapacity?:number;tradeSizeBoundaries?:string[];sessionVwap?:{anchorFrom:number}}
 export interface AggregationCheckpoint {version:4;key:string;current:AggregatedCandle|null;direction:number;ordinal:number;sequence:string|null;time:number;dedup:[string,string][];sourceTotals:AggregationSourceTotals;sessionVwap?:SessionVwapState}
 function positive(value:string,zero=false) {
  if(typeof value!=='string'||value.length>64||!/^\d+(?:\.\d+)?$/.test(value))throw Error('Invalid trade decimal');
@@ -36,7 +37,7 @@ export class CandleAggregator {
  private direction=0;private ordinal=0;private sequence:bigint|null=null;private time=-1;
  private dedup=new Map<string,string>();private maxCells:number;private dedupCapacity:number;
  private readonly sizeBoundaries?:string[];
- private readonly vwap?:SessionVwapReducer;
+ private readonly vwap?:SessionVwapReducer;private readonly certifiedStart?:CertifiedAggregationStart;
  constructor(options:AggregationOptions){
   this.source=options.source;
   this.spec=Object.freeze(aggregationSpec(options.spec));this.tick=positive(options.tickSize);this.row=positive(options.rowPrice);
@@ -44,8 +45,9 @@ export class CandleAggregator {
   this.maxCells=options.maxCells??18000;this.dedupCapacity=options.dedupCapacity??2048;
   if(!Number.isSafeInteger(this.maxCells)||this.maxCells<1||this.maxCells>18000||!Number.isSafeInteger(this.dedupCapacity)||this.dedupCapacity<1||this.dedupCapacity>8192)throw Error('Invalid aggregation bounds');
   this.sizeBoundaries=options.tradeSizeBoundaries===undefined?undefined:aggregationSizeBoundaries(options.tradeSizeBoundaries);
+  if(options.certifiedStart!==undefined){const s=options.certifiedStart;if(!s||this.spec.kind!=='trend-reversal'||typeof s.firstExecution!=='string'||!s.firstExecution.length||s.firstExecution.length>256||![-1,1].includes(s.direction)||typeof s.open!=='string'||s.open.length>100||! /^\d+(?:\.\d+)?(?:e[+-]?\d+)?$/.test(s.open))throw Error('Invalid certified aggregation start');const open=new Exact(s.open);if(!open.isFinite()||!Number.isFinite(open.toNumber())||open.toNumber()<=0||!open.gt(0)||open.sd()>80)throw Error('Invalid certified opening price');this.certifiedStart={firstExecution:s.firstExecution,open:open.toString(),direction:s.direction};this.direction=s.direction;}
   if(options.sessionVwap)this.vwap=new SessionVwapReducer(options.sessionVwap.anchorFrom);
-  this.key=JSON.stringify([AGGREGATION_REDUCER_VERSION,options.source,aggregationKey(this.spec),this.tick.toString(),this.row.toString(),...(this.sizeBoundaries?[this.sizeBoundaries]:[]),...(this.vwap?[['session-vwap:1',this.vwap.anchorFrom]]:[])]);
+  this.key=JSON.stringify([AGGREGATION_REDUCER_VERSION,options.source,aggregationKey(this.spec),this.tick.toString(),this.row.toString(),...(this.sizeBoundaries?[this.sizeBoundaries]:[]),...(this.vwap?[['session-vwap:1',this.vwap.anchorFrom]]:[]),...(this.certifiedStart?[['certified-start:1',this.certifiedStart]]:[])]);
   if(this.spec.kind==='trend-reversal'){
    const multiplier=this.spec.distanceUnit==='ticks'?this.tick:new Exact(1);
    this.continuation=new Exact(this.spec.continuation).mul(multiplier);this.reversal=new Exact(this.spec.reversal).mul(multiplier);
@@ -57,6 +59,7 @@ export class CandleAggregator {
   if(!trade||typeof trade.id!=='string'||!trade.id.length||trade.id.length>256||!/^\d{1,40}$/.test(trade.sequence)||!Number.isSafeInteger(trade.timeMs)||trade.timeMs<0||!['buy','sell'].includes(trade.side))throw Error('Invalid execution');
   const price=positive(trade.price),qty=positive(trade.quantity),quote=positive(trade.quoteNotional,true),sequence=BigInt(trade.sequence);
   const fingerprint=JSON.stringify([sequence.toString(),trade.timeMs,price.toString(),qty.toString(),quote.toString(),trade.side]);
+  if(this.sequence===null&&this.certifiedStart&&(trade.id!==this.certifiedStart.firstExecution||!price.eq(this.certifiedStart.open)))throw Error('Execution does not match certified boundary');
   const seen=this.dedup.get(trade.id);
   if(seen!==undefined){if(seen!==fingerprint)throw Error('Conflicting duplicate execution');return {closed:null,duplicate:true};}
   if(this.sequence!==null&&sequence<=this.sequence||trade.timeMs<this.time)throw Error('Out-of-order execution: reconcile from an authoritative checkpoint');
@@ -105,7 +108,7 @@ export class CandleAggregator {
  sessionVwapSnapshot(throughMs:number){return this.vwap?.snapshot(throughMs);}
  checkpoint():AggregationCheckpoint{return {version:AGGREGATION_REDUCER_VERSION,key:this.key,current:this.snapshot(),direction:this.direction,ordinal:this.ordinal,sequence:this.sequence?.toString()??null,time:this.time,dedup:[...this.dedup],sourceTotals:{...this.sourceTotals},...(this.vwap?{sessionVwap:this.vwap.checkpoint()}:{})};}
  restore(checkpoint:unknown){
-  const copy=validateAggregationCheckpoint(checkpoint,{key:this.key,source:this.source,spec:this.spec,tick:this.tick.toString(),row:this.row.toString(),maxCells:this.maxCells,dedupCapacity:this.dedupCapacity,tradeSizeBoundaries:this.sizeBoundaries,sessionVwapAnchor:this.vwap?.anchorFrom});
+  const copy=validateAggregationCheckpoint(checkpoint,{key:this.key,source:this.source,spec:this.spec,tick:this.tick.toString(),row:this.row.toString(),maxCells:this.maxCells,dedupCapacity:this.dedupCapacity,tradeSizeBoundaries:this.sizeBoundaries,sessionVwapAnchor:this.vwap?.anchorFrom,certifiedStart:this.certifiedStart});
   this.vwap?.restore(copy.sessionVwap,copy.sourceTotals,copy.current,copy.time);
   this.current=copy.current;this.direction=copy.direction;this.ordinal=copy.ordinal;this.sequence=copy.sequence===null?null:BigInt(copy.sequence);this.time=copy.time;this.dedup=new Map(copy.dedup);this.cells=new Map(copy.current?.cells.map(c=>[c.price,c])??[]);
   this.days=new Map(copy.current?.utcDays.map(part=>[part.day,part])??[]);this.sourceTotals=copy.sourceTotals;

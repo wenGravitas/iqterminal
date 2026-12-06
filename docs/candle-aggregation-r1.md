@@ -764,3 +764,20 @@ worker and panel, preserving drawing points without page errors. See
 `artifacts/candle-aggregation-r1/execution-cursor-history-fixture.json`. Backend
 `bc6cff6` has 84 passing aggregation tests. These are local fixture/contract checks;
 deployed execution-cursor and real TRev cold-start acceptance remain outstanding.
+
+## Certified TRev seed and promotion foundation
+
+The shared reducer now has an explicit checkpoint-bound certified start. It
+requires the actual first execution/open and inherited direction, refusing a
+mismatched first trade or a restored zero direction. Canonical initialization
+remains unchanged. Seeded replay matches canonical candle financial fields,
+footprints and classifications while local counters stay separate. Worker
+signatures include ordinal/CVD metadata so verified promotion can appear without
+a new execution endpoint.
+
+Backend `c9bd836` supplies separately typed source-bound proofs, bounded witness
+revalidation, atomic suffix updates, cache restoration and exact canonical joins.
+The 92 backend cases and typecheck/bundles pass; 30 focused frontend seed,
+checkpoint and worker tests and the frontend build pass. Production job ownership,
+wire/prefix-availability handling and measured fast initialization remain
+unfinished. No live certified-suffix or new staging acceptance is claimed.
