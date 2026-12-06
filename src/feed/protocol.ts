@@ -94,7 +94,7 @@ export interface Candle {
  aggregationId?:string;aggregationEndMs?:number;aggregationCoverage?:{complete:boolean;sourceBars:number;missingSourceBars:number};
  /** Event ordering keys are independent of optional canonical ordinal metadata; UTC times remain real. */
  aggregationOrdinal?:number;aggregationOrderKey?:number;aggregationCloseMs?:number;
- aggregationFirstExecution?:string;aggregationLastExecution?:string;
+ aggregationFirstExecution?:string;aggregationLastExecution?:string;aggregationOrigin?:import('../aggregation/range-wire').AggregationOriginPosition;
  executionCoverage?:{complete:boolean;anchorFrom:number;observedThrough:number;cursor:number};
  t: number; o: number; h: number; l: number; c: number; v: number; revision: number; closed: boolean }
 export type FeedState = 'loading' | 'live' | 'reconnecting' | 'stale' | 'failed';
@@ -155,7 +155,7 @@ export interface FootprintBar {
   time: number;
   /** Stable execution-candle identity. `time` remains actual UTC seconds. */
   aggregationId?:string;aggregationOrdinal?:number;aggregationOrderKey?:number;aggregationOpenMs?:number;aggregationCloseMs?:number;aggregationEndMs?:number;aggregationClosed?:boolean;
-  aggregationFirstExecution?:string;aggregationLastExecution?:string;
+  aggregationFirstExecution?:string;aggregationLastExecution?:string;aggregationOrigin?:import('../aggregation/range-wire').AggregationOriginPosition;
   aggregationCumulativeDelta?:number;aggregationCumulativeQuoteDelta?:number;aggregationCvdAnchorMs?:number;aggregationUtcDays?:FootprintUtcDay[];
   revision: number;
   cells: FootprintCell[];
@@ -204,7 +204,7 @@ export interface FootprintAnalysisSummary {
   ended: boolean;
   completionSource: 'durable-watermark' | 'applied-cursor' | 'accepted-execution-time' | 'aggregation-threshold' | 'unknown';
   /** Actual observation times remain available after renderer-only projection. */
-  aggregation?:{id:string;ordinal?:number;orderKey?:number;openTimeMs:number;closeTimeMs:number;bucketEndMs:number|null;lastExecution:string;cursor:number;anchorFrom:number};
+  aggregation?:{origin?:import('../aggregation/range-wire').AggregationOriginPosition;id:string;ordinal?:number;orderKey?:number;openTimeMs:number;closeTimeMs:number;bucketEndMs:number|null;lastExecution:string;cursor:number;anchorFrom:number};
   /** Set only when feed provenance proves the currently forming interval is safe to preview. */
   previewEligible: boolean;
   coverageEvidence: FootprintCoverageEvidence;
@@ -244,7 +244,13 @@ export function validCandle(c: Candle): boolean {
    &&(c.aggregationId===undefined||typeof c.aggregationId==='string'&&c.aggregationId.length>0&&c.aggregationId.length<=2048)
    &&(c.aggregationCloseMs===undefined||Number.isSafeInteger(c.aggregationCloseMs)&&c.aggregationCloseMs>=c.t)
    &&(c.aggregationOrderKey===undefined||Number.isSafeInteger(c.aggregationOrderKey)&&c.aggregationOrderKey>0&&c.aggregationOrderKey<=EVENT_POSITION_MAX&&typeof c.aggregationId==='string'&&c.aggregationCloseMs!==undefined&&typeof c.aggregationFirstExecution==='string'&&safeExecutionKey(c.aggregationFirstExecution)===c.aggregationOrderKey)
+   &&(c.aggregationOrigin===undefined||c.aggregationOrderKey!==undefined&&validAggregationOrigin(c.aggregationOrigin,c.aggregationFirstExecution!))
    &&(c.aggregationOrdinal===undefined||Number.isSafeInteger(c.aggregationOrdinal)&&c.aggregationOrdinal>=0&&c.aggregationOrdinal<Number.MAX_SAFE_INTEGER&&typeof c.aggregationId==='string'&&c.aggregationCloseMs!==undefined);
+}
+export function validAggregationOrigin(origin:import('../aggregation/range-wire').AggregationOriginPosition,firstExecution:string){
+ if(!origin||typeof origin.firstExecution!=='string'||origin.firstExecution.length>2048||typeof firstExecution!=='string')return false;
+ const start=safeExecutionKey(origin.firstExecution),first=safeExecutionKey(firstExecution);
+ return Object.keys(origin).sort().join(',')==='firstExecution,ordinal'&&Number.isSafeInteger(origin.ordinal)&&origin.ordinal>=0&&start!==null&&first!==null&&start<=first&&origin.firstExecution.slice(0,origin.firstExecution.lastIndexOf(':'))===firstExecution.slice(0,firstExecution.lastIndexOf(':'));
 }
 function safeExecutionKey(value:string){try{return executionPosition(value);}catch{return null;}}
 export function isEventCandle(c:Candle){return c.aggregationOrdinal!==undefined||c.aggregationOrderKey!==undefined;}

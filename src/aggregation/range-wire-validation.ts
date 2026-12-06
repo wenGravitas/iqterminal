@@ -20,7 +20,7 @@ function catalogue(value:unknown,source:string,epoch:string,anchor:number,key:st
  const edges=new Set<string>(),positions=new Map(c.origins.map((o,i)=>[o.id,i]));
  function edge(left:string,right:string){const index=positions.get(left);if(index===undefined||positions.get(right)!==index+1||edges.has(left))throw Error('Invalid range edge');edges.add(left);}
  for(const g of c.gaps){shape(g,'left,right,state');edge(g.left,g.right);if(!['pending','unavailable'].includes(g.state))throw Error('Invalid range gap');}
- for(const j of c.joins){shape(j,'left,right');edge(j.left,j.right);}
+ for(const j of c.joins){shape(j,'left,ordinalOffset,right');edge(j.left,j.right);integer(j.ordinalOffset);}
  const suspended=new Set<string>();for(const id of c.suspendedFormingIds){if(typeof id!=='string'||id.length>8192||suspended.has(id))throw Error('Invalid suspended range candle');let outer:any,raw:any;try{outer=JSON.parse(id);raw=JSON.parse(outer[2]);}catch{throw Error('Invalid suspended range candle');}if(!Array.isArray(outer)||outer.length!==3||outer[0]!==epoch||outer[1]!==anchor||!Array.isArray(raw)||raw.length!==3||raw[0]!==source||raw[1]!==key||sequence(raw[2])>=sequence(c.origins.at(-1)!.firstExecution))throw Error('Invalid suspended range candle');suspended.add(id);}
  return c;
 }

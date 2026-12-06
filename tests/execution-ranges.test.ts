@@ -10,7 +10,7 @@ it('rejects stale catalogue responses and confines execution membership to an or
  const context=ranges.context({kind:'origin',incarnation,originId:first,revision:1});expect(executionInRange(context,source+':agg:99')).toBe(true);expect(executionInRange(context,source+':agg:100')).toBe(false);expect(executionInRange(ranges.context(newest.scope),source+':agg:110')).toBe(true);
 });
 it('cannot reopen a proved join or change metadata at the same revision',()=>{
- const ranges=new ExecutionRanges(),joined=fresh(2);joined.catalogue!.gaps=[];joined.catalogue!.joins=[{left:first,right:second}];ranges.accept(joined,true);const prior=ranges.catalogue;
+ const ranges=new ExecutionRanges(),joined=fresh(2);joined.catalogue!.gaps=[];joined.catalogue!.joins=[{left:first,right:second,ordinalOffset:2}];ranges.accept(joined,true);const prior=ranges.catalogue;
  expect(()=>ranges.accept(fresh(2),true)).toThrow('Conflicting');expect(()=>ranges.accept(fresh(3),true)).toThrow('reopened');expect(ranges.catalogue).toEqual(prior);
 });
 it('historical origins cannot acknowledge the live cursor or move active metadata backwards',()=>{

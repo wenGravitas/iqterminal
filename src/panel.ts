@@ -6403,7 +6403,7 @@ function lowerBoundFootprintPosition(bars:readonly FootprintBar[],position:numbe
 const footprintSnapshotFields: readonly (keyof FootprintBar)[] = [
   'time', 'revision', 'delta', 'minDelta', 'maxDelta', 'quoteDelta', 'minQuoteDelta', 'maxQuoteDelta', 'rowSize',
   'source', 'granularity', 'coverage', 'gapBefore', 'open', 'high', 'low', 'close', 'aggregateRecordCount',
-  'aggregationId','aggregationOrdinal','aggregationOrderKey','aggregationOpenMs','aggregationCloseMs','aggregationEndMs','aggregationClosed',
+  'aggregationId','aggregationOrdinal','aggregationOrderKey','aggregationOrigin','aggregationOpenMs','aggregationCloseMs','aggregationEndMs','aggregationClosed',
   'aggregationFirstExecution','aggregationLastExecution',
   'aggregationCumulativeDelta','aggregationCumulativeQuoteDelta','aggregationCvdAnchorMs',
 ];

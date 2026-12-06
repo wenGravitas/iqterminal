@@ -21,7 +21,7 @@ export class Reconciler {
     for (const c of valid) {
       const key=candleIdentity(c),old = this.bars.get(key);
       if (old && !newer(c,old)) continue;
-      if (old && ['o','h','l','c','v','revision','closed','aggregationCloseMs','aggregationEndMs','aggregationId','aggregationOrdinal','aggregationOrderKey'].every(k => old[k as keyof Candle] === c[k as keyof Candle])) continue;
+      if (old && ['o','h','l','c','v','revision','closed','aggregationCloseMs','aggregationEndMs','aggregationId','aggregationOrdinal','aggregationOrderKey','aggregationOrigin'].every(k => old[k as keyof Candle] === c[k as keyof Candle])) continue;
       this.bars.set(key,c);if(isEventCandle(c))this.ordinals.set(candlePosition(c),c.aggregationId!);changed.push(c);
     }
     if (this.bars.size > MAX_BARS) {

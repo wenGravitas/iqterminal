@@ -17,13 +17,16 @@ export function executionVersionOlder(incoming:Pick<ExecutionAggregationCandle,'
  const next=executionCursor(incoming.lastExecution),previous=executionCursor(lastExecution);
  return next<previous||next===previous&&closed&&!incoming.closed;
 }
+/** A proved canonical count belongs to a stable candle identity, even if a
+ * later frame cannot currently re-prove the prefix. */
+export function executionCanonicalOrdinal(incoming:number|undefined,known:number|undefined){if(incoming!==undefined&&known!==undefined&&incoming!==known)throw Error('Canonical candle ordinal conflict');return incoming??known;}
 /** Projection of an already decoded exact aggregate. UTC timestamps remain
  * source timestamps; the renderer alone assigns logical event coordinates.
  */
 export function executionFootprint(bar:ExecutionAggregationCandle|CertifiedWireCandle,response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:number):FootprintBar {
  if(!bar.cells||!bar.utcDays||response.detail!=='footprint'||!['binance:perpetual:BTCUSDT','binance:spot:BTCUSDT'].includes(response.source))throw Error('Unsupported execution footprint source/detail');
  return {time:bar.openTimeMs/1000,revision,aggregationId:bar.id,aggregationOpenMs:bar.openTimeMs,aggregationCloseMs:bar.closeTimeMs,aggregationClosed:bar.closed,aggregationFirstExecution:bar.firstExecution,aggregationLastExecution:bar.lastExecution,
-  ...(response.version===5?{aggregationOrderKey:executionPosition(bar.firstExecution),...(bar.ordinal===undefined?{}:{aggregationOrdinal:bar.ordinal})}:response.aggregation.kind==='trend-reversal'?{aggregationOrdinal:bar.ordinal}:bar.bucketEndMs!==null?{aggregationEndMs:bar.bucketEndMs}:{}),
+  ...(response.version===5?{aggregationOrderKey:executionPosition(bar.firstExecution),...(response.origin.firstExecution===null?{}:{aggregationOrigin:{firstExecution:response.origin.firstExecution,ordinal:(bar as CertifiedWireCandle).originOrdinal}}),...(bar.ordinal===undefined?{}:{aggregationOrdinal:bar.ordinal})}:response.aggregation.kind==='trend-reversal'?{aggregationOrdinal:bar.ordinal}:bar.bucketEndMs!==null?{aggregationEndMs:bar.bucketEndMs}:{}),
   ...(bar.cumulativeDelta===undefined||bar.cumulativeQuoteDelta===undefined?{}:{aggregationCumulativeDelta:Number(bar.cumulativeDelta),aggregationCumulativeQuoteDelta:Number(bar.cumulativeQuoteDelta),aggregationCvdAnchorMs:response.anchorFrom}),aggregationUtcDays:bar.utcDays.map(part=>({...part,high:Number(part.high),low:Number(part.low)})),
   cells:bar.cells.map(cell=>({price:Number(cell.price),bidVol:Number(cell.sell),askVol:Number(cell.buy),bidNotional:Number(cell.sellNotional),askNotional:Number(cell.buyNotional)})),
   open:Number(bar.open),high:Number(bar.high),low:Number(bar.low),close:Number(bar.close),delta:Number(bar.delta),minDelta:Number(bar.minDelta),maxDelta:Number(bar.maxDelta),
@@ -51,7 +54,7 @@ export class ExecutionFootprints {
   this.revision=revision;
   if(this.domain===response.identity&&response.aggregation.kind==='trend-reversal'){
    const ordinals=new Map([...this.summaries.values()].map(summary=>[summary.aggregation!.orderKey??summary.aggregation!.ordinal,summary.aggregation!.id]));
-   for(const bar of response.candles){const position=response.version===5?executionPosition(bar.firstExecution):bar.ordinal;if(typeof position!=='number'||!Number.isSafeInteger(position))throw Error('Invalid footprint position');const known=ordinals.get(position)??this.ordinals.get(position),old=this.summaries.get(bar.id);if(known!==undefined&&known!==bar.id||old&&(old.aggregation?.orderKey??old.aggregation?.ordinal)!==position)throw Error('Execution footprint identity/ordinal conflict');}
+   for(const bar of response.candles){const position=response.version===5?executionPosition(bar.firstExecution):bar.ordinal;if(typeof position!=='number'||!Number.isSafeInteger(position))throw Error('Invalid footprint position');const known=ordinals.get(position)??this.ordinals.get(position),old=this.summaries.get(bar.id);executionCanonicalOrdinal(bar.ordinal,old?.aggregation?.ordinal??this.bars.get(bar.id)?.aggregationOrdinal);if(known!==undefined&&known!==bar.id||old&&(old.aggregation?.orderKey??old.aggregation?.ordinal)!==position)throw Error('Execution footprint identity/ordinal conflict');}
   }
   if(this.domain!==response.identity){const replacing=this.domain!==undefined;this.bars.clear();this.ordinals.clear();this.signatures.clear();this.pending.clear();this.summaries.clear();this.cvd.clear();this.summaryDirty=true;this.cells=0;this.utcDays=0;this.signatureBytes=0;this.trimmed=0;if(replacing){this.generation=this.nextGeneration();this.inFlight=undefined;}this.snapshotPending=true;}
   this.domain=response.identity;this.coordinateFormat=response.version;
@@ -66,10 +69,10 @@ export class ExecutionFootprints {
    const id=response.aggregation.kind==='time'?input.openTimeMs/1000:input.id,signature=JSON.stringify(input);
    const old=this.bars.get(id);if(executionVersionOlder(input,old?.aggregationLastExecution,old?.aggregationClosed))continue;
    const previous=this.summaries.get(id);if(executionVersionOlder(input,previous?.aggregation?.lastExecution,previous?.ended))continue;
-   const summary={...executionFootprintSummary(input,response,previous?.revision??0,this.now()),gapBefore:previous?.gapBefore??false};
+   const summary={...executionFootprintSummary(input,response,previous?.revision??0,this.now()),gapBefore:previous?.gapBefore??false};if(summary.aggregation&&response.aggregation.kind==='trend-reversal')summary.aggregation.ordinal=executionCanonicalOrdinal(input.ordinal,previous?.aggregation?.ordinal);
    if(!previous||JSON.stringify(previous)!==JSON.stringify(summary)){summary.revision=revision();this.summaries.set(id,summary);this.summaryDirty=true;}
    if(this.signatures.get(id)===signature)continue;
-   const bar=executionFootprint(input,response,revision());bar.gapBefore=old?.gapBefore??false;this.remove(id);this.bars.set(id,bar);if(isEventFootprint(bar))this.ordinals.set(footprintPosition(bar),bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
+   const bar=executionFootprint(input,response,revision());bar.gapBefore=old?.gapBefore??false;if(response.aggregation.kind==='trend-reversal')bar.aggregationOrdinal=executionCanonicalOrdinal(input.ordinal,old?.aggregationOrdinal);this.remove(id);this.bars.set(id,bar);if(isEventFootprint(bar))this.ordinals.set(footprintPosition(bar),bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
   }
   const ordered=this.snapshot();let index=0;
   while(this.bars.size>EXECUTION_FOOTPRINT_LIMITS.bars||this.cells>EXECUTION_FOOTPRINT_LIMITS.cells||this.utcDays>EXECUTION_FOOTPRINT_LIMITS.utcDays||this.signatureBytes>EXECUTION_FOOTPRINT_LIMITS.signatureBytes){this.remove(footprintIdentity(ordered[index++]!));this.trimmed++;}

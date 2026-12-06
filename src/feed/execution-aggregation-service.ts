@@ -18,7 +18,7 @@ import {historyScheduler,type HistoryScheduler} from './history-scheduler';
 import {supportedIntervals} from './adapters';
 import {canonicalSeries,keyOf,instrumentKey,instrumentOf,marketOf,seriesAggregation,candleIdentity,footprintKeyOf,validFootprintRowPrice,canonicalFootprintRowPrice,footprintTicksForPrice,type Candle,type Command,type Event,type Series,type Status} from './protocol';
 import {Reconciler} from './reconcile';
-import {ExecutionFootprints,executionVersionOlder,executionCursor} from './execution-footprints';
+import {ExecutionFootprints,executionVersionOlder,executionCursor,executionCanonicalOrdinal} from './execution-footprints';
 interface Window {originId?:string;from:number;to:number;beforeOrdinal?:number;beforeFirstExecution?:string;historyDomain?:string;epoch?:string;after?:AggregationAfter|CertifiedAggregationAfter|RangeAggregationAfter;revision:number;done?:boolean}
 function isRangeAfter(value:Window['after']):value is RangeAggregationAfter{return value!==undefined&&'scope' in value;}
 interface Group {ranges?:ExecutionRanges;wireVersion:4|5|6;key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;tickSize:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;earliestOrdinal?:number;earliestExecution?:string;live:Window;views:Map<string,Window>;historyDemands:Map<string,Extract<Command,{type:'candle-viewport'|'footprint-viewport'|'trade-size-viewport'|'session-vwap-viewport'}>>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
@@ -158,15 +158,15 @@ export class ExecutionAggregationService {
   group.identity=response.identity;
   for(const candle of response.candles){if(candle.ordinal!==undefined)group.earliestOrdinal=Math.min(group.earliestOrdinal??candle.ordinal,candle.ordinal);if(!group.earliestExecution||executionCursor(candle.firstExecution)<executionCursor(group.earliestExecution))group.earliestExecution=candle.firstExecution;}
   if(group.vwap){if(response.version===5)throw new HistoryResponseFailure('invalid',false);try{group.vwap.apply(response,()=>++group.revision,live);}catch{throw new HistoryResponseFailure('invalid',false);}}else if(group.sizes){try{group.sizes.apply(response,()=>++group.revision,live,range);}catch{throw new HistoryResponseFailure('invalid',false);}}else if(group.footprints){try{group.footprints.apply(response,()=>++group.revision,live,range);}catch{throw new HistoryResponseFailure('invalid',false);}}else{
-  const rows:Candle[]=[];let removed=false;
+  const rows:Candle[]=[];let removed=false;if(!reset)for(const bar of response.candles)executionCanonicalOrdinal(bar.ordinal,group.data.bars.get(group.spec.kind==='time'?bar.openTimeMs:bar.id)?.aggregationOrdinal);
   if(range){const suspended=new Set(range.catalogue.suspendedFormingIds);for(const old of group.data.bars.values())if(!old.closed&&suspended.has(old.aggregationId!)){group.data.remove(candleIdentity(old));group.signatures.delete(candleIdentity(old));removed=true;}}
 
   if(live&&response.state==='ready'&&response.mode==='snapshot'&&!reset){const incoming=new Set(response.candles.map(bar=>group.spec.kind==='time'?bar.openTimeMs:bar.id));for(const old of group.data.bars.values())if(!old.closed&&executionInRange(range,old.aggregationFirstExecution!)&&old.t>=response.coverage.from&&(old.aggregationCloseMs??old.t)<=response.coverage.observedThrough&&executionCursor(old.aggregationLastExecution!)<=response.progress.cursor&&!incoming.has(candleIdentity(old))){group.data.remove(candleIdentity(old));group.signatures.delete(candleIdentity(old));}}
   for(const bar of response.candles){
-   const id=group.spec.kind==='time'?bar.openTimeMs:bar.id,signature=JSON.stringify([bar.lastExecution,bar.closeTimeMs,bar.open,bar.high,bar.low,bar.close,bar.volume,bar.closed,bar.ordinal,bar.cumulativeDelta,bar.cumulativeQuoteDelta]);
+   const id=group.spec.kind==='time'?bar.openTimeMs:bar.id,signature=JSON.stringify([bar.lastExecution,bar.closeTimeMs,bar.open,bar.high,bar.low,bar.close,bar.volume,bar.closed,bar.ordinal,bar.cumulativeDelta,bar.cumulativeQuoteDelta,response.version===5?response.origin.firstExecution:null,'originOrdinal' in bar?bar.originOrdinal:null]);
    const old=group.data.bars.get(id);if(executionVersionOlder(bar,old?.aggregationLastExecution,old?.closed))continue;
    if(group.signatures.get(id)===signature)continue;
-   group.signatures.set(id,signature);rows.push(this.candle(group,bar,response));
+   group.signatures.set(id,signature);const candle=this.candle(group,bar,response);if(response.aggregation.kind==='trend-reversal')candle.aggregationOrdinal=executionCanonicalOrdinal(bar.ordinal,old?.aggregationOrdinal);rows.push(candle);
   }
   const changed=group.data.merge(rows);for(const id of group.signatures.keys())if(!group.data.bars.has(id))group.signatures.delete(id);
   this.metrics.candleUpdates+=changed.length;

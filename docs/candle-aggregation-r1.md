@@ -913,3 +913,43 @@ keep out-of-component drawing anchors unresolved, expose pending/unavailable
 history boundaries and handle canonical-prefix data without losing known history.
 These remain R1 work, alongside the unchanged genuine staging acceptance gate and
 remaining market/benchmark/documentation requirements.
+
+V6 joined edges now expose their verified origin-local ordinal offset. The server
+reads that value from the persisted, semantically verified opening-join object;
+it is not a canonical count or a quantity offset. Candle, footprint, Totals-summary
+and Trade Size projections retain their immutable origin opening execution and
+local ordinal separately from execution position and optional canonical ordinal.
+Previously proved canonical ordinals remain attached to the same candle identity
+when later prefix metadata is pending; contradictory ordinals are rejected.
+
+`executionComponents` detects actual contiguous cached runs. It uses local counts
+and verified join offsets, splitting at missing cached ordinals even after the
+source join is complete. Available canonical ordinals can anchor a local run to
+retained canonical-prefix data, without inventing missing bars or changing stored
+metadata. Its selector preserves a historical execution-key pin when new live
+ranges arrive and follows the latest available active run on request. Cached
+history can remain selected after its origin is evicted from server storage.
+The model is implemented and tested but is not yet connected to chart presentation.
+
+The native DataLayer investigation confirms that every series contributes to the
+shared time-point union, including hidden series. Renderer integration therefore
+needs an allowed-key filter across that union, not just a price-series slice or
+numeric range bounds. Retain the existing bounded raw series and time references;
+restrict the indexed/sorted axis keys, append/rebuild paths and last indexed bar
+to the selected run's actual candle keys. This also excludes stale indicator keys
+inside gaps between nonconsecutive execution IDs. Preserve the captured view
+before filtering, refresh the selected CandleDomain/drawing projection, and keep
+out-of-component drawing anchors in their canonical document unresolved.
+
+Price, footprint and classification jobs may certify at different executions.
+Use the price producer's catalogue/run as the chart axis authority and filter
+other producers by the same selected keys; do not replace that catalogue with an
+independent profile or Trade Size catalogue. Host-candle indicators must receive
+the selected run too. Component switching, all-series filtering, history boundary
+UI and application v6 opt-in remain unfinished; staging is unchanged.
+
+Validation for the local-position/component-model change: 71 focused frontend
+tests and all 149 backend aggregation tests pass. Frontend/backend typecheck and
+build pass. Both certified fixture browser regressions pass (13.5 seconds total),
+covering stable positions/drawing anchors during prefix enrichment and canonical
+fallback. This is not a v6 component-rendering browser pass or staging acceptance.

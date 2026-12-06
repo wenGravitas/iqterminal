@@ -33,7 +33,7 @@ export class ExecutionRanges {
     const oldOrigins=new Map(previous.origins.map(o=>[o.id,o]));
     if(sequence(next.origins.at(-1)!.firstExecution)<sequence(previous.origins.at(-1)!.firstExecution))throw Error('Active range regressed');
     for(const origin of next.origins){const old=oldOrigins.get(origin.id);if(old&&(origin.firstExecution!==old.firstExecution||sequence(origin.retainedFirstExecution)<sequence(old.retainedFirstExecution)||sequence(origin.throughExecution)<sequence(old.throughExecution)))throw Error('Range frontier regressed');}
-    const ids=new Set(next.origins.map(o=>o.id));for(const joined of previous.joins)if(ids.has(joined.left)&&ids.has(joined.right)&&!next.joins.some(j=>j.left===joined.left&&j.right===joined.right))throw Error('Verified range join reopened');
+    const ids=new Set(next.origins.map(o=>o.id));for(const joined of previous.joins)if(ids.has(joined.left)&&ids.has(joined.right)&&!next.joins.some(j=>j.left===joined.left&&j.right===joined.right&&j.ordinalOffset===joined.ordinalOffset))throw Error('Verified range join reopened');
    }else if(previous){if(!live||frame.mode!=='snapshot')return null;if(sequence(next.origins.at(-1)!.throughExecution)<priorCursor)return null;}
    if(live&&(response.scope?.kind!=='origin'||response.scope.originId!==next.activeOrigin))throw Error('Historical scope cannot acknowledge live data');
   }else if(previous&&(!live||frame.mode!=='snapshot'||frame.origin.kind!=='canonical'))return null;

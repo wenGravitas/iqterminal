@@ -6,7 +6,7 @@ import type {AggregationSpec} from '../aggregation/spec';
 import type {Series,Status} from './protocol';
 import type {TSizeBatch,TSizeCandle,TSizeInfo} from '../trade-size/protocol';
 import {tsizeListing,tsizeSource} from '../trade-size/source';
-import {executionCursor,executionVersionOlder} from './execution-footprints';
+import {executionCursor,executionVersionOlder,executionCanonicalOrdinal} from './execution-footprints';
 /** Bounded delivery adapter for the incumbent execution aggregation owner.
  * No fetch, raw reduction, socket, timer or independent history cache. */
 export class ExecutionSizes {
@@ -24,7 +24,7 @@ export class ExecutionSizes {
   const reset=this.domain!==response.identity;if(!reset&&this.coordinateFormat!==undefined&&this.coordinateFormat!==response.version)throw Error('Trade Size coordinate contract requires transition');this.coordinateFormat=response.version;
   if(!reset&&response.aggregation.kind==='trend-reversal'){
    const ordinals=new Map([...this.bars.values()].map(bar=>[bar.orderKey??bar.ordinal,bar.id]));
-   for(const bar of response.candles){const position=response.version===5?executionPosition(bar.firstExecution):bar.ordinal,known=ordinals.get(position),old=this.bars.get(bar.id);if(known!==undefined&&known!==bar.id||old&&(old.orderKey??old.ordinal)!==position)throw Error('Trade Size candle identity conflict');}
+   for(const bar of response.candles){const position=response.version===5?executionPosition(bar.firstExecution):bar.ordinal,known=ordinals.get(position),old=this.bars.get(bar.id);executionCanonicalOrdinal(bar.ordinal,old?.ordinal);if(known!==undefined&&known!==bar.id||old&&(old.orderKey??old.ordinal)!==position)throw Error('Trade Size candle identity conflict');}
   }
   if(reset){if(this.domain){this.generation=this.nextGeneration();this.inFlight=undefined;this.inFlightIds.clear();}this.bars.clear();this.signatures.clear();this.dirty.clear();this.ranges=[];this.domain=response.identity;this.snapshotPending=true;}
   if(range){const suspended=new Set(range.catalogue.suspendedFormingIds);for(const [id,old]of this.bars)if(!old.closed&&suspended.has(id)){this.bars.delete(id);this.signatures.delete(id);this.dirty.delete(id);this.snapshotPending=true;}}
@@ -35,8 +35,8 @@ export class ExecutionSizes {
   for(const bar of response.candles){
    const old=this.bars.get(bar.id);if(executionVersionOlder(bar,old?.lastExecution,old?.closed))continue;
    if(!bar.tradeSizes)throw Error('Trade Size classification missing');
-   const signature=JSON.stringify([bar.lastExecution,bar.closed,bar.tradeSizes,bar.ordinal]);if(this.signatures.get(bar.id)===signature)continue;
-   this.bars.set(bar.id,{id:bar.id,openTimeMs:bar.openTimeMs,closeTimeMs:bar.closeTimeMs,...(response.version===5?{orderKey:executionPosition(bar.firstExecution),...(bar.ordinal===undefined?{}:{ordinal:bar.ordinal})}:response.aggregation.kind==='trend-reversal'?{ordinal:bar.ordinal}:bar.bucketEndMs!==null?{endTimeMs:bar.bucketEndMs}:{}),closed:bar.closed,lastExecution:bar.lastExecution,cells:bar.tradeSizes.cells.map(cell=>({...cell})),revision:revision()});this.signatures.set(bar.id,signature);this.dirty.add(bar.id);
+   const signature=JSON.stringify([bar.lastExecution,bar.closed,bar.tradeSizes,bar.ordinal,response.version===5?response.origin.firstExecution:null,'originOrdinal' in bar?bar.originOrdinal:null]);if(this.signatures.get(bar.id)===signature)continue;
+   this.bars.set(bar.id,{id:bar.id,openTimeMs:bar.openTimeMs,closeTimeMs:bar.closeTimeMs,...(response.version===5?{orderKey:executionPosition(bar.firstExecution),...(response.origin.firstExecution===null?{}:{origin:{firstExecution:response.origin.firstExecution,ordinal:'originOrdinal' in bar?bar.originOrdinal:bar.ordinal}}),...(executionCanonicalOrdinal(bar.ordinal,old?.ordinal)===undefined?{}:{ordinal:executionCanonicalOrdinal(bar.ordinal,old?.ordinal)})}:response.aggregation.kind==='trend-reversal'?{ordinal:bar.ordinal}:bar.bucketEndMs!==null?{endTimeMs:bar.bucketEndMs}:{}),closed:bar.closed,lastExecution:bar.lastExecution,cells:bar.tradeSizes.cells.map(cell=>({...cell})),revision:revision()});this.signatures.set(bar.id,signature);this.dirty.add(bar.id);
   }
   if(this.bars.size>512){const ordered=this.snapshot();for(const bar of ordered.slice(0,ordered.length-512)){this.bars.delete(bar.id);this.signatures.delete(bar.id);this.dirty.delete(bar.id);}this.snapshotPending=true;}
   const origin=response.version===5?response.origin.from:response.anchorFrom;

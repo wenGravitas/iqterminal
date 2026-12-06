@@ -51,7 +51,7 @@ it('retains footprint producer identity and backpressure while canonical CVD bec
  producer.apply(initial,()=>++revision,true);producer.status({state:'live',message:'certified',lastUpdate:NOW});expect(producer.snapshot().map(b=>b.aggregationOrderKey)).toEqual([1,3]);expect(producer.snapshot().every(b=>b.aggregationCumulativeDelta===undefined)).toBe(true);const first=events.at(-1)!;
  const value=response();value.prefix={ordinal:'available',cvd:'available',vwap:'pending',ordinalOffset:900,deltaOffset:'10',quoteDeltaOffset:'20'};value.prefixRevision=certifiedPrefixRevision(value.prefix);for(const b of value.candles){b.ordinal=b.originOrdinal+900;b.cumulativeDelta='10';b.cumulativeQuoteDelta=String(Number(b.originCumulativeQuoteDelta)+20);}
  producer.apply(decodeCertifiedAggregation(value,expected),()=>++revision,true);producer.status({state:'live',message:'enriched',lastUpdate:NOW});expect(events).toHaveLength(1);producer.acknowledge(first.generation,first.batchId);expect(events).toHaveLength(2);expect(events[1].generation).toBe(first.generation);expect(producer.snapshot().map(b=>b.aggregationOrderKey)).toEqual([1,3]);expect(producer.snapshot().map(b=>b.aggregationCumulativeDelta)).toEqual([10,10]);
- producer.apply(initial,()=>++revision,true);expect(producer.snapshot().every(b=>b.aggregationCumulativeDelta===undefined)).toBe(true);
+ producer.apply(initial,()=>++revision,true);expect(producer.snapshot().map(b=>b.aggregationCumulativeDelta)).toEqual([10,10]);expect(producer.snapshot().map(b=>b.aggregationOrdinal)).toEqual([900,901]);
 });
 
 it('delivers exact Trade Size classifications at execution-key positions before ordinals exist',()=>{

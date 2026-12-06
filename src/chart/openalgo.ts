@@ -1347,7 +1347,7 @@ export class OpenAlgoCandleChart {
   /** Only renderer-owned copies carry private event coordinates in `time`. */
   private projectExecutionFootprints(bars:readonly FootprintBar[]):FootprintBar[]{
     if(this.candleDomain.kind!=='event')return [...bars];
-    this.candleDomain.patch(bars.map(bar=>({t:bar.aggregationOpenMs??bar.time*1000,o:bar.open,h:bar.high,l:bar.low,c:bar.close,v:bar.cells.reduce((sum,cell)=>sum+cell.bidVol+cell.askVol,0),revision:bar.revision,closed:bar.aggregationClosed??false,aggregationId:bar.aggregationId,aggregationOrdinal:bar.aggregationOrdinal,aggregationOrderKey:bar.aggregationOrderKey,aggregationCloseMs:bar.aggregationCloseMs,aggregationFirstExecution:bar.aggregationFirstExecution,aggregationLastExecution:bar.aggregationLastExecution})));
+    this.candleDomain.patch(bars.map(bar=>({t:bar.aggregationOpenMs??bar.time*1000,o:bar.open,h:bar.high,l:bar.low,c:bar.close,v:bar.cells.reduce((sum,cell)=>sum+cell.bidVol+cell.askVol,0),revision:bar.revision,closed:bar.aggregationClosed??false,aggregationId:bar.aggregationId,aggregationOrdinal:bar.aggregationOrdinal,aggregationOrderKey:bar.aggregationOrderKey,aggregationOrigin:bar.aggregationOrigin,aggregationCloseMs:bar.aggregationCloseMs,aggregationFirstExecution:bar.aggregationFirstExecution,aggregationLastExecution:bar.aggregationLastExecution})));
     this.drawingLifecycle.refresh();this.refreshDailyVwap();
     return bars.map(bar=>({...bar,time:footprintAxisPosition(bar)}));
   }
