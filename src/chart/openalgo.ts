@@ -5,7 +5,7 @@ import {setDrawingTimeProjection} from 'openalgo-charts/draw';
 import {aggregatedFootprintStats,projectFootprintSummaries} from './footprint-aggregation-projection';
 import { footprintPalette } from '../theme';
 import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visibility';
-import { instrumentKey, instrumentOf,seriesAggregation,footprintAxisPosition } from '../feed/protocol';
+import { instrumentKey, instrumentOf,seriesAggregation,footprintAxisPosition,footprintIdentity } from '../feed/protocol';
 import {aggregationLabel,aggregationKey,legacyAggregation,timeBucket,type AggregationSpec} from '../aggregation/spec';
 import {timeAtOffset,timeOffsetAt} from '../aggregation/time-domain';
 import {CandleDomain,type EventPositionKind} from '../aggregation/candle-domain';
@@ -1172,14 +1172,15 @@ export class OpenAlgoCandleChart {
     this.enqueueFootprintRefresh();
   }
 
-  applyFootprintPatch(patches: FootprintBar[], retentionStart?: number | null,retentionOrdinal?:number,retentionOrderKey?:number) {
+  applyFootprintPatch(patches: FootprintBar[], retentionStart?: number | null,retentionOrdinal?:number,retentionOrderKey?:number,removedIds:readonly (number|string)[]=[]) {
     const indexSeries = this.footprintIndexSeries;
-    if (this.disposed || !patches.length || (this.mode !== 'footprint' && !this.footprintTotalsPanes.size)) return;
+    if (this.disposed || !patches.length&&!removedIds.length || (this.mode !== 'footprint' && !this.footprintTotalsPanes.size)) return;
     patches=this.projectExecutionFootprints(patches);
     if(this.candleDomain.kind==='event')retentionStart=retentionStart===null?null:this.candleDomain.eventPosition==='execution'?retentionOrderKey:retentionOrdinal===undefined?undefined:retentionOrdinal+1;
     const useSeries = this.mode === 'footprint' && indexSeries !== null && !this.nativeFootprintCandles;
     const view=useSeries?this.captureView():null;let remapped=false;
     let trimmed = false;
+    if(removedIds.length){const removed=new Set(removedIds),next=this.footprintBars.filter(b=>!removed.has(footprintIdentity(b)));trimmed=next.length!==this.footprintBars.length;this.footprintBars=next;if(useSeries&&trimmed){this.footprintTimes=next.map(b=>b.time);this.times=this.footprintTimes;indexSeries!.setData(next.map(toExecutionBar),{confirmation:'forming'});}}
     if (retentionStart !== undefined) {
       const cutoff = retentionStart ?? Infinity;
       while (this.footprintBars.length && this.footprintBars[0]!.time < cutoff) {
@@ -1223,6 +1224,7 @@ export class OpenAlgoCandleChart {
         this.latestTime = this.latestBar?.time ?? -Infinity;
       }
     }
+    if(useSeries&&trimmed){this.latestBar=this.footprintBars.length?toExecutionBar(this.footprintBars.at(-1)!):null;this.latestTime=this.latestBar?.time??-Infinity;}
     if(remapped||trimmed)this.restoreView(view);
     this.enqueueFootprintRefresh();
   }
@@ -1566,7 +1568,7 @@ export class OpenAlgoCandleChart {
     const visibleCallbacks = [...this.visibleCallbacks.values()];
     this.visibleCallbacks.clear();
     for (const callback of visibleCallbacks) callback();
-    if((this.mode==='candle'||this.nativeFootprintCandles)&&this.candleDomain.kind==='event'&&this.onEventCandleViewport&&this.candleTimes.length){
+    if(this.candleDomain.kind==='event'&&this.onEventCandleViewport&&this.candleTimes.length){
       const range=this.chart.getVisibleLogicalRange();if(range){
         const from=this.chart.dataLayer.indexToTimeFloat(range.from),to=this.chart.dataLayer.indexToTimeFloat(range.to),observed=this.candleDomain.observedRange(from,to);
         const fromOrdinal=Math.max(0,Math.floor(from)-1),toOrdinal=Math.max(fromOrdinal+1,Math.ceil(to));

@@ -14,7 +14,7 @@ export interface TSizeBatch {
   info: TSizeInfo;
   /** Execution-derived candles retain UTC and identity; only the renderer
    * assigns event-axis positions. Native minute delivery is unchanged. */
-  aggregation?:AggregationSpec;domain?:string;sizeCandles?:TSizeCandle[];
+  removedIds?:string[];aggregation?:AggregationSpec;domain?:string;sizeCandles?:TSizeCandle[];
 }
 export type TSizeCommand = { type: 'trade-size-subscribe'; id: string; request: TSizeRequest }
   | { type: 'trade-size-unsubscribe' | 'trade-size-retry'; id: string }

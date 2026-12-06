@@ -19,6 +19,7 @@ export class TSizeModel {
   private applyExecution(event:TSizeBatch){
     if(!event.aggregation||!this.executionSpec||aggregationKey(event.aggregation)!==aggregationKey(this.executionSpec)||event.domain===undefined||!event.sizeCandles||event.sizeCandles.length>512)throw Error('Invalid Trade Size aggregation domain');
     const reset=event.snapshot||this.domain!==event.domain,next=reset?new Map<number,TSizeBar>():new Map(this.executionBars),ids=new Map([...next].map(([time,bar])=>[bar.execution!.id,time]));
+    if(event.removedIds){if(!Array.isArray(event.removedIds)||event.removedIds.length>512||event.removedIds.some(id=>typeof id!=='string'||!id||id.length>2048))throw Error('Invalid Trade Size removals');const removed=new Set(event.removedIds);for(const [time,bar]of next)if(removed.has(bar.execution!.id)){next.delete(time);ids.delete(bar.execution!.id);}}
     // Stage the entire batch before publishing any prefix or domain reset.
     for(const candle of event.sizeCandles){
       const isEvent=this.executionSpec.kind==='trend-reversal',time=isEvent?(candle.orderKey??candle.ordinal!+1)*1000:candle.openTimeMs,old=next.get(time);
@@ -27,7 +28,7 @@ export class TSizeModel {
       next.set(time,{time,cells:structuredClone(candle.cells),observedMinutes:0,revision:candle.revision,execution:structuredClone(candle)});ids.set(candle.id,time);
     }
     if(next.size>512){const ordered=[...next.keys()].sort((a,b)=>a-b);for(const time of ordered.slice(0,next.size-512))next.delete(time);}
-    const changed=reset||event.sizeCandles.length>0||JSON.stringify(this.info)!==JSON.stringify(event.info);this.executionBars=next;this.domain=event.domain;this.info=event.info;if(changed)this.revision++;return changed;
+    const changed=reset||event.sizeCandles.length>0||Boolean(event.removedIds?.length)||JSON.stringify(this.info)!==JSON.stringify(event.info);this.executionBars=next;this.domain=event.domain;this.info=event.info;if(changed)this.revision++;return changed;
   }
   setInterval(intervalMs: number) { if (intervalMs !== this.intervalMs) { this.intervalMs = intervalMs; this.bars.clear(); this.revision++; } }
   apply(event: TSizeBatch) {

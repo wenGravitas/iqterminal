@@ -88,6 +88,7 @@ export class TSizeView implements Drawable {
       this.times = times; this.anchor.setData(times.map(time => ({ time: time / 1000, open: 0, high: 0, low: 0, close: 0, volume: 0 }))); this.viewport(); this.invalidate();
     }
   }
+  setExecutionPresentation(domain:string,window:import('../aggregation/execution-retention').ExecutionRetentionWindow|null){if(!this.dead&&this.sourceKey&&this.model.executionSpec?.kind==='trend-reversal')this.feed.setTSizeExecutionPresentation(this.dataId,domain,window);}
   requestOrdinalHistory(from:number,to:number,beforeOrdinal?:number,beforeFirstExecution?:string){if(!this.dead&&this.sourceKey&&this.model.executionSpec?.kind==='trend-reversal')this.feed.setTSizeViewport(this.dataId,from,to,beforeOrdinal,beforeFirstExecution);}
   private viewport() {
     if (!this.sourceKey || this.dead||this.model.executionSpec?.kind==='trend-reversal') return;

@@ -1004,3 +1004,47 @@ bounded history residency, canonical-prefix pagination, the complete worker-v6
 fixture path, genuine staging acceptance and the outstanding performance matrix.
 The existing newest-first cache limits can evict a requested historical window;
 selected-run rendering alone does not solve that capacity policy.
+
+Certified execution caches (v5/v6) now accept domain-bound presentation windows
+in actual source execution keys. Each existing shared producer prioritizes its
+subscribers' visible ranges and their most recently requested historical page,
+plus a bounded live tail. Allocation is round-robin across demands, within the
+unchanged 5,000 price / 300 profile / 512 Trade Size bar budgets. Footprints also
+retain the existing cell, UTC-part and signature limits; whole source rows are
+selected rather than splitting financial statistics. At most 32 subscriber
+windows and 32 page windows exist per producer. A return-to-present command
+releases that subscriber's history demand and cancels an obsolete read only when
+no other subscriber still owns it. Stale semantic domains cannot change a pin.
+
+Eviction carries exact removed identities in incremental price/profile/Trade Size
+patches. A renderer removes those identities before applying financial updates;
+removing an off-component price row does not reset the selected historical chart.
+Acknowledged profile/Trade Size delivery bounds pending removal identities to the
+producer bar limit and coalesces a stalled consumer to one resident snapshot if
+that queue fills. History snapshots and source-domain resets remain authoritative.
+This avoids turning each live cache eviction into a 5,000-bar worker transfer.
+Capacity evidence is exposed separately from connectivity, with a candle-history
+capacity message in the existing footer. The v5 path also selects proven
+contiguous runs using origin-local counts, without claiming a v6 catalogue or
+promoting those counts to canonical ordinals.
+
+Focused tests include ten scheduled, domain-bound historical pages followed by
+live overflow: the historical pin survives in a 5,000-row price cache and the
+next live update contains 500 changed rows plus 500 removed IDs, rather than a
+full cache snapshot. Profile and classified Trade Size observations reconcile
+against the ordered fixture trade reducer before/after eviction and stalled ACKs.
+These are deterministic tests, not measured venue throughput or staging evidence.
+Legacy ordinal-v4 and custom time aggregation retention still use their incumbent
+policies and require a separate history-residency audit. Remaining R1 work also
+includes disconnected-history controls, canonical-prefix pagination, the complete
+worker-v6 fixture path, genuine staging acceptance and the performance matrix.
+
+Validation for this retention/delta integration: 80 focused tests in nine files,
+frontend typecheck/build and five fixture browser scenarios pass. Browser coverage
+includes certified/canonical metadata stability, shared-axis filtering, execution
+Trade Size display switching, footprint-mode presentation commands and exact
+visible/off-component removals. The removal scenario confirms that deleting an
+off-component price identity performs no selected-chart snapshot, while removing
+the last selected profile clears its renderer without deleting unrelated cached
+profiles. These are local dev fixture checks; staging deployment and the unchanged
+genuine-live acceptance gate remain outstanding.
