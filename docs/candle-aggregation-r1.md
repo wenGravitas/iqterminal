@@ -291,3 +291,20 @@ limit failed before capture began on this client. These checks use explicitly
 selected fixtures, not live market data. Native date/duration tool labels,
 deployed acceptance and full R1 performance measurements still require
 completion; this increment does not release the gated public selector.
+
+### Native drawing clock labels
+
+Forecast dates and measurement/forecast durations now use a per-chart clock
+projection, separate from point geometry. Loaded fractional positions use
+observed neighboring opening times; retained off-screen anchors keep their
+known UTC positions. Equal-timestamp candles have zero elapsed wall time,
+while their candle count remains distinct. Future positions with no observed
+clock show a dash rather than an invented duration or 1970 date. Native time
+charts retain their incumbent clock formatting. The resolver is removed with
+the chart's existing drawing subscriptions.
+
+Fifteen focused clock/lifecycle tests pass, including native tool rendering,
+per-chart isolation, zero elapsed time, unknown future anchors and retained
+off-screen clocks. The dedicated-worker browser regression also verifies an
+actual forecast preview paints the source UTC date without a 1970 label,
+while its geometry, undo/redo and clipboard round trip remain correct.

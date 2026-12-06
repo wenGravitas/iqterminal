@@ -126,6 +126,21 @@ export class DrawingLifecycle {
    return {drawing:canonical,hints:{available:this.resolved(drawing),offsets,unknownTimes:metadata?.anchors.map(anchor=>anchor.kind==='event'&&anchor.offset!==0&&anchor.positionTime===undefined)??drawing.points.map(()=>false)}};
   }catch{return {drawing,hints:{available:false,offsets:drawing.points.map(()=>null),unknownTimes:drawing.points.map(()=>true)}};}
  }
+ /** Clock labels use observed opening times; future event positions have no
+  * elapsed seconds. Geometry and candle counts retain logical coordinates. */
+ clock(drawing:Readonly<Drawing>,index:number):number|null {
+  const point=drawing.points[index];if(!point||!Number.isFinite(point.time))return null;
+  const context=this.context();if(context.aggregation.kind==='time')return point.time;
+  const exact=context.candles.at(point.time);if(exact)return exact.t/1000;
+  const lower=Math.floor(point.time),before=context.candles.at(lower),after=context.candles.at(lower+1);
+  if(before&&after)return (before.t+(after.t-before.t)*(point.time-lower))/1000;
+  if(drawing.space==='viewport')return null;
+  try{
+   const metadata=drawingAnchors(drawing),anchor=metadata?.anchors[index];
+   if(metadata?.projection.key!==context.key||metadata.projection.times[index]!==point.time||!anchor)return null;
+   return anchor.kind==='time'?anchor.time:anchor.positionTime??(anchor.offset===0?anchor.openTimeMs/1000:null);
+  }catch{return null;}
+ }
  settingsPatch(drawing:Drawing,patch:DrawingPatch,changed:readonly string[],values:Record<string,unknown>):DrawingPatch {
   const { [DRAWING_ANCHOR_FIELD]:_anchors,...styleProps}=patch.props??{},result:DrawingPatch={...patch,...(patch.props?{props:{...drawing.props,...styleProps}}:{})};
   if(!patch.points||changed.includes('space')||drawing.space==='viewport')return result;

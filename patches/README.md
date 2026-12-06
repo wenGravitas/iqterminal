@@ -53,3 +53,9 @@ original drawing objects and content before removing them. Disposed charts
 cannot receive a delayed paste or cut mutation. `refreshDrawingCoordinates`
 republishes host-captured metadata without creating or rebasing history.
 These hooks remain optional, preserving native consumers without an adapter.
+
+`setDrawingTimeProjection(dataLayer, resolver)` supplies observed UTC seconds
+for forecast dates and measure/forecast elapsed-time labels. It is scoped to
+the chart's data layer and returns a cleanup function. A null clock displays a
+dash. It changes neither point geometry, volume selection nor candle counts;
+the existing native formatting applies when no resolver is registered.

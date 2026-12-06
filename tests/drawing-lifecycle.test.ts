@@ -82,3 +82,10 @@ it('retains edited cut originals and cancels clipboard mutation after disposal',
  const g=fixture(utc(),{writeText:async text=>{payload=text;},readText:()=>new Promise(resolve=>{resolveRead=resolve;})});
  add(g.draw,'line',[NOW/1000,NOW/1000+60]);g.draw.select('line');await g.draw.copy();const paste=g.draw.paste();g.dispose();resolveRead(payload);expect(await paste).toEqual([]);
 });
+it('formats observed event clocks without inventing future durations and retains off-screen clock anchors',()=>{
+ const f=fixture();f.switch(event());add(f.draw);const clock=(index:number)=>f.lifecycle.clock(f.draw.get('line')!,index);
+ expect(clock(0)).toBe(NOW/1000);expect(clock(1)).toBe(NOW/1000);
+ f.draw.update('line',{points:[{time:2.5,price:100},{time:6,price:110}]});expect(clock(0)).toBe((NOW+1000)/1000);expect(clock(1)).toBeNull();
+ f.ctx().candles.setSnapshot([]);expect(clock(0)).toBe((NOW+1000)/1000);expect(clock(1)).toBeNull();
+ f.switch(utc());expect(clock(0)).toBe((NOW+1000)/1000);f.dispose();
+});

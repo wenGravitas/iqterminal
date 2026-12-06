@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 
 test('event drawings retain identities, history and canonical persistence across interval changes',async({page})=>{
  test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(()=>{const native=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text:string,...args:any[]){const watched=(window as any).__drawingClockLabels;if(watched)watched.push(String(text));return Reflect.apply(native,this,[text,...args]);};});
  await page.goto('/?fixture=1&fixtureTime=now');
  await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.selection.venue==='binance'&&p.candles.length>100));
  await page.evaluate(async()=>{
@@ -24,6 +25,14 @@ test('event drawings retain identities, history and canonical persistence across
  expect(initial.runtime).toEqual([1.25,2.5]);expect(initial.diagnostics.waiting).toBe(0);
  expect(initial.document.drawings[0].points.every((point:any)=>point.time>1_700_000_000)).toBe(true);
  expect(initial.snapshot.drawings).toEqual(initial.document);expect(initial.snapshot.nativeState.drawings).toEqual(initial.document);
+ const date=await page.evaluate(()=>{
+  const p=(window as any).__drawingLifecycle.p;p.engine.chart.setVisibleLogicalRange({from:-1,to:5});(window as any).__drawingClockLabels=[];
+  p.engine.drawings.setLinkedPreview('identity-line',{...p.engine.drawings.get('identity-line'),tool:'forecast',points:[{time:1,price:100},{time:3,price:112}],style:{showLabels:true,color:'#55aa66'}});
+  return new Date(p.candles[0].t).toISOString().slice(0,10);
+ });
+ await page.waitForFunction(date=>(window as any).__drawingClockLabels.includes(date),date);
+ expect(await page.evaluate(()=>(window as any).__drawingClockLabels.some((text:string)=>text.includes('1970-01-01')))).toBe(false);
+ await page.evaluate(()=>{const state=(window as any).__drawingLifecycle;state.p.engine.drawings.setLinkedPreview('identity-line',null);(window as any).__drawingClockLabels=null;});
  await page.evaluate(()=>{const p=(window as any).__drawingLifecycle.p;p.select({...p.selection,aggregation:undefined,interval:'1m'});});
  await page.waitForFunction(()=>{const p=(window as any).__drawingLifecycle.p;return p.candles.length>100&&p.engine.candleDomainDiagnostics().kind==='time';});
  const native=await page.evaluate(()=>{const state=(window as any).__drawingLifecycle,draw=state.p.engine.drawings;const history=draw.historySteps();draw.undo();return {same:state.engine===state.p.engine,history,expected:state.history,times:draw.get('identity-line').points.map((point:any)=>point.time)};});

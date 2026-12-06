@@ -1,4 +1,5 @@
 import {DrawingLifecycle} from './drawing-lifecycle';
+import {setDrawingTimeProjection} from 'openalgo-charts/draw';
 import {aggregatedFootprintStats,projectFootprintSummaries} from './footprint-aggregation-projection';
 import { footprintPalette } from '../theme';
 import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visibility';
@@ -315,6 +316,7 @@ export class OpenAlgoCandleChart {
     } });
     this.drawingNotice.className='drawing-domain-notice';this.drawingNotice.setAttribute('role','status');this.drawingNotice.hidden=true;container.append(this.drawingNotice);
     this.drawingLifecycle=new DrawingLifecycle(this.drawings,this.chart,safeDrawingStore(),()=>({key:this.candleDomain.kind==='time'?'utc':this.eventContextKey||'event-pending',aggregation:this.aggregation,candles:this.candleDomain}),message=>{this.drawingNotice.textContent=message;this.drawingNotice.hidden=!message;});
+    this.drawingSubscriptions.push(setDrawingTimeProjection(this.chart.dataLayer,(drawing,index)=>this.drawingLifecycle.clock(drawing,index)));
     this.rectangleDragPreview = new RectangleDragPreview(this.chart, this.drawings, container);
     this.syncDrawingAxisLabels();
     this.drawingSubscriptions.push(

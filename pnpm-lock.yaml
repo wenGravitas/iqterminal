@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   openalgo-charts@2.6.0:
-    hash: 4249c38a7a65b2b230346ce2a7ff5bf92bb9d45cf13eb8961f49f9658be4976b
+    hash: 4e97390089e41569f8618aadc3591a6ee3946d14e31d8336227b64b71a1edbfa
     path: patches/openalgo-charts@2.6.0.patch
   openalgo-script@0.8.1:
     hash: fc356156003d785193ee977fd90ef972484a71199caf7f63e0e1fa68c8b48fff
@@ -30,10 +30,10 @@ importers:
         version: 8.4.1
       openalgo-charts:
         specifier: 2.6.0
-        version: 2.6.0(patch_hash=4249c38a7a65b2b230346ce2a7ff5bf92bb9d45cf13eb8961f49f9658be4976b)
+        version: 2.6.0(patch_hash=4e97390089e41569f8618aadc3591a6ee3946d14e31d8336227b64b71a1edbfa)
       openalgo-script:
         specifier: 0.8.1
-        version: 0.8.1(patch_hash=fc356156003d785193ee977fd90ef972484a71199caf7f63e0e1fa68c8b48fff)(openalgo-charts@2.6.0(patch_hash=4249c38a7a65b2b230346ce2a7ff5bf92bb9d45cf13eb8961f49f9658be4976b))
+        version: 0.8.1(patch_hash=fc356156003d785193ee977fd90ef972484a71199caf7f63e0e1fa68c8b48fff)(openalgo-charts@2.6.0(patch_hash=4e97390089e41569f8618aadc3591a6ee3946d14e31d8336227b64b71a1edbfa))
       viem:
         specifier: 2.57.13
         version: 2.57.13(typescript@7.0.2)
@@ -980,11 +980,11 @@ snapshots:
 
   obug@2.2.1: {}
 
-  openalgo-charts@2.6.0(patch_hash=4249c38a7a65b2b230346ce2a7ff5bf92bb9d45cf13eb8961f49f9658be4976b): {}
+  openalgo-charts@2.6.0(patch_hash=4e97390089e41569f8618aadc3591a6ee3946d14e31d8336227b64b71a1edbfa): {}
 
-  openalgo-script@0.8.1(patch_hash=fc356156003d785193ee977fd90ef972484a71199caf7f63e0e1fa68c8b48fff)(openalgo-charts@2.6.0(patch_hash=4249c38a7a65b2b230346ce2a7ff5bf92bb9d45cf13eb8961f49f9658be4976b)):
+  openalgo-script@0.8.1(patch_hash=fc356156003d785193ee977fd90ef972484a71199caf7f63e0e1fa68c8b48fff)(openalgo-charts@2.6.0(patch_hash=4e97390089e41569f8618aadc3591a6ee3946d14e31d8336227b64b71a1edbfa)):
     optionalDependencies:
-      openalgo-charts: 2.6.0(patch_hash=4249c38a7a65b2b230346ce2a7ff5bf92bb9d45cf13eb8961f49f9658be4976b)
+      openalgo-charts: 2.6.0(patch_hash=4e97390089e41569f8618aadc3591a6ee3946d14e31d8336227b64b71a1edbfa)
 
   ox@0.14.59(typescript@7.0.2):
     dependencies:
