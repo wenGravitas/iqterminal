@@ -1,0 +1,57 @@
+{
+  "revision": "5c88de95a1bedb40752a9d5d649f61e6970da7b4",
+  "evidence": "deployed backend, real Binance perpetual canonical executions; no browser or independent raw-trade reconciliation claim",
+  "window": {
+    "from": 1796551691000,
+    "to": 1796552591000
+  },
+  "candles": 900,
+  "latestPage": 500,
+  "olderPage": 400,
+  "uniqueIds": 900,
+  "contiguousOrdinals": true,
+  "tradeCount": 105005,
+  "summedCandleTotalsMatchSourceCheckpoint": true,
+  "olderPageMs": [
+    95.19656375050545,
+    123.39580524712801,
+    176.4342002570629
+  ],
+  "emptyAtOrdinalZero": true,
+  "sourceWorkBefore": {
+    "enabled": true,
+    "jobs": 1,
+    "pending": 0,
+    "failed": 0,
+    "cacheBytes": 896867,
+    "pages": 53,
+    "records": 105005,
+    "cacheHits": 12,
+    "evictions": 0,
+    "failures": 0,
+    "kernelMs": 4889.414756000027,
+    "maxKernelMs": 270.0489510000043
+  },
+  "sourceWorkAfter": {
+    "enabled": true,
+    "jobs": 1,
+    "pending": 0,
+    "failed": 0,
+    "cacheBytes": 896867,
+    "pages": 53,
+    "records": 105005,
+    "cacheHits": 16,
+    "evictions": 0,
+    "failures": 0,
+    "kernelMs": 4889.414756000027,
+    "maxKernelMs": 270.0489510000043
+  },
+  "additionalSourcePages": 0,
+  "additionalSourceRecords": 0,
+  "allCandleSha256": "4c8bf194bf1f7c855fd345e1ec5ed3e2cab17ac36939de6ee1029cc32ec11c58",
+  "limitations": [
+    "Single time-based source/window; not TRev cold-start acceptance",
+    "Checkpoint reconciliation is not an independent raw-trade financial audit",
+    "Restart and deployed browser segment pagination remain unverified"
+  ]
+}

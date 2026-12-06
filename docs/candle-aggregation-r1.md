@@ -606,8 +606,9 @@ The backend publishes financially validated immutable closed segments with its
 checkpoint and bounded manifest, then prunes unreferenced managed files. Native
 financial checkpoints and saved chart specifications are unchanged. Existing-domain
 history requests do not initialize a replacement or extend the live horizon.
-This increment is not yet deployed and does not resolve first-ever TRev cold-start
-latency, all remaining indicator/source work or the full benchmark matrix.
+This increment is deployed to both staging footprint workers at backend revision
+`5c88de9`. It does not resolve first-ever TRev cold-start latency, all remaining
+indicator/source work or the full benchmark matrix.
 
 The final worker/wire run passes 28 cases, including a lagging producer and a
 viewport demand arriving before initial metadata. Active footprint, VWAP and
@@ -617,3 +618,11 @@ and actual chart-edge pagination. The latter verifies 1,002 unique candles shari
 one timestamp, requests at ordinals 502 and 2, and unchanged drawing anchors; see
 `artifacts/candle-aggregation-r1/execution-ordinal-history-fixture.json`. These
 checks do not establish real-source or deployed segment acceptance.
+
+Staging canonical Binance perpetual validation aggregated 105,005 executions into
+900 one-second candles. The latest 500 plus an older segment page of 400 had unique
+IDs and consecutive ordinals; decimal candle totals reconciled to the source
+checkpoint. Repeated older reads took 95–176 ms and added zero source pages or
+records. This is a single-window backend measurement, not an independent raw-trade
+audit, restart test, deployed browser test or TRev performance acceptance. See
+`artifacts/candle-aggregation-r1/staging-segment-pagination.json`.
