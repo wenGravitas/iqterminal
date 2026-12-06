@@ -1128,3 +1128,39 @@ fixture; it does not establish full worker-v6 or genuine venue acceptance.
 Per-indicator history error UI, custom-time/ordinal-v4 residency, full worker-v6
 fixture coverage, deployed staging acceptance and the measured performance matrix
 remain open. No staging deployment or gate change accompanied this work.
+
+### Scoped worker fixtures and visible indicator history
+
+The explicit development fixture transport now advertises and serves protocol 6.
+It projects a supplied active frame plus at most four explicitly supplied history
+frames, preserves scoped acknowledgements, returns unavailable for an unknown
+origin, and sends only closed historical candles. Updating a fixture does not
+recreate the worker service or discard its shared cache. These inputs remain
+explicit diagnostics and are never a source-connectivity fallback.
+
+A real-worker browser scenario verifies a new active origin, cached earlier-range
+navigation, a display change to footprint, the matching earlier footprint page,
+and return to latest. Additional transport checks reject wrong-origin and retired
+incarnation acknowledgements. Existing version-5 prefix/canonical fallback browser
+scenarios and the native history controls continue to pass. This expands worker
+coverage but does not prove deployed source freshness or all reconnect races.
+
+Visible indicator demand is now independent of primary candle left-edge paging.
+A profile or Trade Size request seeks before a known successor candle's execution
+identity, including within the middle of a larger cached price range. No execution
+identity is inferred from a timestamp or by incrementing a source counter. The
+worker seeks the supplied boundary directly instead of forcing sequential pages
+from its earliest retained indicator candle. A controlled browser demand check
+uses a 600-candle explicit fixture viewport at indices 100–110 and verifies that
+both indicators request the actual known successor while price pagination stays
+idle. That demand-projection check is separate from the genuine worker transport
+scenario, and is not a network/performance benchmark.
+
+Validation for scoped fixtures and visible indicator demand: 227 focused tests in
+36 frontend files and frontend typecheck/build pass. Four local fixture browser
+scenarios pass; the genuine staging scenario was skipped in that local run and
+remains an outstanding acceptance gate. The final viewport-demand assertion also
+passes in the scoped-worker browser scenario. Investigation confirmed custom-time
+wire identity already excludes the warm anchor; different historical time windows
+do not themselves require an identity migration. Their cache-residency behavior
+still requires the separate bounded retention audit.

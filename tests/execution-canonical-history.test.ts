@@ -102,3 +102,15 @@ it('does not consume an explicit live retry when the fair scheduler serves pendi
   const live=requests.find(r=>!r.searchParams.has('beforeFirstExecution')&&r.searchParams.has('retry'));expect(live).toBeDefined();expect(live!.searchParams.has('afterCursor')).toBe(false);
  }finally{service.dispose();vi.useRealTimers();}
 });
+
+it('seeks the requested execution boundary directly instead of walking from its earliest retained cache',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(NOW);const requests:URL[]=[];
+ const service=new ExecutionAggregationService({enabled:()=>true,certifiedEnabled:()=>true,rangesEnabled:()=>true,emit:()=>{},scheduler:new HistoryScheduler(),request:async input=>{
+  const request=new URL(String(input),'http://local');requests.push(request);const historical=request.searchParams.has('beforeFirstExecution'),frame=historical?canonical(request):rangeFixtureFrame(request,100);frame.detail='candles';frame.candles=frame.candles.map(({cells,utcDays,tradeSizes,...bar})=>bar);
+  return Response.json({version:6,scope:historical?{kind:'canonical'}:{kind:'origin',incarnation,originId:origin,revision:0},catalogue:catalogue(),frame});
+ }});
+ try{service.command({type:'subscribe',id:'seek',series});await vi.advanceTimersByTimeAsync(1);
+  service.command({type:'candle-viewport',id:'seek',from:NOW-900000,to:NOW,known:[],beforeFirstExecution:source+':agg:3'});await vi.advanceTimersByTimeAsync(1000);
+  expect(requests.find(r=>r.searchParams.has('beforeFirstExecution'))?.searchParams.get('beforeFirstExecution')).toBe(source+':agg:3');
+ }finally{service.dispose();vi.useRealTimers();}
+});

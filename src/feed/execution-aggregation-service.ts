@@ -94,7 +94,7 @@ export class ExecutionAggregationService {
      const prefix=group.source+':agg:',requested=command.beforeFirstExecution;
      if(command.beforeOrdinal!==undefined||!requested.startsWith(prefix)||! /^[1-9]\d{0,15}$/.test(requested.slice(prefix.length))||!Number.isSafeInteger(executionCursor(requested)))return true;
      group.historyDemands.set(command.id,command);const anchor=group.live.after?.anchorFrom;if(anchor===undefined||!group.identity)return true;
-     const before=executionCursor(requested)>executionCursor(group.earliestExecution??requested)?requested:group.earliestExecution??requested,old=group.views.get(command.id),catalogue=group.ranges?.catalogue;
+     const before=requested,old=group.views.get(command.id),catalogue=group.ranges?.catalogue;
      const originId=group.wireVersion===6?(catalogue?[...catalogue.origins].reverse().find(o=>executionCursor(o.retainedFirstExecution)<executionCursor(before))?.id??CANONICAL_HISTORY_ORIGIN:CANONICAL_HISTORY_ORIGIN):undefined;
      if(old?.beforeFirstExecution===before&&old.from===anchor&&old.historyDomain===group.identity&&old.originId===originId)return true;
      const shared=[...group.views.values()].find(view=>view.beforeFirstExecution===before&&view.from===anchor&&view.historyDomain===group.identity&&view.originId===originId);

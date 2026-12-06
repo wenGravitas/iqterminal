@@ -5436,14 +5436,21 @@ export class CandlePanel implements IContentRenderer {
 
   private requestExecutionHistory(force=false){
     if(seriesAggregation(this.selection).kind!=='trend-reversal')return false;
-    const range=this.engine?.chart.getVisibleLogicalRange(),loaded=this.presentationCandles()[0]??(this.selection.type==='footprint'?this.footprintBars.find(b=>!this.executionKeys||this.executionKeys.has(b.aggregationOrderKey??NaN)):this.candles[0]),beforeFirstExecution=loaded?.aggregationOrderKey===undefined?undefined:loaded.aggregationFirstExecution,first=beforeFirstExecution===undefined?loaded?.aggregationOrdinal:undefined;
-    if(!range||!force&&range.from>=20||beforeFirstExecution===undefined&&(first===undefined||first<0))return true;
-    const from=this.candles[0]?.t??(this.footprintBars[0]?.time??0)*1000,to=Date.now()+5000;
-    if(from<=0||from>=to)return true;
-    this.feed.requestCandleViewport(this.params.api.id,from,to,[],first,beforeFirstExecution);
-    this.feed.requestFootprintViewport(this.params.api.id,from,to,undefined,first,beforeFirstExecution);
-    if(this.dailyVwapSourceKey)this.feed.setSessionVwapViewport(this.dailyVwapDataId,from,to,first,beforeFirstExecution);
-    this.tradeSizeView?.requestOrdinalHistory(from,to,first,beforeFirstExecution);
+    const range=this.engine?.chart.getVisibleLogicalRange(),rows=this.presentationCandles(),loaded=rows[0];
+    if(!range||!loaded)return true;
+    const from=loaded.t,to=Date.now()+5000;if(from<=0||from>=to)return true;
+    const beforeFirstExecution=loaded.aggregationOrderKey===undefined?undefined:loaded.aggregationFirstExecution,first=beforeFirstExecution===undefined?loaded.aggregationOrdinal:undefined;
+    if((force||range.from<20)&&(beforeFirstExecution!==undefined||first!==undefined&&first>=0))this.feed.requestCandleViewport(this.params.api.id,from,to,[],first,beforeFirstExecution);
+    // Indicator caches are smaller than the primary candle cache. Seek using a
+    // known successor execution, even when the viewport is far from its left edge.
+    const end=Math.min(rows.length-1,Math.max(0,Math.ceil(range.to)+2)),visibleLast=rows[end],successor=rows[end+1]??(visibleLast?.aggregationOrderKey===undefined?undefined:this.candles.find(c=>c.aggregationOrderKey!==undefined&&c.aggregationOrderKey>visibleLast.aggregationOrderKey!));
+    const target=successor??((force||range.from<20)?loaded:undefined);
+    if(!target)return true;
+    const execution=target.aggregationOrderKey===undefined?undefined:target.aggregationFirstExecution,ordinal=execution===undefined?target.aggregationOrdinal:undefined;
+    if(execution===undefined&&(ordinal===undefined||ordinal<0))return true;
+    this.feed.requestFootprintViewport(this.params.api.id,from,to,undefined,ordinal,execution);
+    if(this.dailyVwapSourceKey)this.feed.setSessionVwapViewport(this.dailyVwapDataId,from,to,ordinal,execution);
+    this.tradeSizeView?.requestOrdinalHistory(from,to,ordinal,execution);
     return true;
   }
 

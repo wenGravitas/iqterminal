@@ -1,0 +1,27 @@
+import {test,expect} from '@playwright/test';
+
+test('scoped ranges pass through the worker and retain independent chart history on active-origin changes',async({page})=>{
+ test.setTimeout(120000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/?fixture=1&fixtureTime=now');
+ await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.selection.venue==='binance'&&p.candles.length>100));
+ const id=await page.evaluate(async()=>{
+  const {rangeFixtureFrame}=await import('../../tests/fixtures/execution-ranges.ts'),t=(window as any).__terminal,p=[...t.panels.values()].find((p:any)=>p.selection.venue==='binance'),now=Date.now(),url=new URL(`http://fixture/?from=${now-900000}&to=${now+5000}`),frame=rangeFixtureFrame(url,0,4,'footprint',now),first='a'.repeat(64),incarnation='c'.repeat(64),catalogue={incarnation,revision:0,activeOrigin:first,historyBefore:'pending',origins:[{id:first,firstExecution:frame.origin.firstExecution,retainedFirstExecution:frame.origin.firstExecution,throughExecution:frame.source+':agg:'+frame.progress.cursor}],gaps:[],joins:[],suspendedFormingIds:[]},response={version:6,catalogue,scope:{kind:'origin',incarnation,originId:first,revision:0},frame};
+  (window as any).__rangeWorker={p,response,url:url.href,now};t.feed.send({type:'execution-aggregation-fixture',response});p.select({...p.selection,type:'candle',interval:'1m',aggregation:frame.aggregation,indicators:[],historyViewport:undefined});return p.params.api.id;
+ });
+ await page.waitForFunction(()=>{const p=(window as any).__rangeWorker.p;return p.candles.length===2&&p.executionCatalogue?.revision===0;});
+ expect(await page.evaluate(()=>(window as any).__rangeWorker.p.engine.executionComponentDiagnostics().keys)).toEqual([1,3]);
+ await page.evaluate(async()=>{
+  const s=(window as any).__rangeWorker,{rangeFixtureFrame}=await import('../../tests/fixtures/execution-ranges.ts'),old=s.response,frame=rangeFixtureFrame(new URL(s.url),100,4,'footprint',s.now),second='b'.repeat(64),catalogue=structuredClone(old.catalogue);catalogue.revision=1;catalogue.activeOrigin=second;catalogue.origins.push({id:second,firstExecution:frame.origin.firstExecution,retainedFirstExecution:frame.origin.firstExecution,throughExecution:frame.source+':agg:'+frame.progress.cursor});catalogue.gaps=[{left:old.scope.originId,right:second,state:'pending'}];
+  s.response={version:6,catalogue,scope:{kind:'origin',incarnation:catalogue.incarnation,originId:second,revision:1},frame,historyFrames:[{...old,catalogue,scope:{...old.scope,revision:1}}]};(window as any).__terminal.feed.send({type:'execution-aggregation-fixture',response:s.response});
+ });
+ await expect.poll(()=>page.evaluate(()=>(window as any).__rangeWorker.p.engine.executionComponentDiagnostics().keys)).toEqual([101,103]);
+ const panel=page.locator(`.candle-panel[data-panel-id="${id}"]`),controls=panel.getByRole('group',{name:'Candle history',exact:true});await expect(controls).toBeVisible();await controls.getByRole('button',{name:'View earlier cached range',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__rangeWorker.p.engine.executionComponentDiagnostics().keys)).toEqual([1,3]);
+ await page.evaluate(async()=>{const {nativeInstance}=await import('../../src/indicators/model.ts'),p=(window as any).__rangeWorker.p;p.select({...p.selection,type:'footprint',rowPrice:.1,indicators:[nativeInstance('native.footprint',{rowPrice:.1,units:'btc',view:p.selection.footprint})]});});
+ await page.waitForFunction(()=>{const p=(window as any).__rangeWorker.p;return p.footprintBars.some((b:any)=>b.aggregationOrderKey===1)&&p.footprintBars.some((b:any)=>b.aggregationOrderKey===101)&&p.engine.footprint?.stats().length>0;});
+ expect(await page.evaluate(()=>{const p=(window as any).__rangeWorker.p;return {revision:p.executionCatalogue.revision,keys:p.engine.executionComponentDiagnostics().keys,state:p.status.state};})).toMatchObject({revision:1,keys:[1,3]});
+ await panel.getByRole('button',{name:'Latest',exact:true}).click();await expect.poll(()=>page.evaluate(()=>(window as any).__rangeWorker.p.engine.executionComponentDiagnostics().keys)).toEqual([101,103]);const middle=await page.evaluate(()=>{
+  const p=(window as any).__rangeWorker.p,feed=p.feed,chart=p.engine.chart,old={candles:p.candles,keys:p.executionKeys,sizes:p.tradeSizeView,range:chart.getVisibleLogicalRange,candle:feed.requestCandleViewport,footprint:feed.requestFootprintViewport},calls:any[]=[];
+  try{p.candles=Array.from({length:600},(_,i)=>({...old.candles[0],aggregationOrderKey:i+1,aggregationFirstExecution:'binance:perpetual:BTCUSDT:agg:'+(i+1)}));p.executionKeys=undefined;chart.getVisibleLogicalRange=()=>({from:100,to:110});feed.requestCandleViewport=(...args:any[])=>calls.push(['price',...args]);feed.requestFootprintViewport=(...args:any[])=>calls.push(['profile',...args]);p.tradeSizeView={requestOrdinalHistory:(...args:any[])=>calls.push(['size',...args])};p.requestExecutionHistory();return calls.map(c=>({kind:c[0],before:c.at(-1)}));}
+  finally{p.candles=old.candles;p.executionKeys=old.keys;p.tradeSizeView=old.sizes;chart.getVisibleLogicalRange=old.range;feed.requestCandleViewport=old.candle;feed.requestFootprintViewport=old.footprint;}
+ });expect(middle).toEqual([{kind:'profile',before:'binance:perpetual:BTCUSDT:agg:114'},{kind:'size',before:'binance:perpetual:BTCUSDT:agg:114'}]);expect(errors).toEqual([]);
+});
