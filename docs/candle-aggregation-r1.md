@@ -746,3 +746,21 @@ passes. Two fixture browser cases pass for ordinal-less execution-key drawing
 geometry and the incumbent worker/panel footprint flow. This does not establish
 certified-suffix transport, unknown-prefix indicator handling or real-source
 sequence pagination, which remain in progress.
+
+## Execution-cursor history transport
+
+History commands can now request an exclusive `beforeFirstExecution`. The worker
+waits for canonical domain metadata, binds the request to that domain, shares
+identical requests through the existing scheduler, and suppresses forward cursor
+fields. Lagging producers use their own earliest observed execution. Candle,
+footprint, Trade Size and VWAP demand paths carry the optional cursor; incumbent
+ordinal requests remain compatible. Current response/candle generation is still
+canonical; certified suffix construction and prefix availability are unfinished.
+
+The 31 worker/wire cases pass. Client build/typecheck passes. Two development
+browser cases pass for execution-cursor and incumbent ordinal pagination; the
+new path recovers 1,002 unique candles sharing one timestamp through the actual
+worker and panel, preserving drawing points without page errors. See
+`artifacts/candle-aggregation-r1/execution-cursor-history-fixture.json`. Backend
+`bc6cff6` has 84 passing aggregation tests. These are local fixture/contract checks;
+deployed execution-cursor and real TRev cold-start acceptance remain outstanding.

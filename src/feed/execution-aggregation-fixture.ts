@@ -11,6 +11,7 @@ export function executionAggregationFixture(response:unknown,input:RequestInfo|U
  value.mode=after!==null&&url.searchParams.get('afterEpoch')===value.epoch&&Number(url.searchParams.get('afterAnchor'))===value.anchorFrom&&Number(after)<=value.progress.cursor&&ordinal>=value.coverage.firstRetainedOrdinal-1?'patch':'snapshot';
  value.candles=value.candles.filter(bar=>bar.openTimeMs<value.coverage.to&&bar.closeTimeMs>=value.coverage.from&&(value.mode==='snapshot'||!bar.closed||Number(bar.lastExecution.slice(bar.lastExecution.lastIndexOf(':')+1))>Number(after)));
  const before=url.searchParams.get('beforeOrdinal');if(before!==null){value.mode='snapshot';value.candles=value.candles.filter(bar=>bar.ordinal<Number(before));}
+ const beforeExecution=url.searchParams.get('beforeFirstExecution');if(beforeExecution!==null){if(url.searchParams.get('historyDomain')!==value.identity)throw Error('Fixture history domain changed');value.mode='snapshot';const boundary=Number(beforeExecution.slice(beforeExecution.lastIndexOf(':')+1));value.candles=value.candles.filter(bar=>Number(bar.firstExecution.slice(bar.firstExecution.lastIndexOf(':')+1))<boundary);}
  value.candles=value.candles.slice(-500);
  value.coverage.complete=false;
  return new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}});

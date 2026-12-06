@@ -113,3 +113,21 @@ it('retains ordinal viewport demand while initial source metadata is pending',as
  const f=fixture(async input=>{if(first){first=false;return new Promise<Response>(resolve=>{finish=resolve;});}return Response.json(executionFixtureForUrl(input));});
  try{f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeOrdinal:2});expect(finish).toBeDefined();finish!(Response.json(executionFixtureForUrl(f.fetcher.mock.calls[0]![0])));await vi.advanceTimersByTimeAsync(1001);expect(f.fetcher.mock.calls.some(c=>String(c[0]).includes('beforeOrdinal=2'))).toBe(true);}finally{f.service.dispose();}
 });
+
+it('shares domain-bound execution pages and excludes forward cursor fields',async()=>{
+ const f=fixture(async input=>{const url=new URL(String(input),'http://local'),value=executionFixtureForUrl(input),before=url.searchParams.get('beforeFirstExecution');if(before){const sequence=Number(before.split(':').at(-1));value.candles=value.candles.filter(c=>Number(c.firstExecution.split(':').at(-1))<sequence);}return Response.json(value);});
+ try{
+  f.service.command({type:'subscribe',id:'a',series});f.service.command({type:'subscribe',id:'b',series});await vi.advanceTimersByTimeAsync(1);
+  const domain=priceEvents(f.events).at(-1)!.aggregationDomain!,beforeFirstExecution='binance:perpetual:BTCUSDT:agg:3';
+  for(const id of ['a','b'])f.service.command({type:'candle-viewport',id,from:NOW-1000,to:NOW,known:[],beforeFirstExecution});
+  await vi.advanceTimersByTimeAsync(1001);
+  const pages=()=>f.fetcher.mock.calls.map(c=>new URL(String(c[0]),'http://local')).filter(u=>u.searchParams.has('beforeFirstExecution'));
+  expect(pages()).toHaveLength(1);expect(pages()[0]!.searchParams.get('historyDomain')).toBe(domain);expect(pages()[0]!.searchParams.get('beforeFirstExecution')).toBe(beforeFirstExecution);expect(pages()[0]!.searchParams.has('afterCursor')).toBe(false);expect(pages()[0]!.searchParams.has('beforeOrdinal')).toBe(false);
+  f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeFirstExecution});await vi.advanceTimersByTimeAsync(1000);expect(pages()).toHaveLength(1);
+ }finally{f.service.dispose();}
+});
+it('retains execution cursor demand until canonical domain metadata arrives',async()=>{
+ let finish:((r:Response)=>void)|undefined,first=true;
+ const f=fixture(async input=>{if(first){first=false;return new Promise<Response>(resolve=>finish=resolve);}const url=new URL(String(input),'http://local'),value=executionFixtureForUrl(input);if(url.searchParams.has('beforeFirstExecution'))value.candles=[];return Response.json(value);});
+ try{f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeFirstExecution:'binance:perpetual:BTCUSDT:agg:1'});finish!(Response.json(executionFixtureForUrl(f.fetcher.mock.calls[0]![0])));await vi.advanceTimersByTimeAsync(1001);expect(f.fetcher.mock.calls.some(c=>new URL(String(c[0]),'http://local').searchParams.has('beforeFirstExecution'))).toBe(true);}finally{f.service.dispose();}
+});

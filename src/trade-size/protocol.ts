@@ -18,6 +18,6 @@ export interface TSizeBatch {
 }
 export type TSizeCommand = { type: 'trade-size-subscribe'; id: string; request: TSizeRequest }
   | { type: 'trade-size-unsubscribe' | 'trade-size-retry'; id: string }
-  | { type: 'trade-size-viewport'; id: string; from: number; to: number; beforeOrdinal?: number }
+  | { type: 'trade-size-viewport'; id: string; from: number; to: number; beforeOrdinal?: number; beforeFirstExecution?: string }
   | { type: 'trade-size-ack'; id: string; generation: number; batchId: number }
   | { type: 'trade-size-fixture'; instrument: TSizeInstrument; records: TSizeExecution[] };

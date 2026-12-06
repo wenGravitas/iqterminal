@@ -1,0 +1,12 @@
+{
+  "evidence": "Explicit development fixture through actual worker, explicit execution-history demand, panel and drawing system; not real-source staging acceptance",
+  "candles": 1002,
+  "uniqueIds": 1002,
+  "timestampCount": 1,
+  "requestedFirstExecutions": [
+    "binance:perpetual:BTCUSDT:agg:1005",
+    "binance:perpetual:BTCUSDT:agg:5"
+  ],
+  "drawingPointsStable": true,
+  "errors": []
+}

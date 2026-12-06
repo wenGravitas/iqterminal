@@ -88,7 +88,7 @@ export class TSizeView implements Drawable {
       this.times = times; this.anchor.setData(times.map(time => ({ time: time / 1000, open: 0, high: 0, low: 0, close: 0, volume: 0 }))); this.viewport(); this.invalidate();
     }
   }
-  requestOrdinalHistory(from:number,to:number,beforeOrdinal:number){if(!this.dead&&this.sourceKey&&this.model.executionSpec?.kind==='trend-reversal')this.feed.setTSizeViewport(this.dataId,from,to,beforeOrdinal);}
+  requestOrdinalHistory(from:number,to:number,beforeOrdinal?:number,beforeFirstExecution?:string){if(!this.dead&&this.sourceKey&&this.model.executionSpec?.kind==='trend-reversal')this.feed.setTSizeViewport(this.dataId,from,to,beforeOrdinal,beforeFirstExecution);}
   private viewport() {
     if (!this.sourceKey || this.dead||this.model.executionSpec?.kind==='trend-reversal') return;
     const range = this.chart.timeScale.visibleRange(), from = this.chart.dataLayer.indexToTimeFloat(range.from - 2) * 1000, to = this.chart.dataLayer.indexToTimeFloat(range.to + 2) * 1000;

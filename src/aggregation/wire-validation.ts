@@ -6,7 +6,7 @@ import {validateSourceTotals,validateCumulativeStatistics,validateCandleSessionS
 import {aggregationSizeBoundaries,validateAggregationSizes} from './size-statistics';
 import {validateVwapEndpoint,validateVwapContinuation,validateSessionVwapSnapshot,sameVwapData,type VwapEndpoint} from './session-vwap';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
-export interface ExecutionAggregationExpected {source:string;spec:AggregationSpec;detail:AggregationDetail;rowPrice:string;tickSize?:string;from:number;to:number;beforeOrdinal?:number;after?:AggregationAfter;tradeSizeBoundaries?:string[];sessionVwap?:boolean}
+export interface ExecutionAggregationExpected {source:string;spec:AggregationSpec;detail:AggregationDetail;rowPrice:string;tickSize?:string;from:number;to:number;beforeOrdinal?:number;beforeFirstExecution?:string;historyDomain?:string;after?:AggregationAfter;tradeSizeBoundaries?:string[];sessionVwap?:boolean}
 function object(value:any):asserts value is Record<string,any>{if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid aggregation response object');}
 function integer(value:any,min=0){if(!Number.isSafeInteger(value)||value<min)throw Error('Invalid aggregation response integer');return value as number;}
 function text(value:any,max=256){if(typeof value!=='string'||!value.length||value.length>max)throw Error('Invalid aggregation response text');return value as string;}
@@ -21,6 +21,7 @@ function decimal(value:any,minimum?:number,canonical=true){
 export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggregationExpected):ExecutionAggregationResponse {
  object(value);const v=value as any,spec=aggregationSpec(v.aggregation);
  if(expected.beforeOrdinal!==undefined){integer(expected.beforeOrdinal);if(expected.after||v.mode!=='snapshot')throw Error('Invalid aggregation ordinal page response');}
+ if(expected.beforeFirstExecution!==undefined){if(expected.beforeOrdinal!==undefined||expected.after||v.mode!=='snapshot'||expected.historyDomain!==v.identity)throw Error('Invalid aggregation execution page response');}else if(expected.historyDomain!==undefined)throw Error('Unexpected aggregation history domain');
  const sizeBoundaries=expected.tradeSizeBoundaries===undefined?undefined:aggregationSizeBoundaries(expected.tradeSizeBoundaries);
  const vwap=expected.detail==='session-vwap'||expected.sessionVwap===true;
  if(vwap&&expected.detail!=='footprint'&&expected.detail!=='session-vwap')throw Error('Session VWAP requires UTC day parts');
@@ -39,12 +40,14 @@ export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggre
  if(!Array.isArray(v.candles)||v.candles.length>EXECUTION_AGGREGATION_LIMITS.candles)throw Error('Aggregation response candle capacity');
  let ordinal=-1,closedThrough=-1,cells=0,utcDays=0;const ids=new Set<string>();let previous:any;
  const sequence=(id:unknown)=>{const textId=text(id),prefix=v.source+':agg:';if(!textId.startsWith(prefix)||! /^[1-9]\d{0,15}$/.test(textId.slice(prefix.length)))throw Error('Invalid aggregation execution identity');return integer(Number(textId.slice(prefix.length)),1);};
+ const executionBoundary=expected.beforeFirstExecution===undefined?undefined:sequence(expected.beforeFirstExecution);
  for(const b of v.candles){
   object(b);integer(b.ordinal);integer(b.openTimeMs);integer(b.closeTimeMs);
   if(expected.beforeOrdinal!==undefined&&b.ordinal>=expected.beforeOrdinal)throw Error('Aggregation candle outside ordinal page');
   if(b.ordinal<=ordinal||b.ordinal<coverage.firstRetainedOrdinal||b.ordinal>v.progress.ordinal||b.closeTimeMs<b.openTimeMs||b.openTimeMs<closedThrough||b.openTimeMs<v.anchorFrom||b.openTimeMs>=coverage.to||b.closeTimeMs<coverage.from||b.closeTimeMs>coverage.observedThrough||typeof b.closed!=='boolean')throw Error('Invalid aggregation candle order/coverage');
   ordinal=b.ordinal;closedThrough=b.closeTimeMs;
   const first=sequence(b.firstExecution),last=sequence(b.lastExecution);integer(b.trades,1);
+  if(executionBoundary!==undefined&&first>=executionBoundary)throw Error('Aggregation candle outside execution page');
   if(first>last||last>v.progress.cursor||b.trades>v.progress.records||b.trades===1&&first!==last||b.trades>1&&first===last)throw Error('Invalid aggregation candle execution horizon');
   const original=JSON.stringify([v.source,aggregationKey(spec),spec.kind==='time'?String(b.openTimeMs):b.firstExecution]),id=JSON.stringify(spec.kind==='time'?[v.epoch,original]:[v.epoch,v.anchorFrom,original]);
   if(b.id!==id||ids.has(b.id))throw Error('Invalid aggregation candle identity');ids.add(b.id);

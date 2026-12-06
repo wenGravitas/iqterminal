@@ -5367,14 +5367,14 @@ export class CandlePanel implements IContentRenderer {
 
   private requestExecutionHistory(){
     if(seriesAggregation(this.selection).kind!=='trend-reversal')return false;
-    const range=this.engine?.chart.getVisibleLogicalRange(),first=this.selection.type==='footprint'?this.footprintBars[0]?.aggregationOrdinal:this.candles[0]?.aggregationOrdinal;
-    if(!range||range.from>=20||first===undefined||first<0)return true;
+    const range=this.engine?.chart.getVisibleLogicalRange(),loaded=this.selection.type==='footprint'?this.footprintBars[0]:this.candles[0],beforeFirstExecution=loaded?.aggregationOrderKey===undefined?undefined:loaded.aggregationFirstExecution,first=beforeFirstExecution===undefined?loaded?.aggregationOrdinal:undefined;
+    if(!range||range.from>=20||beforeFirstExecution===undefined&&(first===undefined||first<0))return true;
     const from=this.candles[0]?.t??(this.footprintBars[0]?.time??0)*1000,to=Date.now()+5000;
     if(from<=0||from>=to)return true;
-    this.feed.requestCandleViewport(this.params.api.id,from,to,[],first);
-    this.feed.requestFootprintViewport(this.params.api.id,from,to,undefined,first);
-    if(this.dailyVwapSourceKey)this.feed.setSessionVwapViewport(this.dailyVwapDataId,from,to,first);
-    this.tradeSizeView?.requestOrdinalHistory(from,to,first);
+    this.feed.requestCandleViewport(this.params.api.id,from,to,[],first,beforeFirstExecution);
+    this.feed.requestFootprintViewport(this.params.api.id,from,to,undefined,first,beforeFirstExecution);
+    if(this.dailyVwapSourceKey)this.feed.setSessionVwapViewport(this.dailyVwapDataId,from,to,first,beforeFirstExecution);
+    this.tradeSizeView?.requestOrdinalHistory(from,to,first,beforeFirstExecution);
     return true;
   }
 

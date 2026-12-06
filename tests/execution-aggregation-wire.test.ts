@@ -60,3 +60,12 @@ it('binds ordinal history replies to a strict exclusive boundary and snapshot mo
  expect(()=>decodeExecutionAggregation(response(),{...expected,beforeOrdinal:-1})).toThrow();
  const patch={...response(),mode:'patch' as const};expect(()=>decodeExecutionAggregation(patch,{...expected,beforeOrdinal:2})).toThrow(/ordinal page/);
 });
+
+it('binds execution history replies to exclusive source keys and semantic domain',()=>{
+ const data=response(),want={...expected,beforeFirstExecution:expected.source+':agg:5',historyDomain:data.identity};
+ expect(decodeExecutionAggregation(data,want).candles).toHaveLength(2);
+ expect(()=>decodeExecutionAggregation(data,{...want,beforeFirstExecution:expected.source+':agg:3'})).toThrow(/execution page/);
+ for(const boundary of ['other:agg:5',expected.source+':agg:1e2',expected.source+':agg:9007199254740992'])expect(()=>decodeExecutionAggregation(data,{...want,beforeFirstExecution:boundary})).toThrow();
+ for(const fields of [{historyDomain:'stale'},{historyDomain:undefined},{beforeOrdinal:2},{after:{epoch:data.epoch,anchorFrom:data.anchorFrom,cursor:0,ordinal:-1}}])expect(()=>decodeExecutionAggregation(data,{...want,...fields})).toThrow();
+ expect(()=>decodeExecutionAggregation({...data,mode:'patch'},want)).toThrow();
+});
