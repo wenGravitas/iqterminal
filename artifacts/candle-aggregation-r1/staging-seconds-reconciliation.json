@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "evidence": "Independent Python Decimal reconciliation against genuine exact canonical executions",
+  "source": "binance:perpetual:BTCUSDT",
+  "rows": 878,
+  "candles": 30,
+  "cells": 31,
+  "window": {
+    "from": 1796548433000,
+    "to": 1796548463000,
+    "after": 3600514098,
+    "watermark": 3600524098,
+    "limit": 2000,
+    "potentiallyTruncated": false
+  },
+  "sourceRowsSha256": "cb68cf79ab26bac93b588953281e9a84eae6121942d4e7dc0a5baabfea54e6a5",
+  "replyFileSha256": "40b45a5d1c94bb831b6272389dd0c2675a09164c1b608612bd932a958536272e",
+  "verified": [
+    "OHLC",
+    "volume",
+    "quote volume",
+    "delta",
+    "quote delta",
+    "ordered delta extrema",
+    "cumulative delta",
+    "source totals",
+    "footprint side quantities and notional",
+    "exactly-once trade counts"
+  ]
+}

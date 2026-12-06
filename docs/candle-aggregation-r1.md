@@ -567,3 +567,12 @@ genuine footprint cells. This is a local client with a deployed backend, not a
 deployed frontend release or the full performance matrix. See
 `staging-execution-seconds.json`, `staging-seconds-footprint.png` and the explicitly
 gated `tests/browser/staging-execution-time-aggregation.spec.ts`.
+
+An independent Python Decimal replay of all 878 exact canonical source executions
+also reconciled the staged 30-second response: thirty candles, thirty-one cells,
+OHLC, base/quote volume, signed delta and its ordered extrema, cumulative totals,
+per-side cell statistics and exactly-once counts. The verifier and hand-calculated
+negative cases live in the backend repository; the bounded receipt is
+`artifacts/candle-aggregation-r1/staging-seconds-reconciliation.json`. Raw samples
+remain private on staging. This proves the measured window, without extending
+that claim to TRev, volatile periods, reconnects or other markets.
