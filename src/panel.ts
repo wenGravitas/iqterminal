@@ -1,3 +1,4 @@
+import {aggregationCapabilitySource,type AggregationCapability} from './feed/aggregation-capability';
 import {IntervalSelector} from './aggregation/selector';
 import {aggregationLabel,aggregationKey,legacyAggregation,timeBucket,type AggregationSpec} from './aggregation/spec';
 import {aggregationSelection} from './aggregation/selection';
@@ -474,6 +475,14 @@ export class CandlePanel implements IContentRenderer {
   private baseVisible = document.createElement('input');
   private interval = document.createElement('select');
   private intervalSelector?: IntervalSelector;
+  private aggregationCapability:AggregationCapability|null=null;
+  private aggregationCapabilityKey='';private releaseAggregationCapability?:()=>void;
+  private syncAggregationCapability(){
+    const key=aggregationCapabilitySource(this.selection)??'';if(key===this.aggregationCapabilityKey)return;
+    this.releaseAggregationCapability?.();this.releaseAggregationCapability=undefined;this.aggregationCapabilityKey=key;this.aggregationCapability=null;
+    if(key)this.releaseAggregationCapability=this.feed.subscribeAggregationCapabilities(this.selection,event=>{if(this.dead||key!==this.aggregationCapabilityKey)return;this.aggregationCapability=event.state==='ready'?event.capability:null;this.intervalSelector?.refreshAvailability();});
+  }
+
   private metadata = document.createElement('span');
   private retry = document.createElement('button');
   private latest = document.createElement('button');
@@ -850,7 +859,7 @@ export class CandlePanel implements IContentRenderer {
       this.intervalSelector=new IntervalSelector({
         context:()=>({selected:seriesAggregation(this.selection),instrument:`${instrumentKey(this.selection)}:${instrumentOf(this.selection).native}`,instrumentLabel:instrumentLabel(this.selection),tickSize:this.aggregationTickSize()}),
         unavailable:spec=>this.aggregationUnavailable(spec),
-        select:spec=>{const reason=this.aggregationUnavailable(spec);if(reason)throw Error(reason);const choice=aggregationSelection(this.selection,spec);if('unavailable' in choice)throw Error(choice.unavailable);this.interval.value=choice.series.interval;this.select(choice.series);},
+        select:spec=>{const reason=this.aggregationUnavailable(spec);if(reason)throw Error(reason);const choice=aggregationSelection(this.selection,spec,this.aggregationCapability);if('unavailable' in choice)throw Error(choice.unavailable);this.interval.value=choice.series.interval;this.select(choice.series);},
       });
       this.interval.replaceWith(this.intervalSelector.element);
     } catch(error) { this.marketIntervalNotice=`Interval presets could not be loaded: ${error instanceof Error?error.message:String(error)}`; }
@@ -904,7 +913,7 @@ export class CandlePanel implements IContentRenderer {
     this.objectsTreeResize.addEventListener('keydown', event => this.objectTreeResizeKeydown(event), options);
     this.marketButton.addEventListener('click', () => this.marketPicker.open(this.selection, market => {
       this.marketIntervalNotice='';
-      const choice=aggregationSelection(seriesForListing(market,this.selection.interval),seriesAggregation(this.selection));
+      const choice=aggregationSelection(seriesForListing(market,this.selection.interval),seriesAggregation(this.selection),this.aggregationCapability);
       if('unavailable' in choice){this.marketIntervalNotice=choice.unavailable;this.updateInstrumentMetadata();return;}
       this.interval.value=choice.series.interval;this.select(choice.series);
     }), options);
@@ -2767,6 +2776,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private updateFootprintControls() {
+    this.syncAggregationCapability();
     this.intervalSelector?.sync();
     this.chart.setAttribute('aria-label', `${instrumentLabel(this.selection)} ${this.selection.type === 'footprint' ? 'Footprint' : 'candlestick'} chart`);
     this.metadata.dataset.mode = this.selection.type;
@@ -2811,13 +2821,13 @@ export class CandlePanel implements IContentRenderer {
 
   private aggregationTickSize(){
     const info=instrumentOf(this.selection),listing=catalogueRows().find(row=>row.venue===this.selection.venue&&row.product===marketOf(this.selection)&&row.native===info.native&&row.quote===info.quote&&row.settlement===info.settlement&&row.namespace===this.selection.instrument?.namespace);
-    return String(info.tickSize??listing?.tickSize??this.footprintStatus.tickSize??'');
+    return String(this.aggregationCapability?.source===aggregationCapabilitySource(this.selection)?this.aggregationCapability.tickSize:info.tickSize??listing?.tickSize??this.footprintStatus.tickSize??'');
   }
 
   private aggregationUnavailable(spec:AggregationSpec):string|null {
-    const choice=aggregationSelection(this.selection,spec);
+    const choice=aggregationSelection(this.selection,spec,this.aggregationCapability);
     if('unavailable' in choice)return choice.unavailable;
-    if(this.selection.type==='footprint'&&choice.plan.kind!=='native')return 'Footprint history is not available for this interval yet. Select Candlesticks to view price candles.';
+    if(this.selection.type==='footprint'&&choice.plan.kind!=='native'&&this.aggregationCapability?.source!==aggregationCapabilitySource(this.selection))return 'Footprint history is not available for this interval yet. Select Candlesticks to view price candles.';
     return null;
   }
 
@@ -5359,7 +5369,7 @@ export class CandlePanel implements IContentRenderer {
     const rawFrom=saved?.from??from??(visible?visible.from*1000:NaN),rawTo=saved?.to??to??(visible?visible.to*1000:NaN);
     if(!Number.isFinite(rawFrom)||!Number.isFinite(rawTo)||rawFrom>=rawTo)return;
     const spec=seriesAggregation(this.selection);if(spec.kind!=='time')return;
-    const step=this.candleIntervalMs(),choice=aggregationSelection(this.selection,spec),native='series' in choice&&choice.plan.kind==='native';
+    const step=this.candleIntervalMs(),choice=aggregationSelection(this.selection,spec,this.aggregationCapability),native='series' in choice&&choice.plan.kind==='native';
     const range=native?pastCandleViewport(rawFrom,rawTo,Date.now(),step):closedTimeViewport(spec,rawFrom,rawTo,Date.now()),end=range.to,start=Math.min(range.from,end);
     // An explicit saved view must reach the worker before bootstrap finishes,
     // including a warm presentation hit within its last1000native slots.
@@ -6348,6 +6358,7 @@ export class CandlePanel implements IContentRenderer {
     this.releaseOutputRegistry?.(); this.releaseOutputRegistry = undefined;
     this.outputRegistry?.dispose();
     this.alertsBridge?.dispose(); this.chartActions?.dispose();
+    this.releaseAggregationCapability?.();this.releaseAggregationCapability=undefined;
     this.intervalSelector?.dispose();
     this.engine?.dispose();
     this.tradingChartOverlay?.dispose(); this.tradingChartOverlay = undefined;

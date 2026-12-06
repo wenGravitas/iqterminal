@@ -8,8 +8,8 @@ export function executionFixtureTrades(now=EXECUTION_FIXTURE_NOW):AggregationTra
 /** Explicit deterministic protocol data, with the same reducer as the server.
  * Source observation at `now - 1` is the next excluded execution watermark.
  */
-export function executionFixtureResponse(options:{from:number;to:number;now?:number;epoch?:string;spec?:AggregationSpec;rowPrice?:string;detail?:AggregationDetail;trades?:AggregationTrade[];after?:AggregationAfter;anchorFrom?:number;state?:'building'|'ready';tradeSizeBoundaries?:string[];sessionVwap?:boolean}):ExecutionAggregationResponse {
- const now=options.now??EXECUTION_FIXTURE_NOW,spec=options.spec??EXECUTION_FIXTURE_SPEC,source='binance:perpetual:BTCUSDT',tickSize='0.1',rowPrice=options.rowPrice??'0.1',epoch=options.epoch??'a'.repeat(64),anchorFrom=options.anchorFrom??options.from,through=Math.min(now-1,options.to),detail=options.detail??'candles';
+export function executionFixtureResponse(options:{from:number;to:number;now?:number;tickSize?:string;epoch?:string;spec?:AggregationSpec;rowPrice?:string;detail?:AggregationDetail;trades?:AggregationTrade[];after?:AggregationAfter;anchorFrom?:number;state?:'building'|'ready';tradeSizeBoundaries?:string[];sessionVwap?:boolean}):ExecutionAggregationResponse {
+ const now=options.now??EXECUTION_FIXTURE_NOW,spec=options.spec??EXECUTION_FIXTURE_SPEC,source='binance:perpetual:BTCUSDT',tickSize=options.tickSize??'0.1',rowPrice=options.rowPrice??'0.1',epoch=options.epoch??'a'.repeat(64),anchorFrom=options.anchorFrom??options.from,through=Math.min(now-1,options.to),detail=options.detail??'candles';
  const engine=new CandleAggregator({source,spec,tickSize,rowPrice,tradeSizeBoundaries:options.tradeSizeBoundaries,...(options.sessionVwap||detail==='session-vwap'?{sessionVwap:{anchorFrom}}:{})}),input=options.trades??executionFixtureTrades(now),closed=[];
  let cursor=0,records=0;
  for(const trade of input){if(trade.timeMs<anchorFrom||trade.timeMs>=through)continue;const result=engine.push(trade);if(result.closed)closed.push(result.closed);cursor=Number(trade.sequence);records++;}

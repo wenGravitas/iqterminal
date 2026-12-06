@@ -60,6 +60,7 @@ export class IntervalSelector {
   const tick=this.options.context().tickSize;
   try{return `${aggregationLabel(spec)} · ticks · continuation ${new Decimal(spec.continuation).mul(tick).toString()}, reversal ${new Decimal(spec.reversal).mul(tick).toString()} in quote price (tick ${tick})`;}catch{return `${aggregationLabel(spec)} · ticks · native tick size unavailable`;}
  }
+ refreshAvailability(){this.sync();if(this.dialog.open&&this.mode!=='edit'){const label=(document.activeElement as HTMLElement|null)?.getAttribute('aria-label');this.render();if(label)Array.from(this.dialog.querySelectorAll<HTMLButtonElement>('button')).find(button=>button.getAttribute('aria-label')===label&&!button.disabled)?.focus();}}
  sync(){
   const context=this.options.context(),set=this.repository.effective(context.instrument);
   const key=JSON.stringify([context.instrument,context.tickSize,aggregationKey(context.selected),aggregationLabel(context.selected),this.pending,set.favourites.map(id=>{const p=set.presets.find(p=>p.id===id);return p?[p.id,p.name,aggregationKey(p.spec),this.options.unavailable(p.spec)]:id;})]);

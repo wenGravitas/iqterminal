@@ -1,6 +1,6 @@
 # Candle aggregation R1: implementation status and contracts
 
-Status: compatible custom minute/hour/day/week/month candles are selectable, rendered and persisted through the existing worker/native sources. Presets, explicit indicator compatibility gates and aggregation-aware visibility are integrated. The opt-in execution-derived server route, bounded warm cache, worker candle/profile transport and stable event-column renderer are implemented with explicit Binance BTC fixture coverage. The requested end-to-end R1 is **not complete**: capability-aware seconds/TRev selector activation, cross-chart synchronization acceptance, historical checkpoint pagination, other venue execution sources, the remaining indicator adapters and staging/performance acceptance remain outstanding. No staging aggregation deployment is claimed.
+Status: native-compatible custom time candles, presets, persistence, indicator compatibility gates and aggregation-aware visibility are integrated. Seconds and TRev become selectable when the worker confirms an enabled authoritative execution source; the selector does not infer availability from venue names. The opt-in server route, tick-bound warm cache, worker candle/profile transport and stable event-column renderer have explicit Binance BTC fixture coverage. The requested end-to-end R1 is **not complete**: deployed source activation, cross-chart synchronization acceptance, historical checkpoint pagination, other venue execution sources, the remaining indicator adapters and staging/performance acceptance remain outstanding. No staging aggregation deployment is claimed.
 
 ## Repository investigation
 
@@ -440,3 +440,47 @@ settings and persistence; native naked-level wick touch; execution Totals;
 execution Trade Size; and execution VWAP UTC clipping, source changes without
 resubscription, epoch reset and native-mode restoration. These used explicit
 fixtures on the local Chromium client, not a deployed aggregation source.
+
+## Source capability negotiation and native ticks
+
+Execution aggregation obtains instrument ticks from the incumbent collector's
+`/v1/capabilities`, where exchange metadata is already parsed. The derivative
+owner makes no exchange request and has no constant-tick fallback. Metadata
+reads are shared, bounded to 16 KiB / three seconds, identity-checked, and
+cached for 30 seconds. An expired metadata read that fails cannot reuse stale
+metadata. Instrument ticks participate in derivative request keys and candle
+domain identities; older request-key envelopes without a tick rebuild as
+disposable derivatives.
+
+The materializer exposes `/aggregation/capabilities`, forwarded by the existing
+gateway at `/v2/history/aggregation/capabilities?market=…`. Disabled sources
+return an explicit disabled document. Enabled responses bind reducer version,
+source epoch, tick size, aggregation kinds, canonical coverage and bounded
+request limits. Capability availability does not prove complete history or
+activate sources that are not deployed.
+
+A bounded worker owner shares capability demand for the two supported Binance
+BTC source identities. It uses the incumbent history admission scheduler,
+validates small responses, polls only with subscribers, clears availability on
+failure/offline, cancels departing demand and disposes timers. The chart header
+uses this source state for interval availability and effective tick-distance
+tooltips. Native candle intervals remain independently selectable. Explicit
+fixture capability responses are created only after fixture selection and an
+execution fixture has been supplied.
+
+Capability validation passed 43 backend aggregation cases and 38 focused frontend
+cases. The frontend production build, backend typecheck, both service bundles,
+and source/bundled gateway forwarding tests passed. Tick-change replay verifies
+that prior continuation cursors are dropped before rebuilding a candle domain.
+Transport tests verify shared demand, disabled/offline behavior, polling lifetime,
+last-consumer cancellation and exact gateway proxy paths. The native interval
+planner still rejects unsupported high-resolution data without execution source
+capabilities. Backend implementation: `0a842c1` on `dev`.
+The broader aggregation regression suite passed 181 cases across 26 frontend
+files. Three final browser fixtures passed: public interval selection for TRev
+and one-second footprints, existing execution footprints, and the execution
+worker/native-fallback guard. The selector activates only after a matching
+worker capability response; the fixture test first proves the unavailable state
+and then selects the real controls. Staging readiness was checked separately:
+the collector was live, history backlog empty, and disk guard unpaused. That
+health observation does not prove deployed aggregation availability.

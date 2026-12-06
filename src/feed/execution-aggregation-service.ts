@@ -14,9 +14,9 @@ import {canonicalSeries,keyOf,instrumentKey,instrumentOf,marketOf,seriesAggregat
 import {Reconciler} from './reconcile';
 import {ExecutionFootprints,executionVersionOlder,executionCursor} from './execution-footprints';
 interface Window {from:number;to:number;after?:AggregationAfter;revision:number;done?:boolean}
-interface Group {key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;live:Window;views:Map<string,Window>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
+interface Group {key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;tickSize:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;live:Window;views:Map<string,Window>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
 type Subscription=Extract<Command,{type:'subscribe'|'footprint-subscribe'|'trade-size-subscribe'|'session-vwap-subscribe'}>;
-export interface ExecutionAggregationPort {emit:(event:Event)=>void;enabled:(series:Series)=>boolean;request?:typeof fetch;scheduler?:HistoryScheduler;now?:()=>number}
+export interface ExecutionAggregationPort {emit:(event:Event)=>void;enabled:(series:Series)=>boolean;tickSize?:(series:Series)=>string|undefined;request?:typeof fetch;scheduler?:HistoryScheduler;now?:()=>number}
 /** One worker-owned subscription per canonical aggregation. Uses the incumbent
  * history scheduler and aggregate API; owns no exchange or raw trade pipeline.
  */
@@ -41,15 +41,15 @@ export class ExecutionAggregationService {
    const detail:AggregationDetail=command.type==='session-vwap-subscribe'?'session-vwap':command.type==='trade-size-subscribe'?'trade-size':command.type==='footprint-subscribe'?'footprint':'candles';
    let sizeBoundaries:string[]|undefined;if(command.type==='trade-size-subscribe'){try{sizeBoundaries=aggregationSizeBoundaries(command.request.boundaries);}catch{this.refuse(command,series,'Choose six increasing trade-size boundaries');return true;}}
    if(detail==='candles'?plan.kind!=='unavailable':aggregationKey(spec)===aggregationKey(legacyAggregation(series.interval)))return false;
-   const info=instrumentOf(series),market=marketOf(series),rowPrice=command.type==='footprint-subscribe'?command.rowPrice:market==='spot'?0.01:0.1;
-   if(detail==='footprint'&&(!validFootprintRowPrice(rowPrice)||footprintTicksForPrice(rowPrice,info.tickSize??(market==='spot'?0.01:0.1))===null)){this.refuse(command,series,'Choose a valid price level that is a multiple of the instrument tick size');return true;}
+   const info=instrumentOf(series),market=marketOf(series),sourceTick=this.port.tickSize?.(series)??info.tickSize,rowPrice=command.type==='footprint-subscribe'?command.rowPrice:sourceTick!==undefined?Number(sourceTick):market==='spot'?0.01:0.1;
+   if(detail==='footprint'&&(!validFootprintRowPrice(rowPrice)||footprintTicksForPrice(rowPrice,sourceTick!==undefined?Number(sourceTick):(market==='spot'?0.01:0.1))===null)){this.refuse(command,series,'Choose a valid price level that is a multiple of the instrument tick size');return true;}
    const key=detail==='session-vwap'?JSON.stringify(['session-vwap',keyOf(series)]):detail==='trade-size'?JSON.stringify(['trade-size',keyOf(series),sizeBoundaries]):detail==='footprint'?footprintKeyOf(series,rowPrice):keyOf(series);
    const supported=series.venue==='binance'&&instrumentKey(series)===`binance:${market}`&&info.native==='BTCUSDT'&&info.base==='BTC'&&info.quote==='USDT'&&(!series.instrument||series.instrument.status==='active'&&series.instrument.quantityUnit!=='contracts')&&this.port.enabled(series);
    if(!supported){this.refuse(command,series,'Ordered execution history is not available for this source');return true;}
    let group=this.groups.get(key);
    if(!group){this.evictIdle();if(this.groups.size>=8){this.refuse(command,series,'Execution chart capacity reached; close an unused chart and retry');return true;}
     const now=this.now(),width=fixedTimeDuration(spec),span=Math.min(width===null?900000:width*400,6*86400000),from=spec.kind==='time'?Math.max(1,timeBucket(spec,Math.max(1,detail==='session-vwap'?Math.floor(now/86400000)*86400000-86400000:now-span)).from):Math.max(1,Math.floor(now-span));
-    group={key,series,spec,detail,sizeBoundaries,source:`binance:${market}:BTCUSDT`,rowPrice:String(canonicalFootprintRowPrice(rowPrice)),ids:new Set(),data:new Reconciler(),signatures:new Map(),revision:0,live:{from,to:Math.floor(now+5000),revision:0},views:new Map(),busy:false,failures:0,hard:false,retry:false,status:{state:'loading',message:'Loading execution candles',lastUpdate:0},turn:0};
+    group={key,series,spec,tickSize:String(sourceTick??(market==='spot'?0.01:0.1)),detail,sizeBoundaries,source:`binance:${market}:BTCUSDT`,rowPrice:String(canonicalFootprintRowPrice(rowPrice)),ids:new Set(),data:new Reconciler(),signatures:new Map(),revision:0,live:{from,to:Math.floor(now+5000),revision:0},views:new Map(),busy:false,failures:0,hard:false,retry:false,status:{state:'loading',message:'Loading execution candles',lastUpdate:0},turn:0};
     if(detail==='footprint'){const owner=group;group.footprints=new ExecutionFootprints(key,()=>[...owner.ids],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch,()=>this.now());}if(detail==='trade-size'){const owner=group;group.sizes=new ExecutionSizes(series,sizeBoundaries!,spec,()=>[...owner.ids],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch);}if(detail==='session-vwap'){const owner=group;group.vwap=new ExecutionVwap(()=>[...owner.ids],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch);}this.groups.set(key,group);
    }
    if(group.ids.size>=32){this.refuse(command,series,'Execution chart subscriber capacity reached');return true;}
@@ -81,18 +81,20 @@ export class ExecutionAggregationService {
  private hasData(group:Group){return group.vwap?group.vwap.size>0:group.sizes?group.sizes.size>0:group.footprints?group.footprints.size>0:group.data.bars.size>0;}
  private async read(group:Group){
   if(this.dead||!this.online||!group.ids.size||group.busy||group.hard)return;group.busy=true;
+  const updatedTick=this.port.tickSize?.(group.series);if(updatedTick!==undefined&&updatedTick!==group.tickSize){group.tickSize=updatedTick;group.live.after=undefined;group.live.revision++;for(const prior of group.views.values()){prior.after=undefined;prior.done=false;prior.revision++;}}
   const pending=[...group.views.values()].filter(v=>!v.done),view=group.turn++%2&&pending.length?pending[0]!:group.live;
   if(view===group.live)view.to=Math.floor(this.now()+5000);
   const from=view.from,to=view.to,revision=view.revision,after=view.after,controller=new AbortController();group.abort=controller;group.active=view;
   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(60000)]);
   try{
    if(to-from>7*86400000)throw new HistoryResponseFailure('disabled',false);
-   const params=new URLSearchParams({market:marketOf(group.series),spec:JSON.stringify(group.spec),rowPrice:group.rowPrice,detail:group.detail,from:String(from),to:String(to)});
+   const requestedTick=group.tickSize,rowPrice=group.detail==='footprint'?group.rowPrice:requestedTick??group.rowPrice;
+   const params=new URLSearchParams({market:marketOf(group.series),spec:JSON.stringify(group.spec),rowPrice,detail:group.detail,from:String(from),to:String(to)});
    if(group.sizeBoundaries)params.set('tradeSizeBoundaries',group.sizeBoundaries.join(','));
    if(after){params.set('afterEpoch',after.epoch);params.set('afterAnchor',String(after.anchorFrom));params.set('afterCursor',String(after.cursor));params.set('afterOrdinal',String(after.ordinal));}
    if(group.retry)params.set('retry','1');const url='/market-data/v2/history/aggregation?'+params;
    const result=await this.scheduler.read(url,group.detail==='session-vwap'?'session-vwap':group.detail==='trade-size'?'trade-size':group.detail==='footprint'?'footprint':'candles',signal,async shared=>{this.metrics.requests++;return readBoundedHistoryJson(await this.request(url,{signal:shared}),shared,EXECUTION_AGGREGATION_LIMITS.responseBytes,value=>{
-    const started=performance.now();try{return decodeExecutionAggregation(value,{source:group.source,spec:group.spec,detail:group.detail,rowPrice:group.rowPrice,tradeSizeBoundaries:group.sizeBoundaries,...(instrumentOf(group.series).tickSize?{tickSize:String(instrumentOf(group.series).tickSize)}:{}),from,to,after});}finally{const elapsed=performance.now()-started;this.metrics.validationMs+=elapsed;this.metrics.maxValidationMs=Math.max(this.metrics.maxValidationMs,elapsed);}
+    const started=performance.now();try{return decodeExecutionAggregation(value,{source:group.source,spec:group.spec,detail:group.detail,rowPrice:group.rowPrice,tradeSizeBoundaries:group.sizeBoundaries,tickSize:requestedTick,from,to,after});}finally{const elapsed=performance.now()-started;this.metrics.validationMs+=elapsed;this.metrics.maxValidationMs=Math.max(this.metrics.maxValidationMs,elapsed);}
    });},view===group.live?0:1);
    if(this.dead||controller.signal.aborted||this.groups.get(group.key)!==group||view.revision!==revision||view!==group.live&&![...group.views.values()].includes(view))return;
    this.metrics.bytes+=result.bytes;const applyStarted=performance.now();this.apply(group,result.payload,view===group.live);const applyMs=performance.now()-applyStarted;this.metrics.applyMs+=applyMs;this.metrics.maxApplyMs=Math.max(this.metrics.maxApplyMs,applyMs);group.failures=0;group.retry=false;view.after={epoch:result.payload.epoch,anchorFrom:result.payload.anchorFrom,cursor:result.payload.progress.cursor,ordinal:result.payload.progress.ordinal};

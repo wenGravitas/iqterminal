@@ -70,3 +70,11 @@ it('bounds groups and remembered refusals, and lets a refused subscriber retry a
   for(let i=0;i<100;i++)f.service.command({type:'subscribe',id:`refused:${i}`,series:{...series,venue:'hyperliquid'}});expect(f.service.diagnostics().failedSubscriptions).toBe(32);
  }finally{f.service.dispose();}
 });
+it('drops continuation cursors and refreshes the complete candle domain when authoritative tick metadata changes',async()=>{
+ let tickSize='0.1';const events:Event[]=[],urls:string[]=[],service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,tickSize:()=>tickSize,scheduler:new HistoryScheduler(),request:async input=>{urls.push(String(input));return Response.json(executionFixtureForUrl(input,{tickSize}));}});
+ try{service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);const old=priceEvents(events).at(-1)!;expect(old.candles).toHaveLength(2);
+  await vi.advanceTimersByTimeAsync(500);expect(new URL(urls.at(-1)!,'http://fixture').searchParams.has('afterCursor')).toBe(true);
+  tickSize='0.5';await vi.advanceTimersByTimeAsync(500);const query=new URL(urls.at(-1)!,'http://fixture').searchParams;expect(query.get('rowPrice')).toBe('0.5');expect(query.has('afterCursor')).toBe(false);
+  const next=priceEvents(events).at(-1)!;expect(next.type).toBe('snapshot');expect(next.aggregationDomain).not.toBe(old.aggregationDomain);expect(next.candles).toHaveLength(1);expect(next.candles[0]!.v).toBe(.4);
+ }finally{service.dispose();}
+});

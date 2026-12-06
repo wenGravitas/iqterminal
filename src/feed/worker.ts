@@ -1,3 +1,4 @@
+import {AggregationCapabilities} from './aggregation-capabilities';
 import {AggregationMarketService} from './aggregation-service';
 import {ExecutionAggregationService} from './execution-aggregation-service';
 import {AggregationNativeReader} from './aggregation-native-reader';
@@ -101,8 +102,12 @@ const createCandleAggregations=()=>new AggregationMarketService({
  },
 });
 candleAggregations=createCandleAggregations();
-let executionAggregations=new ExecutionAggregationService({emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
+let executionAggregations=new ExecutionAggregationService({tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
  if(fixture){if(fixtureExecutionResponse===undefined)return new Response(null,{status:404});const {executionAggregationFixture}=await import('./execution-aggregation-fixture');return executionAggregationFixture(fixtureExecutionResponse,input);}
+ return fetch(input,init);
+}});
+const aggregationCapabilities=new AggregationCapabilities({emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
+ if(fixture){const value=fixtureExecutionResponse as import('../aggregation/wire').ExecutionAggregationResponse|undefined;if(!value)return Response.json({version:1,enabled:false});return Response.json({version:1,reducerVersion:4,enabled:true,source:value.source,epoch:value.epoch,tickSize:value.geometry.tickSize,kinds:['time','trend-reversal'],coverage:{from:value.anchorFrom,through:value.coverage.sourceThrough,gaps:0},limits:{requestWindowMs:604800000,candles:500}});}
  return fetch(input,init);
 }});
 const createTpoService = (fixtureMinutes?: Map<string, TpoMinute[]>) => new TpoService({
@@ -218,7 +223,7 @@ const watchTransport=new LevelWatchTransport(message=>scope.postMessage(message)
 let burst:ReturnType<typeof setInterval>|undefined;let revision=1;let received=0;
 scope.onmessage=(event:MessageEvent<Command>)=>{
   if((import.meta.env.DEV||import.meta.env.VITE_DIAGNOSTICS==='1')&&(event.data as unknown as {type:string}).type==='initFixture'){
-    executionAggregations.dispose();fixtureExecutionResponse=undefined;
+    executionAggregations.dispose();fixtureExecutionResponse=undefined;aggregationCapabilities.refresh();
     fixture=true; tradeSize.setFixture(true); nativeFootprints.dispose();nativeFootprints=createNativeFootprints();nativeCvdSources.dispose();tieredCvd.dispose(); void cvdHistory.dispose(); cvd.setFixture(true); liquidations.setFixture(true);
     tradeBubbles.setFixture(true);
     stagingNetPositioning.setEnabled(false);
@@ -233,7 +238,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
     service.dispose();
     service=new MarketService(marketEvent,fixtureOptions());
     candleAggregations=createCandleAggregations();
-    executionAggregations=new ExecutionAggregationService({emit:e=>scope.postMessage(e),enabled:()=>fixtureExecutionResponse!==undefined,request:async input=>{
+    executionAggregations=new ExecutionAggregationService({tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixtureExecutionResponse!==undefined,request:async input=>{
       if(fixtureExecutionResponse===undefined)return new Response(null,{status:404});const {executionAggregationFixture}=await import('./execution-aggregation-fixture');return executionAggregationFixture(fixtureExecutionResponse,input);
     }});
     tpoService=createTpoService(new Map());
@@ -242,9 +247,10 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(event.data.type.startsWith('watch-')){watchTransport.command(event.data as unknown as WatchCommand);return;}
   const c=event.data;
   if(c.type==='execution-aggregation-fixture'){
-    if(fixture&&(import.meta.env.DEV||import.meta.env.VITE_DIAGNOSTICS==='1')){try{const text=JSON.stringify(c.response);if(text&&text.length<=8*1024**2)fixtureExecutionResponse=c.response;}catch{/* Invalid explicit diagnostic input does not change the selected fixture. */}}
+    if(fixture&&(import.meta.env.DEV||import.meta.env.VITE_DIAGNOSTICS==='1')){try{const text=JSON.stringify(c.response);if(text&&text.length<=8*1024**2){fixtureExecutionResponse=c.response;aggregationCapabilities.refresh();}}catch{/* Invalid explicit diagnostic input does not change the selected fixture. */}}
     return;
   }
+  if(aggregationCapabilities.command(c))return;
   if(executionAggregations.command(c))return;
   if(candleAggregations?.command(c))return;
   if(c.type==='footprint-subscribe'&&c.series.aggregation&&aggregationKey(seriesAggregation(c.series))!==aggregationKey(legacyAggregation(c.series.interval))){
