@@ -1,9 +1,9 @@
 {
   "evidence": "Local development client with deployed staging backend and genuine trades; no fixture or TRev performance claim",
   "platform": "arm64",
-  "nativeReadyMs": 6367,
-  "switchReadyMs": 3923,
-  "historyReadyMs": 3555,
+  "nativeReadyMs": 9489,
+  "switchReadyMs": 6244,
+  "historyReadyMs": 2551,
   "result": {
     "fixture": false,
     "selected": {
@@ -13,42 +13,42 @@
       "unit": "second"
     },
     "display": "footprint",
-    "candles": 447,
+    "candles": 451,
     "footprintBars": 300,
-    "first": 1796548359000,
-    "last": 1796548805000,
+    "first": 1796550032000,
+    "last": 1796550482000,
     "status": {
       "state": "live",
-      "lastUpdate": 1796548805649,
-      "message": "Preparing execution candles \u00b7 10,888 trades processed"
+      "lastUpdate": 1796550482645,
+      "message": "Preparing execution candles \u00b7 15,785 trades processed"
     },
     "displayMode": "footprint",
     "footprintStats": 4,
     "visibleTimeRange": {
-      "from": 1796548801.3839285,
-      "to": 1796548806
+      "from": 1796550475.3839285,
+      "to": 1796550480
     },
     "executionAggregation": {
       "groups": 2,
       "clients": 2,
       "failedSubscriptions": 0,
       "inactive": 0,
-      "bars": 747,
+      "bars": 751,
       "vwapGroups": 0,
       "sizeGroups": 0,
       "footprintGroups": 1,
-      "footprintCells": 333,
-      "requests": 15,
-      "bytes": 920152,
+      "footprintCells": 366,
+      "requests": 20,
+      "bytes": 937076,
       "snapshots": 2,
-      "patches": 10,
-      "candleUpdates": 455,
+      "patches": 12,
+      "candleUpdates": 460,
       "refused": 0,
       "cancelled": 0,
-      "validationMs": 183.30000000447035,
-      "maxValidationMs": 68.60000000149012,
-      "applyMs": 39.30000000074506,
-      "maxApplyMs": 19.200000002980232
+      "validationMs": 357.3999999985099,
+      "maxValidationMs": 102.60000000149012,
+      "applyMs": 83,
+      "maxApplyMs": 16.399999998509884
     },
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
   },
@@ -59,19 +59,19 @@
     },
     {
       "status": 200,
-      "bytes": 20056
+      "bytes": 11839
     },
     {
       "status": 200,
-      "bytes": 27819
+      "bytes": 17922
     },
     {
       "status": 200,
-      "bytes": 1041
+      "bytes": 20127
     },
     {
       "status": 200,
-      "bytes": 893
+      "bytes": 1389
     },
     {
       "status": 200,
@@ -79,43 +79,63 @@
     },
     {
       "status": 200,
-      "bytes": 902
+      "bytes": 889
     },
     {
       "status": 200,
-      "bytes": 5064
+      "bytes": 5163
     },
     {
       "status": 200,
-      "bytes": 1024
+      "bytes": 921
     },
     {
       "status": 200,
-      "bytes": 497
+      "bytes": 498
     },
     {
       "status": 200,
-      "bytes": 979
+      "bytes": 1016
     },
     {
       "status": 200,
-      "bytes": 8529
+      "bytes": 8721
     },
     {
       "status": 200,
-      "bytes": 886
+      "bytes": 887
     },
     {
       "status": 200,
-      "bytes": 80886
+      "bytes": 30250
     },
     {
       "status": 200,
       "bytes": 898
+    },
+    {
+      "status": 200,
+      "bytes": 32042
+    },
+    {
+      "status": 200,
+      "bytes": 1066
+    },
+    {
+      "status": 200,
+      "bytes": 912
+    },
+    {
+      "status": 200,
+      "bytes": 24124
+    },
+    {
+      "status": 200,
+      "bytes": 914
     }
   ],
   "errors": [],
-  "clientApplicationRevision": "c8e7f9c07a1e5387cd21e9b90e3736d76bed9c16",
-  "renderer": "canvas2d",
-  "measurementScope": "One ARM64 local-development browser run using the deployed staging backend; shared workload, no FPS or representative distribution claim"
+  "clientSourceRevision": "7fbbc0ca682706694f59dd3565518d73709c1636",
+  "backendRevision": "2a8dcb498c17c926487c39e8be28c9dbccd0bc35",
+  "renderer": "canvas2d"
 }

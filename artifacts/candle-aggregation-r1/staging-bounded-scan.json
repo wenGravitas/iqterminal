@@ -1,0 +1,137 @@
+{
+  "revision": "2a8dcb498c17c926487c39e8be28c9dbccd0bc35",
+  "workers": [
+    {
+      "name": "iqterminal-footprint-materializer",
+      "id": "79cb55b807454d752fb73602c2a9e28865d120a7a8016b9820c17291b0679796",
+      "started": "2026-12-06T09:46:44.355131292Z",
+      "restarts": 0,
+      "imageId": "sha256:5dcd436bb3aedd3bbb59e901521fca078943aba4d1e6955cc859bcbc1f812e0c",
+      "capability": {
+        "version": 1,
+        "reducerVersion": 4,
+        "enabled": true,
+        "source": "binance:perpetual:BTCUSDT",
+        "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+        "tickSize": "0.1",
+        "kinds": [
+          "time",
+          "trend-reversal"
+        ],
+        "coverage": {
+          "from": 1795945577266,
+          "through": 1796550404695,
+          "gaps": 0
+        },
+        "limits": {
+          "requestWindowMs": 604800000,
+          "candles": 500
+        }
+      }
+    },
+    {
+      "name": "iqterminal-spot-footprint-materializer",
+      "id": "e3a8997fdd3f5214927ee5acb52c5f23df0ac202b7ea66112501a46bb7a89f41",
+      "started": "2026-12-06T09:47:03.134366325Z",
+      "restarts": 0,
+      "imageId": "sha256:5dcd436bb3aedd3bbb59e901521fca078943aba4d1e6955cc859bcbc1f812e0c",
+      "capability": {
+        "version": 1,
+        "reducerVersion": 4,
+        "enabled": true,
+        "source": "binance:spot:BTCUSDT",
+        "epoch": "01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381",
+        "tickSize": "0.01",
+        "kinds": [
+          "time",
+          "trend-reversal"
+        ],
+        "coverage": {
+          "from": 1795945601859,
+          "through": 1796550423106,
+          "gaps": 0
+        },
+        "limits": {
+          "requestWindowMs": 604800000,
+          "candles": 500
+        }
+      }
+    }
+  ],
+  "unrelatedContainerIdentitiesPreserved": true,
+  "nativeCheckpointVersion": 3,
+  "parkedPredecessorUnchanged": true,
+  "parkedCount": 1,
+  "failedHistoricalJobsRetained": 12,
+  "currentCursor": 3600612891,
+  "currentFailed": false,
+  "financialReconciliation": {
+    "version": 1,
+    "evidence": "Independent Python Decimal reconciliation against genuine exact canonical executions",
+    "source": "binance:perpetual:BTCUSDT",
+    "rows": 776,
+    "candles": 30,
+    "cells": 38,
+    "window": {
+      "from": 1796550389000,
+      "to": 1796550419000,
+      "after": 3600601542,
+      "watermark": 3600611542,
+      "limit": 2000,
+      "potentiallyTruncated": false
+    },
+    "sourceRowsSha256": "cac30e9b113e8d250e6098ed093af9e7af762df5bdc5bbf65d26538d1a79ec12",
+    "replyFileSha256": "cf66baa44d2e83264ed234001b9b2924d41f8ae06778d5857291c60a1036f909",
+    "verified": [
+      "OHLC",
+      "volume",
+      "quote volume",
+      "delta",
+      "quote delta",
+      "ordered delta extrema",
+      "cumulative delta",
+      "source totals",
+      "footprint side quantities and notional",
+      "exactly-once trade counts"
+    ]
+  },
+  "apiMeasurement": {
+    "evidence": "Deployed bounded-scan API with genuine canonical trades; one window only",
+    "elapsedMs": 547.4592540413141,
+    "polls": [
+      {
+        "ms": 42.563839815557,
+        "bytes": 877,
+        "state": "building"
+      },
+      {
+        "ms": 4.253939725458622,
+        "bytes": 41091,
+        "state": "ready"
+      }
+    ],
+    "state": "ready",
+    "error": null,
+    "candles": 30,
+    "progress": {
+      "records": 776,
+      "pages": 1,
+      "cursor": 3600611538,
+      "watermark": 3600611542,
+      "ordinal": 29
+    },
+    "parameters": {
+      "market": "perpetual",
+      "spec": "{\"version\": 1, \"kind\": \"time\", \"period\": 1, \"unit\": \"second\"}",
+      "rowPrice": "25",
+      "from": 1796550389000,
+      "to": 1796550419000,
+      "detail": "footprint"
+    }
+  },
+  "limitations": [
+    "Single perpetual seconds window; no universal cold latency or FPS claim",
+    "TRev indexed segments and certified suffix initialization remain incomplete",
+    "Full venue and deployed frontend acceptance remain outstanding"
+  ]
+}

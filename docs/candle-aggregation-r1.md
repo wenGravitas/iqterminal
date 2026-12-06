@@ -576,3 +576,17 @@ negative cases live in the backend repository; the bounded receipt is
 `artifacts/candle-aggregation-r1/staging-seconds-reconciliation.json`. Raw samples
 remain private on staging. This proves the measured window, without extending
 that claim to TRev, volatile periods, reconnects or other markets.
+
+## Deployed bounded-scan validation
+
+Both footprint workers now run backend `2a8dcb4`. The API and all unrelated
+containers retained their identities; native checkpoint v3, its parked
+predecessor and twelve failed historical jobs were preserved. A cold 30-second
+perpetual API request returned thirty one-second candles in 547.46 ms over two
+polls. Independent Decimal reconciliation verified all 776 source trades and
+38 cells against OHLC, volume/notional, signed delta/extrema and source totals.
+The actual-worker browser test again passed live seconds, earlier history,
+footprint display and Latest with visible cells on the ARM64 client (32-second
+test duration). These are single-window observations, not a representative
+latency distribution, FPS result, TRev cold-start result or full R1 acceptance.
+Receipts are in `artifacts/candle-aggregation-r1/staging-bounded-scan.json`.
