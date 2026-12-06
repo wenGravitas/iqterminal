@@ -803,3 +803,19 @@ retaining existing data), polls again without inventing a continuation, and keep
 previous candles during a temporary pending response. Unavailable responses stop
 that demand until Retry. Source, domain, geometry and request coverage are validated.
 This contract is ready for scheduler integration; it is not yet advertised live.
+
+Canonical replay now projects into v5 execution-key transport when recent-window
+certification fails. Canonical origin is explicit, with a null first-execution
+marker because the original trade may have been evicted; canonical anchor,
+ordinals and cumulative statistics remain authoritative. The decoder requires
+available ordinal/CVD metadata with zero offsets for this origin. Projection
+reuses existing canonical pages without trade reaggregation, supports metadata
+acknowledgements and exclusive execution history cursors, and retains the response
+byte bound. HTTP admission, durable certified recovery and live acceptance remain
+unfinished; live capability advertisement stays v4.
+
+Fallback validation: 32 focused frontend tests, three owner integration tests,
+both repository typechecks and two worker/browser cases passed. The browser
+receipt `artifacts/candle-aggregation-r1/canonical-fallback-worker-fixture.json`
+(frontend repository) verifies unknown-to-canonical metadata without changing
+execution positions or drawing anchors. This is explicit fixture evidence only.
