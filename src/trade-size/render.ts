@@ -76,14 +76,16 @@ export class TSizePrimitive implements IPrimitive {
       const x = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(bar.time / 1000)), nextX = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(this.model.endAt(bar.time) / 1000));
       const slot = Math.max(.05, Math.min(Math.abs(nextX - x), rc.timeScale.barSpacing)), left = x - slot / 2, right = x + slot / 2;
       if (!Number.isFinite(x) || right < 0 || left > rc.plotWidth) continue;
+      // Keep adjacent profiles distinct, including wide, sparsely filled slots.
+      const inset = slot >= 6 ? Math.min(8, Math.max(2, slot * .08)) : 0;
       columns.push({ time: bar.time, x, width: slot });
       if (slot >= 6) { ctx.globalAlpha = .45; ctx.strokeStyle = border; ctx.lineWidth = 1 / rc.dpr; ctx.beginPath(); ctx.moveTo(x, TSIZE_HEADER_HEIGHT); ctx.lineTo(x, rc.plotHeight); ctx.stroke(); }
       if (slot >= 12) { ctx.globalAlpha = .65; ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(left, TSIZE_HEADER_HEIGHT); ctx.lineTo(left, rc.plotHeight); ctx.stroke(); }
       const quality = this.model.quality(bar.time); if (quality === 'unknown' && !bar.observedMinutes) continue;
-      if (quality === 'partial' && slot >= 6) { ctx.globalAlpha = .45; ctx.fillStyle = '#bd995a'; ctx.fillRect(left + 1, TSIZE_HEADER_HEIGHT, Math.max(1, slot - 2), 1); }
+      if (quality === 'partial' && slot >= 6) { ctx.globalAlpha = .45; ctx.fillStyle = '#bd995a'; ctx.fillRect(left + inset, TSIZE_HEADER_HEIGHT, Math.max(.5, slot - inset * 2), 1); }
       for (let row = 0; row < groups.length; row++) {
         const group = groups[row]!, values = valuesOf(bar)[group]!, top = TSIZE_HEADER_HEIGHT + row * rowHeight;
-        const limit = maximum(bar, group), half = Math.max(0, slot / 2 - (slot >= 6 ? 1 : 0));
+        const limit = maximum(bar, group), half = Math.max(0, slot / 2 - inset);
         const minimum = s.mode === 'count' ? s.minimumCount : s.minimum;
         const neutral = s.mode === 'count' || s.mode === 'volume';
         const paint = (amount: number, side: 'left' | 'right') => {
@@ -92,10 +94,10 @@ export class TSizePrimitive implements IPrimitive {
           const color = neutral ? rc.theme.axisText : side === 'left' ? s.sellColor || rc.theme.downColor : s.buyColor || rc.theme.upColor;
           const width = Math.max(Math.min(half, .5), half * ratio), barLeft = side === 'left' ? x - width : x;
           ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillRect(barLeft, top + Math.min(2, rowHeight / 5), width, Math.max(.5, rowHeight - Math.min(4, rowHeight / 2))); this.metrics.paintedCells++;
-          const across = s.mode !== 'bid-ask', room = across ? slot - 4 : half - 3;
+          const across = s.mode !== 'bid-ask', room = across ? half * 2 - 4 : half - 3;
           // Reserve a stable reading width even for short values, so zoomed-out
           // columns show bars rather than a patchwork of tightly packed numbers.
-          if (!s.showValues || room < s.fontSize * 8 || rowHeight < s.fontSize + 4) { if (s.showValues) this.metrics.suppressedLabels++; return; }
+          if (!s.showValues || (across ? slot - 4 : room) < s.fontSize * 8 || rowHeight < s.fontSize + 4) { if (s.showValues) this.metrics.suppressedLabels++; return; }
           const signed = s.mode === 'delta', label = tsizeCompact(side === 'left' && signed ? -amount : amount, s.compact, signed);
           const widthKey = `${s.fontSize}:${label}`;
           let textWidth = this.textWidths.get(widthKey);
