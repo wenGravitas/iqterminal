@@ -1098,3 +1098,33 @@ logical offset moving to the actual new execution key without changing its saved
 document. Full worker-v6 transport and genuine staging acceptance are still not
 proved by these callback-driven renderer checks. Historical retry/navigation
 controls remain part of the outstanding history UI work.
+
+
+### Visible history navigation and scoped retries
+
+Execution history now has a native control row below the chart toolbar. Earlier
+and Later select retained contiguous ranges; Load earlier pins the chosen range
+and requests the incumbent bounded historical owner. Latest explicitly resumes
+following. Historical failures expose a keyboard-accessible Retry without
+restarting a healthy live subscription. The row wraps in narrow chart panes and
+reports the selected range and pending coverage gap without exposing identifiers.
+It is separate from the incumbent hidden footer/Monitored Feeds notices.
+
+An explicit history action supersedes saved viewport restoration and late
+footprint bootstrap autofocus. Loading a sparse range retains candle width and
+keeps known bars visible after pane resizing. Retry clones only the requesting
+subscriber's history window; other consumers retain their in-flight read and the
+live cursor is unchanged. Version 6 uses a scoped retry flag. Legacy version 5
+reissues the historical read without that flag, because an older server could
+interpret it as a live reset. Explicit source recovery retains its retry until
+the live request consumes it, even if history is scheduled first.
+
+Validation: 87 focused frontend tests, 152 backend aggregation tests, both
+builds/backend typecheck, and seven local fixture browser scenarios passed.
+The history-controls scenario additionally passes after sparse-pane resizing and
+late footprint bootstrap assertions. The renderer scenario deliberately injects
+metadata through the real panel callback after initializing an explicit worker
+fixture; it does not establish full worker-v6 or genuine venue acceptance.
+Per-indicator history error UI, custom-time/ordinal-v4 residency, full worker-v6
+fixture coverage, deployed staging acceptance and the measured performance matrix
+remain open. No staging deployment or gate change accompanied this work.

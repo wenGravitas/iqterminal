@@ -1177,3 +1177,11 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 
 .drawing-domain-notice{position:absolute;left:48px;bottom:25px;z-index:5;padding:3px 6px;border:1px solid var(--border,#303336);background:var(--panel,#0b0c0d);color:var(--muted,#a3a7aa);font:10px ui-monospace,monospace;max-width:calc(100% - 110px);pointer-events:none}
 .drawing-domain-notice[hidden]{display:none}
+
+.execution-history-controls{flex:none;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;min-height:24px;padding:2px 7px;border-bottom:1px solid var(--border-soft);background:var(--chrome);font-size:10px;color:var(--text)}
+.execution-history-controls[hidden]{display:none}
+.execution-history-message{flex:1;min-width:10ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.execution-history-actions{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.execution-history-actions button{height:20px;padding:0 5px;border:1px solid var(--border-soft);font:inherit}
+.execution-history-actions button[hidden]{display:none}
+.execution-history-actions button:focus-visible{outline:1px solid var(--focus);outline-offset:1px}

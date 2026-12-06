@@ -58,3 +58,47 @@ it('requests canonical pages before a retained certified start and keeps live ac
   fail=false;unavailable=true;service.command({type:'candle-viewport',id:'p',from:NOW-900000,to:NOW,known:[],beforeFirstExecution:source+':agg:2'});await vi.advanceTimersByTimeAsync(1000);expect(history().at(-1)).toMatchObject({state:'unavailable',retryable:false});const historicalCount=requests.filter(r=>r.searchParams.has('beforeFirstExecution')).length;await vi.advanceTimersByTimeAsync(2000);expect(requests.filter(r=>r.searchParams.has('beforeFirstExecution'))).toHaveLength(historicalCount);expect(events.filter((e):e is Extract<Event,{type:'status'}>=>e.type==='status').at(-1)!.status.state).toBe('live');
  }finally{service.dispose();vi.useRealTimers();}
 });
+it('retries one shared historical view without aborting another consumer or restarting a healthy live cursor',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(NOW);const events:Event[]=[],requests:URL[]=[];let held=true,finish:((r:Response)=>void)|undefined,signal:AbortSignal|undefined;
+ const service=new ExecutionAggregationService({enabled:()=>true,certifiedEnabled:()=>true,rangesEnabled:()=>true,emit:e=>events.push(e),scheduler:new HistoryScheduler(),request:async(input,init)=>{
+  const request=new URL(String(input),'http://local');requests.push(request);const historical=request.searchParams.has('beforeFirstExecution');if(historical&&held){signal=init!.signal as AbortSignal;return new Promise<Response>(resolve=>finish=resolve);}
+  const frame=historical?canonical(request):rangeFixtureFrame(request,100);frame.detail='candles';frame.candles=frame.candles.map(({cells,utcDays,tradeSizes,...bar})=>bar);if(!historical&&request.searchParams.has('afterCursor')){frame.mode='patch';frame.candles=[];}
+  return Response.json({version:6,scope:historical?{kind:'canonical'}:{kind:'origin',incarnation,originId:origin,revision:0},catalogue:catalogue(),frame});
+ }});
+ try{
+  for(const id of ['a','b'])service.command({type:'subscribe',id,series});await vi.advanceTimersByTimeAsync(1);
+  const domain=rangeFixtureFrame(url(),100).identity,beforeFirstExecution=source+':agg:101';
+  for(const id of ['a','b'])service.command({type:'candle-viewport',id,from:NOW-900000,to:NOW,known:[],beforeFirstExecution});await vi.advanceTimersByTimeAsync(1);expect(signal).toBeDefined();
+  service.command({type:'execution-history-retry',id:'a',domain:'stale',beforeFirstExecution});expect(signal!.aborted).toBe(false);
+  service.command({type:'execution-history-retry',id:'a',domain,beforeFirstExecution});expect(signal!.aborted).toBe(false);
+  held=false;finish!(new Response('{}',{status:400}));await vi.advanceTimersByTimeAsync(1500);
+  const history=events.filter((e):e is Extract<Event,{type:'aggregation-history'}>=>e.type==='aggregation-history');expect(history.find(e=>e.state==='unavailable')!.ids).toEqual(['b']);expect([...history].reverse().find(e=>e.state==='ready')!.ids).toEqual(['a']);
+  const retried=requests.filter(r=>r.searchParams.has('beforeFirstExecution')&&r.searchParams.has('retry'));expect(retried).toHaveLength(1);expect(retried[0]!.searchParams.get('retry')).toBe('1');expect(retried[0]!.searchParams.has('afterCursor')).toBe(false);
+  for(const request of requests.filter(r=>!r.searchParams.has('beforeFirstExecution')).slice(1)){expect(request.searchParams.get('afterCursor')).toBe('104');expect(request.searchParams.has('retry')).toBe(false);}
+  expect(service.diagnostics()).toMatchObject({groups:1,clients:2,cancelled:0});
+ }finally{service.dispose();vi.useRealTimers();}
+});
+it('reissues v5 history without an older server retry flag that could restart its live task',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(NOW);const requests:URL[]=[];let fail=true;
+ const service=new ExecutionAggregationService({enabled:()=>true,certifiedEnabled:()=>true,emit:()=>{},scheduler:new HistoryScheduler(),request:async input=>{
+  const request=new URL(String(input),'http://local');requests.push(request);const historical=request.searchParams.has('beforeFirstExecution');if(historical&&fail)return new Response('{}',{status:400});
+  const frame=historical?canonical(request):rangeFixtureFrame(request,100);frame.detail='candles';frame.candles=frame.candles.map(({cells,utcDays,tradeSizes,...bar})=>bar);if(!historical&&request.searchParams.has('afterCursor')){frame.mode='patch';frame.candles=[];}return Response.json(frame);
+ }});
+ try{
+  service.command({type:'subscribe',id:'p',series});await vi.advanceTimersByTimeAsync(1);const beforeFirstExecution=source+':agg:101',domain=rangeFixtureFrame(url(),100).identity;service.command({type:'candle-viewport',id:'p',from:NOW-900000,to:NOW,known:[],beforeFirstExecution});await vi.advanceTimersByTimeAsync(1000);
+  expect(requests.filter(r=>r.searchParams.has('beforeFirstExecution'))).toHaveLength(1);fail=false;service.command({type:'execution-history-retry',id:'p',domain,beforeFirstExecution});await vi.advanceTimersByTimeAsync(1000);
+  expect(requests.filter(r=>r.searchParams.has('beforeFirstExecution'))).toHaveLength(2);expect(requests.every(r=>!r.searchParams.has('retry'))).toBe(true);expect(requests.filter(r=>!r.searchParams.has('beforeFirstExecution')).slice(1).every(r=>r.searchParams.get('afterCursor')==='104')).toBe(true);
+ }finally{service.dispose();vi.useRealTimers();}
+});
+it('does not consume an explicit live retry when the fair scheduler serves pending history first',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(NOW);const requests:URL[]=[];
+ const service=new ExecutionAggregationService({enabled:()=>true,certifiedEnabled:()=>true,rangesEnabled:()=>true,emit:()=>{},scheduler:new HistoryScheduler(),request:async input=>{
+  const request=new URL(String(input),'http://local');requests.push(request);const historical=request.searchParams.has('beforeFirstExecution'),frame=historical?canonical(request):rangeFixtureFrame(request,100);frame.detail='candles';frame.candles=frame.candles.map(({cells,utcDays,tradeSizes,...bar})=>bar);if(!historical&&request.searchParams.has('afterCursor')){frame.mode='patch';frame.candles=[];}
+  return Response.json({version:6,scope:historical?{kind:'canonical'}:{kind:'origin',incarnation,originId:origin,revision:0},catalogue:catalogue(),frame});
+ }});
+ try{
+  service.command({type:'subscribe',id:'p',series});await vi.advanceTimersByTimeAsync(1);service.command({type:'candle-viewport',id:'p',from:NOW-900000,to:NOW,known:[],beforeFirstExecution:source+':agg:101'});service.command({type:'retry',id:'p'});await vi.advanceTimersByTimeAsync(1000);
+  expect(requests[1]!.searchParams.has('beforeFirstExecution')).toBe(true);expect(requests[1]!.searchParams.has('retry')).toBe(false);
+  const live=requests.find(r=>!r.searchParams.has('beforeFirstExecution')&&r.searchParams.has('retry'));expect(live).toBeDefined();expect(live!.searchParams.has('afterCursor')).toBe(false);
+ }finally{service.dispose();vi.useRealTimers();}
+});

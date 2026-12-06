@@ -1,3 +1,4 @@
+import {ExecutionHistoryControls} from './chart/execution-history-controls';
 import {retainExecutionWindows,type ExecutionRetentionWindow} from './aggregation/execution-retention';
 import {executionComponents,ExecutionComponentSelection,type ExecutionComponent} from './aggregation/execution-components';
 import type {AggregationRangeCatalogue} from './aggregation/range-wire';
@@ -469,6 +470,7 @@ export class CandlePanel implements IContentRenderer {
   private compositionWork = { indicatorReconciles: 0, activeIndicatorRenders: 0, objectRefreshes: 0, scriptObjectProviderSyncs: 0, dataCallbacks: 0, visibleRangeScaleUpdates: 0, autoscaleValuesScanned: 0 };
   private readonly compositionScaleRangeOwner = {};
   private ownedCompositionScales = new Map<string, { scale: PriceScale; originalMarginTop: number; originalMarginBottom: number; marginTop: number; marginBottom: number }>();
+  private executionHistoryControls?:ExecutionHistoryControls;private executionRuns:ExecutionComponent[]=[];private executionHistoryIntent=false;
   private executionHistory=new Map<string,import('./feed/execution-ranges').ExecutionHistoryEvent>();
   private executionRetentionWindow:ExecutionRetentionWindow|null=null;
   private executionSourceRevision=0;private executionPresentationCache?:{source:Candle[];revision:number;keys:Set<number>;values:Candle[]};
@@ -734,7 +736,8 @@ export class CandlePanel implements IContentRenderer {
     this.buildDrawingDialogs();
     this.chartFrame.append(this.chart);
     this.chartWorkspace.append(this.drawingSidebar, this.chartFrame, this.objectsPanel, this.chartSidebar, this.drawingSidebarMenuLayer);
-    this.element.append(this.toolbarWrap, this.depthNotice, this.chartWorkspace, this.chartFooter, this.picker, this.placementControls.dialog, this.chartSettingsDialog, this.templatesDialog);
+    this.executionHistoryControls=new ExecutionHistoryControls({earlier:()=>this.navigateExecutionRange(-1),later:()=>this.navigateExecutionRange(1),load:()=>this.loadEarlierExecutionCandles(),retry:()=>this.retryExecutionHistory(),focusLatest:()=>this.latest.focus()},this.abort.signal);
+    this.element.append(this.toolbarWrap, this.executionHistoryControls.element, this.depthNotice, this.chartWorkspace, this.chartFooter, this.picker, this.placementControls.dialog, this.chartSettingsDialog, this.templatesDialog);
   }
 
   private sidebarButton(label: string, title: string, iconName: string, extraClass = '') {
@@ -5363,7 +5366,7 @@ export class CandlePanel implements IContentRenderer {
   private observeExecutionView(){
     if(seriesAggregation(this.selection).kind!=='trend-reversal'||this.executionRendering||!this.engine)return;
     const layer=this.engine.chart.dataLayer,range=this.engine.chart.getVisibleLogicalRange();if(!range||!layer.length)return;
-    if(range.to>=layer.baseIndex-.25){if(!this.executionKeys||this.executionFollowing||this.executionComponent&&(this.executionCatalogue===null||this.executionComponent.active)&&this.executionComponent.last===this.executionLatestRunLast)this.executionFollowing=true;return;}
+    if(range.to>=layer.baseIndex-.25){if(!this.executionHistoryIntent&&(!this.executionKeys||this.executionFollowing||this.executionComponent&&(this.executionCatalogue===null||this.executionComponent.active)&&this.executionComponent.last===this.executionLatestRunLast))this.executionFollowing=true;return;}
     this.executionFollowing=false;const key=layer.indexToTime(Math.max(0,Math.min(layer.length-1,Math.floor((range.from+range.to)/2))));if(typeof key==='number'&&Number.isSafeInteger(key)&&key>0)this.executionSelection.pin(key);
   }
   private syncExecutionRetention(first?:string,last?:string){
@@ -5376,14 +5379,41 @@ export class CandlePanel implements IContentRenderer {
   }
   private syncExecutionComponent(render:boolean,updates:readonly Candle[]=[],navigation=false){
     if(this.executionCatalogue===undefined||this.executionMetadataDomain!==this.executionRenderedDomain||!this.engine||seriesAggregation(this.selection).kind!=='trend-reversal'||!this.candles.length)return false;
-    if(!navigation)this.observeExecutionView();const runs=executionComponents(this.candles.map(c=>({id:c.aggregationId!,key:c.aggregationOrderKey!,origin:c.aggregationOrigin,canonicalOrdinal:c.aggregationOrdinal,lastExecution:c.aggregationLastExecution,closed:c.closed})),this.executionCatalogue);this.executionLatestRunLast=(runs.filter(r=>r.active).at(-1)??runs.at(-1))?.last;const selected=this.executionSelection.choose(runs,this.executionFollowing);if(!selected)return false;
+    if(!navigation)this.observeExecutionView();const runs=executionComponents(this.candles.map(c=>({id:c.aggregationId!,key:c.aggregationOrderKey!,origin:c.aggregationOrigin,canonicalOrdinal:c.aggregationOrdinal,lastExecution:c.aggregationLastExecution,closed:c.closed})),this.executionCatalogue);this.executionRuns=runs;this.executionLatestRunLast=(runs.filter(r=>r.active).at(-1)??runs.at(-1))?.last;const selected=this.executionSelection.choose(runs,this.executionFollowing);if(!selected)return false;
     const old=this.executionKeys,next=new Set(selected.keys),incoming=new Set(updates.map(c=>c.aggregationOrderKey)),overlap=old&&selected.keys.some(k=>old.has(k));this.executionComponent=selected;
     this.executionRendering=true;try{
-      const changed=this.engine.setExecutionComponentKeys(selected.keys,!this.executionFollowing&&Boolean(overlap));this.executionKeys=changed?next:old??next;
+      const changed=this.engine.setExecutionComponentKeys(selected.keys,!this.executionFollowing&&Boolean(overlap));this.executionKeys=changed?next:old??next;this.syncExecutionHistoryControls();
       const rebuild=changed&&(!old||[...old].some(k=>!next.has(k))||selected.keys.some(k=>!old.has(k)&&!incoming.has(k)));
       if(render&&changed){const candles=this.presentationCandles();this.engine.setSnapshot(candles,Boolean(overlap)&&!this.executionFollowing);this.engine.setFootprintBars(this.footprintBars,Boolean(overlap)&&!this.executionFollowing);this.engine.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()]);this.studyHost?.setSnapshot(candles);this.cvdData?.setHostCandles(candles);this.cvdView?.setHostCandles(candles);this.tradeSizeView?.setHostCandles(candles);this.openInterestData?.setHostCandles(candles);this.openInterestView?.setHostCandles(candles);this.liquidationsView?.setHostCandles(candles);if(this.executionFollowing||!overlap)this.engine.followExecutionLatest();}
       return rebuild;
     }finally{this.executionRendering=false;}
+  }
+
+  private selectedExecutionHistory(){const first=this.presentationCandles()[0]?.aggregationFirstExecution;return first?this.executionHistory.get(first):undefined;}
+  private syncExecutionHistoryControls(){
+    const selected=this.executionComponent,index=selected?this.executionRuns.findIndex(r=>r.first===selected.first):-1;
+    this.executionHistoryControls?.update(selected&&index>=0?{selected,index,count:this.executionRuns.length,pinned:this.executionHistoryIntent,page:this.selectedExecutionHistory()}:null);
+  }
+  private takeExecutionHistoryViewControl(){
+    this.takeNativeHistoryViewControl();this.pendingHistoryView=undefined;this.resetViewOnSnapshot=false;
+    if(this.selection.type==='footprint')this.footprintHasInitialView=true;
+    if(this.selection.historyViewport){this.selection={...this.selection,historyViewport:undefined};this.params.api.updateParameters(this.selection);this.save();}
+  }
+  private navigateExecutionRange(direction:-1|1){
+    const index=this.executionRuns.findIndex(r=>r.first===this.executionComponent?.first),next=this.executionRuns[index+direction];if(index<0||!next||!this.engine)return;
+    this.takeExecutionHistoryViewControl();this.executionHistoryIntent=next.last!==this.executionLatestRunLast;this.executionFollowing=!this.executionHistoryIntent;this.executionSelection.pin(next.last);this.syncExecutionComponent(true,[],true);this.engine.resetView();this.syncExecutionHistoryControls();
+  }
+  private loadEarlierExecutionCandles(){
+    if(!this.engine||!this.executionComponent)return;
+    this.takeExecutionHistoryViewControl();this.executionHistoryIntent=true;this.executionFollowing=false;this.executionSelection.pin(this.executionComponent.first);
+    const spacing=this.engine.chart.timeScale.barSpacing,width=this.engine.chart.timeScale.width,scale=Number.isFinite(spacing)&&spacing>0?spacing:112,span=width/scale;
+    if(Number.isFinite(span)&&span>0){const right=Math.min(this.engine.chart.dataLayer.baseIndex,span*3/4)+Math.min(24,width/10)/scale;this.engine.setRange({from:right-span,to:right});}
+    const rows=this.presentationCandles(),last=rows[Math.min(rows.length-1,Math.max(0,Math.ceil(this.engine.visibleRange()?.to??0)))];this.syncExecutionRetention(rows[0]?.aggregationFirstExecution,last?.aggregationLastExecution);this.requestExecutionHistory(true);this.syncExecutionHistoryControls();
+  }
+  private retryExecutionHistory(){
+    const history=this.selectedExecutionHistory();if(!history||!this.executionRenderedDomain)return;
+    if(['failed','stale'].includes(this.status.state))this.feed.retry(this.params.api.id);
+    this.feed.retryExecutionHistory(this.params.api.id,this.executionRenderedDomain,history.beforeFirstExecution);
   }
 
   private returnToPresent(){
@@ -5393,8 +5423,8 @@ export class CandlePanel implements IContentRenderer {
       this.selection={...this.selection,historyViewport:undefined};
       this.params.api.updateParameters(this.selection);
     }
-    this.executionFollowing=true;this.executionHistory.clear();this.executionRetentionWindow=null;if(this.executionRenderedDomain){this.feed.setExecutionPresentation(this.params.api.id,this.executionRenderedDomain,null);this.tradeSizeView?.setExecutionPresentation(this.executionRenderedDomain,null);}this.executionSelection.clear();this.syncExecutionComponent(true,[],true);this.engine?.resetView();
-    this.save();
+    this.executionFollowing=true;this.executionHistoryIntent=false;this.executionHistory.clear();this.executionRetentionWindow=null;if(this.executionRenderedDomain){this.feed.setExecutionPresentation(this.params.api.id,this.executionRenderedDomain,null);this.tradeSizeView?.setExecutionPresentation(this.executionRenderedDomain,null);}this.executionSelection.clear();this.syncExecutionComponent(true,[],true);this.engine?.resetView();
+    this.syncExecutionHistoryControls();this.save();
   }
 
   private restorePendingNativeHistoryView(){
@@ -5404,10 +5434,10 @@ export class CandlePanel implements IContentRenderer {
     }
   }
 
-  private requestExecutionHistory(){
+  private requestExecutionHistory(force=false){
     if(seriesAggregation(this.selection).kind!=='trend-reversal')return false;
     const range=this.engine?.chart.getVisibleLogicalRange(),loaded=this.presentationCandles()[0]??(this.selection.type==='footprint'?this.footprintBars.find(b=>!this.executionKeys||this.executionKeys.has(b.aggregationOrderKey??NaN)):this.candles[0]),beforeFirstExecution=loaded?.aggregationOrderKey===undefined?undefined:loaded.aggregationFirstExecution,first=beforeFirstExecution===undefined?loaded?.aggregationOrdinal:undefined;
-    if(!range||range.from>=20||beforeFirstExecution===undefined&&(first===undefined||first<0))return true;
+    if(!range||!force&&range.from>=20||beforeFirstExecution===undefined&&(first===undefined||first<0))return true;
     const from=this.candles[0]?.t??(this.footprintBars[0]?.time??0)*1000,to=Date.now()+5000;
     if(from<=0||from>=to)return true;
     this.feed.requestCandleViewport(this.params.api.id,from,to,[],first,beforeFirstExecution);
@@ -5441,7 +5471,7 @@ export class CandlePanel implements IContentRenderer {
     this.release?.();
     const epoch = ++this.selectionEpoch;
     this.nativeCandleVersions.clear();this.nativeCandleDataEpoch=0;this.nativeCandleDemand=undefined;this.nativeCandleViewKey='';
-    const selection = this.selection,executionKey=keyOf(selection);if(executionKey!==this.executionSeriesKey){this.executionSeriesKey=executionKey;this.executionHistory.clear();this.executionRetentionWindow=null;this.executionMetadataDomain=undefined;this.executionRenderedDomain=undefined;this.executionCatalogue=undefined;this.executionComponent=undefined;this.executionKeys=undefined;this.executionFollowing=true;this.executionSelection.clear();}
+    const selection = this.selection,executionKey=keyOf(selection);if(executionKey!==this.executionSeriesKey){this.executionSeriesKey=executionKey;this.executionRuns=[];this.executionHistoryIntent=false;this.executionHistoryControls?.update(null);this.executionHistory.clear();this.executionRetentionWindow=null;this.executionMetadataDomain=undefined;this.executionRenderedDomain=undefined;this.executionCatalogue=undefined;this.executionComponent=undefined;this.executionKeys=undefined;this.executionFollowing=true;this.executionSelection.clear();}
     this.engine?.setDrawingContext(selection);
     this.loadObjectTreeForSelection();
     this.syncDailyVwap();
@@ -5454,13 +5484,13 @@ export class CandlePanel implements IContentRenderer {
     this.updateStatus();
     this.release = this.feed.subscribe(this.params.api.id, selection, event => {
       if (this.dead || epoch !== this.selectionEpoch) return;
-      if(event.type==='aggregation-history'){if(event.aggregationDomain===this.executionRenderedDomain){this.executionHistory.set(event.beforeFirstExecution,event);while(this.executionHistory.size>32)this.executionHistory.delete(this.executionHistory.keys().next().value!);this.updateStatus();}return;}
+      if(event.type==='aggregation-history'){if(event.aggregationDomain===this.executionRenderedDomain){this.executionHistory.set(event.beforeFirstExecution,event);while(this.executionHistory.size>32)this.executionHistory.delete(this.executionHistory.keys().next().value!);this.syncExecutionHistoryControls();this.updateStatus();}return;}
       if(event.type==='aggregation-ranges'){this.executionMetadataDomain=event.aggregationDomain;this.executionCatalogue=event.catalogue;this.syncExecutionComponent(true);return;}
       const vwapCoverage = this.dailyVwapCoverage();
       let firstPrice=false,preserveNativeTimeView=false;
       if(event.type==='snapshot'||event.type==='patch'){
         if(event.aggregationPosition==='execution'&&event.aggregationDomain&&this.executionMetadataDomain!==event.aggregationDomain){this.executionCatalogue=null;this.executionMetadataDomain=event.aggregationDomain;}
-        if(event.aggregationDomain&&event.aggregationDomain!==this.executionRenderedDomain){this.executionRenderedDomain=event.aggregationDomain;this.executionHistory.clear();this.executionRetentionWindow=null;this.executionComponent=undefined;this.executionKeys=undefined;this.executionSelection.clear();this.executionFollowing=true;}
+        if(event.aggregationDomain&&event.aggregationDomain!==this.executionRenderedDomain){this.executionRenderedDomain=event.aggregationDomain;this.executionRuns=[];this.executionHistoryIntent=false;this.executionHistoryControls?.update(null);this.executionHistory.clear();this.executionRetentionWindow=null;this.executionComponent=undefined;this.executionKeys=undefined;this.executionSelection.clear();this.executionFollowing=true;}
         if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain,event.aggregationPosition)){this.resetViewOnSnapshot=true;this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];}
         const step=this.candleIntervalMs(),spec=seriesAggregation(this.selection),closed=spec.kind==='time'?timeBucket(spec,Date.now()).from:0;
         const recentNative=event.nativeVersion?.request!==0&&event.candles.some(c=>c.t>=closed-step);
