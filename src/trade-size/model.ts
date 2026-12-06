@@ -1,3 +1,4 @@
+import {EVENT_POSITION_MAX} from '../aggregation/execution-key';
 import { TSIZE_MINUTE, tsizeAdd, tsizeEmptyMinute, tsizeMergeCell, type TSizeCell, type TSizeMinute } from './core';
 import type { TSizeBatch, TSizeInfo,TSizeCandle } from './protocol';
 import {aggregationKey,aggregationSpec,timeBucket,type AggregationSpec} from '../aggregation/spec';
@@ -20,8 +21,8 @@ export class TSizeModel {
     const reset=event.snapshot||this.domain!==event.domain,next=reset?new Map<number,TSizeBar>():new Map(this.executionBars),ids=new Map([...next].map(([time,bar])=>[bar.execution!.id,time]));
     // Stage the entire batch before publishing any prefix or domain reset.
     for(const candle of event.sizeCandles){
-      const isEvent=this.executionSpec.kind==='trend-reversal',time=isEvent?(candle.ordinal!+1)*1000:candle.openTimeMs,old=next.get(time);
-      if(!Number.isSafeInteger(candle.openTimeMs)||!Number.isSafeInteger(candle.closeTimeMs)||candle.closeTimeMs<candle.openTimeMs||typeof candle.id!=='string'||!candle.id||!Number.isSafeInteger(candle.revision)||!Array.isArray(candle.cells)||candle.cells.length!==7||isEvent&&(!Number.isSafeInteger(candle.ordinal)||candle.ordinal!<0)||!isEvent&&candle.ordinal!==undefined||old&&old.execution!.id!==candle.id||ids.has(candle.id)&&ids.get(candle.id)!==time)throw Error('Trade Size candle identity conflict');
+      const isEvent=this.executionSpec.kind==='trend-reversal',time=isEvent?(candle.orderKey??candle.ordinal!+1)*1000:candle.openTimeMs,old=next.get(time);
+      if(!Number.isSafeInteger(candle.openTimeMs)||!Number.isSafeInteger(candle.closeTimeMs)||candle.closeTimeMs<candle.openTimeMs||typeof candle.id!=='string'||!candle.id||!Number.isSafeInteger(candle.revision)||!Array.isArray(candle.cells)||candle.cells.length!==7||isEvent&&candle.ordinal!==undefined&&(!Number.isSafeInteger(candle.ordinal)||candle.ordinal<0)||isEvent&&(candle.orderKey!==undefined?(!Number.isSafeInteger(candle.orderKey)||candle.orderKey<=0||candle.orderKey>EVENT_POSITION_MAX):(!Number.isSafeInteger(candle.ordinal)||candle.ordinal!<0))||!isEvent&&(candle.ordinal!==undefined||candle.orderKey!==undefined)||old&&old.execution!.id!==candle.id||ids.has(candle.id)&&ids.get(candle.id)!==time)throw Error('Trade Size candle identity conflict');
       if(executionVersionOlder({lastExecution:candle.lastExecution,closed:candle.closed},old?.execution?.lastExecution,old?.execution?.closed))continue;
       next.set(time,{time,cells:structuredClone(candle.cells),observedMinutes:0,revision:candle.revision,execution:structuredClone(candle)});ids.set(candle.id,time);
     }

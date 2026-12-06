@@ -1,3 +1,4 @@
+import type {CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import {Decimal} from 'decimal.js';
 import type {ExecutionAggregationResponse} from '../aggregation/wire';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
@@ -13,10 +14,13 @@ export class ExecutionCvd {
  private offsets=new Map<number,Value>();private slots=new Map<string,Slot>();private start?:number;
  get anchor(){return this.start;}
  clear(){this.offsets.clear();this.slots.clear();this.start=undefined;}
- reconcile(response:ExecutionAggregationResponse){
+ reconcile(response:ExecutionAggregationResponse|CertifiedAggregationResponse){
+  if(response.version===5&&response.prefix.cvd!=='available'){this.clear();return;}
   const anchor=response.anchorFrom;let proposed=this.offsets.get(anchor);
   if(this.start===undefined)proposed={base:'0',quote:'0'};
   for(const bar of response.candles){
+   if(typeof bar.cumulativeDelta!=='string'||typeof bar.cumulativeQuoteDelta!=='string')throw Error('Canonical CVD values unavailable');
+   const key=response.version===5?Number(bar.firstExecution.slice(bar.firstExecution.lastIndexOf(':')+1)):response.aggregation.kind==='time'?bar.openTimeMs:bar.ordinal;if(typeof key!=='number'||!Number.isSafeInteger(key))throw Error('Invalid CVD observation position');
    const old=this.slots.get(bar.id),offset=old&&this.offsets.get(old.anchor);if(!old||!offset||old.execution!==bar.lastExecution)continue;
    const candidate={base:new Exact(old.base).add(offset.base).sub(bar.cumulativeDelta).toString(),quote:new Exact(old.quote).add(offset.quote).sub(bar.cumulativeQuoteDelta).toString()};
    if(proposed&&(candidate.base!==proposed.base||candidate.quote!==proposed.quote))throw Error('Conflicting execution CVD anchor bridge');proposed=candidate;
@@ -25,9 +29,11 @@ export class ExecutionCvd {
   if(this.start===undefined)this.start=anchor;
   if(proposed){const previous=this.offsets.get(anchor);if(previous&&previous.base===proposed.base&&previous.quote===proposed.quote)proposed=previous;this.offsets.delete(anchor);this.offsets.set(anchor,proposed);}
   for(const bar of response.candles){
+   if(typeof bar.cumulativeDelta!=='string'||typeof bar.cumulativeQuoteDelta!=='string')throw Error('Canonical CVD values unavailable');
    const old=this.slots.get(bar.id);if(old&&(cursor(bar.lastExecution)<cursor(old.execution)||old.execution===bar.lastExecution&&old.closed&&!bar.closed))continue;
    if(old&&old.execution===bar.lastExecution&&old.closed===bar.closed&&old.anchor===anchor&&old.base===bar.cumulativeDelta&&old.quote===bar.cumulativeQuoteDelta)continue;
-   this.slots.set(bar.id,{id:bar.id,execution:bar.lastExecution,closed:bar.closed,anchor,position:response.aggregation.kind==='time'?bar.openTimeMs:bar.ordinal,base:bar.cumulativeDelta,quote:bar.cumulativeQuoteDelta});
+   const position=response.version===5?Number(bar.firstExecution.slice(bar.firstExecution.lastIndexOf(':')+1)):response.aggregation.kind==='time'?bar.openTimeMs:bar.ordinal;if(typeof position!=='number'||!Number.isSafeInteger(position))throw Error('Invalid CVD observation position');
+   this.slots.set(bar.id,{id:bar.id,execution:bar.lastExecution,closed:bar.closed,anchor,position,base:bar.cumulativeDelta,quote:bar.cumulativeQuoteDelta});
   }
   while(this.offsets.size>EXECUTION_CVD_LIMITS.anchors){const key=[...this.offsets.keys()].find(key=>key!==this.start)!;this.offsets.delete(key);}
   if(this.slots.size>EXECUTION_CVD_LIMITS.slots){const oldest=[...this.slots.values()].sort((a,b)=>a.position-b.position);for(const slot of oldest.slice(0,this.slots.size-EXECUTION_CVD_LIMITS.slots))this.slots.delete(slot.id);}

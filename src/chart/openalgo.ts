@@ -8,7 +8,7 @@ import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visib
 import { instrumentKey, instrumentOf,seriesAggregation,footprintAxisPosition } from '../feed/protocol';
 import {aggregationLabel,aggregationKey,legacyAggregation,timeBucket,type AggregationSpec} from '../aggregation/spec';
 import {timeAtOffset,timeOffsetAt} from '../aggregation/time-domain';
-import {CandleDomain} from '../aggregation/candle-domain';
+import {CandleDomain,type EventPositionKind} from '../aggregation/candle-domain';
 import { registerFixedRangeProfile, setFixedProfileStep } from './fixed-range-volume-profile';
 import { workspacePanelStorage } from '../workspaces/panel-storage';
 import { RectangleDragPreview } from './rectangle-drag-preview';
@@ -1335,9 +1335,9 @@ export class OpenAlgoCandleChart {
     const x=this.chart.timeToCoordinate(coordinate);return Number.isFinite(x)?x:null;
   }
   barAtAxisCoordinate(coordinate:number):Bar|null {const candle=this.candleDomain.at(coordinate);return candle?toBar(candle):null;}
-  setExecutionCandleDomain(identity:string){
-    if(identity===this.executionDomain)return false;const changed=Boolean(this.executionDomain);
-    this.drawingLifecycle.transition(()=>{this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed){this.pendingView=null;this.candleDomain=new CandleDomain(this.candleDomain.kind);}});this.refreshDailyVwap();return changed;
+  setExecutionCandleDomain(identity:string,position:EventPositionKind='ordinal'){
+    const mode=this.candleDomain.kind==='event'?position:'ordinal';if(identity===this.executionDomain&&mode===this.candleDomain.eventPosition)return false;const changed=Boolean(this.executionDomain)||mode!==this.candleDomain.eventPosition;
+    this.drawingLifecycle.transition(()=>{this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed){this.pendingView=null;this.candleDomain=new CandleDomain(this.candleDomain.kind,5000,mode);}});this.refreshDailyVwap();return changed;
   }
   drawingSettingsInfo(drawing:Drawing){return {...this.drawingLifecycle.settings(drawing),context:this.eventContextKey};}
   projectDrawingSettings(id:string,patch:import('openalgo-charts/draw').DrawingPatch,changed:readonly string[],values:Record<string,unknown>,context:string){if(context!==this.eventContextKey)throw Error('Chart interval changed; reopen drawing settings.');const drawing=this.drawings.get(id);if(!drawing)throw Error('Drawing no longer exists.');return this.drawingLifecycle.settingsPatch(drawing,patch,changed,values);}
@@ -1522,7 +1522,7 @@ export class OpenAlgoCandleChart {
   }
 
   onCandleViewport?: (from:number,to:number)=>void;
-  onEventCandleViewport?: (demand:{fromOrdinal:number;toOrdinal:number;observedFromMs:number;observedToMs:number})=>void;
+  onEventCandleViewport?: (demand:{fromOrdinal?:number;toOrdinal?:number;fromFirstExecution?:string;toLastExecution?:string;observedFromMs:number;observedToMs:number})=>void;
   onFootprintViewport?: (from:number,to:number,analysis:FootprintAnalysisDemand)=>void;
   onHeatmapViewport?: (viewport:import('../feed/staging-heatmap').HeatmapViewport)=>void;
   captureJournalImage() {
@@ -1545,7 +1545,7 @@ export class OpenAlgoCandleChart {
       const range=this.chart.getVisibleLogicalRange();if(range){
         const from=this.chart.dataLayer.indexToTimeFloat(range.from),to=this.chart.dataLayer.indexToTimeFloat(range.to),observed=this.candleDomain.observedRange(from,to);
         const fromOrdinal=Math.max(0,Math.floor(from)-1),toOrdinal=Math.max(fromOrdinal+1,Math.ceil(to));
-        if(observed&&Number.isSafeInteger(fromOrdinal)&&Number.isSafeInteger(toOrdinal))this.onEventCandleViewport({fromOrdinal,toOrdinal,observedFromMs:observed.from,observedToMs:observed.to});
+        if(observed){if(this.candleDomain.eventPosition==='execution'){const executions=this.candleDomain.observedExecutions(from,to);if(executions)this.onEventCandleViewport({...executions,observedFromMs:observed.from,observedToMs:observed.to});}else if(Number.isSafeInteger(fromOrdinal)&&Number.isSafeInteger(toOrdinal))this.onEventCandleViewport({fromOrdinal,toOrdinal,observedFromMs:observed.from,observedToMs:observed.to});}
       }
     }
     if((this.mode==='candle'||this.nativeFootprintCandles)&&this.candleDomain.kind==='time'&&this.onCandleViewport&&this.candleTimes.length){

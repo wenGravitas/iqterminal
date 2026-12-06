@@ -1,0 +1,64 @@
+import {certifiedFixtureResponse as response} from './fixtures/certified-aggregation';
+import {ExecutionSizes} from '../src/feed/execution-sizes';
+import {TSizeModel} from '../src/trade-size/model';
+import {tsizeTotals} from '../src/trade-size/core';
+import {certifiedCandle} from '../src/feed/certified-candles';
+import {executionFootprint,ExecutionFootprints} from '../src/feed/execution-footprints';
+import {aggregatedFootprintStats} from '../src/chart/footprint-aggregation-projection';
+import {Reconciler} from '../src/feed/reconcile';
+import {validCandle} from '../src/feed/protocol';
+import {certifiedPrefixRevision} from '../src/aggregation/certified-wire';
+import {it,expect} from 'vitest';
+import {decodeCertifiedAggregation} from '../src/aggregation/certified-wire-validation';
+import {executionFixtureResponse,EXECUTION_FIXTURE_NOW as NOW,EXECUTION_FIXTURE_SPEC as spec} from './fixtures/execution-aggregation';
+import type {CertifiedAggregationResponse} from '../src/aggregation/certified-wire';
+const expected={source:'binance:perpetual:BTCUSDT',spec,detail:'footprint' as const,rowPrice:'0.1',from:NOW-900000,to:NOW+5000};
+it('validates exact suffix candles without supplying unknown canonical prefix values',()=>{
+ const value=decodeCertifiedAggregation(response(),expected);expect(value.candles).toHaveLength(2);expect(value.candles[0]!.ordinal).toBeUndefined();expect(value.candles[0]!.cumulativeDelta).toBeUndefined();expect(value.origin.totals.trades).toBe(4);
+});
+it('requires consistent verified metadata offsets before canonical values appear',()=>{
+ const value=response();value.prefix={ordinal:'available',cvd:'available',vwap:'pending',ordinalOffset:900,deltaOffset:'10',quoteDeltaOffset:'20'};
+ value.prefixRevision=certifiedPrefixRevision(value.prefix);
+ for(const b of value.candles){b.ordinal=b.originOrdinal+900;b.cumulativeDelta='10';b.cumulativeQuoteDelta=String(Number(b.originCumulativeQuoteDelta)+20);}
+ expect(decodeCertifiedAggregation(value,expected).candles[0]!.ordinal).toBe(900);
+ const bad=structuredClone(value);bad.candles[0]!.ordinal=0;expect(()=>decodeCertifiedAggregation(bad,expected)).toThrow('offset');
+});
+it('rejects forged availability, extra fields and corrupted exact financial totals',()=>{
+ const edits:Array<(v:any)=>void>=[v=>v.prefix.cvd='available',v=>v.prefix.ordinalOffset=0,v=>v.prefix.vwap='available',v=>v.candles[0].ordinal=0,v=>v.candles[0].cumulativeDelta='0',v=>v.candles[0].volume='999',v=>v.candles[0].originCumulativeDelta='999',v=>v.candles[0].firstSequence='99',v=>v.origin.totals.trades++,v=>v.origin.from--,v=>v.extra=true,v=>v.candles[0].extra=true,v=>v.coverage.complete=true];
+ for(const edit of edits){const v=response();edit(v);expect(()=>decodeCertifiedAggregation(v,expected)).toThrow();}
+});
+it('binds exclusive execution pages and forward continuations to the semantic domain',()=>{
+ const v=response(),want={...expected,beforeFirstExecution:expected.source+':agg:5',historyDomain:v.identity};expect(decodeCertifiedAggregation(v,want).candles).toHaveLength(2);
+ expect(()=>decodeCertifiedAggregation(v,{...want,historyDomain:'stale'})).toThrow();expect(()=>decodeCertifiedAggregation(v,{...want,beforeFirstExecution:expected.source+':agg:3'})).toThrow();
+ const patch={...v,mode:'patch' as const};expect(()=>decodeCertifiedAggregation(patch,expected)).toThrow();expect(decodeCertifiedAggregation(patch,{...expected,after:{epoch:v.epoch,anchorFrom:v.anchorFrom,cursor:0}}).mode).toBe('patch');
+});
+
+it('projects exact certified profiles without substituting local CVD for unavailable canonical CVD',()=>{
+ const value=decodeCertifiedAggregation(response(),expected),bar=value.candles[0]!,candle=certifiedCandle(bar,value,1),profile=executionFootprint(bar,value,1);
+ expect(validCandle(candle)).toBe(true);expect(candle.aggregationOrdinal).toBeUndefined();expect(candle.aggregationOrderKey).toBe(1);expect(profile.aggregationOrderKey).toBe(1);expect(profile.aggregationCumulativeDelta).toBeUndefined();
+ const stats=aggregatedFootprintStats([{time:profile.time,cvd:999,trades:999}] as any,[profile],'btc');expect(Number.isNaN(stats[0]!.cvd)).toBe(true);expect(stats[0]!.trades).toBe(bar.trades);
+});
+it('promotes canonical metadata at the same execution key without moving a candle',()=>{
+ const value=response(),first=certifiedCandle(value.candles[0]!,value,1),data=new Reconciler();data.merge([first]);
+ value.prefix={ordinal:'available',cvd:'available',vwap:'pending',ordinalOffset:900,deltaOffset:'10',quoteDeltaOffset:'20'};value.prefixRevision=certifiedPrefixRevision(value.prefix);
+ for(const b of value.candles){b.ordinal=b.originOrdinal+900;b.cumulativeDelta='10';b.cumulativeQuoteDelta=String(Number(b.originCumulativeQuoteDelta)+20);}
+ const decoded=decodeCertifiedAggregation(value,expected),next=certifiedCandle(decoded.candles[0]!,decoded,2);data.merge([next]);
+ expect(data.snapshot()).toHaveLength(1);expect(data.snapshot()[0]!.aggregationOrderKey).toBe(first.aggregationOrderKey);expect(data.snapshot()[0]!.aggregationOrdinal).toBe(900);expect(executionFootprint(decoded.candles[0]!,decoded,2).aggregationCumulativeDelta).toBe(10);
+});
+
+it('retains footprint producer identity and backpressure while canonical CVD becomes available',()=>{
+ const events:any[]=[];let revision=0,generation=0,batch=0;const producer=new ExecutionFootprints('certified',()=>['chart'],e=>events.push(e),()=>++generation,()=>++batch,()=>NOW),initial=decodeCertifiedAggregation(response(),expected);
+ producer.apply(initial,()=>++revision,true);producer.status({state:'live',message:'certified',lastUpdate:NOW});expect(producer.snapshot().map(b=>b.aggregationOrderKey)).toEqual([1,3]);expect(producer.snapshot().every(b=>b.aggregationCumulativeDelta===undefined)).toBe(true);const first=events.at(-1)!;
+ const value=response();value.prefix={ordinal:'available',cvd:'available',vwap:'pending',ordinalOffset:900,deltaOffset:'10',quoteDeltaOffset:'20'};value.prefixRevision=certifiedPrefixRevision(value.prefix);for(const b of value.candles){b.ordinal=b.originOrdinal+900;b.cumulativeDelta='10';b.cumulativeQuoteDelta=String(Number(b.originCumulativeQuoteDelta)+20);}
+ producer.apply(decodeCertifiedAggregation(value,expected),()=>++revision,true);producer.status({state:'live',message:'enriched',lastUpdate:NOW});expect(events).toHaveLength(1);producer.acknowledge(first.generation,first.batchId);expect(events).toHaveLength(2);expect(events[1].generation).toBe(first.generation);expect(producer.snapshot().map(b=>b.aggregationOrderKey)).toEqual([1,3]);expect(producer.snapshot().map(b=>b.aggregationCumulativeDelta)).toEqual([10,10]);
+ producer.apply(initial,()=>++revision,true);expect(producer.snapshot().every(b=>b.aggregationCumulativeDelta===undefined)).toBe(true);
+});
+
+it('delivers exact Trade Size classifications at execution-key positions before ordinals exist',()=>{
+ const boundaries=['10','20','30','50','100','200'],want={...expected,detail:'trade-size' as const,tradeSizeBoundaries:boundaries},value=decodeCertifiedAggregation(response('trade-size'),want),batches:any[]=[];let revision=0,generation=0,batch=0;
+ const model=new TSizeModel();model.setAggregation(spec);const owner=new ExecutionSizes({venue:'binance',market:'perpetual',interval:'1m',aggregation:spec},boundaries,spec,()=>['chart'],b=>batches.push(b),()=>++generation,()=>++batch);
+ owner.apply(value,()=>++revision,true);owner.status({state:'live',message:'certified sizes',lastUpdate:NOW});model.apply(batches[0]);
+ expect(model.observations).toBe(2);expect(model.minutes.size).toBe(0);expect(model.barAt(1000).execution!.ordinal).toBeUndefined();expect(model.barAt(3000).execution!.orderKey).toBe(3);expect(model.barAt(1000).execution!.openTimeMs).toBe(model.barAt(3000).execution!.openTimeMs);expect(tsizeTotals(model.barAt(1000).cells)).toMatchObject({buy:'10',sell:'10.6',count:2});
+ owner.acknowledge('chart',batches[0].generation,batches[0].batchId);value.prefix.ordinal='available';value.prefix.ordinalOffset=900;value.prefixRevision=certifiedPrefixRevision(value.prefix);for(const b of value.candles)b.ordinal=b.originOrdinal+900;
+ owner.apply(decodeCertifiedAggregation(value,want),()=>++revision,true);owner.status({state:'live',message:'enriched sizes',lastUpdate:NOW});model.apply(batches.at(-1));expect(model.barAt(1000).execution!.ordinal).toBe(900);expect(model.observations).toBe(2);
+});

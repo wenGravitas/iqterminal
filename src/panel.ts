@@ -5418,7 +5418,7 @@ export class CandlePanel implements IContentRenderer {
       const vwapCoverage = this.dailyVwapCoverage();
       let firstPrice=false,preserveNativeTimeView=false;
       if(event.type==='snapshot'||event.type==='patch'){
-        if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain)){this.resetViewOnSnapshot=true;this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];}
+        if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain,event.aggregationPosition)){this.resetViewOnSnapshot=true;this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];}
         const step=this.candleIntervalMs(),spec=seriesAggregation(this.selection),closed=spec.kind==='time'?timeBucket(spec,Date.now()).from:0;
         const recentNative=event.nativeVersion?.request!==0&&event.candles.some(c=>c.t>=closed-step);
         const visible=this.selection.type==='candle'||supportsNativeFootprint(this.selection)?this.engine?.visibleTimeRange():undefined;
@@ -5697,7 +5697,7 @@ export class CandlePanel implements IContentRenderer {
         this.updateStatus();
         this.persistValidatedFootprintPrice(event.status);
       } else if (event.type === 'footprint-snapshot') {
-        if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain)){this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];this.engine.setSnapshot([],false);this.footprintHasInitialView=false;this.hoveredFootprint=null;}
+        if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain,event.aggregationPosition)){this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];this.engine.setSnapshot([],false);this.footprintHasInitialView=false;this.hoveredFootprint=null;}
         const nextBars = event.bars.slice().sort((a, b) => footprintPosition(a)-footprintPosition(b));
         const nextSignature = footprintSnapshotSignature(nextBars);
         const unchanged = sameFootprintSnapshot(this.footprintSnapshotSignature, nextSignature);

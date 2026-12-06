@@ -781,3 +781,18 @@ The 92 backend cases and typecheck/bundles pass; 30 focused frontend seed,
 checkpoint and worker tests and the frontend build pass. Production job ownership,
 wire/prefix-availability handling and measured fast initialization remain
 unfinished. No live certified-suffix or new staging acceptance is claimed.
+
+Certified suffix transport now has a strict version-5 projection, gated by an
+explicit source capability. Execution keys position candles independently of
+optional canonical ordinals; prefix CVD remains unavailable until verified.
+Prefix acknowledgements permit metadata promotion without moving drawings or
+retransmitting unchanged history. Exclusive execution cursors are required for
+certified pagination. The deployed backend still advertises version 4.
+
+Validation: 94 backend tests, server typecheck, 72 focused frontend tests and
+frontend build passed. An explicit worker/browser fixture verified same-timestamp
+candles, footprints, unavailable CVD and stable drawing positions through canonical
+metadata promotion (`artifacts/candle-aggregation-r1/certified-worker-fixture.json`
+in the frontend repository). This is deterministic fixture evidence, not live
+staging acceptance or a cold-load benchmark. Production scheduling, pending and
+canonical fallback responses, and measured fast initialization remain unfinished.

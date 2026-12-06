@@ -2,7 +2,7 @@ import type { Series } from '../feed/protocol';
 import type { TSizeCoverage, TSizeExecution, TSizeInstrument, TSizeMinute } from './core';
 import type {AggregationSpec} from '../aggregation/spec';
 import type {AggregationSizeCell} from '../aggregation/size-statistics';
-export interface TSizeCandle {id:string;ordinal?:number;openTimeMs:number;closeTimeMs:number;endTimeMs?:number;closed:boolean;lastExecution:string;cells:AggregationSizeCell[];revision:number}
+export interface TSizeCandle {id:string;ordinal?:number;orderKey?:number;openTimeMs:number;closeTimeMs:number;endTimeMs?:number;closed:boolean;lastExecution:string;cells:AggregationSizeCell[];revision:number}
 export interface TSizeRequest { series: Series; boundaries: string[] }
 export interface TSizeInfo {
   instrument: TSizeInstrument; boundaries: string[]; state: 'loading' | 'live' | 'stale' | 'unavailable';

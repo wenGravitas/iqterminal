@@ -1,3 +1,4 @@
+import {certifiedFixtureResponse} from './fixtures/certified-aggregation';
 import {beforeEach,afterEach,expect,it,vi} from 'vitest';
 import {ExecutionAggregationService} from '../src/feed/execution-aggregation-service';
 import {HistoryScheduler} from '../src/feed/history-scheduler';
@@ -130,4 +131,17 @@ it('retains execution cursor demand until canonical domain metadata arrives',asy
  let finish:((r:Response)=>void)|undefined,first=true;
  const f=fixture(async input=>{if(first){first=false;return new Promise<Response>(resolve=>finish=resolve);}const url=new URL(String(input),'http://local'),value=executionFixtureForUrl(input);if(url.searchParams.has('beforeFirstExecution'))value.candles=[];return Response.json(value);});
  try{f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeFirstExecution:'binance:perpetual:BTCUSDT:agg:1'});finish!(Response.json(executionFixtureForUrl(f.fetcher.mock.calls[0]![0])));await vi.advanceTimersByTimeAsync(1001);expect(f.fetcher.mock.calls.some(c=>new URL(String(c[0]),'http://local').searchParams.has('beforeFirstExecution'))).toBe(true);}finally{f.service.dispose();}
+});
+
+it('negotiates certified candle transport and acknowledges prefix metadata independently of ordinals',async()=>{
+ const events:Event[]=[],requests:URL[]=[],request=vi.fn(async(input:RequestInfo|URL)=>{const url=new URL(String(input),'http://local');requests.push(url);const value=certifiedFixtureResponse();value.detail='candles';value.candles=value.candles.map(({cells,utcDays,tradeSizes,...bar})=>bar);value.coverage.from=Number(url.searchParams.get('from'));value.coverage.to=Number(url.searchParams.get('to'));
+  if(url.searchParams.has('afterCursor')){value.mode='patch';value.candles=[];}return Response.json(value);});
+ const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,request,scheduler:new HistoryScheduler()});
+ try{service.command({type:'subscribe',id:'certified',series});await vi.advanceTimersByTimeAsync(1);expect(requests[0]!.searchParams.get('wireVersion')).toBe('5');const first=priceEvents(events).at(-1)!;expect(first.aggregationPosition).toBe('execution');expect(first.candles.map(c=>c.aggregationOrderKey)).toEqual([1,3]);expect(first.candles.every(c=>c.aggregationOrdinal===undefined)).toBe(true);
+  service.command({type:'candle-viewport',id:'certified',from:NOW-60000,to:NOW,known:[],beforeOrdinal:2});
+  await vi.advanceTimersByTimeAsync(500);expect(requests[1]!.searchParams.get('afterCursor')).toBe('4');expect(requests[1]!.searchParams.has('afterOrdinal')).toBe(false);expect(requests[1]!.searchParams.get('afterPrefixRevision')).toContain('prefix:1');expect(priceEvents(events)).toHaveLength(1);expect(requests.every(url=>!url.searchParams.has('beforeOrdinal'))).toBe(true);
+ }finally{service.dispose();}
+});
+it('does not accept certified responses without explicit source capability',async()=>{
+ const f=fixture(async()=>Response.json(certifiedFixtureResponse()));try{f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(priceEvents(f.events)).toHaveLength(0);expect(f.events.some(e=>e.type==='status'&&e.status.state==='failed')).toBe(true);}finally{f.service.dispose();}
 });

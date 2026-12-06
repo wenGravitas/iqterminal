@@ -102,12 +102,12 @@ const createCandleAggregations=()=>new AggregationMarketService({
  },
 });
 candleAggregations=createCandleAggregations();
-let executionAggregations=new ExecutionAggregationService({tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
+let executionAggregations=new ExecutionAggregationService({certifiedEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version===5:aggregationCapabilities.forSeries(series)?.wireVersions?.includes(5)===true,tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
  if(fixture){if(fixtureExecutionResponse===undefined)return new Response(null,{status:404});const {executionAggregationFixture}=await import('./execution-aggregation-fixture');return executionAggregationFixture(fixtureExecutionResponse,input);}
  return fetch(input,init);
 }});
 const aggregationCapabilities=new AggregationCapabilities({emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
- if(fixture){const value=fixtureExecutionResponse as import('../aggregation/wire').ExecutionAggregationResponse|undefined;if(!value)return Response.json({version:1,enabled:false});return Response.json({version:1,reducerVersion:4,enabled:true,source:value.source,epoch:value.epoch,tickSize:value.geometry.tickSize,kinds:['time','trend-reversal'],coverage:{from:value.anchorFrom,through:value.coverage.sourceThrough,gaps:0},limits:{requestWindowMs:604800000,candles:500}});}
+ if(fixture){const value=fixtureExecutionResponse as import('../aggregation/wire').ExecutionAggregationResponse|import('../aggregation/certified-wire').CertifiedAggregationResponse|undefined;if(!value)return Response.json({version:1,enabled:false});return Response.json({version:1,reducerVersion:4,enabled:true,...(value.version===5?{wireVersions:[4,5]}:{}),source:value.source,epoch:value.epoch,tickSize:value.geometry.tickSize,kinds:['time','trend-reversal'],coverage:{from:value.anchorFrom,through:value.coverage.sourceThrough,gaps:0},limits:{requestWindowMs:604800000,candles:500}});}
  return fetch(input,init);
 }});
 const createTpoService = (fixtureMinutes?: Map<string, TpoMinute[]>) => new TpoService({
@@ -238,7 +238,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
     service.dispose();
     service=new MarketService(marketEvent,fixtureOptions());
     candleAggregations=createCandleAggregations();
-    executionAggregations=new ExecutionAggregationService({tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixtureExecutionResponse!==undefined,request:async input=>{
+    executionAggregations=new ExecutionAggregationService({certifiedEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version===5:aggregationCapabilities.forSeries(series)?.wireVersions?.includes(5)===true,tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixtureExecutionResponse!==undefined,request:async input=>{
       if(fixtureExecutionResponse===undefined)return new Response(null,{status:404});const {executionAggregationFixture}=await import('./execution-aggregation-fixture');return executionAggregationFixture(fixtureExecutionResponse,input);
     }});
     tpoService=createTpoService(new Map());

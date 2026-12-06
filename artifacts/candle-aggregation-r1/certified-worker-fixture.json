@@ -1,0 +1,62 @@
+{
+  "evidence": "Explicit development fixture through actual worker, panel, renderer and drawing lifecycle; not live-source or cold-load acceptance",
+  "initial": {
+    "keys": [
+      1,
+      3
+    ],
+    "ordinals": [
+      null,
+      null
+    ],
+    "points": [
+      {
+        "time": 1.5,
+        "price": 100
+      },
+      {
+        "time": 3.5,
+        "price": 106
+      }
+    ],
+    "actual": 1796558082813,
+    "expected": 1796558082813,
+    "timer": {
+      "enabled": false,
+      "intervalSeconds": 0,
+      "geometry": null
+    }
+  },
+  "final": {
+    "keys": [
+      1,
+      3
+    ],
+    "ordinals": [
+      900,
+      901
+    ],
+    "points": [
+      {
+        "time": 1.5,
+        "price": 100
+      },
+      {
+        "time": 3.5,
+        "price": 106
+      }
+    ],
+    "axis": [
+      1,
+      3
+    ],
+    "diagnostics": {
+      "domain": "[\"[\\\"binance:perpetual\\\",\\\"BTCUSDT\\\",\\\"agg:1:trev:ticks:50:29\\\"]\",\"[\\\"execution-aggregation:4\\\",\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\",\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:50:29\\\",\\\"0.1\\\",1796557183813]\"]",
+      "waiting": 0,
+      "invalid": 0,
+      "nextAfter": null,
+      "nextBefore": null
+    }
+  },
+  "errors": []
+}

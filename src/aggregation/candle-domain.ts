@@ -73,6 +73,11 @@ export class CandleDomain {
   const first=this.byAxis.get(this.axis[lo]!)!,last=this.byAxis.get(this.axis[hi]!)!;
   return {from:first.t,to:(last.aggregationCloseMs??last.t)+1};
  }
+ observedExecutions(fromCoordinate:number,toCoordinate:number):{fromFirstExecution:string;toLastExecution:string}|null {
+  if(this.kind!=='event'||!this.axis.length||!Number.isFinite(fromCoordinate)||!Number.isFinite(toCoordinate)||fromCoordinate>toCoordinate)return null;
+  const lo=Math.max(0,Math.min(this.axis.length-1,lower(this.axis,Math.floor(fromCoordinate)))),hi=Math.max(lo,Math.min(this.axis.length-1,lower(this.axis,Math.ceil(toCoordinate)))),first=this.byAxis.get(this.axis[lo]!)!,last=this.byAxis.get(this.axis[hi]!)!;
+  return first.aggregationFirstExecution&&last.aggregationLastExecution?{fromFirstExecution:first.aggregationFirstExecution,toLastExecution:last.aggregationLastExecution}:null;
+ }
  snapshot(){return this.axis.map(at=>({...this.byAxis.get(at)!}));}
  get first(){return this.at(this.axis[0]??NaN);}
  get last(){return this.at(this.axis.at(-1)??NaN);}

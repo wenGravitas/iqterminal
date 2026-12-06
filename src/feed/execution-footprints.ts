@@ -1,5 +1,7 @@
+import type {CertifiedWireCandle,CertifiedAggregationResponse} from '../aggregation/certified-wire';
+import {executionPosition} from '../aggregation/execution-key';
 import type {ExecutionAggregationCandle,ExecutionAggregationResponse} from '../aggregation/wire';
-import {footprintIdentity,footprintPosition,type FootprintBar,type FootprintStatus,type FootprintAnalysisSummary,type Event,type Status} from './protocol';
+import {footprintIdentity,footprintPosition,isEventFootprint,type FootprintBar,type FootprintStatus,type FootprintAnalysisSummary,type Event,type Status} from './protocol';
 import {ExecutionCvd} from './execution-cvd';
 import {executionFootprintSummary} from './execution-footprint-analysis';
 
@@ -17,11 +19,11 @@ export function executionVersionOlder(incoming:Pick<ExecutionAggregationCandle,'
 /** Projection of an already decoded exact aggregate. UTC timestamps remain
  * source timestamps; the renderer alone assigns logical event coordinates.
  */
-export function executionFootprint(bar:ExecutionAggregationCandle,response:ExecutionAggregationResponse,revision:number):FootprintBar {
+export function executionFootprint(bar:ExecutionAggregationCandle|CertifiedWireCandle,response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:number):FootprintBar {
  if(!bar.cells||!bar.utcDays||response.detail!=='footprint'||!['binance:perpetual:BTCUSDT','binance:spot:BTCUSDT'].includes(response.source))throw Error('Unsupported execution footprint source/detail');
  return {time:bar.openTimeMs/1000,revision,aggregationId:bar.id,aggregationOpenMs:bar.openTimeMs,aggregationCloseMs:bar.closeTimeMs,aggregationClosed:bar.closed,aggregationFirstExecution:bar.firstExecution,aggregationLastExecution:bar.lastExecution,
-  ...(response.aggregation.kind==='trend-reversal'?{aggregationOrdinal:bar.ordinal}:bar.bucketEndMs!==null?{aggregationEndMs:bar.bucketEndMs}:{}),
-  aggregationCumulativeDelta:Number(bar.cumulativeDelta),aggregationCumulativeQuoteDelta:Number(bar.cumulativeQuoteDelta),aggregationCvdAnchorMs:response.anchorFrom,aggregationUtcDays:bar.utcDays.map(part=>({...part,high:Number(part.high),low:Number(part.low)})),
+  ...(response.version===5?{aggregationOrderKey:executionPosition(bar.firstExecution),...(bar.ordinal===undefined?{}:{aggregationOrdinal:bar.ordinal})}:response.aggregation.kind==='trend-reversal'?{aggregationOrdinal:bar.ordinal}:bar.bucketEndMs!==null?{aggregationEndMs:bar.bucketEndMs}:{}),
+  ...(bar.cumulativeDelta===undefined||bar.cumulativeQuoteDelta===undefined?{}:{aggregationCumulativeDelta:Number(bar.cumulativeDelta),aggregationCumulativeQuoteDelta:Number(bar.cumulativeQuoteDelta),aggregationCvdAnchorMs:response.anchorFrom}),aggregationUtcDays:bar.utcDays.map(part=>({...part,high:Number(part.high),low:Number(part.low)})),
   cells:bar.cells.map(cell=>({price:Number(cell.price),bidVol:Number(cell.sell),askVol:Number(cell.buy),bidNotional:Number(cell.sellNotional),askNotional:Number(cell.buyNotional)})),
   open:Number(bar.open),high:Number(bar.high),low:Number(bar.low),close:Number(bar.close),delta:Number(bar.delta),minDelta:Number(bar.minDelta),maxDelta:Number(bar.maxDelta),
   quoteDelta:Number(bar.quoteDelta),minQuoteDelta:Number(bar.minQuoteDelta),maxQuoteDelta:Number(bar.maxQuoteDelta),aggregateRecordCount:bar.trades,rowSize:Number(response.geometry.rowPrice),
@@ -37,20 +39,21 @@ export class ExecutionFootprints {
  private ordinals=new Map<number,string>();
  private revision:()=>number=()=>0;private cvd=new ExecutionCvd();private summaries=new Map<number|string,FootprintAnalysisSummary>();private summaryDirty=false;
  private snapshotPending=false;private inFlight?:number;private pendingStatus?:FootprintStatus;private currentStatus?:FootprintStatus;
- private domain?:string;private metadata:Partial<FootprintStatus>={};private cells=0;private utcDays=0;private signatureBytes=0;private trimmed=0;private generation:number;
+ private domain?:string;private coordinateFormat?:4|5;private metadata:Partial<FootprintStatus>={};private cells=0;private utcDays=0;private signatureBytes=0;private trimmed=0;private generation:number;
  constructor(private key:string,private ids:()=>string[],private emit:(event:Batch)=>void,private nextGeneration:()=>number,private nextBatch:()=>number,private now:()=>number=Date.now){this.generation=nextGeneration();}
  get size(){return this.bars.size;}
  get cellCount(){return this.cells;}
  snapshot(){return [...this.bars.values()].sort((a,b)=>footprintPosition(a)-footprintPosition(b));}
- private remove(id:number|string){const old=this.bars.get(id);if(!old)return;if(old.aggregationOrdinal!==undefined)this.ordinals.delete(old.aggregationOrdinal);this.cells-=old.cells.length;this.utcDays-=old.aggregationUtcDays?.length??0;this.signatureBytes-=this.signatures.get(id)?.length??0;this.bars.delete(id);this.signatures.delete(id);this.pending.delete(id);}
- apply(response:ExecutionAggregationResponse,revision:()=>number,live:boolean){
+ private remove(id:number|string){const old=this.bars.get(id);if(!old)return;if(isEventFootprint(old))this.ordinals.delete(footprintPosition(old));this.cells-=old.cells.length;this.utcDays-=old.aggregationUtcDays?.length??0;this.signatureBytes-=this.signatures.get(id)?.length??0;this.bars.delete(id);this.signatures.delete(id);this.pending.delete(id);}
+ apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean){
+  if(this.domain===response.identity&&this.coordinateFormat!==undefined&&this.coordinateFormat!==response.version)throw Error('Execution footprint coordinate contract requires transition');
   this.revision=revision;
   if(this.domain===response.identity&&response.aggregation.kind==='trend-reversal'){
-   const ordinals=new Map([...this.summaries.values()].map(summary=>[summary.aggregation!.ordinal,summary.aggregation!.id]));
-   for(const bar of response.candles){const known=ordinals.get(bar.ordinal)??this.ordinals.get(bar.ordinal),old=this.summaries.get(bar.id);if(known!==undefined&&known!==bar.id||old&&old.aggregation?.ordinal!==bar.ordinal)throw Error('Execution footprint identity/ordinal conflict');}
+   const ordinals=new Map([...this.summaries.values()].map(summary=>[summary.aggregation!.orderKey??summary.aggregation!.ordinal,summary.aggregation!.id]));
+   for(const bar of response.candles){const position=response.version===5?executionPosition(bar.firstExecution):bar.ordinal;if(typeof position!=='number'||!Number.isSafeInteger(position))throw Error('Invalid footprint position');const known=ordinals.get(position)??this.ordinals.get(position),old=this.summaries.get(bar.id);if(known!==undefined&&known!==bar.id||old&&(old.aggregation?.orderKey??old.aggregation?.ordinal)!==position)throw Error('Execution footprint identity/ordinal conflict');}
   }
   if(this.domain!==response.identity){const replacing=this.domain!==undefined;this.bars.clear();this.ordinals.clear();this.signatures.clear();this.pending.clear();this.summaries.clear();this.cvd.clear();this.summaryDirty=true;this.cells=0;this.utcDays=0;this.signatureBytes=0;this.trimmed=0;if(replacing){this.generation=this.nextGeneration();this.inFlight=undefined;}this.snapshotPending=true;}
-  this.domain=response.identity;
+  this.domain=response.identity;this.coordinateFormat=response.version;
   this.cvd.reconcile(response);
   if(live&&response.state==='ready'&&response.mode==='snapshot'){
    const incoming=new Set(response.candles.map(b=>response.aggregation.kind==='time'?b.openTimeMs/1000:b.id));
@@ -63,18 +66,18 @@ export class ExecutionFootprints {
    const summary=executionFootprintSummary(input,response,previous?.revision??0,this.now());
    if(!previous||JSON.stringify(previous)!==JSON.stringify(summary)){summary.revision=revision();this.summaries.set(id,summary);this.summaryDirty=true;}
    if(this.signatures.get(id)===signature)continue;
-   const bar=executionFootprint(input,response,revision());this.remove(id);this.bars.set(id,bar);if(bar.aggregationOrdinal!==undefined)this.ordinals.set(bar.aggregationOrdinal,bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
+   const bar=executionFootprint(input,response,revision());this.remove(id);this.bars.set(id,bar);if(isEventFootprint(bar))this.ordinals.set(footprintPosition(bar),bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
   }
   const ordered=this.snapshot();let index=0;
   while(this.bars.size>EXECUTION_FOOTPRINT_LIMITS.bars||this.cells>EXECUTION_FOOTPRINT_LIMITS.cells||this.utcDays>EXECUTION_FOOTPRINT_LIMITS.utcDays||this.signatureBytes>EXECUTION_FOOTPRINT_LIMITS.signatureBytes){this.remove(footprintIdentity(ordered[index++]!));this.trimmed++;}
-  if(this.summaries.size>512){const oldest=[...this.summaries.entries()].sort((a,b)=>(a[1].aggregation?.ordinal??a[1].time)-(b[1].aggregation?.ordinal??b[1].time));for(const [id]of oldest.slice(0,this.summaries.size-512))this.summaries.delete(id);this.summaryDirty=true;}
+  if(this.summaries.size>512){const oldest=[...this.summaries.entries()].sort((a,b)=>(a[1].aggregation?.orderKey??a[1].aggregation?.ordinal??a[1].time)-(b[1].aggregation?.orderKey??b[1].aggregation?.ordinal??b[1].time));for(const [id]of oldest.slice(0,this.summaries.size-512))this.summaries.delete(id);this.summaryDirty=true;}
   for(const [id,bar]of this.bars){const value=this.cvd.value(bar.aggregationId!),base=value&&Number.isFinite(Number(value.base))?Number(value.base):undefined,quote=value&&Number.isFinite(Number(value.quote))?Number(value.quote):undefined;
    if(bar.aggregationCumulativeDelta!==base||bar.aggregationCumulativeQuoteDelta!==quote||bar.aggregationCvdAnchorMs!==this.cvd.anchor){this.bars.set(id,{...bar,revision:revision(),aggregationCumulativeDelta:base,aggregationCumulativeQuoteDelta:quote,aggregationCvdAnchorMs:this.cvd.anchor});this.pending.add(id);}
   }
   this.metadata={tickSize:Number(response.geometry.tickSize),rowSize:Number(response.geometry.rowPrice),collectionStartedAt:response.anchorFrom,
    firstTradeAt:this.snapshot()[0]?.aggregationUtcDays?.[0]?.firstTimeMs??null,lastTradeAt:response.coverage.observedThrough>=0?response.coverage.observedThrough:null,
    coverage:this.bars.size?'continuous':'waiting',retentionStart:this.snapshot()[0]?.time??null,
-   history:{ready:response.state==='ready',validated:true,views:1,capacityLimited:this.trimmed>0||response.coverage.discardedBars>0}};
+   history:{ready:response.state==='ready',validated:true,views:1,capacityLimited:this.trimmed>0||(response.version===5?response.coverage.discardedOriginBars:response.coverage.discardedBars)>0}};
   if(response.mode==='snapshot'&&this.pending.size)this.snapshotPending=true;
  }
  status(status:Status){
@@ -94,9 +97,9 @@ export class ExecutionFootprints {
   if(this.snapshotPending||this.pending.size){
    const all=this.snapshot(),bars=this.snapshotPending?all:all.filter(bar=>this.pending.has(footprintIdentity(bar))),first=all[0];
    event={type:this.snapshotPending?'footprint-snapshot':'footprint-patch',key:this.key,ids,generation,batchId,status,bars,retentionStart:first?.time??null,
-    ...(first?.aggregationOrdinal!==undefined?{retentionOrdinal:first.aggregationOrdinal}:{}),...(this.domain?{aggregationDomain:this.domain}:{})};
+    ...(first?.aggregationOrdinal!==undefined?{retentionOrdinal:first.aggregationOrdinal}:{}),...(this.domain?{aggregationDomain:this.domain,aggregationPosition:this.coordinateFormat===5?'execution' as const:'ordinal' as const}:{})};
   }else event={type:'footprint-status',key:this.key,ids,generation,batchId,status};
-  if(this.summaryDirty){event.analysisSummaries=[...this.summaries.values()].sort((a,b)=>(a.aggregation?.ordinal??a.time)-(b.aggregation?.ordinal??b.time));this.summaryDirty=false;}
+  if(this.summaryDirty){event.analysisSummaries=[...this.summaries.values()].sort((a,b)=>(a.aggregation?.orderKey??a.aggregation?.ordinal??a.time)-(b.aggregation?.orderKey??b.aggregation?.ordinal??b.time));this.summaryDirty=false;}
   this.snapshotPending=false;this.pending.clear();this.pendingStatus=undefined;this.inFlight=batchId;this.emit(event);
  }
  diagnostics(){return {bars:this.bars.size,cells:this.cells,utcDays:this.utcDays,summaries:this.summaries.size,cvd:this.cvd.diagnostics(),signatureBytes:this.signatureBytes,trimmedBars:this.trimmed,pending:this.pending.size,inFlight:this.inFlight!==undefined};}
