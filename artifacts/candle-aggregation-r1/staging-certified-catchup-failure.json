@@ -1,0 +1,1313 @@
+{
+  "evidence": "Failed live catch-up gate; not acceptance",
+  "first": {
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3601428363",
+    "keys": [
+      3601423538,
+      3601423561,
+      3601423578,
+      3601423587,
+      3601423599,
+      3601423612,
+      3601423626,
+      3601423634,
+      3601423646,
+      3601423657,
+      3601423671,
+      3601423679,
+      3601423692,
+      3601423700,
+      3601423709,
+      3601423723,
+      3601423735,
+      3601423752,
+      3601423775,
+      3601423787,
+      3601423821,
+      3601423834,
+      3601423844,
+      3601423853,
+      3601423864,
+      3601423875,
+      3601423885,
+      3601423896,
+      3601423907,
+      3601423919,
+      3601423939,
+      3601423960,
+      3601423971,
+      3601423979,
+      3601423992,
+      3601424003,
+      3601424010,
+      3601424022,
+      3601424040,
+      3601424048,
+      3601424061,
+      3601424073,
+      3601424085,
+      3601424095,
+      3601424105,
+      3601424112,
+      3601424122,
+      3601424136,
+      3601424147,
+      3601424157,
+      3601424167,
+      3601424178,
+      3601424192,
+      3601424199,
+      3601424211,
+      3601424223,
+      3601424236,
+      3601424248,
+      3601424260,
+      3601424273,
+      3601424284,
+      3601424297,
+      3601424309,
+      3601424321,
+      3601424333,
+      3601424342,
+      3601424349,
+      3601424352,
+      3601424357,
+      3601424367,
+      3601424375,
+      3601424385,
+      3601424395,
+      3601424404,
+      3601424413,
+      3601424426,
+      3601424437,
+      3601424449,
+      3601424460,
+      3601424468,
+      3601424478,
+      3601424485,
+      3601424493,
+      3601424502,
+      3601424512,
+      3601424523,
+      3601424531,
+      3601424542,
+      3601424553,
+      3601424559,
+      3601424570,
+      3601424580,
+      3601424591,
+      3601424602,
+      3601424612,
+      3601424615,
+      3601424619,
+      3601424623,
+      3601424626,
+      3601424629,
+      3601424631,
+      3601424634,
+      3601424637,
+      3601424639,
+      3601424643,
+      3601424646,
+      3601424651,
+      3601424656,
+      3601424668,
+      3601424676,
+      3601424684,
+      3601424689,
+      3601424694,
+      3601424696,
+      3601424701,
+      3601424708,
+      3601424711,
+      3601424727,
+      3601424739,
+      3601424755,
+      3601424764,
+      3601424772,
+      3601424778,
+      3601424792,
+      3601424798,
+      3601424804,
+      3601424810,
+      3601424816,
+      3601424822,
+      3601424829,
+      3601424837,
+      3601424845,
+      3601424855,
+      3601424862,
+      3601424873,
+      3601424886,
+      3601424901,
+      3601424919,
+      3601424929,
+      3601424940,
+      3601424957,
+      3601424966,
+      3601424973,
+      3601424984,
+      3601425006,
+      3601425012,
+      3601425020,
+      3601425026,
+      3601425033,
+      3601425045,
+      3601425057,
+      3601425070,
+      3601425081,
+      3601425094,
+      3601425114,
+      3601425124,
+      3601425134,
+      3601425148,
+      3601425158,
+      3601425189,
+      3601425196,
+      3601425211,
+      3601425222,
+      3601425270,
+      3601425279,
+      3601425291,
+      3601425300,
+      3601425306,
+      3601425316,
+      3601425327,
+      3601425343,
+      3601425352,
+      3601425362,
+      3601425369,
+      3601425377,
+      3601425393,
+      3601425404,
+      3601425416,
+      3601425427,
+      3601425436,
+      3601425442,
+      3601425452,
+      3601425461,
+      3601425469,
+      3601425479,
+      3601425487,
+      3601425494,
+      3601425518,
+      3601425528,
+      3601425539,
+      3601425550,
+      3601425565,
+      3601425574,
+      3601425584,
+      3601425596,
+      3601425608,
+      3601425621,
+      3601425634,
+      3601425647,
+      3601425655,
+      3601425660,
+      3601425664,
+      3601425669,
+      3601425684,
+      3601425695,
+      3601425716,
+      3601425720,
+      3601425736,
+      3601425746,
+      3601425757,
+      3601425765,
+      3601425775,
+      3601425780,
+      3601425797,
+      3601425811,
+      3601425816,
+      3601425823,
+      3601425844,
+      3601425855,
+      3601425867,
+      3601425875,
+      3601425886,
+      3601425891,
+      3601425897,
+      3601425905,
+      3601425928,
+      3601425938,
+      3601425952,
+      3601425960,
+      3601425973,
+      3601425981,
+      3601425990,
+      3601426000,
+      3601426010,
+      3601426022,
+      3601426030,
+      3601426036,
+      3601426050,
+      3601426058,
+      3601426073,
+      3601426079,
+      3601426087,
+      3601426095,
+      3601426111,
+      3601426127,
+      3601426139,
+      3601426150,
+      3601426158,
+      3601426164,
+      3601426178,
+      3601426189,
+      3601426200,
+      3601426212,
+      3601426223,
+      3601426232,
+      3601426237,
+      3601426246,
+      3601426259,
+      3601426267,
+      3601426283,
+      3601426288,
+      3601426297,
+      3601426302,
+      3601426315,
+      3601426324,
+      3601426336,
+      3601426345,
+      3601426356,
+      3601426364,
+      3601426374,
+      3601426386,
+      3601426395,
+      3601426405,
+      3601426415,
+      3601426424,
+      3601426432,
+      3601426442,
+      3601426449,
+      3601426454,
+      3601426456,
+      3601426466,
+      3601426468,
+      3601426477,
+      3601426485,
+      3601426495,
+      3601426498,
+      3601426501,
+      3601426504,
+      3601426509,
+      3601426511,
+      3601426513,
+      3601426519,
+      3601426521,
+      3601426530,
+      3601426537,
+      3601426544,
+      3601426554,
+      3601426566,
+      3601426570,
+      3601426572,
+      3601426574,
+      3601426577,
+      3601426580,
+      3601426586,
+      3601426588,
+      3601426590,
+      3601426592,
+      3601426594,
+      3601426603,
+      3601426608,
+      3601426617,
+      3601426619,
+      3601426621,
+      3601426630,
+      3601426632,
+      3601426641,
+      3601426648,
+      3601426655,
+      3601426666,
+      3601426670,
+      3601426672,
+      3601426674,
+      3601426678,
+      3601426681,
+      3601426684,
+      3601426687,
+      3601426694,
+      3601426697,
+      3601426701,
+      3601426703,
+      3601426713,
+      3601426723,
+      3601426731,
+      3601426743,
+      3601426752,
+      3601426759,
+      3601426768,
+      3601426770,
+      3601426774,
+      3601426776,
+      3601426791,
+      3601426799,
+      3601426810,
+      3601426827,
+      3601426838,
+      3601426858,
+      3601426865,
+      3601426874,
+      3601426881,
+      3601426890,
+      3601426903,
+      3601426913,
+      3601426923,
+      3601426933,
+      3601426944,
+      3601426952,
+      3601426961,
+      3601426974,
+      3601426999,
+      3601427007,
+      3601427024,
+      3601427029,
+      3601427038,
+      3601427046,
+      3601427054,
+      3601427065,
+      3601427072,
+      3601427079,
+      3601427087,
+      3601427098,
+      3601427108,
+      3601427113,
+      3601427119,
+      3601427128,
+      3601427153,
+      3601427167,
+      3601427180,
+      3601427188,
+      3601427200,
+      3601427207,
+      3601427217,
+      3601427229,
+      3601427237,
+      3601427247,
+      3601427254,
+      3601427262,
+      3601427272,
+      3601427283,
+      3601427295,
+      3601427297,
+      3601427301,
+      3601427305,
+      3601427312,
+      3601427322,
+      3601427344,
+      3601427353,
+      3601427364,
+      3601427378,
+      3601427383,
+      3601427394,
+      3601427404,
+      3601427415,
+      3601427424,
+      3601427435,
+      3601427445,
+      3601427454,
+      3601427465,
+      3601427475,
+      3601427484,
+      3601427494,
+      3601427501,
+      3601427506,
+      3601427511,
+      3601427518,
+      3601427524,
+      3601427533,
+      3601427541,
+      3601427545,
+      3601427549,
+      3601427561,
+      3601427568,
+      3601427570,
+      3601427585,
+      3601427595,
+      3601427609,
+      3601427615,
+      3601427626,
+      3601427640,
+      3601427647,
+      3601427658,
+      3601427670,
+      3601427680,
+      3601427693,
+      3601427710,
+      3601427712,
+      3601427720,
+      3601427730,
+      3601427740,
+      3601427750,
+      3601427757,
+      3601427765,
+      3601427775,
+      3601427787,
+      3601427797,
+      3601427823,
+      3601427825,
+      3601427828,
+      3601427831,
+      3601427842,
+      3601427853,
+      3601427862,
+      3601427874,
+      3601427883,
+      3601427893,
+      3601427905,
+      3601427913,
+      3601427918,
+      3601427928,
+      3601427939,
+      3601427948,
+      3601427956,
+      3601427968,
+      3601427979,
+      3601427987,
+      3601427997,
+      3601428007,
+      3601428015,
+      3601428019,
+      3601428025,
+      3601428042,
+      3601428054,
+      3601428067,
+      3601428074,
+      3601428084,
+      3601428097,
+      3601428106,
+      3601428114,
+      3601428124,
+      3601428139,
+      3601428150,
+      3601428159,
+      3601428171,
+      3601428185,
+      3601428192,
+      3601428205,
+      3601428208,
+      3601428219,
+      3601428228,
+      3601428239,
+      3601428248,
+      3601428256,
+      3601428265,
+      3601428273,
+      3601428280,
+      3601428288,
+      3601428303,
+      3601428320,
+      3601428332,
+      3601428348,
+      3601428356
+    ],
+    "status": {
+      "state": "stale",
+      "lastUpdate": 1796560239882,
+      "message": "Preparing execution candles · 43,690 trades processed"
+    },
+    "timer": {
+      "enabled": false,
+      "intervalSeconds": 0,
+      "geometry": null
+    }
+  },
+  "catchupSamples": [
+    {
+      "at": 1796560460244,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560259486,
+        "message": "Preparing execution candles · 51,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601436363"
+    },
+    {
+      "at": 1796560461334,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560263537,
+        "message": "Preparing execution candles · 53,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601440363"
+    },
+    {
+      "at": 1796560462355,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560266106,
+        "message": "Preparing execution candles · 55,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601440363"
+    },
+    {
+      "at": 1796560463388,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560268951,
+        "message": "Preparing execution candles · 57,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601442363"
+    },
+    {
+      "at": 1796560464420,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560268951,
+        "message": "Preparing execution candles · 57,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601444363"
+    },
+    {
+      "at": 1796560465471,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560271222,
+        "message": "Preparing execution candles · 61,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601444363"
+    },
+    {
+      "at": 1796560466485,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560272771,
+        "message": "Preparing execution candles · 63,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601446363"
+    },
+    {
+      "at": 1796560467502,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560272771,
+        "message": "Preparing execution candles · 63,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601446363"
+    },
+    {
+      "at": 1796560468522,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560274089,
+        "message": "Preparing execution candles · 65,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601450363"
+    },
+    {
+      "at": 1796560469560,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560276116,
+        "message": "Preparing execution candles · 69,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601450363"
+    },
+    {
+      "at": 1796560470578,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560276116,
+        "message": "Preparing execution candles · 69,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601450363"
+    },
+    {
+      "at": 1796560471599,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560277241,
+        "message": "Preparing execution candles · 71,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601454363"
+    },
+    {
+      "at": 1796560472615,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560279074,
+        "message": "Preparing execution candles · 73,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601454363"
+    },
+    {
+      "at": 1796560473628,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560279074,
+        "message": "Preparing execution candles · 73,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601458363"
+    },
+    {
+      "at": 1796560474637,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560281013,
+        "message": "Preparing execution candles · 77,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601458363"
+    },
+    {
+      "at": 1796560475645,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560282156,
+        "message": "Preparing execution candles · 79,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601462363"
+    },
+    {
+      "at": 1796560476655,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560282156,
+        "message": "Preparing execution candles · 79,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601462363"
+    },
+    {
+      "at": 1796560477670,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560282904,
+        "message": "Preparing execution candles · 81,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601462363"
+    },
+    {
+      "at": 1796560478695,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560284365,
+        "message": "Preparing execution candles · 83,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601466363"
+    },
+    {
+      "at": 1796560479704,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560284365,
+        "message": "Preparing execution candles · 83,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601466363"
+    },
+    {
+      "at": 1796560480712,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560286985,
+        "message": "Preparing execution candles · 85,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601466363"
+    },
+    {
+      "at": 1796560481726,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560286985,
+        "message": "Preparing execution candles · 85,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601470363"
+    },
+    {
+      "at": 1796560482765,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560288575,
+        "message": "Preparing execution candles · 87,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601470363"
+    },
+    {
+      "at": 1796560483781,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560290753,
+        "message": "Preparing execution candles · 89,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601474363"
+    },
+    {
+      "at": 1796560484795,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560290753,
+        "message": "Preparing execution candles · 89,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601474363"
+    },
+    {
+      "at": 1796560485818,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560295897,
+        "message": "Preparing execution candles · 93,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601474363"
+    },
+    {
+      "at": 1796560486834,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560295897,
+        "message": "Preparing execution candles · 93,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601478363"
+    },
+    {
+      "at": 1796560487841,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560300101,
+        "message": "Preparing execution candles · 95,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601478363"
+    },
+    {
+      "at": 1796560488908,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560304320,
+        "message": "Preparing execution candles · 97,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601482363"
+    },
+    {
+      "at": 1796560489925,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560304320,
+        "message": "Preparing execution candles · 97,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601482363"
+    },
+    {
+      "at": 1796560490938,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560308090,
+        "message": "Preparing execution candles · 99,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601484363"
+    },
+    {
+      "at": 1796560491958,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560308090,
+        "message": "Preparing execution candles · 99,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601484363"
+    },
+    {
+      "at": 1796560492969,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560308090,
+        "message": "Preparing execution candles · 99,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601488363"
+    },
+    {
+      "at": 1796560493996,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560311109,
+        "message": "Preparing execution candles · 103,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601488363"
+    },
+    {
+      "at": 1796560495047,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560311109,
+        "message": "Preparing execution candles · 103,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601488363"
+    },
+    {
+      "at": 1796560496071,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560313291,
+        "message": "Preparing execution candles · 107,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601492363"
+    },
+    {
+      "at": 1796560497080,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560313291,
+        "message": "Preparing execution candles · 107,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601492363"
+    },
+    {
+      "at": 1796560498105,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560315055,
+        "message": "Preparing execution candles · 111,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601496363"
+    },
+    {
+      "at": 1796560499151,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560315055,
+        "message": "Preparing execution candles · 111,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601500363"
+    },
+    {
+      "at": 1796560500173,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560318144,
+        "message": "Preparing execution candles · 117,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601500363"
+    },
+    {
+      "at": 1796560501190,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560319683,
+        "message": "Preparing execution candles · 119,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601500363"
+    },
+    {
+      "at": 1796560502215,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560319683,
+        "message": "Preparing execution candles · 119,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601500363"
+    },
+    {
+      "at": 1796560503231,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560321406,
+        "message": "Preparing execution candles · 121,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601504363"
+    },
+    {
+      "at": 1796560504240,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560326365,
+        "message": "Preparing execution candles · 125,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601504363"
+    },
+    {
+      "at": 1796560505285,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560326365,
+        "message": "Preparing execution candles · 125,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601504363"
+    },
+    {
+      "at": 1796560506302,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560328486,
+        "message": "Preparing execution candles · 127,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601510363"
+    },
+    {
+      "at": 1796560507324,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560331710,
+        "message": "Preparing execution candles · 131,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601510363"
+    },
+    {
+      "at": 1796560508346,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560331710,
+        "message": "Preparing execution candles · 131,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601510363"
+    },
+    {
+      "at": 1796560509382,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560331710,
+        "message": "Preparing execution candles · 131,690 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601510363"
+    },
+    {
+      "at": 1796560510455,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560332101,
+        "message": "Preparing execution candles · 131,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601516363"
+    },
+    {
+      "at": 1796560511470,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560334109,
+        "message": "Preparing execution candles · 133,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601516363"
+    },
+    {
+      "at": 1796560512482,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560338200,
+        "message": "Preparing execution candles · 137,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601516363"
+    },
+    {
+      "at": 1796560513490,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560338200,
+        "message": "Preparing execution candles · 137,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601522668"
+    },
+    {
+      "at": 1796560514596,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560341792,
+        "message": "Preparing execution candles · 139,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601522668"
+    },
+    {
+      "at": 1796560515605,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560341792,
+        "message": "Preparing execution candles · 139,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601522668"
+    },
+    {
+      "at": 1796560516669,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560344302,
+        "message": "Preparing execution candles · 141,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601526668"
+    },
+    {
+      "at": 1796560517687,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560344302,
+        "message": "Preparing execution candles · 141,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601526668"
+    },
+    {
+      "at": 1796560518698,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560355556,
+        "message": "Preparing execution candles · 147,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601526668"
+    },
+    {
+      "at": 1796560519742,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560362001,
+        "message": "Preparing execution candles · 149,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601526668"
+    },
+    {
+      "at": 1796560520853,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560362001,
+        "message": "Preparing execution candles · 149,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601534668"
+    },
+    {
+      "at": 1796560521871,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560371672,
+        "message": "Preparing execution candles · 153,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601534668"
+    },
+    {
+      "at": 1796560522886,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560371672,
+        "message": "Preparing execution candles · 153,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601534668"
+    },
+    {
+      "at": 1796560523903,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560371672,
+        "message": "Preparing execution candles · 153,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601538668"
+    },
+    {
+      "at": 1796560524918,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560380256,
+        "message": "Preparing execution candles · 157,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601538668"
+    },
+    {
+      "at": 1796560525933,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560380256,
+        "message": "Preparing execution candles · 157,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601538668"
+    },
+    {
+      "at": 1796560526956,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560380256,
+        "message": "Preparing execution candles · 157,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601542668"
+    },
+    {
+      "at": 1796560527995,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560384279,
+        "message": "Preparing execution candles · 159,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601542668"
+    },
+    {
+      "at": 1796560529008,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560391439,
+        "message": "Preparing execution candles · 163,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601542668"
+    },
+    {
+      "at": 1796560530031,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560391439,
+        "message": "Preparing execution candles · 163,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601548668"
+    },
+    {
+      "at": 1796560531062,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560393770,
+        "message": "Preparing execution candles · 165,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601548668"
+    },
+    {
+      "at": 1796560532076,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560400688,
+        "message": "Preparing execution candles · 169,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601548668"
+    },
+    {
+      "at": 1796560533089,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560400688,
+        "message": "Preparing execution candles · 169,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601548668"
+    },
+    {
+      "at": 1796560534106,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560400688,
+        "message": "Preparing execution candles · 169,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601548668"
+    },
+    {
+      "at": 1796560535114,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560400688,
+        "message": "Preparing execution candles · 169,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601548668"
+    },
+    {
+      "at": 1796560536134,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560403080,
+        "message": "Preparing execution candles · 171,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601554668"
+    },
+    {
+      "at": 1796560537169,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560412279,
+        "message": "Preparing execution candles · 177,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601554668"
+    },
+    {
+      "at": 1796560538187,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560412279,
+        "message": "Preparing execution candles · 177,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601562668"
+    },
+    {
+      "at": 1796560539199,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560416257,
+        "message": "Preparing execution candles · 179,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601562668"
+    },
+    {
+      "at": 1796560540244,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560418549,
+        "message": "Preparing execution candles · 181,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601562668"
+    },
+    {
+      "at": 1796560541261,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560426433,
+        "message": "Preparing execution candles · 183,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601566668"
+    },
+    {
+      "at": 1796560542290,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560433024,
+        "message": "Preparing execution candles · 185,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601566668"
+    },
+    {
+      "at": 1796560543385,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560441719,
+        "message": "Preparing execution candles · 187,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601572668"
+    },
+    {
+      "at": 1796560544426,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560441719,
+        "message": "Preparing execution candles · 187,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601572668"
+    },
+    {
+      "at": 1796560545444,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560455833,
+        "message": "Preparing execution candles · 193,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601572668"
+    },
+    {
+      "at": 1796560546463,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560455833,
+        "message": "Preparing execution candles · 193,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601578668"
+    },
+    {
+      "at": 1796560547476,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560461790,
+        "message": "Preparing execution candles · 195,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601578668"
+    },
+    {
+      "at": 1796560548492,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560471321,
+        "message": "Preparing execution candles · 197,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601578668"
+    },
+    {
+      "at": 1796560549516,
+      "status": {
+        "state": "stale",
+        "lastUpdate": 1796560478753,
+        "message": "Preparing execution candles · 199,995 trades processed"
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3601582668"
+    }
+  ],
+  "errors": []
+}

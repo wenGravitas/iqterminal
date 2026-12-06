@@ -836,3 +836,20 @@ and progress. This measures first server data only: it does not prove independen
 raw-trade reconciliation, browser latency, steady live catch-up, restart recovery,
 large-preset cold loads or the required cross-venue benchmark matrix. Those
 acceptance requirements remain unfinished.
+
+The local ARM64 browser exercised the deployed v5 path with genuine Binance
+perpetual TR 12–8: native readiness 26,790 ms, first event data 3,535 ms after
+selection, and a later execution ID at 5,457 ms. Candles, footprints and disabled
+countdown rendered without browser errors. However its final status was stale;
+this is data-delivery evidence, not live acceptance. The receipt explicitly marks
+that limitation (`staging-certified-browser.json`, frontend artifacts directory).
+
+The browser gate now requires live status after switching to footprints. It
+failed a 90-second idle-resume catch-up check: lag declined from 200,758 ms to
+70,763 ms, with no browser errors. `staging-certified-catchup-failure.json` records
+88 observations. A separate ten-second server sample processed 18,000 historical
+executions while the source added about 2,800. Forward replay is progressing but
+resuming an old cached suffix does not yet meet prompt live-display expectations.
+The stronger test remains as a failing staging acceptance gate; idle-resume
+latency must be addressed rather than hidden by weakening it. These observations
+are not a controlled latency benchmark, cross-venue result or complete R1 acceptance.

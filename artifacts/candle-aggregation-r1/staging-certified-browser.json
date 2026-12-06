@@ -1,0 +1,83 @@
+{
+  "evidence": "Local development client on ARM64 with deployed staging backend and canonical Binance trades; not independent raw reconciliation or complete benchmark acceptance",
+  "clientSourceRevision": "51bd252dac53246a6f2747dcdaacd790df6d5d92",
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "nativeReadyMs": 26790,
+  "firstDataMs": 3535,
+  "liveAdvanceMs": 5457,
+  "result": {
+    "fixture": false,
+    "selected": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "status": {
+      "state": "stale",
+      "lastUpdate": 1796560152581,
+      "message": "Preparing execution candles \u00b7 13,690 trades processed"
+    },
+    "candles": 983,
+    "footprintBars": 300,
+    "firstKey": 3601398284,
+    "lastKey": 3601400363,
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3601400363",
+    "unknownOrdinals": 300,
+    "unknownCvd": 300,
+    "footprintStats": 6,
+    "executionAggregation": {
+      "groups": 2,
+      "clients": 2,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 1283,
+      "vwapGroups": 0,
+      "sizeGroups": 0,
+      "footprintGroups": 1,
+      "footprintCells": 687,
+      "requests": 5,
+      "bytes": 1546372,
+      "snapshots": 1,
+      "patches": 2,
+      "candleUpdates": 985,
+      "refused": 0,
+      "cancelled": 0,
+      "validationMs": 797.8999999947846,
+      "maxValidationMs": 233.39999999850988,
+      "applyMs": 82.59999999776483,
+      "maxApplyMs": 32.79999999701977
+    },
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "5",
+      "elapsedMs": 31406
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "5",
+      "elapsedMs": 33403
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "5",
+      "elapsedMs": 34390
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "5",
+      "elapsedMs": 35620
+    }
+  ],
+  "errors": [],
+  "acceptance": "Data delivery and rendering only; final status stale, live catch-up gate not yet passed"
+}
