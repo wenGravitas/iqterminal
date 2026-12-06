@@ -18,6 +18,12 @@ export function tsizeRange(group: number, bounds: readonly string[], compact = t
   const f = compact ? boundaryText : tsizeExact;
   return group === 0 ? `< ${f(bounds[0]!)}` : group === 6 ? `≥ ${f(bounds[5]!)}` : `${f(bounds[group - 1]!)}–<${f(bounds[group]!)}`;
 }
+/** Pixel inset at each side of a candle column; keeps dense bars legible without widening sparse gaps. */
+export function tsizeColumnInset(slot: number): number {
+  if (slot >= 6) return Math.min(10, Math.max(2.5, slot * .1 + 1));
+  if (slot >= 3) return Math.min(1.25, slot * .18);
+  return 0;
+}
 export function tsizeCellValues(cell: TSizeCell, mode: TSizeSettings['mode']) {
   const buy = Number(cell.buy), sell = Number(cell.sell);
   if (mode === 'delta') { const delta = Number(tsizeDisplayAdd(cell.buy, cell.sell, true)); return { left: Math.max(0, -delta), right: Math.max(0, delta), value: delta }; }
@@ -76,8 +82,8 @@ export class TSizePrimitive implements IPrimitive {
       const x = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(bar.time / 1000)), nextX = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(this.model.endAt(bar.time) / 1000));
       const slot = Math.max(.05, Math.min(Math.abs(nextX - x), rc.timeScale.barSpacing)), left = x - slot / 2, right = x + slot / 2;
       if (!Number.isFinite(x) || right < 0 || left > rc.plotWidth) continue;
-      // Keep adjacent profiles distinct, including wide, sparsely filled slots.
-      const inset = slot >= 6 ? Math.min(8, Math.max(2, slot * .08)) : 0;
+      // A little more inset separates adjacent candles when narrow columns start to merge.
+      const inset = tsizeColumnInset(slot);
       columns.push({ time: bar.time, x, width: slot });
       if (slot >= 6) { ctx.globalAlpha = .45; ctx.strokeStyle = border; ctx.lineWidth = 1 / rc.dpr; ctx.beginPath(); ctx.moveTo(x, TSIZE_HEADER_HEIGHT); ctx.lineTo(x, rc.plotHeight); ctx.stroke(); }
       if (slot >= 12) { ctx.globalAlpha = .65; ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(left, TSIZE_HEADER_HEIGHT); ctx.lineTo(left, rc.plotHeight); ctx.stroke(); }

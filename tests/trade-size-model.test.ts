@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {TSizeModel} from '../src/trade-size/model';
 import {tsizeAccumulate,tsizeBoundaries,tsizeEmptyMinute,tsizeTotals,type TSizeMinute} from '../src/trade-size/core';
 import {tsizeSettings,tsizeClassification,tsizeValues,TSIZE_ID} from '../src/trade-size/settings';
-import {tsizeNormalization,tsizeCompact,tsizeRange,tsizeCellValues,tsizeContrast,tsizeExact} from '../src/trade-size/render';
+import {tsizeNormalization,tsizeCompact,tsizeRange,tsizeCellValues,tsizeContrast,tsizeExact,tsizeColumnInset} from '../src/trade-size/render';
 import {tsizeDisplayAdd} from '../src/trade-size/amount';
 import {nativeInstance,validateInstances,nativeDefinition} from '../src/indicators/model';
 import {indicatorPreset,applyIndicatorPreset} from '../src/indicators/templates';
@@ -28,4 +28,5 @@ describe('Trade Size presentation and shared settings',()=>{
  it('uses the shared Inputs/Style/Text settings and validates exact custom boundaries',()=>{const schema=advancedIndicatorSchema(TSIZE_ID,{})!;expect(new Set(schema.fields.map(f=>f.tab))).toEqual(new Set(['Inputs','Style','Text']));const values=tsizeValues({classification:'custom',boundaries:['1','2','3','4','5','6']});expect(validateSettingsFields(schema.fields,values).size).toBe(0);values.boundaries=['1','2','2','4','5','6'];expect(validateSettingsFields(schema.fields,values).get('boundaries')).toMatch(/increase/);expect(()=>tsizeClassification(tsizeSettings(values))).toThrow();});
  it('round-trips standard presets and saved instances with identity and group visibility preserved',()=>{const i=nativeInstance(TSIZE_ID,{...tsizeSettings({classification:'custom',boundaries:['1','2','3','4','5','6'],groups:[true,false,true,true,false,true,true],fontSize:12})});const preset=indicatorPreset(i),target={...i,instanceId:'target'};const restored=applyIndicatorPreset(target,preset);expect(restored.instanceId).toBe('target');expect(validateInstances([restored])[0]!.settings).toMatchObject({groups:[true,false,true,true,false,true,true],fontSize:12});expect(tsizeClassification(tsizeSettings(restored.settings))).toEqual(['1','2','3','4','5','6']);});
  it('formats compact values, exact ranges and contrasting text consistently',()=>{expect(tsizeCompact(1500000)).toBe('1.5M');expect(tsizeCompact(-50000,true,true)).toBe('-50K');expect(tsizeCompact(50000,true,true)).toBe('+50K');expect(tsizeRange(0,bounds)).toBe('< 10K');expect(tsizeRange(6,bounds)).toBe('≥ 300K');expect(tsizeRange(2,['1','2.00000001','3','4','5','6'])).toContain('2.00000001');expect(tsizeContrast('#ffffff','#ffffff',1)).toBe('#080808');expect(tsizeContrast('#000000','#000000',1)).toBe('#ffffff');});
+ it('keeps a readable gutter between adjacent trade-size columns across zoom levels',()=>{expect(tsizeColumnInset(2)).toBe(0);expect(tsizeColumnInset(4)).toBeCloseTo(.72);expect(tsizeColumnInset(6)).toBe(2.5);expect(tsizeColumnInset(20)).toBe(3);expect(tsizeColumnInset(200)).toBe(10);});
 });
