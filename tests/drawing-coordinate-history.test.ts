@@ -1,3 +1,5 @@
+import {DrawingAnchorProjection} from '../src/aggregation/drawing-anchors';
+import {CandleDomain} from '../src/aggregation/candle-domain';
 import {describe,expect,it} from 'vitest';
 import {DrawingController,registerBuiltinDrawingTools,type DrawingChartHost,type Drawing} from 'openalgo-charts/draw';
 registerBuiltinDrawingTools();
@@ -50,6 +52,16 @@ describe('native drawing coordinate remapping',()=>{
  it('maps pending and untracked baselines, preserving external callback identities and step IDs',()=>{
   const {draw}=fixture();add(draw);const history=(draw as any)._history,step=history._undo[0],external={undo:()=>true,redo:()=>true};step.external=external;history._pendingHistory=step;history._hostEdit=step.after;
   draw.remapDrawingCoordinates(shift);expect(history._pendingHistory).toBe(step);expect(step.external).toBe(external);expect(JSON.parse(history._hostEdit).drawings[0].points[0].time).toBe(1010);expect(JSON.parse(step.after).drawings[0].points[0].time).toBe(1010);
+ });
+
+ it('round-trips actual clock anchors and every authored move across event and native coordinate domains',()=>{
+  const {draw,host}=fixture(),at=Date.UTC(2026,11,6,9),domain=new CandleDomain('event');domain.setSnapshot([0,1,2].map(i=>({t:at+(i===2?1000:0),o:100,h:110,l:90,c:105,v:1,closed:true,revision:1,aggregationId:`bar:${i}`,aggregationOrdinal:i,aggregationCloseMs:at+(i===2?1000:0)})));
+  const event=new DrawingAnchorProjection({key:'event-domain',aggregation:{version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'ticks'},candles:domain}),utc=new DrawingAnchorProjection({key:'utc',aggregation:{version:1,kind:'time',period:1,unit:'minute'},candles:new CandleDomain('time')});let active=event;
+  const capture=({drawing}:any)=>{drawing.props=active.captureGeometry(drawing).props;};host.on('draw:add',capture);host.on('draw:update',capture);
+  add(draw,'line',1);draw.update('line',{points:[{time:2,price:100},{time:3,price:110}]});draw.update('line',{points:[{time:1.25,price:100},{time:2.5,price:110}]});draw.update('line',{style:{color:'#abcdef'}});
+  const remap=(target:DrawingAnchorProjection)=>{const source=active;active=target;draw.remapDrawingCoordinates(d=>target.project(source.captureGeometry(d)));};remap(utc);expect(utc.resolved(draw.get('line')!)).toBe(true);expect(times(draw)).toEqual([at/1000,(at+500)/1000]);draw.undo();draw.undo();expect(times(draw)).toEqual([at/1000,(at+1000)/1000]);
+  remap(event);expect(times(draw)).toEqual([2,3]);draw.undo();expect(times(draw)).toEqual([1,2]);draw.redo();draw.redo();expect(times(draw)).toEqual([1.25,2.5]);
+  const saved=event.canonical(draw.get('line')!);expect(saved.points.map(p=>p.time)).toEqual([at/1000,(at+500)/1000]);draw.remove('line');remap(utc);draw.undo();expect(utc.resolved(draw.get('line')!)).toBe(true);remap(event);expect(times(draw)).toEqual([1.25,2.5]);
  });
 
 });
