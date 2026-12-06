@@ -1,0 +1,403 @@
+{
+  "evidence": "Deployed staging footprint workers and gateway capability checks; not browser, independent raw-trade reconciliation or full benchmark acceptance",
+  "revision": "ba322e810460171cac5b35a112e4dc7825c873ea",
+  "archiveSha256": "71c5400ad9637bc0a5d2fa63466cc569c91c99fa13ad384f1ce379156312bd10",
+  "targets": [
+    {
+      "name": "iqterminal-footprint-materializer",
+      "id": "17df662c07009645238501651f3fa6b763b514288a7988764a912c62195af1f7",
+      "started": "2026-12-06T12:28:15.47860483Z",
+      "restarts": 0,
+      "imageId": "sha256:a7e972aec817967d4a8ca05c73533cc6f71d69bd62347fd5df197bd6f755f8e3",
+      "capability": {
+        "version": 1,
+        "reducerVersion": 4,
+        "enabled": true,
+        "wireVersions": [
+          4,
+          5
+        ],
+        "source": "binance:perpetual:BTCUSDT",
+        "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+        "tickSize": "0.1",
+        "kinds": [
+          "time",
+          "trend-reversal"
+        ],
+        "coverage": {
+          "from": 1795955297758,
+          "through": 1796560098153,
+          "gaps": 0
+        },
+        "limits": {
+          "requestWindowMs": 604800000,
+          "candles": 500
+        }
+      }
+    },
+    {
+      "name": "iqterminal-spot-footprint-materializer",
+      "id": "d2c61b0bcc3cecd099e8c2354b21d0dc3161340edb335cc232e8018bf44db549",
+      "started": "2026-12-06T12:28:32.877961713Z",
+      "restarts": 0,
+      "imageId": "sha256:a7e972aec817967d4a8ca05c73533cc6f71d69bd62347fd5df197bd6f755f8e3",
+      "capability": {
+        "version": 1,
+        "reducerVersion": 4,
+        "enabled": true,
+        "wireVersions": [
+          4,
+          5
+        ],
+        "source": "binance:spot:BTCUSDT",
+        "epoch": "01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381",
+        "tickSize": "0.01",
+        "kinds": [
+          "time",
+          "trend-reversal"
+        ],
+        "coverage": {
+          "from": 1795955292128,
+          "through": 1796560113596,
+          "gaps": 0
+        },
+        "limits": {
+          "requestWindowMs": 604800000,
+          "candles": 500
+        }
+      }
+    }
+  ],
+  "unchangedContainers": [
+    {
+      "name": "/iqterminal-history-api",
+      "id": "25b5c4aa6d15c535f3d2454e88765c4fb89f12629467bf0cfdf1a46a5ac1c6af",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-web-172f84e5f09b-4185",
+      "id": "b6110d4bfa54ba7e4bced25c4e26abb44790e9bdec3a067fa06d7d755a576dce",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-trade-size-r1",
+      "id": "ac315a6279a49f3522b684c06d3472e4ae26d52a2826cc3e809d457749e1de86",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-sql-admission",
+      "id": "9183952600d9478374cda4d7e50a0fedca5e3573d5a90d68015219df9db3d5c7",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-web-05c1953d84ec-4181",
+      "id": "6e84410b5e671a4212d5a48ccc197eae0956ded486f02cc3c4652572a25ab0c8",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-alerts-r1",
+      "id": "eb26df0a3abdae0eb967b9a454dd0207427ad32964790683d22294b3b9082b01",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-alerts-r1-web",
+      "id": "3227b87f8b091c888001a48cc682f05849bed46f4929d8f1036350539b204552",
+      "restarts": 0
+    },
+    {
+      "name": "/iq-oi-r2-integrated-follower",
+      "id": "35e2e0210e1909a738fb3d30e7ff70b6b69cb5f1e2df757ad04ed925ed4314e2",
+      "restarts": 0
+    },
+    {
+      "name": "/iq-oi-r2-integrated-api",
+      "id": "91beec6cf12e19afe49c1a08376aba4e4a6b97ee382c6037ca496e978c508b55",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-liquidation-heatmap-api",
+      "id": "74d7effece3afc50652db47b4f375346f9bc23c725f156ec91b5df08c0039f34",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-liquidation-map",
+      "id": "2f7348915fa4ba96ad8e95d5364042249a62363863b4c41ce37b43c7b45fa8db",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-prod-api-1",
+      "id": "8831a653709396d06579719384794360dd14615337afd401f8d9acd4230b95ae",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-piper-1",
+      "id": "2492acc015d78400335d193b583902cfee409fe9c55a3812d683c956700be253",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-prod-web-1",
+      "id": "5a7729d968c8b208c74e71d64c186fbc62396788638a7f9dd3ec02925d5af60f",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-staging-api-1",
+      "id": "07ff060f6c7f73d0b594a05b39a35a3139a86b748e729e1f1416f0ebd799eb84",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-umami-1",
+      "id": "4916933f65aaceafc911098bc7815c0392099251aae1b3b8e3ca454da0b3b13f",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-umami-postgres-1",
+      "id": "eda56f0ed465c54e81faea4a0cba954b785b0a3b87ae83e93906407bdccc54e0",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-piper-1",
+      "id": "7ef637603254c916dc8f683fed6778b4e9407de6786d06088f39624b4d8e588e",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-staging-web-1",
+      "id": "fa498ff7c00c0cbe62982b1787e56cc8776b0eacdacaaf9d1cefc049b5d533fe",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-server",
+      "id": "838bcd660602c0bffdadf55b4bf7d5877522658b06f816c0423173cd3a32d098",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-spot-server",
+      "id": "9e087a4b08033e307acc68b411a21a8d8127aa43bd941ce395f7ef0d9a0a8c5e",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-history-release1",
+      "id": "9f6452509ff41ac5763b940b4f1fed5982bb2b530e9d300024edc102bd3c012a",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-public-markets-release1",
+      "id": "baddf07e5808f5be181c2568ae9eb6877b2a399cbd398d57f740258fd9180d37",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-umami-postgres-1",
+      "id": "6953f44c26844e35adb4f0548fc8adeecb530121e590d696957c9b898bae685e",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-web-cb988a6fef91-4184",
+      "id": "b6b637e7b226cbc6dd983ca77299463120c4ce2b590416b26a9d0edd6f27cff0",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-web-f09f570909ce-4182",
+      "id": "c4bfb06e768000873d2d9b117e70a8015752a38abc2678e0401921e4d5bc2143",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-umami-1",
+      "id": "213fbfe0cc5d28e50b07636a3d0896eb3512a5d9b518d0cf7b7fdd86d4f4d64d",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-wall-prepared-main-gateway",
+      "id": "be2225e30fb8a4641514d0c0f329a3902ab24a19ed27adc57f6fb7273055cf10",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-wall-prepared-main-worker",
+      "id": "fe200b3aa197585fa219b99e0a04f3152443609c93a50d9db9a28704823492e1",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-wall-gateway-rolling-r4-f1fb0d6",
+      "id": "9dcd0fc409185e9cbc4bb905cd2693d48ac157c755a0c9d8a7039fe11cac6338",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-wall-serving-rolling-r4-f1fb0d6",
+      "id": "3feb8b4db9397b726b7f5e942d97e09ea2dd8e8927f6e5c256e178ed13c619b7",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-spot-history-materializer",
+      "id": "12489deea96a7d5918661f792e91bd819238696bc62b912308becbaa1bcb1763",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-history-materializer",
+      "id": "d7f786d6c833ee776fc620b8f02209a1e1b1ed5fc3235968272631f3c4cc6a34",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-liquidations",
+      "id": "3e2c4da29d501a055363a4b731a53ac7ae831fb1f0c336e76e97cf1969ecb931",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-youtube-captions-1",
+      "id": "107a73509e769641d5df30fa6fd4be912331421337c08835735c651821967ce6",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-effort-result",
+      "id": "0926dc4d3161851e5634cb98742b42fc48f9f2de5d44e9a746525df76c3d1c13",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-level-watch",
+      "id": "60d0b8cde5d7fb969e6426a6c9220ffe55eaed69fa491e69cfa0aecf5b086c1d",
+      "restarts": 0
+    },
+    {
+      "name": "/iqterminal-clickhouse",
+      "id": "fb960ae453033b8f2fd2b6f7e763a32b72410e0cd3c761828474725e8c2c7d14",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-podcast-transcription-1",
+      "id": "99aa48d7cfd15b5b1856891d9330afff900acdb8c81ba5b5589dcc1f995b086f",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-youtube-captions-1",
+      "id": "8ea4860bcc91f9f94833010eda36e8c55a6e1119357dc269cf62c85b88f1594b",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-podcast-transcription-1",
+      "id": "ce815a14bb11db89d1d3860f1870f439a8539c9e3b6427992c219cfc523c55da",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-postgres-1",
+      "id": "2cc310c2bb41f977a84472bc68cececd92f74b63b991b9e27d5c10f187f97509",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-prod-redis-1",
+      "id": "3b5d042ccc8a59931e74fe7b6cf526b14c7286080bc1c254cc1c8c22ac1bfec1",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-postgres-1",
+      "id": "72ebfbcb479ff3749ebbe76b118168967f520ba403ae7f801b850fd124f9b5b0",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-redis-1",
+      "id": "96b2be404d731d23124c89139efc1ebee2ae2a510ff9df835a406a34d8398be1",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-mailpit-1",
+      "id": "1c77c6e16d9ca81f01d6f4382ce1c5862f0d5235ce9874b56b5427f8bd279a67",
+      "restarts": 0
+    },
+    {
+      "name": "/sd-staging-ollama-1",
+      "id": "db73543aff87d9a7c7a9b800ebe963151630d52138ae73de06b399ee565fa749",
+      "restarts": 0
+    },
+    {
+      "name": "/compose-caddy-1",
+      "id": "924bd395a32d0c3c603a39cc8df5315eb7415bd896bc543a78d403b24bb9aeac",
+      "restarts": 0
+    }
+  ],
+  "capabilities": {
+    "perpetual": {
+      "version": 1,
+      "reducerVersion": 4,
+      "enabled": true,
+      "wireVersions": [
+        4,
+        5
+      ],
+      "source": "binance:perpetual:BTCUSDT",
+      "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+      "tickSize": "0.1",
+      "kinds": [
+        "time",
+        "trend-reversal"
+      ],
+      "coverage": {
+        "from": 1795955357750,
+        "through": 1796560172324,
+        "gaps": 0
+      },
+      "limits": {
+        "requestWindowMs": 604800000,
+        "candles": 500
+      }
+    },
+    "spot": {
+      "version": 1,
+      "reducerVersion": 4,
+      "enabled": true,
+      "wireVersions": [
+        4,
+        5
+      ],
+      "source": "binance:spot:BTCUSDT",
+      "epoch": "01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381",
+      "tickSize": "0.01",
+      "kinds": [
+        "time",
+        "trend-reversal"
+      ],
+      "coverage": {
+        "from": 1795955352128,
+        "through": 1796560171967,
+        "gaps": 0
+      },
+      "limits": {
+        "requestWindowMs": 604800000,
+        "candles": 500
+      }
+    }
+  },
+  "health": {
+    "perpetual": {
+      "build": "ba322e810460171cac5b35a112e4dc7825c873ea",
+      "aggregation": {
+        "enabled": true,
+        "jobs": 7,
+        "pending": 1,
+        "failed": 0,
+        "cacheBytes": 9810413,
+        "pages": 27,
+        "records": 54000,
+        "cacheHits": 2,
+        "evictions": 0,
+        "failures": 0,
+        "kernelMs": 3320.2825390000144,
+        "maxKernelMs": 232.4316869999966
+      },
+      "paused": false
+    },
+    "spot": {
+      "build": "ba322e810460171cac5b35a112e4dc7825c873ea",
+      "aggregation": {
+        "enabled": true,
+        "jobs": 0,
+        "pending": 0,
+        "failed": 0,
+        "cacheBytes": 0,
+        "pages": 0,
+        "records": 0,
+        "cacheHits": 0,
+        "evictions": 0,
+        "failures": 0,
+        "kernelMs": 0,
+        "maxKernelMs": 0
+      },
+      "paused": false
+    }
+  }
+}

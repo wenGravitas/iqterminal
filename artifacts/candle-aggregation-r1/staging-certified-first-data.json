@@ -1,0 +1,60 @@
+{
+  "evidence": "Staging canonical Binance perpetual data through deployed gateway; bounded first-data probe, not browser or full performance acceptance",
+  "params": {
+    "market": "perpetual",
+    "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"distanceUnit\":\"ticks\",\"continuation\":\"12\",\"reversal\":\"8\"}",
+    "from": "1796559243660",
+    "to": "1796560148660",
+    "rowPrice": "0.1",
+    "detail": "candles",
+    "wireVersion": "5"
+  },
+  "events": [
+    {
+      "elapsedMs": 2257,
+      "requestMs": 2257,
+      "state": "building",
+      "kind": "pending",
+      "bars": 0,
+      "progress": {
+        "phase": "certifying",
+        "records": 0,
+        "pages": 0
+      },
+      "prefix": null
+    },
+    {
+      "elapsedMs": 3404,
+      "requestMs": 147,
+      "state": "building",
+      "kind": "pending",
+      "bars": 0,
+      "progress": {
+        "phase": "certifying",
+        "records": 2000,
+        "pages": 1
+      },
+      "prefix": null
+    },
+    {
+      "elapsedMs": 4650,
+      "requestMs": 246,
+      "state": "building",
+      "kind": null,
+      "bars": 373,
+      "progress": {
+        "records": 3690,
+        "pages": 2,
+        "cursor": 3601388363,
+        "watermark": 3601395487,
+        "originOrdinal": 372
+      },
+      "prefix": {
+        "ordinal": "pending",
+        "cvd": "pending",
+        "vwap": "pending"
+      }
+    }
+  ],
+  "firstData": true
+}

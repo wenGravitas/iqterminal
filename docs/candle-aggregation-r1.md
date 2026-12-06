@@ -819,3 +819,20 @@ both repository typechecks and two worker/browser cases passed. The browser
 receipt `artifacts/candle-aggregation-r1/canonical-fallback-worker-fixture.json`
 (frontend repository) verifies unknown-to-canonical metadata without changing
 execution positions or drawing anchors. This is explicit fixture evidence only.
+
+Backend `ba322e810460171cac5b35a112e4dc7825c873ea` is deployed to both staging
+footprint workers with certified transport enabled. Immutable archive SHA-256:
+`71c5400ad9637bc0a5d2fa63466cc569c91c99fa13ad384f1ce379156312bd10`.
+Only worker image/build marker/certified flag changed. Runtime checks preserved
+48 other containers, including both original collectors, resource limits, mounts,
+commands and native state. Both gateway markets advertise wire versions 4/5.
+The frontend deployment receipt is `staging-certified-deployment.json` under
+`artifacts/candle-aggregation-r1/`; no staging checkout edits were changed.
+
+One bounded genuine Binance perpetual TR 12–8 gateway probe returned its first
+373 suffix candles at 4,650 ms (building, canonical prefix metadata pending).
+The frontend receipt `staging-certified-first-data.json` records request timings
+and progress. This measures first server data only: it does not prove independent
+raw-trade reconciliation, browser latency, steady live catch-up, restart recovery,
+large-preset cold loads or the required cross-venue benchmark matrix. Those
+acceptance requirements remain unfinished.
