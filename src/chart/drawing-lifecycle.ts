@@ -98,7 +98,7 @@ export class DrawingLifecycle {
   * when an unresolved clock point enters the newly observed source envelope. */
  refresh(force=false,loaded=false){
   if(this.dead||this.suspended)return;const context=this.context();
-  const changed=context.key!==this.projection.context.key;
+  const changed=(context.projectionKey??context.key)!==this.projection.projectionKey;
   if(!loaded&&!changed&&context.aggregation.kind==='time')return;
   if(!force&&!changed&&!(context.candles.size>0&&!this.hadData)){if(this.nextAfter===null&&this.nextBefore===null)return;const range=this.bounds(context);if(!range||!(this.nextAfter!==null&&range.to>=this.nextAfter||this.nextBefore!==null&&range.from<=this.nextBefore))return;}
   this.suspended++;try{this.remap(new DrawingAnchorProjection(context));}finally{this.suspended--;this.publish();}
@@ -122,8 +122,8 @@ export class DrawingLifecycle {
   try{
    const canonical=this.nativeLegacy(drawing,target)?drawing:target.canonical(drawing),metadata=drawingAnchors(canonical);
    let offsets:Array<number|null>=drawing.points.map(()=>null);
-   if(target.aggregation.kind==='trend-reversal'&&target.context.candles.size){const current=target.captureGeometry(drawing,drawing.points.map((_,i)=>i)),anchors=drawingAnchors(current)!.anchors;offsets=anchors.map(anchor=>anchor.kind==='event'?anchor.offset:null);}
-   return {drawing:canonical,hints:{available:this.resolved(drawing),offsets,unknownTimes:metadata?.anchors.map(anchor=>anchor.kind==='event'&&anchor.offset!==0&&anchor.positionTime===undefined)??drawing.points.map(()=>false)}};
+   if(target.aggregation.kind==='trend-reversal'&&target.context.candles.size){const current=target.captureGeometry(drawing,drawing.points.map((_,i)=>i)),anchors=drawingAnchors(current)!.anchors;offsets=anchors.map(anchor=>anchor.kind!=='time'?anchor.offset:null);}
+   return {drawing:canonical,hints:{available:this.resolved(drawing),offsets,unknownTimes:metadata?.anchors.map(anchor=>anchor.kind!=='time'&&anchor.offset!==0&&anchor.positionTime===undefined)??drawing.points.map(()=>false)}};
   }catch{return {drawing,hints:{available:false,offsets:drawing.points.map(()=>null),unknownTimes:drawing.points.map(()=>true)}};}
  }
  /** Clock labels use observed opening times; future event positions have no
@@ -137,7 +137,7 @@ export class DrawingLifecycle {
   if(drawing.space==='viewport')return null;
   try{
    const metadata=drawingAnchors(drawing),anchor=metadata?.anchors[index];
-   if(metadata?.projection.key!==context.key||metadata.projection.times[index]!==point.time||!anchor)return null;
+   if(metadata?.projection.key!==(context.projectionKey??context.key)||metadata.projection.times[index]!==point.time||!anchor)return null;
    return anchor.kind==='time'?anchor.time:anchor.positionTime??(anchor.offset===0?anchor.openTimeMs/1000:null);
   }catch{return null;}
  }
@@ -156,7 +156,7 @@ export class DrawingLifecycle {
   if(offsetIndices.length){
    if(target.aggregation.kind!=='trend-reversal')throw Error('Candle offsets require an event interval.');
    const base={...drawing,points,props:metadata},current=drawingAnchors(target.captureGeometry(base,points.map((_,index)=>index)))!;
-   for(const index of offsetIndices){const anchor=current.anchors[index],value=Number(values[`point.${index}.offset`]);if(!anchor||anchor.kind!=='event'||!Number.isFinite(value))throw Error('Enter a valid candle offset.');points[index]={...points[index]!,time:anchor.ordinal+1+value};}
+   for(const index of offsetIndices){const anchor=current.anchors[index],value=Number(values[`point.${index}.offset`]);if(!anchor||anchor.kind==='time'||!Number.isFinite(value))throw Error('Enter a valid candle offset.');if(anchor.kind==='event-key'){const candle=target.context.candles.forIdentity(anchor.id),axis=target.context.logicalAxis;if(!candle||!axis)throw Error('Load the anchor candle before editing its offset.');points[index]={...points[index]!,time:axis.toCoordinate(axis.toLogical(target.context.candles.coordinate(candle))+value)};}else points[index]={...points[index]!,time:anchor.ordinal+1+value};}
    metadata=target.captureGeometry({...base,points},offsetIndices).props;
   }
   result.points=points;result.props={...drawing.props,...styleProps,...(metadata?.[DRAWING_ANCHOR_FIELD]===undefined?{}:{[DRAWING_ANCHOR_FIELD]:metadata[DRAWING_ANCHOR_FIELD]})};return result;
@@ -168,7 +168,7 @@ export class DrawingLifecycle {
   return mapped;
  }
  offsetTime(time:number,bars:number){
-  const context=this.context(),spec=context.aggregation;if(spec.kind==='trend-reversal')return time+bars;
+  const context=this.context(),spec=context.aggregation;if(spec.kind==='trend-reversal')return context.logicalAxis?context.logicalAxis.toCoordinate(context.logicalAxis.toLogical(time)+bars):time+bars;
   const bucket=timeBucket(spec,Math.floor(time*1000)),ratio=(time*1000-bucket.from)/(bucket.to-bucket.from),from=timeAtOffset(spec,bucket.from,bars),to=timeAtOffset(spec,from,1);
   return (from+ratio*(to-from))/1000;
  }

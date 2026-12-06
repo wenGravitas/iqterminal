@@ -704,3 +704,28 @@ backward/canonical joins, and optional prefix enrichment. Cold acceptance still
 requires measured time to a useful verified viewport for novel large presets.
 If bounded convergence is insufficient, an exact threshold-seek/block-summary
 accelerator remains required; displaying progress does not satisfy fast loading.
+
+## Execution-key drawing persistence (integrated, axis not activated by feeds)
+
+Drawing anchor schema two adds `event-key` references with stable candle and first
+execution identity, observed opening time, and a logical candle offset. The
+native chart's `timeToIndexFloat`/`indexToTimeFloat` own fractional and future
+geometry; differences between execution IDs never count candles. Projection
+context versions are independent of semantic source context, preserving the
+canonical aggregation identity. V1 documents remain readable. Legacy offsets
+resolve through known canonical ordinals and a contiguous loaded run; internal
+history gaps stay unresolved. Geometry outside that run extrapolates only through
+the native logical transform and supplies no invented UTC observation.
+
+The existing lifecycle now applies this contract to capture, canonical restore,
+clipboard, offset settings, clock labels and history. Missing/unsafe anchors stay
+preserved and unresolved. Execution-key mode remains an explicit internal option;
+current feed responses still use the incumbent ordinal axis until the upcoming
+wire/metadata/pagination integration is complete.
+
+Validation: 41 focused drawing/lifecycle tests pass; frontend typecheck/build
+passes. Both incumbent drawing browser regressions pass. A separate explicit
+fixture browser test exercises sparse execution keys with actual native axis
+transforms, fractional/future offsets, undo/redo, history prepend and canonical
+restore, with no page errors. This is development-fixture geometry evidence, not
+real-source fast-start or deployed browser acceptance.

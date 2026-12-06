@@ -45,7 +45,7 @@ it('survives the native clipboard sanitizer for a bounded 512-point brush withou
 });
 it('rejects malformed/future or oversized metadata without touching the source document',()=>{
  const p=projection(),source=p.captureGeometry(drawing([1,2])),before=JSON.stringify(source);
- for(const chunks of [[],['{'],[JSON.stringify({...drawingAnchors(source),version:2})],Array(65).fill('x'),['x'.repeat(4097)]])expect(()=>drawingAnchors({...source,props:{...source.props,[DRAWING_ANCHOR_FIELD]:chunks}})).toThrow();
+ for(const chunks of [[],['{'],[JSON.stringify({...drawingAnchors(source),version:3})],Array(65).fill('x'),['x'.repeat(4097)]])expect(()=>drawingAnchors({...source,props:{...source.props,[DRAWING_ANCHOR_FIELD]:chunks}})).toThrow();
  expect(JSON.stringify(source)).toBe(before);expect(()=>p.captureGeometry(drawing(Array(513).fill(1),'brush'))).toThrow();expect(()=>p.captureGeometry(drawing([1,3+DRAWING_ANCHOR_LIMITS.offset]))).toThrow('offset');
 });
 it('leaves viewport drawings and their metadata entirely outside time projection',()=>{
@@ -57,4 +57,14 @@ it('maps fractional geometry through known opening times but never extrapolates 
  const gap=apply(drawing([(now+1000)/1000,(now+3000)/1000]),p);expect(gap.points.map(point=>point.time)).toEqual([1.5,2.5]);expect(p.resolved(gap)).toBe(true);
  const future=p.captureGeometry(drawing([3.5,4])),waiting=apply(p.canonical(future),native());expect(native().resolved(waiting)).toBe(false);
  const extended=projection('source-a',[event(0,now),event(1,now+2000),event(2,now+4000),event(3,now+8000)]),observed=apply(future,extended);expect(native().resolved(apply(extended.canonical(observed),native()))).toBe(true);
+});
+
+it('persists execution-key anchors with logical offsets and migrates proved legacy ordinal geometry',()=>{
+ const domain=new CandleDomain('event',5000,'execution');domain.setSnapshot([event(0),event(1)]);
+ const p=new DrawingAnchorProjection({key:'source-a',aggregation:spec,candles:domain,logicalAxis:{toLogical:x=>(x-1)/2,toCoordinate:i=>1+2*i}});
+ const live=p.captureGeometry(drawing([2,10])),saved=p.canonical(live);expect(drawingAnchors(saved)!.version).toBe(2);
+ expect(drawingAnchors(saved)!.anchors[0]).toMatchObject({kind:'event-key',offset:.5,execution:'source:agg:1'});
+ expect(apply(saved,p).points).toEqual(live.points);expect(native().resolved(apply(saved,native()))).toBe(false);
+ const legacy=projection().canonical(projection().captureGeometry(drawing([1.5,2])));expect(apply(legacy,p).points.map(v=>v.time)).toEqual([2,3]);
+ expect(()=>new DrawingAnchorProjection({key:'source-a',aggregation:spec,candles:domain})).toThrow('transforms');
 });

@@ -318,7 +318,7 @@ export class OpenAlgoCandleChart {
       try { return interval !== null && timeframeAllowed(drawingTimeframes(drawing.props), this.aggregation); } catch { return false; }
     } });
     this.drawingNotice.className='drawing-domain-notice';this.drawingNotice.setAttribute('role','status');this.drawingNotice.hidden=true;container.append(this.drawingNotice);
-    this.drawingLifecycle=new DrawingLifecycle(this.drawings,this.chart,safeDrawingStore(),()=>({key:this.candleDomain.kind==='time'?'utc':this.eventContextKey||'event-pending',aggregation:this.aggregation,candles:this.candleDomain}),message=>{this.drawingNotice.textContent=message;this.drawingNotice.hidden=!message;});
+    this.drawingLifecycle=new DrawingLifecycle(this.drawings,this.chart,safeDrawingStore(),()=>({key:this.candleDomain.kind==='time'?'utc':this.eventContextKey||'event-pending',aggregation:this.aggregation,candles:this.candleDomain,...(this.candleDomain.eventPosition==='execution'?{projectionKey:JSON.stringify([this.eventContextKey,'execution-axis:1']),logicalAxis:{toLogical:(coordinate:number)=>this.chart.dataLayer.timeToIndexFloat(coordinate),toCoordinate:(index:number)=>this.chart.dataLayer.indexToTimeFloat(index)}}:{})}),message=>{this.drawingNotice.textContent=message;this.drawingNotice.hidden=!message;});
     this.drawingSubscriptions.push(setDrawingTimeProjection(this.chart.dataLayer,(drawing,index)=>this.drawingLifecycle.clock(drawing,index)));
     this.rectangleDragPreview = new RectangleDragPreview(this.chart, this.drawings, container);
     this.syncDrawingAxisLabels();
