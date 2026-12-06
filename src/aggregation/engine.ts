@@ -2,15 +2,19 @@ import {Decimal} from 'decimal.js';
 import {aggregationKey,aggregationSpec,timeBucket,type AggregationSpec} from './spec';
 import {validateAggregationCheckpoint} from './checkpoint';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
+/** Disposable reducer/cache generation; independent of saved user specifications. */
+export const AGGREGATION_REDUCER_VERSION=2;
 export interface AggregationTrade {id:string;sequence:string;timeMs:number;price:string;quantity:string;quoteNotional:string;side:'buy'|'sell'}
 export interface AggregatedCell {price:string;buy:string;sell:string;buyNotional:string;sellNotional:string;trades:number}
 export interface AggregatedCandle {
  id:string;ordinal:number;openTimeMs:number;closeTimeMs:number;bucketEndMs:number|null;
  open:string;high:string;low:string;close:string;volume:string;quoteVolume:string;delta:string;quoteDelta:string;trades:number;
+ /** Exact extrema along the ordered execution path, including its initial zero. */
+ minDelta:string;maxDelta:string;minQuoteDelta:string;maxQuoteDelta:string;
  firstExecution:string;lastExecution:string;closed:boolean;cells:AggregatedCell[];
 }
 export interface AggregationOptions {source:string;spec:AggregationSpec;tickSize:string;rowPrice:string;maxCells?:number;dedupCapacity?:number}
-export interface AggregationCheckpoint {version:1;key:string;current:AggregatedCandle|null;direction:number;ordinal:number;sequence:string|null;time:number;dedup:[string,string][]}
+export interface AggregationCheckpoint {version:2;key:string;current:AggregatedCandle|null;direction:number;ordinal:number;sequence:string|null;time:number;dedup:[string,string][]}
 function positive(value:string,zero=false) {
  if(typeof value!=='string'||value.length>64||!/^\d+(?:\.\d+)?$/.test(value))throw Error('Invalid trade decimal');
  const d=new Exact(value);if(zero?d.lt(0):d.lte(0))throw Error('Invalid trade decimal');return d;
@@ -30,7 +34,7 @@ export class CandleAggregator {
   if(!options.source||options.source.length>256||!this.row.div(this.tick).isInteger())throw Error('Invalid instrument or price grouping');
   this.maxCells=options.maxCells??18000;this.dedupCapacity=options.dedupCapacity??2048;
   if(!Number.isSafeInteger(this.maxCells)||this.maxCells<1||this.maxCells>18000||!Number.isSafeInteger(this.dedupCapacity)||this.dedupCapacity<1||this.dedupCapacity>8192)throw Error('Invalid aggregation bounds');
-  this.key=JSON.stringify([options.source,aggregationKey(this.spec),this.tick.toString(),this.row.toString()]);
+  this.key=JSON.stringify([AGGREGATION_REDUCER_VERSION,options.source,aggregationKey(this.spec),this.tick.toString(),this.row.toString()]);
   if(this.spec.kind==='trend-reversal'){
    const multiplier=this.spec.distanceUnit==='ticks'?this.tick:new Exact(1);
    this.continuation=new Exact(this.spec.continuation).mul(multiplier);this.reversal=new Exact(this.spec.reversal).mul(multiplier);
@@ -54,11 +58,13 @@ export class CandleAggregator {
   if(!this.current){
    const id=this.spec.kind==='time'?String(bucket!.from):trade.id;
    this.current={id:JSON.stringify([this.source,aggregationKey(this.spec),id]),ordinal:this.ordinal++,openTimeMs:bucket?.from??trade.timeMs,closeTimeMs:trade.timeMs,bucketEndMs:bucket?.to??null,
-    open:price.toString(),high:price.toString(),low:price.toString(),close:price.toString(),volume:'0',quoteVolume:'0',delta:'0',quoteDelta:'0',trades:0,firstExecution:trade.id,lastExecution:trade.id,closed:false,cells:[]};
+    open:price.toString(),high:price.toString(),low:price.toString(),close:price.toString(),volume:'0',quoteVolume:'0',delta:'0',quoteDelta:'0',minDelta:'0',maxDelta:'0',minQuoteDelta:'0',maxQuoteDelta:'0',trades:0,firstExecution:trade.id,lastExecution:trade.id,closed:false,cells:[]};
   }
   const b=this.current,sign=trade.side==='buy'?1:-1;
   b.high=Exact.max(b.high,price).toString();b.low=Exact.min(b.low,price).toString();b.close=price.toString();b.closeTimeMs=trade.timeMs;b.lastExecution=trade.id;
   b.volume=new Exact(b.volume).add(qty).toString();b.quoteVolume=new Exact(b.quoteVolume).add(quote).toString();b.delta=new Exact(b.delta).add(qty.mul(sign)).toString();b.quoteDelta=new Exact(b.quoteDelta).add(quote.mul(sign)).toString();b.trades++;
+  b.minDelta=Exact.min(b.minDelta,b.delta).toString();b.maxDelta=Exact.max(b.maxDelta,b.delta).toString();
+  b.minQuoteDelta=Exact.min(b.minQuoteDelta,b.quoteDelta).toString();b.maxQuoteDelta=Exact.max(b.maxQuoteDelta,b.quoteDelta).toString();
   const cell=this.cells.get(cellPrice)??{price:cellPrice,buy:'0',sell:'0',buyNotional:'0',sellNotional:'0',trades:0};
   if(sign===1){cell.buy=new Exact(cell.buy).add(qty).toString();cell.buyNotional=new Exact(cell.buyNotional).add(quote).toString();}else{cell.sell=new Exact(cell.sell).add(qty).toString();cell.sellNotional=new Exact(cell.sellNotional).add(quote).toString();}
   cell.trades++;this.cells.set(cellPrice,cell);
@@ -75,7 +81,7 @@ export class CandleAggregator {
   return {closed,duplicate:false};
  }
  snapshot():AggregatedCandle|null{return this.current?{...this.current,cells:[...this.cells.values()].map(c=>({...c})).sort((a,b)=>new Exact(a.price).cmp(b.price))}:null;}
- checkpoint():AggregationCheckpoint{return {version:1,key:this.key,current:this.snapshot(),direction:this.direction,ordinal:this.ordinal,sequence:this.sequence?.toString()??null,time:this.time,dedup:[...this.dedup]};}
+ checkpoint():AggregationCheckpoint{return {version:AGGREGATION_REDUCER_VERSION,key:this.key,current:this.snapshot(),direction:this.direction,ordinal:this.ordinal,sequence:this.sequence?.toString()??null,time:this.time,dedup:[...this.dedup]};}
  restore(checkpoint:unknown){
   const copy=validateAggregationCheckpoint(checkpoint,{key:this.key,source:this.source,spec:this.spec,tick:this.tick.toString(),row:this.row.toString(),maxCells:this.maxCells,dedupCapacity:this.dedupCapacity});
   this.current=copy.current;this.direction=copy.direction;this.ordinal=copy.ordinal;this.sequence=copy.sequence===null?null:BigInt(copy.sequence);this.time=copy.time;this.dedup=new Map(copy.dedup);this.cells=new Map(copy.current?.cells.map(c=>[c.price,c])??[]);

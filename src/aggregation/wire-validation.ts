@@ -1,6 +1,7 @@
 import {Decimal} from 'decimal.js';
 import {aggregationSpec,aggregationKey,timeBucket,type AggregationSpec} from './spec';
 import {EXECUTION_AGGREGATION_LIMITS,executionAggregationIdentity,type AggregationAfter,type AggregationDetail,type ExecutionAggregationResponse} from './wire';
+import {validDeltaExtrema} from './delta-extrema';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
 export interface ExecutionAggregationExpected {source:string;spec:AggregationSpec;detail:AggregationDetail;rowPrice:string;tickSize?:string;from:number;to:number;after?:AggregationAfter}
 function object(value:any):asserts value is Record<string,any>{if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid aggregation response object');}
@@ -16,7 +17,7 @@ function decimal(value:any,minimum?:number,canonical=true){
  */
 export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggregationExpected):ExecutionAggregationResponse {
  object(value);const v=value as any,spec=aggregationSpec(v.aggregation);
- if(Object.keys(v).filter(k=>k!=='error').sort().join(',')!=='aggregation,anchorFrom,candles,coverage,detail,epoch,geometry,identity,mode,progress,source,state,version'||v.version!==1||!['snapshot','patch'].includes(v.mode)||v.detail!==expected.detail||!['building','ready','unavailable'].includes(v.state)||v.source!==expected.source||aggregationKey(spec)!==aggregationKey(expected.spec)||! /^[a-f0-9]{64}$/.test(v.epoch)||v.error!==undefined&&(typeof v.error!=='string'||v.error.length>1024)||v.state==='unavailable'&&!v.error)throw Error('Aggregation response identity/state mismatch');
+ if(Object.keys(v).filter(k=>k!=='error').sort().join(',')!=='aggregation,anchorFrom,candles,coverage,detail,epoch,geometry,identity,mode,progress,source,state,version'||v.version!==2||!['snapshot','patch'].includes(v.mode)||v.detail!==expected.detail||!['building','ready','unavailable'].includes(v.state)||v.source!==expected.source||aggregationKey(spec)!==aggregationKey(expected.spec)||! /^[a-f0-9]{64}$/.test(v.epoch)||v.error!==undefined&&(typeof v.error!=='string'||v.error.length>1024)||v.state==='unavailable'&&!v.error)throw Error('Aggregation response identity/state mismatch');
  integer(v.anchorFrom,1);object(v.geometry);const tick=decimal(v.geometry.tickSize,0,false),row=decimal(v.geometry.rowPrice,0,false);
  if(tick.lte(0)||row.lt(tick)||!row.div(tick).isInteger()||expected.tickSize!==undefined&&!tick.eq(expected.tickSize)||v.detail==='footprint'&&!row.eq(expected.rowPrice))throw Error('Aggregation response price grouping mismatch');
  if(v.identity!==executionAggregationIdentity({epoch:v.epoch,source:v.source,aggregation:spec,tickSize:v.geometry.tickSize,anchorFrom:v.anchorFrom}))throw Error('Aggregation response domain mismatch');
@@ -41,6 +42,7 @@ export function decodeExecutionAggregation(value:unknown,expected:ExecutionAggre
   else if(b.bucketEndMs!==null)throw Error('Event candle has a fabricated time interval');
   const open=decimal(b.open,0),high=decimal(b.high,0),low=decimal(b.low,0),close=decimal(b.close,0),volume=decimal(b.volume,0),quote=decimal(b.quoteVolume,0),delta=decimal(b.delta),quoteDelta=decimal(b.quoteDelta);
   if([open,high,low,close,volume].some(d=>d.lte(0))||low.gt(open)||low.gt(close)||high.lt(open)||high.lt(close)||high.lt(low)||delta.abs().gt(volume)||quoteDelta.abs().gt(quote))throw Error('Invalid aggregation candle financial totals');
+  if(!validDeltaExtrema(volume,delta,decimal(b.minDelta),decimal(b.maxDelta))||!validDeltaExtrema(quote,quoteDelta,decimal(b.minQuoteDelta),decimal(b.maxQuoteDelta)))throw Error('Invalid aggregation candle delta extrema');
   if(v.detail==='candles'){if(b.cells!==undefined)throw Error('Unexpected footprint data on candle-only response');continue;}
   if(!Array.isArray(b.cells)||!b.cells.length||(cells+=b.cells.length)>EXECUTION_AGGREGATION_LIMITS.cells)throw Error('Aggregation response footprint capacity');
   let prior=new Exact(-1),quantity=new Exact(0),notional=new Exact(0),signed=new Exact(0),signedQuote=new Exact(0),trades=0;const prices=new Set<string>();

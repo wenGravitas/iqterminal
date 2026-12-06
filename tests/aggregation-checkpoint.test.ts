@@ -15,7 +15,7 @@ describe('untrusted aggregation checkpoints',()=>{
  });
  it('rejects malformed fields, cursors, identities and ordering without modifying live state',()=>{
   const a=developing(),original=a.checkpoint();
-  const changes:Array<(c:any)=>void>=[c=>c.version=2,c=>c.extra=true,c=>c.key+='other',c=>c.ordinal=0,c=>c.time=-1,c=>c.sequence='-1',c=>c.dedup=null,c=>c.dedup=[],c=>c.dedup.push(c.dedup[0]),c=>c.dedup.reverse(),c=>c.dedup[0][1]='invalid',c=>c.current.id='other',c=>c.current.lastExecution='other',c=>c.current.firstExecution='other',c=>c.current.closeTimeMs++,c=>c.current.ordinal++,c=>c.current.closed=true,c=>c.current.bucketEndMs=2000];
+  const changes:Array<(c:any)=>void>=[c=>c.version=1,c=>c.extra=true,c=>c.key+='other',c=>c.ordinal=0,c=>c.time=-1,c=>c.sequence='-1',c=>c.dedup=null,c=>c.dedup=[],c=>c.dedup.push(c.dedup[0]),c=>c.dedup.reverse(),c=>c.dedup[0][1]='invalid',c=>c.current.id='other',c=>c.current.lastExecution='other',c=>c.current.firstExecution='other',c=>c.current.closeTimeMs++,c=>c.current.ordinal++,c=>c.current.closed=true,c=>c.current.bucketEndMs=2000];
   for(const change of changes){const c=structuredClone(original);change(c);expect(()=>a.restore(c)).toThrow();expect(a.checkpoint()).toEqual(original);}
   for(const c of [null,[],{},undefined]){expect(()=>a.restore(c)).toThrow();expect(a.checkpoint()).toEqual(original);}
  });

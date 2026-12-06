@@ -9,7 +9,7 @@ it('checks exact execution volume, delta, notional and profile totals, including
  const data=decodeExecutionAggregation(executionFixtureResponse({...expected,trades}),expected);expect(data.candles[0]).toMatchObject({open:'100.01',close:'106.02',volume:'2e-8',delta:'0',quoteVolume:'0.0000020603'});expect(data.candles[0]!.cells!.map(c=>c.price)).toEqual(['100','106']);
 });
 it('refuses scope, version, grouping, identity, cursor and timestamp contradictions',()=>{
- const edits:Array<(v:any)=>void>=[v=>v.version=2,v=>v.source='other',v=>v.epoch='wrong',v=>v.mode='live',v=>v.geometry.rowPrice='1',v=>v.identity='other',v=>v.progress.cursor=0,v=>v.coverage.sourceThrough=v.coverage.observedThrough,v=>v.coverage.complete=true,v=>v.candles[0].id='other',v=>v.candles[0].bucketEndMs=NOW,v=>v.candles[0].closeTimeMs=NOW+5000,v=>v.candles[1].ordinal=0];
+ const edits:Array<(v:any)=>void>=[v=>v.version=1,v=>v.source='other',v=>v.epoch='wrong',v=>v.mode='live',v=>v.geometry.rowPrice='1',v=>v.identity='other',v=>v.progress.cursor=0,v=>v.coverage.sourceThrough=v.coverage.observedThrough,v=>v.coverage.complete=true,v=>v.candles[0].id='other',v=>v.candles[0].bucketEndMs=NOW,v=>v.candles[0].closeTimeMs=NOW+5000,v=>v.candles[1].ordinal=0];
  for(const edit of edits){const v=response();edit(v);expect(()=>decodeExecutionAggregation(v,expected)).toThrow();}
 });
 it('refuses financially inconsistent cells and never accepts canonical price strings as rounded quantities',()=>{

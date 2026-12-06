@@ -18,7 +18,7 @@ export function executionFixtureResponse(options:{from:number;to:number;now?:num
  const candles=[...closed,...(forming?[forming]:[])].map(bar=>({...bar,id:JSON.stringify(spec.kind==='time'?[epoch,bar.id]:[epoch,anchorFrom,bar.id]),closed:bar.closed||options.state!=='building'&&bar.bucketEndMs!==null&&bar.bucketEndMs<=through}))
   .filter(bar=>bar.openTimeMs<options.to&&bar.closeTimeMs>=options.from&&(mode==='snapshot'||forming?.ordinal===bar.ordinal||Number(bar.lastExecution.slice(bar.lastExecution.lastIndexOf(':')+1))>after!.cursor))
   .map(bar=>{if(detail==='footprint')return bar;const {cells,...price}=bar;return price;});
- return {version:1,mode,detail,aggregation:spec,source,epoch,anchorFrom,identity:executionAggregationIdentity({epoch,source,aggregation:spec,tickSize,anchorFrom}),geometry:{tickSize,rowPrice},state:options.state??'ready',candles,
+ return {version:2,mode,detail,aggregation:spec,source,epoch,anchorFrom,identity:executionAggregationIdentity({epoch,source,aggregation:spec,tickSize,anchorFrom}),geometry:{tickSize,rowPrice},state:options.state??'ready',candles,
   coverage:{from:options.from,to:options.to,complete:false,stateAnchor:anchorFrom,observedThrough:checkpoint.time,sourceThrough:through,discardedBars:0,firstRetainedOrdinal:0},progress:{records,pages:1,cursor,watermark:Math.max(0,...input.map(t=>Number(t.sequence)))+1,ordinal:checkpoint.ordinal-1}};
 }
 export function executionFixtureForUrl(input:RequestInfo|URL,options:Omit<Parameters<typeof executionFixtureResponse>[0],'from'|'to'|'after'>={}):ExecutionAggregationResponse {
