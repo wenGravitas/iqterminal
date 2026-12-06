@@ -1164,3 +1164,50 @@ passes in the scoped-worker browser scenario. Investigation confirmed custom-tim
 wire identity already excludes the warm anchor; different historical time windows
 do not themselves require an identity migration. Their cache-residency behavior
 still requires the separate bounded retention audit.
+
+### Custom-time viewport residency
+
+Custom-time execution candles now reuse the bounded ordered-window selector for
+UTC millisecond positions. The execution-key wrapper retains its stricter positive
+renderer-key bounds; UTC timestamps are not treated as execution
+keys. Historical pages and subscribed viewports share the incumbent price,
+footprint and size caches. A small recent tail continues updating alongside each
+requested historical window. Returning to a current time viewport releases that
+subscriber's historical owner and page priority, aborting only an otherwise
+unowned request.
+
+Existing limits remain 5,000 price candles, 300 profiles with the incumbent
+cell/day/signature limits, and 512 size observations and CVD endpoints. Profile
+summaries and proven CVD values follow the same viewport priority. CVD still
+requires an actual matching execution endpoint to bridge independent warm
+anchors; disconnected totals stay unavailable rather than acquiring an inferred
+offset. No additional raw source pipeline or unbounded cache was introduced.
+
+Deterministic checks page more than 5,000 custom-time candles through the actual
+scheduler, apply subsequent live overflow, reconcile exact removal deltas, prove
+one stable time domain across distinct warm anchors, preserve old requested data,
+and release its priority at latest. Producer tests verify footprint financial
+values, retained proven CVD and exact Trade Size consumer replacements under
+pressure. All 231 focused tests in 37 frontend files and typecheck/build pass.
+These are local fixture checks, not measured genuine venue or staging acceptance.
+
+The matching primary time-candle viewport is also requested while displaying an
+execution-derived footprint. Previously that path paged profiles alone, leaving
+primary candle-based producers at the recent tail. Explicit execution fixture
+selection now enables time-based client viewport commands; ordinary fixture mode
+still suppresses them, and a fixture command cannot enable direct-mode footprint
+history. Resetting fixtures clears that diagnostic selection.
+
+The dedicated browser scenario pans beyond loaded custom-time data, waits for
+matching primary/profile/size observations, applies later source records through
+the worker, and verifies that the pinned profile and size data survive within
+300/512 limits. It passes. Final focused validation now covers 233 tests and a
+clean typecheck/build. The source is deliberately synthetic; this does not satisfy
+the outstanding genuine staging freshness or cross-venue benchmark gates.
+
+Final browser regression: seven local fixture scenarios pass (certified prefix,
+canonical fallback, footprint, Trade Size, history controls, scoped worker ranges,
+and custom-time residency). The genuine staging scenario is explicitly skipped
+in this local run. A fresh read of the staging perpetual worker still advertises
+wire versions 4 and 5 on the earlier b26a1d7 image; version 6 has not been deployed
+or accepted by these tests.

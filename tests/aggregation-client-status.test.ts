@@ -17,3 +17,13 @@ it('uses source status for aggregated history receipts while preserving native l
   send({type:'status',status:{state:'live',message:'Native source',lastUpdate:4000}});send({type:'patch',candles:[],nativeVersion:{stream:1,request:0}});expect(observed().lastUpdate).toBe(4000);send({type:'patch',candles:[]});expect(observed().lastUpdate).toBe(5000);
  }finally{client.dispose();}
 });
+it('enables time viewport commands only after explicit execution fixture selection and clears the selection on reset',()=>{
+ vi.stubGlobal('Worker',WorkerMock);vi.stubEnv('VITE_DATA_MODE','direct');const client=new FeedClient(true),worker=WorkerMock.current,series={venue:'binance',market:'perpetual',interval:'1m',aggregation:{version:1,kind:'time',period:2,unit:'second'}} as const;
+ try{client.subscribe('p',series,()=>{});client.subscribeFootprint('p',series,.1,()=>{});const demand=()=>{client.requestCandleViewport('p',1000,2000,[]);client.requestFootprintViewport('p',1000,2000);},count=()=>worker.messages.filter(c=>c.type==='candle-viewport'||c.type==='footprint-viewport').length;
+  demand();expect(count()).toBe(0);client.send({type:'execution-aggregation-fixture',response:{version:4}});demand();expect(count()).toBe(2);client.send({type:'fixture',rate:1});demand();expect(count()).toBe(2);
+ }finally{client.dispose();vi.unstubAllEnvs();}
+});
+it('does not let an execution fixture command enable direct-mode footprint history',()=>{
+ vi.stubGlobal('Worker',WorkerMock);vi.stubEnv('VITE_DATA_MODE','direct');const client=new FeedClient(),worker=WorkerMock.current;
+ try{client.subscribeFootprint('p',{venue:'binance',market:'perpetual',interval:'1m'},.1,()=>{});client.send({type:'execution-aggregation-fixture',response:{version:4}});client.requestFootprintViewport('p',1000,2000);expect(worker.messages.filter(c=>c.type==='footprint-viewport')).toEqual([]);}finally{client.dispose();vi.unstubAllEnvs();}
+});

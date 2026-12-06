@@ -109,6 +109,7 @@ export class FeedClient {
   private observedFeedNotifiedAt=new Map<string,number>();
   private observedFeedStatusListeners=new Set<(statuses:readonly MonitoredFeedStatus[])=>void>();
   private readonly fixtureMode:boolean;
+  private executionFixtureSelected=false;
   private watchListeners=new Set<(snapshot:WatchSnapshot|undefined,error?:string)=>void>();
   private watchSnapshot?:WatchSnapshot;private watchError?:string;private watchStarted=false;
   private watchRequests=new Map<number,{resolve:(value:unknown)=>void;reject:(error:Error)=>void;timer:ReturnType<typeof setTimeout>}>();
@@ -232,7 +233,7 @@ export class FeedClient {
     for(const listener of this.observedFeedStatusListeners){try{listener(snapshot);}catch(error){console.error('Feed status subscriber failed',error);}}
   }
   private removeObservedFeed(key:string){if(!this.observedFeedStatuses.delete(key))return;this.observedFeedNotifiedAt.delete(key);const snapshot=this.feedStatusSnapshot();for(const listener of this.observedFeedStatusListeners){try{listener(snapshot);}catch(error){console.error('Feed status subscriber failed',error);}}}
-  send(c:Command){if(feedDiagnosticsEnabled){this.protocolStats.commands++;this.protocolStats.commandTypes[c.type]=(this.protocolStats.commandTypes[c.type]??0)+1;}this.worker.postMessage(c);}
+  send(c:Command){if(c.type==='execution-aggregation-fixture')this.executionFixtureSelected=this.fixtureMode;else if(c.type==='fixture')this.executionFixtureSelected=false;if(feedDiagnosticsEnabled){this.protocolStats.commands++;this.protocolStats.commandTypes[c.type]=(this.protocolStats.commandTypes[c.type]??0)+1;}this.worker.postMessage(c);}
   protocolDiagnostics(){return {...this.protocolStats,commandTypes:{...this.protocolStats.commandTypes},eventTypes:{...this.protocolStats.eventTypes},subscriptions:{candles:this.listeners.size,cvd:this.cvdListeners.size,netPositioning:this.netPositioningListeners.size,rawOpenInterest:this.rawOpenInterestListeners.size,depth:this.depthListeners.size,footprint:this.footprintListeners.size}};}
   resetProtocolDiagnostics(){this.protocolStats={commands:0,events:0,commandTypes:{},eventTypes:{}};this.historyApply.footprintMs=0;this.historyApply.heatmapMs=0;this.historyApply.orderWallsMs=0;this.historyApply.footprintBatches=0;this.historyApply.heatmapBatches=0;this.historyApply.orderWallsBatches=0;}
   retry(id:string){const token=this.current.get(id);if(token)this.send({type:'retry',id:token});}
@@ -313,8 +314,8 @@ export class FeedClient {
   setExecutionPresentation(id:string,domain:string,window:import('../aggregation/execution-retention').ExecutionRetentionWindow|null){this.sendExecutionPresentation(this.current.get(id),domain,window);this.sendExecutionPresentation(this.currentFootprint.get(id),domain,window);}
   setTSizeExecutionPresentation(id:string,domain:string,window:import('../aggregation/execution-retention').ExecutionRetentionWindow|null){this.sendExecutionPresentation(this.currentTSize.get(id),domain,window);}
   retryExecutionHistory(id:string,domain:string,beforeFirstExecution:string){const token=this.current.get(id);if(token)this.send({type:'execution-history-retry',id:token,domain,beforeFirstExecution});}
-  requestCandleViewport(id:string,from:number,to:number,known:number[],beforeOrdinal?:number,beforeFirstExecution?:string){if(this.fixtureMode&&beforeOrdinal===undefined&&beforeFirstExecution===undefined)return;const token=this.current.get(id);if(token)this.send({type:'candle-viewport',id:token,from,to,known,...(beforeOrdinal!==undefined?{beforeOrdinal}:{}),...(beforeFirstExecution!==undefined?{beforeFirstExecution}:{})});}
-  requestFootprintViewport(id:string,from:number,to:number,analysis:FootprintAnalysisDemand={enabled:false,lookback:50},beforeOrdinal?:number,beforeFirstExecution?:string){if(import.meta.env.VITE_DATA_MODE!=='staging'&&beforeOrdinal===undefined&&beforeFirstExecution===undefined)return;const token=this.currentFootprint.get(id);if(token)this.send({type:'footprint-viewport',id:token,from,to,analysis,...(beforeOrdinal!==undefined?{beforeOrdinal}:{}),...(beforeFirstExecution!==undefined?{beforeFirstExecution}:{})});}
+  requestCandleViewport(id:string,from:number,to:number,known:number[],beforeOrdinal?:number,beforeFirstExecution?:string){if(this.fixtureMode&&!this.executionFixtureSelected&&beforeOrdinal===undefined&&beforeFirstExecution===undefined)return;const token=this.current.get(id);if(token)this.send({type:'candle-viewport',id:token,from,to,known,...(beforeOrdinal!==undefined?{beforeOrdinal}:{}),...(beforeFirstExecution!==undefined?{beforeFirstExecution}:{})});}
+  requestFootprintViewport(id:string,from:number,to:number,analysis:FootprintAnalysisDemand={enabled:false,lookback:50},beforeOrdinal?:number,beforeFirstExecution?:string){if(import.meta.env.VITE_DATA_MODE!=='staging'&&!this.executionFixtureSelected&&beforeOrdinal===undefined&&beforeFirstExecution===undefined)return;const token=this.currentFootprint.get(id);if(token)this.send({type:'footprint-viewport',id:token,from,to,analysis,...(beforeOrdinal!==undefined?{beforeOrdinal}:{}),...(beforeFirstExecution!==undefined?{beforeFirstExecution}:{})});}
   retryDepth(){this.send({type:'depth-retry'});}
   subscribeFootprint(id:string,series:Series,rowPrice:number,callback:(e:Event)=>void) {
     if(series.venue!=='binance'&&(series.venue!=='lighter'||!series.instrument))return ()=>{};

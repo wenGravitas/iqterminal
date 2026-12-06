@@ -1,4 +1,4 @@
-import {retainExecutionWindows,type ExecutionRetentionWindow} from '../aggregation/execution-retention';
+import {retainExecutionWindows,retainOrderedWindows,type OrderedRetentionWindow} from '../aggregation/execution-retention';
 import {executionInRange,executionRangeResponse,executionRangeBoundaries,type ExecutionRangeContext} from './execution-ranges';
 import type {CertifiedWireCandle,CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import {executionPosition} from '../aggregation/execution-key';
@@ -55,7 +55,7 @@ export class ExecutionFootprints {
  snapshot(){return [...this.bars.values()].sort((a,b)=>footprintPosition(a)-footprintPosition(b));}
  private remove(id:number|string){const old=this.bars.get(id);if(!old)return;if(isEventFootprint(old))this.ordinals.delete(footprintPosition(old));this.cells-=old.cells.length;this.utcDays-=old.aggregationUtcDays?.length??0;this.signatureBytes-=this.signatures.get(id)?.length??0;this.bars.delete(id);this.signatures.delete(id);this.pending.delete(id);}
  private evict(id:number|string){this.remove(id);if(!this.snapshotPending){this.removed.add(id);if(this.removed.size>EXECUTION_FOOTPRINT_LIMITS.bars){this.snapshotPending=true;this.removed.clear();}}}
- apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean,range?:ExecutionRangeContext,windows:readonly ExecutionRetentionWindow[]=[]){
+ apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean,range?:ExecutionRangeContext,windows:readonly OrderedRetentionWindow[]=[]){
   response=executionRangeResponse(response,range);
   if(this.domain===response.identity&&this.coordinateFormat!==undefined&&this.coordinateFormat!==response.version)throw Error('Execution footprint coordinate contract requires transition');
   this.revision=revision;
@@ -65,7 +65,7 @@ export class ExecutionFootprints {
   }
   if(this.domain!==response.identity){const replacing=this.domain!==undefined;this.bars.clear();this.removed.clear();this.ordinals.clear();this.signatures.clear();this.pending.clear();this.summaries.clear();this.cvd.clear();this.summaryDirty=true;this.cells=0;this.utcDays=0;this.signatureBytes=0;this.trimmed=0;this.retentionLimited=false;if(replacing){this.generation=this.nextGeneration();this.inFlight=undefined;}this.snapshotPending=true;}
   this.domain=response.identity;this.coordinateFormat=response.version;
-  this.cvd.reconcile(response);
+  this.cvd.reconcile(response,windows);
   if(range){const suspended=new Set(range.catalogue.suspendedFormingIds);for(const [id,b]of this.bars)if(!b.aggregationClosed&&suspended.has(b.aggregationId!)){this.remove(id);this.summaries.delete(id);this.cvd.remove(b.aggregationId!);this.summaryDirty=true;this.snapshotPending=true;}}
 
   if(live&&response.state==='ready'&&response.mode==='snapshot'){
@@ -82,11 +82,11 @@ export class ExecutionFootprints {
    const bar=executionFootprint(input,response,revision());bar.gapBefore=old?.gapBefore??false;if(response.aggregation.kind==='trend-reversal'){bar.aggregationOrdinal=executionCanonicalOrdinal(input.ordinal,old?.aggregationOrdinal);bar.aggregationOrigin??=old?.aggregationOrigin;}this.remove(id);this.bars.set(id,bar);if(isEventFootprint(bar))this.ordinals.set(footprintPosition(bar),bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
   }
   const ordered=this.snapshot();let index=0;
-  if(response.version===5){
-   const retained=retainExecutionWindows(ordered,b=>b.aggregationOrderKey!,windows,EXECUTION_FOOTPRINT_LIMITS.bars,{limits:[EXECUTION_FOOTPRINT_LIMITS.cells,EXECUTION_FOOTPRINT_LIMITS.utcDays,EXECUTION_FOOTPRINT_LIMITS.signatureBytes],cost:b=>[b.cells.length,b.aggregationUtcDays?.length??0,this.signatures.get(footprintIdentity(b))?.length??0]});
+  if(response.version===5||response.aggregation.kind==='time'){
+   const retained=(response.version===5?retainExecutionWindows:retainOrderedWindows)(ordered,b=>response.version===5?b.aggregationOrderKey!:b.time*1000,windows,EXECUTION_FOOTPRINT_LIMITS.bars,{limits:[EXECUTION_FOOTPRINT_LIMITS.cells,EXECUTION_FOOTPRINT_LIMITS.utcDays,EXECUTION_FOOTPRINT_LIMITS.signatureBytes],cost:b=>[b.cells.length,b.aggregationUtcDays?.length??0,this.signatures.get(footprintIdentity(b))?.length??0]});
    this.retentionLimited ||=retained.capacityLimited;const keep=new Set(retained.rows.map(footprintIdentity));for(const bar of ordered)if(!keep.has(footprintIdentity(bar))){this.evict(footprintIdentity(bar));this.trimmed++;}
   }else while(this.bars.size>EXECUTION_FOOTPRINT_LIMITS.bars||this.cells>EXECUTION_FOOTPRINT_LIMITS.cells||this.utcDays>EXECUTION_FOOTPRINT_LIMITS.utcDays||this.signatureBytes>EXECUTION_FOOTPRINT_LIMITS.signatureBytes){this.evict(footprintIdentity(ordered[index++]!));this.trimmed++;}
-  if(this.summaries.size>512){const ordered=[...this.summaries.values()].sort((a,b)=>(a.aggregation?.orderKey??a.aggregation?.ordinal??a.time)-(b.aggregation?.orderKey??b.aggregation?.ordinal??b.time)),keep=new Set((response.version===5?retainExecutionWindows(ordered,s=>s.aggregation!.orderKey!,windows,512).rows:ordered.slice(-512)).map(s=>s.aggregation?.id??s.time));for(const id of this.summaries.keys())if(!keep.has(id))this.summaries.delete(id);this.summaryDirty=true;}
+  if(this.summaries.size>512){const ordered=[...this.summaries.values()].sort((a,b)=>(a.aggregation?.orderKey??a.aggregation?.ordinal??a.time)-(b.aggregation?.orderKey??b.aggregation?.ordinal??b.time)),keep=new Set((response.version===5?retainExecutionWindows(ordered,s=>s.aggregation!.orderKey!,windows,512).rows:response.aggregation.kind==='time'?retainOrderedWindows(ordered,s=>s.time*1000,windows,512).rows:ordered.slice(-512)).map(s=>s.aggregation?.id??s.time));for(const id of this.summaries.keys())if(!keep.has(id))this.summaries.delete(id);this.summaryDirty=true;}
   if(range){const bars=executionRangeBoundaries(range.catalogue,[...this.bars.values()].map(b=>b.aggregationOrderKey!)),summaries=executionRangeBoundaries(range.catalogue,[...this.summaries.values()].map(s=>s.aggregation!.orderKey!));for(const [id,bar]of this.bars){const gapBefore=bars.has(bar.aggregationOrderKey!);if(bar.gapBefore!==gapBefore){this.bars.set(id,{...bar,gapBefore,revision:revision()});this.pending.add(id);}}for(const [id,summary]of this.summaries){const gapBefore=summaries.has(summary.aggregation!.orderKey!);if(summary.gapBefore!==gapBefore){this.summaries.set(id,{...summary,gapBefore,revision:revision()});this.summaryDirty=true;}}}
   for(const [id,bar]of this.bars){const value=this.cvd.value(bar.aggregationId!),base=value&&Number.isFinite(Number(value.base))?Number(value.base):undefined,quote=value&&Number.isFinite(Number(value.quote))?Number(value.quote):undefined;
    if(bar.aggregationCumulativeDelta!==base||bar.aggregationCumulativeQuoteDelta!==quote||bar.aggregationCvdAnchorMs!==(value?this.cvd.anchor:undefined)){this.bars.set(id,{...bar,revision:revision(),aggregationCumulativeDelta:base,aggregationCumulativeQuoteDelta:quote,aggregationCvdAnchorMs:value?this.cvd.anchor:undefined});this.pending.add(id);}

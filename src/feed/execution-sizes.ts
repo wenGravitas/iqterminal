@@ -1,4 +1,4 @@
-import {retainExecutionWindows,type ExecutionRetentionWindow} from '../aggregation/execution-retention';
+import {retainExecutionWindows,retainOrderedWindows,type OrderedRetentionWindow} from '../aggregation/execution-retention';
 import {executionKeyInRange,executionRangeResponse,type ExecutionRangeContext} from './execution-ranges';
 import type {CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import {executionPosition} from '../aggregation/execution-key';
@@ -25,7 +25,7 @@ export class ExecutionSizes {
   this.info={instrument,boundaries:[...boundaries],state:'loading',message:'Loading execution trade sizes',semantics:source.semantics,coverage:{from:0,to:0,gaps:[],kind:'recorded'},loadingPages:1,loadedPages:0};
  }
  get size(){return this.bars.size;}
- apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean,range?:ExecutionRangeContext,windows:readonly ExecutionRetentionWindow[]=[]){
+ apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean,range?:ExecutionRangeContext,windows:readonly OrderedRetentionWindow[]=[]){
   response=executionRangeResponse(response,range);
   const reset=this.domain!==response.identity;if(!reset&&this.coordinateFormat!==undefined&&this.coordinateFormat!==response.version)throw Error('Trade Size coordinate contract requires transition');this.coordinateFormat=response.version;
   if(!reset&&response.aggregation.kind==='trend-reversal'){
@@ -44,7 +44,7 @@ export class ExecutionSizes {
    const signature=JSON.stringify([bar.lastExecution,bar.closed,bar.tradeSizes,bar.ordinal,response.version===5?response.origin.firstExecution:null,'originOrdinal' in bar?bar.originOrdinal:null]);if(this.signatures.get(bar.id)===signature)continue;
    this.bars.set(bar.id,{id:bar.id,openTimeMs:bar.openTimeMs,closeTimeMs:bar.closeTimeMs,...(response.version===5?{orderKey:executionPosition(bar.firstExecution),...(response.origin.firstExecution===null?(old?.origin?{origin:old.origin}:{}):{origin:{firstExecution:response.origin.firstExecution,ordinal:'originOrdinal' in bar?bar.originOrdinal:bar.ordinal}}),...(executionCanonicalOrdinal(bar.ordinal,old?.ordinal)===undefined?{}:{ordinal:executionCanonicalOrdinal(bar.ordinal,old?.ordinal)})}:response.aggregation.kind==='trend-reversal'?{ordinal:bar.ordinal}:bar.bucketEndMs!==null?{endTimeMs:bar.bucketEndMs}:{}),closed:bar.closed,lastExecution:bar.lastExecution,cells:bar.tradeSizes.cells.map(cell=>({...cell})),revision:revision()});this.signatures.set(bar.id,signature);this.dirty.add(bar.id);
   }
-  const ordered=this.snapshot(),retained=response.version===5?retainExecutionWindows(ordered,b=>b.orderKey!,windows,512):{rows:ordered.slice(-512),capacityLimited:false};this.retentionLimited ||=retained.capacityLimited;if(retained.rows.length<ordered.length){const keep=new Set(retained.rows.map(b=>b.id));for(const bar of ordered)if(!keep.has(bar.id)){this.bars.delete(bar.id);this.signatures.delete(bar.id);this.dirty.delete(bar.id);if(!this.snapshotPending){this.removed.add(bar.id);if(this.removed.size>512){this.snapshotPending=true;this.removed.clear();}}}}
+  const ordered=this.snapshot(),retained=response.version===5?retainExecutionWindows(ordered,b=>b.orderKey!,windows,512):response.aggregation.kind==='time'?retainOrderedWindows(ordered,b=>b.openTimeMs,windows,512):{rows:ordered.slice(-512),capacityLimited:false};this.retentionLimited ||=retained.capacityLimited;if(retained.rows.length<ordered.length){const keep=new Set(retained.rows.map(b=>b.id));for(const bar of ordered)if(!keep.has(bar.id)){this.bars.delete(bar.id);this.signatures.delete(bar.id);this.dirty.delete(bar.id);if(!this.snapshotPending){this.removed.add(bar.id);if(this.removed.size>512){this.snapshotPending=true;this.removed.clear();}}}}
   const origin=response.version===5?response.origin.from:response.anchorFrom;
   const through=response.state==='ready'&&!range?response.coverage.sourceThrough:response.coverage.observedThrough;
   if(through>origin){const ranges=[...this.ranges,{from:origin,to:through}].sort((a,b)=>a.from-b.from),merged:Array<{from:number;to:number}>=[];for(const range of ranges){const prior=merged.at(-1);if(prior&&prior.to>=range.from)prior.to=Math.max(prior.to,range.to);else merged.push({...range});}this.ranges=merged.slice(-64);}

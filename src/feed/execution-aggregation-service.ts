@@ -1,6 +1,6 @@
 import {CANONICAL_HISTORY_ORIGIN} from '../aggregation/range-wire';
 import {executionPosition} from '../aggregation/execution-key';
-import {retainExecutionWindows,validExecutionRetentionWindow,type ExecutionRetentionWindow} from '../aggregation/execution-retention';
+import {retainExecutionWindows,retainOrderedWindows,validExecutionRetentionWindow,type OrderedRetentionWindow} from '../aggregation/execution-retention';
 import {ExecutionRanges,executionInRange,executionRangeResponse,type ExecutionRangeContext} from './execution-ranges';
 import {decodeRangeAggregation} from '../aggregation/range-wire-validation';
 import type {RangeAggregationAfter} from '../aggregation/range-wire';
@@ -24,7 +24,7 @@ import {Reconciler} from './reconcile';
 import {ExecutionFootprints,executionVersionOlder,executionCursor,executionCanonicalOrdinal} from './execution-footprints';
 interface Window {retry?:boolean;failures?:number;retryAt?:number;originId?:string;from:number;to:number;beforeOrdinal?:number;beforeFirstExecution?:string;historyDomain?:string;epoch?:string;after?:AggregationAfter|CertifiedAggregationAfter|RangeAggregationAfter;revision:number;done?:boolean}
 function isRangeAfter(value:Window['after']):value is RangeAggregationAfter{return value!==undefined&&'scope' in value;}
-interface Group {presentation:Map<string,ExecutionRetentionWindow>;pages:Map<string,ExecutionRetentionWindow>;capacityLimited:boolean;ranges?:ExecutionRanges;wireVersion:4|5|6;key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;tickSize:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;earliestOrdinal?:number;earliestExecution?:string;live:Window;views:Map<string,Window>;historyDemands:Map<string,Extract<Command,{type:'candle-viewport'|'footprint-viewport'|'trade-size-viewport'|'session-vwap-viewport'}>>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
+interface Group {presentation:Map<string,OrderedRetentionWindow>;pages:Map<string,OrderedRetentionWindow>;capacityLimited:boolean;ranges?:ExecutionRanges;wireVersion:4|5|6;key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;tickSize:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;earliestOrdinal?:number;earliestExecution?:string;live:Window;views:Map<string,Window>;historyDemands:Map<string,Extract<Command,{type:'candle-viewport'|'footprint-viewport'|'trade-size-viewport'|'session-vwap-viewport'}>>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
 type Subscription=Extract<Command,{type:'subscribe'|'footprint-subscribe'|'trade-size-subscribe'|'session-vwap-subscribe'}>;
 export interface ExecutionAggregationPort {emit:(event:Event)=>void;enabled:(series:Series)=>boolean;rangesEnabled?:(series:Series)=>boolean;certifiedEnabled?:(series:Series)=>boolean;tickSize?:(series:Series)=>string|undefined;request?:typeof fetch;scheduler?:HistoryScheduler;now?:()=>number}
 /** One worker-owned subscription per canonical aggregation. Uses the incumbent
@@ -111,7 +111,10 @@ export class ExecutionAggregationService {
    }
    if(!Number.isFinite(command.from)||!Number.isFinite(command.to)||command.from<0||command.to<=command.from)return true;
    const from=Math.max(1,timeBucket(group.spec,Math.floor(group.detail==='session-vwap'?Math.floor(command.from/86400000)*86400000:command.from)).from),to=Math.min(timeBucket(group.spec,Math.ceil(command.to)-1).to,this.now()+5000),old=group.views.get(command.id);
-   if(from>=to||from===old?.from&&to===old.to||from>=group.live.from)return true;
+   if(from>=to)return true;
+   const window={from,to,focus:Math.floor(from+(to-from)/2)};if(JSON.stringify(group.presentation.get(command.id))!==JSON.stringify(window)){group.capacityLimited=false;group.footprints?.clearCapacityLimit();group.sizes?.clearCapacityLimit();}group.presentation.set(command.id,window);
+   if(from>=group.live.from){group.pages.delete(command.id);group.historyDemands.delete(command.id);group.views.delete(command.id);if(old&&group.active===old&&![...group.views.values()].includes(old))group.abort?.abort();return true;}
+   if(from===old?.from&&to===old.to)return true;
    const shared=[...group.views.values()].find(view=>view.from===from&&view.to===to);group.views.set(command.id,shared??{from,to,revision:(old?.revision??0)+1});
    if(old&&group.active===old&&![...group.views.values()].includes(old))group.abort?.abort();this.schedule(group,0);return true;
   }
@@ -179,6 +182,7 @@ export class ExecutionAggregationService {
   group.identity=response.identity;
   for(const candle of response.candles){if(candle.ordinal!==undefined)group.earliestOrdinal=Math.min(group.earliestOrdinal??candle.ordinal,candle.ordinal);if(!group.earliestExecution||executionCursor(candle.firstExecution)<executionCursor(group.earliestExecution))group.earliestExecution=candle.firstExecution;}
   if(!live&&response.version===5&&response.candles.length){const keys=response.candles.map(c=>executionPosition(c.firstExecution)),window={from:Math.min(...keys),to:Math.max(...keys),focus:Math.max(...keys)};for(const [id,view]of group.views)if(view===group.active)group.pages.set(id,window);}
+  if(!live&&response.aggregation.kind==='time'&&response.candles.length){const keys=response.candles.map(c=>c.openTimeMs),from=Math.min(...keys),to=Math.max(...keys);for(const [id,view]of group.views)if(view===group.active)group.pages.set(id,{from,to,focus:Math.floor(from+(to-from)/2)});}
   const windows=[...group.presentation.values(),...group.pages.values()];
   if(group.vwap){if(response.version===5)throw new HistoryResponseFailure('invalid',false);try{group.vwap.apply(response,()=>++group.revision,live);}catch{throw new HistoryResponseFailure('invalid',false);}}else if(group.sizes){try{group.sizes.apply(response,()=>++group.revision,live,range,windows);}catch{throw new HistoryResponseFailure('invalid',false);}}else if(group.footprints){try{group.footprints.apply(response,()=>++group.revision,live,range,windows);}catch{throw new HistoryResponseFailure('invalid',false);}}else{
   const rows:Candle[]=[];let removed=false;if(!reset)for(const bar of response.candles)executionCanonicalOrdinal(bar.ordinal,group.data.bars.get(group.spec.kind==='time'?bar.openTimeMs:bar.id)?.aggregationOrdinal);
@@ -191,7 +195,7 @@ export class ExecutionAggregationService {
    if(group.signatures.get(id)===signature)continue;
    group.signatures.set(id,signature);const candle=this.candle(group,bar,response);if(response.aggregation.kind==='trend-reversal'){candle.aggregationOrdinal=executionCanonicalOrdinal(bar.ordinal,old?.aggregationOrdinal);candle.aggregationOrigin??=old?.aggregationOrigin;}rows.push(candle);
   }
-  const changed=group.data.merge(rows,response.version===5?all=>{const retained=retainExecutionWindows(all,c=>c.aggregationOrderKey!,windows,5000);group.capacityLimited ||=retained.capacityLimited;return retained.rows;}:undefined);for(const id of group.signatures.keys())if(!group.data.bars.has(id))group.signatures.delete(id);
+  const changed=group.data.merge(rows,response.version===5?all=>{const retained=retainExecutionWindows(all,c=>c.aggregationOrderKey!,windows,5000);group.capacityLimited ||=retained.capacityLimited;return retained.rows;}:response.aggregation.kind==='time'?all=>{const retained=retainOrderedWindows(all,c=>c.t,windows,5000);group.capacityLimited ||=retained.capacityLimited;return retained.rows;}:undefined);for(const id of group.signatures.keys())if(!group.data.bars.has(id))group.signatures.delete(id);
   this.metrics.candleUpdates+=changed.length;
   if(reset||removed||response.mode==='snapshot'){this.metrics.snapshots++;this.port.emit({type:'snapshot',key:group.key,ids:[...group.ids],candles:group.data.snapshot(),aggregationDomain:response.identity,aggregationPosition:response.version===5?'execution':'ordinal'});}
   else if(changed.length||group.data.evictedIds.length){this.metrics.patches++;this.port.emit({type:'patch',key:group.key,ids:[...group.ids],candles:changed,...(group.data.evictedIds.length?{removedIds:group.data.evictedIds}:{}),aggregationDomain:response.identity,aggregationPosition:response.version===5?'execution':'ordinal'});}

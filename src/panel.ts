@@ -1105,6 +1105,7 @@ export class CandlePanel implements IContentRenderer {
       if(supportsNativeFootprint(this.selection))this.syncPaneLoadingStates();
       const view=this.pendingHistoryView??{from,to};
       if(this.requestExecutionHistory())return;
+      this.requestNativeCandleViewport(view.from,view.to);
       this.feed.requestFootprintViewport(this.params.api.id,view.from,view.to,this.pendingHistoryView?{...analysis,candidateFrom:view.from}:analysis);
       if(this.selection.type!=='footprint'||!this.footprintHasInitialView||this.pendingHistoryView)return;
       const next=validHistoryViewport({from:Math.round(from/1000)*1000,to:Math.round(to/1000)*1000});
@@ -5456,7 +5457,7 @@ export class CandlePanel implements IContentRenderer {
 
   private requestNativeCandleViewport(from?:number,to?:number){
     if(this.requestExecutionHistory())return;
-    if((this.selection.type!=='candle'&&!supportsNativeFootprint(this.selection))||!this.engine)return;
+    if((this.selection.type!=='candle'&&!supportsNativeFootprint(this.selection)&&!this.executionRenderedDomain)||!this.engine)return;
     const saved=this.pendingHistoryView,visible=from===undefined||to===undefined?this.engine.visibleTimeRange():undefined;
     const rawFrom=saved?.from??from??(visible?visible.from*1000:NaN),rawTo=saved?.to??to??(visible?visible.to*1000:NaN);
     if(!Number.isFinite(rawFrom)||!Number.isFinite(rawTo)||rawFrom>=rawTo)return;

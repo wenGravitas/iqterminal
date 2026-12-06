@@ -1,3 +1,4 @@
+import {retainOrderedWindows,type OrderedRetentionWindow} from '../aggregation/execution-retention';
 import type {CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import {Decimal} from 'decimal.js';
 import type {ExecutionAggregationResponse} from '../aggregation/wire';
@@ -14,7 +15,7 @@ export class ExecutionCvd {
  private offsets=new Map<number,Value>();private slots=new Map<string,Slot>();private start?:number;
  get anchor(){return this.start;}
  clear(){this.offsets.clear();this.slots.clear();this.start=undefined;}
- reconcile(response:ExecutionAggregationResponse|CertifiedAggregationResponse){
+ reconcile(response:ExecutionAggregationResponse|CertifiedAggregationResponse,windows:readonly OrderedRetentionWindow[]=[]){
   if(response.version===5&&response.prefix.cvd!=='available'){
    // Unknown prefix metadata belongs to these observations, not every retained
    // origin. Preserve known closed/unchanged endpoints; invalidate only a value
@@ -42,7 +43,7 @@ export class ExecutionCvd {
    this.slots.set(bar.id,{id:bar.id,execution:bar.lastExecution,closed:bar.closed,anchor,position,base:bar.cumulativeDelta,quote:bar.cumulativeQuoteDelta});
   }
   while(this.offsets.size>EXECUTION_CVD_LIMITS.anchors){const key=[...this.offsets.keys()].find(key=>key!==this.start)!;this.offsets.delete(key);}
-  if(this.slots.size>EXECUTION_CVD_LIMITS.slots){const oldest=[...this.slots.values()].sort((a,b)=>a.position-b.position);for(const slot of oldest.slice(0,this.slots.size-EXECUTION_CVD_LIMITS.slots))this.slots.delete(slot.id);}
+  if(this.slots.size>EXECUTION_CVD_LIMITS.slots){const ordered=[...this.slots.values()].sort((a,b)=>a.position-b.position),keep=new Set(retainOrderedWindows(ordered,slot=>slot.position,windows,EXECUTION_CVD_LIMITS.slots).rows.map(slot=>slot.id));for(const slot of ordered)if(!keep.has(slot.id))this.slots.delete(slot.id);}
  }
  value(id:string):Readonly<Value>|undefined {
   const slot=this.slots.get(id),offset=slot&&this.offsets.get(slot.anchor);if(!slot||!offset)return;
