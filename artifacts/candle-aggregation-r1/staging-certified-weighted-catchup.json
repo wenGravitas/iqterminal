@@ -1,0 +1,67 @@
+{
+  "evidence": "Staging observations during stricter live catch-up failure; different idle backlog from baseline, not a controlled comparison",
+  "revision": "b26a1d77416ff6e9504d37b7af94c0b3f5698e26",
+  "samples": [
+    {
+      "at": 1796561192333,
+      "source": {
+        "id": 3601871466,
+        "timeMs": 1796561191603
+      },
+      "cursor": "3601612900",
+      "time": 1796560583543,
+      "pages": 116,
+      "records": 228537
+    },
+    {
+      "at": 1796561202346,
+      "source": {
+        "id": 3601874930,
+        "timeMs": 1796561201291
+      },
+      "cursor": "3601636900",
+      "time": 1796560653362,
+      "pages": 128,
+      "records": 252537
+    },
+    {
+      "at": 1796561212369,
+      "source": {
+        "id": 3601877492,
+        "timeMs": 1796561211451
+      },
+      "cursor": "3601664900",
+      "time": 1796560731234,
+      "pages": 142,
+      "records": 280537
+    },
+    {
+      "at": 1796561222380,
+      "source": {
+        "id": 3601879433,
+        "timeMs": 1796561221428
+      },
+      "cursor": "3601688900",
+      "time": 1796560809021,
+      "pages": 154,
+      "records": 304537
+    },
+    {
+      "at": 1796561232388,
+      "source": {
+        "id": 3601882385,
+        "timeMs": 1796561231698
+      },
+      "cursor": "3601718900",
+      "time": 1796560848236,
+      "pages": 169,
+      "records": 334537
+    }
+  ],
+  "seconds": 40.055,
+  "replayRecordsPerSecond": 2646.3612532767447,
+  "sourceIdAdvancePerSecond": 272.6001747597054,
+  "browserGatePassed": false,
+  "firstBrowserLagMs": 658098,
+  "lastBrowserLagMs": 164071
+}

@@ -853,3 +853,26 @@ resuming an old cached suffix does not yet meet prompt live-display expectations
 The stronger test remains as a failing staging acceptance gate; idle-resume
 latency must be addressed rather than hidden by weakening it. These observations
 are not a controlled latency benchmark, cross-venue result or complete R1 acceptance.
+
+Catch-up revision `b26a1d77416ff6e9504d37b7af94c0b3f5698e26` is now deployed
+to both staging footprint workers. Archive SHA-256:
+`3734840cd1277fdb8478445862b3a8faef90d204552f7e7fefa5b6adbee002ba`.
+The collector identities and 48 other containers remained unchanged; the existing
+certified source identity, first execution and financial cursor survived restart.
+See frontend `staging-certified-catchup-deployment.json` for the deployment receipt.
+
+The unchanged 90-second browser live-status gate failed again, with no browser
+errors: lag fell from 658,098 ms to 164,071 ms across 86 observations. The saved
+suffix was roughly nine minutes behind before this rollout, a larger backlog than
+the baseline. During a separate 40.055-second observation, replay processed about
+2,646 records/s while the source ID advanced about 273/s. This supports improved
+throughput, not a controlled performance comparison or passing live acceptance.
+The baseline failure is retained as `staging-certified-catchup-failure-baseline.json`;
+the new failure and samples are `staging-certified-catchup-failure.json` and
+`staging-certified-weighted-catchup.json` in frontend aggregation artifacts.
+
+Forward replay alone cannot bound time to live after arbitrary idle periods.
+The remaining fix needs bounded recent certification alongside retained history,
+with explicit pending historical ranges and validated reconciliation. It must
+preserve execution identities and exact statistics and must not discard the gap,
+relabel incomplete history or relax the browser gate. This remains R1 work.
