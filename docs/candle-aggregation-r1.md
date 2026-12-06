@@ -1,6 +1,19 @@
 # Candle aggregation R1: implementation status and contracts
 
-Status: native-compatible custom time candles, presets, persistence, indicator compatibility gates and aggregation-aware visibility are integrated. Seconds and TRev become selectable when the worker confirms an enabled authoritative execution source; the selector does not infer availability from venue names. The opt-in server route, tick-bound warm cache, worker candle/profile transport and stable event-column renderer have explicit Binance BTC fixture coverage. The requested end-to-end R1 is **not complete**: deployed source activation, cross-chart synchronization acceptance, historical checkpoint pagination, other venue execution sources, the remaining indicator adapters and staging/performance acceptance remain outstanding. No staging aggregation deployment is claimed.
+Status: **R1 remains incomplete.** The shared specification, selector and preset
+persistence, native-compatible custom time composition, execution-backed candles
+and footprints, stable event renderer domain, drawings, Totals, Trade Size and
+Daily VWAP adapters, and ordinal segment pagination are implemented. Both staging
+footprint workers run backend `5c88de9`; actual Binance BTC perpetual executions
+and a local ARM64 development client have bounded acceptance evidence below.
+This does not establish a deployed frontend release or full R1 acceptance.
+
+Outstanding work includes fast first-ever TRev initialization, the remaining
+indicator adapters, additional venue execution sources, synchronization and full
+historical/live replay acceptance, and the requested cross-venue performance
+matrix. Later sections record incremental evidence chronologically: older
+statements about missing deployment, transport or pagination describe their
+original increment and are superseded by the deployed sections at the end.
 
 ## Repository investigation
 
@@ -121,11 +134,11 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Trade Bubbles | Actual execution timestamps/prices | Independent execution clock retained |
 | Footprint, per-candle profiles, POC/value area/imbalances | Ordered trades assigned to candles | Shared execution transport and renderer integrated; bounded source availability remains explicit |
 | Footprint Totals and delta flips | Candle execution statistics; UTC extrema retain sessions | Integrated for execution-backed time/event profiles; anchored CVD, calendar/candle adjacency and observed UTC day parts |
-| Trade Size | Trade classification projected onto candle windows | Projection adapter pending; blocked |
+| Trade Size | Trade classification projected onto candle windows | Execution-backed time/event projection integrated; source availability remains explicit |
 | Multi-Venue CVD | Signed executions with actual session/reset times | Projection adapter pending; blocked |
 | Open Interest | Timestamped observed levels | Target ending-time adapter pending; blocked |
 | Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Projection adapter pending; blocked; legacy records migrate normally |
-| Daily VWAP | Session-based candle-volume price proxy | Independent session source needed when candles cross UTC boundaries; blocked |
+| Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
 | Effort–Result | Execution windows and time-based outcomes | Window adapter pending; blocked |
 | Market Conditions | Candle-count metrics plus duration/annualized volatility | Time context/continuity adapter pending; blocked |
 | Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Rendering projection adapter pending; blocked |
@@ -626,3 +639,19 @@ checkpoint. Repeated older reads took 95–176 ms and added zero source pages or
 records. This is a single-window backend measurement, not an independent raw-trade
 audit, restart test, deployed browser test or TRev performance acceptance. See
 `artifacts/candle-aggregation-r1/staging-segment-pagination.json`.
+
+## Internal TRev convergence investigation
+
+Backend `c88a437` adds a bounded conservative boundary checker, not yet used by
+production initialization. All 81 backend aggregation tests pass, including
+12,288 short paths against independent starting states and 100 historical
+prefixes against the production reducer. Typechecking passes. Certificates bind
+a known first execution, open and direction; they do not establish earlier
+ordinal, CVD or session VWAP state.
+
+A genuine, explicitly truncated 2,000-trade sample spanning 33.776 seconds
+certified boundaries for the four smallest seeded presets, but not the remaining
+five. See `artifacts/candle-aggregation-r1/trev-convergence-sample.json`. This is an
+offline boundary probe, not complete-history financial reconciliation or a
+production cold-load benchmark. Canonical replay remains authoritative until the
+positioning and cumulative-statistics contracts are integrated and validated.

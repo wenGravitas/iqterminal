@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "evidence": "Offline probe over genuine canonical sample; not production initialization or financial reconciliation",
+  "source": "binance:perpetual:BTCUSDT",
+  "sampleRows": 2000,
+  "sampleRowsSha256": "266caa48279596e6920585c4eaf1d8711fbad67bdb9ddb77449103bec7c2e6c9",
+  "samplePotentiallyTruncated": true,
+  "sampleQueryMs": 29.520511999999997,
+  "observedFromMs": 1796552951003,
+  "observedThroughMs": 1796552984779,
+  "results": [
+    {
+      "continuationTicks": "12",
+      "reversalTicks": "8",
+      "effectiveContinuation": "1.2",
+      "effectiveReversal": "0.8",
+      "firstCertificate": {
+        "firstExecution": "3600887226",
+        "direction": 1,
+        "open": "44803.8"
+      },
+      "firstCertificateIndex": 273,
+      "probeMs": 45.360455
+    },
+    {
+      "continuationTicks": "21",
+      "reversalTicks": "14",
+      "effectiveContinuation": "2.1",
+      "effectiveReversal": "1.4",
+      "firstCertificate": {
+        "firstExecution": "3600887233",
+        "direction": -1,
+        "open": "44803.1"
+      },
+      "firstCertificateIndex": 280,
+      "probeMs": 65.95056199999999
+    },
+    {
+      "continuationTicks": "32",
+      "reversalTicks": "19",
+      "effectiveContinuation": "3.2",
+      "effectiveReversal": "1.9",
+      "firstCertificate": {
+        "firstExecution": "3600888070",
+        "direction": 1,
+        "open": "44816.2"
+      },
+      "firstCertificateIndex": 1117,
+      "probeMs": 54.434438
+    },
+    {
+      "continuationTicks": "50",
+      "reversalTicks": "29",
+      "effectiveContinuation": "5",
+      "effectiveReversal": "2.9",
+      "firstCertificate": {
+        "firstExecution": "3600888070",
+        "direction": 1,
+        "open": "44816.2"
+      },
+      "firstCertificateIndex": 1117,
+      "probeMs": 81.82802400000003
+    },
+    {
+      "continuationTicks": "70",
+      "reversalTicks": "42",
+      "effectiveContinuation": "7",
+      "effectiveReversal": "4.2",
+      "firstCertificate": null,
+      "firstCertificateIndex": -1,
+      "probeMs": 97.54924000000005
+    },
+    {
+      "continuationTicks": "100",
+      "reversalTicks": "60",
+      "effectiveContinuation": "10",
+      "effectiveReversal": "6",
+      "firstCertificate": null,
+      "firstCertificateIndex": -1,
+      "probeMs": 218.1998420000001
+    },
+    {
+      "continuationTicks": "150",
+      "reversalTicks": "90",
+      "effectiveContinuation": "15",
+      "effectiveReversal": "9",
+      "firstCertificate": null,
+      "firstCertificateIndex": -1,
+      "probeMs": 489.86368300000004
+    },
+    {
+      "continuationTicks": "250",
+      "reversalTicks": "150",
+      "effectiveContinuation": "25",
+      "effectiveReversal": "15",
+      "firstCertificate": null,
+      "firstCertificateIndex": -1,
+      "probeMs": 884.1085309999999
+    },
+    {
+      "continuationTicks": "400",
+      "reversalTicks": "250",
+      "effectiveContinuation": "40",
+      "effectiveReversal": "25",
+      "firstCertificate": null,
+      "firstCertificateIndex": -1,
+      "probeMs": 935.78046
+    }
+  ],
+  "limitations": [
+    "Finite suffix may not converge",
+    "No earlier ordinal or cumulative statistics established",
+    "No historical source completeness or full cold-load benchmark established",
+    "Local probe timings are diagnostic; CPU contention was not controlled"
+  ]
+}
