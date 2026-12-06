@@ -1120,6 +1120,7 @@ export class OpenAlgoCandleChart {
     const indexSeries = this.footprintIndexSeries;
     if (this.disposed || !this.footprint || (this.mode !== 'footprint' && !this.footprintTotalsPanes.size)) return;
     if (!bars.length && this.pendingView && this.mode === 'footprint' && !this.footprintTotalsPanes.size) return;
+    bars=this.projectExecutionFootprints(bars);
     if (this.mode !== 'footprint' || !indexSeries || this.nativeFootprintCandles) {
       this.footprintBars = bars.slice(-MAX_BARS).sort((a, b) => a.time - b.time);
       this.footprintSliceKey = '';
@@ -1141,9 +1142,11 @@ export class OpenAlgoCandleChart {
     this.enqueueFootprintRefresh();
   }
 
-  applyFootprintPatch(patches: FootprintBar[], retentionStart?: number | null) {
+  applyFootprintPatch(patches: FootprintBar[], retentionStart?: number | null,retentionOrdinal?:number) {
     const indexSeries = this.footprintIndexSeries;
     if (this.disposed || !patches.length || (this.mode !== 'footprint' && !this.footprintTotalsPanes.size)) return;
+    patches=this.projectExecutionFootprints(patches);
+    if(this.candleDomain.kind==='event')retentionStart=retentionOrdinal!==undefined?retentionOrdinal+1:retentionStart===null?null:undefined;
     const useSeries = this.mode === 'footprint' && indexSeries !== null && !this.nativeFootprintCandles;
     const view=useSeries?this.captureView():null;let remapped=false;
     let trimmed = false;
@@ -1298,7 +1301,13 @@ export class OpenAlgoCandleChart {
 
   latestCandle() {return this.latestBar&&this.candleDomain.kind==='event'?this.barAtAxisCoordinate(this.latestBar.time):this.latestBar;}
   barAtAxisCoordinate(coordinate:number):Bar|null {const candle=this.candleDomain.at(coordinate);return candle?toBar(candle):null;}
-  setExecutionCandleDomain(identity:string){if(identity===this.executionDomain)return false;const changed=Boolean(this.executionDomain);this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed)this.pendingView=null;return changed;}
+  setExecutionCandleDomain(identity:string){if(identity===this.executionDomain)return false;const changed=Boolean(this.executionDomain);this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed){this.pendingView=null;this.candleDomain.clear();}return changed;}
+  /** Only renderer-owned copies carry private event coordinates in `time`. */
+  private projectExecutionFootprints(bars:readonly FootprintBar[]):FootprintBar[]{
+    if(this.candleDomain.kind!=='event')return [...bars];
+    this.candleDomain.patch(bars.map(bar=>({t:bar.aggregationOpenMs??bar.time*1000,o:bar.open,h:bar.high,l:bar.low,c:bar.close,v:bar.cells.reduce((sum,cell)=>sum+cell.bidVol+cell.askVol,0),revision:bar.revision,closed:bar.aggregationClosed??false,aggregationId:bar.aggregationId,aggregationOrdinal:bar.aggregationOrdinal,aggregationCloseMs:bar.aggregationCloseMs,aggregationFirstExecution:bar.aggregationFirstExecution,aggregationLastExecution:bar.aggregationLastExecution})));
+    return bars.map(bar=>({...bar,time:bar.aggregationOrdinal!+1}));
+  }
   candleAtAxisCoordinate(coordinate:number):Candle|null{return this.candleDomain.at(coordinate);}
   candleForIdentity(id:number|string):Candle|null{return this.candleDomain.forIdentity(id);}
   candleDomainDiagnostics(){return {kind:this.candleDomain.kind,count:this.candleDomain.size,first:this.candleDomain.first,last:this.candleDomain.at(this.latestBar?.time??NaN)};}

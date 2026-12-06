@@ -11,3 +11,8 @@ it('makes incomplete projection paths explicit instead of using their native ada
  expect(indicatorAggregationUnavailable('native.market-conditions',target,'1m')).toMatch(/Not available on 7m/);
  expect(indicatorAggregationUnavailable('script:custom',target,'1m')).toBeNull();expect(indicatorAggregationUnavailable('unknown',target,'1m')).toMatch(/Not available on 7m/);
 });
+it('admits execution footprint projection while keeping unadapted event Totals and time-based indicators explicit',()=>{
+ const event={version:1,kind:'trend-reversal',distanceUnit:'ticks',continuation:'50',reversal:'29'} as const;
+ expect(indicatorAggregationUnavailable('native.footprint',event,'1m')).toBeNull();expect(indicatorAggregationUnavailable('native.footprint',legacyAggregation('7m'),'1m')).toBeNull();
+ for(const id of ['native.footprint-totals','native.daily-vwap','native.market-conditions'])expect(indicatorAggregationUnavailable(id,event,'1m')).toMatch(/Not available on TR/);
+});

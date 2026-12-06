@@ -10,7 +10,7 @@ import { ChartActionMenu } from './chart/action-menu';
 import { AlertsChartBridge } from './alerts/chart-bridge';
 import type { AlertsController } from './alerts/controller';
 import { alertInstrumentFromSeries } from './alerts/view-model';
-import { keyOf,seriesAggregation,candleIdentity,candlePosition } from './feed/protocol';
+import { keyOf,seriesAggregation,candleIdentity,candlePosition,footprintIdentity,footprintPosition } from './feed/protocol';
 import { localIndicatorTemplates, indicatorPreset, indicatorCollectionSeries, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
 import { effectiveIndicator, indicatorTimeframeAllowed } from './indicators/model';
 import type { ChartSettingsDialog } from './settings/dialog';
@@ -5658,7 +5658,8 @@ export class CandlePanel implements IContentRenderer {
         this.updateStatus();
         this.persistValidatedFootprintPrice(event.status);
       } else if (event.type === 'footprint-snapshot') {
-        const nextBars = event.bars.slice().sort((a, b) => a.time - b.time);
+        if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain)){this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];this.engine.setSnapshot([],false);this.footprintHasInitialView=false;this.hoveredFootprint=null;}
+        const nextBars = event.bars.slice().sort((a, b) => footprintPosition(a)-footprintPosition(b));
         const nextSignature = footprintSnapshotSignature(nextBars);
         const unchanged = sameFootprintSnapshot(this.footprintSnapshotSignature, nextSignature);
         this.footprintBars = nextBars;
@@ -5672,15 +5673,15 @@ export class CandlePanel implements IContentRenderer {
         } else this.footprintNeedsSync = true;
       } else if (event.type === 'footprint-patch') {
         this.footprintSnapshotSignature = undefined;
-        this.mergeFootprints(event.bars, event.retentionStart);
+        this.mergeFootprints(event.bars, event.retentionStart,event.retentionOrdinal);
         this.footprintStatus = { ...this.footprintStatus, retentionStart: event.retentionStart };
         if (this.visible && this.footprintDataWanted()) {
-          this.engine?.applyFootprintPatch(event.bars, event.retentionStart);
+          this.engine?.applyFootprintPatch(event.bars, event.retentionStart,event.retentionOrdinal);
           this.footprintNeedsSync = false;
           this.focusFootprintOnce();
           const hoveredTime = this.hoveredFootprint?.time;
           const hoveredBarRetained = hoveredTime === undefined || this.barAt(hoveredTime) !== undefined;
-          const hoveredBarUpdated = hoveredTime !== undefined && event.bars.some(bar => bar.time === hoveredTime);
+          const hoveredBarUpdated = hoveredTime !== undefined && event.bars.some(bar => (bar.aggregationOrdinal===undefined?bar.time:bar.aggregationOrdinal+1) === hoveredTime);
           if (!hoveredBarRetained) { this.hoveredFootprint = null; this.footprintCellTooltipIdentity = ''; }
           if (!hoveredBarRetained || !this.hoveredFootprint || hoveredBarUpdated) this.refreshFootprintCellTooltip();
         } else this.footprintNeedsSync = true;
@@ -5702,12 +5703,23 @@ export class CandlePanel implements IContentRenderer {
     this.engine?.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()].sort((a, b) => a.time - b.time));
   }
 
-  private mergeFootprints(patches: FootprintBar[], retentionStart: number | null) {
+  private mergeFootprints(patches: FootprintBar[], retentionStart: number | null,retentionOrdinal?:number) {
+    if(this.footprintBars[0]?.aggregationOrdinal!==undefined||patches.some(bar=>bar.aggregationOrdinal!==undefined)){
+      const positions=new Map<number,string>(),identities=new Map<string,number>();
+      for(const bar of [...this.footprintBars,...patches]){
+        const ordinal=bar.aggregationOrdinal,id=bar.aggregationId;
+        if(ordinal===undefined||!Number.isSafeInteger(ordinal)||ordinal<0||typeof id!=='string'||!id.length)throw Error('Mixed or invalid footprint candle domains');
+        const known=positions.get(ordinal),position=identities.get(id);
+        if(known!==undefined&&known!==id||position!==undefined&&position!==ordinal)throw Error('Footprint identity/ordinal conflict requires reconciliation');
+        positions.set(ordinal,id);identities.set(id,ordinal);
+      }
+    }
     if (retentionStart === null) this.footprintBars = [];
+    else if (retentionOrdinal!==undefined)this.footprintBars=this.footprintBars.filter(bar=>(bar.aggregationOrdinal??-1)>=retentionOrdinal);
     else if (retentionStart !== undefined) this.footprintBars = this.footprintBars.filter(bar => bar.time >= retentionStart);
     for (const bar of patches) {
-      const index = lowerBoundFootprintBar(this.footprintBars, bar.time);
-      if (this.footprintBars[index]?.time === bar.time) this.footprintBars[index] = bar;
+      const index = lowerBoundFootprintPosition(this.footprintBars, footprintPosition(bar));
+      if (this.footprintBars[index]&&footprintIdentity(this.footprintBars[index]!)===footprintIdentity(bar)) this.footprintBars[index] = bar;
       else this.footprintBars.splice(index, 0, bar);
     }
     this.footprintBars = this.footprintBars.slice(-300);
@@ -5964,8 +5976,8 @@ export class CandlePanel implements IContentRenderer {
     }
     if (this.footprintCellIdentity(hover) !== identity) return;
     const bar = this.barAt(hover.time);
-    const data = bar ? footprintCellTooltipData(bar, hover, this.displayFootprintUnits, {
-      interval: this.selection.interval, timezone: getDisplayTimezone(),
+    const data = bar ? footprintCellTooltipData(bar, {...hover,time:bar.time}, this.displayFootprintUnits, {
+      interval: aggregationLabel(seriesAggregation(this.selection)), timezone: getDisplayTimezone(),
       quoteUnavailableHint: getCurrencyPreference().enabled
         ? `${instrumentOf(this.selection).quote} unavailable · switch Global settings to Base (${instrumentOf(this.selection).base})` : `${instrumentOf(this.selection).quote} unavailable · select ${instrumentOf(this.selection).base}`,
     }) : null;
@@ -6007,6 +6019,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private barAt(time: number) {
+    if(seriesAggregation(this.selection).kind==='trend-reversal')return this.footprintBars.find(bar=>bar.aggregationOrdinal!==undefined&&bar.aggregationOrdinal+1===time);
     const index = lowerBoundFootprintBar(this.footprintBars, time);
     return this.footprintBars[index]?.time === time ? this.footprintBars[index] : undefined;
   }
@@ -6341,10 +6354,13 @@ function lowerBoundFootprintBar(bars: readonly FootprintBar[], time: number) {
   while (lo < hi) { const mid = (lo + hi) >>> 1; if (bars[mid]!.time < time) lo = mid + 1; else hi = mid; }
   return lo;
 }
+function lowerBoundFootprintPosition(bars:readonly FootprintBar[],position:number){let lo=0,hi=bars.length;while(lo<hi){const mid=(lo+hi)>>>1;if(footprintPosition(bars[mid]!)<position)lo=mid+1;else hi=mid;}return lo;}
 
 const footprintSnapshotFields: readonly (keyof FootprintBar)[] = [
   'time', 'revision', 'delta', 'minDelta', 'maxDelta', 'quoteDelta', 'minQuoteDelta', 'maxQuoteDelta', 'rowSize',
   'source', 'granularity', 'coverage', 'gapBefore', 'open', 'high', 'low', 'close', 'aggregateRecordCount',
+  'aggregationId','aggregationOrdinal','aggregationOpenMs','aggregationCloseMs','aggregationEndMs','aggregationClosed',
+  'aggregationFirstExecution','aggregationLastExecution',
 ];
 const footprintCellFields: readonly (keyof FootprintBar['cells'][number])[] = ['price', 'bidVol', 'askVol', 'bidNotional', 'askNotional'];
 

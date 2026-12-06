@@ -1,21 +1,23 @@
 import {aggregationKey,legacyAggregation,timeBucket,type AggregationSpec} from '../aggregation/spec';
 import {fixedTimeDuration} from '../aggregation/time-domain';
 import {planAggregationSource,type TimeAggregation} from '../aggregation/source-plan';
-import {EXECUTION_AGGREGATION_LIMITS,type AggregationAfter,type ExecutionAggregationCandle,type ExecutionAggregationResponse} from '../aggregation/wire';
+import {EXECUTION_AGGREGATION_LIMITS,type AggregationAfter,type AggregationDetail,type ExecutionAggregationCandle,type ExecutionAggregationResponse} from '../aggregation/wire';
 import {decodeExecutionAggregation} from '../aggregation/wire-validation';
 import {HistoryResponseFailure,readBoundedHistoryJson} from './history-json';
 import {historyScheduler,type HistoryScheduler} from './history-scheduler';
 import {supportedIntervals} from './adapters';
-import {canonicalSeries,keyOf,instrumentKey,instrumentOf,marketOf,seriesAggregation,candleIdentity,type Candle,type Command,type Event,type Series,type Status} from './protocol';
+import {canonicalSeries,keyOf,instrumentKey,instrumentOf,marketOf,seriesAggregation,candleIdentity,footprintKeyOf,validFootprintRowPrice,canonicalFootprintRowPrice,footprintTicksForPrice,type Candle,type Command,type Event,type Series,type Status} from './protocol';
 import {Reconciler} from './reconcile';
+import {ExecutionFootprints,executionVersionOlder,executionCursor} from './execution-footprints';
 interface Window {from:number;to:number;after?:AggregationAfter;revision:number;done?:boolean}
-interface Group {key:string;series:Series;spec:AggregationSpec;source:string;rowPrice:string;ids:Set<string>;data:Reconciler;signatures:Map<number|string,string>;revision:number;identity?:string;live:Window;views:Map<string,Window>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
+interface Group {key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;signatures:Map<number|string,string>;revision:number;identity?:string;live:Window;views:Map<string,Window>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
+type Subscription=Extract<Command,{type:'subscribe'|'footprint-subscribe'}>;
 export interface ExecutionAggregationPort {emit:(event:Event)=>void;enabled:(series:Series)=>boolean;request?:typeof fetch;scheduler?:HistoryScheduler;now?:()=>number}
 /** One worker-owned subscription per canonical aggregation. Uses the incumbent
  * history scheduler and aggregate API; owns no exchange or raw trade pipeline.
  */
 export class ExecutionAggregationService {
- private groups=new Map<string,Group>();private clients=new Map<string,Group>();private failed=new Map<string,Series>();private dead=false;private online=true;
+ private groups=new Map<string,Group>();private clients=new Map<string,Group>();private failed=new Map<string,Subscription>();private dead=false;private online=true;private generation=0;private batch=0;
  private scheduler:HistoryScheduler;private now:()=>number;private request:typeof fetch;
  readonly metrics={requests:0,bytes:0,snapshots:0,patches:0,candleUpdates:0,refused:0,cancelled:0,validationMs:0,maxValidationMs:0,applyMs:0,maxApplyMs:0};
  constructor(private port:ExecutionAggregationPort){this.scheduler=port.scheduler??historyScheduler;this.now=port.now??Date.now;this.request=port.request??fetch;}
@@ -26,28 +28,35 @@ export class ExecutionAggregationService {
     if(this.online)this.schedule(group,0);else this.status(group,{...group.status,state:'stale',message:'Execution candles offline; reconnect will reconcile the source cursor'});}
    return false;
   }
-  if(command.type==='subscribe'){
+  if(command.type==='footprint-ack'){const group=this.groups.get(command.key);if(!group?.footprints)return false;group.footprints.acknowledge(command.generation,command.batchId);return true;}
+  if(command.type==='subscribe'||command.type==='footprint-subscribe'){
    this.unsubscribe(command.id);const series=canonicalSeries(command.series);if(!series||!series.aggregation)return false;
    const spec=seriesAggregation(series),plan=planAggregationSource(spec,{native:supportedIntervals(series).map(v=>legacyAggregation(v) as TimeAggregation),orderedTrades:false,tradeHistory:false});
-   if(plan.kind!=='unavailable')return false;
-   const key=keyOf(series),info=instrumentOf(series),market=marketOf(series);
+   const detail=command.type==='footprint-subscribe'?'footprint':'candles';
+   if(detail==='candles'?plan.kind!=='unavailable':aggregationKey(spec)===aggregationKey(legacyAggregation(series.interval)))return false;
+   const info=instrumentOf(series),market=marketOf(series),rowPrice=command.type==='footprint-subscribe'?command.rowPrice:market==='spot'?0.01:0.1;
+   if(detail==='footprint'&&(!validFootprintRowPrice(rowPrice)||footprintTicksForPrice(rowPrice,info.tickSize??(market==='spot'?0.01:0.1))===null)){this.refuse(command,series,'Choose a valid price level that is a multiple of the instrument tick size');return true;}
+   const key=detail==='footprint'?footprintKeyOf(series,rowPrice):keyOf(series);
    const supported=series.venue==='binance'&&instrumentKey(series)===`binance:${market}`&&info.native==='BTCUSDT'&&info.base==='BTC'&&info.quote==='USDT'&&(!series.instrument||series.instrument.status==='active'&&series.instrument.quantityUnit!=='contracts')&&this.port.enabled(series);
-   if(!supported){this.refuse(command.id,series,'Ordered execution history is not available for this source');return true;}
+   if(!supported){this.refuse(command,series,'Ordered execution history is not available for this source');return true;}
    let group=this.groups.get(key);
-   if(!group){this.evictIdle();if(this.groups.size>=8){this.refuse(command.id,series,'Execution chart capacity reached; close an unused chart and retry');return true;}
+   if(!group){this.evictIdle();if(this.groups.size>=8){this.refuse(command,series,'Execution chart capacity reached; close an unused chart and retry');return true;}
     const now=this.now(),width=fixedTimeDuration(spec),span=Math.min(width===null?900000:width*400,6*86400000),from=spec.kind==='time'?Math.max(1,timeBucket(spec,Math.max(1,now-span)).from):Math.max(1,Math.floor(now-span));
-    group={key,series,spec,source:`binance:${market}:BTCUSDT`,rowPrice:market==='spot'?'0.01':'0.1',ids:new Set(),data:new Reconciler(),signatures:new Map(),revision:0,live:{from,to:Math.floor(now+5000),revision:0},views:new Map(),busy:false,failures:0,hard:false,retry:false,status:{state:'loading',message:'Loading execution candles',lastUpdate:0},turn:0};this.groups.set(key,group);
+    group={key,series,spec,detail,source:`binance:${market}:BTCUSDT`,rowPrice:String(canonicalFootprintRowPrice(rowPrice)),ids:new Set(),data:new Reconciler(),signatures:new Map(),revision:0,live:{from,to:Math.floor(now+5000),revision:0},views:new Map(),busy:false,failures:0,hard:false,retry:false,status:{state:'loading',message:'Loading execution candles',lastUpdate:0},turn:0};
+    if(detail==='footprint'){const owner=group;group.footprints=new ExecutionFootprints(key,()=>[...owner.ids],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch);}this.groups.set(key,group);
    }
-   if(group.ids.size>=32){this.refuse(command.id,series,'Execution chart subscriber capacity reached');return true;}
-   group.idleAt=undefined;group.ids.add(command.id);this.clients.set(command.id,group);const cached=group.data.snapshot();if(cached.length)this.port.emit({type:'snapshot',key,ids:[command.id],candles:cached,aggregationDomain:group.identity});
-   this.port.emit({type:'status',key,ids:[command.id],status:group.status});this.schedule(group,0);return true;
+   if(group.ids.size>=32){this.refuse(command,series,'Execution chart subscriber capacity reached');return true;}
+   group.idleAt=undefined;group.ids.add(command.id);this.clients.set(command.id,group);
+   if(group.footprints)group.footprints.subscribe(group.status);else{const cached=group.data.snapshot();if(cached.length)this.port.emit({type:'snapshot',key,ids:[command.id],candles:cached,aggregationDomain:group.identity});this.port.emit({type:'status',key,ids:[command.id],status:group.status});}
+   this.schedule(group,0);return true;
   }
-  if(command.type==='unsubscribe')return this.unsubscribe(command.id);
-  if(command.type==='retry'){
-   const failed=this.failed.get(command.id);if(failed)return this.command({type:'subscribe',id:command.id,series:failed});
+  if(command.type==='unsubscribe'||command.type==='footprint-unsubscribe')return this.unsubscribe(command.id);
+  if(command.type==='retry'||command.type==='footprint-retry'){
+   if(!command.id)return false;
+   const failed=this.failed.get(command.id);if(failed)return this.command(failed);
    const group=this.clients.get(command.id);if(!group)return false;group.retry=true;group.hard=false;group.failures=0;for(const view of group.views.values())view.done=false;this.schedule(group,0);return true;
   }
-  if(command.type==='candle-viewport'){
+  if(command.type==='candle-viewport'||command.type==='footprint-viewport'){
    const group=this.clients.get(command.id);if(!group)return false;if(group.spec.kind!=='time')return true;
    if(!Number.isFinite(command.from)||!Number.isFinite(command.to)||command.from<0||command.to<=command.from)return true;
    const from=Math.max(1,timeBucket(group.spec,Math.floor(command.from)).from),to=Math.min(timeBucket(group.spec,Math.ceil(command.to)-1).to,this.now()+5000),old=group.views.get(command.id);
@@ -57,11 +66,12 @@ export class ExecutionAggregationService {
   }
   return false;
  }
- private refuse(id:string,series:Series,message:string){this.failed.delete(id);this.failed.set(id,series);while(this.failed.size>32)this.failed.delete(this.failed.keys().next().value!);this.metrics.refused++;this.port.emit({type:'status',key:keyOf(series),ids:[id],status:{state:'failed',message,lastUpdate:0}});}
+ private refuse(command:Subscription,series:Series,message:string){const id=command.id;this.failed.delete(id);this.failed.set(id,{...command,series});while(this.failed.size>32)this.failed.delete(this.failed.keys().next().value!);this.metrics.refused++;const status:Status={state:'failed',message,lastUpdate:0};if(command.type==='footprint-subscribe'){new ExecutionFootprints(footprintKeyOf(series,Number.isFinite(command.rowPrice)?command.rowPrice:0),()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else this.port.emit({type:'status',key:keyOf(series),ids:[id],status});}
  private schedule(group:Group,delay:number){if(this.dead||!this.online||!group.ids.size||group.hard||group.busy)return;if(group.timer)clearTimeout(group.timer);group.timer=setTimeout(()=>{group.timer=undefined;void this.read(group);},delay);}
  private evictIdle(){const now=this.now(),idle=[...this.groups.values()].filter(g=>!g.ids.size).sort((a,b)=>(a.idleAt??0)-(b.idleAt??0));let remaining=idle.length;for(const group of idle){if(now-(group.idleAt??0)<10000&&remaining<=4&&this.groups.size<8)continue;group.abort?.abort();if(group.timer)clearTimeout(group.timer);this.groups.delete(group.key);remaining--;}}
- private unsubscribe(id:string){const failed=this.failed.delete(id),group=this.clients.get(id);if(!group)return failed;this.clients.delete(id);group.ids.delete(id);const view=group.views.get(id);group.views.delete(id);if(view&&group.active===view&&![...group.views.values()].includes(view))group.abort?.abort();if(!group.ids.size){group.idleAt=this.now();group.abort?.abort();if(group.timer)clearTimeout(group.timer);group.timer=setTimeout(()=>{group.timer=undefined;this.evictIdle();},10001);}return true;}
- private status(group:Group,status:Status){group.status=status;if(group.ids.size)this.port.emit({type:'status',key:group.key,ids:[...group.ids],status});}
+ private unsubscribe(id:string){const failed=this.failed.delete(id),group=this.clients.get(id);if(!group)return failed;this.clients.delete(id);group.ids.delete(id);const view=group.views.get(id);group.views.delete(id);if(view&&group.active===view&&![...group.views.values()].includes(view))group.abort?.abort();if(!group.ids.size){group.footprints?.suspend();group.idleAt=this.now();group.abort?.abort();if(group.timer)clearTimeout(group.timer);group.timer=setTimeout(()=>{group.timer=undefined;this.evictIdle();},10001);}return true;}
+ private status(group:Group,status:Status){group.status=status;if(group.footprints)group.footprints.status(status);else if(group.ids.size)this.port.emit({type:'status',key:group.key,ids:[...group.ids],status});}
+ private hasData(group:Group){return group.footprints?group.footprints.size>0:group.data.bars.size>0;}
  private async read(group:Group){
   if(this.dead||!this.online||!group.ids.size||group.busy||group.hard)return;group.busy=true;
   const pending=[...group.views.values()].filter(v=>!v.done),view=group.turn++%2&&pending.length?pending[0]!:group.live;
@@ -70,11 +80,11 @@ export class ExecutionAggregationService {
   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(60000)]);
   try{
    if(to-from>7*86400000)throw new HistoryResponseFailure('disabled',false);
-   const params=new URLSearchParams({market:marketOf(group.series),spec:JSON.stringify(group.spec),rowPrice:group.rowPrice,detail:'candles',from:String(from),to:String(to)});
+   const params=new URLSearchParams({market:marketOf(group.series),spec:JSON.stringify(group.spec),rowPrice:group.rowPrice,detail:group.detail,from:String(from),to:String(to)});
    if(after){params.set('afterEpoch',after.epoch);params.set('afterAnchor',String(after.anchorFrom));params.set('afterCursor',String(after.cursor));params.set('afterOrdinal',String(after.ordinal));}
    if(group.retry)params.set('retry','1');const url='/market-data/v2/history/aggregation?'+params;
-   const result=await this.scheduler.read(url,'candles',signal,async shared=>{this.metrics.requests++;return readBoundedHistoryJson(await this.request(url,{signal:shared}),shared,EXECUTION_AGGREGATION_LIMITS.responseBytes,value=>{
-    const started=performance.now();try{return decodeExecutionAggregation(value,{source:group.source,spec:group.spec,detail:'candles',rowPrice:group.rowPrice,...(instrumentOf(group.series).tickSize?{tickSize:String(instrumentOf(group.series).tickSize)}:{}),from,to,after});}finally{const elapsed=performance.now()-started;this.metrics.validationMs+=elapsed;this.metrics.maxValidationMs=Math.max(this.metrics.maxValidationMs,elapsed);}
+   const result=await this.scheduler.read(url,group.detail==='footprint'?'footprint':'candles',signal,async shared=>{this.metrics.requests++;return readBoundedHistoryJson(await this.request(url,{signal:shared}),shared,EXECUTION_AGGREGATION_LIMITS.responseBytes,value=>{
+    const started=performance.now();try{return decodeExecutionAggregation(value,{source:group.source,spec:group.spec,detail:group.detail,rowPrice:group.rowPrice,...(instrumentOf(group.series).tickSize?{tickSize:String(instrumentOf(group.series).tickSize)}:{}),from,to,after});}finally{const elapsed=performance.now()-started;this.metrics.validationMs+=elapsed;this.metrics.maxValidationMs=Math.max(this.metrics.maxValidationMs,elapsed);}
    });},view===group.live?0:1);
    if(this.dead||controller.signal.aborted||this.groups.get(group.key)!==group||view.revision!==revision||view!==group.live&&![...group.views.values()].includes(view))return;
    this.metrics.bytes+=result.bytes;const applyStarted=performance.now();this.apply(group,result.payload,view===group.live);const applyMs=performance.now()-applyStarted;this.metrics.applyMs+=applyMs;this.metrics.maxApplyMs=Math.max(this.metrics.maxApplyMs,applyMs);group.failures=0;group.retry=false;view.after={epoch:result.payload.epoch,anchorFrom:result.payload.anchorFrom,cursor:result.payload.progress.cursor,ordinal:result.payload.progress.ordinal};
@@ -82,20 +92,23 @@ export class ExecutionAggregationService {
   }catch(error){
    if(controller.signal.aborted||this.dead){this.metrics.cancelled++;return;}group.failures++;
    const hard=error instanceof HistoryResponseFailure&&!error.retryable;if(view===group.live)group.hard=hard;else if(hard)view.done=true;
-   this.status(group,{state:group.data.bars.size?'stale':'failed',message:hard?'Execution candle history is unavailable or invalid; use Retry after checking the source':'Execution candle connection interrupted; reconciling the source cursor',lastUpdate:group.status.lastUpdate});
+   this.status(group,{state:this.hasData(group)?'stale':'failed',message:hard?'Execution candle history is unavailable or invalid; use Retry after checking the source':'Execution candle connection interrupted; reconciling the source cursor',lastUpdate:group.status.lastUpdate});
   }finally{
    if(group.abort===controller)group.abort=undefined;if(group.active===view)group.active=undefined;group.busy=false;
    this.schedule(group,group.failures?Math.min(15000,500*2**Math.min(group.failures,5)):500);
   }
  }
  private apply(group:Group,response:ExecutionAggregationResponse,live:boolean){
-  if(response.state==='unavailable'){if(live)group.hard=true;this.status(group,{...group.status,state:group.data.bars.size?'stale':'failed',message:'Execution aggregation unavailable; use Retry'});return;}
+  if(response.state==='unavailable'){if(live)group.hard=true;this.status(group,{...group.status,state:this.hasData(group)?'stale':'failed',message:'Execution aggregation unavailable; use Retry'});return;}
   const reset=group.identity!==undefined&&group.identity!==response.identity;
   if(reset){group.data.clear();group.signatures.clear();group.status={...group.status,lastUpdate:0};group.live.after=undefined;for(const view of group.views.values()){view.after=undefined;view.done=false;view.revision++;}}
-  group.identity=response.identity;const rows:Candle[]=[];
-  if(live&&response.state==='ready'&&response.mode==='snapshot'&&!reset){const incoming=new Set(response.candles.map(bar=>group.spec.kind==='time'?bar.openTimeMs:bar.id));for(const old of group.data.bars.values())if(!old.closed&&old.t>=response.coverage.from&&(old.aggregationCloseMs??old.t)<=response.coverage.observedThrough&&!incoming.has(candleIdentity(old))){group.data.remove(candleIdentity(old));group.signatures.delete(candleIdentity(old));}}
+  group.identity=response.identity;
+  if(group.footprints){try{group.footprints.apply(response,()=>++group.revision,live);}catch{throw new HistoryResponseFailure('invalid',false);}}else{
+  const rows:Candle[]=[];
+  if(live&&response.state==='ready'&&response.mode==='snapshot'&&!reset){const incoming=new Set(response.candles.map(bar=>group.spec.kind==='time'?bar.openTimeMs:bar.id));for(const old of group.data.bars.values())if(!old.closed&&old.t>=response.coverage.from&&(old.aggregationCloseMs??old.t)<=response.coverage.observedThrough&&executionCursor(old.aggregationLastExecution!)<=response.progress.cursor&&!incoming.has(candleIdentity(old))){group.data.remove(candleIdentity(old));group.signatures.delete(candleIdentity(old));}}
   for(const bar of response.candles){
    const id=group.spec.kind==='time'?bar.openTimeMs:bar.id,signature=JSON.stringify([bar.lastExecution,bar.closeTimeMs,bar.open,bar.high,bar.low,bar.close,bar.volume,bar.closed]);
+   const old=group.data.bars.get(id);if(executionVersionOlder(bar,old?.aggregationLastExecution,old?.closed))continue;
    if(group.signatures.get(id)===signature)continue;
    group.signatures.set(id,signature);rows.push(this.candle(group,bar,response));
   }
@@ -103,12 +116,13 @@ export class ExecutionAggregationService {
   this.metrics.candleUpdates+=changed.length;
   if(reset||response.mode==='snapshot'){this.metrics.snapshots++;this.port.emit({type:'snapshot',key:group.key,ids:[...group.ids],candles:group.data.snapshot(),aggregationDomain:response.identity});}
   else if(changed.length){this.metrics.patches++;this.port.emit({type:'patch',key:group.key,ids:[...group.ids],candles:changed,aggregationDomain:response.identity});}
+  }
   const building=response.state==='building',lastUpdate=Math.max(group.status.lastUpdate,building?Math.max(0,response.coverage.observedThrough):response.coverage.sourceThrough),stale=this.now()-lastUpdate>30000;
-  this.status(group,{state:building&&!group.data.bars.size?'loading':stale?'stale':'live',lastUpdate,message:building?`Preparing execution candles · ${response.progress.records.toLocaleString()} trades processed`:stale?'Execution candles · source timestamp is stale':`Execution candles${response.coverage.discardedBars?' · earlier history exceeds the retained source cache':''}`});
+  this.status(group,{state:building&&!this.hasData(group)?'loading':stale?'stale':'live',lastUpdate,message:building?`Preparing execution candles · ${response.progress.records.toLocaleString()} trades processed`:stale?'Execution candles · source timestamp is stale':`Execution candles${response.coverage.discardedBars?' · earlier history exceeds the retained source cache':''}`});
  }
  private candle(group:Group,bar:ExecutionAggregationCandle,response:ExecutionAggregationResponse):Candle {
-  return {t:bar.openTimeMs,o:Number(bar.open),h:Number(bar.high),l:Number(bar.low),c:Number(bar.close),v:Number(bar.volume),closed:bar.closed,revision:++group.revision,aggregationId:bar.id,aggregationCloseMs:bar.closeTimeMs,...(group.spec.kind==='trend-reversal'?{aggregationOrdinal:bar.ordinal}:bar.bucketEndMs!==null?{aggregationEndMs:bar.bucketEndMs}:{}),executionCoverage:{complete:bar.closed,anchorFrom:response.anchorFrom,observedThrough:response.coverage.sourceThrough,cursor:response.progress.cursor}};
+  return {t:bar.openTimeMs,o:Number(bar.open),h:Number(bar.high),l:Number(bar.low),c:Number(bar.close),v:Number(bar.volume),closed:bar.closed,revision:++group.revision,aggregationId:bar.id,aggregationCloseMs:bar.closeTimeMs,aggregationFirstExecution:bar.firstExecution,aggregationLastExecution:bar.lastExecution,...(group.spec.kind==='trend-reversal'?{aggregationOrdinal:bar.ordinal}:bar.bucketEndMs!==null?{aggregationEndMs:bar.bucketEndMs}:{}),executionCoverage:{complete:bar.closed,anchorFrom:response.anchorFrom,observedThrough:response.coverage.sourceThrough,cursor:response.progress.cursor}};
  }
- diagnostics(){return {groups:this.groups.size,clients:this.clients.size,failedSubscriptions:this.failed.size,inactive:[...this.groups.values()].filter(g=>!g.ids.size).length,bars:[...this.groups.values()].reduce((n,g)=>n+g.data.bars.size,0),...this.metrics};}
+ diagnostics(){return {groups:this.groups.size,clients:this.clients.size,failedSubscriptions:this.failed.size,inactive:[...this.groups.values()].filter(g=>!g.ids.size).length,bars:[...this.groups.values()].reduce((n,g)=>n+(g.footprints?.size??g.data.bars.size),0),footprintGroups:[...this.groups.values()].filter(g=>g.footprints).length,footprintCells:[...this.groups.values()].reduce((n,g)=>n+(g.footprints?.cellCount??0),0),...this.metrics};}
  dispose(){this.dead=true;for(const group of this.groups.values()){group.abort?.abort();if(group.timer)clearTimeout(group.timer);}this.groups.clear();this.clients.clear();this.failed.clear();}
 }

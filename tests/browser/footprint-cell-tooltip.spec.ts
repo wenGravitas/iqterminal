@@ -102,17 +102,14 @@ test('footprint cell tooltip dwells, refreshes forming data, cancels on leave an
   await expect(panel.locator('.footprint-cell-tooltip')).toHaveCount(0);
 
   const moveBack = async () => {
-    const point = await panel.evaluate((element, { time, price }) => {
+    let point!:{x:number;y:number;local:{x:number;y:number};bid:number|null};
+    await expect.poll(async()=>{point=await panel.evaluate((element, { time, price }) => {
       const id = (element as HTMLElement).dataset.panelId!, engine = (window as any).__terminal.panels.get(id).engine;
       const rect = (element as HTMLElement).querySelector<HTMLElement>('.chart-stage')!.getBoundingClientRect();
       const local = { x: engine.chart.timeToCoordinate(time) - engine.chart.timeScale.barSpacing * 0.96 / 4,
         y: engine.chart.priceToCoordinate(price + 12.5, 0) };
-      return { x: rect.left + local.x, y: rect.top + local.y, local };
-    }, { time: fixture.time, price: fixture.price });
-    await expect.poll(() => panel.evaluate((element, local) => {
-      const id = (element as HTMLElement).dataset.panelId!;
-      return (window as any).__terminal.panels.get(id).engine.footprintAt(local.x, local.y)?.cell?.bidVol ?? null;
-    }, point.local)).toBe(0.2);
+      return { x: rect.left + local.x, y: rect.top + local.y, local,bid:engine.footprintAt(local.x,local.y)?.cell?.bidVol??null };
+    }, { time: fixture.time, price: fixture.price });return point.bid;}).toBe(0.2);
     await page.mouse.move(point.x, point.y);
     await expect(card).toBeVisible();
   };

@@ -18,12 +18,12 @@ export async function setFootprint(panel: Locator, enabled: boolean) {
 }
 export async function footprintSettings(panel: Locator) { await panel.getByRole('button', { name: 'Footprint settings', exact: true }).click(); }
 export async function setPriceLevel(panel: Locator, value: string) {
-  await footprintSettings(panel); await panel.getByLabel('Price level (USDT)', { exact: true }).fill(value);
-  await panel.locator('.footprint-settings-dialog').getByRole('button', { name: 'Apply', exact: true }).click();
+  await footprintSettings(panel);const dialog=panel.getByRole('dialog',{name:'Footprint settings',exact:true});await dialog.getByLabel('Price level (USDT)', { exact: true }).fill(value);
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
 }
 export async function setUnits(panel: Locator, value: string) {
-  await footprintSettings(panel); await panel.getByLabel('Footprint volume units', { exact: true }).selectOption(value);
-  await panel.locator('.footprint-settings-dialog').getByRole('button', { name: 'Apply', exact: true }).click();
+  await footprintSettings(panel);const dialog=panel.getByRole('dialog',{name:'Footprint settings',exact:true});await dialog.getByLabel('Volume units', { exact: true }).selectOption(value);
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
 }
 export async function chooseChartMarket(panel: Locator, label: string) {
   await panel.getByRole('button',{name:'Chart market',exact:true}).click();

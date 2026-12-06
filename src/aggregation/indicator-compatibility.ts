@@ -1,6 +1,6 @@
 import {aggregationKey,aggregationLabel,legacyAggregation,type AggregationSpec} from './spec';
 export type IndicatorTimeSemantics='candle'|'trade'|'timestamp'|'session';
-interface Audit {semantics:readonly IndicatorTimeSemantics[];customTime:boolean;note:string}
+interface Audit {semantics:readonly IndicatorTimeSemantics[];customTime:boolean;event?:boolean;note:string}
 /** Audited source semantics. `customTime` describes integrated paths, not a
  * promise that a venue has the underlying observations or history. */
 export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
@@ -14,7 +14,7 @@ export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
  'native.daily-vwap':{semantics:['session','candle'],customTime:false,note:'Daily VWAP needs an independent session source when chart candles cross UTC boundaries.'},
  'native.effort-result':{semantics:['trade','timestamp'],customTime:false,note:'Detector windows and outcome seconds must remain time-based.'},
  'native.market-conditions':{semantics:['candle','timestamp'],customTime:false,note:'Annualized volatility and continuity checks still require a fixed duration.'},
- 'native.footprint':{semantics:['trade','candle'],customTime:false,note:'Custom footprint windows require their ordered execution source.'},
+ 'native.footprint':{semantics:['trade','candle'],customTime:true,event:true,note:'Execution-derived profiles retain source candle identities and exact ordered-trade totals; source availability is explicit.'},
  'native.footprint-totals':{semantics:['trade','candle','session'],customTime:false,note:'Totals and delta flips require footprints from the selected aggregation.'},
  'native.orderbook-heatmap':{semantics:['timestamp'],customTime:false,note:'Observed book samples retain time; display bucketing needs an aggregation adapter.'},
  'native.order-walls':{semantics:['timestamp'],customTime:false,note:'Wall lifetimes retain actual time; display bucketing needs an aggregation adapter.'},
@@ -26,8 +26,8 @@ export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
 };
 export function indicatorAggregationUnavailable(definitionId:string,spec:AggregationSpec,carrier:string):string|null {
  if(aggregationKey(spec)===aggregationKey(legacyAggregation(carrier)))return null;
- if(spec.kind==='trend-reversal')return `Not available on ${aggregationLabel(spec)} yet. Settings retained.`;
  const audit=INDICATOR_AGGREGATION_AUDIT[definitionId];
+ if(spec.kind==='trend-reversal')return audit?.event?null:`Not available on ${aggregationLabel(spec)} yet. Settings retained.`;
  if(definitionId.startsWith('script:'))return null;
  return audit?.customTime?null:`Not available on ${aggregationLabel(spec)} yet. Settings retained.`;
 }

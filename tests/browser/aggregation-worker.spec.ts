@@ -38,6 +38,6 @@ test('worker aggregates shared native candles incrementally and refuses unsuppor
   s.releaseUnsupportedFootprint=t.feed.subscribeFootprint('unsupported-footprint',{venue:'binance',interval:'1m',aggregation:{version:1,kind:'time',period:7,unit:'minute'}},25,(event:any)=>{if(event.type==='footprint-status')s.unsupportedFootprint=event.status;});
  });
  await expect.poll(()=>page.evaluate(()=>(window as any).unsupportedAggregation)).toMatchObject({state:'failed',message:expect.stringContaining('Ordered execution history')});
- await expect.poll(()=>page.evaluate(()=>(window as any).unsupportedFootprint)).toMatchObject({state:'failed',message:expect.stringContaining('ordered execution footprint')});
+ await expect.poll(()=>page.evaluate(()=>(window as any).unsupportedFootprint)).toMatchObject({state:'failed',message:expect.stringContaining('Ordered execution history')});
  await page.evaluate(()=>{const s=window as any;s.releaseUnsupported();s.releaseUnsupportedFootprint();});expect(errors).toEqual([]);
 });

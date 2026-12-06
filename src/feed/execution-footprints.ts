@@ -1,0 +1,85 @@
+import type {ExecutionAggregationCandle,ExecutionAggregationResponse} from '../aggregation/wire';
+import {footprintIdentity,footprintPosition,type FootprintBar,type FootprintStatus,type Event,type Status} from './protocol';
+
+type Batch=Extract<Event,{type:'footprint-snapshot'|'footprint-patch'|'footprint-status'}>;
+export const EXECUTION_FOOTPRINT_LIMITS=Object.freeze({bars:300,cells:18000,signatureBytes:8*1024**2});
+export function executionCursor(id:string){return Number(id.slice(id.lastIndexOf(':')+1));}
+/** Source cursors, not request receipt order, arbitrate overlapping windows.
+ * Callers have already validated the venue-scoped aggregate execution IDs.
+ */
+export function executionVersionOlder(incoming:Pick<ExecutionAggregationCandle,'lastExecution'|'closed'>,lastExecution?:string,closed=false){
+ if(lastExecution===undefined)return false;
+ const next=executionCursor(incoming.lastExecution),previous=executionCursor(lastExecution);
+ return next<previous||next===previous&&closed&&!incoming.closed;
+}
+/** Projection of an already decoded exact aggregate. UTC timestamps remain
+ * source timestamps; the renderer alone assigns logical event coordinates.
+ */
+export function executionFootprint(bar:ExecutionAggregationCandle,response:ExecutionAggregationResponse,revision:number):FootprintBar {
+ if(!bar.cells||response.detail!=='footprint'||!['binance:perpetual:BTCUSDT','binance:spot:BTCUSDT'].includes(response.source))throw Error('Unsupported execution footprint source/detail');
+ return {time:bar.openTimeMs/1000,revision,aggregationId:bar.id,aggregationOpenMs:bar.openTimeMs,aggregationCloseMs:bar.closeTimeMs,aggregationClosed:bar.closed,aggregationFirstExecution:bar.firstExecution,aggregationLastExecution:bar.lastExecution,
+  ...(response.aggregation.kind==='trend-reversal'?{aggregationOrdinal:bar.ordinal}:bar.bucketEndMs!==null?{aggregationEndMs:bar.bucketEndMs}:{}),
+  cells:bar.cells.map(cell=>({price:Number(cell.price),bidVol:Number(cell.sell),askVol:Number(cell.buy),bidNotional:Number(cell.sellNotional),askNotional:Number(cell.buyNotional)})),
+  open:Number(bar.open),high:Number(bar.high),low:Number(bar.low),close:Number(bar.close),delta:Number(bar.delta),minDelta:Number(bar.minDelta),maxDelta:Number(bar.maxDelta),
+  quoteDelta:Number(bar.quoteDelta),minQuoteDelta:Number(bar.minQuoteDelta),maxQuoteDelta:Number(bar.maxQuoteDelta),aggregateRecordCount:bar.trades,rowSize:Number(response.geometry.rowPrice),
+  source:response.source==='binance:spot:BTCUSDT'?'binance-spot-aggtrade':'binance-usdm-aggtrade',granularity:'aggregate-trade',coverage:'observed',gapBefore:false};
+}
+
+/** Bounded latest profile state plus the incumbent one-batch acknowledgement
+ * contract. Slow consumers coalesce changes, not source execution quantities.
+ * It owns no requests, timers, execution reduction or exchange connections.
+ */
+export class ExecutionFootprints {
+ private bars=new Map<number|string,FootprintBar>();private signatures=new Map<number|string,string>();private pending=new Set<number|string>();
+ private ordinals=new Map<number,string>();
+ private snapshotPending=false;private inFlight?:number;private pendingStatus?:FootprintStatus;private currentStatus?:FootprintStatus;
+ private domain?:string;private metadata:Partial<FootprintStatus>={};private cells=0;private signatureBytes=0;private trimmed=0;private generation:number;
+ constructor(private key:string,private ids:()=>string[],private emit:(event:Batch)=>void,private nextGeneration:()=>number,private nextBatch:()=>number){this.generation=nextGeneration();}
+ get size(){return this.bars.size;}
+ get cellCount(){return this.cells;}
+ snapshot(){return [...this.bars.values()].sort((a,b)=>footprintPosition(a)-footprintPosition(b));}
+ private remove(id:number|string){const old=this.bars.get(id);if(!old)return;if(old.aggregationOrdinal!==undefined)this.ordinals.delete(old.aggregationOrdinal);this.cells-=old.cells.length;this.signatureBytes-=this.signatures.get(id)?.length??0;this.bars.delete(id);this.signatures.delete(id);this.pending.delete(id);}
+ apply(response:ExecutionAggregationResponse,revision:()=>number,live:boolean){
+  if(this.domain===response.identity&&response.aggregation.kind==='trend-reversal')for(const bar of response.candles){const known=this.ordinals.get(bar.ordinal),old=this.bars.get(bar.id);if(known!==undefined&&known!==bar.id||old&&old.aggregationOrdinal!==bar.ordinal)throw Error('Execution footprint identity/ordinal conflict');}
+  if(this.domain!==response.identity){const replacing=this.domain!==undefined;this.bars.clear();this.ordinals.clear();this.signatures.clear();this.pending.clear();this.cells=0;this.signatureBytes=0;this.trimmed=0;if(replacing){this.generation=this.nextGeneration();this.inFlight=undefined;}this.snapshotPending=true;}
+  this.domain=response.identity;
+  if(live&&response.state==='ready'&&response.mode==='snapshot'){
+   const incoming=new Set(response.candles.map(b=>response.aggregation.kind==='time'?b.openTimeMs/1000:b.id));
+   for(const [id,b] of this.bars)if(!b.aggregationClosed&&b.time*1000>=response.coverage.from&&b.aggregationCloseMs!<=response.coverage.observedThrough&&executionCursor(b.aggregationLastExecution!)<=response.progress.cursor&&!incoming.has(id)){this.remove(id);this.snapshotPending=true;}
+  }
+  for(const input of response.candles){
+   const id=response.aggregation.kind==='time'?input.openTimeMs/1000:input.id,signature=JSON.stringify(input);
+   const old=this.bars.get(id);if(executionVersionOlder(input,old?.aggregationLastExecution,old?.aggregationClosed))continue;
+   if(this.signatures.get(id)===signature)continue;
+   const bar=executionFootprint(input,response,revision());this.remove(id);this.bars.set(id,bar);if(bar.aggregationOrdinal!==undefined)this.ordinals.set(bar.aggregationOrdinal,bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.pending.add(id);
+  }
+  const ordered=this.snapshot();let index=0;
+  while(this.bars.size>EXECUTION_FOOTPRINT_LIMITS.bars||this.cells>EXECUTION_FOOTPRINT_LIMITS.cells||this.signatureBytes>EXECUTION_FOOTPRINT_LIMITS.signatureBytes){this.remove(footprintIdentity(ordered[index++]!));this.trimmed++;}
+  this.metadata={tickSize:Number(response.geometry.tickSize),rowSize:Number(response.geometry.rowPrice),collectionStartedAt:response.anchorFrom,
+   firstTradeAt:response.aggregation.kind==='trend-reversal'?this.snapshot()[0]?.aggregationOpenMs??null:null,lastTradeAt:response.coverage.observedThrough>=0?response.coverage.observedThrough:null,
+   coverage:this.bars.size?'continuous':'waiting',retentionStart:this.snapshot()[0]?.time??null,
+   history:{ready:response.state==='ready',validated:true,views:1,capacityLimited:this.trimmed>0||response.coverage.discardedBars>0}};
+  if(response.mode==='snapshot'&&this.pending.size)this.snapshotPending=true;
+ }
+ status(status:Status){
+  const next:FootprintStatus={tickSize:null,rowSize:null,collectionStartedAt:null,firstTradeAt:null,lastTradeAt:null,eventTime:null,outages:0,capacityDrops:0,unknownSideRecords:0,unknownSideVolume:0,lateRecords:0,retentionStart:null,coverage:'waiting',...this.metadata,...status};
+  if(status.state==='failed'||status.state==='stale')next.coverage=this.bars.size?'partial':'waiting';
+  if(JSON.stringify(this.currentStatus)!==JSON.stringify(next))this.pendingStatus=next;
+  this.currentStatus=next;this.flush();
+ }
+ subscribe(status:Status){if(this.bars.size)this.snapshotPending=true;this.pendingStatus=undefined;this.currentStatus=undefined;this.status(status);}
+ acknowledge(generation:number,batchId:number){if(generation!==this.generation||batchId!==this.inFlight)return;this.inFlight=undefined;this.flush();}
+ suspend(){this.inFlight=undefined;this.pending.clear();this.snapshotPending=false;this.pendingStatus=undefined;}
+ private flush(){
+  const ids=this.ids();if(this.inFlight!==undefined||!ids.length||!this.currentStatus)return;
+  if(!this.snapshotPending&&!this.pending.size&&!this.pendingStatus)return;
+  const batchId=this.nextBatch(),generation=this.generation,status=this.pendingStatus??this.currentStatus;let event:Batch;
+  if(this.snapshotPending||this.pending.size){
+   const all=this.snapshot(),bars=this.snapshotPending?all:all.filter(bar=>this.pending.has(footprintIdentity(bar))),first=all[0];
+   event={type:this.snapshotPending?'footprint-snapshot':'footprint-patch',key:this.key,ids,generation,batchId,status,bars,retentionStart:first?.time??null,
+    ...(first?.aggregationOrdinal!==undefined?{retentionOrdinal:first.aggregationOrdinal}:{}),...(this.domain?{aggregationDomain:this.domain}:{})};
+  }else event={type:'footprint-status',key:this.key,ids,generation,batchId,status};
+  this.snapshotPending=false;this.pending.clear();this.pendingStatus=undefined;this.inFlight=batchId;this.emit(event);
+ }
+ diagnostics(){return {bars:this.bars.size,cells:this.cells,signatureBytes:this.signatureBytes,trimmedBars:this.trimmed,pending:this.pending.size,inFlight:this.inFlight!==undefined};}
+}

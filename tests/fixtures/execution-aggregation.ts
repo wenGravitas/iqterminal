@@ -24,5 +24,5 @@ export function executionFixtureResponse(options:{from:number;to:number;now?:num
 export function executionFixtureForUrl(input:RequestInfo|URL,options:Omit<Parameters<typeof executionFixtureResponse>[0],'from'|'to'|'after'>={}):ExecutionAggregationResponse {
  const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,'http://fixture.invalid'),p=url.searchParams;
  const after=p.has('afterCursor')?{epoch:p.get('afterEpoch')!,anchorFrom:Number(p.get('afterAnchor')),cursor:Number(p.get('afterCursor')),ordinal:Number(p.get('afterOrdinal'))}:undefined;
- return executionFixtureResponse({...options,spec:options.spec??JSON.parse(p.get('spec')!),rowPrice:options.rowPrice??p.get('rowPrice')??'0.1',from:Number(p.get('from')),to:Number(p.get('to')),after});
+ return executionFixtureResponse({...options,detail:options.detail??(p.get('detail')==='footprint'?'footprint':'candles'),spec:options.spec??JSON.parse(p.get('spec')!),rowPrice:options.rowPrice??p.get('rowPrice')??'0.1',from:Number(p.get('from')),to:Number(p.get('to')),after});
 }
