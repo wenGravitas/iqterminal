@@ -1,6 +1,7 @@
+import {certifiedFixtureResponse} from './fixtures/certified-aggregation';
 import {expect,it} from 'vitest';
 import {ExecutionCvd,EXECUTION_CVD_LIMITS} from '../src/feed/execution-cvd';
-import {executionFixtureResponse,EXECUTION_FIXTURE_NOW as NOW} from './fixtures/execution-aggregation';
+import {executionFixtureResponse,executionFixtureTrades,EXECUTION_FIXTURE_NOW as NOW} from './fixtures/execution-aggregation';
 const response=()=>executionFixtureResponse({from:NOW-900000,to:NOW+5000});
 const frame=(anchor:number,items:Array<[string,string,string,string]>)=>({...response(),anchorFrom:anchor,candles:items.map(([id,execution,base,quote],ordinal)=>({...response().candles[0]!,id,ordinal,lastExecution:`source:agg:${execution}`,cumulativeDelta:base,cumulativeQuoteDelta:quote}))});
 it('aligns distinct prefixes through exact matching execution endpoints before converting to display numbers',()=>{
@@ -27,4 +28,11 @@ it('bounds retained anchor offsets and lightweight endpoints and resets scope ex
  expect(cvd.diagnostics().anchors).toBe(EXECUTION_CVD_LIMITS.anchors);
  cvd.reconcile(frame(100,Array.from({length:600},(_,i)=>[`c${i}`,String(i+2),String(i),String(i)])));
  expect(cvd.diagnostics().slots).toBe(EXECUTION_CVD_LIMITS.slots);cvd.clear();expect(cvd.anchor).toBeUndefined();expect(cvd.value('bridge')).toBeUndefined();
+});
+
+it('pending certified metadata preserves other origins and invalidates only an advanced unknown endpoint',()=>{
+ const cvd=new ExecutionCvd(),initial=executionFixtureResponse({from:NOW-900000,to:NOW+5000,trades:executionFixtureTrades().slice(0,3)}),pending=certifiedFixtureResponse(),first=initial.candles[0]!,forming=initial.candles[1]!;
+ cvd.reconcile(initial);const closed=cvd.value(first.id),current=cvd.value(forming.id);expect(closed).toBeDefined();expect(current).toBeDefined();cvd.reconcile(pending);expect(cvd.value(first.id)).toEqual(closed);expect(cvd.value(forming.id)).toBeUndefined();expect(cvd.anchor).toBe(initial.anchorFrom);
+ cvd.reconcile(response());const latest=cvd.value(forming.id);expect(latest).toBeDefined();cvd.reconcile({...pending,candles:[{...pending.candles[1]!,lastExecution:forming.lastExecution,closed:false}]});expect(cvd.value(forming.id)).toEqual(latest);
+ cvd.reconcile({...pending,candles:[]});expect(cvd.value(first.id)).toEqual(closed);expect(cvd.value(forming.id)).toEqual(latest);
 });

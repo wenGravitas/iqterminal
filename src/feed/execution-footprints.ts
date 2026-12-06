@@ -1,3 +1,4 @@
+import {executionInRange,executionRangeBoundaries,type ExecutionRangeContext} from './execution-ranges';
 import type {CertifiedWireCandle,CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import {executionPosition} from '../aggregation/execution-key';
 import type {ExecutionAggregationCandle,ExecutionAggregationResponse} from '../aggregation/wire';
@@ -45,7 +46,7 @@ export class ExecutionFootprints {
  get cellCount(){return this.cells;}
  snapshot(){return [...this.bars.values()].sort((a,b)=>footprintPosition(a)-footprintPosition(b));}
  private remove(id:number|string){const old=this.bars.get(id);if(!old)return;if(isEventFootprint(old))this.ordinals.delete(footprintPosition(old));this.cells-=old.cells.length;this.utcDays-=old.aggregationUtcDays?.length??0;this.signatureBytes-=this.signatures.get(id)?.length??0;this.bars.delete(id);this.signatures.delete(id);this.pending.delete(id);}
- apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean){
+ apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean,range?:ExecutionRangeContext){
   if(this.domain===response.identity&&this.coordinateFormat!==undefined&&this.coordinateFormat!==response.version)throw Error('Execution footprint coordinate contract requires transition');
   this.revision=revision;
   if(this.domain===response.identity&&response.aggregation.kind==='trend-reversal'){
@@ -55,35 +56,38 @@ export class ExecutionFootprints {
   if(this.domain!==response.identity){const replacing=this.domain!==undefined;this.bars.clear();this.ordinals.clear();this.signatures.clear();this.pending.clear();this.summaries.clear();this.cvd.clear();this.summaryDirty=true;this.cells=0;this.utcDays=0;this.signatureBytes=0;this.trimmed=0;if(replacing){this.generation=this.nextGeneration();this.inFlight=undefined;}this.snapshotPending=true;}
   this.domain=response.identity;this.coordinateFormat=response.version;
   this.cvd.reconcile(response);
+  if(range){const suspended=new Set(range.catalogue.suspendedFormingIds);for(const [id,b]of this.bars)if(!b.aggregationClosed&&suspended.has(b.aggregationId!)){this.remove(id);this.summaries.delete(id);this.cvd.remove(b.aggregationId!);this.summaryDirty=true;this.snapshotPending=true;}}
+
   if(live&&response.state==='ready'&&response.mode==='snapshot'){
    const incoming=new Set(response.candles.map(b=>response.aggregation.kind==='time'?b.openTimeMs/1000:b.id));
-   for(const [id,b] of this.bars)if(!b.aggregationClosed&&b.time*1000>=response.coverage.from&&b.aggregationCloseMs!<=response.coverage.observedThrough&&executionCursor(b.aggregationLastExecution!)<=response.progress.cursor&&!incoming.has(id)){this.remove(id);this.summaries.delete(id);this.cvd.remove(b.aggregationId!);this.summaryDirty=true;this.snapshotPending=true;}
+   for(const [id,b] of this.bars)if(!b.aggregationClosed&&executionInRange(range,b.aggregationFirstExecution!)&&b.time*1000>=response.coverage.from&&b.aggregationCloseMs!<=response.coverage.observedThrough&&executionCursor(b.aggregationLastExecution!)<=response.progress.cursor&&!incoming.has(id)){this.remove(id);this.summaries.delete(id);this.cvd.remove(b.aggregationId!);this.summaryDirty=true;this.snapshotPending=true;}
   }
   for(const input of response.candles){
    const id=response.aggregation.kind==='time'?input.openTimeMs/1000:input.id,signature=JSON.stringify(input);
    const old=this.bars.get(id);if(executionVersionOlder(input,old?.aggregationLastExecution,old?.aggregationClosed))continue;
    const previous=this.summaries.get(id);if(executionVersionOlder(input,previous?.aggregation?.lastExecution,previous?.ended))continue;
-   const summary=executionFootprintSummary(input,response,previous?.revision??0,this.now());
+   const summary={...executionFootprintSummary(input,response,previous?.revision??0,this.now()),gapBefore:previous?.gapBefore??false};
    if(!previous||JSON.stringify(previous)!==JSON.stringify(summary)){summary.revision=revision();this.summaries.set(id,summary);this.summaryDirty=true;}
    if(this.signatures.get(id)===signature)continue;
-   const bar=executionFootprint(input,response,revision());this.remove(id);this.bars.set(id,bar);if(isEventFootprint(bar))this.ordinals.set(footprintPosition(bar),bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
+   const bar=executionFootprint(input,response,revision());bar.gapBefore=old?.gapBefore??false;this.remove(id);this.bars.set(id,bar);if(isEventFootprint(bar))this.ordinals.set(footprintPosition(bar),bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
   }
   const ordered=this.snapshot();let index=0;
   while(this.bars.size>EXECUTION_FOOTPRINT_LIMITS.bars||this.cells>EXECUTION_FOOTPRINT_LIMITS.cells||this.utcDays>EXECUTION_FOOTPRINT_LIMITS.utcDays||this.signatureBytes>EXECUTION_FOOTPRINT_LIMITS.signatureBytes){this.remove(footprintIdentity(ordered[index++]!));this.trimmed++;}
   if(this.summaries.size>512){const oldest=[...this.summaries.entries()].sort((a,b)=>(a[1].aggregation?.orderKey??a[1].aggregation?.ordinal??a[1].time)-(b[1].aggregation?.orderKey??b[1].aggregation?.ordinal??b[1].time));for(const [id]of oldest.slice(0,this.summaries.size-512))this.summaries.delete(id);this.summaryDirty=true;}
+  if(range){const bars=executionRangeBoundaries(range.catalogue,[...this.bars.values()].map(b=>b.aggregationOrderKey!)),summaries=executionRangeBoundaries(range.catalogue,[...this.summaries.values()].map(s=>s.aggregation!.orderKey!));for(const [id,bar]of this.bars){const gapBefore=bars.has(bar.aggregationOrderKey!);if(bar.gapBefore!==gapBefore){this.bars.set(id,{...bar,gapBefore,revision:revision()});this.pending.add(id);}}for(const [id,summary]of this.summaries){const gapBefore=summaries.has(summary.aggregation!.orderKey!);if(summary.gapBefore!==gapBefore){this.summaries.set(id,{...summary,gapBefore,revision:revision()});this.summaryDirty=true;}}}
   for(const [id,bar]of this.bars){const value=this.cvd.value(bar.aggregationId!),base=value&&Number.isFinite(Number(value.base))?Number(value.base):undefined,quote=value&&Number.isFinite(Number(value.quote))?Number(value.quote):undefined;
-   if(bar.aggregationCumulativeDelta!==base||bar.aggregationCumulativeQuoteDelta!==quote||bar.aggregationCvdAnchorMs!==this.cvd.anchor){this.bars.set(id,{...bar,revision:revision(),aggregationCumulativeDelta:base,aggregationCumulativeQuoteDelta:quote,aggregationCvdAnchorMs:this.cvd.anchor});this.pending.add(id);}
+   if(bar.aggregationCumulativeDelta!==base||bar.aggregationCumulativeQuoteDelta!==quote||bar.aggregationCvdAnchorMs!==(value?this.cvd.anchor:undefined)){this.bars.set(id,{...bar,revision:revision(),aggregationCumulativeDelta:base,aggregationCumulativeQuoteDelta:quote,aggregationCvdAnchorMs:value?this.cvd.anchor:undefined});this.pending.add(id);}
   }
   this.metadata={tickSize:Number(response.geometry.tickSize),rowSize:Number(response.geometry.rowPrice),collectionStartedAt:response.anchorFrom,
    firstTradeAt:this.snapshot()[0]?.aggregationUtcDays?.[0]?.firstTimeMs??null,lastTradeAt:response.coverage.observedThrough>=0?response.coverage.observedThrough:null,
-   coverage:this.bars.size?'continuous':'waiting',retentionStart:this.snapshot()[0]?.time??null,
+   coverage:this.bars.size?(range?.catalogue.gaps.length?'gapped':response.version===5&&response.prefix.cvd!=='available'?'partial':'continuous'):'waiting',retentionStart:this.snapshot()[0]?.time??null,
    history:{ready:response.state==='ready',validated:true,views:1,capacityLimited:this.trimmed>0||(response.version===5?response.coverage.discardedOriginBars:response.coverage.discardedBars)>0}};
   if(response.mode==='snapshot'&&this.pending.size)this.snapshotPending=true;
  }
  status(status:Status){
   const next:FootprintStatus={tickSize:null,rowSize:null,collectionStartedAt:null,firstTradeAt:null,lastTradeAt:null,eventTime:null,outages:0,capacityDrops:0,unknownSideRecords:0,unknownSideVolume:0,lateRecords:0,retentionStart:null,coverage:'waiting',...this.metadata,...status};
   for(const [id,summary]of this.summaries)if(summary.previewEligible&&(status.state!=='live'||this.now()-status.lastUpdate>15000)){this.summaries.set(id,{...summary,revision:this.revision(),previewEligible:false});this.summaryDirty=true;}
-  if(status.state==='failed'||status.state==='stale')next.coverage=this.bars.size?'partial':'waiting';
+  if(status.state==='failed'||status.state==='stale')next.coverage=this.bars.size?(this.metadata.coverage==='gapped'?'gapped':'partial'):'waiting';
   if(JSON.stringify(this.currentStatus)!==JSON.stringify(next))this.pendingStatus=next;
   this.currentStatus=next;this.flush();
  }

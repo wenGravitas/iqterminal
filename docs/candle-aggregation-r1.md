@@ -876,3 +876,40 @@ The remaining fix needs bounded recent certification alongside retained history,
 with explicit pending historical ranges and validated reconciliation. It must
 preserve execution identities and exact statistics and must not discard the gap,
 relabel incomplete history or relax the browser gate. This remains R1 work.
+
+The shared scheduler/backend range integration is on server dev at `73b4c78`.
+The frontend worker now implements explicitly selected v6 requests, scoped
+acknowledgements, origin-bound historical pages and a separate catalogue event.
+`ExecutionRanges` rejects regressing revisions/frontiers, conflicting metadata,
+reopened joins and retired incarnations. Historical responses cannot replace the
+live origin or advance its cursor/status timestamp. Active application wiring does
+not select v6 yet: its port opt-in remains off until renderer components are ready.
+The capability decoder accepts both existing `[4,5]` and gated `[4,5,6]` formats.
+
+Candle, footprint and Trade Size snapshot removal is confined to the responding
+origin. Explicit suspended IDs remove only unfinished candles: a later verified
+closed version may return. Footprint bars and Totals summaries mark disconnected
+cached runs, including same-timestamp origins; a nonempty cache no longer implies
+continuous coverage. Pending CVD metadata preserves known unchanged/closed endpoints
+and invalidates only a candle whose execution endpoint advanced without verified
+canonical totals. Retry clears acknowledgements for a fresh reconciliation snapshot
+while keeping established closed candles until validated replacement data arrives.
+
+Worker/controller/projection tests cover stale metadata, scoped snapshots, explicit
+suspension, closed-candle restoration, historical-status isolation, boundary marks,
+CVD preservation and retry. The focused worker suite passed 57 tests before the
+additional retry regression case; that case is separately checked with the service
+suite. Typecheck/build and both existing certified fixture browser tests passed.
+Browser evidence remains fixture-only, and the generated timestamp-only receipt
+was not retained. No staging deployment or live acceptance is claimed here.
+
+Before enabling v6, the renderer must select one actually contiguous cached
+component across every axis-contributing series. A verified source join alone
+does not prove that all intermediate candles are present in the browser cache.
+That integration must retain origin-local ordinals separately from canonical
+ordinals and execution identity, and expose or derive validated join offsets for
+run detection. It must preserve a historical view when a fresh live origin arrives,
+keep out-of-component drawing anchors unresolved, expose pending/unavailable
+history boundaries and handle canonical-prefix data without losing known history.
+These remain R1 work, alongside the unchanged genuine staging acceptance gate and
+remaining market/benchmark/documentation requirements.

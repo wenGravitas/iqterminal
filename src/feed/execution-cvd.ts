@@ -15,7 +15,13 @@ export class ExecutionCvd {
  get anchor(){return this.start;}
  clear(){this.offsets.clear();this.slots.clear();this.start=undefined;}
  reconcile(response:ExecutionAggregationResponse|CertifiedAggregationResponse){
-  if(response.version===5&&response.prefix.cvd!=='available'){this.clear();return;}
+  if(response.version===5&&response.prefix.cvd!=='available'){
+   // Unknown prefix metadata belongs to these observations, not every retained
+   // origin. Preserve known closed/unchanged endpoints; invalidate only a value
+   // whose actual execution endpoint advanced without a proven canonical total.
+   for(const bar of response.candles){const old=this.slots.get(bar.id);if(old&&cursor(bar.lastExecution)>cursor(old.execution))this.slots.delete(bar.id);}
+   return;
+  }
   const anchor=response.anchorFrom;let proposed=this.offsets.get(anchor);
   if(this.start===undefined)proposed={base:'0',quote:'0'};
   for(const bar of response.candles){

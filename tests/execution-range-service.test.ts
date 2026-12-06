@@ -1,0 +1,27 @@
+import {beforeEach,afterEach,expect,it,vi} from 'vitest';
+import {ExecutionAggregationService} from '../src/feed/execution-aggregation-service';
+import {HistoryScheduler} from '../src/feed/history-scheduler';
+import {rangeFixtureFrame as frame} from './fixtures/execution-ranges';
+import type {RangeAggregationResponse} from '../src/aggregation/range-wire';
+import type {Event,Series} from '../src/feed/protocol';
+import {EXECUTION_FIXTURE_NOW as NOW,EXECUTION_FIXTURE_SPEC as spec} from './fixtures/execution-aggregation';
+const first='b'.repeat(64),second='d'.repeat(64),incarnation='c'.repeat(64),source='binance:perpetual:BTCUSDT',series:Series={venue:'binance',market:'perpetual',interval:'1m',aggregation:spec};
+beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(NOW);});afterEach(()=>vi.useRealTimers());
+
+const prices=(events:Event[])=>events.filter((e):e is Extract<Event,{type:'snapshot'|'patch'}>=>e.type==='snapshot'||e.type==='patch');
+it('binds range acknowledgements, scopes snapshots and suspends only explicitly revoked forming candles',async()=>{
+ const events:Event[]=[],requests:URL[]=[];let stage=0;const request=vi.fn(async(input:RequestInfo|URL)=>{
+  const url=new URL(String(input),'http://local');requests.push(url);const historical=url.searchParams.has('beforeFirstExecution'),value=frame(url,stage?100:0,stage?4:3),old=frame(url,0,stage>=3?4:3),forming=old.candles[1]!.id,origins=[{id:first,firstExecution:source+':agg:1',retainedFirstExecution:source+':agg:1',throughExecution:source+':agg:'+(stage>=3?4:3)}];
+  if(stage)origins.push({id:second,firstExecution:source+':agg:101',retainedFirstExecution:source+':agg:101',throughExecution:source+':agg:104'});
+  const originId=historical?first:stage?second:first;if(stage===2&&!historical){value.mode='patch';value.candles=[];}if(historical){old.coverage.sourceThrough=NOW+1000;}
+  const result:RangeAggregationResponse={version:6,scope:{kind:'origin',incarnation,originId,revision:stage},catalogue:{incarnation,revision:stage,activeOrigin:stage?second:first,historyBefore:'pending',origins,gaps:stage?[{left:first,right:second,state:'pending'}]:[],joins:[],suspendedFormingIds:stage>=2?[forming]:[]},frame:historical?old:value};return Response.json(result);
+ });
+ const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,rangesEnabled:()=>true,request,scheduler:new HistoryScheduler()});
+ try{
+  service.command({type:'subscribe',id:'ranged',series});await vi.advanceTimersByTimeAsync(1);expect(requests[0]!.searchParams.get('wireVersion')).toBe('6');expect(prices(events).at(-1)!.candles).toHaveLength(2);expect(events.findIndex(e=>e.type==='aggregation-ranges')).toBeLessThan(events.findIndex(e=>e.type==='snapshot'));
+  stage=1;await vi.advanceTimersByTimeAsync(500);expect(requests[1]!.searchParams.get('afterOrigin')).toBe(first);expect(requests[1]!.searchParams.get('afterIncarnation')).toBe(incarnation);expect(requests[1]!.searchParams.has('afterOrdinal')).toBe(false);expect(prices(events).at(-1)!.candles).toHaveLength(4);
+  stage=2;await vi.advanceTimersByTimeAsync(500);expect(requests[2]!.searchParams.get('afterOrigin')).toBe(second);const suspended=prices(events).at(-1)!;expect(suspended.type).toBe('snapshot');expect(suspended.candles).toHaveLength(3);expect(suspended.candles.filter(c=>c.aggregationFirstExecution===source+':agg:1')).toHaveLength(1);
+  stage=3;service.command({type:'candle-viewport',id:'ranged',from:NOW-900000,to:NOW,known:[],beforeFirstExecution:source+':agg:101'});await vi.advanceTimersByTimeAsync(1000);const history=requests.find(u=>u.searchParams.has('beforeFirstExecution'));expect(history?.searchParams.get('originId')).toBe(first);expect(history?.searchParams.has('afterCursor')).toBe(false);expect(prices(events).at(-1)!.candles.some(c=>c.aggregationFirstExecution===source+':agg:3'&&c.closed)).toBe(true);
+  expect(events.filter((e):e is Extract<Event,{type:'status'}>=>e.type==='status').every(e=>e.status.lastUpdate<=NOW)).toBe(true);
+ }finally{service.dispose();}
+});

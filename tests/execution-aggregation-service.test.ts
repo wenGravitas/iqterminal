@@ -157,3 +157,6 @@ it('polls pending certification without acknowledging a fabricated cursor or cle
  await vi.advanceTimersByTimeAsync(500);expect(requests[2]!.searchParams.get('afterCursor')).toBe('4');expect(priceEvents(events)).toHaveLength(1);expect(service.diagnostics().bars).toBe(2);
  }finally{service.dispose();}
 });
+it('explicit retry requests a fresh reconciliation snapshot while preserving established closed candles',async()=>{
+ let bad=false;const f=fixture(async input=>Response.json(bad?{version:99}:executionFixtureForUrl(input)));try{f.service.command({type:'subscribe',id:'retry-snapshot',series});await vi.advanceTimersByTimeAsync(1);expect(priceEvents(f.events).at(-1)!.candles).toHaveLength(2);bad=true;await vi.advanceTimersByTimeAsync(500);expect(f.service.diagnostics().bars).toBe(2);bad=false;f.service.command({type:'retry',id:'retry-snapshot'});await vi.advanceTimersByTimeAsync(1);const url=new URL(String(f.fetcher.mock.calls.at(-1)![0]),'http://local');expect(url.searchParams.get('retry')).toBe('1');expect(url.searchParams.has('afterCursor')).toBe(false);expect(priceEvents(f.events).at(-1)!.candles).toHaveLength(2);}finally{f.service.dispose();}
+});

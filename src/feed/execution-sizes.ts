@@ -1,3 +1,4 @@
+import {executionKeyInRange,type ExecutionRangeContext} from './execution-ranges';
 import type {CertifiedAggregationResponse} from '../aggregation/certified-wire';
 import {executionPosition} from '../aggregation/execution-key';
 import type {ExecutionAggregationResponse} from '../aggregation/wire';
@@ -19,16 +20,17 @@ export class ExecutionSizes {
   this.info={instrument,boundaries:[...boundaries],state:'loading',message:'Loading execution trade sizes',semantics:source.semantics,coverage:{from:0,to:0,gaps:[],kind:'recorded'},loadingPages:1,loadedPages:0};
  }
  get size(){return this.bars.size;}
- apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean){
+ apply(response:ExecutionAggregationResponse|CertifiedAggregationResponse,revision:()=>number,live:boolean,range?:ExecutionRangeContext){
   const reset=this.domain!==response.identity;if(!reset&&this.coordinateFormat!==undefined&&this.coordinateFormat!==response.version)throw Error('Trade Size coordinate contract requires transition');this.coordinateFormat=response.version;
   if(!reset&&response.aggregation.kind==='trend-reversal'){
    const ordinals=new Map([...this.bars.values()].map(bar=>[bar.orderKey??bar.ordinal,bar.id]));
    for(const bar of response.candles){const position=response.version===5?executionPosition(bar.firstExecution):bar.ordinal,known=ordinals.get(position),old=this.bars.get(bar.id);if(known!==undefined&&known!==bar.id||old&&(old.orderKey??old.ordinal)!==position)throw Error('Trade Size candle identity conflict');}
   }
   if(reset){if(this.domain){this.generation=this.nextGeneration();this.inFlight=undefined;this.inFlightIds.clear();}this.bars.clear();this.signatures.clear();this.dirty.clear();this.ranges=[];this.domain=response.identity;this.snapshotPending=true;}
+  if(range){const suspended=new Set(range.catalogue.suspendedFormingIds);for(const [id,old]of this.bars)if(!old.closed&&suspended.has(id)){this.bars.delete(id);this.signatures.delete(id);this.dirty.delete(id);this.snapshotPending=true;}}
   if(live&&response.state==='ready'&&response.mode==='snapshot'){
    const incoming=new Set(response.candles.map(bar=>bar.id));
-   for(const [id,old]of this.bars)if(!old.closed&&old.openTimeMs>=response.coverage.from&&old.closeTimeMs<=response.coverage.observedThrough&&executionCursor(old.lastExecution)<=response.progress.cursor&&!incoming.has(id)){this.bars.delete(id);this.signatures.delete(id);this.dirty.delete(id);this.snapshotPending=true;}
+   for(const [id,old]of this.bars)if(!old.closed&&executionKeyInRange(range,old.orderKey!)&&old.openTimeMs>=response.coverage.from&&old.closeTimeMs<=response.coverage.observedThrough&&executionCursor(old.lastExecution)<=response.progress.cursor&&!incoming.has(id)){this.bars.delete(id);this.signatures.delete(id);this.dirty.delete(id);this.snapshotPending=true;}
   }
   for(const bar of response.candles){
    const old=this.bars.get(bar.id);if(executionVersionOlder(bar,old?.lastExecution,old?.closed))continue;
@@ -38,7 +40,7 @@ export class ExecutionSizes {
   }
   if(this.bars.size>512){const ordered=this.snapshot();for(const bar of ordered.slice(0,ordered.length-512)){this.bars.delete(bar.id);this.signatures.delete(bar.id);this.dirty.delete(bar.id);}this.snapshotPending=true;}
   const origin=response.version===5?response.origin.from:response.anchorFrom;
-  const through=response.state==='ready'?response.coverage.sourceThrough:response.coverage.observedThrough;
+  const through=response.state==='ready'&&!range?response.coverage.sourceThrough:response.coverage.observedThrough;
   if(through>origin){const ranges=[...this.ranges,{from:origin,to:through}].sort((a,b)=>a.from-b.from),merged:Array<{from:number;to:number}>=[];for(const range of ranges){const prior=merged.at(-1);if(prior&&prior.to>=range.from)prior.to=Math.max(prior.to,range.to);else merged.push({...range});}this.ranges=merged.slice(-64);}
   const from=Math.max(this.ranges[0]?.from??response.anchorFrom,this.snapshot()[0]?.openTimeMs??response.anchorFrom),to=this.ranges.at(-1)?.to??from;
   const gaps=this.ranges.slice(1).flatMap((range,index)=>{const start=Math.max(from,this.ranges[index]!.to);return start<range.from?[{from:start,to:range.from,reason:'Execution size history not loaded between requested windows.'}]:[];});
