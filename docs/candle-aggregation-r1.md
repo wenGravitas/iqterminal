@@ -796,3 +796,10 @@ metadata promotion (`artifacts/candle-aggregation-r1/certified-worker-fixture.js
 in the frontend repository). This is deterministic fixture evidence, not live
 staging acceptance or a cold-load benchmark. Production scheduling, pending and
 canonical fallback responses, and measured fast initialization remain unfinished.
+
+Version-5 pending certification is a separate strict response: no origin, candles,
+local counters or cursor is permitted. The worker reports loading (or stale when
+retaining existing data), polls again without inventing a continuation, and keeps
+previous candles during a temporary pending response. Unavailable responses stop
+that demand until Retry. Source, domain, geometry and request coverage are validated.
+This contract is ready for scheduler integration; it is not yet advertised live.

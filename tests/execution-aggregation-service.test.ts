@@ -145,3 +145,15 @@ it('negotiates certified candle transport and acknowledges prefix metadata indep
 it('does not accept certified responses without explicit source capability',async()=>{
  const f=fixture(async()=>Response.json(certifiedFixtureResponse()));try{f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(priceEvents(f.events)).toHaveLength(0);expect(f.events.some(e=>e.type==='status'&&e.status.state==='failed')).toBe(true);}finally{f.service.dispose();}
 });
+
+it('polls pending certification without acknowledging a fabricated cursor or clearing established candles',async()=>{
+ const events:Event[]=[],requests:URL[]=[];
+ const request=vi.fn(async(input:RequestInfo|URL)=>{const url=new URL(String(input),'http://local');requests.push(url);const full=certifiedFixtureResponse();full.detail='candles';full.candles=full.candles.map(({cells,utcDays,tradeSizes,...bar})=>bar);full.coverage.from=Number(url.searchParams.get('from'));full.coverage.to=Number(url.searchParams.get('to'));
+ if(requests.length===1||requests.length===3)return Response.json({version:5,kind:'pending',state:'building',source:full.source,aggregation:full.aggregation,epoch:full.epoch,anchorFrom:full.anchorFrom,identity:full.identity,detail:full.detail,geometry:full.geometry,coverage:{from:full.coverage.from,to:full.coverage.to,sourceThrough:full.coverage.sourceThrough},progress:{phase:'certifying',records:2000,pages:1}});
+ return Response.json(full);});
+ const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,request,scheduler:new HistoryScheduler()});
+ try{service.command({type:'subscribe',id:'pending',series});await vi.advanceTimersByTimeAsync(1);expect(priceEvents(events)).toHaveLength(0);expect(events.some(e=>e.type==='status'&&e.status.state==='loading')).toBe(true);
+ await vi.advanceTimersByTimeAsync(500);expect(requests[1]!.searchParams.has('afterCursor')).toBe(false);expect(priceEvents(events)).toHaveLength(1);
+ await vi.advanceTimersByTimeAsync(500);expect(requests[2]!.searchParams.get('afterCursor')).toBe('4');expect(priceEvents(events)).toHaveLength(1);expect(service.diagnostics().bars).toBe(2);
+ }finally{service.dispose();}
+});

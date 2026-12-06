@@ -2,7 +2,7 @@ import {Decimal} from 'decimal.js';
 import {aggregationKey,aggregationSpec} from './spec';
 import {decodeExecutionAggregation,type ExecutionAggregationExpected} from './wire-validation';
 import {executionAggregationIdentity} from './wire';
-import {certifiedPrefixRevision,type CertifiedAggregationResponse,type CertifiedAggregationAfter} from './certified-wire';
+import {certifiedPrefixRevision,type CertifiedAggregationResponse,type CertifiedAggregationAfter,type CertifiedAggregationPending} from './certified-wire';
 const D=Decimal.clone({precision:80});
 export type CertifiedAggregationExpected=Omit<ExecutionAggregationExpected,'after'|'beforeOrdinal'|'sessionVwap'>&{after?:CertifiedAggregationAfter};
 function shape(v:any,required:string,optional:string[]=[]){if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).filter(k=>!optional.includes(k)).sort().join(',')!==required)throw Error('Invalid certified response fields');}
@@ -39,4 +39,20 @@ export function decodeCertifiedAggregation(value:unknown,expected:CertifiedAggre
  const {origin,prefix,prefixRevision,progress,coverage,...header}=v;
  decodeExecutionAggregation({...header,version:4,mode:'snapshot',anchorFrom:origin.from,identity:executionAggregationIdentity({epoch:v.epoch,source:v.source,aggregation:spec,tickSize:v.geometry.tickSize,anchorFrom:origin.from}),sourceTotals:origin.totals,candles,progress:{...progress,ordinal:progress.originOrdinal},coverage:{from:coverage.from,to:coverage.to,complete:false,stateAnchor:origin.from,observedThrough:coverage.observedThrough,sourceThrough:coverage.sourceThrough,discardedBars:coverage.discardedOriginBars,firstRetainedOrdinal:coverage.firstRetainedOriginOrdinal}}, {...expected,after:undefined,beforeFirstExecution:undefined,historyDomain:undefined});
  return {...v,aggregation:spec};
+}
+
+export function decodeCertifiedResult(value:unknown,expected:CertifiedAggregationExpected):CertifiedAggregationResponse|CertifiedAggregationPending {
+ if(!value||typeof value!=='object'||!('kind' in value))return decodeCertifiedAggregation(value,expected);
+ const v=value as CertifiedAggregationPending;
+ shape(v,'aggregation,anchorFrom,coverage,detail,epoch,geometry,identity,kind,progress,source,state,version');
+ const spec=aggregationSpec(v.aggregation);
+ if(v.version!==5||v.kind!=='pending'||!['building','unavailable'].includes(v.state)||spec.kind!=='trend-reversal'||aggregationKey(spec)!==aggregationKey(expected.spec)||v.source!==expected.source||v.detail!==expected.detail||!['candles','footprint','trade-size'].includes(v.detail)||typeof v.epoch!=='string'||! /^[a-f0-9]{64}$/.test(v.epoch))throw Error('Invalid certified pending response');
+ integer(v.anchorFrom,1);shape(v.geometry,'rowPrice,tickSize');
+ if(decimal(v.geometry.tickSize).lte(0)||decimal(v.geometry.rowPrice).lte(0)||expected.tickSize!==undefined&&v.geometry.tickSize!==expected.tickSize||v.geometry.rowPrice!==expected.rowPrice)throw Error('Invalid certified pending geometry');
+ if(v.identity!==executionAggregationIdentity({epoch:v.epoch,source:v.source,aggregation:spec,tickSize:v.geometry.tickSize,anchorFrom:v.anchorFrom})||expected.historyDomain!==undefined&&v.identity!==expected.historyDomain)throw Error('Certified pending domain mismatch');
+ shape(v.coverage,'from,sourceThrough,to');integer(v.coverage.from,1);integer(v.coverage.to,1);integer(v.coverage.sourceThrough,1);
+ if(v.coverage.from!==expected.from||v.coverage.to!==expected.to||v.coverage.to<=v.coverage.from||v.coverage.sourceThrough<v.anchorFrom)throw Error('Invalid certified pending coverage');
+ shape(v.progress,'pages,phase,records');integer(v.progress.pages);integer(v.progress.records);
+ if(!['certifying','canonical-replay'].includes(v.progress.phase))throw Error('Invalid certified pending phase');
+ return v;
 }

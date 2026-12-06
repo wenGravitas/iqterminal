@@ -19,3 +19,14 @@ export interface CertifiedAggregationResponse extends Omit<ExecutionAggregationR
 export function certifiedPrefixRevision(prefix:CertifiedAggregationResponse['prefix']):string {
  return JSON.stringify(['prefix:1',prefix.ordinal,prefix.cvd,prefix.vwap,prefix.ordinalOffset??null,prefix.deltaOffset??null,prefix.quoteDeltaOffset??null]);
 }
+
+/** No certified origin exists yet. Never carries candles, local counters or an
+ * acknowledged cursor; a later ready response establishes those contracts. */
+export interface CertifiedAggregationPending {
+ version:5;kind:'pending';state:'building'|'unavailable';
+ source:string;aggregation:CertifiedAggregationResponse['aggregation'];
+ epoch:string;anchorFrom:number;identity:string;
+ detail:CertifiedAggregationResponse['detail'];geometry:CertifiedAggregationResponse['geometry'];
+ coverage:{from:number;to:number;sourceThrough:number};
+ progress:{phase:'certifying'|'canonical-replay';records:number;pages:number};
+}

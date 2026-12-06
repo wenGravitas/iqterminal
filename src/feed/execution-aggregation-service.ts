@@ -1,4 +1,4 @@
-import {decodeCertifiedAggregation} from '../aggregation/certified-wire-validation';
+import {decodeCertifiedResult} from '../aggregation/certified-wire-validation';
 import type {CertifiedAggregationResponse,CertifiedAggregationAfter,CertifiedWireCandle} from '../aggregation/certified-wire';
 import {certifiedCandle} from './certified-candles';
 import {ExecutionVwap} from './execution-vwap';
@@ -118,10 +118,17 @@ export class ExecutionAggregationService {
    if(after){params.set('afterEpoch',after.epoch);params.set('afterAnchor',String(after.anchorFrom));params.set('afterCursor',String(after.cursor));if('ordinal' in after)params.set('afterOrdinal',String(after.ordinal));else if(after.prefixRevision!==undefined)params.set('afterPrefixRevision',after.prefixRevision);}
    if(group.retry)params.set('retry','1');const url='/market-data/v2/history/aggregation?'+params;
    const result=await this.scheduler.read(url,group.detail==='session-vwap'?'session-vwap':group.detail==='trade-size'?'trade-size':group.detail==='footprint'?'footprint':'candles',signal,async shared=>{this.metrics.requests++;return readBoundedHistoryJson(await this.request(url,{signal:shared}),shared,EXECUTION_AGGREGATION_LIMITS.responseBytes,value=>{
-    const started=performance.now();try{const expected={source:group.source,spec:group.spec,detail:group.detail,rowPrice:group.rowPrice,tradeSizeBoundaries:group.sizeBoundaries,tickSize:requestedTick,from,to,beforeFirstExecution:view.beforeFirstExecution,historyDomain:view.historyDomain};return group.wireVersion===5?decodeCertifiedAggregation(value,{...expected,after}):decodeExecutionAggregation(value,{...expected,after:after&&'ordinal' in after?after:undefined,beforeOrdinal:view.beforeOrdinal});}finally{const elapsed=performance.now()-started;this.metrics.validationMs+=elapsed;this.metrics.maxValidationMs=Math.max(this.metrics.maxValidationMs,elapsed);}
+    const started=performance.now();try{const expected={source:group.source,spec:group.spec,detail:group.detail,rowPrice:group.rowPrice,tradeSizeBoundaries:group.sizeBoundaries,tickSize:requestedTick,from,to,beforeFirstExecution:view.beforeFirstExecution,historyDomain:view.historyDomain};return group.wireVersion===5?decodeCertifiedResult(value,{...expected,after}):decodeExecutionAggregation(value,{...expected,after:after&&'ordinal' in after?after:undefined,beforeOrdinal:view.beforeOrdinal});}finally{const elapsed=performance.now()-started;this.metrics.validationMs+=elapsed;this.metrics.maxValidationMs=Math.max(this.metrics.maxValidationMs,elapsed);}
    });},view===group.live?0:1);
    if(this.dead||controller.signal.aborted||this.groups.get(group.key)!==group||view.revision!==revision||view!==group.live&&![...group.views.values()].includes(view))return;
-   this.metrics.bytes+=result.bytes;const applyStarted=performance.now();this.apply(group,result.payload,view===group.live);const applyMs=performance.now()-applyStarted;this.metrics.applyMs+=applyMs;this.metrics.maxApplyMs=Math.max(this.metrics.maxApplyMs,applyMs);group.failures=0;group.retry=false;view.after=result.payload.version===5?{epoch:result.payload.epoch,anchorFrom:result.payload.anchorFrom,cursor:result.payload.progress.cursor,prefixRevision:result.payload.prefixRevision}:{epoch:result.payload.epoch,anchorFrom:result.payload.anchorFrom,cursor:result.payload.progress.cursor,ordinal:result.payload.progress.ordinal};
+   this.metrics.bytes+=result.bytes;
+   if('kind' in result.payload){
+    const unavailable=result.payload.state==='unavailable';group.failures=0;group.retry=false;
+    if(view===group.live)group.hard=unavailable;else if(unavailable)view.done=true;
+    this.status(group,{...group.status,state:this.hasData(group)?'stale':unavailable?'failed':'loading',message:unavailable?'Execution aggregation unavailable; use Retry':'Building execution candle history'});
+    return;
+   }
+   const applyStarted=performance.now();this.apply(group,result.payload,view===group.live);const applyMs=performance.now()-applyStarted;this.metrics.applyMs+=applyMs;this.metrics.maxApplyMs=Math.max(this.metrics.maxApplyMs,applyMs);group.failures=0;group.retry=false;view.after=result.payload.version===5?{epoch:result.payload.epoch,anchorFrom:result.payload.anchorFrom,cursor:result.payload.progress.cursor,prefixRevision:result.payload.prefixRevision}:{epoch:result.payload.epoch,anchorFrom:result.payload.anchorFrom,cursor:result.payload.progress.cursor,ordinal:result.payload.progress.ordinal};
    if(view!==group.live&&result.payload.state==='ready')view.done=true;
    for(const demand of group.historyDemands.values())this.command(demand);
   }catch(error){

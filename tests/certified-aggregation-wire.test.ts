@@ -9,7 +9,7 @@ import {Reconciler} from '../src/feed/reconcile';
 import {validCandle} from '../src/feed/protocol';
 import {certifiedPrefixRevision} from '../src/aggregation/certified-wire';
 import {it,expect} from 'vitest';
-import {decodeCertifiedAggregation} from '../src/aggregation/certified-wire-validation';
+import {decodeCertifiedAggregation,decodeCertifiedResult} from '../src/aggregation/certified-wire-validation';
 import {executionFixtureResponse,EXECUTION_FIXTURE_NOW as NOW,EXECUTION_FIXTURE_SPEC as spec} from './fixtures/execution-aggregation';
 import type {CertifiedAggregationResponse} from '../src/aggregation/certified-wire';
 const expected={source:'binance:perpetual:BTCUSDT',spec,detail:'footprint' as const,rowPrice:'0.1',from:NOW-900000,to:NOW+5000};
@@ -61,4 +61,11 @@ it('delivers exact Trade Size classifications at execution-key positions before 
  expect(model.observations).toBe(2);expect(model.minutes.size).toBe(0);expect(model.barAt(1000).execution!.ordinal).toBeUndefined();expect(model.barAt(3000).execution!.orderKey).toBe(3);expect(model.barAt(1000).execution!.openTimeMs).toBe(model.barAt(3000).execution!.openTimeMs);expect(tsizeTotals(model.barAt(1000).cells)).toMatchObject({buy:'10',sell:'10.6',count:2});
  owner.acknowledge('chart',batches[0].generation,batches[0].batchId);value.prefix.ordinal='available';value.prefix.ordinalOffset=900;value.prefixRevision=certifiedPrefixRevision(value.prefix);for(const b of value.candles)b.ordinal=b.originOrdinal+900;
  owner.apply(decodeCertifiedAggregation(value,want),()=>++revision,true);owner.status({state:'live',message:'enriched sizes',lastUpdate:NOW});model.apply(batches.at(-1));expect(model.barAt(1000).execution!.ordinal).toBe(900);expect(model.observations).toBe(2);
+});
+
+it('validates pending certification without inventing origin, cursor or candles',()=>{
+ const full=response(),pending={version:5,kind:'pending',state:'building',source:full.source,aggregation:full.aggregation,epoch:full.epoch,anchorFrom:full.anchorFrom,identity:full.identity,detail:full.detail,geometry:full.geometry,coverage:{from:expected.from,to:expected.to,sourceThrough:full.coverage.sourceThrough},progress:{phase:'certifying',records:2000,pages:1}};
+ expect(decodeCertifiedResult(pending,expected)).toEqual(pending);
+ for(const invalid of [{...pending,candles:[]},{...pending,origin:full.origin},{...pending,identity:'wrong'},{...pending,coverage:{...pending.coverage,to:expected.to+1}},{...pending,progress:{...pending.progress,cursor:4}},{...pending,geometry:{...pending.geometry,tickSize:'0'}}])expect(()=>decodeCertifiedResult(invalid,expected)).toThrow();
+ expect(()=>decodeCertifiedResult(pending,{...expected,historyDomain:'another-domain'})).toThrow();
 });
