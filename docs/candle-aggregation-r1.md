@@ -980,3 +980,27 @@ interpolates coordinates directly. Capture the view before changing the filter,
 refresh only the selected CandleDomain and retain canonical drawing documents.
 Profile arrivals must not reopen a newer price-candle endpoint in that domain.
 V6 application opt-in and staging deployment remain unchanged.
+
+Panel integration now selects a cached contiguous execution run and applies its
+exact keys to the shared native axis, candle domain, indicator hosts and custom
+footprint sources. Panning away from the live edge pins the historical run;
+return-to-present selects the newest run while preserving event bar spacing.
+Event view anchors use a known execution key plus logical offsets, rather than
+inventing keys between source executions. Drawing documents remain unchanged
+while out-of-component anchors are unresolved. Profile patches cannot roll a
+newer price observation back to an older execution cursor. Footprint retention
+uses an execution order-key cutoff independently of canonical ordinal metadata.
+
+The real worker selects wire v6 only when the backend explicitly advertises it.
+Staging still advertises v5; no new backend deployment has been performed.
+The panel integration passed 71 focused tests, typecheck/build and four fixture
+browser checks, including historical pinning, join recovery, drawing resolution,
+zoom preservation and execution-key footprint retention. The new panel scenario
+injects decoded responses through the real panel callback; it is not proof of a
+complete worker-v6 or genuine staging history/live handoff.
+
+Remaining R1 work includes explicit disconnected-history controls, viewport-aware
+bounded history residency, canonical-prefix pagination, the complete worker-v6
+fixture path, genuine staging acceptance and the outstanding performance matrix.
+The existing newest-first cache limits can evict a requested historical window;
+selected-run rendering alone does not solve that capacity policy.

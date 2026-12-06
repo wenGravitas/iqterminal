@@ -103,3 +103,7 @@ it('keeps footprint ordering keys separate from actual observation times and unk
  expect(footprintAxisPosition({...bar,aggregationOrdinal:999})).toBe(100);
  expect(footprintIdentity({time:1700000000} as FootprintBar)).toBe(1700000000);
 });
+
+it('keeps a newer price endpoint when an older profile observation arrives, while enriching proved ordinals',()=>{
+ const domain=new CandleDomain('event',5000,'execution'),base={...event(0),aggregationId:'stable-source-candle',aggregationOrderKey:3,aggregationFirstExecution:'source:agg:3',aggregationLastExecution:'source:agg:8',aggregationOrdinal:undefined,c:108,closed:true};domain.setSnapshot([base]);domain.patch([{...base,aggregationLastExecution:'source:agg:6',c:100,closed:false,revision:99,aggregationOrdinal:900}]);expect(domain.snapshot()).toEqual([{...base,aggregationOrdinal:900}]);domain.patch([{...base,closed:false,revision:100}]);expect(domain.snapshot()[0]!.closed).toBe(true);expect(domain.snapshot()[0]!.aggregationOrdinal).toBe(900);
+});

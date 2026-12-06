@@ -22,3 +22,5 @@ it('keeps a historical component pinned as a fresh live run arrives and follows 
 it('retains cached history after its source origin is evicted without claiming a new join',()=>{const c=catalogue();c.origins.shift();c.gaps=[];c.historyBefore='unavailable';const runs=executionComponents(points(),c),selection=new ExecutionComponentSelection();selection.pin(3);expect(selection.choose(runs,false)!.keys).toEqual([1,3]);expect(runs[1]!.before).toBe('unavailable');});
 
 it('rejects a join offset that would place its earlier source origin before canonical ordinal zero',()=>{const c=catalogue(true);c.joins[0]!.ordinalOffset=5;expect(()=>executionComponents([{...p(100,100,0),canonicalOrdinal:2}],c)).toThrow('alignment');});
+
+it('does not use an older developing candle to close a cached run after a source join',()=>{const input=points();input[1]={...input[1]!,closed:false};expect(executionComponents(input,catalogue(true)).map(r=>r.keys)).toEqual([[1,3],[100,103]]);input[1]={...input[1]!,closed:true};expect(executionComponents(input,catalogue(true))).toHaveLength(1);});

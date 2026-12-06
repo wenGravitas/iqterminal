@@ -4,6 +4,7 @@ export type EventPositionKind='ordinal'|'execution';
 import {executionPosition} from './execution-key';
 export {executionPosition,EVENT_POSITION_MAX} from './execution-key';
 const lower=(values:readonly number[],value:number)=>{let lo=0,hi=values.length;while(lo<hi){const mid=(lo+hi)>>>1;if(values[mid]!<value)lo=mid+1;else hi=mid;}return lo;};
+function sourceCursor(candle:Candle){const id=candle.aggregationLastExecution;if(typeof id!=='string')return null;const text=id.slice(id.lastIndexOf(':')+1),value=Number(text);return /^[1-9]\d{0,15}$/.test(text)&&Number.isSafeInteger(value)?value:null;}
 /** Renderer-only numeric axis coordinates. Event keys are not UTC timestamps.
  * An execution-key domain does not use canonical ordinal counts
  * as coordinates. Every public time read passes back through this mapping.
@@ -31,7 +32,9 @@ export class CandleDomain {
   const proposed=new Map<number,Candle>(),ids=new Map<number|string,number>();
   for(const candle of candles){this.validate(candle);const at=this.coordinate(candle),id=candleIdentity(candle),old=proposed.get(at)??this.byAxis.get(at),position=ids.get(id)??this.byId.get(id);
    if(old&&candleIdentity(old)!==id||position!==undefined&&position!==at)throw Error('Candle identity/ordinal conflict requires source reconciliation');
-   proposed.set(at,candle);ids.set(id,at);
+   const incoming=sourceCursor(candle),known=old&&sourceCursor(old);
+   if(old&&incoming!==null&&known!==null&&known!==undefined&&(incoming<known||incoming===known&&old.closed&&!candle.closed)){if(candle.aggregationOrdinal!==undefined&&old.aggregationOrdinal!==candle.aggregationOrdinal)proposed.set(at,{...old,aggregationOrdinal:candle.aggregationOrdinal});ids.set(id,at);continue;}
+   proposed.set(at,old&&candle.aggregationOrdinal===undefined&&old.aggregationOrdinal!==undefined?{...candle,aggregationOrdinal:old.aggregationOrdinal}:candle);ids.set(id,at);
   }
   if(this.kind==='event'){
    const keys=[...proposed.keys()].sort((a,b)=>a-b);

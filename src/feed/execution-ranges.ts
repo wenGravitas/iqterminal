@@ -37,7 +37,7 @@ export class ExecutionRanges {
    }else if(previous){if(!live||frame.mode!=='snapshot')return null;if(sequence(next.origins.at(-1)!.throughExecution)<priorCursor)return null;}
    if(live&&(response.scope?.kind!=='origin'||response.scope.originId!==next.activeOrigin))throw Error('Historical scope cannot acknowledge live data');
   }else if(previous&&(!live||frame.mode!=='snapshot'||frame.origin.kind!=='canonical'))return null;
-  const changed=reset||JSON.stringify(next)!==JSON.stringify(previous);
+  const changed=this.identity===undefined||reset||JSON.stringify(next)!==JSON.stringify(previous);
   // Validate the entire transition before changing any retained state.
   if(reset){this.retired.clear();this.liveCursor=0;}
   if(previous&&previous.incarnation!==next?.incarnation){this.retired.add(previous.incarnation);while(this.retired.size>8)this.retired.delete(this.retired.values().next().value!);}

@@ -1,6 +1,6 @@
 import {executionPosition,EVENT_POSITION_MAX} from './execution-key';
 import type {AggregationOriginPosition,AggregationRangeCatalogue} from './range-wire';
-export interface ExecutionComponentPoint {id:string;key:number;origin?:AggregationOriginPosition;canonicalOrdinal?:number;lastExecution?:string}
+export interface ExecutionComponentPoint {id:string;key:number;origin?:AggregationOriginPosition;canonicalOrdinal?:number;lastExecution?:string;closed?:boolean}
 export type ExecutionHistoryBoundary='none'|'pending'|'unavailable'|'not-loaded';
 export interface ExecutionComponent {first:number;last:number;keys:number[];ids:string[];origins:string[];active:boolean;before:ExecutionHistoryBoundary;after:ExecutionHistoryBoundary}
 interface Ranked extends ExecutionComponentPoint {root:string;rank:number;originId?:string}
@@ -32,7 +32,7 @@ export function executionComponents(points:readonly ExecutionComponentPoint[],ca
  }
  for(const point of ranked){const offset=anchors.get(point.root);if(offset!==undefined){point.rank+=offset;point.root='canonical';if(!integer(point.rank))throw Error('Invalid canonical component count');}}
  const runs:Array<{rows:Ranked[];root:string}>=[];
- for(const point of ranked){const run=runs.at(-1),previous=run?.rows.at(-1);if(previous&&run!.root===point.root&&point.rank<=previous.rank)throw Error('Execution component counts regressed');if(previous&&run!.root===point.root&&point.rank===previous.rank+1)run!.rows.push(point);else runs.push({rows:[point],root:point.root});}
+ for(const point of ranked){const run=runs.at(-1),previous=run?.rows.at(-1);if(previous&&run!.root===point.root&&point.rank<=previous.rank)throw Error('Execution component counts regressed');if(previous&&previous.closed!==false&&run!.root===point.root&&point.rank===previous.rank+1)run!.rows.push(point);else runs.push({rows:[point],root:point.root});}
  function boundary(left:Ranked|undefined,right:Ranked|undefined):ExecutionHistoryBoundary {
   if(!left){if(right?.root==='canonical'&&right.rank===0)return 'none';if(right?.origin&&right.origin.ordinal>0)return 'not-loaded';return catalogue?.historyBefore??'not-loaded';}
   if(!right){const active=catalogue?.origins.at(-1);return !active||left.originId===active.id&&left.lastExecution===active.throughExecution?'none':'not-loaded';}

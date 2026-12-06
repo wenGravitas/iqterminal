@@ -69,10 +69,10 @@ export class ExecutionFootprints {
    const id=response.aggregation.kind==='time'?input.openTimeMs/1000:input.id,signature=JSON.stringify(input);
    const old=this.bars.get(id);if(executionVersionOlder(input,old?.aggregationLastExecution,old?.aggregationClosed))continue;
    const previous=this.summaries.get(id);if(executionVersionOlder(input,previous?.aggregation?.lastExecution,previous?.ended))continue;
-   const summary={...executionFootprintSummary(input,response,previous?.revision??0,this.now()),gapBefore:previous?.gapBefore??false};if(summary.aggregation&&response.aggregation.kind==='trend-reversal')summary.aggregation.ordinal=executionCanonicalOrdinal(input.ordinal,previous?.aggregation?.ordinal);
+   const summary={...executionFootprintSummary(input,response,previous?.revision??0,this.now()),gapBefore:previous?.gapBefore??false};if(summary.aggregation&&response.aggregation.kind==='trend-reversal'){summary.aggregation.ordinal=executionCanonicalOrdinal(input.ordinal,previous?.aggregation?.ordinal);summary.aggregation.origin??=previous?.aggregation?.origin;}
    if(!previous||JSON.stringify(previous)!==JSON.stringify(summary)){summary.revision=revision();this.summaries.set(id,summary);this.summaryDirty=true;}
    if(this.signatures.get(id)===signature)continue;
-   const bar=executionFootprint(input,response,revision());bar.gapBefore=old?.gapBefore??false;if(response.aggregation.kind==='trend-reversal')bar.aggregationOrdinal=executionCanonicalOrdinal(input.ordinal,old?.aggregationOrdinal);this.remove(id);this.bars.set(id,bar);if(isEventFootprint(bar))this.ordinals.set(footprintPosition(bar),bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
+   const bar=executionFootprint(input,response,revision());bar.gapBefore=old?.gapBefore??false;if(response.aggregation.kind==='trend-reversal'){bar.aggregationOrdinal=executionCanonicalOrdinal(input.ordinal,old?.aggregationOrdinal);bar.aggregationOrigin??=old?.aggregationOrigin;}this.remove(id);this.bars.set(id,bar);if(isEventFootprint(bar))this.ordinals.set(footprintPosition(bar),bar.aggregationId!);this.signatures.set(id,signature);this.signatureBytes+=signature.length;this.cells+=bar.cells.length;this.utcDays+=bar.aggregationUtcDays!.length;this.pending.add(id);
   }
   const ordered=this.snapshot();let index=0;
   while(this.bars.size>EXECUTION_FOOTPRINT_LIMITS.bars||this.cells>EXECUTION_FOOTPRINT_LIMITS.cells||this.utcDays>EXECUTION_FOOTPRINT_LIMITS.utcDays||this.signatureBytes>EXECUTION_FOOTPRINT_LIMITS.signatureBytes){this.remove(footprintIdentity(ordered[index++]!));this.trimmed++;}
@@ -104,7 +104,7 @@ export class ExecutionFootprints {
   if(this.snapshotPending||this.pending.size){
    const all=this.snapshot(),bars=this.snapshotPending?all:all.filter(bar=>this.pending.has(footprintIdentity(bar))),first=all[0];
    event={type:this.snapshotPending?'footprint-snapshot':'footprint-patch',key:this.key,ids,generation,batchId,status,bars,retentionStart:first?.time??null,
-    ...(first?.aggregationOrdinal!==undefined?{retentionOrdinal:first.aggregationOrdinal}:{}),...(this.domain?{aggregationDomain:this.domain,aggregationPosition:this.coordinateFormat===5?'execution' as const:'ordinal' as const}:{})};
+    ...(first?.aggregationOrderKey!==undefined?{retentionOrderKey:first.aggregationOrderKey}:{}),...(first?.aggregationOrdinal!==undefined?{retentionOrdinal:first.aggregationOrdinal}:{}),...(this.domain?{aggregationDomain:this.domain,aggregationPosition:this.coordinateFormat===5?'execution' as const:'ordinal' as const}:{})};
   }else event={type:'footprint-status',key:this.key,ids,generation,batchId,status};
   if(this.summaryDirty){event.analysisSummaries=[...this.summaries.values()].sort((a,b)=>(a.aggregation?.orderKey??a.aggregation?.ordinal??a.time)-(b.aggregation?.orderKey??b.aggregation?.ordinal??b.time));this.summaryDirty=false;}
   this.snapshotPending=false;this.pending.clear();this.pendingStatus=undefined;this.inFlight=batchId;this.emit(event);

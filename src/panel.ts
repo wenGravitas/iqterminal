@@ -1,3 +1,5 @@
+import {executionComponents,ExecutionComponentSelection,type ExecutionComponent} from './aggregation/execution-components';
+import type {AggregationRangeCatalogue} from './aggregation/range-wire';
 import {aggregationCapabilitySource,type AggregationCapability} from './feed/aggregation-capability';
 import {IntervalSelector} from './aggregation/selector';
 import {aggregationLabel,aggregationKey,legacyAggregation,timeBucket,type AggregationSpec} from './aggregation/spec';
@@ -11,7 +13,7 @@ import { ChartActionMenu } from './chart/action-menu';
 import { AlertsChartBridge } from './alerts/chart-bridge';
 import type { AlertsController } from './alerts/controller';
 import { alertInstrumentFromSeries } from './alerts/view-model';
-import { keyOf,seriesAggregation,candleIdentity,candlePosition,footprintIdentity,footprintPosition,footprintAxisPosition,isEventFootprint,isEventCandle } from './feed/protocol';
+import { keyOf,seriesAggregation,candleIdentity,candlePosition,footprintIdentity,footprintPosition,footprintAxisPosition,isEventFootprint,isEventCandle,type Candle } from './feed/protocol';
 import { localIndicatorTemplates, indicatorPreset, indicatorCollectionSeries, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
 import { effectiveIndicator, indicatorTimeframeAllowed } from './indicators/model';
 import type { ChartSettingsDialog } from './settings/dialog';
@@ -466,6 +468,9 @@ export class CandlePanel implements IContentRenderer {
   private compositionWork = { indicatorReconciles: 0, activeIndicatorRenders: 0, objectRefreshes: 0, scriptObjectProviderSyncs: 0, dataCallbacks: 0, visibleRangeScaleUpdates: 0, autoscaleValuesScanned: 0 };
   private readonly compositionScaleRangeOwner = {};
   private ownedCompositionScales = new Map<string, { scale: PriceScale; originalMarginTop: number; originalMarginBottom: number; marginTop: number; marginBottom: number }>();
+  private executionSourceRevision=0;private executionPresentationCache?:{source:Candle[];revision:number;keys:Set<number>;values:Candle[]};
+  private executionSeriesKey='';private executionMetadataDomain?:string;private executionRenderedDomain?:string;private executionCatalogue:AggregationRangeCatalogue|null|undefined;
+  private executionLatestRunLast?:number;private executionComponent?:ExecutionComponent;private executionKeys?:Set<number>;private executionFollowing=true;private executionSelection=new ExecutionComponentSelection();private executionRendering=false;
   private readonly syncCompositionScalesOnFrame = () => {this.syncVolumeCompositionBands();this.updateOpenInterestHistoryViewport();};
   private internalCompositionRemovals = new Set<string>();
   private placementControls!: CompositionPlacementControls;
@@ -1087,7 +1092,7 @@ export class CandlePanel implements IContentRenderer {
       { dispose: this.engine.chart.on('drawing:select', () => this.syncDrawingActions()) },
       { dispose: this.engine.chart.on('drawing:change', () => this.syncDrawingActions()) },
     );
-    this.engine.onEventCandleViewport=()=>{this.requestExecutionHistory();};
+    this.engine.onEventCandleViewport=()=>{this.observeExecutionView();this.requestExecutionHistory();};
     this.engine.onCandleViewport=(from,to)=>{this.requestNativeCandleViewport(from,to);this.updateDailyVwapViewport(from,to);this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));};
     this.engine.onFootprintViewport=(from,to,analysis)=>{this.updateDailyVwapViewport(from,to);
       this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));
@@ -3688,7 +3693,7 @@ export class CandlePanel implements IContentRenderer {
     if(!this.engine||this.dead)return;const instance=this.nativeIndicator(LIQUIDATIONS_ID);
     if(!instance||!instance.visible&&(!liquidationSettings(instance.settings).burst.alerts||liquidationSettings(instance.settings).muted)||instrumentOf(this.selection).base!=='BTC'){this.liquidationsView?.dispose();this.liquidationsView=undefined;return;}
     if(!this.liquidationsView)this.liquidationsView=new LiquidationsView(this.engine.chart,this.feed,this.scheduler,this.selection,settings=>this.changeIndicator(instance.instanceId,{settings:{...settings}}),this.notifications);
-    this.liquidationsView.onSettings = () => { const saved = this.selection.indicators.find(item => item.definitionId === LIQUIDATIONS_ID); if (saved) this.openIndicatorSettings(saved); }; this.liquidationsView.configure(instance.settings,this.selection);this.liquidationsView.setHostCandles(this.candles);this.liquidationsView.setTimeframeVisible(instance.visible);this.liquidationsView.setVisible(this.visible&&instance.visible);
+    this.liquidationsView.onSettings = () => { const saved = this.selection.indicators.find(item => item.definitionId === LIQUIDATIONS_ID); if (saved) this.openIndicatorSettings(saved); }; this.liquidationsView.configure(instance.settings,this.selection);this.liquidationsView.setHostCandles(this.presentationCandles());this.liquidationsView.setTimeframeVisible(instance.visible);this.liquidationsView.setVisible(this.visible&&instance.visible);
   }
   private syncTradeSize() {
     if(!this.engine||this.dead)return;
@@ -3696,7 +3701,7 @@ export class CandlePanel implements IContentRenderer {
     if(!instance?.visible){const pane=this.tradeSizeView?.paneElement();this.tradeSizeView?.dispose();this.tradeSizeView=undefined;if(pane)this.compositionPlacement?.cleanupPaneIfUnshared(pane);return;}
     if(!this.tradeSizeView)this.tradeSizeView=new TSizeView(this.engine.chart,this.feed,this.scheduler,this.params.api.id,instance.instanceId,this.selection,instance.settings);
     this.tradeSizeView.onSettings=()=>{const saved=this.selection.indicators.find(i=>i.instanceId===instance.instanceId);if(saved)this.openIndicatorSettings(saved);};
-    this.tradeSizeView.configure(instance.settings,this.selection);this.tradeSizeView.setHostCandles(this.candles);this.tradeSizeView.setVisible(this.visible);
+    this.tradeSizeView.configure(instance.settings,this.selection);this.tradeSizeView.setHostCandles(this.presentationCandles());this.tradeSizeView.setVisible(this.visible);
   }
 
   private syncCvd() {
@@ -3705,7 +3710,7 @@ export class CandlePanel implements IContentRenderer {
     if(!instance){const pane=this.cvdView?.paneElement();this.cvdView?.dispose();this.cvdView=undefined;if(pane)this.compositionPlacement?.cleanupPaneIfUnshared(pane);this.cvdData?.dispose();this.cvdData=undefined;this.syncHistoryRecovery();return;}
     if(!this.cvdData){this.cvdData=new CvdDataController(this.params.api.id,instance.instanceId,this.feed,this.outputRegistry,instance.settings,this.selection);this.cvdData.subscribeRecovery(()=>this.syncHistoryRecovery());}
     else { this.cvdData.setDataDemand(instance.visible || this.demandedCvdProviders.has(instance.instanceId)); this.cvdData.configure(instance.settings,this.selection); }
-    this.cvdData.setHostCandles(this.candles);
+    this.cvdData.setHostCandles(this.presentationCandles());
     this.cvdData.setDataDemand(instance.visible||this.demandedCvdProviders.has(instance.instanceId));
     this.cvdData.setHostVisible(this.visible);this.syncHistoryRecovery();
     if(!instance.visible){const pane=this.cvdView?.paneElement();this.cvdView?.dispose();this.cvdView=undefined;if(pane)this.compositionPlacement?.cleanupPaneIfUnshared(pane);return;}
@@ -3716,7 +3721,7 @@ export class CandlePanel implements IContentRenderer {
         settings=>this.changeIndicator(instance.instanceId,{settings:{...settings}}),this.cvdData,
         unit=>this.cvdOutputScaleId(instance,unit),paneIndex,preservePaneLayout);
     }
-    this.cvdView.onSettings = () => { const saved = this.selection.indicators.find(item => item.definitionId === CVD_ID); if (saved) this.openIndicatorSettings(saved); }; this.cvdView.configure(instance.settings,this.selection);this.cvdView.setHostCandles(this.candles);this.cvdView.setVisible(this.visible);
+    this.cvdView.onSettings = () => { const saved = this.selection.indicators.find(item => item.definitionId === CVD_ID); if (saved) this.openIndicatorSettings(saved); }; this.cvdView.configure(instance.settings,this.selection);this.cvdView.setHostCandles(this.presentationCandles());this.cvdView.setVisible(this.visible);
   }
 
   private cvdOutputScaleId(instance:IndicatorInstance,unit:string){
@@ -3737,7 +3742,7 @@ export class CandlePanel implements IContentRenderer {
     if (!this.openInterestData){this.openInterestData = new OpenInterestDataController(this.params.api.id, instance.instanceId,
       this.feed, this.outputRegistry, instance.settings, this.selection);this.openInterestData.subscribe(()=>this.syncHistoryRecovery());}
     else { this.openInterestData.setDataDemand(instance.visible || this.demandedOpenInterestProviders.has(instance.instanceId)); this.openInterestData.configure(instance.settings, this.selection); }
-    this.openInterestData.setHostCandles(this.candles);
+    this.openInterestData.setHostCandles(this.presentationCandles());
     this.openInterestData.setDataDemand(instance.visible || this.demandedOpenInterestProviders.has(instance.instanceId));
     this.openInterestData.setHostVisible(this.visible);this.syncHistoryRecovery();
     this.updateOpenInterestHistoryViewport();
@@ -3754,7 +3759,7 @@ export class CandlePanel implements IContentRenderer {
         (id,instrument) => this.openInterestOutputScaleId(instance, openInterestNumericPlotKey(id,instrument)),paneIndex,preservePaneLayout);
 
     }
-    this.openInterestView.onSettings = () => { const saved = this.selection.indicators.find(item => item.definitionId === OPEN_INTEREST_ID); if (saved) this.openIndicatorSettings(saved); }; this.openInterestView.configure(instance.settings, this.selection); this.openInterestView.setHostCandles(this.candles); this.openInterestView.setVisible(this.visible);
+    this.openInterestView.onSettings = () => { const saved = this.selection.indicators.find(item => item.definitionId === OPEN_INTEREST_ID); if (saved) this.openIndicatorSettings(saved); }; this.openInterestView.configure(instance.settings, this.selection); this.openInterestView.setHostCandles(this.presentationCandles()); this.openInterestView.setVisible(this.visible);
   }
 
   private updateOpenInterestHistoryViewport(){
@@ -5347,6 +5352,29 @@ export class CandlePanel implements IContentRenderer {
 
   private focusAlertTime(timeMs: number) { const chart = this.engine?.chart; if (!chart) return; const index = chart.dataLayer.timeToIndexFloat(timeMs / 1000); if (Number.isFinite(index)) chart.setVisibleLogicalRange({ from: index - 30, to: index + 30 }); }
 
+  private presentationCandles(){
+    if(!this.executionKeys){this.executionPresentationCache=undefined;return this.candles;}
+    const cached=this.executionPresentationCache;if(cached&&cached.source===this.candles&&cached.revision===this.executionSourceRevision&&cached.keys===this.executionKeys)return cached.values;
+    const values=this.candles.filter(c=>this.executionKeys!.has(c.aggregationOrderKey??NaN));this.executionPresentationCache={source:this.candles,revision:this.executionSourceRevision,keys:this.executionKeys,values};return values;
+  }
+  private observeExecutionView(){
+    if(!this.executionKeys||this.executionRendering||!this.engine)return;
+    const layer=this.engine.chart.dataLayer,range=this.engine.chart.getVisibleLogicalRange();if(!range||!layer.length)return;
+    if(range.to>=layer.baseIndex-.25){if(this.executionFollowing||this.executionComponent?.active&&this.executionComponent.last===this.executionLatestRunLast)this.executionFollowing=true;return;}
+    this.executionFollowing=false;const key=layer.indexToTime(Math.max(0,Math.min(layer.length-1,Math.floor((range.from+range.to)/2))));if(typeof key==='number'&&Number.isSafeInteger(key)&&key>0)this.executionSelection.pin(key);
+  }
+  private syncExecutionComponent(render:boolean,updates:readonly Candle[]=[],navigation=false){
+    if(this.executionCatalogue===undefined||this.executionMetadataDomain!==this.executionRenderedDomain||!this.engine||seriesAggregation(this.selection).kind!=='trend-reversal'||!this.candles.length)return false;
+    if(!navigation)this.observeExecutionView();const runs=executionComponents(this.candles.map(c=>({id:c.aggregationId!,key:c.aggregationOrderKey!,origin:c.aggregationOrigin,canonicalOrdinal:c.aggregationOrdinal,lastExecution:c.aggregationLastExecution,closed:c.closed})),this.executionCatalogue);this.executionLatestRunLast=runs.filter(r=>r.active).at(-1)?.last;const selected=this.executionSelection.choose(runs,this.executionFollowing);if(!selected)return false;
+    const old=this.executionKeys,next=new Set(selected.keys),incoming=new Set(updates.map(c=>c.aggregationOrderKey)),overlap=old&&selected.keys.some(k=>old.has(k));this.executionComponent=selected;
+    this.executionRendering=true;try{
+      const changed=this.engine.setExecutionComponentKeys(selected.keys,!this.executionFollowing&&Boolean(overlap));this.executionKeys=changed?next:old??next;
+      const rebuild=changed&&(!old||[...old].some(k=>!next.has(k))||selected.keys.some(k=>!old.has(k)&&!incoming.has(k)));
+      if(render&&changed){const candles=this.presentationCandles();this.engine.setSnapshot(candles,Boolean(overlap)&&!this.executionFollowing);this.engine.setFootprintBars(this.footprintBars,Boolean(overlap)&&!this.executionFollowing);this.engine.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()]);this.studyHost?.setSnapshot(candles);this.cvdData?.setHostCandles(candles);this.cvdView?.setHostCandles(candles);this.tradeSizeView?.setHostCandles(candles);this.openInterestData?.setHostCandles(candles);this.openInterestView?.setHostCandles(candles);this.liquidationsView?.setHostCandles(candles);if(this.executionFollowing||!overlap)this.engine.followExecutionLatest();}
+      return rebuild;
+    }finally{this.executionRendering=false;}
+  }
+
   private returnToPresent(){
     this.takeNativeHistoryViewControl();
     this.pendingHistoryView=undefined;
@@ -5354,7 +5382,7 @@ export class CandlePanel implements IContentRenderer {
       this.selection={...this.selection,historyViewport:undefined};
       this.params.api.updateParameters(this.selection);
     }
-    this.engine?.resetView();
+    this.executionFollowing=true;this.executionSelection.clear();this.syncExecutionComponent(true,[],true);this.engine?.resetView();
     this.save();
   }
 
@@ -5367,7 +5395,7 @@ export class CandlePanel implements IContentRenderer {
 
   private requestExecutionHistory(){
     if(seriesAggregation(this.selection).kind!=='trend-reversal')return false;
-    const range=this.engine?.chart.getVisibleLogicalRange(),loaded=this.selection.type==='footprint'?this.footprintBars[0]:this.candles[0],beforeFirstExecution=loaded?.aggregationOrderKey===undefined?undefined:loaded.aggregationFirstExecution,first=beforeFirstExecution===undefined?loaded?.aggregationOrdinal:undefined;
+    const range=this.engine?.chart.getVisibleLogicalRange(),loaded=this.presentationCandles()[0]??(this.selection.type==='footprint'?this.footprintBars.find(b=>!this.executionKeys||this.executionKeys.has(b.aggregationOrderKey??NaN)):this.candles[0]),beforeFirstExecution=loaded?.aggregationOrderKey===undefined?undefined:loaded.aggregationFirstExecution,first=beforeFirstExecution===undefined?loaded?.aggregationOrdinal:undefined;
     if(!range||range.from>=20||beforeFirstExecution===undefined&&(first===undefined||first<0))return true;
     const from=this.candles[0]?.t??(this.footprintBars[0]?.time??0)*1000,to=Date.now()+5000;
     if(from<=0||from>=to)return true;
@@ -5402,7 +5430,7 @@ export class CandlePanel implements IContentRenderer {
     this.release?.();
     const epoch = ++this.selectionEpoch;
     this.nativeCandleVersions.clear();this.nativeCandleDataEpoch=0;this.nativeCandleDemand=undefined;this.nativeCandleViewKey='';
-    const selection = this.selection;
+    const selection = this.selection,executionKey=keyOf(selection);if(executionKey!==this.executionSeriesKey){this.executionSeriesKey=executionKey;this.executionMetadataDomain=undefined;this.executionRenderedDomain=undefined;this.executionCatalogue=undefined;this.executionComponent=undefined;this.executionKeys=undefined;this.executionFollowing=true;this.executionSelection.clear();}
     this.engine?.setDrawingContext(selection);
     this.loadObjectTreeForSelection();
     this.syncDailyVwap();
@@ -5415,9 +5443,11 @@ export class CandlePanel implements IContentRenderer {
     this.updateStatus();
     this.release = this.feed.subscribe(this.params.api.id, selection, event => {
       if (this.dead || epoch !== this.selectionEpoch) return;
+      if(event.type==='aggregation-ranges'){this.executionMetadataDomain=event.aggregationDomain;this.executionCatalogue=event.catalogue;this.syncExecutionComponent(true);return;}
       const vwapCoverage = this.dailyVwapCoverage();
       let firstPrice=false,preserveNativeTimeView=false;
       if(event.type==='snapshot'||event.type==='patch'){
+        if(event.aggregationDomain&&event.aggregationDomain!==this.executionRenderedDomain){this.executionRenderedDomain=event.aggregationDomain;this.executionComponent=undefined;this.executionKeys=undefined;this.executionSelection.clear();this.executionFollowing=true;}
         if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain,event.aggregationPosition)){this.resetViewOnSnapshot=true;this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];}
         const step=this.candleIntervalMs(),spec=seriesAggregation(this.selection),closed=spec.kind==='time'?timeBucket(spec,Date.now()).from:0;
         const recentNative=event.nativeVersion?.request!==0&&event.candles.some(c=>c.t>=closed-step);
@@ -5440,9 +5470,9 @@ export class CandlePanel implements IContentRenderer {
       } else if (event.type === 'snapshot') {
         if(event.merge)this.mergeCandles(event.candles);
         else this.candles = event.candles.length > 5_000 ? event.candles.slice(-5_000) : [...event.candles];
-        this.nativeCandleVersions.retain(this.candles);
-        this.engine?.setSnapshot(this.candles, !this.resetViewOnSnapshot || Boolean(this.pendingHistoryView) || (this.selection.type === 'footprint' && this.footprintHasInitialView));
-        this.studyHost?.setSnapshot(this.candles); this.cvdData?.setHostCandles(this.candles); this.cvdView?.setHostCandles(this.candles); this.tradeSizeView?.setHostCandles(this.candles); this.openInterestData?.setHostCandles(this.candles); this.openInterestView?.setHostCandles(this.candles); this.liquidationsView?.setHostCandles(this.candles); this.orderFlowPaneView?.invalidate();
+        this.nativeCandleVersions.retain(this.candles);this.syncExecutionComponent(false,event.candles);
+        this.engine?.setSnapshot(this.presentationCandles(), !this.resetViewOnSnapshot || Boolean(this.pendingHistoryView) || (this.selection.type === 'footprint' && this.footprintHasInitialView));
+        this.studyHost?.setSnapshot(this.presentationCandles()); this.cvdData?.setHostCandles(this.presentationCandles()); this.cvdView?.setHostCandles(this.presentationCandles()); this.tradeSizeView?.setHostCandles(this.presentationCandles()); this.openInterestData?.setHostCandles(this.presentationCandles()); this.openInterestView?.setHostCandles(this.presentationCandles()); this.liquidationsView?.setHostCandles(this.presentationCandles()); this.orderFlowPaneView?.invalidate();
         this.schedulePaneIndicatorLayout();
         if(this.selection.type==='candle'||supportsNativeFootprint(this.selection)){
           if(this.pendingHistoryView)this.restorePendingNativeHistoryView();
@@ -5453,12 +5483,13 @@ export class CandlePanel implements IContentRenderer {
         this.syncOrderWalls();
         this.refreshFootprintCellTooltip();
       } else if (event.type === 'patch') {
-        const retainedView=this.mergeCandles(event.candles);
-        if(firstPrice||retainedView){this.engine?.setSnapshot(this.candles,true);this.studyHost?.setSnapshot(this.candles);}
-        else{this.engine?.applyPatch(event.candles,preserveNativeTimeView);this.studyHost?.applyPatch(event.candles);} this.cvdData?.setHostCandles(this.candles); this.cvdView?.setHostCandles(this.candles); this.tradeSizeView?.setHostCandles(this.candles); this.openInterestData?.setHostCandles(this.candles); this.openInterestView?.setHostCandles(this.candles); this.liquidationsView?.setHostCandles(this.candles); this.orderFlowPaneView?.invalidate();
+        const retainedView=this.mergeCandles(event.candles),componentSnapshot=this.syncExecutionComponent(false,event.candles),updates=event.candles.filter(c=>!this.executionKeys||this.executionKeys.has(c.aggregationOrderKey??NaN));
+        if(firstPrice||retainedView||componentSnapshot){this.engine?.setSnapshot(this.presentationCandles(),true);this.studyHost?.setSnapshot(this.presentationCandles());}
+        else{this.engine?.applyPatch(updates,preserveNativeTimeView);this.studyHost?.applyPatch(updates);} this.cvdData?.setHostCandles(this.presentationCandles()); this.cvdView?.setHostCandles(this.presentationCandles()); this.tradeSizeView?.setHostCandles(this.presentationCandles()); this.openInterestData?.setHostCandles(this.presentationCandles()); this.openInterestView?.setHostCandles(this.presentationCandles()); this.liquidationsView?.setHostCandles(this.presentationCandles()); this.orderFlowPaneView?.invalidate();
         this.refreshFootprintCellTooltip();
         if(event.candles.length&&event.nativeVersion?.request===undefined)this.status = { ...this.status, lastUpdate: Date.now() };
       }
+      if(this.executionKeys&&this.executionFollowing)this.engine?.followExecutionLatest();
       if (this.nativeIndicator(DAILY_VWAP_ID) && vwapCoverage !== this.dailyVwapCoverage()) this.renderActiveIndicators();
       this.requestNativeCandleViewport();
     });
@@ -5712,10 +5743,10 @@ export class CandlePanel implements IContentRenderer {
         } else this.footprintNeedsSync = true;
       } else if (event.type === 'footprint-patch') {
         this.footprintSnapshotSignature = undefined;
-        this.mergeFootprints(event.bars, event.retentionStart,event.retentionOrdinal);
+        this.mergeFootprints(event.bars, event.retentionStart,event.retentionOrdinal,event.retentionOrderKey);
         this.footprintStatus = { ...this.footprintStatus, retentionStart: event.retentionStart };
         if (this.visible && this.footprintDataWanted()) {
-          this.engine?.applyFootprintPatch(event.bars, event.retentionStart,event.retentionOrdinal);
+          this.engine?.applyFootprintPatch(event.bars, event.retentionStart,event.retentionOrdinal,event.retentionOrderKey);
           this.footprintNeedsSync = false;
           this.focusFootprintOnce();
           const hoveredTime = this.hoveredFootprint?.time;
@@ -5742,7 +5773,7 @@ export class CandlePanel implements IContentRenderer {
     this.engine?.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()].sort((a, b) => (a.aggregation?.ordinal??a.time) - (b.aggregation?.ordinal??b.time)));
   }
 
-  private mergeFootprints(patches: FootprintBar[], retentionStart: number | null,retentionOrdinal?:number) {
+  private mergeFootprints(patches: FootprintBar[], retentionStart: number | null,retentionOrdinal?:number,retentionOrderKey?:number) {
     if(this.footprintBars.some(isEventFootprint)||patches.some(isEventFootprint)){
       const positions=new Map<number,string>(),identities=new Map<string,number>();
       for(const bar of [...this.footprintBars,...patches]){
@@ -5754,6 +5785,8 @@ export class CandlePanel implements IContentRenderer {
       }
     }
     if (retentionStart === null) this.footprintBars = [];
+    else if(retentionOrderKey!==undefined)this.footprintBars=this.footprintBars.filter(bar=>(bar.aggregationOrderKey??-1)>=retentionOrderKey);
+    else if(this.footprintBars.some(bar=>bar.aggregationOrderKey!==undefined)){}
     else if (retentionOrdinal!==undefined)this.footprintBars=this.footprintBars.filter(bar=>(bar.aggregationOrdinal??-1)>=retentionOrdinal);
     else if (retentionStart !== undefined) this.footprintBars = this.footprintBars.filter(bar => bar.time >= retentionStart);
     for (const bar of patches) {
@@ -6199,6 +6232,7 @@ export class CandlePanel implements IContentRenderer {
   get series() { return this.selection; }
 
   private mergeCandles(patch: import('./feed/protocol').Candle[]) {
+    this.executionSourceRevision++;
     const eventDomain=patch.length?isEventCandle(patch[0]!):false;
     if(patch.length&&this.candles.length&&isEventCandle(this.candles[0]!)!==eventDomain)throw Error('Candle domain changed without a source reset');
     if(patch.some(candle=>isEventCandle(candle)!==eventDomain))throw Error('Mixed candle domains');

@@ -166,7 +166,7 @@ export class ExecutionAggregationService {
    const id=group.spec.kind==='time'?bar.openTimeMs:bar.id,signature=JSON.stringify([bar.lastExecution,bar.closeTimeMs,bar.open,bar.high,bar.low,bar.close,bar.volume,bar.closed,bar.ordinal,bar.cumulativeDelta,bar.cumulativeQuoteDelta,response.version===5?response.origin.firstExecution:null,'originOrdinal' in bar?bar.originOrdinal:null]);
    const old=group.data.bars.get(id);if(executionVersionOlder(bar,old?.aggregationLastExecution,old?.closed))continue;
    if(group.signatures.get(id)===signature)continue;
-   group.signatures.set(id,signature);const candle=this.candle(group,bar,response);if(response.aggregation.kind==='trend-reversal')candle.aggregationOrdinal=executionCanonicalOrdinal(bar.ordinal,old?.aggregationOrdinal);rows.push(candle);
+   group.signatures.set(id,signature);const candle=this.candle(group,bar,response);if(response.aggregation.kind==='trend-reversal'){candle.aggregationOrdinal=executionCanonicalOrdinal(bar.ordinal,old?.aggregationOrdinal);candle.aggregationOrigin??=old?.aggregationOrigin;}rows.push(candle);
   }
   const changed=group.data.merge(rows);for(const id of group.signatures.keys())if(!group.data.bars.has(id))group.signatures.delete(id);
   this.metrics.candleUpdates+=changed.length;

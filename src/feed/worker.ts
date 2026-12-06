@@ -102,7 +102,7 @@ const createCandleAggregations=()=>new AggregationMarketService({
  },
 });
 candleAggregations=createCandleAggregations();
-let executionAggregations=new ExecutionAggregationService({certifiedEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version===5:aggregationCapabilities.forSeries(series)?.wireVersions?.includes(5)===true,tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
+let executionAggregations=new ExecutionAggregationService({rangesEnabled:series=>!fixture&&aggregationCapabilities.forSeries(series)?.wireVersions?.some(version=>version===6)===true,certifiedEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version===5:aggregationCapabilities.forSeries(series)?.wireVersions?.includes(5)===true,tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
  if(fixture){if(fixtureExecutionResponse===undefined)return new Response(null,{status:404});const {executionAggregationFixture}=await import('./execution-aggregation-fixture');return executionAggregationFixture(fixtureExecutionResponse,input);}
  return fetch(input,init);
 }});
