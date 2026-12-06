@@ -590,3 +590,30 @@ footprint display and Latest with visible cells on the ARM64 client (32-second
 test duration). These are single-window observations, not a representative
 latency distribution, FPS result, TRev cold-start result or full R1 acceptance.
 Receipts are in `artifacts/candle-aggregation-r1/staging-bounded-scan.json`.
+
+## Ordinal history requests
+
+The worker now requests existing derived history by exclusive candle ordinal,
+independently of actual UTC timestamps. This preserves distinct tied-time candles
+and avoids raw replay for retained archived pages. The chart requests earlier
+ordinals near its loaded left edge; source/detail subscribers keep the incumbent
+scheduler, cancellation and backpressure. History snapshots must remain below the
+requested ordinal and cannot mix forward-cursor fields. Live polling retains
+previously loaded older candles. A worker regression loads all 1,002 tied-time
+candles and verifies their identities survive subsequent live polls.
+
+The backend publishes financially validated immutable closed segments with its
+checkpoint and bounded manifest, then prunes unreferenced managed files. Native
+financial checkpoints and saved chart specifications are unchanged. Existing-domain
+history requests do not initialize a replacement or extend the live horizon.
+This increment is not yet deployed and does not resolve first-ever TRev cold-start
+latency, all remaining indicator/source work or the full benchmark matrix.
+
+The final worker/wire run passes 28 cases, including a lagging producer and a
+viewport demand arriving before initial metadata. Active footprint, VWAP and
+Trade Size producers receive ordinal demands independently of price history.
+Three explicit-fixture browser cases pass for drawing history, footprint rendering
+and actual chart-edge pagination. The latter verifies 1,002 unique candles sharing
+one timestamp, requests at ordinals 502 and 2, and unchanged drawing anchors; see
+`artifacts/candle-aggregation-r1/execution-ordinal-history-fixture.json`. These
+checks do not establish real-source or deployed segment acceptance.

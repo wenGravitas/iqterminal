@@ -26,7 +26,7 @@ export class FeedClient {
     const token=`session-vwap:${id}:${++this.sequence}`;this.currentSessionVwap.set(id,token);this.sessionVwapListeners.set(token,callback);this.send({type:'session-vwap-subscribe',id:token,series});
     return()=>{this.sessionVwapListeners.delete(token);if(this.currentSessionVwap.get(id)===token)this.currentSessionVwap.delete(id);this.send({type:'session-vwap-unsubscribe',id:token});};
   }
-  setSessionVwapViewport(id:string,from:number,to:number){const token=this.currentSessionVwap.get(id);if(token)this.send({type:'session-vwap-viewport',id:token,from,to});}
+  setSessionVwapViewport(id:string,from:number,to:number,beforeOrdinal?:number){const token=this.currentSessionVwap.get(id);if(token)this.send({type:'session-vwap-viewport',id:token,from,to,...(beforeOrdinal!==undefined?{beforeOrdinal}:{})});}
   retrySessionVwap(id:string){const token=this.currentSessionVwap.get(id);if(token)this.send({type:'session-vwap-retry',id:token});}
   private currentTSize = new Map<string,string>();
   private tsizeListeners = new Map<string,(event:import('../trade-size/protocol').TSizeBatch)=>void>();
@@ -34,7 +34,7 @@ export class FeedClient {
     const token=`trade-size:${id}:${++this.sequence}`;this.currentTSize.set(id,token);this.tsizeListeners.set(token,callback);this.send({type:'trade-size-subscribe',id:token,request});
     return()=>{this.tsizeListeners.delete(token);if(this.currentTSize.get(id)===token)this.currentTSize.delete(id);this.send({type:'trade-size-unsubscribe',id:token});};
   }
-  setTSizeViewport(id:string,from:number,to:number){const token=this.currentTSize.get(id);if(token)this.send({type:'trade-size-viewport',id:token,from,to});}
+  setTSizeViewport(id:string,from:number,to:number,beforeOrdinal?:number){const token=this.currentTSize.get(id);if(token)this.send({type:'trade-size-viewport',id:token,from,to,...(beforeOrdinal!==undefined?{beforeOrdinal}:{})});}
   retryTSize(id:string){const token=this.currentTSize.get(id);if(token)this.send({type:'trade-size-retry',id:token});}
 
   loadCatalogue(){this.send({type:'catalogue-load'});}
@@ -304,8 +304,8 @@ export class FeedClient {
     return ()=>{this.comparisonListeners.delete(token);if(this.currentComparison.get(id)===token)this.currentComparison.delete(id);for(const meta of statuses.values())this.removeObservedFeed(meta.key);this.comparisonStatusMeta.delete(token);this.send({type:'comparison-unsubscribe',id:token});};
   }
   retryComparison(id:string){const token=this.currentComparison.get(id);if(token)this.send({type:'comparison-retry',id:token});}
-  requestCandleViewport(id:string,from:number,to:number,known:number[]){if(this.fixtureMode)return;const token=this.current.get(id);if(token)this.send({type:'candle-viewport',id:token,from,to,known});}
-  requestFootprintViewport(id:string,from:number,to:number,analysis:FootprintAnalysisDemand={enabled:false,lookback:50}){if(import.meta.env.VITE_DATA_MODE!=='staging')return;const token=this.currentFootprint.get(id);if(token)this.send({type:'footprint-viewport',id:token,from,to,analysis});}
+  requestCandleViewport(id:string,from:number,to:number,known:number[],beforeOrdinal?:number){if(this.fixtureMode&&beforeOrdinal===undefined)return;const token=this.current.get(id);if(token)this.send({type:'candle-viewport',id:token,from,to,known,...(beforeOrdinal!==undefined?{beforeOrdinal}:{})});}
+  requestFootprintViewport(id:string,from:number,to:number,analysis:FootprintAnalysisDemand={enabled:false,lookback:50},beforeOrdinal?:number){if(import.meta.env.VITE_DATA_MODE!=='staging'&&beforeOrdinal===undefined)return;const token=this.currentFootprint.get(id);if(token)this.send({type:'footprint-viewport',id:token,from,to,analysis,...(beforeOrdinal!==undefined?{beforeOrdinal}:{})});}
   retryDepth(){this.send({type:'depth-retry'});}
   subscribeFootprint(id:string,series:Series,rowPrice:number,callback:(e:Event)=>void) {
     if(series.venue!=='binance'&&(series.venue!=='lighter'||!series.instrument))return ()=>{};

@@ -3,7 +3,7 @@ import type {ExecutionAggregationResponse} from '../aggregation/wire';
 import type {SessionVwapSnapshot,VwapEndpoint} from '../aggregation/session-vwap';
 import {executionCursor,executionVersionOlder} from './execution-footprints';
 export interface ExecutionVwapBar {id:string;ordinal?:number;openTimeMs:number;closeTimeMs:number;lastExecution:string;closed:boolean;anchorFrom:number;points:VwapEndpoint[];revision:number}
-export type SessionVwapCommand={type:'session-vwap-subscribe';id:string;series:Series}|{type:'session-vwap-unsubscribe'|'session-vwap-retry';id:string}|{type:'session-vwap-viewport';id:string;from:number;to:number}|{type:'session-vwap-ack';id:string;generation:number;batchId:number};
+export type SessionVwapCommand={type:'session-vwap-subscribe';id:string;series:Series}|{type:'session-vwap-unsubscribe'|'session-vwap-retry';id:string}|{type:'session-vwap-viewport';id:string;from:number;to:number;beforeOrdinal?:number}|{type:'session-vwap-ack';id:string;generation:number;batchId:number};
 export interface SessionVwapBatch {type:'session-vwap-batch';ids:string[];generation:number;batchId:number;snapshot:boolean;domain:string;bars:ExecutionVwapBar[];state:SessionVwapSnapshot|null;status:Status}
 /** Delivery/state adapter inside the existing execution owner. It never reads
  * raw trades, opens a connection or infers a daily prefix from visible bars. */

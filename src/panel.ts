@@ -1087,11 +1087,13 @@ export class CandlePanel implements IContentRenderer {
       { dispose: this.engine.chart.on('drawing:select', () => this.syncDrawingActions()) },
       { dispose: this.engine.chart.on('drawing:change', () => this.syncDrawingActions()) },
     );
+    this.engine.onEventCandleViewport=()=>{this.requestExecutionHistory();};
     this.engine.onCandleViewport=(from,to)=>{this.requestNativeCandleViewport(from,to);this.updateDailyVwapViewport(from,to);this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));};
     this.engine.onFootprintViewport=(from,to,analysis)=>{this.updateDailyVwapViewport(from,to);
       this.feed.updateNetPositioningViewport(this.params.api.id,Math.floor(from),Math.ceil(to));
       if(supportsNativeFootprint(this.selection))this.syncPaneLoadingStates();
       const view=this.pendingHistoryView??{from,to};
+      if(this.requestExecutionHistory())return;
       this.feed.requestFootprintViewport(this.params.api.id,view.from,view.to,this.pendingHistoryView?{...analysis,candidateFrom:view.from}:analysis);
       if(this.selection.type!=='footprint'||!this.footprintHasInitialView||this.pendingHistoryView)return;
       const next=validHistoryViewport({from:Math.round(from/1000)*1000,to:Math.round(to/1000)*1000});
@@ -5363,7 +5365,21 @@ export class CandlePanel implements IContentRenderer {
     }
   }
 
+  private requestExecutionHistory(){
+    if(seriesAggregation(this.selection).kind!=='trend-reversal')return false;
+    const range=this.engine?.chart.getVisibleLogicalRange(),first=this.selection.type==='footprint'?this.footprintBars[0]?.aggregationOrdinal:this.candles[0]?.aggregationOrdinal;
+    if(!range||range.from>=20||first===undefined||first<0)return true;
+    const from=this.candles[0]?.t??(this.footprintBars[0]?.time??0)*1000,to=Date.now()+5000;
+    if(from<=0||from>=to)return true;
+    this.feed.requestCandleViewport(this.params.api.id,from,to,[],first);
+    this.feed.requestFootprintViewport(this.params.api.id,from,to,undefined,first);
+    if(this.dailyVwapSourceKey)this.feed.setSessionVwapViewport(this.dailyVwapDataId,from,to,first);
+    this.tradeSizeView?.requestOrdinalHistory(from,to,first);
+    return true;
+  }
+
   private requestNativeCandleViewport(from?:number,to?:number){
+    if(this.requestExecutionHistory())return;
     if((this.selection.type!=='candle'&&!supportsNativeFootprint(this.selection))||!this.engine)return;
     const saved=this.pendingHistoryView,visible=from===undefined||to===undefined?this.engine.visibleTimeRange():undefined;
     const rawFrom=saved?.from??from??(visible?visible.from*1000:NaN),rawTo=saved?.to??to??(visible?visible.to*1000:NaN);

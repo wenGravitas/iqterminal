@@ -53,3 +53,10 @@ it('opts into bounded 8 MiB derived JSON without widening incumbent readers or l
  await expect(readHistoryJson(new Response('{}'),signal,8*1024**2,v=>v)).rejects.toMatchObject({reason:'invalid'});
  let cancelled=false;const stream=new ReadableStream({cancel(){cancelled=true;}});await expect(readBoundedHistoryJson(new Response(stream,{headers:{'Content-Length':String(9*1024**2)}}),signal,8*1024**2,v=>v)).rejects.toMatchObject({reason:'invalid'});expect(cancelled).toBe(true);
 });
+
+it('binds ordinal history replies to a strict exclusive boundary and snapshot mode',()=>{
+ expect(decodeExecutionAggregation(response(),{...expected,beforeOrdinal:2}).candles).toHaveLength(2);
+ expect(()=>decodeExecutionAggregation(response(),{...expected,beforeOrdinal:1})).toThrow(/ordinal page/);
+ expect(()=>decodeExecutionAggregation(response(),{...expected,beforeOrdinal:-1})).toThrow();
+ const patch={...response(),mode:'patch' as const};expect(()=>decodeExecutionAggregation(patch,{...expected,beforeOrdinal:2})).toThrow(/ordinal page/);
+});

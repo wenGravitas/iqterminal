@@ -2,7 +2,7 @@ import {beforeEach,afterEach,expect,it,vi} from 'vitest';
 import {ExecutionAggregationService} from '../src/feed/execution-aggregation-service';
 import {HistoryScheduler} from '../src/feed/history-scheduler';
 import type {Event,Series} from '../src/feed/protocol';
-import {EXECUTION_FIXTURE_NOW as NOW,EXECUTION_FIXTURE_SPEC as spec,executionFixtureTrades,executionFixtureForUrl} from './fixtures/execution-aggregation';
+import {EXECUTION_FIXTURE_NOW as NOW,EXECUTION_FIXTURE_SPEC as spec,executionFixtureTrades,executionFixtureForUrl,executionFixtureResponse} from './fixtures/execution-aggregation';
 const series:Series={venue:'binance',market:'perpetual',interval:'1m',aggregation:spec};
 beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(NOW);});afterEach(()=>vi.useRealTimers());
 const priceEvents=(events:Event[])=>events.filter((e):e is Extract<Event,{type:'snapshot'|'patch'}>=>e.type==='snapshot'||e.type==='patch');
@@ -77,4 +77,39 @@ it('drops continuation cursors and refreshes the complete candle domain when aut
   tickSize='0.5';await vi.advanceTimersByTimeAsync(500);const query=new URL(urls.at(-1)!,'http://fixture').searchParams;expect(query.get('rowPrice')).toBe('0.5');expect(query.has('afterCursor')).toBe(false);
   const next=priceEvents(events).at(-1)!;expect(next.type).toBe('snapshot');expect(next.aggregationDomain).not.toBe(old.aggregationDomain);expect(next.candles).toHaveLength(1);expect(next.candles[0]!.v).toBe(.4);
  }finally{service.dispose();}
+});
+
+it('routes explicit TRev ordinal history through the scheduler without forward cursor fields',async()=>{
+ const f=fixture();try{
+  f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);
+  f.service.command({type:'candle-viewport',id:'a',from:NOW-60000,to:NOW,known:[],beforeOrdinal:2});await vi.advanceTimersByTimeAsync(1001);
+  const pages=f.fetcher.mock.calls.map(c=>new URL(String(c[0]),'http://local')).filter(url=>url.searchParams.has('beforeOrdinal'));
+  expect(pages.length).toBeGreaterThan(0);expect(pages[0]!.searchParams.get('beforeOrdinal')).toBe('2');expect(pages[0]!.searchParams.has('afterCursor')).toBe(false);
+  const count=pages.length;f.service.command({type:'candle-viewport',id:'a',from:NOW-60000,to:NOW,known:[],beforeOrdinal:2});await vi.advanceTimersByTimeAsync(1000);
+  expect(f.fetcher.mock.calls.filter(c=>String(c[0]).includes('beforeOrdinal')).length).toBe(count);
+ }finally{f.service.dispose();}
+});
+
+it('keeps paged equal-timestamp history when the live source continues polling',async()=>{
+ const trades=Array.from({length:2004},(_,i)=>({id:`binance:perpetual:BTCUSDT:agg:${i+1}`,sequence:String(i+1),timeMs:NOW-1000,price:i%2?'106':'100',quantity:'0.1',quoteNotional:i%2?'10.6':'10',side:'buy' as const}));
+ const full=executionFixtureResponse({from:NOW-900000,to:NOW+5000,now:NOW,trades,detail:'candles'});
+ const f=fixture(async input=>{const url=new URL(String(input),'http://local'),before=url.searchParams.get('beforeOrdinal'),after=url.searchParams.has('afterCursor'),value=structuredClone(full);value.mode=after?'patch':'snapshot';value.candles=after?[]:before===null?value.candles.slice(-500):value.candles.filter(c=>c.ordinal<Number(before)).slice(-500);value.coverage={...value.coverage,from:Number(url.searchParams.get('from')),to:Number(url.searchParams.get('to')),complete:false,discardedBars:0,firstRetainedOrdinal:0};return Response.json(value);});
+ try{
+  f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(f.service.diagnostics().bars).toBe(500);
+  f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeOrdinal:502});await vi.advanceTimersByTimeAsync(1001);expect(f.service.diagnostics().bars).toBe(1000);
+  f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeOrdinal:2});await vi.advanceTimersByTimeAsync(1000);expect(f.service.diagnostics().bars).toBe(1002);
+  await vi.advanceTimersByTimeAsync(1000);expect(f.service.diagnostics().bars).toBe(1002);const last=priceEvents(f.events).filter(e=>e.type==='snapshot').at(-1)!;expect(new Set(last.candles.map(c=>c.aggregationId)).size).toBe(1002);
+ }finally{f.service.dispose();}
+},15000);
+
+it('uses a lagging producer own earliest ordinal when the chart requests older history',async()=>{
+ const value=executionFixtureResponse({from:NOW-900000,to:NOW+5000,now:NOW,detail:'candles'});value.candles=value.candles.slice(1);value.coverage.firstRetainedOrdinal=0;value.coverage.discardedBars=0;value.coverage.complete=false;
+ const f=fixture(async input=>{const url=new URL(String(input),'http://local'),response=structuredClone(value);response.coverage.from=Number(url.searchParams.get('from'));response.coverage.to=Number(url.searchParams.get('to'));if(url.searchParams.has('beforeOrdinal'))response.candles=[];return Response.json(response);});
+ try{f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeOrdinal:0});await vi.advanceTimersByTimeAsync(1001);expect(f.fetcher.mock.calls.some(c=>String(c[0]).includes('beforeOrdinal=1'))).toBe(true);}finally{f.service.dispose();}
+});
+
+it('retains ordinal viewport demand while initial source metadata is pending',async()=>{
+ let finish:((response:Response)=>void)|undefined,first=true;
+ const f=fixture(async input=>{if(first){first=false;return new Promise<Response>(resolve=>{finish=resolve;});}return Response.json(executionFixtureForUrl(input));});
+ try{f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeOrdinal:2});expect(finish).toBeDefined();finish!(Response.json(executionFixtureForUrl(f.fetcher.mock.calls[0]![0])));await vi.advanceTimersByTimeAsync(1001);expect(f.fetcher.mock.calls.some(c=>String(c[0]).includes('beforeOrdinal=2'))).toBe(true);}finally{f.service.dispose();}
 });

@@ -1,0 +1,16 @@
+{
+  "evidence": "Explicit development fixture through actual worker, chart viewport and drawing system; not real-source staging acceptance",
+  "candles": 1002,
+  "uniqueIds": 1002,
+  "timestampCount": 1,
+  "requestedOrdinals": [
+    502,
+    2,
+    2,
+    0,
+    0,
+    0
+  ],
+  "drawingPointsStable": true,
+  "errors": []
+}
