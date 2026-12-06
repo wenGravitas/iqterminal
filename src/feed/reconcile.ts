@@ -31,6 +31,7 @@ export class Reconciler {
     return changed.sort(compareCandles);
   }
   snapshot() { return [...this.bars.values()].sort(compareCandles); }
+  remove(id:number|string){const old=this.bars.get(id);if(!old)return false;this.bars.delete(id);if(old.aggregationOrdinal!==undefined)this.ordinals.delete(old.aggregationOrdinal);return true;}
   clear(){this.bars.clear();this.ordinals.clear();this.eventDomain=null;}
 }
 export class PatchQueue {

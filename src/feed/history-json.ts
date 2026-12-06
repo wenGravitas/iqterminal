@@ -5,6 +5,11 @@ export class HistoryResponseFailure extends Error {
 }
 export async function readHistoryJson<T>(response:Response,signal:AbortSignal,maxBytes:number,validate:(value:unknown)=>T){
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>HISTORY_JSON_MAX_BYTES){await response.body?.cancel();throw new HistoryResponseFailure('invalid',false);}
+ return readBoundedHistoryJson(response,signal,maxBytes,validate);
+}
+/** Larger derived aggregates opt in explicitly; incumbent readers retain 4 MiB. */
+export async function readBoundedHistoryJson<T>(response:Response,signal:AbortSignal,maxBytes:number,validate:(value:unknown)=>T){
+ if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>8*1024**2){await response.body?.cancel();throw new HistoryResponseFailure('invalid',false);}
  if(!response.ok){await response.body?.cancel();throw new HistoryResponseFailure(response.status===404?'disabled':'network',[429,500,502,503,504].includes(response.status));}
  if(Number(response.headers.get('content-length')??0)>maxBytes){await response.body?.cancel();throw new HistoryResponseFailure('invalid',false);}
  if(!response.body)throw new HistoryResponseFailure('invalid',false);

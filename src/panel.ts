@@ -5379,6 +5379,7 @@ export class CandlePanel implements IContentRenderer {
       const vwapCoverage = this.dailyVwapCoverage();
       let firstPrice=false,preserveNativeTimeView=false;
       if(event.type==='snapshot'||event.type==='patch'){
+        if(event.aggregationDomain&&this.engine?.setExecutionCandleDomain(event.aggregationDomain)){this.resetViewOnSnapshot=true;this.pendingHistoryView=undefined;this.nativeCandleDemand=undefined;this.candles=[];}
         const step=this.candleIntervalMs(),spec=seriesAggregation(this.selection),closed=spec.kind==='time'?timeBucket(spec,Date.now()).from:0;
         const recentNative=event.nativeVersion?.request!==0&&event.candles.some(c=>c.t>=closed-step);
         const visible=this.selection.type==='candle'||supportsNativeFootprint(this.selection)?this.engine?.visibleTimeRange():undefined;

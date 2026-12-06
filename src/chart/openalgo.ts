@@ -158,6 +158,7 @@ export class OpenAlgoCandleChart {
   private aggregation:AggregationSpec=legacyAggregation('1m');
   private candleDomain=new CandleDomain('time');
   private eventContextKey='';
+  private baseContextKey='';private executionDomain='';
   private candleTimerInterval = 60;
   private readonly candleTimer = new CandleElapsedTimer(
     () => this.mode === 'footprint' || this.basePriceVisible ? this.latestBar : null,
@@ -387,7 +388,9 @@ export class OpenAlgoCandleChart {
     this.instrumentPriceFormatter=value=>formatter.format(value);
     this.series.priceScale().setOptions({minMove:info.tickSize??0,minPrecision:decimals??6});
     this.aggregation=seriesAggregation(series);const kind=this.aggregation.kind==='time'?'time':'event';
-    this.eventContextKey=JSON.stringify([instrumentKey(series),info.native,aggregationKey(this.aggregation)]);
+    const base=JSON.stringify([instrumentKey(series),info.native,aggregationKey(this.aggregation)]);
+    if(base!==this.baseContextKey){this.baseContextKey=base;this.executionDomain='';}
+    this.eventContextKey=JSON.stringify([base,this.executionDomain]);
     if(this.candleDomain.kind!==kind){
       this.candleDomain=new CandleDomain(kind);
       this.chart.setTimeFormatter(kind==='event'?(coordinate,tick)=>{
@@ -1295,6 +1298,7 @@ export class OpenAlgoCandleChart {
 
   latestCandle() {return this.latestBar&&this.candleDomain.kind==='event'?this.barAtAxisCoordinate(this.latestBar.time):this.latestBar;}
   barAtAxisCoordinate(coordinate:number):Bar|null {const candle=this.candleDomain.at(coordinate);return candle?toBar(candle):null;}
+  setExecutionCandleDomain(identity:string){if(identity===this.executionDomain)return false;const changed=Boolean(this.executionDomain);this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed)this.pendingView=null;return changed;}
   candleAtAxisCoordinate(coordinate:number):Candle|null{return this.candleDomain.at(coordinate);}
   candleForIdentity(id:number|string):Candle|null{return this.candleDomain.forIdentity(id);}
   candleDomainDiagnostics(){return {kind:this.candleDomain.kind,count:this.candleDomain.size,first:this.candleDomain.first,last:this.candleDomain.at(this.latestBar?.time??NaN)};}

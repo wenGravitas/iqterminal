@@ -1,0 +1,34 @@
+import {expect,it} from 'vitest';
+import {decodeExecutionAggregation} from '../src/aggregation/wire-validation';
+import {readBoundedHistoryJson,readHistoryJson} from '../src/feed/history-json';
+import {EXECUTION_FIXTURE_NOW as NOW,EXECUTION_FIXTURE_SPEC as spec,executionFixtureResponse,executionFixtureTrades} from './fixtures/execution-aggregation';
+const expected={source:'binance:perpetual:BTCUSDT',spec,detail:'footprint' as const,rowPrice:'0.1',from:NOW-900000,to:NOW+5000};
+const response=()=>executionFixtureResponse({...expected,detail:'footprint'});
+it('checks exact execution volume, delta, notional and profile totals, including finer actual prices',()=>{
+ const trades=executionFixtureTrades().slice(0,2).map((t,i)=>({...t,price:i?'106.02':'100.01',quantity:'0.00000001',quoteNotional:i?'0.0000010602':'0.0000010001'}));
+ const data=decodeExecutionAggregation(executionFixtureResponse({...expected,trades}),expected);expect(data.candles[0]).toMatchObject({open:'100.01',close:'106.02',volume:'2e-8',delta:'0',quoteVolume:'0.0000020603'});expect(data.candles[0]!.cells!.map(c=>c.price)).toEqual(['100','106']);
+});
+it('refuses scope, version, grouping, identity, cursor and timestamp contradictions',()=>{
+ const edits:Array<(v:any)=>void>=[v=>v.version=2,v=>v.source='other',v=>v.epoch='wrong',v=>v.mode='live',v=>v.geometry.rowPrice='1',v=>v.identity='other',v=>v.progress.cursor=0,v=>v.coverage.sourceThrough=v.coverage.observedThrough,v=>v.coverage.complete=true,v=>v.candles[0].id='other',v=>v.candles[0].bucketEndMs=NOW,v=>v.candles[0].closeTimeMs=NOW+5000,v=>v.candles[1].ordinal=0];
+ for(const edit of edits){const v=response();edit(v);expect(()=>decodeExecutionAggregation(v,expected)).toThrow();}
+});
+it('refuses financially inconsistent cells and never accepts canonical price strings as rounded quantities',()=>{
+ const edits:Array<(v:any)=>void>=[v=>v.candles[0].volume='0.3',v=>v.candles[0].delta='0.1',v=>v.candles[0].quoteVolume='21',v=>v.candles[0].quoteDelta='0',v=>v.candles[0].high='99',v=>v.candles[0].cells.reverse(),v=>v.candles[0].cells[0].buy='0',v=>v.candles[0].cells[0].price='100.1',v=>v.candles[0].volume='0.200',v=>v.candles[0].volume='1e-1000'];
+ for(const edit of edits){const v=response();edit(v);expect(()=>decodeExecutionAggregation(v,expected)).toThrow();}
+});
+it('bounds response records/cells and requires continuation context for patches',()=>{
+ const count=response();count.candles=Array.from({length:502},()=>count.candles[0]!);expect(()=>decodeExecutionAggregation(count,expected)).toThrow('capacity');
+ const cells=response();cells.candles[0]!.cells=Array.from({length:18001},()=>cells.candles[0]!.cells![0]!);expect(()=>decodeExecutionAggregation(cells,expected)).toThrow('capacity');
+ const patch=response();patch.mode='patch';expect(()=>decodeExecutionAggregation(patch,expected)).toThrow('continuation');
+ const after={epoch:patch.epoch,anchorFrom:patch.anchorFrom,cursor:0,ordinal:-1};expect(decodeExecutionAggregation(patch,{...expected,after}).mode).toBe('patch');
+});
+it('distinguishes time closure from event thresholds and rejects footprint cells on candle-only responses',()=>{
+ const timeSpec={version:1,kind:'time',period:1,unit:'second'} as const,time=executionFixtureResponse({...expected,spec:timeSpec,detail:'candles'});expect(decodeExecutionAggregation(time,{...expected,spec:timeSpec,detail:'candles'}).candles[0]!.closed).toBe(false);
+ time.candles[0]!.closed=true;expect(()=>decodeExecutionAggregation(time,{...expected,spec:timeSpec,detail:'candles'})).toThrow('bucket');
+ const price=executionFixtureResponse(expected);price.detail='candles';expect(()=>decodeExecutionAggregation(price,{...expected,detail:'candles'})).toThrow('Unexpected footprint');
+});
+it('opts into bounded 8 MiB derived JSON without widening incumbent readers or leaking cancelled bodies',async()=>{
+ const signal=new AbortController().signal,text=JSON.stringify('x'.repeat(5*1024**2));const read=await readBoundedHistoryJson(new Response(text),signal,8*1024**2,v=>v as string);expect(read.payload.length).toBe(5*1024**2);
+ await expect(readHistoryJson(new Response('{}'),signal,8*1024**2,v=>v)).rejects.toMatchObject({reason:'invalid'});
+ let cancelled=false;const stream=new ReadableStream({cancel(){cancelled=true;}});await expect(readBoundedHistoryJson(new Response(stream,{headers:{'Content-Length':String(9*1024**2)}}),signal,8*1024**2,v=>v)).rejects.toMatchObject({reason:'invalid'});expect(cancelled).toBe(true);
+});
