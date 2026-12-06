@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "scope": "Readiness and one ordinary derived-current retry; no aggregation deployment or collector restart",
+  "frontend": "4cabff2",
+  "backend": "0a842c1",
+  "initialCollector": {
+    "version": 1,
+    "market": "perpetual",
+    "instrument": "binance:perpetual:BTCUSDT",
+    "collector": {
+      "state": "live",
+      "message": "Durable WebSocket aggregate executions",
+      "lastUpdate": 1796544027956,
+      "retries": 0
+    },
+    "watermark": {
+      "id": 3600332451,
+      "timeMs": 1796544027220
+    },
+    "tickSize": 0.1,
+    "disk": {
+      "bytes": 10987236638,
+      "free": 107563651072,
+      "paused": false
+    },
+    "diskGuard": {
+      "version": 1,
+      "instance": "a33f0cc19a432307a17b934e36976c83b5460e943be428251237229c2a5dc25f",
+      "sequence": 19605,
+      "observedAtMs": 1796544017186,
+      "ageMs": 11212,
+      "available": true,
+      "bytes": 10987236638,
+      "free": 107563651072,
+      "paused": false
+    }
+  },
+  "history": {
+    "build": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+    "backlog": [],
+    "metrics": {
+      "liveLagMs": 0,
+      "freeBytes": 107549335552,
+      "paused": false,
+      "error": ""
+    }
+  },
+  "capabilityRoute": {
+    "kind": "capability-route",
+    "error": "HTTP Error 404: Not Found"
+  },
+  "initialCurrentHour": [
+    {
+      "id": "current:1h:25",
+      "error": "ClickHouse 500: {\"exception\": \"Code: 202. DB::Exception: Too many simultaneous queries. Maximum: 8. (TOO_MANY_SIMULTANEOUS_QUERIES) (version 25.8.16.34 (official build))\"}\n",
+      "cursor": 3525691144,
+      "watermark": 3525691150,
+      "activeFrom": 1794736800000,
+      "activeTo": 1794736958139
+    }
+  ],
+  "reportedCurrentCoverage": {"from":1796544000000,"to":1796544082208,"confirmedFrom":1795939277189,"confirmedTo":1796544082207,"gaps":[{"from":1796544082207,"to":1796544082208,"reason":"not yet confirmed by durable execution watermark"}],"complete":false,"watermark":3600334870},
+  "failedHistoricalJobs": 12,
+  "afterRetry": [
+    {
+      "kind": "collector-after",
+      "name": "/iqterminal-server",
+      "id": "838bcd660602c0bffdadf55b4bf7d5877522658b06f816c0423173cd3a32d098",
+      "started": "2026-11-29T12:38:06.524507594Z",
+      "restarts": 0
+    },
+    {
+      "kind": "collector-after",
+      "name": "/iqterminal-spot-server",
+      "id": "9e087a4b08033e307acc68b411a21a8d8127aa43bd941ce395f7ef0d9a0a8c5e",
+      "started": "2026-11-29T12:37:58.596389525Z",
+      "restarts": 0
+    },
+    {
+      "kind": "collector",
+      "data": {
+        "collector": {
+          "state": "live",
+          "message": "Durable WebSocket aggregate executions",
+          "lastUpdate": 1796544209294,
+          "retries": 0
+        },
+        "watermark": {
+          "id": 3600351594,
+          "timeMs": 1796544208684
+        },
+        "tickSize": 0.1,
+        "diskGuard": {
+          "version": 1,
+          "instance": "a33f0cc19a432307a17b934e36976c83b5460e943be428251237229c2a5dc25f",
+          "sequence": 19611,
+          "observedAtMs": 1796544197187,
+          "ageMs": 12379,
+          "available": true,
+          "bytes": 10784334652,
+          "free": 107733336064,
+          "paused": false
+        }
+      }
+    },
+    {
+      "kind": "current-hour",
+      "data": {
+        "state": "unavailable",
+        "error": "Footprint pinned source unavailable at execution head",
+        "job": {
+          "id": "current:1h:25",
+          "failed": true,
+          "cursor": 3525691144,
+          "watermark": 3525691150,
+          "activeFrom": 1794736800000,
+          "activeTo": 1794736958139,
+          "records": 18014781,
+          "attempts": 1
+        }
+      }
+    }
+  ],
+  "remaining": "Source-expiry recovery and native-profile readiness remain unproven. Other venue sources, historical checkpoint pagination, deployed aggregation/browser acceptance and performance benchmarks remain required."
+}

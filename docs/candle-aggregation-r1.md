@@ -484,3 +484,19 @@ worker capability response; the fixture test first proves the unavailable state
 and then selects the real controls. Staging readiness was checked separately:
 the collector was live, history backlog empty, and disk guard unpaused. That
 health observation does not prove deployed aggregation availability.
+
+### Staging readiness limitation
+
+The readiness observation above concerned the prepared wall-history materializer;
+it is not a clean bill of health for the independent footprint service. Direct
+footprint health subsequently showed a failed current one-hour job and retained
+failed historical jobs. The existing current Retry operation was exercised once.
+It exposed `Footprint pinned source unavailable at execution head`: the job still
+references a window preceding currently reported retained execution coverage.
+No further retry, collector restart, raw-data mutation or aggregation deployment
+was performed. Both collector identities/start times remained unchanged and the
+live execution cursor advanced. See
+`artifacts/candle-aggregation-r1/staging-readiness.json` for the exact observations.
+Source-expiry recovery and native-profile readiness must be resolved before
+claiming staged R1 acceptance; replacing the failed prefix with fabricated
+history or calling this deployed validation would be incorrect.
