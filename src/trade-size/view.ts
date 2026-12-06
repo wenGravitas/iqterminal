@@ -1,11 +1,12 @@
 import { InvalidationLevel, type Chart, type SeriesApi } from 'openalgo-charts';
 import type { FeedClient } from '../feed/client';
-import { duration, type Candle, type Series } from '../feed/protocol';
+import { duration,seriesAggregation, type Candle, type Series } from '../feed/protocol';
+import {aggregationKey,aggregationLabel,legacyAggregation} from '../aggregation/spec';
 import { anchorTimeAxisToPrimary } from '../chart/primary-time-axis';
 import type { Drawable, Scheduler } from '../chart/scheduler';
 import { TooltipDwell } from '../tooltip-dwell';
 import { formatDateTime, getDisplayTimezone, TIMEZONE_EVENT } from '../timezone';
-import { tsizeAdd } from './core';
+import {tsizeDisplayAdd} from './amount';
 import { TSizeModel } from './model';
 import { tsizeClassification, tsizeSettings, type TSizeSettings } from './settings';
 import { tsizeListing } from './source';
@@ -50,7 +51,7 @@ export class TSizeView implements Drawable {
       if (!plot || !groups.length) { this.cancelTooltip(); return; }
       const localY = event.point.y - plot.top, rowHeight = (plot.height - TSIZE_HEADER_HEIGHT - 2) / groups.length, row = Math.floor((localY - TSIZE_HEADER_HEIGHT) / rowHeight);
       if (event.point.x < plot.left || event.point.x >= plot.left + plot.width || row < 0 || row >= groups.length) { this.cancelTooltip(); return; }
-      const time = Math.floor(event.time * 1000 / this.model.intervalMs) * this.model.intervalMs, group = groups[row]!;
+      const time = this.model.positionAt(event.time*1000), group = groups[row]!;
       this.hover = { time, group, x: event.point.x, y: event.point.y };
       const ready = this.dwell.request(`${time}:${group}`, () => { if (!this.dead && this.hover?.time === time && this.hover.group === group) { this.tooltip.hidden = false; this.scheduler.invalidate(this); } });
       this.tooltip.hidden = !ready; this.scheduler.invalidate(this);
@@ -68,10 +69,11 @@ export class TSizeView implements Drawable {
   setPaneControlHost(home: HTMLElement | null) { if (home === this.controlHome && this.controls.parentElement === (home ?? this.pane)) return; this.controlHome = home ?? undefined; (home ?? this.pane).append(this.controls); }
   configure(value: unknown, series: Series) {
     const settings = tsizeSettings(value), instrument = tsizeListing(series); this.settings = settings; this.series = series; this.model.setInterval(duration[series.interval]);
+    const spec=seriesAggregation(series),custom=aggregationKey(spec)!==aggregationKey(legacyAggregation(series.interval));this.model.setAggregation(custom?spec:undefined);
     let boundaries: string[];
     try { boundaries = tsizeClassification(settings); this.configError = ''; }
     catch (error) { this.configError = (error as Error).message; this.release?.(); this.release = undefined; this.sourceKey = ''; this.model.clear(); this.status.textContent = (error as Error).message; this.pane.dataset.state = 'unavailable'; this.invalidate(); return; }
-    const key = JSON.stringify([instrument.id, instrument.base, instrument.quote, instrument.quantityUnit ?? 'base', boundaries]);
+    const key = JSON.stringify([instrument.id, instrument.base, instrument.quote, instrument.quantityUnit ?? 'base', boundaries,...(custom?[aggregationKey(spec)]:[])]);
     if (key !== this.sourceKey) {
       this.release?.(); this.release = undefined; this.sourceKey = key; this.viewportKey = ''; this.model.clear();
       this.release = this.feed.subscribeTSize(this.dataId, { series, boundaries }, event => { if (this.dead || key !== this.sourceKey) return; this.invalidate(this.model.apply(event)); });
@@ -80,13 +82,13 @@ export class TSizeView implements Drawable {
   }
   setHostCandles(candles: readonly Candle[]) {
     this.hostCandles = candles;
-    const times = [...new Set(candles.slice(-5000).map(c => Math.floor(c.t / this.model.intervalMs) * this.model.intervalMs))].sort((a, b) => a - b);
+    const times = [...new Set(candles.slice(-5000).filter(c=>this.model.executionSpec?.kind!=='trend-reversal'||c.aggregationOrdinal!==undefined).map(c => this.model.executionSpec?.kind==='trend-reversal'?(c.aggregationOrdinal!+1)*1000:this.model.positionAt(c.t)))].sort((a, b) => a - b);
     if (times.length !== this.times.length || times.some((time, index) => time !== this.times[index])) {
       this.times = times; this.anchor.setData(times.map(time => ({ time: time / 1000, open: 0, high: 0, low: 0, close: 0, volume: 0 }))); this.viewport(); this.invalidate();
     }
   }
   private viewport() {
-    if (!this.sourceKey || this.dead) return;
+    if (!this.sourceKey || this.dead||this.model.executionSpec?.kind==='trend-reversal') return;
     const range = this.chart.timeScale.visibleRange(), from = this.chart.dataLayer.indexToTimeFloat(range.from - 2) * 1000, to = this.chart.dataLayer.indexToTimeFloat(range.to + 2) * 1000;
     if (Number.isFinite(from) && Number.isFinite(to) && to > from) { const start = Math.floor(from / 60000) * 60000, end = Math.ceil(to / 60000) * 60000, key = `${this.sourceKey}:${start}:${end}`; if (key !== this.viewportKey) { this.viewportKey = key; this.feed.setTSizeViewport(this.dataId, start, end); } }
   }
@@ -103,7 +105,7 @@ export class TSizeView implements Drawable {
     this.status.textContent = state === 'unavailable' ? 'Unavailable' : state === 'stale' ? 'Stale' : info?.loadingPages ? `History ${info.loadedPages}/${info.loadedPages + info.loadingPages}` : info?.coverage.kind === 'session' ? 'Session only' : state === 'loading' ? 'Loading' : info?.coverage.gaps.length ? 'Gapped history' : info?.semantics.includes('aggregate') ? 'Aggregate trades' : '';
     this.status.title = this.configError || info?.message || this.status.textContent; this.status.setAttribute('aria-label', info?.message ?? 'Trade Size loading');
     this.retry.hidden = !['stale', 'unavailable'].includes(state);
-    this.empty.hidden = state !== 'unavailable' || this.model.minutes.size > 0 || !this.groups().length;this.empty.textContent = this.configError || info?.message || 'Trade Size data unavailable. Use Retry.';
+    this.empty.hidden = state !== 'unavailable' || this.model.observations > 0 || !this.groups().length;this.empty.textContent = this.configError || info?.message || 'Trade Size data unavailable. Use Retry.';
     const plot = this.chart.plotRect(this.paneIndex()), groups = this.groups();
     if (plot) {
       const axis = this.chart.priceAxisLayout(this.paneIndex()).find(axis => axis.scaleId === 'right' && axis.side === 'right');
@@ -127,15 +129,15 @@ export class TSizeView implements Drawable {
     if (tooltipKey !== this.lastTooltip) {
     this.lastTooltip = tooltipKey;
     const bar = this.model.barAt(hover.time), cell = bar.cells[hover.group]!, quality = this.model.quality(hover.time), title = document.createElement('strong');
-    title.textContent = `${formatDateTime(hover.time, getDisplayTimezone())} · Level ${hover.group + 1}`;
+    title.textContent = `${formatDateTime(bar.execution?.openTimeMs??hover.time, getDisplayTimezone())}${this.model.executionSpec?` · ${aggregationLabel(this.model.executionSpec)}`:''} · Level ${hover.group + 1}`;
     const range = document.createElement('div'); range.textContent = `${tsizeRange(hover.group, info.boundaries, false)} ${info.instrument.quote} · USD proxy`;
     const table = document.createElement('dl');
-    for (const [label, value] of [['Aggressive buy', tsizeExact(cell.buy)], ['Aggressive sell', tsizeExact(cell.sell)], ['Delta', tsizeExact(tsizeAdd(cell.buy, cell.sell, true))], ['Total notional', tsizeExact(tsizeAdd(cell.buy, cell.sell))], ['Buy events', String(cell.buyCount)], ['Sell events', String(cell.sellCount)], ['Total events', String(cell.buyCount + cell.sellCount)]] as const) {
+    for (const [label, value] of [['Aggressive buy', tsizeExact(cell.buy)], ['Aggressive sell', tsizeExact(cell.sell)], ['Delta', tsizeExact(tsizeDisplayAdd(cell.buy, cell.sell, true))], ['Total notional', tsizeExact(tsizeDisplayAdd(cell.buy, cell.sell))], ['Buy events', String(cell.buyCount)], ['Sell events', String(cell.sellCount)], ['Total events', String(cell.buyCount + cell.sellCount)]] as const) {
       const term = document.createElement('dt'), detail = document.createElement('dd'); term.textContent = label; detail.textContent = quality === 'unknown' ? 'Unavailable' : value; table.append(term, detail);
     }
     const coverage = document.createElement('div'); coverage.className = 'tsize-tooltip-note'; coverage.textContent = quality === 'unknown' ? 'This interval is not loaded or not recorded.' : info.coverage.kind === 'session' ? 'Partial session observations; no historical or reconnect backfill.' : quality === 'partial' ? 'Developing or partially observed candle; gaps are not zero volume.' : 'Complete through the recorded interval.';
     const semantics = document.createElement('div'); semantics.className = 'tsize-tooltip-note'; semantics.textContent = info.semantics.includes('aggregate') ? 'Counts are published aggregate events, not individual fills or parent orders.' : 'Counts are observed published trade IDs; parent orders are not reconstructed.';
-    this.tooltip.replaceChildren(title, range, table, coverage, semantics); this.tooltip.dataset.time = String(hover.time); this.tooltip.dataset.group = String(hover.group + 1);
+    this.tooltip.replaceChildren(title, range, table, coverage, semantics); this.tooltip.dataset.time = String(bar.execution?.openTimeMs??hover.time);this.tooltip.dataset.candle=bar.execution?.id??''; this.tooltip.dataset.group = String(hover.group + 1);
     }
     const width = this.tooltip.offsetWidth, height = this.tooltip.offsetHeight, hostWidth = this.tooltipHost.clientWidth, hostHeight = this.tooltipHost.clientHeight;
     let left = hover.x + 12, top = hover.y + 12; if (left + width > hostWidth - 4) left = hover.x - width - 12; if (top + height > hostHeight - 4) top = hover.y - height - 12;

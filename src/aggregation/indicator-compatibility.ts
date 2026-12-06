@@ -4,7 +4,7 @@ interface Audit {semantics:readonly IndicatorTimeSemantics[];customTime:boolean;
 /** Audited source semantics. `customTime` describes integrated paths, not a
  * promise that a venue has the underlying observations or history. */
 export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
- 'native.trade-size':{semantics:['trade','candle'],customTime:false,note:'Trade-size projection still uses fixed native candle windows.'},
+ 'native.trade-size':{semantics:['trade','candle'],customTime:true,event:true,note:'Execution-derived candles classify exact observed notionals and published event counts; source availability is explicit.'},
  'native.chart-journal':{semantics:['timestamp'],customTime:true,event:true,note:'Journal timestamps retain their actual event times.'},
  'native.liquidation-map':{semantics:['timestamp'],customTime:false,note:'Exposure time windows require an aggregation-aware renderer adapter.'},
  'native.liquidations':{semantics:['trade','timestamp'],customTime:false,note:'Liquidation histogram windows still use fixed native intervals.'},

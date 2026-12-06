@@ -308,3 +308,66 @@ per-chart isolation, zero elapsed time, unknown future anchors and retained
 off-screen clocks. The dedicated-worker browser regression also verifies an
 actual forecast preview paints the source UTC date without a 1970 label,
 while its geometry, undo/redo and clipboard round trip remain correct.
+
+## Execution Trade Size adapter
+
+Trade Size now uses the existing execution aggregation owner for custom time
+and Trend Reversal candles. Native intervals retain their incumbent minute
+source and resident-minute folding. Classification remains independent of
+candle aggregation, display mode and footprint price grouping. Each accepted
+execution contributes once to one of seven exact notional groups; equality
+belongs to the higher group. Counts identify published aggregate records,
+not underlying fills or reconstructed parent orders. Binance USDT notionals
+retain the existing USD-proxy description.
+
+The reducer optionally retains a version-one `tradeSizes` profile with six
+validated boundaries and seven buy/sell notional/count cells. Unrequested
+profiles cost no per-trade classification work. Classified reducer keys,
+server derivatives, request identities and worker groups include normalized
+boundaries. This additive profile does not change saved aggregation specs or
+the generation-three source identity. Existing unclassified derivatives stay
+valid; they cannot seed a classified checkpoint. Checkpoint and wire readers
+reconcile count, signed notional and individual group bounds against candle
+totals. Warm reads also verify the retained ordered execution suffix and its
+remaining group counts/amounts before installing state.
+
+The existing materializer endpoint accepts `detail=trade-size` with explicit
+`tradeSizeBoundaries`. Responses omit dense footprint cells and UTC day
+arrays. Classifications build on demand under the existing eight-job,
+TTL/LRU, byte and scheduling bounds. Different classifications retain the
+same candle source anchor and identities, but cannot substitute one another's
+grouped values. Candle/footprint responses omit unrequested size profiles.
+The current ordered-history source remains Binance BTC spot/perpetual;
+unsupported sources report unavailable rather than falling back to minutes
+or fixture observations.
+
+The dedicated worker retains at most 512 grouped candles and one unacknowledged
+batch per group. Slow consumers coalesce replacements. Acknowledgements remain
+valid when the batch's first subscriber closes, and retired generations cannot
+release a new epoch's delivery. Historical/live overlaps compare source
+execution cursors; an older empty snapshot cannot erase a newer forming
+candle. Disjoint time-history windows keep explicit coverage gaps, with at
+most 64 merged coverage ranges. Ordinary unchanged polling stays quiet.
+
+Renderer-owned Trade Size positions use event ordinals, while transport and
+tooltip data retain actual UTC milliseconds and candle IDs. Calendar columns
+use their real end boundaries. Native display modes remain independent;
+style, normalization, font and minimum-value changes do not resubscribe.
+Presentation arithmetic accepts exact reducer exponent notation without
+widening native execution ingestion validation. The existing shared settings,
+templates, visibility and disposal lifecycle remain authoritative.
+
+Deterministic validation covers exact group equality, duplicate handling,
+every historical/live checkpoint split, financial/group corruption, source
+epoch resets, tied timestamps, calendar geometry, stale snapshot arbitration,
+bounded delivery and source availability. The server aggregation suite passes
+33 tests; the frontend focused suite passes 55 cases and the build passes.
+The worker/chart fixture verifies separate tied columns, UTC
+tooltips, live replacement, render-only settings, candlestick/footprint
+independence, custom two-second UTC windows and native-mode restoration. Its image is
+`artifacts/candle-aggregation-r1/execution-trade-size-fixture.png`. The existing
+native Trade Size geometry/settings/template/browser fixture also passes.
+These checks do not establish genuine market or deployed performance. Public
+selector capability activation, deeper event pagination, other source owners,
+remaining indicator adapters and final staging/benchmark acceptance remain
+R1 work.

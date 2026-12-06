@@ -3,7 +3,7 @@ import type {AggregationSourceTotals,AggregationUtcDay} from './session-statisti
 import {aggregationKey,type AggregationSpec} from './spec';
 export const EXECUTION_AGGREGATION_LIMITS=Object.freeze({responseBytes:8*1024**2,candles:501,cells:18000,utcDays:18000});
 export interface AggregationAfter {epoch:string;anchorFrom:number;cursor:number;ordinal:number}
-export type AggregationDetail='candles'|'footprint';
+export type AggregationDetail='candles'|'footprint'|'trade-size';
 export type ExecutionAggregationCandle=Omit<AggregatedCandle,'cells'|'utcDays'>&{cells?:AggregatedCell[];utcDays?:AggregationUtcDay[]};
 export interface ExecutionAggregationResponse {
  version:3;mode:'snapshot'|'patch';detail:AggregationDetail;aggregation:AggregationSpec;source:string;epoch:string;anchorFrom:number;identity:string;sourceTotals:AggregationSourceTotals;

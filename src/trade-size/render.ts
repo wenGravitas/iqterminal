@@ -1,6 +1,6 @@
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
 import type { TSizeCell } from './core';
-import { tsizeAdd } from './core';
+import {tsizeDisplayAdd,tsizeDisplayAmount} from './amount';
 import type { TSizeModel, TSizeBar } from './model';
 import type { TSizeSettings } from './settings';
 export const TSIZE_HEADER_HEIGHT = 24;
@@ -12,7 +12,7 @@ export function tsizeCompact(value: number, compact = true, signed = false): str
   if (compact) for (const [scale, suffix] of [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']] as const) if (absolute >= scale) return `${sign}${(absolute / scale).toFixed(1).replace(/\.0$/, '')}${suffix}`;
   return sign + (absolute < 1 ? smallValue : plainValue).format(absolute);
 }
-export function tsizeExact(value: string): string { const [whole, fraction] = value.split('.'); return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction ? `.${fraction}` : ''); }
+export function tsizeExact(value: string): string { const [whole, fraction] = tsizeDisplayAmount(value).split('.'); return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction ? `.${fraction}` : ''); }
 function boundaryText(value: string) { const n = Number(value); for (const [scale, suffix] of [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']] as const) if (n >= scale && n % scale === 0) return `${n / scale}${suffix}`; return tsizeExact(value); }
 export function tsizeRange(group: number, bounds: readonly string[], compact = true): string {
   const f = compact ? boundaryText : tsizeExact;
@@ -20,9 +20,9 @@ export function tsizeRange(group: number, bounds: readonly string[], compact = t
 }
 export function tsizeCellValues(cell: TSizeCell, mode: TSizeSettings['mode']) {
   const buy = Number(cell.buy), sell = Number(cell.sell);
-  if (mode === 'delta') { const delta = Number(tsizeAdd(cell.buy, cell.sell, true)); return { left: Math.max(0, -delta), right: Math.max(0, delta), value: delta }; }
+  if (mode === 'delta') { const delta = Number(tsizeDisplayAdd(cell.buy, cell.sell, true)); return { left: Math.max(0, -delta), right: Math.max(0, delta), value: delta }; }
   if (mode === 'bid-ask') return { left: sell, right: buy, value: Math.max(buy, sell) };
-  const value = mode === 'count' ? cell.buyCount + cell.sellCount : Number(tsizeAdd(cell.buy, cell.sell)); return { left: 0, right: value, value };
+  const value = mode === 'count' ? cell.buyCount + cell.sellCount : Number(tsizeDisplayAdd(cell.buy, cell.sell)); return { left: 0, right: value, value };
 }
 export function tsizeNormalization(bars: readonly TSizeBar[], settings: TSizeSettings, valuesOf: (bar: TSizeBar) => ReturnType<typeof tsizeCellValues>[] = bar => bar.cells.map(cell => tsizeCellValues(cell, settings.mode))) {
   const rows = Array<number>(7).fill(1), columns = new Map<number, number>(); let maximum = 1;
@@ -73,7 +73,7 @@ export class TSizePrimitive implements IPrimitive {
     ctx.font = `${s.fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; ctx.textBaseline = 'middle';
     this.metrics.paintedCells = 0; this.metrics.labels = 0; this.metrics.suppressedLabels = 0;
     for (const bar of bars) {
-      const x = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(bar.time / 1000)), nextX = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat((bar.time + this.model.intervalMs) / 1000));
+      const x = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(bar.time / 1000)), nextX = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(this.model.endAt(bar.time) / 1000));
       const slot = Math.max(.05, Math.min(Math.abs(nextX - x), rc.timeScale.barSpacing)), left = x - slot / 2, right = x + slot / 2;
       if (!Number.isFinite(x) || right < 0 || left > rc.plotWidth) continue;
       columns.push({ time: bar.time, x, width: slot });

@@ -2,7 +2,8 @@ import {describe,it,expect} from 'vitest';
 import {TSizeModel} from '../src/trade-size/model';
 import {tsizeAccumulate,tsizeBoundaries,tsizeEmptyMinute,tsizeTotals,type TSizeMinute} from '../src/trade-size/core';
 import {tsizeSettings,tsizeClassification,tsizeValues,TSIZE_ID} from '../src/trade-size/settings';
-import {tsizeNormalization,tsizeCompact,tsizeRange,tsizeCellValues,tsizeContrast} from '../src/trade-size/render';
+import {tsizeNormalization,tsizeCompact,tsizeRange,tsizeCellValues,tsizeContrast,tsizeExact} from '../src/trade-size/render';
+import {tsizeDisplayAdd} from '../src/trade-size/amount';
 import {nativeInstance,validateInstances,nativeDefinition} from '../src/indicators/model';
 import {indicatorPreset,applyIndicatorPreset} from '../src/indicators/templates';
 import {advancedIndicatorSchema} from '../src/settings/advanced-indicator-schemas';
@@ -19,6 +20,9 @@ describe('Trade Size minute replacement and candle alignment',()=>{
  it('keeps observed aggregates when coverage metadata is conservative and expands later',()=>{const m=new TSizeModel(),info=batch([]).info;info.coverage={from:BASE+60000,to:BASE+120000,gaps:[],kind:'recorded'};m.apply(batch([minute()],{info}));expect(m.quality(BASE)).toBe('partial');expect(tsizeTotals(m.barAt(BASE).cells).volume).toBe('150000');m.apply(batch([minute(BASE,'200000','100000')],{info:batch([]).info}));expect(tsizeTotals(m.barAt(BASE).cells).volume).toBe('300000');});
 });
 describe('Trade Size presentation and shared settings',()=>{
+ it('renders exact execution exponent notation without relaxing native ingestion validation',()=>{
+  expect(tsizeCellValues({buy:'1e-40',sell:'2e-40',buyCount:1,sellCount:1},'delta').value).toBe(-1e-40);expect(tsizeExact('1e-40')).toBe('0.'+'0'.repeat(39)+'1');expect(tsizeExact('1e+30')).toBe('1,000,000,000,000,000,000,000,000,000,000');expect(tsizeDisplayAdd('1e-40','1e-40')).toBe('2e-40');
+ });
  it('defaults to seven visible BTC groups, delta and a presentation-only $50K minimum',()=>{const s=tsizeSettings(undefined);expect(s).toMatchObject({mode:'delta',minimum:50000,classification:'fixed',groups:[true,true,true,true,true,true,true]});expect(tsizeClassification(s)).toEqual(bounds);expect(nativeInstance(TSIZE_ID,{}).placement).toBe('pane');expect(nativeDefinition(TSIZE_ID)?.category).toBe('Order Flow');});
  it('implements mode units and relative/fixed normalization without modifying underlying matrices',()=>{const m=new TSizeModel();m.apply(batch([minute(),minute(BASE+60000,'300000','100000')],{snapshot:true}));const bars=[m.barAt(BASE),m.barAt(BASE+60000)],before=structuredClone(bars);const s=tsizeSettings({normalization:'column'});expect(tsizeNormalization(bars,s)(bars[0]!,4)).toBe(100000);expect(tsizeNormalization(bars,{...s,normalization:'visible'})(bars[0]!,4)).toBe(300000);expect(tsizeNormalization(bars,{...s,normalization:'fixed',fixedMaximum:123})(bars[0]!,4)).toBe(123);expect(tsizeCellValues({buy:'100',sell:'30',buyCount:4,sellCount:2},'count')).toMatchObject({value:6,right:6});expect(tsizeCellValues({buy:'100',sell:'130',buyCount:4,sellCount:2},'delta')).toMatchObject({value:-30,left:30,right:0});expect(bars).toEqual(before);});
  it('uses the shared Inputs/Style/Text settings and validates exact custom boundaries',()=>{const schema=advancedIndicatorSchema(TSIZE_ID,{})!;expect(new Set(schema.fields.map(f=>f.tab))).toEqual(new Set(['Inputs','Style','Text']));const values=tsizeValues({classification:'custom',boundaries:['1','2','3','4','5','6']});expect(validateSettingsFields(schema.fields,values).size).toBe(0);values.boundaries=['1','2','2','4','5','6'];expect(validateSettingsFields(schema.fields,values).get('boundaries')).toMatch(/increase/);expect(()=>tsizeClassification(tsizeSettings(values))).toThrow();});

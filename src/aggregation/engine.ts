@@ -2,6 +2,7 @@ import {Decimal} from 'decimal.js';
 import {aggregationKey,aggregationSpec,timeBucket,type AggregationSpec} from './spec';
 import {validateAggregationCheckpoint} from './checkpoint';
 import {AGGREGATION_SESSION_LIMITS,emptySourceTotals,observeUtcDay,type AggregationSourceTotals,type AggregationUtcDay} from './session-statistics';
+import {aggregationSizeBoundaries,emptyAggregationSizes,observeAggregationSize,type AggregationSizeProfile} from './size-statistics';
 const Exact=Decimal.clone({precision:80,rounding:Decimal.ROUND_HALF_EVEN});
 /** Disposable reducer/cache generation; independent of saved user specifications. */
 export const AGGREGATION_REDUCER_VERSION=3;
@@ -13,9 +14,10 @@ export interface AggregatedCandle {
  /** Exact extrema along the ordered execution path, including its initial zero. */
  minDelta:string;maxDelta:string;minQuoteDelta:string;maxQuoteDelta:string;
  cumulativeDelta:string;cumulativeQuoteDelta:string;utcDays:AggregationUtcDay[];
+ tradeSizes?:AggregationSizeProfile;
  firstExecution:string;lastExecution:string;closed:boolean;cells:AggregatedCell[];
 }
-export interface AggregationOptions {source:string;spec:AggregationSpec;tickSize:string;rowPrice:string;maxCells?:number;dedupCapacity?:number}
+export interface AggregationOptions {source:string;spec:AggregationSpec;tickSize:string;rowPrice:string;maxCells?:number;dedupCapacity?:number;tradeSizeBoundaries?:string[]}
 export interface AggregationCheckpoint {version:3;key:string;current:AggregatedCandle|null;direction:number;ordinal:number;sequence:string|null;time:number;dedup:[string,string][];sourceTotals:AggregationSourceTotals}
 function positive(value:string,zero=false) {
  if(typeof value!=='string'||value.length>64||!/^\d+(?:\.\d+)?$/.test(value))throw Error('Invalid trade decimal');
@@ -31,13 +33,15 @@ export class CandleAggregator {
  private days=new Map<number,AggregationUtcDay>();private sourceTotals=emptySourceTotals();
  private direction=0;private ordinal=0;private sequence:bigint|null=null;private time=-1;
  private dedup=new Map<string,string>();private maxCells:number;private dedupCapacity:number;
+ private readonly sizeBoundaries?:string[];
  constructor(options:AggregationOptions){
   this.source=options.source;
   this.spec=Object.freeze(aggregationSpec(options.spec));this.tick=positive(options.tickSize);this.row=positive(options.rowPrice);
   if(!options.source||options.source.length>256||!this.row.div(this.tick).isInteger())throw Error('Invalid instrument or price grouping');
   this.maxCells=options.maxCells??18000;this.dedupCapacity=options.dedupCapacity??2048;
   if(!Number.isSafeInteger(this.maxCells)||this.maxCells<1||this.maxCells>18000||!Number.isSafeInteger(this.dedupCapacity)||this.dedupCapacity<1||this.dedupCapacity>8192)throw Error('Invalid aggregation bounds');
-  this.key=JSON.stringify([AGGREGATION_REDUCER_VERSION,options.source,aggregationKey(this.spec),this.tick.toString(),this.row.toString()]);
+  this.sizeBoundaries=options.tradeSizeBoundaries===undefined?undefined:aggregationSizeBoundaries(options.tradeSizeBoundaries);
+  this.key=JSON.stringify([AGGREGATION_REDUCER_VERSION,options.source,aggregationKey(this.spec),this.tick.toString(),this.row.toString(),...(this.sizeBoundaries?[this.sizeBoundaries]:[])]);
   if(this.spec.kind==='trend-reversal'){
    const multiplier=this.spec.distanceUnit==='ticks'?this.tick:new Exact(1);
    this.continuation=new Exact(this.spec.continuation).mul(multiplier);this.reversal=new Exact(this.spec.reversal).mul(multiplier);
@@ -65,6 +69,7 @@ export class CandleAggregator {
    const id=this.spec.kind==='time'?String(bucket!.from):trade.id;
    this.current={id:JSON.stringify([this.source,aggregationKey(this.spec),id]),ordinal:this.ordinal++,openTimeMs:bucket?.from??trade.timeMs,closeTimeMs:trade.timeMs,bucketEndMs:bucket?.to??null,
     open:price.toString(),high:price.toString(),low:price.toString(),close:price.toString(),volume:'0',quoteVolume:'0',delta:'0',quoteDelta:'0',minDelta:'0',maxDelta:'0',minQuoteDelta:'0',maxQuoteDelta:'0',cumulativeDelta:this.sourceTotals.delta,cumulativeQuoteDelta:this.sourceTotals.quoteDelta,utcDays:[],trades:0,firstExecution:trade.id,lastExecution:trade.id,closed:false,cells:[]};
+   if(this.sizeBoundaries)this.current.tradeSizes=emptyAggregationSizes(this.sizeBoundaries);
   }
   const b=this.current,sign=trade.side==='buy'?1:-1;
   const totals=this.sourceTotals;this.sourceTotals={volume:new Exact(totals.volume).add(qty).toString(),quoteVolume:new Exact(totals.quoteVolume).add(quote).toString(),delta:new Exact(totals.delta).add(qty.mul(sign)).toString(),quoteDelta:new Exact(totals.quoteDelta).add(quote.mul(sign)).toString(),trades:totals.trades+1};
@@ -72,6 +77,7 @@ export class CandleAggregator {
   observeUtcDay(this.days,{id:trade.id,timeMs:trade.timeMs,price});
   b.high=Exact.max(b.high,price).toString();b.low=Exact.min(b.low,price).toString();b.close=price.toString();b.closeTimeMs=trade.timeMs;b.lastExecution=trade.id;
   b.volume=new Exact(b.volume).add(qty).toString();b.quoteVolume=new Exact(b.quoteVolume).add(quote).toString();b.delta=new Exact(b.delta).add(qty.mul(sign)).toString();b.quoteDelta=new Exact(b.quoteDelta).add(quote.mul(sign)).toString();b.trades++;
+  if(b.tradeSizes)observeAggregationSize(b.tradeSizes,trade.side,quote);
   b.minDelta=Exact.min(b.minDelta,b.delta).toString();b.maxDelta=Exact.max(b.maxDelta,b.delta).toString();
   b.minQuoteDelta=Exact.min(b.minQuoteDelta,b.quoteDelta).toString();b.maxQuoteDelta=Exact.max(b.maxQuoteDelta,b.quoteDelta).toString();
   const cell=this.cells.get(cellPrice)??{price:cellPrice,buy:'0',sell:'0',buyNotional:'0',sellNotional:'0',trades:0};
@@ -89,10 +95,10 @@ export class CandleAggregator {
   while(this.dedup.size>this.dedupCapacity)this.dedup.delete(this.dedup.keys().next().value!);
   return {closed,duplicate:false};
  }
- snapshot():AggregatedCandle|null{return this.current?{...this.current,cells:[...this.cells.values()].map(c=>({...c})).sort((a,b)=>new Exact(a.price).cmp(b.price)),utcDays:[...this.days.values()].map(part=>({...part}))}:null;}
+ snapshot():AggregatedCandle|null{return this.current?{...this.current,...(this.current.tradeSizes?{tradeSizes:structuredClone(this.current.tradeSizes)}:{}),cells:[...this.cells.values()].map(c=>({...c})).sort((a,b)=>new Exact(a.price).cmp(b.price)),utcDays:[...this.days.values()].map(part=>({...part}))}:null;}
  checkpoint():AggregationCheckpoint{return {version:AGGREGATION_REDUCER_VERSION,key:this.key,current:this.snapshot(),direction:this.direction,ordinal:this.ordinal,sequence:this.sequence?.toString()??null,time:this.time,dedup:[...this.dedup],sourceTotals:{...this.sourceTotals}};}
  restore(checkpoint:unknown){
-  const copy=validateAggregationCheckpoint(checkpoint,{key:this.key,source:this.source,spec:this.spec,tick:this.tick.toString(),row:this.row.toString(),maxCells:this.maxCells,dedupCapacity:this.dedupCapacity});
+  const copy=validateAggregationCheckpoint(checkpoint,{key:this.key,source:this.source,spec:this.spec,tick:this.tick.toString(),row:this.row.toString(),maxCells:this.maxCells,dedupCapacity:this.dedupCapacity,tradeSizeBoundaries:this.sizeBoundaries});
   this.current=copy.current;this.direction=copy.direction;this.ordinal=copy.ordinal;this.sequence=copy.sequence===null?null:BigInt(copy.sequence);this.time=copy.time;this.dedup=new Map(copy.dedup);this.cells=new Map(copy.current?.cells.map(c=>[c.price,c])??[]);
   this.days=new Map(copy.current?.utcDays.map(part=>[part.day,part])??[]);this.sourceTotals=copy.sourceTotals;
  }
