@@ -71,6 +71,7 @@ export class CandleDomain {
  }
  snapshot(){return this.axis.map(at=>({...this.byAxis.get(at)!}));}
  get first(){return this.at(this.axis[0]??NaN);}
+ get last(){return this.at(this.axis.at(-1)??NaN);}
  get size(){return this.axis.length;}
  clear(){this.byAxis.clear();this.byId.clear();this.axis=[];}
 }

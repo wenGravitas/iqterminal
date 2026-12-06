@@ -1174,3 +1174,6 @@ dialog.hl-confirm{width:min(380px,calc(100vw - 20px));max-height:80vh;overflow:a
 .hl-table [data-native-order] td:nth-child(2){white-space:nowrap}
 
 .hyperliquid-trading[data-view="trade"][data-entry-mode="manage"] :is(.hl-order-tabs,.hl-side-group,.hl-price-field,.hl-market-reference,.hl-size-field,.hl-slippage-field,.hl-submit,.hl-order-metrics){display:none}
+
+.drawing-domain-notice{position:absolute;left:48px;bottom:25px;z-index:5;padding:3px 6px;border:1px solid var(--border,#303336);background:var(--panel,#0b0c0d);color:var(--muted,#a3a7aa);font:10px ui-monospace,monospace;max-width:calc(100% - 110px);pointer-events:none}
+.drawing-domain-notice[hidden]{display:none}

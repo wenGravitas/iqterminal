@@ -42,3 +42,14 @@ case `tests/browser/execution-aggregation-drawing-history.spec.ts` separately
 checks native rendered coordinate conversion and toolbar undo/redo on an
 explicit event-candle fixture. This API is the dependency boundary; the host's
 canonical identity/time serialization is integrated separately.
+
+The drawing tier also accepts an optional `coordinateClipboard` adapter. Copy
+and cut serialize canonical points before the incumbent clipboard sanitizer
+and memory fallback; paste projects before native offsets, insertion and
+history. Rejected projection emits `draw:clipboard-error` and leaves the
+document unchanged. Offset-time projection supports calendar intervals.
+Awaited paste checks the original chart data context, and cut checks the
+original drawing objects and content before removing them. Disposed charts
+cannot receive a delayed paste or cut mutation. `refreshDrawingCoordinates`
+republishes host-captured metadata without creating or rebasing history.
+These hooks remain optional, preserving native consumers without an adapter.

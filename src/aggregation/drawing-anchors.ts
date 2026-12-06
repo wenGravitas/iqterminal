@@ -62,6 +62,14 @@ function legacy(drawing:Drawing):DrawingAnchorDocument {
  if(drawing.points.length>DRAWING_ANCHOR_LIMITS.points)throw Error('Drawing anchor capacity exceeded');
  return {version:1,contexts:[],anchors:drawing.points.map(point=>({kind:'time',time:point.time})),projection:{key:null,times:drawing.points.map(point=>point.time),resolved:true}};
 }
+/** Serialize already captured references without consulting the active chart.
+ * InstrumentDrawings may retry held writes for an off-screen instrument. */
+export function canonicalDrawingAnchors(drawing:Drawing):Drawing {
+ if(drawing.space==='viewport')return drawing;
+ const document=drawingAnchors(drawing);if(!document)return drawing;
+ document.projection={key:null,times:document.anchors.map(anchorTime),resolved:true};
+ return {...drawing,points:drawing.points.map((point,index)=>({...point,time:document.projection.times[index]!})),props:props(drawing,document)};
+}
 function compact(document:DrawingAnchorDocument){
  const used=new Map<number,number>();for(const anchor of document.anchors)if(anchor.kind==='event'&&!used.has(anchor.context))used.set(anchor.context,used.size);
  const contexts=[...used.keys()].map(index=>document.contexts[index]!);for(const anchor of document.anchors)if(anchor.kind==='event')anchor.context=used.get(anchor.context)!;document.contexts=contexts;
@@ -108,11 +116,12 @@ export class DrawingAnchorProjection {
  }
  /** Call for newly authored/live geometry, before the native history after-state
   * is captured. An unannotated loaded document must instead use project(). */
- captureGeometry(drawing:Drawing):Drawing {
+ captureGeometry(drawing:Drawing,forceIndices:readonly number[]=[]):Drawing {
   if(drawing.space==='viewport')return drawing;
+  const force=new Set(forceIndices);
   const before=drawingAnchors(drawing),document=before??{version:1 as const,contexts:[],anchors:[],projection:{key:this.context.key,times:[],resolved:true}};
   document.anchors=drawing.points.map((point,index)=>{
-   if(before&&before.projection.times[index]===point.time)return before.anchors[index]!;
+   if(before&&!force.has(index)&&before.projection.times[index]===point.time)return before.anchors[index]!;
    if(before&&before.projection.key!==this.context.key)throw Error('Drawing coordinates are not in the active domain');
    return this.capture(point.time,document);
   });
@@ -150,9 +159,7 @@ export class DrawingAnchorProjection {
  }
  canonical(drawing:Drawing):Drawing {
   if(drawing.space==='viewport')return drawing;
-  const captured=this.captureGeometry(drawing),document=drawingAnchors(captured)!;
-  document.projection={key:null,times:document.anchors.map(anchorTime),resolved:true};
-  return {...captured,points:captured.points.map((point,index)=>({...point,time:document.projection.times[index]!})),props:props(captured,document)};
+  return canonicalDrawingAnchors(this.captureGeometry(drawing));
  }
  resolved(drawing:Drawing):boolean {
   if(drawing.space==='viewport')return true;

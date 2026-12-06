@@ -250,3 +250,44 @@ Known fractional drawing positions interpolate between loaded opening-time coord
 Metadata uses at most 64 JSON string chunks of 4,096 characters, with a separate 256 KiB byte limit, 512 anchors and 64 source contexts. This fits the incumbent native clipboard sanitizer, including a 512-point brush; no sanitizer limit was weakened. Unknown versions, malformed identities and oversized metadata are refused without mutating the supplied document. Render eligibility caches the host-owned metadata array so painting and hit testing do not repeatedly decode a large brush.
 
 Forty focused drawing/anchor/history tests and typecheck/build pass. The browser fixture separately verifies rendered event-axis points and actual toolbar undo/redo after coordinate remapping. This is explicit deterministic evidence. The host lifecycle bridge across instrument swaps, file storage, settings, clipboard, journal and native date/duration labels is still being integrated; this format and dependency API alone do not constitute full event-drawing acceptance or enable the public TRev selector.
+
+## Drawing lifecycle integration
+
+`chart/drawing-lifecycle.ts` now wraps the existing native controller and
+instrument drawing store. The outgoing projector stays installed throughout
+the synchronous instrument save/load; incoming canonical documents then
+project into the target domain. Same-instrument interval changes map live and
+historical snapshots together, without replacing the controller or resetting
+undo. Ordinary ticks do not remap an already resolved document. Pending UTC
+anchors retry when new observed history reaches their timestamp, and source
+epoch changes retain the existing execution-identity reconciliation rules.
+
+The store encoder works from captured references independently of the active
+chart. This matters when the native store retries a failed write for an
+off-screen instrument. Storage refusals retain the native session document;
+malformed/future metadata is hidden with a compact status notice and does not
+overwrite the original bytes. Legacy UTC documents remain UTC, including
+large native drawings that exceed the bounded event projection format.
+
+Native copy/cut serialize before both OS clipboard and memory fallback;
+paste projects before native offsets and history insertion. Stale asynchronous
+paste and changed cut originals are refused, including disposal and
+instrument switches. Calendar offsets use actual bucket boundaries. Shared
+drawing settings display canonical UTC dates and explicit event offsets;
+unknown future dates are disabled rather than given invented wall-clock
+times. Render-only edits retain exact equal-timestamp candle references.
+Journal capture supplies the same canonical document in both its dedicated
+drawings field and embedded native chart state, and restoration projects
+before replacing the native document.
+
+The dedicated-worker browser fixture verifies equal-timestamp event drawing
+creation, event/native/event round trips, undo/redo, canonical journal copies
+and copy/paste offsets. Thirty-eight focused unit/integration checks and the
+production build pass. Native drawing price-axis tags, shared settings across
+15 tools, responsive coordinate/Fibonacci edits and journal capture/restore
+also pass browser regression checks. The journal test now explicitly waits
+up to 20 seconds for its initial 5,000 fixture bars; the previous five-second
+limit failed before capture began on this client. These checks use explicitly
+selected fixtures, not live market data. Native date/duration tool labels,
+deployed acceptance and full R1 performance measurements still require
+completion; this increment does not release the gated public selector.

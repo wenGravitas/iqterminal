@@ -18,6 +18,12 @@ it('uses an explicit observed time range instead of private event coordinates an
  expect(freezeSnapshot({...input,visibleTimeRange:null},journalTime).visibleRange).toBeNull();
 });
 
+it('replaces both snapshot drawing copies with the canonical document without mutating native state',()=>{
+ const raw={version:2,drawings:[{id:'line',points:[{time:1,price:100}]}]},canonical={version:2,drawings:[{id:'line',points:[{time:journalTime/1000,price:100}]}]},state={drawings:raw};
+ const input={config:config({}),drawings:{toJSON:()=>raw},drawingDocument:()=>canonical,objectTree:{version:1,revision:0,entries:[]},chart:{panes:()=>[{}],primaryPaneIndex:()=>0,getState:()=>state,getVisibleLogicalRange:()=>null},paneForInstance:()=>0,layers:[],dataAsOf:journalTime,display:{timezone:'UTC',theme:'dark',currency:{}},candleState:{count:1,firstTime:journalTime,last:null}} as unknown as SnapshotInput;
+ const snapshot=freezeSnapshot(input,journalTime);expect(snapshot.drawings).toEqual(canonical);expect(snapshot.nativeState.drawings).toEqual(canonical);expect(state.drawings).toBe(raw);expect(raw.drawings[0]!.points[0]!.time).toBe(1);
+});
+
 it('keeps native fractional context anchors as integer milliseconds and refuses unobserved event coordinates',()=>{
  expect(journalTimeAnchor(journalTime/1000+.1234,time=>time*1000)).toBe(journalTime+123);
  expect(journalTimeAnchor(2,()=>journalTime)).toBe(journalTime);

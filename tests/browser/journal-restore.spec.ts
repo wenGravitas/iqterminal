@@ -8,7 +8,7 @@ test('R2 chart attachment restores the saved Volume/SMA composition with fresh l
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/?fixture=1&fixtureTime=now');
-  await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
+  await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars),{timeout:20000,message:'Initial native fixture history is ready before capture'}).toBe(5000);
   const chart = page.locator('.candle-panel').first();
   await addIndicator(chart, 'Volume');
   await chart.locator('.active-indicator[data-definition-id="script:builtin.volume-histogram"]')

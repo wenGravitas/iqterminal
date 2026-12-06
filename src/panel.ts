@@ -2980,23 +2980,24 @@ export class CandlePanel implements IContentRenderer {
   private async openSharedDrawingSettings(drawing: Drawing) {
     const [{ drawingSettingsAdapter, previewDrawing }, dialog] = await Promise.all([import('./settings/drawing-adapter'), this.settingsDialogOwner()]);
     const draw = this.engine?.drawings; if (!dialog || !draw || !draw.get(drawing.id) || this.dead) return;
-    const adapter = drawingSettingsAdapter(drawing, this.engine?.chart.theme(), seriesAggregation(this.selection));
-    const preview = (values: SettingsValues) => { const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key])); draw.setLinkedPreview(drawing.id, previewDrawing(drawing, adapter.patch(values, keys))); };
+    const info=this.engine!.drawingSettingsInfo(drawing),adapter = drawingSettingsAdapter(info.drawing, this.engine?.chart.theme(), seriesAggregation(this.selection),info.hints);
+    const runtimePatch=(values:SettingsValues,changed:readonly string[])=>this.engine!.projectDrawingSettings(drawing.id,adapter.patch(values,changed),changed,values,info.context);
+    const preview = (values: SettingsValues) => { const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key])); draw.setLinkedPreview(drawing.id, previewDrawing(drawing, runtimePatch(values, keys))); };
     dialog.open({ title: `${drawing.tool} settings`, ariaLabel: 'Drawing settings', className: 'drawing-settings-dialog', fields: adapter.fields, values: adapter.values, defaults: adapter.defaults,
       preview, cancel: () => draw.setLinkedPreview(drawing.id, null),
-      commit: (values, _impact, changed) => { draw.setLinkedPreview(drawing.id, null); if (changed.length && !draw.update(drawing.id, adapter.patch(values, changed))) throw Error('This drawing cannot be edited in its current state.'); this.engine?.objects.refresh(); this.syncDrawingActions(); },
+      commit: (values, _impact, changed) => { draw.setLinkedPreview(drawing.id, null); if (changed.length && !draw.update(drawing.id, runtimePatch(values, changed))) throw Error('This drawing cannot be edited in its current state.'); this.engine?.objects.refresh(); this.syncDrawingActions(); },
       help: 'Preview is temporary. OK records one drawing undo step. Cancel restores the original drawing.',
       actions: this.templateRepository ? [
-        ...(this.templateCatalog?.templates.filter(item => item.tool === drawing.tool) ?? []).map(template => ({ id: template.id, label: `${template.favorite ? '★ ' : ''}${template.name}`, run: () => drawingSettingsAdapter(previewDrawing(drawing, this.drawingTemplatePatch(drawing, template)), this.engine?.chart.theme()).values })),
+        ...(this.templateCatalog?.templates.filter(item => item.tool === drawing.tool) ?? []).map(template => ({ id: template.id, label: `${template.favorite ? '★ ' : ''}${template.name}`, run: () => drawingSettingsAdapter(previewDrawing(info.drawing,this.drawingTemplatePatch(info.drawing,template)),this.engine?.chart.theme(),seriesAggregation(this.selection),info.hints).values })),
         { id: 'save-template', label: 'Save as new template…', run: values => {
           const name = window.prompt('Drawing template name'); if (!name?.trim()) return;
           const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key]));
-          const snapshot = captureIQDrawingTemplateSettings(previewDrawing(drawing, adapter.patch(values, keys))); snapshot.label = { present: false, value: '' };
+          const snapshot = captureIQDrawingTemplateSettings(previewDrawing(drawing, runtimePatch(values, keys))); snapshot.label = { present: false, value: '' };
           this.templateCatalog = this.templateRepository!.saveTemplate(name.trim(), drawing.tool, snapshot);
         } },
         { id: 'save-default', label: 'Save as user default', run: values => {
           const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key]));
-          const snapshot = captureIQDrawingTemplateSettings(previewDrawing(drawing, adapter.patch(values, keys))); snapshot.label = { present: false, value: '' };
+          const snapshot = captureIQDrawingTemplateSettings(previewDrawing(drawing, runtimePatch(values, keys))); snapshot.label = { present: false, value: '' };
           const name = `User default · ${drawing.tool}`;
           this.templateCatalog = this.templateRepository!.saveTemplate(name, drawing.tool, snapshot);
           const saved = this.templateCatalog.templates.find(item => item.tool === drawing.tool && item.name === name)!;
@@ -6188,7 +6189,7 @@ export class CandlePanel implements IContentRenderer {
     if (!this.engine) throw new Error('Chart is not ready');
     const layers = snapshotLayers(this.selection, this.candles, this.diagnostics());
     const visible=this.engine.visibleTimeRange(),visibleTimeRange=visible?{from:visible.from*1000,to:visible.to*1000}:null;
-    return { display: { timezone: getDisplayTimezone(), theme: currentTheme(), currency: getCurrencyPreference() }, candleState: { count: this.candles.length, firstTime: this.candles[0]?.t ?? null, last: this.candles.at(-1) ?? null }, config: this.selection, visibleTimeRange, chart: this.engine.chart, drawings: this.engine.drawings, objectTree: this.objectTreeCatalog,
+    return { display: { timezone: getDisplayTimezone(), theme: currentTheme(), currency: getCurrencyPreference() }, candleState: { count: this.candles.length, firstTime: this.candles[0]?.t ?? null, last: this.candles.at(-1) ?? null }, config: this.selection, visibleTimeRange, chart: this.engine.chart, drawings: this.engine.drawings, drawingDocument:()=>this.engine!.drawingDocument(), objectTree: this.objectTreeCatalog,
       paneForInstance: (id: string) => { const instance = this.selection.indicators.find(item => item.instanceId === id); return instance ? this.indicatorPaneIndex(instance) : -1; },
       layers, dataAsOf: layers[0]?.dataAsOf ?? null };
   }
@@ -6197,7 +6198,7 @@ export class CandlePanel implements IContentRenderer {
     if (!this.engine) return Promise.reject(new Error('Restored chart is not ready'));
     return restoreChart({ chart: this.engine.chart, signal: this.abort.signal, alive: () => !this.dead,
       paneForInstance: id => { const instance = this.selection.indicators.find(item => item.instanceId === id); return instance ? this.indicatorPaneIndex(instance) : -1; },
-      setDrawings: document => this.engine!.drawings.fromJSON(document),
+      setDrawings: document => this.engine!.restoreDrawingDocument(document),
       sourceStyle: style => this.engine!.series.applyOptions(style),
       sourceScale: id => this.engine!.chart.setSeriesPriceScale(this.engine!.series, id),
       setObjectTree: catalog => { this.objectTreeCatalog = catalog; this.persistObjectTree(); this.renderDrawingObjects(); },

@@ -1,3 +1,4 @@
+import {DrawingLifecycle} from './drawing-lifecycle';
 import {aggregatedFootprintStats,projectFootprintSummaries} from './footprint-aggregation-projection';
 import { footprintPalette } from '../theme';
 import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visibility';
@@ -134,6 +135,8 @@ export class OpenAlgoCandleChart {
   readonly drawings: DrawingController;
   readonly objects: ChartObjects;
   readonly scopedDrawings: InstrumentDrawings;
+  private drawingLifecycle!:DrawingLifecycle;
+  private drawingNotice=document.createElement('div');
   private readonly axisGrid = new AxisGrid(getDisplayTimezone());
   private readonly executionHoverRay = new ExecutionHoverRay();
   private readonly positioningRangePreview = new PositioningRangePreview();
@@ -301,15 +304,17 @@ export class OpenAlgoCandleChart {
       this.syncNetPositioningViewport();
       this.scheduler.flush(this);
     });
-    // The drawing tier is deliberately attached only to native candle charts.
-    // It shares this chart's existing renderer and RAF scheduler.
+    // The native drawing tier shares this chart's renderer and RAF scheduler.
     if (!drawingToolsRegistered) { registerBuiltinDrawingTools(); drawingToolsRegistered = true; }
     registerIQDrawingLabelRenderers();
     registerFixedRangeProfile();
-    this.drawings = new DrawingController(this.chart, { magnet: 'weak', visibilityFilter: (drawing, interval) => {
+    this.drawings = new DrawingController(this.chart, { magnet: 'weak', coordinateClipboard:{serialize:drawing=>this.drawingLifecycle.serializeClipboard(drawing),project:drawing=>this.drawingLifecycle.projectClipboard(drawing),offsetTime:(time,bars)=>this.drawingLifecycle.offsetTime(time,bars)}, visibilityFilter: (drawing, interval) => {
+      if(this.drawingLifecycle&&!this.drawingLifecycle.resolved(drawing))return false;
       if (!drawing.props?.iqterminalTimeframes) return true;
       try { return interval !== null && timeframeAllowed(drawingTimeframes(drawing.props), this.aggregation); } catch { return false; }
     } });
+    this.drawingNotice.className='drawing-domain-notice';this.drawingNotice.setAttribute('role','status');this.drawingNotice.hidden=true;container.append(this.drawingNotice);
+    this.drawingLifecycle=new DrawingLifecycle(this.drawings,this.chart,safeDrawingStore(),()=>({key:this.candleDomain.kind==='time'?'utc':this.eventContextKey||'event-pending',aggregation:this.aggregation,candles:this.candleDomain}),message=>{this.drawingNotice.textContent=message;this.drawingNotice.hidden=!message;});
     this.rectangleDragPreview = new RectangleDragPreview(this.chart, this.drawings, container);
     this.syncDrawingAxisLabels();
     this.drawingSubscriptions.push(
@@ -329,7 +334,7 @@ export class OpenAlgoCandleChart {
       this.chart.on('paneMoved', payload => { this.shiftNetPositioningPanes('move', payload.from, payload.to); this.syncNetPositioningViewport(); this.drawingPreviews.clear(); this.syncDrawingAxisLabels(); this.queueFootprintTotalsFit(); }),
     );
     this.scopedDrawings = new InstrumentDrawings(this.chart, this.drawings, {
-      store: safeDrawingStore(),
+      store: this.drawingLifecycle.store,
       key: instrument => {
         if (!instrument.symbol || !instrument.exchange) return null;
         return `iqterminal:drawings:${encodeURIComponent(panelId)}:${encodeURIComponent(instrument.exchange)}:${encodeURIComponent(instrument.symbol)}`;
@@ -384,6 +389,11 @@ export class OpenAlgoCandleChart {
 
   private instrumentPriceFormatter: (value:number)=>string = formatPrice;
   setDrawingContext(series: CanonicalSeries) {
+    const base=JSON.stringify([instrumentKey(series),instrumentOf(series).native,aggregationKey(seriesAggregation(series))]);
+    if(base!==this.baseContextKey)this.drawingLifecycle.transition(()=>this.applyDrawingContext(series,true));
+    else this.applyDrawingContext(series,false);
+  }
+  private applyDrawingContext(series:CanonicalSeries,changed:boolean){
     const info=instrumentOf(series);let decimals:number|null=null;
     if(info.tickSize){decimals=0;while(decimals<12&&Math.abs(info.tickSize*10**decimals-Math.round(info.tickSize*10**decimals))>1e-8)decimals++;}
     const formatter=new Intl.NumberFormat('en-US',decimals===null?{maximumSignificantDigits:8}:{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
@@ -395,7 +405,7 @@ export class OpenAlgoCandleChart {
     const base=JSON.stringify([instrumentKey(series),info.native,aggregationKey(this.aggregation)]);
     if(base!==this.baseContextKey){this.baseContextKey=base;this.executionDomain='';}
     this.eventContextKey=JSON.stringify([base,this.executionDomain]);
-    if(this.candleDomain.kind!==kind){
+    if(this.candleDomain.kind!==kind||changed){
       this.candleDomain=new CandleDomain(kind);
       this.chart.setTimeFormatter(kind==='event'?(coordinate,tick)=>{
         const time=this.candleDomain.realTime(coordinate);if(time===null)return '';
@@ -1048,6 +1058,7 @@ export class OpenAlgoCandleChart {
     const view = this.pendingView ?? (preserveView ? this.captureView() : null);
     this.pendingView = null;
     this.candleDomain.setSnapshot(candles.slice(-MAX_BARS));
+    this.drawingLifecycle.refresh(true);
     const bars = candles.slice(-MAX_BARS).map(candle=>({...toBar(candle),time:this.candleDomain.coordinate(candle)}));
     if (bars.length) {
       this.series.setData(bars, {
@@ -1207,6 +1218,7 @@ export class OpenAlgoCandleChart {
     if (this.disposed || !candles.length) return;
     const footprintView=this.mode==='footprint'||preserveTimeView?this.captureView():null;
     this.candleDomain.patch(candles);
+    this.drawingLifecycle.refresh();
     let axisChanged=false,trim = false;
     for (const candle of candles) {
       const bar = {...toBar(candle),time:this.candleDomain.coordinate(candle)};
@@ -1313,11 +1325,20 @@ export class OpenAlgoCandleChart {
     const x=this.chart.timeToCoordinate(coordinate);return Number.isFinite(x)?x:null;
   }
   barAtAxisCoordinate(coordinate:number):Bar|null {const candle=this.candleDomain.at(coordinate);return candle?toBar(candle):null;}
-  setExecutionCandleDomain(identity:string){if(identity===this.executionDomain)return false;const changed=Boolean(this.executionDomain);this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed){this.pendingView=null;this.candleDomain.clear();}return changed;}
+  setExecutionCandleDomain(identity:string){
+    if(identity===this.executionDomain)return false;const changed=Boolean(this.executionDomain);
+    this.drawingLifecycle.transition(()=>{this.executionDomain=identity;this.eventContextKey=JSON.stringify([this.baseContextKey,identity]);if(changed){this.pendingView=null;this.candleDomain=new CandleDomain(this.candleDomain.kind);}});return changed;
+  }
+  drawingSettingsInfo(drawing:Drawing){return {...this.drawingLifecycle.settings(drawing),context:this.eventContextKey};}
+  projectDrawingSettings(id:string,patch:import('openalgo-charts/draw').DrawingPatch,changed:readonly string[],values:Record<string,unknown>,context:string){if(context!==this.eventContextKey)throw Error('Chart interval changed; reopen drawing settings.');const drawing=this.drawings.get(id);if(!drawing)throw Error('Drawing no longer exists.');return this.drawingLifecycle.settingsPatch(drawing,patch,changed,values);}
+  drawingDocument(){return this.drawingLifecycle.canonicalDocument();}
+  restoreDrawingDocument(document:unknown){this.drawingLifecycle.restore(document);}
+  drawingDomainDiagnostics(){return this.drawingLifecycle.diagnostics();}
   /** Only renderer-owned copies carry private event coordinates in `time`. */
   private projectExecutionFootprints(bars:readonly FootprintBar[]):FootprintBar[]{
     if(this.candleDomain.kind!=='event')return [...bars];
     this.candleDomain.patch(bars.map(bar=>({t:bar.aggregationOpenMs??bar.time*1000,o:bar.open,h:bar.high,l:bar.low,c:bar.close,v:bar.cells.reduce((sum,cell)=>sum+cell.bidVol+cell.askVol,0),revision:bar.revision,closed:bar.aggregationClosed??false,aggregationId:bar.aggregationId,aggregationOrdinal:bar.aggregationOrdinal,aggregationCloseMs:bar.aggregationCloseMs,aggregationFirstExecution:bar.aggregationFirstExecution,aggregationLastExecution:bar.aggregationLastExecution})));
+    this.drawingLifecycle.refresh();
     return bars.map(bar=>({...bar,time:bar.aggregationOrdinal!+1}));
   }
   candleAtAxisCoordinate(coordinate:number):Candle|null{return this.candleDomain.at(coordinate);}
@@ -1568,6 +1589,7 @@ export class OpenAlgoCandleChart {
     this.drawingPreviews.clear();
     this.objects.destroy();
     this.scopedDrawings.destroy();
+    this.drawingLifecycle.dispose();this.drawingNotice.remove();
     this.rectangleDragPreview.dispose();
     this.drawings.destroy();
     for (const id of [...this.netPositioningPanes.keys()]) this.removeNetPositioningPane(id);
