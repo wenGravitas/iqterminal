@@ -2,7 +2,7 @@ import {selectChartInterval} from './interval-actions';
 import { openGlobalSettings, selectTheme } from './footer-actions';
 import { test, expect } from '@playwright/test';
 import { installDepthFixture } from './depth-fixture';
-import { addIndicator, setFootprint } from './indicator-actions';
+import { addIndicator, chooseChartMarket, setFootprint } from './indicator-actions';
 
 test('Footprint Totals owns a lower pane while sharing one footprint collection', async ({ page }) => {
   test.setTimeout(90_000);
@@ -130,7 +130,7 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
   expect(totalsTextDraws.every((item: any) => item.align === 'center')).toBe(true);
   await panel.getByRole('button', { name: 'Footprint settings', exact: true }).click();
   await expect(panel.getByRole('combobox', { name: 'Totals position', exact: true })).toHaveCount(0);
-  await panel.locator('.footprint-settings-dialog').getByRole('button', { name: 'Close', exact: true }).click();
+  await panel.getByRole('dialog', { name: 'Footprint settings', exact: true }).getByRole('button', { name: 'Close', exact: true }).click();
   expect(await page.evaluate(() => [...(window as any).__terminal.panels.values()][0].engine.footprint.options().statsRows)).toEqual([]);
   const axisGeometry = () => page.evaluate(() => {
     const p = [...(window as any).__terminal.panels.values()][0], chart = p.engine.chart;
@@ -160,8 +160,9 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
     };
   });
   await panel.getByRole('button', { name: 'Footprint Totals settings', exact: true }).click();
+  await panel.locator('.footprint-totals-settings').getByRole('tab', { name: 'Style', exact: true }).click();
   await panel.locator('.footprint-totals-settings').getByLabel('Highlight highest value in each row', { exact: true }).check();
-  await panel.locator('.footprint-totals-settings').getByRole('button', { name: 'Apply', exact: true }).click();
+  await panel.locator('.footprint-totals-settings').getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as any).__totalsHighlights.length)).toBeGreaterThan(0);
   const card = panel.locator('.footprint-totals-tooltip');
   const hoverTotals = async () => {
@@ -223,10 +224,7 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
   })).toBe(true);
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.profileSubscriptions)).toBe(2);
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.profileUnsubscriptions)).toBe(1);
-  await panel.getByRole('button', { name: 'Chart market', exact: true }).click();
-  const marketPicker = panel.locator('.market-picker');
-  await marketPicker.getByRole('radio', { name: 'Binance · BTCUSDT Spot', exact: true }).check();
-  await marketPicker.getByRole('button', { name: 'Apply', exact: true }).click();
+  await chooseChartMarket(panel, 'Binance · BTCUSDT Spot');
   await expect.poll(() => page.evaluate(() => {
     const t = (window as any).__terminal, p = [...t.panels.values()][0] as any, view = p.engine.footprintTotalsDiagnostics()[0];
     return p.selection.market === 'spot' && p.selection.interval === '5m' && view?.statsBars === 3 && view.lastTime === p.engine.latestBar.time;
@@ -242,6 +240,7 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
   await addIndicator(panel, 'Footprint Totals');
   await panel.getByRole('button', { name: 'Footprint Totals settings', exact: true }).click();
   const totalsSettings = panel.getByRole('dialog', { name: 'Footprint Totals settings', exact: true });
+  await totalsSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await totalsSettings.getByLabel('Highlight highest value in each row', { exact: true }).check();
   await page.evaluate(() => {
     const t = (window as any).__terminal;
@@ -251,7 +250,7 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
   await totalsSettings.getByLabel('Bid volume', { exact: true }).uncheck();
   await totalsSettings.getByLabel('Ask volume', { exact: true }).uncheck();
   await totalsSettings.getByLabel('Trades', { exact: true }).check();
-  await totalsSettings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await totalsSettings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
     const t = (window as any).__terminal, p = [...t.panels.values()].find((item: any) => item.engine?.footprintTotalsDiagnostics().length) as any;
     const view = p.engine.footprintTotalsDiagnostics()[0];
@@ -286,9 +285,11 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
 
   await panel.getByRole('button', { name: 'Footprint Totals settings', exact: true }).click();
   const expandedRows = panel.getByRole('dialog', { name: 'Footprint Totals settings', exact: true });
+  await expandedRows.getByRole('tab', { name: 'Style', exact: true }).click();
   await expandedRows.getByLabel('Bid volume', { exact: true }).check();
+  await expandedRows.getByRole('tab', { name: 'Inputs', exact: true }).click();
   await expandedRows.getByLabel('Minimum relative strength', { exact: true }).fill('0');
-  await expandedRows.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expandedRows.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
     const t = (window as any).__terminal, p = [...t.panels.values()].find((item: any) => item.engine?.footprintTotalsDiagnostics().length) as any;
     const view = p.engine.footprintTotalsDiagnostics()[0];
@@ -302,8 +303,9 @@ test('Footprint Totals owns a lower pane while sharing one footprint collection'
 
   await panel.getByRole('button', { name: 'Footprint Totals settings', exact: true }).click();
   const compactAgain = panel.getByRole('dialog', { name: 'Footprint Totals settings', exact: true });
+  await compactAgain.getByRole('tab', { name: 'Style', exact: true }).click();
   await compactAgain.getByLabel('Bid volume', { exact: true }).uncheck();
-  await compactAgain.getByRole('button', { name: 'Apply', exact: true }).click();
+  await compactAgain.getByRole('button', { name: 'OK', exact: true }).click();
   await page.waitForTimeout(250);
   expect(await page.evaluate(() => {
     const t = (window as any).__terminal, baseline = (window as any).__totalsResizeBaseline;
@@ -381,16 +383,17 @@ test('delta flip settings request the exact reference demand and the tooltip rep
 
   await panel.getByRole('button', { name: 'Footprint Totals settings', exact: true }).click();
   const dialog = panel.getByRole('dialog', { name: 'Footprint Totals settings', exact: true });
-  await expect(dialog.getByLabel('Highlight delta flips', { exact: true })).toBeChecked();
   await expect(dialog.getByLabel('Reference lookback', { exact: true })).toHaveValue('50');
-  await expect(dialog.getByText('Minimum strength (× median; 0 = All flips with valid history)', { exact: true })).toBeVisible();
-  await dialog.getByLabel('Delta', { exact: true }).uncheck();
-  await expect(dialog.getByText('Delta is hidden. Enable the Delta row to see this highlight, or choose Whole column.', { exact: true })).toBeVisible();
-  await dialog.getByLabel('Delta', { exact: true }).check();
+  await expect(dialog.getByLabel('Minimum relative strength', { exact: true })).toHaveValue('0.25');
   await dialog.getByLabel('Reference lookback', { exact: true }).fill('20');
+  await dialog.getByRole('tab', { name: 'Style', exact: true }).click();
+  await expect(dialog.getByLabel('Highlight delta flips', { exact: true })).toBeChecked();
+  await dialog.getByLabel('Delta', { exact: true }).uncheck();
+  await expect(dialog.getByLabel('Delta', { exact: true })).not.toBeChecked();
+  await dialog.getByLabel('Delta', { exact: true }).check();
   await dialog.getByLabel('Delta flip target', { exact: true }).selectOption('whole-column');
   await dialog.getByLabel('Highlight highest value in each row', { exact: true }).check();
-  await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
     const p = [...(window as any).__terminal.panels.values()][0] as any;
     return p.engine.footprintTotalsDiagnostics()[0]?.deltaFlip;

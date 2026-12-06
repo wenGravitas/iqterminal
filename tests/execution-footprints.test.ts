@@ -54,3 +54,16 @@ it('bounds cells across separately valid historical windows and keeps each retai
  }
  f.status();expect(f.buffer.cellCount).toBe(18000);expect(f.buffer.size).toBe(90);expect(f.buffer.snapshot().every(bar=>bar.cells.length===200&&bar.aggregateRecordCount===200)).toBe(true);expect(f.buffer.diagnostics().pending).toBe(0);
 },15000);
+
+it('retains lightweight summaries beyond dense profiles and revokes observed previews on status-only disconnection',()=>{
+ const events:Batch[]=[];let generation=0,batch=0,revision=0;
+ const buffer=new ExecutionFootprints('p',()=>['a'],e=>events.push(e),()=>++generation,()=>++batch,()=>NOW);
+ const input=Array.from({length:605},(_,i)=>{const price=100+Math.floor((i+1)/2)*6;return {...executionFixtureTrades()[0]!,id:`binance:perpetual:BTCUSDT:agg:${i+1}`,sequence:String(i+1),price:String(price),quoteNotional:new Decimal(price).mul('.1').toFixed()};});
+ buffer.apply(response({trades:input}),()=>++revision,true);buffer.status({state:'live',lastUpdate:NOW,message:'Live'});
+ const event=events.at(-1)!;expect(event.analysisSummaries).toHaveLength(303);expect(buffer.size).toBe(300);
+ expect(event.analysisSummaries!.at(-1)).toMatchObject({previewEligible:true,ended:false,coverageEvidence:{provenance:'execution-aggregation',gapCount:0}});
+ const conflict=response({trades:input});conflict.candles=conflict.candles.slice(0,1);conflict.candles[0]!.id='conflicting-old-summary';expect(()=>buffer.apply(conflict,()=>++revision,true)).toThrow('identity/ordinal conflict');expect(buffer.diagnostics().summaries).toBe(303);
+ buffer.acknowledge(event.generation,event.batchId);buffer.status({state:'stale',lastUpdate:NOW,message:'Offline'});
+ expect(events.at(-1)!.analysisSummaries!.at(-1)!.previewEligible).toBe(false);
+ expect(events.at(-1)!.analysisSummaries!.filter(s=>s.ended)).toHaveLength(302);
+});

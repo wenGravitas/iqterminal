@@ -15,7 +15,7 @@ export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
  'native.effort-result':{semantics:['trade','timestamp'],customTime:false,note:'Detector windows and outcome seconds must remain time-based.'},
  'native.market-conditions':{semantics:['candle','timestamp'],customTime:false,note:'Annualized volatility and continuity checks still require a fixed duration.'},
  'native.footprint':{semantics:['trade','candle'],customTime:true,event:true,note:'Execution-derived profiles retain source candle identities and exact ordered-trade totals; source availability is explicit.'},
- 'native.footprint-totals':{semantics:['trade','candle','session'],customTime:false,note:'Totals and delta flips require footprints from the selected aggregation.'},
+ 'native.footprint-totals':{semantics:['trade','candle','session'],customTime:true,event:true,note:'Execution-derived totals use candle adjacency, anchored source CVD and observed UTC day parts; missing history remains explicit.'},
  'native.orderbook-heatmap':{semantics:['timestamp'],customTime:false,note:'Observed book samples retain time; display bucketing needs an aggregation adapter.'},
  'native.order-walls':{semantics:['timestamp'],customTime:false,note:'Wall lifetimes retain actual time; display bucketing needs an aggregation adapter.'},
  'native.tpo':{semantics:['session','timestamp'],customTime:true,note:'TPO and opening ranges use independent one-minute/session history.'},

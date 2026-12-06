@@ -43,3 +43,10 @@ describe('Footprint Total Volume UTC day price extremes', () => {
     expect(model.at(day + 60)).toBeUndefined();
   });
 });
+it('assigns straddling event candles to each observed UTC day, retaining first logical touch for timestamp ties',()=>{
+ const model=new FootprintDayExtremes();
+ model.set([{time:1,utcDay:day,high:120,low:90},{time:1,utcDay:day+86400,high:110,low:80},{time:2,utcDay:day+86400,high:130,low:80}]);
+ expect(model.at(1)).toMatchObject({source:'executions',high:true,low:true,days:[{day,high:true,low:true},{day:day+86400,high:false,low:true}]});
+ expect(model.at(2)).toMatchObject({source:'executions',high:true,low:false});
+ model.set([{time:1,utcDay:day+86400,high:110,low:80}]);expect(model.at(1)?.days).toHaveLength(1);
+});

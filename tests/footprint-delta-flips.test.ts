@@ -200,3 +200,23 @@ describe('Footprint Totals relative-strength delta flips', () => {
     expect(closed).toMatchObject({ ended: true, completionSource: 'accepted-execution-time', coverageEvidence: { complete: true, confirmedToMs: toMs } });
   });
 });
+
+it('grades event candles by ordinal, not their equal opening timestamps, and verifies observed live prefixes',()=>{
+ const aggregation={version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'ticks'} as const;
+ const bars:FootprintAnalysisSummary[]=history().map((bar,i)=>({...bar,time:i+1,revisionSource:'execution-aggregate' as const,completionSource:'aggregation-threshold' as const,
+  aggregation:{id:`c${i}`,ordinal:i,openTimeMs:100000,closeTimeMs:100000,bucketEndMs:null,lastExecution:`s:${i+1}`,cursor:i+1,anchorFrom:90000},
+  coverageEvidence:{...bar.coverageEvidence,provenance:'execution-aggregation' as const,fromMs:100000,toMs:100001,confirmedFromMs:90000,confirmedToMs:100001}}));
+ expect(assessFootprintDeltaFlip(bars,22,{...options,intervalMs:0,aggregation})).toMatchObject({kind:'flip',strength:.25,lifecycle:'closed',previousTime:21});
+ bars[21]={...bars[21]!,ended:false,completionSource:'unknown',previewEligible:true,coverageEvidence:{...bars[21]!.coverageEvidence,complete:false,confirmedToMs:100000}};
+ expect(assessFootprintDeltaFlip(bars,22,{...options,intervalMs:0,aggregation})).toMatchObject({kind:'flip',lifecycle:'live',strength:.25});
+ bars[21]!.coverageEvidence.confirmedToMs=99999;
+ expect(assessFootprintDeltaFlip(bars,22,{...options,intervalMs:0,aggregation})).toMatchObject({kind:'none',reason:'ineligible-current'});
+ bars.splice(3,1);bars[21-1]!.ended=true;bars[20]!.completionSource='aggregation-threshold';bars[20]!.coverageEvidence.complete=true;
+ expect(assessFootprintDeltaFlip(bars,22,{...options,intervalMs:0,aggregation})).toMatchObject({unavailableReason:'insufficient-history'});
+});
+it('uses real monthly boundaries for predecessor and reference lookback instead of a nominal duration',()=>{
+ const aggregation={version:1,kind:'time',period:1,unit:'month'} as const;
+ const bars=history().map((bar,i)=>({...bar,time:Date.UTC(2024,i,1)/1000}));
+ expect(assessFootprintDeltaFlip(bars,bars[21]!.time,{...options,aggregation})).toMatchObject({kind:'flip',strength:.25,previousTime:Date.UTC(2025,8,1)/1000});
+ bars.splice(8,1);expect(assessFootprintDeltaFlip(bars,bars.at(-1)!.time,{...options,aggregation})).toMatchObject({unavailableReason:'insufficient-history'});
+});

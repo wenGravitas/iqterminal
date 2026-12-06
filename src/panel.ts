@@ -557,7 +557,7 @@ export class CandlePanel implements IContentRenderer {
   private hoveredFootprint: FootprintHover | null = null;
   private candles: import('./feed/protocol').Candle[] = [];
   private footprintBars: FootprintBar[] = [];
-  private footprintAnalysisSummaries = new Map<number, FootprintAnalysisSummary>();
+  private footprintAnalysisSummaries = new Map<number|string, FootprintAnalysisSummary>();
   private footprintSnapshotSignature?: string[];
   private footprintNeedsSync = false;
   private footprintHasInitialView = false;
@@ -5699,8 +5699,8 @@ export class CandlePanel implements IContentRenderer {
 
   private replaceFootprintAnalysisSummaries(summaries: readonly FootprintAnalysisSummary[]) {
     this.footprintAnalysisSummaries.clear();
-    for (const summary of summaries.slice(-512)) this.footprintAnalysisSummaries.set(summary.time, summary);
-    this.engine?.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()].sort((a, b) => a.time - b.time));
+    for (const summary of summaries.slice(-512)) this.footprintAnalysisSummaries.set(summary.aggregation?.id??summary.time, summary);
+    this.engine?.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()].sort((a, b) => (a.aggregation?.ordinal??a.time) - (b.aggregation?.ordinal??b.time)));
   }
 
   private mergeFootprints(patches: FootprintBar[], retentionStart: number | null,retentionOrdinal?:number) {
@@ -5764,7 +5764,7 @@ export class CandlePanel implements IContentRenderer {
         const show = () => {
           if (this.dead || !this.visible || !this.nativeIndicator(FOOTPRINT_TOTALS_ID)?.visible) return;
           this.setPositioningTooltipKind('footprint-totals');
-          renderFootprintTotalsTooltip(this.positioningTooltip, hit, hit.other, { interval: this.selection.interval, source: instrumentLabel(this.selection), coverage: hit.coverage, gapBefore: hit.gapBefore });
+          renderFootprintTotalsTooltip(this.positioningTooltip, hit, hit.other, { interval: aggregationLabel(seriesAggregation(this.selection)), source: instrumentLabel(this.selection), coverage: hit.coverage, gapBefore: hit.gapBefore, cvdAnchorMs:hit.cvdAnchorMs, cvdUnavailable:hit.cvdUnavailable });
           this.positioningTooltip.hidden = false; this.placeIndicatorTooltip(plot, hit);
         };
         this.setPositioningTooltipKind('footprint-totals');

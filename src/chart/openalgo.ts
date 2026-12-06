@@ -1,3 +1,4 @@
+import {aggregatedFootprintStats,projectFootprintSummaries} from './footprint-aggregation-projection';
 import { footprintPalette } from '../theme';
 import { drawingTimeframes, timeframeAllowed } from '../settings/timeframe-visibility';
 import { instrumentKey, instrumentOf,seriesAggregation } from '../feed/protocol';
@@ -155,6 +156,7 @@ export class OpenAlgoCandleChart {
   private latestTime = -Infinity;
   private latestBar: Bar | null = null;
   private candleTimerEnabled = true;
+  private customAggregation=false;
   private aggregation:AggregationSpec=legacyAggregation('1m');
   private candleDomain=new CandleDomain('time');
   private eventContextKey='';
@@ -387,7 +389,9 @@ export class OpenAlgoCandleChart {
     const formatter=new Intl.NumberFormat('en-US',decimals===null?{maximumSignificantDigits:8}:{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
     this.instrumentPriceFormatter=value=>formatter.format(value);
     this.series.priceScale().setOptions({minMove:info.tickSize??0,minPrecision:decimals??6});
-    this.aggregation=seriesAggregation(series);const kind=this.aggregation.kind==='time'?'time':'event';
+    this.aggregation=seriesAggregation(series);this.customAggregation=aggregationKey(this.aggregation)!==aggregationKey(legacyAggregation(series.interval));
+    for(const view of this.footprintTotalsPanes.values())view.primitive.setAggregation(this.customAggregation?this.aggregation:undefined);
+    const kind=this.aggregation.kind==='time'?'time':'event';
     const base=JSON.stringify([instrumentKey(series),info.native,aggregationKey(this.aggregation)]);
     if(base!==this.baseContextKey){this.baseContextKey=base;this.executionDomain='';}
     this.eventContextKey=JSON.stringify([base,this.executionDomain]);
@@ -652,9 +656,11 @@ export class OpenAlgoCandleChart {
       this.footprintTotalsPanes.set(id, view);
       // A new pane still needs the current shared stats when the visible
       // footprint slice is unchanged and the refresh can skip recalculation.
-      primitive.setStats(this.footprint?.stats() ?? []);
+      primitive.setAggregation(this.customAggregation?this.aggregation:undefined);
+      primitive.setStats(aggregatedFootprintStats(this.footprint?.stats()??[],this.footprintBars,this.footprintUnits));
+      primitive.setExecutionDays(this.footprintBars);
       primitive.setCandles(this.series.getData());
-      primitive.setAnalysisSummaries(this.footprintAnalysisSummaries);
+      primitive.setAnalysisSummaries(projectFootprintSummaries(this.footprintAnalysisSummaries,this.aggregation.kind==='trend-reversal'));
     }
     view.primitive.setSettings(rows, units, highlightHighest, deltaFlip, highlightUtcDayExtremes);
     this.syncFootprintTotalsPresentation();
@@ -773,7 +779,7 @@ export class OpenAlgoCandleChart {
   }
   private applyFootprintAnalysisSummaries() {
     if (!this.footprintAnalysisNeedsSync) return;
-    for (const view of this.footprintTotalsPanes.values()) view.primitive.setAnalysisSummaries(this.footprintAnalysisSummaries);
+    for (const view of this.footprintTotalsPanes.values()) view.primitive.setAnalysisSummaries(projectFootprintSummaries(this.footprintAnalysisSummaries,this.aggregation.kind==='trend-reversal'));
     this.footprintAnalysisNeedsSync = false;
   }
   footprintTotalsTooltip(id: string, time: number) { return this.footprintTotalsPanes.get(id)?.primitive.tooltip(time) ?? null; }
@@ -782,7 +788,7 @@ export class OpenAlgoCandleChart {
     const bar = this.footprintBars.find(bar => bar.time === time);
     if (!hit || !bar) return null;
     const other = otherFootprintTotals(this.footprintBars, this.footprint?.stats().map(row => row.time) ?? [], time, hit.units === 'btc' ? 'usdt' : 'btc');
-    return { ...hit, other, coverage: bar.coverage, gapBefore: bar.gapBefore };
+    return { ...hit, time:bar.aggregationOpenMs!==undefined?bar.aggregationOpenMs/1000:hit.time, other, coverage: bar.coverage, gapBefore: bar.gapBefore, cvdAnchorMs:bar.aggregationCvdAnchorMs, cvdUnavailable:!!bar.aggregationId&&(bar.aggregationCumulativeDelta===undefined||bar.aggregationCumulativeQuoteDelta===undefined) };
   }
   footprintPaintDiagnostics(){return this.footprint?{...this.footprint.paint,times:[...this.footprint.paint.times]}:null;}
   footprintTotalsDiagnostics() { return [...this.footprintTotalsPanes.entries()].map(([id, view]) => ({ id, paneIndex: view.paneIndex, autoHeight: view.autoHeight, autoWeight: view.autoWeight, manuallyResized: false, fixedHeight: true, paneHeight: this.chart.panes()[view.paneIndex]?.base.mediaHeight ?? 0, ...view.primitive.diagnostics() })); }
@@ -1360,8 +1366,8 @@ export class OpenAlgoCandleChart {
       // wait for genuine OHLC before painting an execution-derived candle.
       return candle ? {...projected, open:candle.open, high:candle.high, low:candle.low, close:candle.close} : null;
     }).filter(bar => bar !== null).map(toFootprintBar));
-    const stats = this.footprint.stats();
-    for (const view of this.footprintTotalsPanes.values()) view.primitive.setStats(stats);
+    const stats = aggregatedFootprintStats(this.footprint.stats(),this.footprintBars,this.footprintUnits);
+    for (const view of this.footprintTotalsPanes.values()){view.primitive.setStats(stats);view.primitive.setExecutionDays(this.footprintBars);}
     this.stats.footprintSets++;
   }
 

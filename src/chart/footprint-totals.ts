@@ -1,8 +1,10 @@
+import type {AggregationSpec} from '../aggregation/spec';
+import type {FootprintBar} from '../feed/protocol';
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
 import { FootprintDayExtremes } from './footprint-day-extremes';
 import { compactVol, type FootprintBarStats, type FootprintStatRow } from 'openalgo-charts/profile';
 import { blendFootprintTotalsColor, FOOTPRINT_TOTALS_ROW_LABELS, footprintTotalsCellColor, footprintTotalsRowMax, footprintTotalsHighest, footprintTotalsTextColor } from './footprint-totals-style';
-import { createFootprintDeltaFlipAnalyzer, DEFAULT_DELTA_FLIP_LOOKBACK, DEFAULT_DELTA_FLIP_MINIMUM_STRENGTH, MAX_FOOTPRINT_ANALYSIS_SUMMARIES, type DeltaFlipAssessment, type DeltaFlipBaselineCache, type FootprintAnalysisSummary } from './footprint-delta-flips';
+import { deltaFlipPosition, createFootprintDeltaFlipAnalyzer, DEFAULT_DELTA_FLIP_LOOKBACK, DEFAULT_DELTA_FLIP_MINIMUM_STRENGTH, MAX_FOOTPRINT_ANALYSIS_SUMMARIES, type DeltaFlipAssessment, type DeltaFlipBaselineCache, type FootprintAnalysisSummary } from './footprint-delta-flips';
 
 type FootprintTotalsPresentation = { font: number; rowHeight: number; labelWidth: number; buyTextColor?: string; sellTextColor?: string };
 export interface FootprintDeltaFlipPresentation {
@@ -45,6 +47,16 @@ export class FootprintTotalsPane implements IPrimitive {
   private highlightHighest = false;
   private highlightUtcDayExtremes = true;
   private dayExtremes = new FootprintDayExtremes();
+  private aggregation?:AggregationSpec;
+  setAggregation(spec:AggregationSpec|undefined){
+    if(JSON.stringify(spec)===JSON.stringify(this.aggregation))return;
+    this.aggregation=spec;this.dayExtremes.set([]);this.deltaFlipBaselines.entries.clear();this.recomputeDeltaFlips();
+  }
+  setExecutionDays(bars:readonly FootprintBar[]){
+    if(!this.aggregation)return;
+    this.dayExtremes.set(bars.flatMap(bar=>(bar.aggregationUtcDays??[]).map(part=>({time:bar.time,utcDay:part.day/1000,high:part.high,low:part.low}))));
+    this.host?.requestUpdate();
+  }
   private hoverGeometry?: { width: number; labelWidth: number; rowHeight: number; slot: number; columns: Map<number, number> };
   private stats: readonly FootprintBarStats[] = [];
   private analysisSummaries: readonly FootprintAnalysisSummary[] = [];
@@ -137,8 +149,8 @@ export class FootprintTotalsPane implements IPrimitive {
     if (!this.deltaFlipSettings.enabled) { this.deltaFlips.clear(); this.deltaFlipUnavailable.clear(); return; }
     const first = this.analysisSummaries[0];
     const intervalMs = first ? first.coverageEvidence.toMs - first.coverageEvidence.fromMs : 0;
-    if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0) { this.deltaFlips.clear(); this.deltaFlipUnavailable.clear(); this.deltaFlipBaselines.entries.clear(); return; }
-    const intervalSeconds = intervalMs / 1000;
+    if (!this.aggregation && (!Number.isSafeInteger(intervalMs) || intervalMs <= 0)) { this.deltaFlips.clear(); this.deltaFlipUnavailable.clear(); this.deltaFlipBaselines.entries.clear(); return; }
+    const position=(time:number,offset:number)=>deltaFlipPosition(time,offset,{intervalMs,aggregation:this.aggregation});
     const affected = new Set<number>();
     if (!changedTimes) for (const summary of this.analysisSummaries) affected.add(summary.time);
     else {
@@ -146,10 +158,10 @@ export class FootprintTotalsPane implements IPrimitive {
         affected.add(changed);
         // A changed slot can be current, predecessor, or any one of the fixed
         // pre-pair reference candles for these later candidates.
-        for (let offset = 1; offset <= this.deltaFlipSettings.lookback + 1; offset++) affected.add(changed + offset * intervalSeconds);
+        for (let offset = 1; offset <= this.deltaFlipSettings.lookback + 1; offset++) affected.add(position(changed,offset));
         // A changed slot j affects baseline windows for candidates j+2 .. j+N+1.
         // Pair-only changes reuse their unchanged cached reference median.
-        for (let offset = 2; offset <= this.deltaFlipSettings.lookback + 1; offset++) this.deltaFlipBaselines.entries.delete(changed + offset * intervalSeconds);
+        for (let offset = 2; offset <= this.deltaFlipSettings.lookback + 1; offset++) this.deltaFlipBaselines.entries.delete(position(changed,offset));
       }
       for (const oldCandidate of this.deltaFlips.keys()) if (!this.analysisByTime.has(oldCandidate)) affected.add(oldCandidate);
       for (const oldCandidate of this.deltaFlipUnavailable.keys()) if (!this.analysisByTime.has(oldCandidate)) affected.add(oldCandidate);
@@ -159,7 +171,7 @@ export class FootprintTotalsPane implements IPrimitive {
       if (!this.analysisByTime.has(time)) { this.deltaFlips.delete(time); this.deltaFlipUnavailable.delete(time); continue; }
       this.analysisEvaluations++;
       const result = analyze(time, {
-        intervalMs, units: this.units, lookback: this.deltaFlipSettings.lookback,
+        intervalMs, aggregation:this.aggregation, units: this.units, lookback: this.deltaFlipSettings.lookback,
         minimumStrength: this.deltaFlipSettings.minimumStrength, showLivePreview: this.deltaFlipSettings.showLivePreview,
       }, this.deltaFlipBaselines);
       if (result.kind === 'flip') { this.deltaFlips.set(time, result); this.deltaFlipUnavailable.delete(time); }
@@ -178,8 +190,8 @@ export class FootprintTotalsPane implements IPrimitive {
     this.host?.requestUpdate();
   }
 
-  setCandles(bars: readonly { time: number; high: number; low: number }[]) { this.dayExtremes.set(bars); this.host?.requestUpdate(); }
-  patchCandles(bars: readonly { time: number; high: number; low: number }[], retainedFrom: number) { this.dayExtremes.patch(bars, retainedFrom); this.host?.requestUpdate(); }
+  setCandles(bars: readonly { time: number; high: number; low: number }[]) { if(!this.aggregation)this.dayExtremes.set(bars); this.host?.requestUpdate(); }
+  patchCandles(bars: readonly { time: number; high: number; low: number }[], retainedFrom: number) { if(!this.aggregation)this.dayExtremes.patch(bars, retainedFrom); this.host?.requestUpdate(); }
 
   preferredHeight() { return footprintTotalsPreferredHeight(this.rows.length, this.presentation.rowHeight); }
 

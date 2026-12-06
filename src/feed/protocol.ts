@@ -180,7 +180,7 @@ export interface FootprintBar {
 }
 /** Cell-free coverage evidence retained for stable, bounded Totals analysis. */
 export interface FootprintCoverageEvidence {
-  provenance: 'direct-feed' | 'durable-stream' | 'prepared-tile' | 'unknown';
+  provenance: 'direct-feed' | 'durable-stream' | 'prepared-tile' | 'execution-aggregation' | 'unknown';
   fromMs: number;
   toMs: number;
   validated: boolean;
@@ -194,14 +194,16 @@ export interface FootprintCoverageEvidence {
 export interface FootprintAnalysisSummary {
   time: number;
   revision: number;
-  revisionSource: 'direct-accumulator' | 'durable-accumulator' | 'prepared-content-hash' | 'unknown';
+  revisionSource: 'direct-accumulator' | 'durable-accumulator' | 'prepared-content-hash' | 'execution-aggregate' | 'unknown';
   sourceKey: string;
   delta: number;
   quoteDelta?: number;
   coverage: FootprintBar['coverage'] | 'unknown';
   gapBefore: boolean;
   ended: boolean;
-  completionSource: 'durable-watermark' | 'applied-cursor' | 'accepted-execution-time' | 'unknown';
+  completionSource: 'durable-watermark' | 'applied-cursor' | 'accepted-execution-time' | 'aggregation-threshold' | 'unknown';
+  /** Actual observation times remain available after renderer-only projection. */
+  aggregation?:{id:string;ordinal?:number;openTimeMs:number;closeTimeMs:number;bucketEndMs:number|null;lastExecution:string;cursor:number;anchorFrom:number};
   /** Set only when feed provenance proves the currently forming interval is safe to preview. */
   previewEligible: boolean;
   coverageEvidence: FootprintCoverageEvidence;

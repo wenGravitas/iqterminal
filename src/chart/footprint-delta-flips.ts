@@ -1,3 +1,5 @@
+import {timeAtOffset} from '../aggregation/time-domain';
+import type {AggregationSpec} from '../aggregation/spec';
 import type { FootprintUnits } from './footprint-units';
 import type { FootprintAnalysisSummary, FootprintBar, FootprintCoverageEvidence, FootprintStatus, Interval } from '../feed/protocol';
 export type { FootprintAnalysisSummary } from '../feed/protocol';
@@ -24,6 +26,7 @@ export type DeltaFlipAssessment =
 
 export interface DeltaFlipAnalysisOptions {
   intervalMs: number;
+  aggregation?: AggregationSpec;
   units: FootprintUnits;
   lookback: number;
   minimumStrength: number;
@@ -33,9 +36,15 @@ export interface DeltaFlipAnalysisOptions {
 interface CachedReferenceBaseline {
   lookback: number;
   units: FootprintUnits;
+  domain: string;
   value: { baseline: number | null; unavailableReason?: DeltaFlipStrengthUnavailableReason };
 }
-/** Caller invalidates candidates whose fixed reference window contains a changed summary. */
+export function deltaFlipPosition(time:number,offset:number,options:Pick<DeltaFlipAnalysisOptions,'intervalMs'|'aggregation'>):number {
+  const spec=options.aggregation;
+  return spec?.kind==='trend-reversal'?time+offset:spec?.kind==='time'?timeAtOffset(spec,time*1000,offset)/1000:time+offset*options.intervalMs/1000;
+}
+
+/** Caller invalidates candidates whose reference window contains a changed summary. */
 export interface DeltaFlipBaselineCache { entries: Map<number, CachedReferenceBaseline>; evaluations: number }
 
 /** Convert direct live bars using accepted execution time as completion evidence. */
@@ -234,13 +243,13 @@ function assessIndexed(
   options: DeltaFlipAnalysisOptions,
   cache?: DeltaFlipBaselineCache,
 ): DeltaFlipAssessment {
-  if (!Number.isSafeInteger(time) || !Number.isSafeInteger(options.intervalMs) || options.intervalMs <= 0) {
+  if (!Number.isSafeInteger(time) || !options.aggregation && (!Number.isSafeInteger(options.intervalMs) || options.intervalMs <= 0)) {
     return { kind: 'none', reason: 'missing-candidate' };
   }
   const lookback = boundedLookback(options.lookback);
   const minimum = Number.isFinite(options.minimumStrength) && options.minimumStrength >= 0
     ? options.minimumStrength : DEFAULT_DELTA_FLIP_MINIMUM_STRENGTH;
-  const step = options.intervalMs / 1000;
+  const domain=JSON.stringify(options.aggregation??options.intervalMs);
   const current = byTime.get(time);
   if (!current) return { kind: 'none', reason: 'missing-candidate' };
   const currentDelta = deltaFor(current, options.units);
@@ -255,14 +264,14 @@ function assessIndexed(
     }
   }
 
-  const previousTime = time - step;
+  const previousTime = deltaFlipPosition(time,-1,options);
   const previous = byTime.get(previousTime);
   if (!previous) return { kind: 'none', reason: 'ineligible-previous' };
   if (previous.sourceKey !== current.sourceKey) return { kind: 'none', reason: 'source-changed' };
   if (!isCompletedUsable(previous)) return { kind: 'none', reason: 'ineligible-previous' };
   const previousDelta = deltaFor(previous, options.units);
   if (previousDelta === null) return { kind: 'none', reason: 'ineligible-previous' };
-  if (current.time - previous.time !== step) return { kind: 'none', reason: 'not-adjacent' };
+  if (previous.time !== previousTime) return { kind: 'none', reason: 'not-adjacent' };
   if (previousDelta === 0 || currentDelta === null || currentDelta === 0 || Math.sign(previousDelta) === Math.sign(currentDelta)) {
     return { kind: 'none', reason: 'zero-or-same-sign' };
   }
@@ -275,10 +284,10 @@ function assessIndexed(
   if (!Number.isFinite(rawSwing)) return { ...base, strength: null, strengthBand: 'unavailable', unavailableReason: 'unit-unavailable' };
 
   let cached = cache?.entries.get(time);
-  if (cached && (cached.lookback !== lookback || cached.units !== options.units)) { cache!.entries.delete(time); cached = undefined; }
+  if (cached && (cached.lookback !== lookback || cached.units !== options.units || cached.domain !== domain)) { cache!.entries.delete(time); cached = undefined; }
   if (!cached) {
-    const result = referenceBaseline(byTime, current, time, lookback, step, options.units);
-    cached = { lookback, units: options.units, value: result };
+    const result = referenceBaseline(byTime, current, time, lookback, options);
+    cached = { lookback, units: options.units, domain, value: result };
     if (cache) {
       cache.evaluations++;
       cache.entries.delete(time); cache.entries.set(time, cached);
@@ -301,13 +310,13 @@ function assessIndexed(
 
 function referenceBaseline(
   byTime: ReadonlyMap<number, FootprintAnalysisSummary>, current: FootprintAnalysisSummary,
-  time: number, lookback: number, step: number, units: FootprintUnits,
+  time: number, lookback: number, options: DeltaFlipAnalysisOptions,
 ): CachedReferenceBaseline['value'] {
   const reference: number[] = [];
   for (let offset = lookback + 1; offset >= 2; offset--) {
-    const slot = byTime.get(time - offset * step);
+    const slot = byTime.get(deltaFlipPosition(time,-offset,options));
     if (!slot || slot.sourceKey !== current.sourceKey || !isCompletedUsable(slot)) return { baseline: null, unavailableReason: 'insufficient-history' };
-    const value = deltaFor(slot, units);
+    const value = deltaFor(slot, options.units);
     if (value === null) return { baseline: null, unavailableReason: 'unit-unavailable' };
     reference.push(Math.abs(value));
   }
@@ -328,6 +337,14 @@ function isCompletedUsable(bar: FootprintAnalysisSummary) {
 function isPreviewUsable(bar: FootprintAnalysisSummary) {
   const evidence = bar.coverageEvidence;
   if (bar.ended || !bar.previewEligible || !['observed', 'partial'].includes(bar.coverage) || bar.gapBefore || evidence.provenance === 'unknown' || !evidence.validated) return false;
+  if (evidence.provenance === 'execution-aggregation') {
+    const domain=bar.aggregation;
+    return !!domain && Number.isSafeInteger(domain.cursor) && domain.cursor>=0 && domain.openTimeMs===evidence.fromMs
+      && domain.closeTimeMs>=domain.openTimeMs && domain.closeTimeMs<evidence.toMs
+      && evidence.gapCount===0 && evidence.nonTailGapCount===0
+      && evidence.confirmedFromMs!==null && evidence.confirmedFromMs<=domain.openTimeMs
+      && evidence.confirmedToMs!==null && evidence.confirmedToMs>=domain.closeTimeMs;
+  }
   if (evidence.provenance === 'direct-feed') {
     return evidence.gapCount === 0 && evidence.confirmedFromMs !== null && evidence.confirmedFromMs <= evidence.fromMs
       && evidence.confirmedToMs !== null && evidence.confirmedToMs >= evidence.fromMs && evidence.confirmedToMs < evidence.toMs;
