@@ -141,7 +141,7 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Open Interest | Timestamped observed levels | Custom-time candles sample at the selected bucket end; source times and gaps remain explicit. Event/TRev candles remain blocked. |
 | Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Combined indicator projects retained intervals onto custom time buckets; TRev remains blocked; legacy records migrate normally |
 | Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
-| Effort–Result | Execution windows and time-based outcomes | Window adapter pending; blocked |
+| Effort–Result | Execution windows, outcome events and signed points retain actual timestamps | Integrated for custom-time charts without changing detector windows or execution subscriptions; TRev remains blocked |
 | Market Conditions | Candle-count metrics plus duration/annualized volatility | Time context/continuity adapter pending; blocked |
 | Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Rendering projection adapter pending; blocked |
 
@@ -1411,6 +1411,25 @@ Order Walls still need their own time-boundary adapters or a documented semantic
 reason to remain disabled.
 Cross-venue execution sources, replay equivalence, first-ever TRev cold-start
 latency, durable paging, and the broader staging/performance matrix remain open.
+
+## Effort–Result custom-time compatibility — 2026-12-07
+
+Effort–Result's detector already uses its independent, ordered Binance execution
+clock: a rolling 30-second evaluation window, actual-time signed points and
+outcome seconds. It does not consume host candle counts or change its
+calibration when the chart interval changes. Its overlay resolves those actual
+UTC timestamps through the chart time scale, which also represents custom-time
+candles. Custom-time charts are therefore compatible without rebucketing the
+detector or changing its execution subscription. TRev remains blocked because
+an event ordinal cannot represent these independently timed windows and
+outcomes.
+
+Validation: compatibility tests allow custom time and continue to refuse TRev.
+The focused browser fixture selects a seven-minute custom interval, retains the
+same explicit execution-fixture event identity, confirms one fixture
+subscription, and verifies the event remains visible and hit-testable on the
+custom-time chart. This is deterministic fixture evidence; it does not establish
+genuine venue data, live detector acceptance or performance qualification.
 
 ## Net Longs & Shorts custom-time projection — 2026-12-07
 

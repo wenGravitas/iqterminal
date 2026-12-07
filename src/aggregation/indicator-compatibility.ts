@@ -12,7 +12,7 @@ export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
  'native.raw-open-interest':{semantics:['timestamp'],customTime:true,note:'Observed levels sample at each selected time bucket end; source timestamps and gaps remain explicit.'},
  'native.trade-bubbles':{semantics:['trade','timestamp'],customTime:true,note:'Executions retain their original times and prices.'},
  'native.daily-vwap':{semantics:['session','candle'],customTime:true,event:true,note:'Authoritative UTC-clipped candle segments retain saved price sources, daily prefix moments and observed elapsed support; missing coverage remains explicit.'},
- 'native.effort-result':{semantics:['trade','timestamp'],customTime:false,note:'Detector windows and outcome seconds must remain time-based.'},
+ 'native.effort-result':{semantics:['trade','timestamp'],customTime:true,note:'Detector windows, signed points and outcome events retain their actual timestamps and do not depend on host candle counts. Event-candle projection remains unsupported.'},
  'native.market-conditions':{semantics:['candle','timestamp'],customTime:false,note:'Annualized volatility and continuity checks still require a fixed duration.'},
  'native.footprint':{semantics:['trade','candle'],customTime:true,event:true,note:'Execution-derived profiles retain source candle identities and exact ordered-trade totals; source availability is explicit.'},
  'native.footprint-totals':{semantics:['trade','candle','session'],customTime:true,event:true,note:'Execution-derived totals use candle adjacency, anchored source CVD and observed UTC day parts; missing history remains explicit.'},
