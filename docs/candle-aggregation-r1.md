@@ -1516,6 +1516,10 @@ run `fb351ff`; `8cda869` is not deployed there. `aide-check.service` and the
 unrelated Squawkdeck staging restore test were the only failed host units. No
 aggregation acceptance gate or performance matrix was run in this refresh.
 
+Direct perpetual footprint-worker health reports aggregation enabled with eight
+cached jobs, one pending and none failed. The cached job descriptors were not
+enumerated, so this does not establish whether `TR 400–250` is server-cache cold.
+
 These checks establish development build/test readiness and current staging
 health only. They do not close R1's first-ever TRev live gate, additional venue
 sources, cross-reconnect historical/live replay, durable paging acceptance or
