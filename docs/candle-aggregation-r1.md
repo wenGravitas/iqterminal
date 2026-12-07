@@ -1493,3 +1493,30 @@ This closes the Market Conditions, Order-book Heatmap and Order Walls
 custom-time compatibility gaps only. R1 remains incomplete: first-ever TRev
 initialization, additional venue sources, synchronization and full historical/live
 replay, durable paging and the broader staging/performance matrix remain open.
+
+## Development validation refresh — 2026-12-07
+
+The current primary `dev` checkout (`a66769d`) passes the six focused aggregation
+and indicator Vitest files (95 tests), the four Market Conditions browser fixture
+cases, `pnpm typecheck` and a diagnostics staging-mode Vite build. The browser
+run used the existing Vite process whose working directory is this `dev` checkout.
+Its injected `VITE_BUILD_COMMIT` is stale (`2922100`), so that runtime label is
+not used as source or release evidence. The build retains the known dynamic-import
+and large-chunk warnings.
+
+The adjacent server `dev` checkout (`8cda869`) passes contract synchronization,
+all 165 aggregation tests, `pnpm typecheck` and `pnpm build`. This verifies the
+bounded first-use TRev candidate locally; it does not measure its first-use
+latency against retained live executions.
+
+The staging health preflight found the perpetual collector live, the history
+materializer backlog empty, the disk guard clear with 98 GB free, and the local
+history/current SSH lanes plus Vite proxy healthy. Both footprint workers still
+run `fb351ff`; `8cda869` is not deployed there. `aide-check.service` and the
+unrelated Squawkdeck staging restore test were the only failed host units. No
+aggregation acceptance gate or performance matrix was run in this refresh.
+
+These checks establish development build/test readiness and current staging
+health only. They do not close R1's first-ever TRev live gate, additional venue
+sources, cross-reconnect historical/live replay, durable paging acceptance or
+the requested staging/performance matrix.
