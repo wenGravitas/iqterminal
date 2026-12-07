@@ -87,3 +87,16 @@ describe('layout persistence', () => {
     expect(restoreValue(JSON.stringify({ version: 9, layout: parameterized }))).toBeNull();
   });
 });
+
+describe('Jacktar Sound Lab layout persistence', () => {
+  const layout = { grid: {}, panels: { 'sound-lab': { id: 'sound-lab', contentComponent: 'sound-lab', title: 'Sound Lab', params: {} } } };
+  it('restores one singleton Sound Lab from version 13', () => {
+    expect(restoreValue(JSON.stringify({ version: 13, layout }))).toEqual(layout);
+    expect(restoreValue(JSON.stringify({ version: 12, layout }))).toBeNull();
+  });
+  it('rejects parameterized, duplicate or mismatched Sound Lab panels', () => {
+    expect(restoreValue(JSON.stringify({ version: 13, layout: { ...layout, panels: { 'sound-lab': { ...layout.panels['sound-lab'], params: { preset: 'not-layout-data' } } } } }))).toBeNull();
+    expect(restoreValue(JSON.stringify({ version: 13, layout: { ...layout, panels: { ...layout.panels, 'sound-lab-2': { ...layout.panels['sound-lab'], id: 'sound-lab-2' } } } }))).toBeNull();
+    expect(restoreValue(JSON.stringify({ version: 13, layout: { ...layout, panels: { 'sound-lab': { ...layout.panels['sound-lab'], contentComponent: 'trade-ticker' } } } }))).toBeNull();
+  });
+});

@@ -1,0 +1,61 @@
+# Jacktar Sound Lab R1
+
+Public name: **Jacktar**. Internal module prefix: `src/audio`, `src/sound-lab`.
+
+## Architecture decisions
+
+- **One shared engine per application instance.** `src/audio/sound-lab.ts` exports a single `AudioEngine`, `SoundRules` and `SoundPresetStore`. Widgets and Notifications never create their own market-audio graphs.
+- **ZzFX v1.4.0, MIT.** Only the deterministic sample generator is vendored in `src/vendor/zzfx.ts`, with the original MIT notice. No AudioContext is created at import time.
+- **Buffers, not live oscillators.** Presets are rendered to cached mono `AudioBuffer`s at the context sample rate. Playback is low-latency `BufferSource` -> voice gain -> stereo panner -> category gain -> master gain -> compressor -> output headroom -> destination.
+- **Browser-safe lifecycle.** Context creation is lazy and user-gesture driven. Suspension is surfaced to Notifications and Sound Lab. Visibility and the next pointer/key gesture attempt recovery. Event queues and all caches are bounded.
+- **Presets are data.** `SoundPreset` is versioned JSON (`version`, `schemaVersion`, `synth`, friendly control object, gain, factory flag). No raw ZzFX arrays are exposed to users and no imported code is executed. Import size, preset count, duration and every parameter are bounded.
+- **Notifications share the engine.** `Notifications` accepts an optional engine. In the application all legacy bell/chime/alarm sounds are mapped to factory Jacktar presets and use the shared mixer. Constructing `Notifications` without an engine keeps the deterministic legacy offline path used by existing tests.
+- **Rules, not per-widget subscriptions.** Ticker tiers and liquidation tiers opt into Sound Lab rules with the new `jacktar` sound value. One rules engine deduplicates the same execution/event across multiple widgets.
+- **Layout version 13.** Sound Lab is a singleton dock widget persisted with workspace layouts. No presets, credentials, or trading data are stored in layout params.
+
+## Modules and integration points
+
+| Area | Module |
+| --- | --- |
+| ZzFX generator (MIT) | `src/vendor/zzfx.ts` |
+| Preset schema, factory library, import/export, render | `src/audio/preset.ts` |
+| Persistent preset registry | `src/audio/store.ts` |
+| Event rule schema and defaults | `src/audio/rules.ts` |
+| Shared mixer/engine, polyphony, cooldowns, stereo, queues | `src/audio/engine.ts` |
+| Application singletons | `src/audio/sound-lab.ts` |
+| Dockable widget and UI | `src/sound-lab/panel.ts`, `src/sound-lab/sound-lab.css` |
+| Widget registry + persistence | `src/widgets/registry.ts`, `src/layout.ts`, `src/main.ts` |
+| Ticker integration | `src/ticker/panel.ts`, `src/ticker/settings.ts`, `src/ticker/model.ts` |
+| Liquidation integration | `src/liquidations/panel.ts`, `src/liquidations/presentation.ts`, `src/liquidations/controls.ts` |
+| Notification bridge and settings entry point | `src/notifications.ts` |
+
+## Completed stages
+
+- **R1.1** Repository audit; ZzFX licence retained; shared engine, preset registry, validation, buffers, cooldowns, polyphony, prioritisation, stereo panning, compressor/headroom protection, bounded queues and cleanup.
+- **R1.2** Sound Lab dock widget with factory library, waveform preview, preview/randomise/create/save/duplicate/rename/delete/reset, advanced ZzFX controls, JSON preset/pack import/export and factory restore.
+- **R1.3** Event rule engine; `jacktar` tier sound for Trade Ticker and Liquidations; shared dedupe across widgets; entry points from Notification, Ticker and Liquidation settings.
+- **R1.4** Master/category mixer, polyphony limit, gains, pan, size-based gain modulation, subtle pitch/pan variation, suspension recovery, Notifications shared-engine bridge, background resume attempts.
+- **R1.5** Unit coverage, layout coverage, typecheck/build and documentation.
+
+## Test results
+
+- `pnpm typecheck` — pass.
+- `pnpm build` — pass.
+- `pnpm exec vitest run tests/audio-presets.test.ts tests/layout.test.ts` — 15 passed.
+- Full `pnpm test -- --maxWorkers=2` — 2581 passed, 10 failures in pre-existing unrelated chart/wall tests (`chart-present-view`, `footprint-view-anchor`, `native-footprint-chart`, `native-open-interest-service`, `wall-workspace-viewport`). None touch audio. They reproduce in isolation.
+- Focused Playwright audio run could not reach the fixture baseline (`stats().panels.every(bars === 5000)`); the same fixture timeout reproduces on an unrelated ticker spec, so browser audio assertions remain unverified in this environment.
+
+## Known limitations
+
+- Browsers still require a user gesture before audio can start; Jacktar cannot bypass autoplay policy.
+- Background tab playback is best-effort. Some browsers suspend AudioContext and only recover on a later gesture.
+- ZzFX randomness is disabled for preview determinism; live rules add bounded pitch variation instead.
+- Sound Lab stores presets and mixer settings in browser local storage only. There is no account/server sync.
+- The widget is a singleton, matching the shared engine model.
+
+## Next steps
+
+- Run the focused Playwright audio and new Sound Lab browser journeys on a host where the trade fixture reaches 5000 bars.
+- Add rule assignment shortcuts inside Alerts delivery settings if product scope expands beyond ticker/liquidation events.
+- Consider optional metering based on the existing shared `AnalyserNode` probe pattern.
+- Replace the `jacktar` tier sentinel with a dedicated preset reference during a future schema migration while preserving old tier data.
