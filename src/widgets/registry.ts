@@ -2,7 +2,7 @@ export interface WidgetDefinition { id: string; component: string; singletonId: 
 export interface WidgetActions {
   chart(): void; comparison(): void; ticker(): void; liquidations(): void; depth(): void;
   trading(): void; accounts?(): void; positions(): void; orders(): void; orderHistory(): void; tradeHistory(): void;
-  alerts?(): void; watches(): void; journal(): void; editor(): void; count(component: string): number; has(id: string): boolean;
+  alerts?(): void; soundLab?(): void; watches(): void; journal(): void; editor(): void; count(component: string): number; has(id: string): boolean;
 }
 
 export function widgetRegistry(actions: WidgetActions): WidgetDefinition[] {
@@ -21,6 +21,7 @@ export function widgetRegistry(actions: WidgetActions): WidgetDefinition[] {
     ['order-history', 'Order History', 'Trading', 'bars', 'Local order attempt history', true, actions.orderHistory, () => null],
     ['trade-history', 'Trade History', 'Trading', 'bars', 'Recent account fills', true, actions.tradeHistory, () => null],
     ...(actions.alerts ? [['alerts', 'Alerts', 'Monitoring', 'target', 'Server monitored price alerts and durable trigger history', true, actions.alerts, () => null] as [string, string, string, string, string, boolean, () => void, () => string | null]] : []),
+    ...(actions.soundLab ? [['sound-lab', 'Sound Lab', 'Audio', 'wave', 'Jacktar market audio engine, sound presets, mixer and event rules', true, actions.soundLab, () => null] as [string, string, string, string, string, boolean, () => void, () => string | null]] : []),
     ['watches', 'Level Watch', 'Monitoring', 'target', 'Shared Level Watch monitoring', true, actions.watches, () => null],
     ['journal', 'Journal', 'Tools', 'notes', 'Daily Markdown trading diary and chart attachments', true, actions.journal, () => null],
     ['editor', 'OpenScript Editor', 'Tools', 'chart', 'Edit the global script library for an active chart', true, actions.editor, () => actions.count('candle') || actions.has('script-editor') ? null : 'Open a chart to select an editor target'],
@@ -29,12 +30,12 @@ export function widgetRegistry(actions: WidgetActions): WidgetDefinition[] {
     chart: 'candle', comparison: 'market-comparison', ticker: 'trade-ticker', liquidations: 'liquidation-ticker', depth: 'order-book',
     trading: 'hyperliquid-trading', accounts: 'trading-foundation', positions: 'hyperliquid-trading-positions', orders: 'hyperliquid-trading-open-orders',
     'order-history': 'hyperliquid-trading-order-history', 'trade-history': 'hyperliquid-trading-trade-history',
-    alerts: 'global-alerts', watches: 'level-watch', journal: 'global-journal', editor: 'script-editor',
+    alerts: 'global-alerts', 'sound-lab': 'sound-lab', watches: 'level-watch', journal: 'global-journal', editor: 'script-editor',
   };
   const singletons: Record<string, string> = {
     trading: 'hyperliquid-trading', accounts: 'trading-accounts', positions: 'hyperliquid-positions', orders: 'hyperliquid-open-orders',
     'order-history': 'hyperliquid-order-history', 'trade-history': 'hyperliquid-trade-history',
-    alerts: 'global-alerts', watches: 'level-watch', journal: 'global-journal', editor: 'script-editor',
+    alerts: 'global-alerts', 'sound-lab': 'sound-lab', watches: 'level-watch', journal: 'global-journal', editor: 'script-editor',
   };
   return specs.map(([id, label, category, icon, description, singleton, create, unavailable]) => ({
     id, component: components[id]!, singletonId: singletons[id] ?? null,

@@ -21,6 +21,9 @@ import { createDockview, type DockviewApi } from 'dockview-core';
 import './style.css';
 import { ThemeController, THEME_EVENT, dockviewColorScheme } from './theme';
 import { Notifications } from './notifications';
+import { audioEngine, soundRules } from './audio/sound-lab';
+import { soundPresetStore } from './audio/store';
+import { SoundLabPanel } from './sound-lab/panel';
 import { TradeTickerPanel } from './ticker/panel';
 import { TickerExecutionHoverCoordinator } from './ticker/hover';
 import {takeStartupFeed,fixtureSelected} from './feed/startup';
@@ -49,7 +52,7 @@ const fixture = fixtureSelected;
 if (fixture) document.querySelector('.brand')!.textContent = 'BASIS · FIXTURE';
 const startupFeed=takeStartupFeed(),feed=startupFeed.feed;
 const scheduler = new Scheduler();
-const notifications = new Notifications();
+const notifications = new Notifications(audioEngine);
 const trading = new TradingController({ fixtureMode: fixture });
 const tickers = new Map<string,TradeTickerPanel>();
 const library = new ScriptLibrary();
@@ -126,6 +129,7 @@ function addTicker() {
   save();
 }
 
+function addSoundLab(){const existing=dock.getPanel('sound-lab');if(existing){existing.api.setActive();return;}const narrowWorkspace=root.clientWidth<640;dock.addPanel({id:'sound-lab',component:'sound-lab',title:'Sound Lab',params:{},position:dock.activePanel?{referencePanel:dock.activePanel,direction:narrowWorkspace?'below':'right'}:undefined,initialWidth:Math.max(320,Math.round(root.clientWidth*.3)),initialHeight:Math.max(320,Math.round(root.clientHeight*.55)),minimumWidth:260,minimumHeight:260});save();}
 function addLiquidationTicker(){if(dock.panels.filter(p=>p.view.contentComponent==='liquidation-ticker').length>=8)return;dock.addPanel({id:`liquidation-${crypto.randomUUID()}`,component:'liquidation-ticker',title:'Liquidation Ticker',params:{},position:dock.activePanel?{referencePanel:dock.activePanel,direction:'right'}:undefined,initialWidth:Math.max(300,Math.round(root.clientWidth/4)),minimumWidth:240,minimumHeight:180});save();}
 function focusLiquidation(event:import('./liquidations/model').LiquidationEvent){for(const p of panels.values())if(p.focusLiquidation(event))return true;return false;}
 
@@ -263,6 +267,7 @@ dock = createDockview(root, {
       if (panel) marketComparisons.set(id, panel); else marketComparisons.delete(id);
     });
     if(options.name==='liquidation-ticker')return new LiquidationTickerPanel(feed,scheduler,notifications,save,focusLiquidation);
+    if(options.name==='sound-lab')return new SoundLabPanel();
     if(options.name==='level-watch'){watchPanel=new LevelWatchPanel(feed,save,focusWatch);return watchPanel;}
     if(options.name==='order-book'||options.name==='depth-matrix') return new OrderBookPanel(feed,save);
     if (options.name === 'trading-foundation') return new TradingFoundationPanel({ fixtureMode: fixture, openLegacy: addHyperliquidTrading, controller:trading });
@@ -325,6 +330,7 @@ const listeners: { dispose(): void }[] = [dock.onDidLayoutChange(() => save())];
 const abort = new AbortController();
 window.addEventListener('keydown', event => { if (!marketPulse.isOpen() && !connectionStatus.isOpen()) activateNumberedTab(dock, event); }, { signal: abort.signal, capture: true });
 window.addEventListener('iqterminal-watch-zone',event=>openWatches((event as CustomEvent).detail),{signal:abort.signal});
+window.addEventListener('iqterminal-open-sound-lab',()=>addSoundLab(),{signal:abort.signal});
 const releaseWatches=import.meta.env.VITE_DATA_MODE==='staging'&&!fixture?feed.subscribeWatches((snapshot,error)=>{if(snapshot){watchSnapshot=snapshot;for(const panel of panels.values())panel.setWatchZones(error?snapshot.watches.map(w=>({...w,quality:'stale'})):snapshot.watches);if(!error&&!document.hidden)for(const e of snapshot.events??[]){if(e.kind!=='confirmed'||!e.value.fresh||Date.now()-e.at>3000)continue;void feed.watchRequest<{claimed:boolean}>('/claim',{eventId:e.id}).then(result=>{if(result.claimed)notifications.deliver({eventId:String(e.id),ruleId:'level-watch:'+e.watchId,owner:'level-watch',timeMs:e.at,fresh:true,title:`${e.value.encounter?.definition.name??'Level Watch'} — reclaim confirmed`,text:e.value.reason??'Experimental rule gates met',sound:'chime',volume:.5,toast:true});}).catch(()=>{});}}}):undefined;
 tradingStatusButton.addEventListener('click', () => addHyperliquidTrading(), { signal: abort.signal });
 const tradingAccountsButton = document.createElement('button'); tradingAccountsButton.id = 'trading-accounts'; tradingAccountsButton.textContent = 'Accounts'; tradingAccountsButton.title = 'Named trading accounts, allocation previews and group rehearsal'; tradingAccountsButton.addEventListener('click', addTradingAccounts, { signal: abort.signal }); document.querySelector('#commands')?.append(tradingAccountsButton);
@@ -335,7 +341,7 @@ reset.addEventListener('click', () => { if (confirm('Reset Current Workspace? It
 window.addEventListener('online', () => feed.send({ type: 'online', online: true }), { signal: abort.signal });
 window.addEventListener('offline', () => feed.send({ type: 'online', online: false }), { signal: abort.signal });
 
-const registry = widgetRegistry({ chart: addChart, comparison: addMarketComparison, ticker: addTicker, liquidations: addLiquidationTicker, depth: addDepthMatrix,
+const registry = widgetRegistry({ chart: addChart, comparison: addMarketComparison, ticker: addTicker, liquidations: addLiquidationTicker, depth: addDepthMatrix, soundLab: addSoundLab,
  trading: addHyperliquidTrading, accounts: addTradingAccounts, positions: () => addHyperliquidTradingWidget('positions'), orders: () => addHyperliquidTradingWidget('open-orders'),
  orderHistory: () => addHyperliquidTradingWidget('order-history'), tradeHistory: () => addHyperliquidTradingWidget('trade-history'), watches: openWatches,
  editor: () => { const existing = dock.getPanel('script-editor'); if (existing) { existing.api.setActive(); return; } const panel = dock.activePanel && panels.get(dock.activePanel.id) || panels.values().next().value; if (panel) openEditor([...panels].find(([,value]) => value === panel)![0]); },
@@ -386,7 +392,7 @@ let perf: PerformanceObserver | undefined;
 if (diagnosticsEnabled) {
   try { perf = new PerformanceObserver(list => { for (const entry of list.getEntries()) longTasks.push(entry.duration); }); perf.observe({ entryTypes: ['longtask'] }); } catch { /* long-task API is optional */ }
   const debug = {
-    dock, scheduler, dispose, addChart, addMarketComparison, addTicker, addLiquidationTicker, addHyperliquidTrading, openWatches, tickers, notifications, openEditor, feed, panels, marketComparisons, library, fixture, trading,
+    dock, scheduler, dispose, addChart, addMarketComparison, addTicker, addLiquidationTicker, addSoundLab, addHyperliquidTrading, openWatches, tickers, notifications, openEditor, feed, panels, marketComparisons, library, fixture, trading, audioEngine, soundRules, soundPresetStore,
     marketPulse, connectionStatus, journal, alerts, openAlerts, workspaces: workspaceManager, widgetRegistry: registry,
     stats: () => ({ panels: [...panels.values()].map(panel => panel.diagnostics()), marketComparisons: [...marketComparisons.values()].map(panel => panel.diagnostics()), feed: feed.diagnostics, feedProtocol: feed.protocolDiagnostics(), frameIntervals: scheduler.intervals, longTasks, domPanels: document.querySelectorAll('.candle-panel').length, marketPulse: marketPulse.diagnostics() }),
     resetMetrics: () => { scheduler.intervals.length = 0; longTasks.length = 0; feed.resetProtocolDiagnostics(); for (const panel of panels.values()) panel.resetCompositionDiagnostics(); },
@@ -413,7 +419,7 @@ function dispose() {
   workspaceBorders.dispose();
   dock.dispose();
   releaseWorkspaceStorage();
-  scheduler.dispose(); notifications.dispose();
+  scheduler.dispose(); notifications.dispose(); audioEngine.dispose();
   trading.dispose();
   releaseWatches?.();feed.dispose();
   perf?.disconnect();
