@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "targetPresetKey": "400-250",
+  "firstUseRowPrice": 0.1,
+  "before": {
+    "version": 1,
+    "observedAt": "2026-12-07T21:27:31.583Z",
+    "target": {
+      "preset": "400-250",
+      "label": "TR 400–250",
+      "market": "perpetual",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "continuation": "400",
+        "reversal": "250",
+        "distanceUnit": "ticks"
+      },
+      "rowPrice": "0.1"
+    },
+    "worker": {
+      "build": "9120abc623f6f2ff431610409fb7648c7dd29e7f",
+      "enabled": true,
+      "jobs": 8,
+      "pending": 6,
+      "failed": 0
+    },
+    "cache": {
+      "descriptorCount": 8,
+      "trendReversalJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796677681006,
+          "anchorFrom": 1796068639726,
+          "to": 1796673465610,
+          "canonical": "present",
+          "records": 538000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "70",
+            "reversal": "42",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675512029,
+          "anchorFrom": 1796070679808,
+          "to": 1796675501901,
+          "canonical": "present",
+          "records": 72000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796666189402,
+          "anchorFrom": 1796060329618,
+          "to": 1796665129935,
+          "canonical": "present",
+          "records": 258000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "12",
+            "reversal": "8",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796646082524,
+          "anchorFrom": 1795955327766,
+          "to": 1796560143660,
+          "canonical": "present",
+          "records": 404000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "100",
+            "reversal": "60",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675857163,
+          "anchorFrom": 1796071009811,
+          "to": 1796675833530,
+          "canonical": "present",
+          "records": 74000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "150",
+            "reversal": "90",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675635892,
+          "anchorFrom": 1796070769809,
+          "to": 1796675575239,
+          "canonical": "present",
+          "records": 108000,
+          "complete": false
+        }
+      ],
+      "matchingSpecJobs": [
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796666189402,
+          "anchorFrom": 1796060329618,
+          "to": 1796665129935,
+          "canonical": "present",
+          "records": 258000,
+          "complete": false
+        }
+      ]
+    }
+  },
+  "after": {
+    "version": 1,
+    "observedAt": "2026-12-07T21:29:39.187Z",
+    "target": {
+      "preset": "400-250",
+      "label": "TR 400–250",
+      "market": "perpetual",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "continuation": "400",
+        "reversal": "250",
+        "distanceUnit": "ticks"
+      },
+      "rowPrice": "0.1"
+    },
+    "worker": {
+      "build": "9120abc623f6f2ff431610409fb7648c7dd29e7f",
+      "enabled": true,
+      "jobs": 8,
+      "pending": 6,
+      "failed": 1
+    },
+    "cache": {
+      "descriptorCount": 8,
+      "trendReversalJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796677681006,
+          "anchorFrom": 1796068639726,
+          "to": 1796673465610,
+          "canonical": "present",
+          "records": 538000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "70",
+            "reversal": "42",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675512029,
+          "anchorFrom": 1796070679808,
+          "to": 1796675501901,
+          "canonical": "present",
+          "records": 72000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796678977949,
+          "anchorFrom": 1796060329618,
+          "to": 1796665129935,
+          "canonical": "present",
+          "records": 258000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "12",
+            "reversal": "8",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796646082524,
+          "anchorFrom": 1795955327766,
+          "to": 1796560143660,
+          "canonical": "present",
+          "records": 404000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "100",
+            "reversal": "60",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675857163,
+          "anchorFrom": 1796071009811,
+          "to": 1796675833530,
+          "canonical": "present",
+          "records": 74000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "150",
+            "reversal": "90",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675635892,
+          "anchorFrom": 1796070769809,
+          "to": 1796675575239,
+          "canonical": "present",
+          "records": 108000,
+          "complete": false
+        }
+      ],
+      "matchingSpecJobs": [
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796678977949,
+          "anchorFrom": 1796060329618,
+          "to": 1796665129935,
+          "canonical": "present",
+          "records": 258000,
+          "complete": false
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "The read-only inventory checks persistent job descriptors immediately before chart selection; it does not lock against another concurrent staging client.",
+    "A missing TRev job means this preset has no persisted sibling that the candles request can reuse."
+  ]
+}

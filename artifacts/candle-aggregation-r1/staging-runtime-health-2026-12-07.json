@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-07T21:31:42.203830+00:00",
+  "evidence": "Read-only remote staging health and image probe after the warm 400-250 browser run; health evidence only, not aggregation acceptance.",
+  "history": {
+    "status": 200,
+    "build": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+    "materializer": {
+      "backlog": [],
+      "archivePinned": {
+        "pages": 1,
+        "processed": 14,
+        "cursor": 47902011,
+        "lag": 0,
+        "caughtUp": true
+      },
+      "paused": false,
+      "freeBytes": 103456874496
+    }
+  },
+  "rootHealth": {
+    "status": 200,
+    "collectorState": "live",
+    "diskPaused": false,
+    "diskFreeBytes": 103475625984
+  },
+  "apiHealth": {
+    "status": 200,
+    "collectorState": "live"
+  },
+  "perpetualWorker": {
+    "status": 200,
+    "build": "9120abc623f6f2ff431610409fb7648c7dd29e7f",
+    "image": "iqterminal-footprint-precision:9120abc623f6f2ff431610409fb7648c7dd29e7f-cea829de24bf2a51d23650e16ae4db37abcc532cabb6bd4f87353c75d79966b5",
+    "aggregation": {
+      "enabled": true,
+      "jobs": 8,
+      "pending": 6,
+      "failed": 1,
+      "rangeFailures": 0,
+      "historyFailures": 0
+    }
+  },
+  "spotFootprintWorker": {
+    "image": "iqterminal-candle-aggregation:8cda869-36ed021c46d0",
+    "healthy": true
+  },
+  "historyApi": {
+    "image": "iqterminal-candle-aggregation:144971d",
+    "healthy": true
+  },
+  "rootFilesystem": {
+    "sizeBytes": 467645579264,
+    "usedBytes": 340411973632,
+    "freeBytes": 103403286528,
+    "usedPercent": 77
+  },
+  "failedHostUnits": [
+    "aide-check.service",
+    "staging-restore-test.service"
+  ],
+  "limitations": [
+    "The scheduler candidate 170f82c is not deployed to the perpetual worker.",
+    "Healthy services and a caught-up history materializer do not establish TRev first-data, live-advance, footprint, or performance acceptance."
+  ]
+}

@@ -1609,3 +1609,32 @@ was `8cda869`; its API build marker reported `9120abc`, while the backend `dev`
 candidate is `170f82c`. The candidate's fair scheduling change is therefore not
 validated by this attempt. This is a failed warm-cache delivery check, not
 cold-start or live-stream acceptance. R1 remains open.
+
+## Warm 400–250 staging recheck — 2026-12-07 UTC
+
+A read-only readiness probe at 21:31 UTC returned HTTP 200 from the history
+health endpoint and both v1 health paths. Binance collection was live; the
+history materializer was caught up with an empty backlog and was not paused;
+the root filesystem had about 103 GB free. The history API reported build
+`144971d`, the perpetual aggregation worker reported `9120abc`, and the spot
+footprint worker image was `8cda869`. The `170f82c` scheduler candidate remains
+on server `dev` and is not deployed. `aide-check.service` and the unrelated
+Squawkdeck `staging-restore-test.service` were failed host units. These health
+checks are not aggregation acceptance. See the [bounded readiness receipt](../artifacts/candle-aggregation-r1/staging-runtime-health-2026-12-07.json).
+
+The ARM64 client (`3993079`, branch `dev`) ran the 400–250 gate in explicitly
+warm-cache mode. A read-only preflight found one matching persisted job with
+258,000 canonical records and incomplete coverage; the same record count and
+incomplete state remained after the run. The browser reported `fixture: false`,
+97 aggregation responses with HTTP 200, and no page errors. The 120-second
+first-data gate failed with zero visible candles. Replay progress advanced from
+1,681 records / 81 pages to 165,681 records / 163 pages, but the last
+`observedThrough` was still about 3h28m before the requested viewport start.
+The worker's failed-job count changed from zero to one; the health response did
+not expose a cause. Live-advance and Footprint gates were not reached. See the
+[failure receipt](../artifacts/candle-aggregation-r1/staging-large-trev-400-250-warm-9120-failure.json),
+[before/after cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-400-250-warm-9120-cache-preflight.json)
+and [browser capture](../artifacts/candle-aggregation-r1/staging-large-trev-400-250-warm-9120-failure.png).
+
+This is a failed warm delivery attempt on `9120abc`; it does not validate
+`170f82c`, establish cold-start behavior, or close R1.
