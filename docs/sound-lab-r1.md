@@ -46,7 +46,8 @@ Branch: `dev`. The repository `AGENTS.md` requires shared-`dev` development and 
 - `pnpm exec vitest run tests/audio-presets.test.ts tests/layout.test.ts` — 16 passed.
 - Focused ticker/liquidation unit suites — 41 passed.
 - Full `pnpm test -- --maxWorkers=2` — 2581 passed, 10 failures in pre-existing unrelated chart/wall tests (`chart-present-view`, `footprint-view-anchor`, `native-footprint-chart`, `native-open-interest-service`, `wall-workspace-viewport`). None touch audio. They reproduce in isolation.
-- Focused Playwright audio run could not reach the fixture baseline (`stats().panels.every(bars === 5000)`); the same fixture timeout reproduces on an unrelated ticker spec, so browser audio assertions remain unverified in this environment.
+- Playwright `tests/browser/sound-lab.spec.ts` — passed on the local dev server with diagnostics explicitly enabled and `?fixture=1`; verified waveform bounds, custom preset save/export/import, audio preview, and event-rule persistence after reload.
+- Playwright `tests/browser/ticker-audio.spec.ts` — 4 passed in the same explicit fixture environment; verified measured output, live ticker audio, blocked-audio handling, mix headroom, and filter behavior. The audio probe now remains active for the full journey instead of expiring after 1.5 seconds.
 
 ## Known limitations
 
@@ -58,9 +59,10 @@ Branch: `dev`. The repository `AGENTS.md` requires shared-`dev` development and 
 
 ## Next steps
 
-- Keep `publishAudioEvent` as the supported integration API rather than adding widget-local audio contexts.
+`publishAudioEvent` remains the supported integration API for future producers; widgets should continue using the shared engine.
 
-- Run the focused Playwright audio and new Sound Lab browser journeys on a host where the trade fixture reaches 5000 bars.
+Future follow-ups outside R1:
+
 - Add rule assignment shortcuts inside Alerts delivery settings if product scope expands beyond ticker/liquidation events.
 - Consider optional metering based on the existing shared `AnalyserNode` probe pattern.
 - Replace the `jacktar` tier sentinel with a dedicated preset reference during a future schema migration while preserving old tier data.

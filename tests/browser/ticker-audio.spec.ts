@@ -16,8 +16,10 @@ test('sound tests unlock real audio output and ticker buttons track enabled, mut
         (connect as any).call(this, analyser); (connect as any).call(analyser, destination);
         probe.outputConnections++;
         const samples = new Float32Array(analyser.fftSize);
-        const timer = setInterval(() => { analyser.getFloatTimeDomainData(samples); for (const sample of samples) probe.peak = Math.max(probe.peak, Math.abs(sample)); }, 10);
-        setTimeout(() => clearInterval(timer), 1500);
+        // Keep the probe active through both the manual preview and later live
+        // execution. A fixed short timeout made the live assertion depend on
+        // how long the setup clicks took.
+        setInterval(() => { analyser.getFloatTimeDomainData(samples); for (const sample of samples) probe.peak = Math.max(probe.peak, Math.abs(sample)); }, 10);
         return destination;
       }
       return (connect as any).call(this, destination, ...args);
