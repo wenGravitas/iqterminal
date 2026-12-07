@@ -2,6 +2,8 @@
 
 Public name: **Jacktar**. Internal module prefix: `src/audio`, `src/sound-lab`.
 
+Branch: `dev`. The repository `AGENTS.md` requires shared-`dev` development and forbids separate feature branches, so the requested `feature/sound-lab-r1` branch was not created; unrelated working-tree changes were preserved.
+
 ## Architecture decisions
 
 - **One shared engine per application instance.** `src/audio/sound-lab.ts` exports a single `AudioEngine`, `SoundRules` and `SoundPresetStore`. Widgets and Notifications never create their own market-audio graphs.
@@ -22,7 +24,7 @@ Public name: **Jacktar**. Internal module prefix: `src/audio`, `src/sound-lab`.
 | Persistent preset registry | `src/audio/store.ts` |
 | Event rule schema and defaults | `src/audio/rules.ts` |
 | Shared mixer/engine, polyphony, cooldowns, stereo, queues | `src/audio/engine.ts` |
-| Application singletons | `src/audio/sound-lab.ts` |
+| Application singletons and public event API | `src/audio/sound-lab.ts` |
 | Dockable widget and UI | `src/sound-lab/panel.ts`, `src/sound-lab/sound-lab.css` |
 | Widget registry + persistence | `src/widgets/registry.ts`, `src/layout.ts`, `src/main.ts` |
 | Ticker integration | `src/ticker/panel.ts`, `src/ticker/settings.ts`, `src/ticker/model.ts` |
@@ -34,14 +36,15 @@ Public name: **Jacktar**. Internal module prefix: `src/audio`, `src/sound-lab`.
 - **R1.1** Repository audit; ZzFX licence retained; shared engine, preset registry, validation, buffers, cooldowns, polyphony, prioritisation, stereo panning, compressor/headroom protection, bounded queues and cleanup.
 - **R1.2** Sound Lab dock widget with factory library, waveform preview, preview/randomise/create/save/duplicate/rename/delete/reset, advanced ZzFX controls, JSON preset/pack import/export and factory restore.
 - **R1.3** Event rule engine; `jacktar` tier sound for Trade Ticker and Liquidations; shared dedupe across widgets; entry points from Notification, Ticker and Liquidation settings.
-- **R1.4** Master/category mixer, polyphony limit, gains, pan, size-based gain modulation, subtle pitch/pan variation, suspension recovery, Notifications shared-engine bridge, background resume attempts.
+- **R1.4** Master/category mixer, polyphony limit, gains, pan, size-based gain modulation, subtle pitch/pan variation, suspension recovery, Notifications shared-engine bridge, background resume attempts, and `publishAudioEvent` for future producers.
 - **R1.5** Unit coverage, layout coverage, typecheck/build and documentation.
 
 ## Test results
 
 - `pnpm typecheck` — pass.
 - `pnpm build` — pass.
-- `pnpm exec vitest run tests/audio-presets.test.ts tests/layout.test.ts` — 15 passed.
+- `pnpm exec vitest run tests/audio-presets.test.ts tests/layout.test.ts` — 16 passed.
+- Focused ticker/liquidation unit suites — 41 passed.
 - Full `pnpm test -- --maxWorkers=2` — 2581 passed, 10 failures in pre-existing unrelated chart/wall tests (`chart-present-view`, `footprint-view-anchor`, `native-footprint-chart`, `native-open-interest-service`, `wall-workspace-viewport`). None touch audio. They reproduce in isolation.
 - Focused Playwright audio run could not reach the fixture baseline (`stats().panels.every(bars === 5000)`); the same fixture timeout reproduces on an unrelated ticker spec, so browser audio assertions remain unverified in this environment.
 
@@ -54,6 +57,8 @@ Public name: **Jacktar**. Internal module prefix: `src/audio`, `src/sound-lab`.
 - The widget is a singleton, matching the shared engine model.
 
 ## Next steps
+
+- Keep `publishAudioEvent` as the supported integration API rather than adding widget-local audio contexts.
 
 - Run the focused Playwright audio and new Sound Lab browser journeys on a host where the trade fixture reaches 5000 bars.
 - Add rule assignment shortcuts inside Alerts delivery settings if product scope expands beyond ticker/liquidation events.
