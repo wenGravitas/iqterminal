@@ -325,7 +325,7 @@ export class SoundLabPanel implements IContentRenderer {
     durationInput.value = String(soundDuration(this.draft.controls)); durationInput.setAttribute('aria-label', 'Duration');
     durationInput.oninput = () => {
       const target = Number(durationInput.value);
-      const fixed = this.draft.controls.attack + this.draft.controls.decay + this.draft.controls.release;
+      const fixed = this.draft.controls.attack + this.draft.controls.decay + this.draft.controls.release + this.draft.controls.delay;
       this.draft.controls.sustain = Math.max(.01, Math.min(3, target - fixed));
       durationOutput.textContent = `${soundDuration(this.draft.controls).toFixed(2)} s`;
       this.markDirty();

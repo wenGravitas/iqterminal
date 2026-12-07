@@ -88,8 +88,8 @@ const copyControls = (controls: SynthControls): SynthControls => ({ ...controls 
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
-export function soundDuration(controls: Pick<SynthControls, 'attack' | 'decay' | 'sustain' | 'release'>): number {
-  return Math.max(0, controls.attack + controls.decay + controls.sustain + controls.release);
+export function soundDuration(controls: Pick<SynthControls, 'attack' | 'decay' | 'sustain' | 'release' | 'delay'>): number {
+  return Math.max(0, controls.attack + controls.decay + controls.sustain + controls.release + (controls.delay ?? 0));
 }
 
 export interface PresetInput {
@@ -133,10 +133,10 @@ export function sanitizeControls(value: unknown): SynthControls {
   if (soundDuration(controls) > 4) {
     controls.attack = Math.min(controls.attack, 1.9);
     controls.decay = Math.min(controls.decay, 1.9);
-    controls.release = Math.max(.01, 4 - controls.attack - controls.decay - controls.sustain);
+    controls.release = Math.max(.01, 4 - controls.attack - controls.decay - controls.sustain - controls.delay);
   }
-  if (soundDuration(controls) > 4) controls.sustain = Math.max(.01, 4 - controls.attack - controls.decay - controls.release);
-  if (soundDuration(controls) > 4) controls.attack = Math.max(0, Math.min(controls.attack, 4 - controls.decay - controls.sustain - controls.release));
+  if (soundDuration(controls) > 4) controls.sustain = Math.max(.01, 4 - controls.attack - controls.decay - controls.release - controls.delay);
+  if (soundDuration(controls) > 4) controls.attack = Math.max(0, Math.min(controls.attack, 4 - controls.decay - controls.sustain - controls.release - controls.delay));
   return controls;
 }
 

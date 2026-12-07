@@ -30,7 +30,7 @@ describe('Jacktar sound presets', () => {
   });
 
   it('clamps every imported control and keeps total duration within four seconds', () => {
-    const controls = sanitizeControls({ pitch: -100, pitchSweep: 99_999, attack: 5, sustain: 50, release: 9, waveform: 99, volume: 3 });
+    const controls = sanitizeControls({ pitch: -100, pitchSweep: 99_999, attack: 5, sustain: 50, release: 9, delay: 2, waveform: 99, volume: 3 });
     expect(controls.pitch).toBe(20);
     expect(controls.pitchSweep).toBe(3000);
     expect(controls.attack).toBeLessThanOrEqual(2);
