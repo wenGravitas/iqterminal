@@ -2,7 +2,7 @@ import { type Candle, validCandle } from '../feed/protocol';
 import { newer } from '../feed/reconcile';
 import { BANDS, type Band, type ConditionsSettings, type Regime } from './settings';
 export interface ConditionsPoint {
-  t:number; atr:number|null; atrPercent:number|null; atrRank:number|null; bbw:number|null; bbwRank:number|null;
+  t:number; endMs:number; atr:number|null; atrPercent:number|null; atrRank:number|null; bbw:number|null; bbwRank:number|null;
   er:number|null; chop:number|null; hv:Record<string,number>; score:number|null; regime:Regime|null; band:Band|null;
   warning:boolean; ready:boolean; count:number;
 }
@@ -14,6 +14,33 @@ export function choppiness(bars:readonly Candle[],trs:readonly number[]){const r
 export function standardDeviation(values:readonly number[]){const mean=values.reduce((a,b)=>a+b,0)/values.length;return Math.sqrt(values.reduce((sum,v)=>sum+(v-mean)**2,0)/values.length);}
 export function bandWidth(closes:readonly number[],multiplier:number){const middle=closes.reduce((a,b)=>a+b,0)/closes.length;return middle?finite(100*2*multiplier*standardDeviation(closes)/Math.abs(middle)):null;}
 export function historicalVolatility(closes:readonly number[],step:number){const returns:number[]=[];for(let i=1;i<closes.length;i++){if(closes[i]<=0||closes[i-1]<=0)return null;returns.push(Math.log(closes[i]/closes[i-1]));}return finite(100*standardDeviation(returns)*Math.sqrt(365*86400000/step));}
+/** Annualized realized volatility for candles whose actual elapsed durations vary.
+ * This matches the fixed-step population standard deviation when all intervals
+ * have equal duration, while calendar buckets use their actual time support. */
+export function historicalVolatilityByDuration(closes:readonly number[],durationsMs:readonly number[]){
+  if(closes.length<2||durationsMs.length!==closes.length-1)return null;
+  const returns:number[]=[],durations:number[]=[];
+  for(let i=1;i<closes.length;i++){
+    const elapsed=durationsMs[i-1]!;
+    if(closes[i]<=0||closes[i-1]<=0||!Number.isFinite(elapsed)||elapsed<=0)return null;
+    returns.push(Math.log(closes[i]/closes[i-1]));durations.push(elapsed/1000);
+  }
+  const total=durations.reduce((sum,value)=>sum+value,0);
+  if(!Number.isFinite(total)||total<=0)return null;
+  const drift=returns.reduce((sum,value)=>sum+value,0)/total;
+  const varianceRate=returns.reduce((sum,value,index)=>sum+(value-drift*durations[index]!)**2,0)/total;
+  return finite(100*Math.sqrt(varianceRate*365*86400));
+}
+function candleEndMs(c:Candle,step:number){
+  return Number.isSafeInteger(c.aggregationEndMs)&&c.aggregationEndMs!>c.t?c.aggregationEndMs!:c.t+step;
+}
+function completeCandle(c:Candle){return c.aggregationCoverage?.complete!==false&&(c.aggregationCoverage?.missingSourceBars??0)===0;}
+function sameCalculationInput(a:Candle,b:Candle){
+  const x=a.aggregationCoverage,y=b.aggregationCoverage;
+  return ['o','h','l','c','closed'].every(k=>a[k as keyof Candle]===b[k as keyof Candle])
+    &&a.aggregationEndMs===b.aggregationEndMs
+    &&x?.complete===y?.complete&&x?.sourceBars===y?.sourceBars&&x?.missingSourceBars===y?.missingSourceBars;
+}
 /** Strict rank against previous N observations. Binary search + insert/evict, never sort the window per update. */
 export class RollingRank {
   private sorted:number[]=[];private fifo:number[]=[];
@@ -48,7 +75,7 @@ export class ConditionsEngine {
   update(input:readonly Candle[]){
     const changed:Candle[]=[];let replay=false;const last=this.points.at(-1)?.t??-Infinity;
     for(const c of input){if(!validCandle(c)||!Number.isFinite(new Date(c.t).getTime()))continue;const old=this.candles.get(c.t);if(old&&(!newer(c,old)||old.closed&&!c.closed))continue;
-      if(old&&['o','h','l','c','closed'].every(k=>old[k as keyof Candle]===c[k as keyof Candle])){this.candles.set(c.t,{...c});continue;}
+      if(old&&sameCalculationInput(old,c)){this.candles.set(c.t,{...c});continue;}
       this.candles.set(c.t,{...c});if(c.closed){changed.push(c);if(c.t<=last)replay=true;}
     }
     if(!changed.length){
@@ -56,15 +83,16 @@ export class ConditionsEngine {
       return {changed:[] as ConditionsPoint[],reset:false,corrected:false};
     }
     changed.sort((a,b)=>a.t-b.t);
-    if(replay){this.rebuilds++;this.reset();this.points=[];for(const c of [...this.candles.values()].filter(c=>c.closed).sort((a,b)=>a.t-b.t))this.points.push(this.append(c));}
-    else for(const c of changed)this.points.push(this.append(c));
+    let changedPoints:ConditionsPoint[]=[];let incomplete=false;let continuityReset=false;
+    if(replay){this.rebuilds++;this.reset();this.points=[];for(const c of [...this.candles.values()].filter(c=>c.closed).sort((a,b)=>a.t-b.t)){if(!completeCandle(c)){this.reset();incomplete=true;continue;}this.points.push(this.append(c));}changedPoints=this.points;}
+    else for(const c of changed){if(!completeCandle(c)){this.reset();incomplete=true;continue;}if(this.previous&&c.t!==candleEndMs(this.previous,this.step))continuityReset=true;const point=this.append(c);this.points.push(point);changedPoints.push(point);}
     // Retain at most 5000 points; rolling state remains continuous when old display history is evicted.
     let trimmed=false;
     if(this.points.length>5000){trimmed=true;const removed=this.points.splice(0,Math.max(128,this.points.length-5000));for(const p of removed)this.candles.delete(p.t);}
-    return {changed:replay?this.points:this.points.slice(-changed.length),reset:replay||trimmed,corrected:replay};
+    return {changed:replay?this.points:changedPoints,reset:replay||trimmed||incomplete||continuityReset,corrected:replay};
   }
   private append(c:Candle):ConditionsPoint {
-    const s=this.settings;if(this.previous&&c.t-this.previous.t!==this.step)this.reset();
+    const s=this.settings;if(this.previous&&c.t!==candleEndMs(this.previous,this.step))this.reset();
     const tr=trueRange(c,this.previous?.c);this.count++;this.processed++;
     if(this.atr===null){this.atrSeed+=(tr-this.atrSeed)/this.count;if(this.count===s.atrPeriod)this.atr=this.atrSeed;}else this.atr+=(tr-this.atr)/s.atrPeriod;
     this.window.push(c);this.trs.push(tr);const max=Math.max(s.bbwPeriod,s.erPeriod+1,s.chopPeriod,...s.hvPeriods.map(n=>n+1));if(this.window.length>max){this.window.shift();this.trs.shift();}
@@ -73,12 +101,12 @@ export class ConditionsEngine {
     const atrRank=atrPercent===null?null:this.atrRanks.push(atrPercent),bbwRank=bbw===null?null:this.bbwRanks.push(bbw);
     const er=this.count>s.erPeriod?efficiency(closes.slice(-s.erPeriod-1)):null;
     const chop=this.count>=s.chopPeriod?finite(choppiness(this.window.slice(-s.chopPeriod),this.trs.slice(-s.chopPeriod))):null;
-    const hv:Record<string,number>={};if(s.hvEnabled)for(const n of s.hvPeriods)if(this.count>n){const v=historicalVolatility(closes.slice(-n-1),this.step);if(v!==null)hv[n]=v;}
+    const hv:Record<string,number>={};if(s.hvEnabled)for(const n of s.hvPeriods)if(this.count>n){const window=this.window.slice(-n-1),windowCloses=window.map(b=>b.c),durations=window.slice(0,-1).map((b,i)=>Math.min(candleEndMs(b,this.step),window[i+1]!.t)-b.t);const v=historicalVolatilityByDuration(windowCloses,durations);if(v!==null)hv[n]=v;}
     const score=atrRank!==null&&er!==null&&chop!==null?finite(composite(er,chop,atrRank,s)):null;
     let regime:Regime|null=null,band:Band|null=null;
     if(atrRank!==null&&bbwRank!==null&&this.recent.filter(p=>p.atrRank!==null&&p.bbwRank!==null).length>=Math.max(s.expansionWindow,s.exitLookback))regime=this.regime.next(classifyRegime(atrRank,bbwRank,this.recent,this.regime.value,s),s.regimeConfirmation);
     if(score!==null){let candidate=scoreBand(score,s);if(this.band.value){const index=BANDS.indexOf(this.band.value),lower=s.bands[index-1]??0,upper=s.bands[index]??100;if(score>=lower-s.scoreHysteresis&&score<upper+s.scoreHysteresis)candidate=this.band.value;}band=this.band.next(candidate,s.scoreConfirmation);}
-    const p:ConditionsPoint={t:c.t,atr:this.atr===null?null:finite(this.atr),atrPercent,atrRank,bbw,bbwRank,er,chop,hv,score,regime,band,warning:atrRank!==null&&atrRank>s.warningPercentile,ready:regime!==null&&band!==null,count:this.count};
+    const p:ConditionsPoint={t:c.t,endMs:candleEndMs(c,this.step),atr:this.atr===null?null:finite(this.atr),atrPercent,atrRank,bbw,bbwRank,er,chop,hv,score,regime,band,warning:atrRank!==null&&atrRank>s.warningPercentile,ready:regime!==null&&band!==null,count:this.count};
     this.recent.push(p);if(this.recent.length>Math.max(s.expansionWindow,s.exitLookback)+1)this.recent.shift();this.previous=c;return p;
   }
 }

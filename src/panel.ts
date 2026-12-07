@@ -2833,6 +2833,15 @@ export class CandlePanel implements IContentRenderer {
     const bucket=timeBucket(spec,Math.max(0,Math.floor(at)));return bucket.to-bucket.from;
   }
 
+  /** Heatmap collection uses a prepared depth tier; rendering maps those
+   * timestamped source buckets onto the selected chart's actual time domain. */
+  private heatmapSourceIntervalMs(){
+    const spec=seriesAggregation(this.selection),carrier=duration[this.selection.interval]??60000;
+    const desired=spec.kind==='time'&&aggregationKey(spec)!==aggregationKey(legacyAggregation(this.selection.interval))?carrier:this.candleIntervalMs();
+    const limit=Math.min(14400000,Math.max(60000,desired)),tiers=[60000,300000,900000,3600000,14400000];
+    return tiers.filter(step=>step<=limit).at(-1)??tiers[0]!;
+  }
+
   private aggregationTickSize(){
     const info=instrumentOf(this.selection),listing=catalogueRows().find(row=>row.venue===this.selection.venue&&row.product===marketOf(this.selection)&&row.native===info.native&&row.quote===info.quote&&row.settlement===info.settlement&&row.namespace===this.selection.instrument?.namespace);
     return String(this.aggregationCapability?.source===aggregationCapabilitySource(this.selection)?this.aggregationCapability.tickSize:info.tickSize??listing?.tickSize??this.footprintStatus.tickSize??'');
@@ -5575,10 +5584,11 @@ export class CandlePanel implements IContentRenderer {
   private syncHeatmap() {
     const supported = supportsDepth(this.selection)&&!indicatorAggregationUnavailable(HEATMAP_ID,seriesAggregation(this.selection),this.selection.interval), footprint = Boolean(this.nativeIndicator(FOOTPRINT_ID));
     const sourceSettings = heatmapSettings(this.nativeIndicator(HEATMAP_ID)?.settings ?? this.selection.heatmap);
-    const settings: HeatmapSettings = { ...(footprint ? { ...sourceSettings, rowPrice: this.selection.rowPrice, rowAlignment: 'footprint' as const } : sourceSettings), candleMs: this.candleIntervalMs() };
+    const chartIntervalMs=this.candleIntervalMs();
+    const settings: HeatmapSettings = { ...(footprint ? { ...sourceSettings, rowPrice: this.selection.rowPrice, rowAlignment: 'footprint' as const } : sourceSettings), candleMs: this.heatmapSourceIntervalMs() };
     this.heatmapControls.sync(settings, supported, footprint); this.heatmapControls.setUnits(this.displayFootprintUnits);
     const instance = this.nativeIndicator(HEATMAP_ID);
-    this.engine?.setHeatmap({ ...settings, enabled: settings.enabled && supported && (instance?.visible ?? true) }, this.candleIntervalMs());
+    this.engine?.setHeatmap({ ...settings, enabled: settings.enabled && supported && (instance?.visible ?? true) }, chartIntervalMs);
     const key = instance && indicatorTimeframeAllowed(instance, seriesAggregation(this.selection)) && supported ? `${instrumentKey(this.selection)}:${heatmapKey(settings)}` : '';
     if (key === this.heatmapSubscriptionKey) return;
     this.releaseHeatmap?.(); this.releaseHeatmap = undefined; this.heatmapSubscriptionKey = key;
@@ -5678,10 +5688,10 @@ export class CandlePanel implements IContentRenderer {
     const requestedFrom = from ?? (visible ? visible.from * 1000 : NaN);
     const requestedTo = to ?? (visible ? visible.to * 1000 : NaN);
     if (![requestedFrom, requestedTo].every(Number.isFinite) || requestedFrom >= requestedTo) return;
-    const intervalMs = this.candleIntervalMs();
-    const requestKey = `${Math.floor(requestedFrom / intervalMs) * intervalMs}:${Math.ceil(requestedTo / intervalMs) * intervalMs}`;
     const range = this.orderWallsRange(from, to);
     if (range) {
+      const intervalMs = this.candleIntervalMs();
+      const requestKey = `${range.from}:${range.to}`;
       const settings = orderWallsSettings(instance.settings), tickSize = this.selection.market === 'spot' ? 0.01 : 0.1;
       if (settings.aggregation === 'auto' && [low, high, height].every(Number.isFinite)) {
         this.orderWallsAutoPriceWidth = resolveAutoOrderWallPriceWidth(low!, high!, height!, tickSize);
@@ -5698,9 +5708,19 @@ export class CandlePanel implements IContentRenderer {
     const visibleFrom = from ?? (visible ? visible.from * 1000 : NaN);
     const visibleTo = to ?? (visible ? visible.to * 1000 : NaN);
     if (!Number.isFinite(visibleFrom) || !Number.isFinite(visibleTo) || visibleFrom >= visibleTo) return null;
-    const intervalMs = this.candleIntervalMs();
-    const paddedFrom = Math.floor(visibleFrom / intervalMs) * intervalMs - intervalMs;
-    const paddedTo = Math.ceil(visibleTo / intervalMs) * intervalMs + intervalMs;
+    const spec=seriesAggregation(this.selection);
+    let paddedFrom:number,paddedTo:number;
+    if(spec.kind==='time'){
+      const first=timeBucket(spec,Math.max(0,Math.floor(visibleFrom)));
+      const prior=timeBucket(spec,Math.max(0,first.from-1));
+      const last=timeBucket(spec,Math.max(0,Math.floor(visibleTo)-1));
+      const next=timeBucket(spec,last.to);
+      paddedFrom=prior.from;paddedTo=next.to;
+    }else{
+      const intervalMs=this.candleIntervalMs();
+      paddedFrom=Math.floor(visibleFrom/intervalMs)*intervalMs-intervalMs;
+      paddedTo=Math.ceil(visibleTo/intervalMs)*intervalMs+intervalMs;
+    }
     const retainedFrom = this.orderWallsStatus?.retentionStart;
     const range = { from: Math.max(0, retainedFrom ?? 0, paddedFrom), to: Math.min(Date.now(), paddedTo) };
     return range.from < range.to ? range : null;

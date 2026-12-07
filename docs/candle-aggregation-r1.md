@@ -3,18 +3,18 @@
 Status: **R1 remains incomplete.** The shared specification, selector and preset
 persistence, native-compatible custom time composition, execution-backed candles
 and footprints, stable event renderer domain, drawings, Totals, Trade Size,
-Daily VWAP, Open Interest, Multi-Venue CVD and Net Longs & Shorts custom-time
-adapters, and ordinal segment pagination are implemented. Both staging
-footprint workers currently run backend `fb351ff`; the newer server `dev`
-candidate is `8cda869` and has not been deployed. Actual Binance BTC perpetual
-execution and local ARM64 development-client evidence is bounded below. This does
-not establish an immutable frontend release or full R1 acceptance.
+Daily VWAP, Open Interest, Multi-Venue CVD, Net Longs & Shorts, Market Conditions,
+Order-book Heatmap and Order Walls custom-time adapters, and ordinal segment
+pagination are implemented. Both staging footprint workers currently run backend
+`fb351ff`; the newer server `dev` candidate is `8cda869` and has not been deployed.
+Actual Binance BTC perpetual execution and local ARM64 development-client evidence
+is bounded below. This does not establish an immutable frontend release or full
+R1 acceptance.
 
-Outstanding work includes fast first-ever TRev initialization, the remaining
-custom-time adapters for Market Conditions, Order-book Heatmap and Order Walls,
-additional venue execution sources, synchronization and full historical/live
-replay acceptance, and the requested cross-venue performance matrix. Later
-sections record incremental evidence chronologically: older
+Outstanding work includes fast first-ever TRev initialization, additional venue
+execution sources, synchronization and full historical/live replay acceptance,
+durable paging and the requested cross-venue performance matrix. Later sections
+record incremental evidence chronologically: older
 statements about missing deployment, transport or pagination describe their
 original increment and are superseded by the deployed sections at the end.
 
@@ -1458,8 +1458,38 @@ ends at the selected candle's actual aggregation end. Unrelated history routes
 remain explicit 503 fixture refusals. This is deterministic fixture evidence,
 not genuine venue acceptance, TRev support or performance qualification.
 
-This closes Net Longs & Shorts custom-time projection only. Market Conditions,
-Heatmap and Order Walls still need their own time-boundary adapters or a
-documented semantic reason to remain disabled. Cross-venue
-execution sources, replay equivalence, first-ever TRev cold-start latency,
-durable paging and the broader staging/performance matrix remain open.
+This closes Net Longs & Shorts custom-time projection only. The other time-boundary
+adapter evidence is recorded below. Cross-venue execution sources, replay
+equivalence, first-ever TRev cold-start latency, durable paging and the broader
+staging/performance matrix remain open.
+
+## Remaining chart time-boundary adapters — 2026-12-07
+
+Market Conditions now keys its calculation frames by the selected aggregation,
+uses each custom candle's actual end for continuity and alert timestamps, and
+annualizes volatility using observed bucket durations. It excludes incomplete
+composed candles. Coverage-only and aggregation-end corrections replay the
+affected calculation even when OHLC is unchanged. Dashboard mode keeps the
+custom chart frame alongside its configured native timeframe frames. TRev/event
+candles remain unavailable for this indicator.
+
+Order-book Heatmap records the collector's explicit prepared depth-tier period
+and maps both edges of each observed bucket through the chart's fractional time
+mapping. Raw 250/500 ms collector buckets keep their prior native-chart slot
+semantics. Order Walls pads custom-time viewport requests by the actual prior
+and following selected time buckets, then clips to retained history and current
+time; wall observations keep their real timestamps. These adapters do not
+increase retained depth history or create missing observations.
+
+Validation: six focused Vitest files report 125 passed and one explicitly
+expected-fail; `pnpm typecheck` and `pnpm build` pass. The build retains its
+existing dynamic-import and large-chunk warnings. Four headless Playwright
+fixture checks pass, including custom seven-minute candle ends and Order Walls
+bucket padding. All browser/source assertions use explicit local fixtures; this
+does not establish venue connectivity, deployed-worker acceptance, cold-start
+latency or platform performance.
+
+This closes the Market Conditions, Order-book Heatmap and Order Walls
+custom-time compatibility gaps only. R1 remains incomplete: first-ever TRev
+initialization, additional venue sources, synchronization and full historical/live
+replay, durable paging and the broader staging/performance matrix remain open.

@@ -131,7 +131,7 @@ export class LiquidityCollector {
     let b = this.buckets.get(id);
     if (!b) {
       this.makeRoom(this.state.length);
-      b = { id, start: now, end: now, epoch: this.epoch, rowSize: this.resolution.rowPrice, priceOffset: this.priceOffset, revision: 0,
+      b = { id, ...(this.resolution.candleMs === undefined ? {} : { timeMs: this.resolution.candleMs }), start: now, end: now, epoch: this.epoch, rowSize: this.resolution.rowPrice, priceOffset: this.priceOffset, revision: 0,
         capacityLimited: this.limited, cells: new Float64Array(this.state.length * HEATMAP_STRIDE), peaks: this.makePeaks() };
       this.state.forEach((row, i) => { b!.cells[i * HEATMAP_STRIDE] = row.rowLow; }); this.buckets.set(id, b);
     }

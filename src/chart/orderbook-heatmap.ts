@@ -17,16 +17,23 @@ interface Aggregate extends HeatmapBin { duration: number; bidDuration: number; 
 /** Quantities, never colour values, are aggregated. Fixed density scaling is independent of viewport. */
 export function heatmapBins(buckets: readonly LiquidityBucket[], options: HeatmapSettings, intervalMs: number,
   indexOf: (seconds: number) => number | undefined, xOf: (index: number) => number, yOf: (price: number) => number,
-  width: number, height: number, priceRows: typeof groupPriceRows = groupPriceRows): HeatmapBin[] {
+  width: number, height: number, priceRows: typeof groupPriceRows = groupPriceRows,
+  timeToIndexFloat?: (seconds: number) => number): HeatmapBin[] {
   const bins = new Map<string, Aggregate>();
   for (const b of buckets) {
     const period=b.timeMs??intervalMs;
     const columnStart = Math.floor(b.start / period) * period, columnEnd = columnStart + period;
-    const index = timestampToLogical(columnStart, intervalMs, indexOf);
-    if (index === null) continue;
-    // One fixed-width column per host candle, including the forming candle. Its
-    // display slot is not an observation of future liquidity: retain actual times.
-    const x = xOf(index - .5), right = xOf(index + period/intervalMs - .5);
+    let x:number,right:number;
+    if(timeToIndexFloat){
+      const from=timeToIndexFloat(columnStart/1000),to=timeToIndexFloat(columnEnd/1000);
+      if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from)continue;
+      x=xOf(from-.5);right=xOf(to-.5);
+    }else{
+      const index = timestampToLogical(columnStart, intervalMs, indexOf);
+      if (index === null) continue;
+      // Native fallback preserves fixed candle-centred heatmap columns.
+      x=xOf(index-.5);right=xOf(index+period/intervalMs-.5);
+    }
     if (right <= 0 || x >= width || b.end <= b.start) continue;
     const rowHeight = Math.abs(yOf(b.rowSize) - yOf(0));
     const factor = b.preaggregated || options.rowAlignment === 'footprint' ? 1 : Math.min(128, Math.max(1, 2 ** Math.ceil(Math.log2(4 / Math.max(.0001, rowHeight)))));
@@ -156,7 +163,7 @@ export class OrderBookHeatmap implements IPrimitive {
         if (cached?.revision === b.revision && cached.factor === factor) return cached.rows;
         const rows = groupPriceRows(b, factor); this.priceCache.set(b.id, { revision: b.revision, factor, rows }); this.stats.priceCacheBuilds++;
         return rows;
-      });
+      },typeof rc.dataLayer.timeToIndexFloat==='function'?rc.dataLayer.timeToIndexFloat.bind(rc.dataLayer):undefined);
       // Liquidity spans the entire time slot, independently of footprint candle spacing.
       this.cacheKey = key; this.stats.rebuilds++;
     }

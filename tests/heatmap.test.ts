@@ -165,6 +165,12 @@ describe('heatmap chart boundary', () => {
     expect(timestampToLogical(180000, 60000, index)).toBe(2);
     expect(timestampToLogical(190000, 300000, s => s === 0 ? 0 : undefined)).toBe(0);
   });
+  it('maps source-bucket edges through the selected chart time domain',()=>{
+    const c=new LiquidityCollector({rowPrice:10,bucketMs:500,candleMs:60000},1);c.transition(state(),0,1);c.advance(1000);
+    const out=heatmapBins(c.snapshot(),heatmapSettings(null),60000,()=>99,i=>(i+.5)*700,p=>200-p,1000,300,undefined,seconds=>seconds/420);
+    expect(out.filter(b=>b.low===100)).toHaveLength(1);
+    expect(out.find(b=>b.low===100)).toMatchObject({x:0,right:100,columnStart:0,columnEnd:60000});
+  });
   it('keeps LOD readouts separate across missing host time keys', () => {
     const c = new LiquidityCollector({ rowPrice: 10, bucketMs: 500 }, 1); c.transition(state(), 0, 1); c.advance(500);
     const base = c.snapshot()[0]!;

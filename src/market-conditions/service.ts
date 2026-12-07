@@ -19,7 +19,7 @@ export class ConditionsService {
         const tail=event.candles.at(-1);if(tail&&!tail.closed)e.forming=tail;else if(tail?.closed&&e.forming&&tail.t>=e.forming.t)e.forming=null;
         const initial=!e.initialized;const result=e.engine.update(event.candles);e.initialized=true;
         // Intrabar OHLC updates never recalculate or invalidate confirmed plots.
-        if(initial||result.changed.length)this.publish(e,result.changed,result.reset,initial,result.corrected);
+        if(initial||result.changed.length||result.reset)this.publish(e,result.changed,result.reset,initial,result.corrected);
       });
     }
     entry.listeners.add(listener);

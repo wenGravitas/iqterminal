@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { ConditionsEngine, RollingRank, Confirmation, bandWidth, choppiness, composite, efficiency, historicalVolatility, scoreBand, suitability, trueRange, classifyRegime, type ConditionsPoint } from '../src/market-conditions/engine';
+import { ConditionsEngine, RollingRank, Confirmation, bandWidth, choppiness, composite, efficiency, historicalVolatility, historicalVolatilityByDuration, scoreBand, suitability, trueRange, classifyRegime, type ConditionsPoint } from '../src/market-conditions/engine';
 import { conditionsSettings, DEFAULT_CONDITIONS, warmupBars } from '../src/market-conditions/settings';
 import { ConditionsAlerts } from '../src/market-conditions/alerts';
 import { ConditionsService } from '../src/market-conditions/service';
@@ -9,14 +9,14 @@ import { MARKET_CONDITIONS_ID } from '../src/market-conditions/settings';
 const step=60000,origin=1700000040000;
 const candles=(n:number,close:(i:number)=>number=()=>100):Candle[]=>Array.from({length:n},(_,i)=>{const c=close(i);return {t:origin+i*step,o:c,h:c+1,l:c-1,c,v:1,revision:1,closed:true};});
 const quick=()=>conditionsSettings({atrPeriod:3,atrLookback:20,bbwPeriod:3,bbwLookback:20,erPeriod:3,chopPeriod:3,regimeConfirmation:1,scoreHysteresis:0});
-const point=(t:number,extra:Partial<ConditionsPoint>={}):ConditionsPoint=>({t,atr:1,atrPercent:1,atrRank:50,bbw:1,bbwRank:50,er:.5,chop:40,hv:{},score:60,regime:'NORMAL',band:'DEVELOPING',warning:false,ready:true,count:600,...extra});
+const point=(t:number,extra:Partial<ConditionsPoint>={}):ConditionsPoint=>({t,endMs:t+step,atr:1,atrPercent:1,atrRank:50,bbw:1,bbwRank:50,er:.5,chop:40,hv:{},score:60,regime:'NORMAL',band:'DEVELOPING',warning:false,ready:true,count:600,...extra});
 describe('Market Conditions calculations',()=>{
  it('true range includes gaps and Wilder ATR seeds with an SMA then smooths',()=>{const bars=candles(5);bars[0].h=102;bars[1].h=104;bars[2].h=106;const e=new ConditionsEngine(quick(),step);e.update(bars);expect(e.points[2].atr).toBe(5);expect(e.points[3].atr).toBe(4);expect(e.points[4].atr).toBeCloseTo(10/3);expect(e.points[2].atrPercent).toBe(5);expect(trueRange({...bars[0],h:110,l:105,o:106,c:108},100)).toBe(10);});
  it('strict percentile excludes current values and handles ties deterministically',()=>{const r=new RollingRank(3);expect(r.push(1)).toBeNull();r.push(2);r.push(3);expect(r.push(2)).toBeCloseTo(100/3);expect(r.push(4)).toBe(100);const flat=new RollingRank(2);flat.push(0);flat.push(0);expect(flat.push(0)).toBe(0);});
  it('BBW uses population standard deviation and safely handles zero means',()=>{expect(bandWidth([1,2,3],2)).toBeCloseTo(100*4*Math.sqrt(2/3)/2);expect(bandWidth([0,0],2)).toBeNull();});
  it('ER measures directional efficiency, with zero for a flat path',()=>{expect(efficiency([1,2,3,4])).toBe(1);expect(efficiency([1,2,1])).toBe(0);expect(efficiency([2,2,2])).toBe(0);});
  it('CHOP follows summed true ranges and flat markets are maximally choppy',()=>{const bars=candles(3);expect(choppiness(bars,[2,2,2])).toBeCloseTo(100);expect(choppiness(bars.map(b=>({...b,h:100,l:100})),[0,0,0])).toBe(100);});
- it('HV uses log returns, population variance and actual 24/7 timeframe duration',()=>{const closes=[100,110,99];const r=[Math.log(1.1),Math.log(.9)],mean=(r[0]+r[1])/2,sd=Math.sqrt(((r[0]-mean)**2+(r[1]-mean)**2)/2);expect(historicalVolatility(closes,step)).toBeCloseTo(sd*100*Math.sqrt(365*1440));expect(historicalVolatility(closes,86400000)).toBeCloseTo(sd*100*Math.sqrt(365));expect(historicalVolatility([0,1,2],step)).toBeNull();});
+ it('HV uses log returns, population variance and actual 24/7 timeframe duration',()=>{const closes=[100,110,99];const r=[Math.log(1.1),Math.log(.9)],mean=(r[0]+r[1])/2,sd=Math.sqrt(((r[0]-mean)**2+(r[1]-mean)**2)/2);expect(historicalVolatility(closes,step)).toBeCloseTo(sd*100*Math.sqrt(365*1440));expect(historicalVolatility(closes,86400000)).toBeCloseTo(sd*100*Math.sqrt(365));expect(historicalVolatilityByDuration(closes,[step,step])).toBeCloseTo(historicalVolatility(closes,step)!);expect(historicalVolatility([0,1,2],step)).toBeNull();});
  it('piecewise suitability penalizes extremes; weights normalize and guardrails cap',()=>{const s=conditionsSettings({});expect(suitability(15,s)).toBe(0);expect(suitability(25,s)).toBe(50);expect(suitability(35,s)).toBe(100);expect(suitability(80,s)).toBe(100);expect(suitability(100,s)).toBe(25);expect(composite(1,0,60,s)).toBe(100);expect(composite(1,0,10,s)).toBeLessThanOrEqual(35);expect(composite(.1,0,60,s)).toBeLessThanOrEqual(45);expect(composite(.6,30,60,conditionsSettings({efficiencyWeight:80,volatilityWeight:70,choppinessWeight:50}))).toBeCloseTo(composite(.6,30,60,s));});
  it('classification boundaries belong to the upper band',()=>{const s=conditionsSettings({});expect([0,24.9,25,45,65,85,100].map(n=>scoreBand(n,s))).toEqual(['DEAD','DEAD','CHOPPY','DEVELOPING','TRADEABLE','STRONG','STRONG']);});
  it('regime precedence, rising window, recent exits and hysteresis are explicit',()=>{const s=quick(),history=[point(1,{atrRank:10,bbwRank:10}),point(2,{atrRank:15,bbwRank:15}),point(3,{atrRank:20,bbwRank:20})];expect(classifyRegime(95,10,history,null,s)).toBe('EXTREME');expect(classifyRegime(10,10,history,null,s)).toBe('COMPRESSION');expect(classifyRegime(35,35,history,null,s)).toBe('EXPANDING');expect(classifyRegime(22,22,history,'COMPRESSION',s)).toBe('COMPRESSION');expect(classifyRegime(88,40,history,'EXTREME',s)).toBe('EXTREME');expect(classifyRegime(40,10,history,null,s)).toBe('NORMAL');});
@@ -30,7 +30,7 @@ describe('Market Conditions calculations',()=>{
  it('ATR and BBW ranks are independently warmed; disabled HV does not delay output',()=>{const s=conditionsSettings({atrLookback:20,bbwLookback:100,hvEnabled:false}),e=new ConditionsEngine(s,step);e.update(candles(50));expect(e.points.at(-1)?.atrRank).not.toBeNull();expect(e.points.at(-1)?.score).not.toBeNull();expect(e.points.at(-1)?.bbwRank).toBeNull();expect(e.points.at(-1)?.regime).toBeNull();expect(e.points.at(-1)?.ready).toBe(false);expect(e.points.at(-1)?.hv).toEqual({});});
  it('intrabar updates cannot overwrite completed classifications',()=>{const bars=candles(100),e=new ConditionsEngine(quick(),step);e.update(bars);const before=structuredClone(e.points),forming={...candles(101).at(-1)!,closed:false};e.update([forming]);e.update([{...forming,c:100.5,h:102,revision:2}]);expect(e.points).toEqual(before);e.update([{...forming,closed:true,revision:3}]);expect(e.points.length).toBe(101);expect(e.processed).toBe(101);});
  it('historical corrections and out-of-order inserts replay to the same result as clean history',()=>{const bars=candles(150,i=>100+Math.sin(i)),s=quick(),e=new ConditionsEngine(s,step);e.update(bars.filter((_,i)=>i!==80));expect(e.points[80].ready).toBe(false);e.update([bars[80]]);expect(e.rebuilds).toBe(1);const corrected={...bars[90],c:101,h:103,revision:2};e.update([corrected]);const clean=new ConditionsEngine(s,step);clean.update(bars.map((b,i)=>i===90?corrected:b));expect(e.points).toEqual(clean.points);});
- it('missing candles reset warmup; no synthetic observations are inserted',()=>{const e=new ConditionsEngine(quick(),step),bars=candles(160);e.update([...bars.slice(0,100),...bars.slice(101)]);expect(e.points[100].count).toBe(1);expect(e.points[100].ready).toBe(false);expect(e.points).toHaveLength(159);});
+ it('missing candles reset warmup and redraw the discontinuity without synthetic observations',()=>{const e=new ConditionsEngine(quick(),step),bars=candles(160);e.update(bars.slice(0,100));const update=e.update(bars.slice(101));expect(update.reset).toBe(true);expect(e.points[100].count).toBe(1);expect(e.points[100].ready).toBe(false);expect(e.points).toHaveLength(159);});
  it('invalid/zero price candles never reach output',()=>{const e=new ConditionsEngine(quick(),step);e.update([{...candles(1)[0],c:0,l:0},{...candles(1)[0],c:Infinity}]);expect(e.points).toEqual([]);});
  it('settings validate, bound work and preserve layout-compatible instances',()=>{const s=conditionsSettings({mode:'dashboard',timeframes:['1d','5m','1d','bad'],atrLookback:1e6,efficiencyWeight:-1,referenceLines:[25,NaN],bands:[85,65,45,25]});expect(s.timeframes).toEqual(['1d','5m']);expect(s.atrLookback).toBe(750);expect(s.bands).toEqual([25,45,65,85]);expect(s.efficiencyWeight).toBe(0);expect(warmupBars(s)).toBeLessThan(1000);const instances=validateInstances(JSON.parse(JSON.stringify([nativeInstance(MARKET_CONDITIONS_ID,{...s})])));expect(instances[0].settings).toEqual(s);expect(instances[0].placement).toBe('pane');});
 });
@@ -87,6 +87,37 @@ describe('render safety and trim semantics',()=>{
  it('distinguishes presentation trimming from historical correction for alert eligibility',()=>{
  const e=new ConditionsEngine(quick(),step);const bars=candles(5002,i=>100+Math.sin(i));e.update(bars.slice(0,5000));const trim=e.update([bars[5000]]);expect(trim.reset).toBe(true);expect(trim.corrected).toBe(false);expect(trim.changed).toHaveLength(1);
  const correction=e.update([{...bars[4990],c:100,h:103,revision:5}]);expect(correction.reset).toBe(true);expect(correction.corrected).toBe(true);
+ });
+});
+
+describe('custom time candles',()=>{
+ const month=(index:number,close:number,complete=true):Candle=>{const t=Date.UTC(2024,index,1),end=Date.UTC(2024,index+1,1);return {t,o:close,h:close+1,l:close-1,c:close,v:1,revision:1,closed:true,aggregationEndMs:end,aggregationCoverage:{complete,sourceBars:complete?1:0,missingSourceBars:complete?0:1}};};
+ it('uses exact calendar bucket ends for continuity and variable-duration annualized volatility',()=>{
+  const settings=conditionsSettings({...quick(),hvEnabled:true,hvPeriods:[2]}),bars=[month(0,100),month(1,105),month(2,102),month(3,110),month(4,108)];
+  const engine=new ConditionsEngine(settings,86400000);engine.update(bars);
+  expect(engine.points.at(-1)?.count).toBe(5);expect(engine.points.at(-1)?.endMs).toBe(Date.UTC(2024,5,1));
+  const window=bars.slice(-3),expected=historicalVolatilityByDuration(window.map(c=>c.c),window.slice(0,-1).map(c=>c.aggregationEndMs!-c.t));
+  expect(engine.points.at(-1)?.hv['2']).toBeCloseTo(expected!);
+ });
+ it('resets at an incomplete composed candle without treating its partial values as complete',()=>{
+  const engine=new ConditionsEngine(quick(),86400000),rows=[month(0,100),month(1,101),month(2,102,false),month(3,103)];
+  const result=engine.update(rows);expect(result.reset).toBe(true);expect(result.changed.at(-1)?.t).toBe(Date.UTC(2024,3,1));expect(result.changed.at(-1)?.count).toBe(1);
+  expect(engine.points.some(p=>p.t===Date.UTC(2024,2,1))).toBe(false);
+ });
+ it('resets warmup when a calendar bucket is missing',()=>{
+  const engine=new ConditionsEngine(quick(),86400000);engine.update([month(0,100),month(1,101),month(3,102)]);
+  expect(engine.points.at(-1)?.count).toBe(1);
+ });
+ it('replays when aggregation coverage changes without changing OHLC',()=>{
+  const engine=new ConditionsEngine(quick(),86400000),partial=month(2,102,false),rows=[month(0,100),month(1,101),partial,month(3,103)];
+  engine.update(rows);expect(engine.points.some(p=>p.t===partial.t)).toBe(false);
+  const completed={...month(2,102),revision:2};const result=engine.update([completed]);
+  expect(result.corrected).toBe(true);expect(engine.points.find(p=>p.t===partial.t)?.count).toBe(3);
+ });
+ it('replays when an aggregation end changes without changing OHLC',()=>{
+  const engine=new ConditionsEngine(quick(),86400000),rows=[month(0,100),month(1,101),month(2,102),month(3,103)];engine.update(rows);
+  const revised={...rows[2]!,revision:2,aggregationEndMs:Date.UTC(2024,2,30)};const result=engine.update([revised]);
+  expect(result.corrected).toBe(true);expect(engine.points.find(p=>p.t===revised.t)?.endMs).toBe(revised.aggregationEndMs);
  });
 });
 

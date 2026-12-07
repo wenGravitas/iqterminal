@@ -13,7 +13,9 @@ it('makes incomplete projection paths explicit instead of using their native ada
  expect(indicatorAggregationUnavailable('native.trade-size',target,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.raw-open-interest',target,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.net-longs-shorts-estimated',target,'1m')).toBeNull();
- expect(indicatorAggregationUnavailable('native.market-conditions',target,'1m')).toMatch(/Not available on 7m/);
+ expect(indicatorAggregationUnavailable('native.market-conditions',target,'1m')).toBeNull();
+ expect(indicatorAggregationUnavailable('native.orderbook-heatmap',target,'1m')).toBeNull();
+ expect(indicatorAggregationUnavailable('native.order-walls',target,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('script:custom',target,'1m')).toBeNull();expect(indicatorAggregationUnavailable('unknown',target,'1m')).toMatch(/Not available on 7m/);
 });
 it('admits execution footprint projection while keeping unadapted time-based indicators explicit',()=>{
