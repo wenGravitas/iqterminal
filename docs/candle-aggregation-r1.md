@@ -143,8 +143,8 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Combined indicator projects retained intervals onto custom time buckets; TRev remains blocked; legacy records migrate normally |
 | Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
 | Effort–Result | Execution windows, outcome events and signed points retain actual timestamps | Integrated for custom-time charts without changing detector windows or execution subscriptions; TRev remains blocked |
-| Market Conditions | Candle-count metrics plus duration/annualized volatility | Time context/continuity adapter pending; blocked |
-| Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Rendering projection adapter pending; blocked |
+| Market Conditions | Candle-count metrics plus duration/annualized volatility | Custom-time bucket ends, continuity and observed-duration annualization integrated; TRev remains unavailable |
+| Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Custom-time bucket projection and viewport padding integrated; TRev remains unavailable |
 
 The Footprint runtime accepts TRev observations with stable IDs/ordinals. Other TRev runtime indicator adapters remain gated pending their actual time/candle semantics. The interval selector remains gated for TRev while broader integration is unfinished. Dynamic script inputs retain real timestamps; this audit does not claim verification of arbitrary user-authored script semantics or exact Exocharts behavior.
 
