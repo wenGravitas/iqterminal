@@ -8,6 +8,8 @@ import {stagingClientEvidence} from './staging-evidence';
 test('large TRev preset initializes from genuine staging executions and renders footprints',async({page})=>{
  test.skip(process.env.IQ_AGGREGATION_STAGING_ACCEPTANCE!=='1','Explicit genuine staging selection required');
  test.setTimeout(360000);
+ const artifactPrefix=process.env.IQ_AGGREGATION_RECEIPT_PREFIX??'staging-large-trev-cold-start';
+ if(!/^[a-z0-9-]{1,80}$/.test(artifactPrefix))throw Error('Invalid aggregation receipt prefix');
  const started=Date.now(),errors:string[]=[],responses:{status:number;detail:string|null;wireVersion:string|null;elapsedMs:number;bytes:number|null;frame?:unknown}[]=[];
  page.on('pageerror',error=>errors.push(error.message));
  page.on('response',response=>{
@@ -49,8 +51,8 @@ test('large TRev preset initializes from genuine staging executions and renders 
   });
   const failure={evidence:'Failed 120-second first-data gate for TR 400–250. The first browser selection was new, but server-cache coldness is unverified. Captured source and worker diagnostics; not acceptance.',clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,aggregation:{version:1,kind:'trend-reversal',continuation:'400',reversal:'250',distanceUnit:'ticks'},snapshot,responseCount:responses.length,responseProgress:responses.filter((row,i)=>i===0||i===responses.length-1||JSON.stringify((responses[i-1]?.frame as any)?.progress)!==JSON.stringify((row.frame as any)?.progress)),errors};
   await mkdir('artifacts/candle-aggregation-r1',{recursive:true});
-  await writeFile('artifacts/candle-aggregation-r1/staging-large-trev-cold-start-failure.json',JSON.stringify(failure,null,2));
-  await panel.screenshot({path:'artifacts/candle-aggregation-r1/staging-large-trev-cold-start-failure.png'});
+  await writeFile(`artifacts/candle-aggregation-r1/${artifactPrefix}-failure.json`,JSON.stringify(failure,null,2));
+  await panel.screenshot({path:`artifacts/candle-aggregation-r1/${artifactPrefix}-failure.png`});
   console.log('LARGE_TREV_FAILURE',JSON.stringify(failure));
   throw error;
  }
@@ -86,6 +88,6 @@ test('large TRev preset initializes from genuine staging executions and renders 
  expect(errors).toEqual([]);
  expect(responses.some(r=>r.status===200&&r.wireVersion==='6')).toBe(true);
  await mkdir('artifacts/candle-aggregation-r1',{recursive:true});
- await panel.screenshot({path:'artifacts/candle-aggregation-r1/staging-large-trev-footprint.png'});
- await writeFile('artifacts/candle-aggregation-r1/staging-large-trev-cold-start.json',JSON.stringify({evidence:stagingClientEvidence('Deployed staging services and genuine Binance executions; fresh browser selection, server-cache coldness unverified, not an immutable frontend release or full R1 performance acceptance'),clientServerUrl:process.env.IQ_STAGING_BROWSER_URL??null,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,renderer:'canvas2d',aggregation:{version:1,kind:'trend-reversal',continuation:'400',reversal:'250',distanceUnit:'ticks'},nativeReadyMs:switchStarted-started,firstDataMs,liveAdvanceMs,footprintReadyMs,result,responses,errors},null,2));
+ await panel.screenshot({path:`artifacts/candle-aggregation-r1/${artifactPrefix}-footprint.png`});
+ await writeFile(`artifacts/candle-aggregation-r1/${artifactPrefix}.json`,JSON.stringify({evidence:stagingClientEvidence('Deployed staging services and genuine Binance executions; fresh browser selection, server-cache coldness unverified, not an immutable frontend release or full R1 performance acceptance'),clientServerUrl:process.env.IQ_STAGING_BROWSER_URL??null,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,renderer:'canvas2d',aggregation:{version:1,kind:'trend-reversal',continuation:'400',reversal:'250',distanceUnit:'ticks'},nativeReadyMs:switchStarted-started,firstDataMs,liveAdvanceMs,footprintReadyMs,result,responses,errors},null,2));
 });
