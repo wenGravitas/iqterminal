@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdir, writeFile} from 'node:fs/promises';
+import Decimal from 'decimal.js';
+
+if (process.env.IQ_AGGREGATION_STAGING_ACCEPTANCE !== '1') {
+  throw Error('Set IQ_AGGREGATION_STAGING_ACCEPTANCE=1 to run the bounded staging reconciliation.');
+}
+
+const stagingOrigin = 'http://127.0.0.1:18780';
+const spec = {version: 1, kind: 'trend-reversal', continuation: '12', reversal: '8', distanceUnit: 'ticks'};
+const rowPrice = '0.1';
+const barLimit = 50;
+const rawTradeLimit = 2_000;
+const from = Date.now() - 15 * 60 * 1000;
+const to = Date.now() - 30_000;
+
+async function boundedJson(response, maximumBytes, label) {
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.byteLength > maximumBytes) throw Error(`${label} exceeded its ${maximumBytes}-byte response bound.`);
+  if (!response.ok) throw Error(`${label} returned HTTP ${response.status}: ${bytes.toString('utf8').slice(0, 500)}`);
+  return {value: JSON.parse(bytes.toString('utf8')), bytes: bytes.byteLength};
+}
+
+function boundedCurlJson(url, maximumBytes, label) {
+  const body = execFileSync('curl', [
+    '--fail', '--silent', '--show-error', '--max-time', '15',
+    '--retry', '2', '--retry-all-errors', '--retry-delay', '1', url.href,
+  ], {encoding: 'utf8', maxBuffer: maximumBytes + 1});
+  const bytes = Buffer.byteLength(body);
+  if (bytes > maximumBytes) throw Error(`${label} exceeded its ${maximumBytes}-byte response bound.`);
+  return {value: JSON.parse(body), bytes};
+}
+
+const request = new URL('/v2/history/aggregation', stagingOrigin);
+for (const [key, value] of Object.entries({
+  market: 'perpetual', spec: JSON.stringify(spec), rowPrice,
+  from: String(from), to: String(to), detail: 'footprint', wireVersion: '6',
+})) request.searchParams.set(key, value);
+
+const stagedResponse = await fetch(request, {signal: AbortSignal.timeout(30_000)});
+const staged = await boundedJson(stagedResponse, 8 * 1024 * 1024, 'Staging aggregation response');
+assert.equal(staged.value.version, 6);
+const frame = staged.value.frame;
+assert.equal(frame.source, 'binance:perpetual:BTCUSDT');
+assert.equal(frame.aggregation.kind, 'trend-reversal');
+assert.equal(frame.aggregation.continuation, spec.continuation);
+assert.equal(frame.aggregation.reversal, spec.reversal);
+assert.equal(frame.geometry.tickSize, '0.1');
+assert.equal(frame.geometry.rowPrice, rowPrice);
+const candles = frame.candles.filter(candle => candle.closed).slice(-barLimit);
+assert.equal(candles.length, barLimit, 'The staging window must contain 50 closed candles.');
+
+const sequence = value => Number(value.slice(value.lastIndexOf(':') + 1));
+const firstExecution = sequence(candles[0].firstExecution);
+const lastExecution = sequence(candles.at(-1).lastExecution);
+if (!Number.isSafeInteger(firstExecution) || !Number.isSafeInteger(lastExecution)
+  || firstExecution < 1 || lastExecution < firstExecution
+  || lastExecution - firstExecution + 1 > rawTradeLimit) {
+  throw Error('The selected event-candle window is outside the bounded raw execution range.');
+}
+
+const rawTrades = [];
+for (let cursor = firstExecution; cursor <= lastExecution;) {
+  const limit = Math.min(1000, lastExecution - cursor + 1);
+  const url = new URL('https://fapi.binance.com/fapi/v1/aggTrades');
+  url.searchParams.set('symbol', 'BTCUSDT');
+  url.searchParams.set('fromId', String(cursor));
+  url.searchParams.set('limit', String(limit));
+  const {value: page} = boundedCurlJson(url, 2 * 1024 * 1024, 'Binance aggTrades page');
+  if (!Array.isArray(page) || !page.length) throw Error('Binance returned no executions for the selected retained candle range.');
+  for (const trade of page) {
+    if (trade.a > lastExecution) break;
+    assert.equal(trade.a, cursor, 'The Binance aggregate execution sequence has a gap.');
+    rawTrades.push(trade);
+    cursor++;
+  }
+}
+assert.equal(rawTrades.length, lastExecution - firstExecution + 1);
+
+const exact = value => new Decimal(value).toFixed();
+const checked = [];
+for (const candle of candles) {
+  const first = sequence(candle.firstExecution);
+  const last = sequence(candle.lastExecution);
+  const trades = rawTrades.filter(trade => trade.a >= first && trade.a <= last);
+  assert.equal(trades.length, candle.trades, `Trade count for executions ${first}–${last}`);
+  assert.equal(trades[0]?.a, first);
+  assert.equal(trades.at(-1)?.a, last);
+  assert.equal(last - first + 1, trades.length);
+
+  let open;
+  let close;
+  let high;
+  let low;
+  let volume = new Decimal(0);
+  let quoteVolume = new Decimal(0);
+  let delta = new Decimal(0);
+  let quoteDelta = new Decimal(0);
+  let minDelta = new Decimal(0);
+  let maxDelta = new Decimal(0);
+  let minQuoteDelta = new Decimal(0);
+  let maxQuoteDelta = new Decimal(0);
+  const cells = new Map();
+
+  for (const trade of trades) {
+    const price = new Decimal(trade.p);
+    const quantity = new Decimal(trade.q);
+    const notional = price.mul(quantity);
+    const signedQuantity = trade.m ? quantity.negated() : quantity;
+    const signedNotional = trade.m ? notional.negated() : notional;
+    if (open === undefined) open = price;
+    close = price;
+    high = high === undefined || price.gt(high) ? price : high;
+    low = low === undefined || price.lt(low) ? price : low;
+    volume = volume.add(quantity);
+    quoteVolume = quoteVolume.add(notional);
+    delta = delta.add(signedQuantity);
+    quoteDelta = quoteDelta.add(signedNotional);
+    minDelta = Decimal.min(minDelta, delta);
+    maxDelta = Decimal.max(maxDelta, delta);
+    minQuoteDelta = Decimal.min(minQuoteDelta, quoteDelta);
+    maxQuoteDelta = Decimal.max(maxQuoteDelta, quoteDelta);
+
+    const priceRow = price.div(rowPrice).floor().mul(rowPrice).toFixed();
+    const cell = cells.get(priceRow) ?? {
+      buy: new Decimal(0), sell: new Decimal(0),
+      buyNotional: new Decimal(0), sellNotional: new Decimal(0), trades: 0,
+    };
+    const side = trade.m ? 'sell' : 'buy';
+    cell[side] = cell[side].add(quantity);
+    cell[`${side}Notional`] = cell[`${side}Notional`].add(notional);
+    cell.trades++;
+    cells.set(priceRow, cell);
+  }
+
+  const expected = {open, high, low, close, volume, quoteVolume, delta, quoteDelta, minDelta, maxDelta, minQuoteDelta, maxQuoteDelta};
+  for (const [key, value] of Object.entries(expected)) {
+    assert.equal(exact(candle[key]), value.toFixed(), `${key} for executions ${first}–${last}`);
+  }
+  assert.equal(candle.openTimeMs, trades[0].T, `Opening execution time for ${first}–${last}`);
+  assert.equal(candle.closeTimeMs, trades.at(-1).T, `Closing execution time for ${first}–${last}`);
+  assert.equal(candle.cells.length, cells.size, `Price-row count for executions ${first}–${last}`);
+  for (const cell of candle.cells) {
+    const actual = cells.get(exact(cell.price));
+    assert.ok(actual, `Missing price row ${cell.price} in executions ${first}–${last}`);
+    for (const key of ['buy', 'sell', 'buyNotional', 'sellNotional', 'trades']) {
+      const value = typeof actual[key] === 'number' ? String(actual[key]) : actual[key].toFixed();
+      assert.equal(exact(cell[key]), value, `${key} at price row ${cell.price} for executions ${first}–${last}`);
+    }
+  }
+  checked.push({firstExecution: first, lastExecution: last, aggregateExecutions: trades.length});
+}
+
+const report = {
+  evidence: 'A recent 50-candle staging TRev window was reconciled independently against Binance USD-M public aggTrades; this is bounded real-source financial evidence, not full-history or cross-venue acceptance.',
+  clientSourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(),
+  platform: process.arch,
+  stagingWireVersion: staged.value.version,
+  source: frame.source,
+  aggregation: frame.aggregation,
+  rowPrice,
+  window: {fromMs: candles[0].openTimeMs, toMs: candles.at(-1).closeTimeMs, bars: candles.length},
+  exchangeExecutionRange: {first: firstExecution, last: lastExecution, records: rawTrades.length},
+  stagingResponseBytes: staged.bytes,
+  checks: ['contiguous exchange aggregate IDs', 'OHLC', 'base and quote volume', 'buy/sell delta and ordered extrema', 'price-row quantities and observed notionals', 'first and last execution times'],
+  checked,
+  limitations: 'This checks 50 recent Binance USD-M candles for one 12/8 tick preset and 0.1 quote-price rows. It does not prove all history, other presets or venues, or platform performance.',
+};
+await mkdir('artifacts/candle-aggregation-r1', {recursive: true});
+await writeFile('artifacts/candle-aggregation-r1/staging-independent-trev-reconciliation.json', `${JSON.stringify(report, null, 2)}\n`);
+console.log(JSON.stringify({status: 'verified', ...report, checked: `${checked.length} event candles`}));

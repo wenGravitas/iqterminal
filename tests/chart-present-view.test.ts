@@ -1,10 +1,11 @@
 import {test,expect} from 'vitest';
 import {OpenAlgoCandleChart} from '../src/chart/openalgo';
+import {CandleDomain} from '../src/aggregation/candle-domain';
 
 function harness(mode:'candle'|'footprint',width=800){
  const timeScale={width,spacing:7,offset:0,get barSpacing(){return this.spacing;},setBarSpacing(value:number){this.spacing=value;},setRightOffset(value:number){this.offset=value;}};
  const engine=Object.create(OpenAlgoCandleChart.prototype) as any;
- Object.assign(engine,{mode,chart:{timeScale,resetScale(){}},footprintIndexSeries:{},footprintTimes:[1]});
+ Object.assign(engine,{mode,candleDomain:new CandleDomain('time'),chart:{timeScale,resetScale(){}},footprintIndexSeries:{},footprintTimes:[1]});
  return{engine,timeScale};
 }
 

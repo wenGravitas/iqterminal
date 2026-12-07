@@ -21,7 +21,7 @@ test('absolute past and future whitespace survive sparse-to-dense history insert
 });
 function patchHarness(){
  const initial=Array.from({length:24},(_,i)=>base+i*hour),h=harness(initial),e=h.e;
- Object.assign(e,{disposed:false,mode:'footprint',visible:false,candleTimerInterval:hour,footprintTimes:[...initial],footprintBars:initial.map(time=>({time,cells:[]})),latestTime:initial.at(-1),footprintIndexSeries:{update:(bar:any)=>h.set([...e.footprintTimes,bar.time].sort((a:number,b:number)=>a-b))},enqueueFootprintRefresh:()=>{}});
+ Object.assign(e,{disposed:false,mode:'footprint',visible:false,candleTimerInterval:hour,drawingLifecycle:{refresh:()=>{}},footprintTimes:[...initial],footprintBars:initial.map(time=>({time,cells:[]})),latestTime:initial.at(-1),footprintIndexSeries:{update:(bar:any)=>h.set([...e.footprintTimes,bar.time].sort((a:number,b:number)=>a-b))},enqueueFootprintRefresh:()=>{}});
  return h;
 }
 test('a delayed distant current append cannot expand a saved historical viewport',()=>{

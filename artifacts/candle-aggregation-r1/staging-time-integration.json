@@ -1,0 +1,61 @@
+{
+  "evidence": "Local development client with real staging API; not a deployed release or full R1 benchmark",
+  "platform": "arm64",
+  "completedAt": "2026-12-06T19:37:11.050Z",
+  "nativeReadyMs": 4091,
+  "switchReadyMs": 978,
+  "historyReadyMs": 712,
+  "result": {
+    "fixture": false,
+    "selected": {
+      "version": 1,
+      "kind": "time",
+      "period": 20,
+      "unit": "minute"
+    },
+    "adapter": "5m",
+    "candles": 286,
+    "first": 1796242800000,
+    "last": 1796584800000,
+    "state": "live",
+    "sourceGroups": [
+      {
+        "key": "binance:perpetual:BTCUSDT:5m",
+        "connected": true,
+        "native": {
+          "historyReady": true,
+          "historyLoading": false,
+          "historyRetryAt": 0,
+          "lastCandleReceivedAt": 1796585830588,
+          "retainedStreamVersions": 1,
+          "viewportHistory": {
+            "requests": 1,
+            "receivedBars": 144,
+            "presentedBars": 0,
+            "applyMs": 0.7000000029802322,
+            "retainedOHLC": 0,
+            "views": 0,
+            "busy": 0,
+            "retainedTimes": 0
+          }
+        }
+      }
+    ],
+    "directSeries": 1,
+    "aggregation": {
+      "groups": 1,
+      "clients": 1,
+      "sources": [
+        {
+          "key": "binance:perpetual:BTCUSDT:agg:1:time:1200000ms",
+          "sourceBars": 1144,
+          "targetBars": 286,
+          "sourceUpdates": 1146,
+          "targetRecomputations": 288,
+          "evictions": 0
+        }
+      ]
+    }
+  },
+  "errors": []
+}

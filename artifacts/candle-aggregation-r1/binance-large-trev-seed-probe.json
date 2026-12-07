@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "evidence": "Read-only Binance USD-M aggregate-trade suffix with local deterministic TRev boundary probe; diagnostic only, not staging worker latency, historical completeness, candle financial reconciliation or browser acceptance",
+  "source": "binance:perpetual:BTCUSDT",
+  "endpoint": "/fapi/v1/aggTrades",
+  "aggregation": {
+    "kind": "trend-reversal",
+    "continuation": "400",
+    "reversal": "250",
+    "distanceUnit": "ticks",
+    "tickSize": "0.1",
+    "effectiveContinuation": "40",
+    "effectiveReversal": "25"
+  },
+  "sample": {
+    "count": 50000,
+    "firstAggregateId": "3606070804",
+    "lastAggregateId": "3606120803",
+    "fromMs": 1796632150582,
+    "toMs": 1796632629789,
+    "strictlyContiguous": true,
+    "sha256": "d206b1ce4236a4a979784dc533068e18914dd3033572a4d773fe04d1bf0cc08f"
+  },
+  "firstCertificateBySuffix": {
+    "10000": null,
+    "20000": null,
+    "30000": null,
+    "40000": null,
+    "50000": null
+  },
+  "network": {
+    "requests": 50,
+    "payloadBytes": 5726879,
+    "requestMs": {
+      "p50": 560.6133329999975,
+      "p95": 925.9524079999992,
+      "max": 958.0761950000015
+    }
+  },
+  "probeElapsedMs": 85340.337744
+}

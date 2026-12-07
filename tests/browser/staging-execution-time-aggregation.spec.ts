@@ -3,6 +3,8 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {selectChartInterval} from './interval-actions';
 import {selectTheme} from './footer-actions';
+import {nativeInstance} from '../../src/indicators/model';
+import {stagingClientEvidence} from './staging-evidence';
 
 test('real staging execution seconds reach candle and footprint panels and paginate',async({page})=>{
  test.skip(process.env.IQ_AGGREGATION_STAGING_ACCEPTANCE!=='1','Explicit real staging selection required');
@@ -24,7 +26,7 @@ test('real staging execution seconds reach candle and footprint panels and pagin
  const historyAt=Date.now();await page.evaluate(()=>(window as any).__stagingSecondsPanel.engine.setRange({from:-36,to:0}));
  await page.waitForFunction(first=>(window as any).__stagingSecondsPanel.candles[0].t<first,first,{timeout:60000});
  const historyReadyMs=Date.now()-historyAt;
- await page.evaluate(async()=>{const p=(window as any).__stagingSecondsPanel,{nativeInstance}=await import('../../src/indicators/model.ts'),footprint=nativeInstance('native.footprint',{rowPrice:25,units:'btc',view:p.selection.footprint});p.select({...p.selection,type:'footprint',rowPrice:25,indicators:[...p.selection.indicators.filter((i:any)=>i.definitionId!=='native.footprint'),footprint]});});
+ const footprint=nativeInstance('native.footprint',{rowPrice:25,units:'btc'});await page.evaluate(footprint=>{const p=(window as any).__stagingSecondsPanel;p.select({...p.selection,type:'footprint',rowPrice:25,indicators:[...p.selection.indicators.filter((i:any)=>i.definitionId!=='native.footprint'),footprint]});},footprint);
  await page.waitForFunction(()=>{const p=(window as any).__stagingSecondsPanel;return p.selection.type==='footprint'&&p.selection.aggregation?.unit==='second'&&p.footprintBars.length>100&&p.engine.displayMode==='footprint';},{},{timeout:60000});
  await panel.getByRole('button',{name:'Latest',exact:true}).click();
  await page.waitForFunction(()=>(window as any).__stagingSecondsPanel.engine.footprint.stats().length>0,{},{timeout:30000});
@@ -34,5 +36,5 @@ test('real staging execution seconds reach candle and footprint panels and pagin
  const result=await page.evaluate(()=>{const t=(window as any).__terminal,p=(window as any).__stagingSecondsPanel;return {fixture:t.feed.diagnostics.fixture,selected:p.selection.aggregation,display:p.selection.type,candles:p.candles.length,footprintBars:p.footprintBars.length,first:p.candles[0].t,last:p.candles.at(-1).t,status:p.status,displayMode:p.engine.displayMode,footprintStats:p.engine.footprint.stats().length,visibleTimeRange:p.engine.visibleTimeRange(),executionAggregation:t.feed.diagnostics.executionAggregation,userAgent:navigator.userAgent};});
  expect(result.fixture).toBe(false);expect(errors).toEqual([]);expect(responses.some(r=>r.status===200)).toBe(true);
  await mkdir('artifacts/candle-aggregation-r1',{recursive:true});await panel.screenshot({path:'artifacts/candle-aggregation-r1/staging-seconds-footprint.png'});
- await writeFile('artifacts/candle-aggregation-r1/staging-execution-seconds.json',JSON.stringify({evidence:'Local development client with deployed staging backend and genuine trades; no fixture or TRev performance claim',platform:process.arch,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),renderer:'canvas2d',nativeReadyMs,switchReadyMs,historyReadyMs,result,responses,errors},null,2));
+ await writeFile('artifacts/candle-aggregation-r1/staging-execution-seconds.json',JSON.stringify({evidence:stagingClientEvidence('Deployed staging data and genuine trades; no fixture, immutable frontend release or TRev performance claim'),clientServerUrl:process.env.IQ_STAGING_BROWSER_URL??null,platform:process.arch,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),renderer:'canvas2d',nativeReadyMs,switchReadyMs,historyReadyMs,result,responses,errors},null,2));
 });

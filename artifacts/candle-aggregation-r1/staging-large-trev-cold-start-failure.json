@@ -1,0 +1,535 @@
+{
+  "evidence": "Failed 120-second first-data gate for TR 400–250. The first browser selection was new, but server-cache coldness is unverified. Captured source and worker diagnostics; not acceptance.",
+  "clientSourceRevision": "dcc0839e7b9331a8b5ef9aa79e60fb449251ce96",
+  "platform": "arm64",
+  "aggregation": {
+    "version": 1,
+    "kind": "trend-reversal",
+    "continuation": "400",
+    "reversal": "250",
+    "distanceUnit": "ticks"
+  },
+  "snapshot": {
+    "fixture": false,
+    "selection": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "400",
+      "reversal": "250",
+      "distanceUnit": "ticks"
+    },
+    "status": {
+      "state": "loading",
+      "message": "Building execution candle history",
+      "lastUpdate": 0,
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 0
+      }
+    },
+    "candles": 0,
+    "footprintBars": 0,
+    "executionAggregation": {
+      "groups": 1,
+      "clients": 1,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 0,
+      "vwapGroups": 0,
+      "sizeGroups": 0,
+      "footprintGroups": 0,
+      "footprintCells": 0,
+      "requests": 99,
+      "bytes": 75339,
+      "snapshots": 0,
+      "patches": 0,
+      "candleUpdates": 0,
+      "refused": 0,
+      "cancelled": 0,
+      "validationMs": 55.29999998956919,
+      "maxValidationMs": 8.099999999627471,
+      "applyMs": 0,
+      "maxApplyMs": 0
+    }
+  },
+  "responseCount": 99,
+  "responseProgress": [
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 6512,
+      "bytes": 440,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 7931,
+      "bytes": 441,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 17070,
+      "bytes": 440,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 20458,
+      "bytes": 442,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 24919,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 26035,
+      "bytes": 441,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 29098,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 30040,
+      "bytes": 442,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 31000,
+      "bytes": 442,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 32356,
+      "bytes": 441,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 34682,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 35799,
+      "bytes": 441,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 39039,
+      "bytes": 442,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 40278,
+      "bytes": 442,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 42706,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 44889,
+      "bytes": 440,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 52984,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 55873,
+      "bytes": 440,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 65235,
+      "bytes": 440,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 66651,
+      "bytes": 441,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 69881,
+      "bytes": 442,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 71802,
+      "bytes": 442,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 75689,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 77128,
+      "bytes": 441,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 79034,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 81048,
+      "bytes": 442,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 84436,
+      "bytes": 440,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 85820,
+      "bytes": 441,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 104574,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 105622,
+      "bytes": 439,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 109061,
+      "bytes": 442,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 110063,
+      "bytes": 443,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 112310,
+      "bytes": 442,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 114831,
+      "bytes": 440,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 121000,
+      "bytes": 441,
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 122346,
+      "bytes": 442,
+      "frame": {
+        "kind": "pending",
+        "state": "building",
+        "candles": null,
+        "progress": {
+          "phase": "canonical-replay",
+          "records": 10000,
+          "pages": 5
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 125593,
+      "bytes": 441,
+      "frame": null
+    }
+  ],
+  "errors": []
+}

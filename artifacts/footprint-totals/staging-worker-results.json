@@ -4,16 +4,15 @@
       "/home/daz/.nvm/versions/node/v22.19.0/bin/node",
       "/home/daz/workarea/iqterminal/node_modules/@playwright/test/cli.js",
       "test",
-      "--config",
-      "playwright.footprint-staging.config.ts",
-      "tests/browser/footprint-totals-staging-worker.spec.ts"
+      "--config=playwright.footprint-staging.config.ts",
+      "tests/browser/staging-large-trev-cold-start.spec.ts"
     ],
     "configFile": "/home/daz/workarea/iqterminal/playwright.footprint-staging.config.ts",
     "rootDir": "/home/daz/workarea/iqterminal/tests/browser",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
-    "globalSetup": null,
+    "globalSetup": "/home/daz/workarea/iqterminal/scripts/test-browser-i3-setup.mjs",
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
@@ -58,7 +57,7 @@
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 30000,
         "use": {
-          "baseURL": "http://127.0.0.1:4176",
+          "baseURL": "http://127.0.0.1:4181",
           "storageState": {
             "cookies": [],
             "origins": []
@@ -71,6 +70,9 @@
           "launchOptions": {
             "executablePath": "/usr/bin/chromium",
             "args": [
+              "--class=IQTerminalPerf",
+              "--name=IQTerminalPerf",
+              "--ozone-platform=x11",
               "--no-sandbox",
               "--enable-webgl",
               "--use-angle=swiftshader",
@@ -106,26 +108,22 @@
     "updateSourceMethod": "patch",
     "version": "1.64.0",
     "workers": 1,
-    "webServer": {
-      "command": "VITE_DATA_MODE=staging VITE_DIAGNOSTICS=1 pnpm dev --host 127.0.0.1 --port 4176 --strictPort",
-      "url": "http://127.0.0.1:4176",
-      "reuseExistingServer": false
-    }
+    "webServer": null
   },
   "suites": [
     {
-      "title": "footprint-totals-staging-worker.spec.ts",
-      "file": "footprint-totals-staging-worker.spec.ts",
+      "title": "staging-large-trev-cold-start.spec.ts",
+      "file": "staging-large-trev-cold-start.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "staging worker history warms delta flips, accepts corrections, and streams a live preview",
-          "ok": true,
+          "title": "large TRev preset initializes from genuine staging executions and renders footprints",
+          "ok": false,
           "tags": [],
           "tests": [
             {
-              "timeout": 120000,
+              "timeout": 360000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -134,27 +132,255 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 22943,
-                  "errors": [],
+                  "status": "failed",
+                  "duration": 128689,
+                  "error": {
+                    "message": "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded.",
+                    "stack": "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded.\n    at /home/daz/workarea/iqterminal/tests/browser/staging-large-trev-cold-start.spec.ts:38:14",
+                    "location": {
+                      "file": "/home/daz/workarea/iqterminal/tests/browser/staging-large-trev-cold-start.spec.ts",
+                      "column": 14,
+                      "line": 38
+                    },
+                    "snippet": "  36 |  await selectChartInterval(panel,'TR 400–250');\n  37 |  try{\n> 38 |   await page.waitForFunction(()=>{\n     |              ^\n  39 |    const p=(window as any).__largeTrevPanel;\n  40 |    return p.selection.aggregation?.kind==='trend-reversal'&&p.selection.aggregation.continuation==='400'&&p.selection.aggregation.reversal==='250'&&p.candles.length>=5&&p.candles.every((c:any)=>c.aggregationOrderKey!==undefined);\n  41 |   },{},{timeout:120000});"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/daz/workarea/iqterminal/tests/browser/staging-large-trev-cold-start.spec.ts",
+                        "column": 14,
+                        "line": 38
+                      },
+                      "message": "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded.\n\n  36 |  await selectChartInterval(panel,'TR 400–250');\n  37 |  try{\n> 38 |   await page.waitForFunction(()=>{\n     |              ^\n  39 |    const p=(window as any).__largeTrevPanel;\n  40 |    return p.selection.aggregation?.kind==='trend-reversal'&&p.selection.aggregation.continuation==='400'&&p.selection.aggregation.reversal==='250'&&p.candles.length>=5&&p.candles.every((c:any)=>c.aggregationOrderKey!==undefined);\n  41 |   },{},{timeout:120000});\n    at /home/daz/workarea/iqterminal/tests/browser/staging-large-trev-cold-start.spec.ts:38:14"
+                    }
+                  ],
                   "stdout": [
                     {
-                      "text": "{\"kind\":\"worker-backed-staging-fixture-not-live-venue\",\"chartId\":\"chart-6e3b489c-6b41-471e-aeb8-984e339c5ffb\",\"nativeBootstrapCounts\":[{\"interval\":\"1m\",\"count\":1000},{\"interval\":\"5m\",\"count\":1000}],\"preparedChunks\":[{\"from\":1793370300000,\"to\":1793374200000,\"spanMs\":3900000},{\"from\":1793370300000,\"to\":1793374200000,\"spanMs\":3900000},{\"from\":1793355000000,\"to\":1793369400000,\"spanMs\":14400000},{\"from\":1793369400000,\"to\":1793370300000,\"spanMs\":900000},{\"from\":1793373000000,\"to\":1793374200000,\"spanMs\":1200000},{\"from\":1793357400000,\"to\":1793371800000,\"spanMs\":14400000},{\"from\":1793371800000,\"to\":1793373000000,\"spanMs\":1200000}],\"contextSpanMs\":19200000,\"currentTime\":1793374200,\"negativeTime\":1793373600,\"streamSubscriptions\":[{\"interval\":\"1m\",\"after\":0,\"footprint\":false,\"url\":\"ws://127.0.0.1:4176/market-data/v1/stream\"},{\"interval\":\"5m\",\"after\":0,\"footprint\":false,\"url\":\"ws://127.0.0.1:4176/market-data/v1/stream\"},{\"after\":100,\"footprint\":true,\"url\":\"ws://127.0.0.1:4176/market-data/v1/stream\"}],\"clientAcks\":[101],\"syntheticExecutions\":1,\"liveFlip\":{\"kind\":\"flip\",\"time\":1793374200,\"previousTime\":1793373900,\"direction\":\"positive\",\"previousDelta\":-40,\"currentDelta\":60,\"rawSwing\":100,\"lifecycle\":\"live\",\"strength\":0.4,\"strengthBand\":\"small\"},\"errors\":[]}\n"
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":6512,\"bytes\":440,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":7931,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":17070,\"bytes\":440,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":20458,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":22738,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":24919,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":26035,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":29098,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":30040,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":31000,\"bytes\":442,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":32356,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":34682,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":35799,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":39039,\"bytes\":442,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":40278,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":42706,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":44889,\"bytes\":440,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":52984,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":55873,\"bytes\":440,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":59568,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":65235,\"bytes\":440,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":66651,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":69881,\"bytes\":442,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":71802,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":75689,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":77128,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":79034,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":81048,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":84436,\"bytes\":440,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":85820,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":96896,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":104574,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":105622,\"bytes\":439,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":109061,\"bytes\":442,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":110063,\"bytes\":443,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":112310,\"bytes\":442,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":114831,\"bytes\":440,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":121000,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":122346,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":125593,\"bytes\":441,\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_FAILURE {\"evidence\":\"Failed 120-second first-data gate for TR 400–250. The first browser selection was new, but server-cache coldness is unverified. Captured source and worker diagnostics; not acceptance.\",\"clientSourceRevision\":\"dcc0839e7b9331a8b5ef9aa79e60fb449251ce96\",\"platform\":\"arm64\",\"aggregation\":{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"400\",\"reversal\":\"250\",\"distanceUnit\":\"ticks\"},\"snapshot\":{\"fixture\":false,\"selection\":{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"400\",\"reversal\":\"250\",\"distanceUnit\":\"ticks\"},\"status\":{\"state\":\"loading\",\"message\":\"Building execution candle history\",\"lastUpdate\":0,\"executionHistory\":{\"capacityLimited\":false,\"retainedBars\":0}},\"candles\":0,\"footprintBars\":0,\"executionAggregation\":{\"groups\":1,\"clients\":1,\"failedSubscriptions\":0,\"inactive\":0,\"bars\":0,\"vwapGroups\":0,\"sizeGroups\":0,\"footprintGroups\":0,\"footprintCells\":0,\"requests\":99,\"bytes\":75339,\"snapshots\":0,\"patches\":0,\"candleUpdates\":0,\"refused\":0,\"cancelled\":0,\"validationMs\":55.29999998956919,\"maxValidationMs\":8.099999999627471,\"applyMs\":0,\"maxApplyMs\":0}},\"responseCount\":99,\"responseProgress\":[{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":6512,\"bytes\":440,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":7931,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":17070,\"bytes\":440,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":20458,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":24919,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":26035,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":29098,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":30040,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":31000,\"bytes\":442,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":32356,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":34682,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":35799,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":39039,\"bytes\":442,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":40278,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":42706,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":44889,\"bytes\":440,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":52984,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":55873,\"bytes\":440,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":65235,\"bytes\":440,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":66651,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":69881,\"bytes\":442,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":71802,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":75689,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":77128,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":79034,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":81048,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":84436,\"bytes\":440,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":85820,\"bytes\":441,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":104574,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":105622,\"bytes\":439,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":109061,\"bytes\":442,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":110063,\"bytes\":443,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":112310,\"bytes\":442,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":114831,\"bytes\":440,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":121000,\"bytes\":441,\"frame\":null},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":122346,\"bytes\":442,\"frame\":{\"kind\":\"pending\",\"state\":\"building\",\"candles\":null,\"progress\":{\"phase\":\"canonical-replay\",\"records\":10000,\"pages\":5},\"error\":null}},{\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"elapsedMs\":125593,\"bytes\":441,\"frame\":null}],\"errors\":[]}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
                     }
                   ],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-30T15:31:07.415Z",
+                  "startTime": "2026-12-07T08:03:04.860Z",
                   "annotations": [],
-                  "attachments": []
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/daz/workarea/iqterminal/test-results/staging-large-trev-cold-st-24f9d-ions-and-renders-footprints/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/daz/workarea/iqterminal/tests/browser/staging-large-trev-cold-start.spec.ts",
+                    "column": 14,
+                    "line": 38
+                  }
                 }
               ],
-              "status": "expected"
+              "status": "unexpected"
             }
           ],
-          "id": "18a2463faf84c375b4d1-1457a8ccdbe3b93576af",
-          "file": "footprint-totals-staging-worker.spec.ts",
-          "line": 218,
+          "id": "47ec82ca331cae68eb72-bf9ee948060215e69aa9",
+          "file": "staging-large-trev-cold-start.spec.ts",
+          "line": 7,
           "column": 1
         }
       ]
@@ -162,11 +388,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-10-30T15:31:01.450Z",
-    "duration": 31706.508,
-    "expected": 1,
+    "startTime": "2026-12-07T08:03:02.780Z",
+    "duration": 132159.407,
+    "expected": 0,
     "skipped": 0,
-    "unexpected": 0,
+    "unexpected": 1,
     "flaky": 0
   }
 }

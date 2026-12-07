@@ -4,9 +4,10 @@ Status: **R1 remains incomplete.** The shared specification, selector and preset
 persistence, native-compatible custom time composition, execution-backed candles
 and footprints, stable event renderer domain, drawings, Totals, Trade Size and
 Daily VWAP adapters, and ordinal segment pagination are implemented. Both staging
-footprint workers run backend `5c88de9`; actual Binance BTC perpetual executions
-and a local ARM64 development client have bounded acceptance evidence below.
-This does not establish a deployed frontend release or full R1 acceptance.
+footprint workers currently run backend `fb351ff`; the newer server `dev`
+candidate is `a56cf75` and has not been deployed. Actual Binance BTC perpetual
+execution and local ARM64 development-client evidence is bounded below. This does
+not establish an immutable frontend release or full R1 acceptance.
 
 Outstanding work includes fast first-ever TRev initialization, the remaining
 indicator adapters, additional venue execution sources, synchronization and full
@@ -1280,3 +1281,66 @@ Earlier closed persisted prefixes should also remain pageable when a later
 canonical replay fails. Cross-venue benchmarks, full independent TRev financial
 verification, remaining indicator/history integration and final documentation
 still require their completion checks.
+
+## Current staging evidence and first-use boundary — 2026-12-07
+
+The shared `dev` checkout (`ba12d82`) was served by the local ARM64 Vite client
+at `127.0.0.1:5173` against the private staging API. This is development-client
+evidence, not an immutable frontend release. Remote staging was healthy and its
+materializer backlog was empty; the deployed footprint workers still ran
+`fb351ff`, before the latest local server `dev` commit `a56cf75`.
+
+A refreshed health check found every Compose container healthy, the API-reported
+Binance collector live, the materializer unpaused with an empty backlog, and the
+disk guard unpaused with 98 GB free. The two failed host units were
+`aide-check.service` and the unrelated Squawkdeck staging restore test. The
+existing Vite process serves this `dev` checkout; the root page and proxied
+history health routes both responded successfully. This verifies service and
+client readiness, not aggregation acceptance by itself.
+
+The focused frontend refresh passed 221 tests across 29 files, `pnpm typecheck`,
+`pnpm build` and `git diff --check`. Build still reports the known dynamic-import
+and large-chunk warnings.
+
+The live browser matrix passed 20-minute candle composition, history paging and
+live updates on Binance, Hyperliquid and Lighter. Switch times were 1.7s, 3.0s
+and 4.6s; historical page times were 0.7s, 0.8s and 0.9s respectively. Lighter
+returned 161 candles for its retained range and explicitly reported one
+incomplete forming candle. Its Footprint view showed one live session bar with
+`no backfill`; this does not establish historical coverage. The captured ARM64
+heap rose from 31 MB to 47 MB across this browser journey; this is one sample,
+not a bounded-memory or cross-venue performance qualification.
+
+On the same client, the genuine Binance 12/8 TRev browser gate passed: first
+data in 1.7s, source advancement in 3.2s, and 300 live footprint bars. The
+one-second execution test paged history and rendered 459 candles and 300
+footprint bars; interval switching took 13.1s and history paging 3.2s. A new
+custom Trade Size classification on the certified 12/8 TRev domain returned
+HTTP 200 throughout; the same owner also served a v6 Footprint response with
+HTTP 200 and populated a 300-bar live view. Its history remained explicitly
+capacity-limited, so this is not complete historical classification coverage.
+See the current `staging-aggregation-matrix.json`,
+`staging-certified-browser.json`, `staging-execution-seconds.json` and
+`staging-trade-size-classification.json` receipts. They record the client URL,
+checkout revision, source/worker diagnostics, response timings and limitations.
+
+The stored independent Binance reconciliation covers 50 closed 12/8 candles
+and 429 contiguous aggregate executions, matching OHLC, volume, quote volume,
+delta/extrema, price rows and execution times. A refresh attempt during this
+run could not connect to Binance's aggregate-trade endpoint; the prior bounded
+receipt remains the only independent raw-trade reconciliation evidence here.
+
+The separate first-use `TR 400–250` browser gate still fails at 120s against
+the deployed `fb351ff` worker: it retained zero candles and reported pending
+canonical replay. The capture says server-cache coldness was not established.
+The newer backend `dev` candidate `a56cf75` widens an unpinned search up to
+200,000 contiguous execution IDs with bounded serialized and compressed state;
+163 backend aggregation tests, typecheck and build pass. That candidate has not
+been deployed or measured against the staging source. Do not treat the bounded
+unit case as first-use latency acceptance.
+
+This increment does not close the other documented R1 gates: additional venue
+execution aggregation, remaining indicator/time adapters, historical/live
+replay equivalence across reconnect and gaps, or the cold/warm/pagination/
+switching/transfer/memory matrix across venues and chart modes. No broad
+performance or production-readiness claim follows from the samples above.

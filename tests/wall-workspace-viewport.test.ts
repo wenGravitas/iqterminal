@@ -9,7 +9,7 @@ test('current-only, unsupported and footprint charts retain their existing captu
 test('indicator visibility retains the active wall source; hiding the chart still releases it',()=>{
  const release=vi.fn(),update=vi.fn(),cancelTooltip=vi.fn();
  const instance={visible:false,settings:{...DEFAULT_ORDER_WALLS_SETTINGS,enabled:true}};
- const panel:any={selection:{venue:'binance',market:'perpetual'},visible:true,nativeIndicator:()=>instance,
+ const panel:any={selection:{venue:'binance',market:'perpetual',interval:'1m'},visible:true,nativeIndicator:()=>instance,candleIntervalMs:()=>60_000,
   orderWallsControls:{sync(){},setStatus(){}},heatmapControls:{showSharedTooltip(){}},
   positioningTooltip:{dataset:{tooltipKind:'order-walls'}},cancelIndicatorTooltip:cancelTooltip,
   engine:{setOrderWalls:vi.fn(),setOrderWallSnapshot:vi.fn()},releaseOrderWalls:release,

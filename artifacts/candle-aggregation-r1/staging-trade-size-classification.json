@@ -1,0 +1,531 @@
+{
+  "evidence": "Browser client served by http://127.0.0.1:5173; Deployed staging data and genuine Binance executions; new custom Trade Size classification on TRev, not an immutable frontend release, independent raw reconciliation or performance acceptance",
+  "clientServerUrl": "http://127.0.0.1:5173",
+  "clientSourceRevision": "ba12d82f06ea963a1548fb21ebbe1e5efaac6573",
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "elapsedMs": 47098,
+  "boundaries": [
+    "17",
+    "31",
+    "59",
+    "107",
+    "211",
+    "419"
+  ],
+  "result": {
+    "fixture": false,
+    "aggregation": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "candleCount": 559,
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796645882314,
+      "message": "Preparing execution candles · 10,453 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 559
+      }
+    },
+    "tradeSize": {
+      "paneIndex": 1,
+      "settings": {
+        "mode": "count",
+        "classification": "custom",
+        "boundaries": [
+          "17",
+          "31",
+          "59",
+          "107",
+          "211",
+          "419"
+        ],
+        "minimum": 0,
+        "minimumCount": 0,
+        "groups": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "buyColor": "",
+        "sellColor": "",
+        "backgroundColor": "",
+        "borderColor": "",
+        "opacity": 0.9,
+        "sensitivity": 1,
+        "shading": true,
+        "normalization": "column",
+        "fixedMaximum": 1000000,
+        "showValues": true,
+        "fontSize": 10,
+        "compact": true,
+        "textColor": "",
+        "autoContrast": true
+      },
+      "model": {
+        "minutes": 0,
+        "cachedCandles": 512,
+        "aggregation": {
+          "version": 1,
+          "kind": "trend-reversal",
+          "continuation": "12",
+          "reversal": "8",
+          "distanceUnit": "ticks"
+        },
+        "domain": "[\"execution-aggregation:4\",\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"binance:perpetual:BTCUSDT\",\"agg:1:trev:ticks:12:8\",\"0.1\",1795955327766]",
+        "derivedCandles": 0,
+        "revision": 9,
+        "info": {
+          "instrument": {
+            "venue": "binance",
+            "product": "perpetual",
+            "native": "BTCUSDT",
+            "settlement": "USDT",
+            "id": "binance:perpetual:BTCUSDT:USDT",
+            "base": "BTC",
+            "quote": "USDT",
+            "name": "BTCUSDT",
+            "status": "active",
+            "sector": "Crypto",
+            "quantityUnit": "base"
+          },
+          "boundaries": [
+            "17",
+            "31",
+            "59",
+            "107",
+            "211",
+            "419"
+          ],
+          "state": "live",
+          "message": "Preparing execution candles · 10,458 trades processed",
+          "semantics": "published-usdm-100ms-aggregate-trade",
+          "coverage": {
+            "from": 1796645713557,
+            "to": 1796645883121,
+            "gaps": [],
+            "kind": "recorded"
+          },
+          "loadingPages": 1,
+          "loadedPages": 11
+        }
+      },
+      "render": {
+        "draws": 44,
+        "lastMs": 0.6999999992549419,
+        "maxMs": 12.899999998509884,
+        "paintedCells": 43,
+        "labels": 0,
+        "suppressedLabels": 43,
+        "columns": 12,
+        "samples": [
+          0.8000000007450581,
+          6,
+          12.199999999254942,
+          9.699999999254942,
+          3.300000000745058,
+          1.1000000014901161,
+          1.1000000014901161,
+          1,
+          1.199999999254942,
+          1.2999999970197678,
+          0.6999999992549419,
+          1,
+          1,
+          3.7999999970197678,
+          1.5,
+          12.899999998509884,
+          3.800000000745058,
+          3,
+          2.899999998509884,
+          2.699999999254942,
+          2.699999999254942,
+          0.10000000149011612,
+          3.699999999254942,
+          2.300000000745058,
+          1.5,
+          4.800000000745058,
+          4.099999997764826,
+          3.399999998509884,
+          3.2000000029802322,
+          2.399999998509884,
+          2.5,
+          5.199999999254942,
+          2.100000001490116,
+          1.699999999254942,
+          3.800000000745058,
+          1.5,
+          2.099999997764826,
+          1.8999999985098839,
+          1.800000000745058,
+          1.7000000029802322,
+          1.6000000014901161,
+          2.5,
+          5.700000002980232,
+          0.6999999992549419
+        ]
+      },
+      "geometry": {
+        "width": 1436,
+        "height": 212.5,
+        "rowHeight": 26.642857142857142,
+        "groups": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "columns": [
+          {
+            "time": 3606738331000,
+            "x": 92,
+            "width": 6.588235294111655
+          },
+          {
+            "time": 3606738348000,
+            "x": 204,
+            "width": 5.894736842108614
+          },
+          {
+            "time": 3606738367000,
+            "x": 316,
+            "width": 11.200000000002547
+          },
+          {
+            "time": 3606738377000,
+            "x": 428,
+            "width": 14
+          },
+          {
+            "time": 3606738385000,
+            "x": 540,
+            "width": 12.444444444441615
+          },
+          {
+            "time": 3606738394000,
+            "x": 652,
+            "width": 4.307692307693287
+          },
+          {
+            "time": 3606738420000,
+            "x": 764,
+            "width": 15.999999999996362
+          },
+          {
+            "time": 3606738427000,
+            "x": 876,
+            "width": 9.333333333337578
+          },
+          {
+            "time": 3606738439000,
+            "x": 988,
+            "width": 7.999999999998181
+          },
+          {
+            "time": 3606738453000,
+            "x": 1100,
+            "width": 15.999999999996362
+          },
+          {
+            "time": 3606738460000,
+            "x": 1212,
+            "width": 10.181818181821654
+          },
+          {
+            "time": 3606738471000,
+            "x": 1324,
+            "width": 12.444444444441615
+          }
+        ],
+        "axisWidth": 80,
+        "axisOffset": 1436
+      },
+      "hostTimes": [
+        3606738281000,
+        3606738312000,
+        3606738315000,
+        3606738323000,
+        3606738331000,
+        3606738348000,
+        3606738367000,
+        3606738377000,
+        3606738385000,
+        3606738394000,
+        3606738420000,
+        3606738427000,
+        3606738439000,
+        3606738453000,
+        3606738460000,
+        3606738471000
+      ]
+    },
+    "sizeObservations": 512,
+    "sizeState": "live",
+    "sizeMessage": "Preparing execution candles · 10,458 trades processed",
+    "display": "footprint",
+    "footprintBars": 300,
+    "footprintStatus": {
+      "tickSize": 0.1,
+      "rowSize": 1,
+      "collectionStartedAt": 1795955327766,
+      "firstTradeAt": 1796645770271,
+      "lastTradeAt": 1796645877838,
+      "eventTime": null,
+      "outages": 0,
+      "capacityDrops": 0,
+      "unknownSideRecords": 0,
+      "unknownSideVolume": 0,
+      "lateRecords": 0,
+      "retentionStart": 1796645770.271,
+      "coverage": "gapped",
+      "history": {
+        "ready": false,
+        "validated": true,
+        "views": 1,
+        "capacityLimited": true
+      },
+      "state": "live",
+      "lastUpdate": 1796645877838,
+      "message": "Preparing execution candles · 9,852 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 300
+      }
+    },
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645868800&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419",
+      "elapsedMs": 14892
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645870322&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605989343&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=34b02ee79e37436ee0e353aa0a88563890837f25a3ef6a921769bb44312f6801&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=98",
+      "elapsedMs": 16412
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645871838&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605989343&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=34b02ee79e37436ee0e353aa0a88563890837f25a3ef6a921769bb44312f6801&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=98",
+      "elapsedMs": 17603
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645873035&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605989343&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=34b02ee79e37436ee0e353aa0a88563890837f25a3ef6a921769bb44312f6801&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=98",
+      "elapsedMs": 18957
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645874383&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605989343&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=34b02ee79e37436ee0e353aa0a88563890837f25a3ef6a921769bb44312f6801&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=98",
+      "elapsedMs": 20219
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645875644&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605989343&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=34b02ee79e37436ee0e353aa0a88563890837f25a3ef6a921769bb44312f6801&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=98",
+      "elapsedMs": 21624
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645877052&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605989343&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=34b02ee79e37436ee0e353aa0a88563890837f25a3ef6a921769bb44312f6801&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=98",
+      "elapsedMs": 23090
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645879019&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606737979&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=99",
+      "elapsedMs": 25724
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645881158&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738248&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=100",
+      "elapsedMs": 27910
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645883338&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738248&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=101",
+      "elapsedMs": 28900
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645884320&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738248&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=101",
+      "elapsedMs": 31459
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645886890&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738303&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=102",
+      "elapsedMs": 33057
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645888471&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738303&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=103",
+      "elapsedMs": 34151
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645889588&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738411&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=104",
+      "elapsedMs": 36613
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645892043&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738411&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=104",
+      "elapsedMs": 39163
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645894589&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738411&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=105",
+      "elapsedMs": 40182
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645895606&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738411&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=105",
+      "elapsedMs": 42561
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645898008&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738481&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=106",
+      "elapsedMs": 43584
+    },
+    {
+      "status": 200,
+      "detail": "trade-size",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=trade-size&from=1796644963798&to=1796645899015&wireVersion=6&tradeSizeBoundaries=17%2C31%2C59%2C107%2C211%2C419&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3606738481&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=65b5974a662556274532090a25b8a2ae5d55068f4c5a72a2f94c5673b239fa10&afterIncarnation=957f089ffdb0f7e52863aec34a4dbd3c2b47056758a4700d46cad9c698a4ffca&afterRevision=106",
+      "elapsedMs": 46810
+    }
+  ],
+  "footprintResponses": [
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&detail=footprint&from=1796644963798&to=1796645868800&wireVersion=6",
+      "elapsedMs": 26242
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645881707&wireVersion=6",
+      "elapsedMs": 28564
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645883993&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 29563
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645884990&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 33055
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645888464&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 34135
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645889556&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 36374
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645891802&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 37192
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645892617&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 39857
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645895281&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 40693
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645896117&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 42592
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "query": "market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=1&detail=footprint&from=1796644976706&to=1796645898016&wireVersion=6&afterEpoch=54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730&afterAnchor=1795955327766&afterCursor=3605988841&afterPrefixRevision=%5B%22prefix%3A1%22%2C%22pending%22%2C%22pending%22%2C%22pending%22%2Cnull%2Cnull%2Cnull%5D&afterScope=origin&afterOrigin=e2d6d710e5d452b43e822db3ad24064ff3b87a853971433c599f3a98eae8b0fc&afterIncarnation=a528f7b8cd7d6facd42869f6aa31f69738dac7c93d92a8aab34febdc91223cb8&afterRevision=58",
+      "elapsedMs": 46043
+    }
+  ],
+  "directFootprint": {
+    "status": 200,
+    "wireVersion": null,
+    "version": 6,
+    "error": null,
+    "bytes": 1053639
+  },
+  "errors": []
+}

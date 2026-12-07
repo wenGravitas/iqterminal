@@ -1,0 +1,287 @@
+{
+  "evidence": "A recent 50-candle staging TRev window was reconciled independently against Binance USD-M public aggTrades; this is bounded real-source financial evidence, not full-history or cross-venue acceptance.",
+  "clientSourceRevision": "dcc0839e7b9331a8b5ef9aa79e60fb449251ce96",
+  "platform": "arm64",
+  "stagingWireVersion": 6,
+  "source": "binance:perpetual:BTCUSDT",
+  "aggregation": {
+    "version": 1,
+    "kind": "trend-reversal",
+    "continuation": "12",
+    "reversal": "8",
+    "distanceUnit": "ticks"
+  },
+  "rowPrice": "0.1",
+  "window": {
+    "fromMs": 1796628781214,
+    "toMs": 1796628793596,
+    "bars": 50
+  },
+  "exchangeExecutionRange": {
+    "first": 3605942381,
+    "last": 3605942809,
+    "records": 429
+  },
+  "stagingResponseBytes": 1012387,
+  "checks": [
+    "contiguous exchange aggregate IDs",
+    "OHLC",
+    "base and quote volume",
+    "buy/sell delta and ordered extrema",
+    "price-row quantities and observed notionals",
+    "first and last execution times"
+  ],
+  "checked": [
+    {
+      "firstExecution": 3605942381,
+      "lastExecution": 3605942387,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 3605942388,
+      "lastExecution": 3605942397,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942398,
+      "lastExecution": 3605942404,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 3605942405,
+      "lastExecution": 3605942410,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 3605942411,
+      "lastExecution": 3605942420,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942421,
+      "lastExecution": 3605942428,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 3605942429,
+      "lastExecution": 3605942437,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 3605942438,
+      "lastExecution": 3605942448,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 3605942449,
+      "lastExecution": 3605942453,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 3605942454,
+      "lastExecution": 3605942458,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 3605942459,
+      "lastExecution": 3605942465,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 3605942466,
+      "lastExecution": 3605942470,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 3605942471,
+      "lastExecution": 3605942475,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 3605942476,
+      "lastExecution": 3605942485,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942486,
+      "lastExecution": 3605942498,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 3605942499,
+      "lastExecution": 3605942503,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 3605942504,
+      "lastExecution": 3605942513,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942514,
+      "lastExecution": 3605942535,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 3605942536,
+      "lastExecution": 3605942548,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 3605942549,
+      "lastExecution": 3605942554,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 3605942555,
+      "lastExecution": 3605942566,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 3605942567,
+      "lastExecution": 3605942576,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942577,
+      "lastExecution": 3605942584,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 3605942585,
+      "lastExecution": 3605942594,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942595,
+      "lastExecution": 3605942604,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942605,
+      "lastExecution": 3605942613,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 3605942614,
+      "lastExecution": 3605942628,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 3605942629,
+      "lastExecution": 3605942633,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 3605942634,
+      "lastExecution": 3605942642,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 3605942643,
+      "lastExecution": 3605942645,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 3605942646,
+      "lastExecution": 3605942661,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 3605942662,
+      "lastExecution": 3605942669,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 3605942670,
+      "lastExecution": 3605942674,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 3605942675,
+      "lastExecution": 3605942678,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 3605942679,
+      "lastExecution": 3605942687,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 3605942688,
+      "lastExecution": 3605942697,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942698,
+      "lastExecution": 3605942707,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 3605942708,
+      "lastExecution": 3605942716,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 3605942717,
+      "lastExecution": 3605942728,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 3605942729,
+      "lastExecution": 3605942739,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 3605942740,
+      "lastExecution": 3605942741,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 3605942742,
+      "lastExecution": 3605942746,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 3605942747,
+      "lastExecution": 3605942752,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 3605942753,
+      "lastExecution": 3605942758,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 3605942759,
+      "lastExecution": 3605942762,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 3605942763,
+      "lastExecution": 3605942768,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 3605942769,
+      "lastExecution": 3605942774,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 3605942775,
+      "lastExecution": 3605942780,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 3605942781,
+      "lastExecution": 3605942786,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 3605942787,
+      "lastExecution": 3605942809,
+      "aggregateExecutions": 23
+    }
+  ],
+  "limitations": "This checks 50 recent Binance USD-M candles for one 12/8 tick preset and 0.1 quote-price rows. It does not prove all history, other presets or venues, or platform performance."
+}

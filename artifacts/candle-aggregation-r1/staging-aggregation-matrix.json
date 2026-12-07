@@ -1,0 +1,601 @@
+{
+  "evidence": "Browser client served by http://127.0.0.1:5173; Real staging API and public venue data; not an immutable frontend release, cold server-cache trial, cross-venue TRev or full financial benchmark",
+  "clientServerUrl": "http://127.0.0.1:5173",
+  "clientSourceRevision": "ba12d82f06ea963a1548fb21ebbe1e5efaac6573",
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "nativeReadyMs": 17991,
+  "readiness": [
+    {
+      "venue": "binance",
+      "market": "perpetual",
+      "nativeInterval": "1m",
+      "candles": 1001,
+      "status": "live"
+    },
+    {
+      "venue": "hyperliquid",
+      "market": "perpetual",
+      "nativeInterval": "1m",
+      "candles": 1000,
+      "status": "live"
+    }
+  ],
+  "cases": [
+    {
+      "venue": "binance",
+      "kind": "native-candle-composition",
+      "switchReadyMs": 1706,
+      "historyReadyMs": 674,
+      "liveUpdateMs": 40,
+      "loaded": {
+        "first": 1796302800000,
+        "last": 1796644800000,
+        "candles": 286,
+        "interval": {
+          "version": 1,
+          "kind": "time",
+          "period": 20,
+          "unit": "minute"
+        },
+        "status": "live",
+        "renderer": "candle",
+        "source": "binance"
+      }
+    },
+    {
+      "venue": "hyperliquid",
+      "kind": "native-candle-composition",
+      "switchReadyMs": 2979,
+      "historyReadyMs": 833,
+      "liveUpdateMs": 25,
+      "loaded": {
+        "first": 1796302800000,
+        "last": 1796644800000,
+        "candles": 286,
+        "interval": {
+          "version": 1,
+          "kind": "time",
+          "period": 20,
+          "unit": "minute"
+        },
+        "status": "live",
+        "renderer": "candle",
+        "source": "hyperliquid"
+      }
+    },
+    {
+      "venue": "lighter",
+      "kind": "native-candle-composition",
+      "switchReadyMs": 4607,
+      "historyReadyMs": 887,
+      "liveUpdateMs": 27,
+      "loaded": {
+        "first": 1796452800000,
+        "last": 1796644800000,
+        "candles": 161,
+        "interval": {
+          "version": 1,
+          "kind": "time",
+          "period": 20,
+          "unit": "minute"
+        },
+        "status": "live",
+        "statusMessage": "Aggregated candles · Lighter · BTC · Perp · Native candles · polled every 5s",
+        "renderer": "candle",
+        "source": "lighter"
+      }
+    }
+  ],
+  "lighterDiscovery": {
+    "listingId": "lighter:perpetual:1:USDC"
+  },
+  "network": {
+    "transfers": [
+      {
+        "path": "/market-data/v1/alerts/session",
+        "status": 502,
+        "requestBytes": 526,
+        "responseBytes": 185,
+        "contentLength": 0,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v2/history/aggregation/capabilities",
+        "status": 200,
+        "requestBytes": 481,
+        "responseBytes": 693,
+        "contentLength": 276,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/level-watches",
+        "status": 200,
+        "requestBytes": 462,
+        "responseBytes": 3281,
+        "contentLength": 2863,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "status": 200,
+        "requestBytes": 463,
+        "responseBytes": 35422,
+        "contentLength": 34852,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/alerts/session",
+        "status": 502,
+        "requestBytes": 526,
+        "responseBytes": 185,
+        "contentLength": 0,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/alerts/session",
+        "status": 502,
+        "requestBytes": 526,
+        "responseBytes": 185,
+        "contentLength": 0,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/binancePerp/fapi/v1/exchangeInfo",
+        "status": 200,
+        "requestBytes": 496,
+        "responseBytes": 97346,
+        "contentLength": 97027,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/bybit/v5/market/instruments-info",
+        "status": 200,
+        "requestBytes": 496,
+        "responseBytes": 25330,
+        "contentLength": 25009,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 583,
+        "responseBytes": 32634,
+        "contentLength": 32261,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 583,
+        "responseBytes": 32634,
+        "contentLength": 32261,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/bybit/v5/market/instruments-info",
+        "status": 200,
+        "requestBytes": 496,
+        "responseBytes": 79168,
+        "contentLength": 78847,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/lighter/api/v1/orderBooks",
+        "status": 200,
+        "requestBytes": 489,
+        "responseBytes": 15216,
+        "contentLength": 14895,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/coinbase/products",
+        "status": 200,
+        "requestBytes": 481,
+        "responseBytes": 21902,
+        "contentLength": 21581,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/bybit/v5/market/instruments-info",
+        "status": 200,
+        "requestBytes": 496,
+        "responseBytes": 2500,
+        "contentLength": 2180,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 579,
+        "responseBytes": 2572,
+        "contentLength": 2198,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/alerts/session",
+        "status": 502,
+        "requestBytes": 526,
+        "responseBytes": 185,
+        "contentLength": 0,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/binanceSpot/api/v3/exchangeInfo",
+        "status": 200,
+        "requestBytes": 495,
+        "responseBytes": 302706,
+        "contentLength": 302384,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 583,
+        "responseBytes": 5877,
+        "contentLength": 5505,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 677,
+        "responseBytes": 30945,
+        "contentLength": 30572,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 591,
+        "responseBytes": 3792,
+        "contentLength": 3422,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 591,
+        "responseBytes": 1136,
+        "contentLength": 767,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 677,
+        "responseBytes": 879,
+        "contentLength": 543,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 592,
+        "responseBytes": 3927,
+        "contentLength": 3590,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 592,
+        "responseBytes": 929,
+        "contentLength": 560,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "status": 200,
+        "requestBytes": 463,
+        "responseBytes": 37282,
+        "contentLength": 36712,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "status": 200,
+        "requestBytes": 522,
+        "responseBytes": 37413,
+        "contentLength": 36784,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 590,
+        "responseBytes": 1201,
+        "contentLength": 832,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 592,
+        "responseBytes": 689,
+        "contentLength": 353,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 592,
+        "responseBytes": 3814,
+        "contentLength": 3477,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 677,
+        "responseBytes": 33930,
+        "contentLength": 33557,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/alerts/session",
+        "status": 502,
+        "requestBytes": 526,
+        "responseBytes": 185,
+        "contentLength": 0,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 592,
+        "responseBytes": 1501,
+        "contentLength": 1131,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 677,
+        "responseBytes": 889,
+        "contentLength": 553,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 592,
+        "responseBytes": 980,
+        "contentLength": 611,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 677,
+        "responseBytes": 5248,
+        "contentLength": 4878,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/hyperliquid/info",
+        "status": 200,
+        "requestBytes": 590,
+        "responseBytes": 1291,
+        "contentLength": 922,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/lighter/api/v1/candles",
+        "status": 200,
+        "requestBytes": 486,
+        "responseBytes": 22368,
+        "contentLength": 22047,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/lighter/api/v1/candles",
+        "status": 200,
+        "requestBytes": 486,
+        "responseBytes": 22366,
+        "contentLength": 22045,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/lighter/api/v1/candles",
+        "status": 200,
+        "requestBytes": 486,
+        "responseBytes": 22361,
+        "contentLength": 22040,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/lighter/api/v1/candles",
+        "status": 200,
+        "requestBytes": 486,
+        "responseBytes": 22358,
+        "contentLength": 22039,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/lighter/api/v1/candles",
+        "status": 200,
+        "requestBytes": 486,
+        "responseBytes": 21878,
+        "contentLength": 21559,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v2/history/aggregation/capabilities",
+        "status": 200,
+        "requestBytes": 481,
+        "responseBytes": 694,
+        "contentLength": 277,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/alerts/session",
+        "status": 502,
+        "requestBytes": 526,
+        "responseBytes": 185,
+        "contentLength": 0,
+        "contentEncoding": null
+      },
+      {
+        "path": "/market-data/v1/public-markets/lighter/api/v1/candles",
+        "status": 200,
+        "requestBytes": 486,
+        "responseBytes": 22358,
+        "contentLength": 22039,
+        "contentEncoding": "gzip"
+      },
+      {
+        "path": "/market-data/v1/public-markets/lighter/api/v1/candles",
+        "status": 200,
+        "requestBytes": 486,
+        "responseBytes": 22360,
+        "contentLength": 22039,
+        "contentEncoding": "gzip"
+      }
+    ],
+    "totalRequestBytes": 24506,
+    "totalResponseBytes": 980980
+  },
+  "memory": {
+    "initial": {
+      "Nodes": 2998,
+      "LayoutCount": 122,
+      "TaskDuration": 10.228242,
+      "JSHeapUsedSize": 31068992,
+      "JSHeapTotalSize": 43483136
+    },
+    "final": {
+      "Nodes": 5465,
+      "LayoutCount": 358,
+      "TaskDuration": 21.036513,
+      "JSHeapUsedSize": 46567424,
+      "JSHeapTotalSize": 76939264
+    }
+  },
+  "result": {
+    "fixture": false,
+    "aggregation": {
+      "groups": 1,
+      "clients": 1,
+      "sources": [
+        {
+          "key": "binance:perpetual:BTCUSDT:agg:1:time:1200000ms",
+          "sourceBars": 1144,
+          "targetBars": 286,
+          "sourceUpdates": 1216,
+          "targetRecomputations": 360,
+          "evictions": 0
+        }
+      ]
+    },
+    "executionAggregation": {
+      "groups": 0,
+      "clients": 0,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 0,
+      "vwapGroups": 0,
+      "sizeGroups": 0,
+      "footprintGroups": 0,
+      "footprintCells": 0,
+      "requests": 0,
+      "bytes": 0,
+      "snapshots": 0,
+      "patches": 0,
+      "candleUpdates": 0,
+      "refused": 0,
+      "cancelled": 0,
+      "validationMs": 0,
+      "maxValidationMs": 0,
+      "applyMs": 0,
+      "maxApplyMs": 0
+    },
+    "nativeFootprint": {
+      "groups": 1,
+      "consumers": 1,
+      "entries": [
+        {
+          "key": "lighter:perpetual:1:USDC:1:footprint:5m:p25",
+          "bars": 1,
+          "cells": 1,
+          "pending": 0,
+          "recent": 11,
+          "inFlight": false
+        }
+      ]
+    },
+    "panels": [
+      {
+        "venue": "binance",
+        "market": "perpetual",
+        "interval": "5m",
+        "aggregation": {
+          "version": 1,
+          "kind": "time",
+          "period": 20,
+          "unit": "minute"
+        },
+        "type": "candle",
+        "candles": 286,
+        "footprintBars": 0,
+        "footprintStatus": {
+          "state": "loading",
+          "message": "Waiting for Binance USD-M aggTrade observations",
+          "lastUpdate": 0,
+          "tickSize": null,
+          "rowSize": null,
+          "collectionStartedAt": null,
+          "firstTradeAt": null,
+          "lastTradeAt": null,
+          "eventTime": null,
+          "outages": 0,
+          "lateRecords": 0,
+          "capacityDrops": 0,
+          "unknownSideRecords": 0,
+          "unknownSideVolume": 0,
+          "coverage": "waiting",
+          "retentionStart": null
+        },
+        "status": "live",
+        "statusMessage": "Aggregated candles · Staging · Binance native candle stream",
+        "statusLastUpdate": 1796645849036
+      },
+      {
+        "venue": "lighter",
+        "market": "perpetual",
+        "interval": "5m",
+        "aggregation": {
+          "version": 1,
+          "kind": "time",
+          "period": 5,
+          "unit": "minute"
+        },
+        "type": "footprint",
+        "candles": 500,
+        "footprintBars": 1,
+        "footprintStatus": {
+          "state": "live",
+          "lastUpdate": 1796645848990,
+          "message": "Lighter · BTC · Perp · live session prints only · no backfill · ordinary session trades only; no backfill",
+          "tickSize": 0.1,
+          "rowSize": 25,
+          "collectionStartedAt": 1796645845430,
+          "firstTradeAt": 1796645848316,
+          "lastTradeAt": 1796645848747,
+          "eventTime": 1796645848747,
+          "outages": 1,
+          "capacityDrops": 0,
+          "lateRecords": 0,
+          "unknownSideRecords": 0,
+          "unknownSideVolume": 0,
+          "retentionStart": 1796645700,
+          "coverage": "gapped"
+        },
+        "status": "stale",
+        "statusMessage": "Direct venue · Lighter · BTC · Perp · History loaded · waiting for live update",
+        "statusLastUpdate": 0
+      }
+    ]
+  },
+  "errors": []
+}
