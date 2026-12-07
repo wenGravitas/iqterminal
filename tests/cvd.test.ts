@@ -21,6 +21,13 @@ it('keeps exact known-zero intervals complete and uses the declared chart grid',
  plot.update({source,points:[{time:end,period:day,base:0,quote:0,baseText:'0',quoteText:'0',observed:false,available:true,partial:false,reset:true}],snapshot:true,removeBefore:day,coverage:{from:day,to:end,gaps:[]},status:'live',message:'Recorded history',asOf:end,stepMs:5*M});
  plot.derive(settings,'btc');expect(plot.value(source)).toMatchObject({value:0,partial:false});expect(plot.lines.get(source)!.stepMs).toBe(5*M);const output=plot.projectNumericOutputs(settings,[{t:day,o:1,h:1,l:1,c:1,v:1,revision:1,closed:true}],5*M,end);expect(output.find(p=>p.plotKey==='cvdTotalBtc')).toMatchObject({values:[0],quality:'complete'});
 });
+it('samples CVD at actual custom-time bucket ends without mistaking the carrier interval for a gap',()=>{
+ const plot=new CvdPlotModel(),settings=cvdSettings({sources:[source],anchor:'continuous',origin:day}),step=20*M;
+ plot.update({source,points:[1,2].map(i=>({time:day+i*step,period:day,base:10*i,quote:100*i,baseText:String(10*i),quoteText:String(100*i),observed:true,available:true,partial:false,reset:false})),snapshot:true,removeBefore:day,coverage:{from:day,to:day+2*step,gaps:[]},status:'live',message:'',asOf:day+2*step,stepMs:step});
+ const candles=[0,1].map(i=>({t:day+i*step,o:1,h:1,l:1,c:1,v:1,revision:1,closed:true,aggregationEndMs:day+(i+1)*step}));
+ const output=plot.projectNumericOutputs(settings,candles,5*M,day+2*step,candles.map(c=>c.aggregationEndMs)).find(p=>p.plotKey==='cvdTotalBtc');
+ expect(output).toMatchObject({values:[10,20],quality:'complete',available:true});expect(output!.resets).toEqual([]);
+});
 describe('executed flow CVD',()=>{
  it('formats compact values without erasing tiny positives or awkward suffix boundaries',()=>{
    expect([999999,999.9,1e-9,-1000000,0].map(compactCvd)).toEqual(['+1M','+1K','+1e-9','−1M','0']);

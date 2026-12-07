@@ -20,6 +20,20 @@ describe('native candle-aligned output projection', () => {
     bars.at(-1)!.c+=1;data.setHostCandles(bars);data.setHostVisible(false);expect(feed.setCvdViewport).toHaveBeenCalledTimes(count);
     data.configure({}, {...series,interval:'5m'});expect(feed.setCvdViewport).toHaveBeenCalledTimes(count);data.setHostCandles(bars.map((c,i)=>({...c,t:base+i*300000})));expect(feed.setCvdViewport).toHaveBeenCalledTimes(count+1);expect(feed.subscribeCvd).toHaveBeenCalledOnce();data.dispose();
   });
+  it('uses custom candle ends and a compatible bounded CVD history grid without resubscribing',()=>{
+    const step=20*60_000,start=Math.floor(base/step)*step,selected:Series={...series,interval:'5m',aggregation:{version:1,kind:'time',period:20,unit:'minute'}};
+    const feed={tieredCvdEnabled:()=>true,setCvdViewport:vi.fn(),subscribeCvd:vi.fn(()=>vi.fn())} as any,registry=new ChartNumericOutputRegistry('custom-cvd'),data=new CvdDataController('custom-cvd','cvd',feed,registry,{},selected,()=>start+step);
+    const bars=[0,1].map(index=>({t:start+index*step,o:1,h:1,l:1,c:1,v:1,revision:1,closed:true,aggregationEndMs:start+(index+1)*step}));
+    data.setHostCandles(bars);data.setDataDemand(true);
+    expect(feed.setCvdViewport).toHaveBeenLastCalledWith('cvd:custom-cvd:cvd',{from:start,to:start+2*step,stepMs:step});
+    const sevenMinute:Series={...selected,aggregation:{version:1,kind:'time',period:7,unit:'minute'}},sevenStart=Math.floor(start/(7*60_000))*7*60_000;
+    data.configure({},sevenMinute);data.setHostCandles([{...bars[0]!,t:sevenStart,aggregationEndMs:sevenStart+7*60_000}]);
+    expect(feed.setCvdViewport).toHaveBeenLastCalledWith('cvd:custom-cvd:cvd',{from:sevenStart,to:sevenStart+7*60_000,stepMs:60_000});
+    const monthStart=Date.UTC(2026,0,1),monthEnd=Date.UTC(2026,1,1),monthly:Series={...selected,aggregation:{version:1,kind:'time',period:1,unit:'month'}};
+    data.configure({},monthly);data.setHostCandles([{...bars[0]!,t:monthStart,aggregationEndMs:monthEnd}]);
+    expect(feed.setCvdViewport).toHaveBeenLastCalledWith('cvd:custom-cvd:cvd',{from:monthStart,to:monthEnd,stepMs:86_400_000});
+    expect(feed.subscribeCvd).toHaveBeenCalledOnce();data.dispose();registry.dispose();
+  });
   it('skips full CVD and Open Interest projections for forming OHLC revisions and detects timeline, close, and context changes', () => {
     vi.stubGlobal('document', { hidden: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
     const registry = new ChartNumericOutputRegistry('chart'), feed = {} as any;

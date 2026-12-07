@@ -1,5 +1,6 @@
-import { duration, instrumentOf, type Candle, type Series } from '../feed/protocol';
-import { cvdAnchorAt, cvdDefaultColor, cvdSettings, cvdIncluded, cvdUnit, type CvdEvent, type CvdRequest, type CvdSettings } from '../feed/cvd';
+import { duration, instrumentOf, seriesAggregation, type Candle, type Series } from '../feed/protocol';
+import { aggregationKey, timeBucket } from '../aggregation/spec';
+import { CVD_STEP, cvdAnchorAt, cvdDefaultColor, cvdSettings, cvdIncluded, cvdUnit, type CvdEvent, type CvdRequest, type CvdSettings } from '../feed/cvd';
 import type { FeedClient } from '../feed/client';
 import { numericOutputContextId, numericOutputId, numericOutputSchemaId } from '../scripts/composition';
 import type { ChartNumericOutputRegistry, ChartNumericOutput } from '../scripts/output-registry';
@@ -13,6 +14,7 @@ export class CvdDataController {
   private series: Series;
   private hostCandles: readonly Candle[] = [];
   private hostTimes: number[] = [];
+  private hostEnds: number[] = [];
   private hostKey = '';
   private contextId = '';
   private contextRevision = 0;
@@ -29,7 +31,7 @@ export class CvdDataController {
   private subscriptionStarts = 0;
   private subscriptionStops = 0;
   private dead = false;
-  private historyViewportKey='';private hostInterval='';
+  private historyViewportKey='';private hostAggregationKey='';
 
   constructor(private readonly chartId: string, private readonly instanceId: string, private readonly feed: FeedClient,
     private readonly registry: ChartNumericOutputRegistry, settings: unknown, series: Series, private readonly now = Date.now) {
@@ -48,6 +50,8 @@ export class CvdDataController {
     const selectionChanged = JSON.stringify(previousSeries) !== JSON.stringify(series);
     if (!settingsChanged && !selectionChanged) return;
     const intervalChanged = previousSeries.interval !== series.interval;
+    const aggregationChanged=aggregationKey(seriesAggregation(previousSeries))!==aggregationKey(seriesAggregation(series));
+    const timeframeChanged=intervalChanged||aggregationChanged;
     const contextChanged = this.contextId !== nextContext;
     const requestChanged = requestKey(previousSettings) !== requestKey(nextSettings);
     const groupsChanged = JSON.stringify(previousSettings.groups) !== JSON.stringify(nextSettings.groups);
@@ -55,20 +59,22 @@ export class CvdDataController {
     this.settings = nextSettings;
     this.series = series;
     this.contextId = nextContext;
-    if (intervalChanged || contextChanged || groupMembershipChanged) this.contextRevision++;
+    if (timeframeChanged || contextChanged || groupMembershipChanged) this.contextRevision++;
     if (requestChanged) this.contextRevision++;
     const canRetainSourceHistory = contextChanged && !requestChanged
       && (!!nextSettings.nativeInstruments?.length||instrumentOf(previousSeries).base==='BTC'&&instrumentOf(series).base==='BTC');
     if (requestChanged || contextChanged && !canRetainSourceHistory) this.model.clear();
     this.model.derive(this.settings, this.settings.units);
-    if(requestChanged||contextChanged||intervalChanged||groupsChanged)this.publishOutputs(true);
+    if(timeframeChanged)this.hostKey='';
+    if(requestChanged||contextChanged||timeframeChanged||groupsChanged)this.publishOutputs(true);
     this.syncSubscription();
   }
 
   setHostCandles(candles: readonly Candle[]) {
     if (this.dead) return;
     const last = candles.at(-1), first = candles[0];
-    const key = `${candles.length}:${first?.t ?? ''}:${last?.t ?? ''}:${last?.closed ?? ''}:${this.contextId}:${this.series.interval}`;
+    const aggregation=seriesAggregation(this.series),aggregationId=aggregationKey(aggregation),lastEnd=last?hostCandleEndMs(this.series,last):'';
+    const key = `${candles.length}:${first?.t ?? ''}:${last?.t ?? ''}:${last?.closed ?? ''}:${lastEnd}:${this.contextId}:${aggregationId}`;
     // The panel mutates its candle array for forming-bar patches. CVD only
     // consumes candle opens and close state, so ordinary OHLCV revisions do
     // not need another bounded history projection.
@@ -78,18 +84,21 @@ export class CvdDataController {
     const nextCandles = candles.slice(-5_000);
     const timesChanged = nextCandles.length !== this.hostTimes.length
       || nextCandles.some((candle, index) => candle.t !== this.hostTimes[index]);
+    const nextEnds=nextCandles.map(candle=>hostCandleEndMs(this.series,candle));
+    const endsChanged=nextEnds.length!==this.hostEnds.length||nextEnds.some((time,index)=>time!==this.hostEnds[index]);
     const closedChanged = previousCandles.length !== nextCandles.length
       || nextCandles.some((candle, index) => previousCandles[index]?.t === candle.t
         && previousCandles[index]?.closed !== candle.closed);
-    if (key === this.hostKey && !timesChanged && !closedChanged) {
+    if (key === this.hostKey && !timesChanged && !endsChanged && !closedChanged) {
       // Snapshots can replace the array without changing its timeline.
       this.hostCandles = candles;
       return;
     }
     this.hostCandles = candles;
     this.hostTimes = nextCandles.map(candle => candle.t);
+    this.hostEnds=nextEnds;
     this.hostKey = key;
-    this.hostInterval=this.series.interval;
+    this.hostAggregationKey=aggregationId;
     this.publishOutputs(previousLength !== candles.length || !previousLength || timesChanged || closedChanged);
     this.syncHistoryViewport();
   }
@@ -199,8 +208,8 @@ export class CvdDataController {
     this.syncHistoryViewport();
   }
   private syncHistoryViewport(){
-    if(!this.release||!this.hostTimes.length||this.hostInterval!==this.series.interval||!this.feed.tieredCvdEnabled?.())return;
-    const stepMs=duration[this.series.interval],from=Math.floor(this.hostTimes[0]!/stepMs)*stepMs,to=Math.ceil((this.hostTimes.at(-1)!+stepMs)/stepMs)*stepMs,key=JSON.stringify([from,to,stepMs]);
+    if(!this.release||!this.hostTimes.length||this.hostAggregationKey!==aggregationKey(seriesAggregation(this.series))||!this.feed.tieredCvdEnabled?.())return;
+    const stepMs=cvdHistoryStepMs(this.series),from=Math.floor(this.hostTimes[0]!/stepMs)*stepMs,to=Math.ceil((this.hostEnds.at(-1)??(this.hostTimes.at(-1)!+stepMs))/stepMs)*stepMs,key=JSON.stringify([from,to,stepMs]);
     if(key===this.historyViewportKey)return;this.historyViewportKey=key;this.retryPending=false;this.feed.setCvdViewport(`cvd:${this.chartId}:${this.instanceId}`,{from,to,stepMs});
   }
 
@@ -235,7 +244,7 @@ export class CvdDataController {
 
   private publishOutputs(full: boolean, changedFrom = Infinity) {
     if (this.dead) return;
-    const projections = this.model.projectNumericOutputs(this.settings, this.hostCandles, duration[this.series.interval], this.now());
+    const projections = this.model.projectNumericOutputs(this.settings, this.hostCandles, duration[this.series.interval], this.now(),this.hostEnds);
     const outputs: ChartNumericOutput[] = projections.map(projection => {
       const outputId = numericOutputId(this.instanceId, projection.plotKey), previous = this.registry.get(outputId);
       const changedIndex = full || !previous || previous.values.length !== projection.values.length ? 0 : this.hostChangeIndex(changedFrom);
@@ -271,6 +280,19 @@ export class CvdDataController {
 
 }
 
+function hostCandleEndMs(series:Series,candle:Candle){
+ const aggregation=seriesAggregation(series);
+ if(aggregation.kind==='time')return candle.aggregationEndMs??timeBucket(aggregation,candle.t).to;
+ return candle.aggregationCloseMs??candle.t+duration[series.interval];
+}
+function cvdHistoryStepMs(series:Series){
+ const aggregation=seriesAggregation(series);if(aggregation.kind!=='time')return CVD_STEP;
+ if(aggregation.unit==='month')return 86_400_000;
+ const unitMs={second:1_000,minute:60_000,hour:3_600_000,day:86_400_000,week:604_800_000} as const;
+ const width=aggregation.period*unitMs[aggregation.unit],step=gcd(width,86_400_000);
+ return step>=CVD_STEP&&step%CVD_STEP===0?step:CVD_STEP;
+}
+function gcd(a:number,b:number){while(b){const remainder=a%b;a=b;b=remainder;}return a;}
 function requestKey(settings: CvdSettings) { return JSON.stringify([settings.sources, settings.nativeInstruments?.map(m=>[m.id,m.base,m.quote,m.settlement,m.quantityUnit??'base',m.deployer])??[], settings.anchor, settings.origin, settings.custom]); }
 function groupMembershipSignature(groups: CvdSettings['groups']) {
   const entries = groups.map(group => [group.id, [...group.markets].sort()] as const);

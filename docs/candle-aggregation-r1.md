@@ -3,7 +3,7 @@
 Status: **R1 remains incomplete.** The shared specification, selector and preset
 persistence, native-compatible custom time composition, execution-backed candles
 and footprints, stable event renderer domain, drawings, Totals, Trade Size and
-Daily VWAP adapters, and ordinal segment pagination are implemented. Both staging
+Daily VWAP, Open Interest and Multi-Venue CVD adapters, and ordinal segment pagination are implemented. Both staging
 footprint workers currently run backend `fb351ff`; the newer server `dev`
 candidate is `a56cf75` and has not been deployed. Actual Binance BTC perpetual
 execution and local ARM64 development-client evidence is bounded below. This does
@@ -136,7 +136,7 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Footprint, per-candle profiles, POC/value area/imbalances | Ordered trades assigned to candles | Shared execution transport and renderer integrated; bounded source availability remains explicit |
 | Footprint Totals and delta flips | Candle execution statistics; UTC extrema retain sessions | Integrated for execution-backed time/event profiles; anchored CVD, calendar/candle adjacency and observed UTC day parts |
 | Trade Size | Trade classification projected onto candle windows | Execution-backed time/event projection integrated; source availability remains explicit |
-| Multi-Venue CVD | Signed executions with actual session/reset times | Projection adapter pending; blocked |
+| Multi-Venue CVD | Signed executions with actual session/reset times | Cumulative values sample at actual custom-time bucket ends; source coverage and reset periods remain explicit. Event/TRev remains blocked. |
 | Open Interest | Timestamped observed levels | Custom-time candles sample at the selected bucket end; source times and gaps remain explicit. Event/TRev candles remain blocked. |
 | Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Projection adapter pending; blocked; legacy records migrate normally |
 | Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
@@ -1370,9 +1370,42 @@ and
 This fixture does not establish a genuine venue observation or TRev
 compatibility.
 
-This closes only the Open Interest custom-time projection gap. Multi-Venue CVD,
-Net Longs & Shorts, Effort–Result, Market Conditions, Heatmap and Order Walls
-still need their own time-boundary adapters or a documented semantic reason to
-remain disabled. Cross-venue execution sources, replay equivalence, first-ever
-TRev cold-start latency, durable paging, and the broader staging/performance
-matrix remain open.
+This closes only the Open Interest custom-time projection gap. Net Longs &
+Shorts, Effort–Result, Market Conditions, Heatmap and Order Walls still need
+their own time-boundary adapters or a documented semantic reason to remain
+disabled. Cross-venue execution sources, replay equivalence, first-ever TRev
+cold-start latency, durable paging, and the broader staging/performance matrix
+remain open.
+
+## Multi-Venue CVD custom-time projection — 2026-12-07
+
+`CvdDataController` now uses the selected time aggregation identity and each
+host candle's actual exclusive end for numeric-output projection and history
+viewport demand. Compatible history grids are selected from the target period
+and source's one-minute base: 20-minute candles use 20-minute CVD points, 7-minute
+candles use one-minute points, and calendar months use daily points. The worker
+subscription remains timeframe-independent; changing the chart timeframe
+reprojects retained values and updates only the bounded history viewport. CVD
+continues to sample the latest confirmed cumulative observation at or before
+the target end, preserve source/session reset times, and mark incomplete or
+misaligned coverage partial. No finer-than-source trade detail is inferred.
+
+Validation: 31 focused tests pass across CVD projection, native candle
+projection and aggregation compatibility. `pnpm typecheck` and the staging-mode
+build with tiered CVD selected pass, with the existing dynamic-import and
+large-chunk warnings. Both warm and native-correction cases of
+`tests/browser/cvd-tiered-chart.spec.ts` pass on the
+isolated opt-in staging Vite configuration. The browser fixture renders 144
+20-minute candles from a 5-minute native carrier, verifies actual bucket ends,
+20-minute CVD points, aligned 144-value numeric output with complete fixture
+coverage, correct warm/corrected totals, retained history through timeframe
+changes, and one unchanged CVD subscription. The source and candle HTTP/socket
+responses are explicitly controlled fixtures. This is deterministic browser
+integration evidence, not genuine venue acceptance, production readiness or a
+rendering-performance measurement.
+
+This closes the CVD custom-time projection gap only. Net Longs & Shorts,
+Effort–Result, Market Conditions, Heatmap and Order Walls still need their own
+time-boundary adapters or a documented semantic reason to remain disabled.
+Cross-venue execution sources, replay equivalence, first-ever TRev cold-start
+latency, durable paging, and the broader staging/performance matrix remain open.

@@ -68,7 +68,7 @@ export class CvdPlotModel {
     let at=cvdLowerBound(points,time,p=>p.time);if(points[at]?.time!==time)at--;return points[at];}
 
   /** Stable native numeric outputs, projected only onto the host candle timeline. */
-  projectNumericOutputs(settings:CvdSettings,candles:readonly Candle[],intervalMs:number,now:number):CvdNumericProjection[]{
+  projectNumericOutputs(settings:CvdSettings,candles:readonly Candle[],intervalMs:number,now:number,ends?:readonly number[]):CvdNumericProjection[]{
     if(!Number.isSafeInteger(intervalMs)||intervalMs<=0)return [];
     const included=cvdIncluded(settings);
     const host=candles.slice(-5_000);
@@ -81,7 +81,7 @@ export class CvdPlotModel {
       const values:(number|null)[]=Array(host.length).fill(null),resets:{fromTime:number;reason:string}[]=[];
       let previousPeriod:number|undefined,previousPartial=false,partial=false,stale=false,available=false;
       for(let index=0;index<host.length;index++){
-        const candle=host[index]!,end=candle.t+intervalMs;
+        const candle=host[index]!,end=ends?.length===host.length?ends[index]!:candle.aggregationEndMs??candle.t+intervalMs;
         const samples=new Map<string,{value:number;text?:string;period:number;partial:boolean;stale:boolean}>();
         for(const source of included){
           const series=this.sources.get(source),sample=series&&projectSourcePoint(series,candle,end,now,settings,dimension);
@@ -102,7 +102,8 @@ export class CvdPlotModel {
           if(sample){value=sample.value;period=sample.period;isPartial=sample.partial;stale||=sample.stale;}
           else isPartial=true;
         }
-        if(index>0&&candle.t-host[index-1]!.t>intervalMs){isPartial=true;pushReset(resets,candle.t,'Host candle timestamp gap');}
+        if(index>0){const previous=host[index-1]!,previousEnd=ends?.length===host.length?ends[index-1]!:previous.aggregationEndMs??previous.t+intervalMs;
+          if(candle.t>previousEnd){isPartial=true;pushReset(resets,candle.t,'Host candle timestamp gap');}}
         if(previousPeriod!==undefined&&period!==previousPeriod)pushReset(resets,candle.t,`${settings.anchor} UTC CVD reset`);
         if(isPartial&&!previousPartial)pushReset(resets,candle.t,'Incomplete or interrupted signed execution coverage');
         if(value!==null&&Number.isFinite(value)){values[index]=value;available=true;}else values[index]=null;
@@ -124,6 +125,7 @@ export class CvdPlotModel {
 function projectSourcePoint(series:CvdSeries,candle:Candle,candleEnd:number,now:number,settings:CvdSettings,unit:'btc'|'usdt'){
   if(!candle.closed&&now<candle.t)return undefined;
   const end=candle.closed?candleEnd:Math.min(candleEnd,now);
+  const sourceStep=series.stepMs??CVD_STEP;
   const upper=cvdLowerBound(series.points,end,p=>p.time);
   let at=upper;if(series.points[at]?.time!==end)at--;
   let point=series.points[at];
@@ -137,7 +139,8 @@ function projectSourcePoint(series:CvdSeries,candle:Candle,candleEnd:number,now:
   const from=point.time<=end?point.time:candle.t;
   const gap=series.coverage.gaps.some(item=>item.from<end&&item.to>from);
   const coverageConfirmed=series.status==='live'?series.asOf>=end:series.coverage.to>=end;
-  const text=unit==='btc'?point.baseText:point.quoteText,partial=point.partial||!point.observed&&text===undefined||gap||!coverageConfirmed;
+  const liveCurrentSample=!candle.closed&&point.time>end&&point.time-sourceStep<=end&&series.status==='live'&&series.asOf>=point.time-sourceStep;
+  const text=unit==='btc'?point.baseText:point.quoteText,partial=point.partial||!point.observed&&text===undefined||gap||!coverageConfirmed||end%sourceStep!==0&&!liveCurrentSample||sourceStep>end-candle.t;
   return {value:unit==='btc'?point.base:point.quote,text,period,partial,stale:series.status==='stale'};
 }
 

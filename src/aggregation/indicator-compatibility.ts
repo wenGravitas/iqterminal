@@ -8,7 +8,7 @@ export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
  'native.chart-journal':{semantics:['timestamp'],customTime:true,event:true,note:'Journal timestamps retain their actual event times.'},
  'native.liquidation-map':{semantics:['timestamp'],customTime:false,note:'Exposure time windows require an aggregation-aware renderer adapter.'},
  'native.liquidations':{semantics:['trade','timestamp'],customTime:false,note:'Liquidation histogram windows still use fixed native intervals.'},
- 'native.multi-venue-cvd':{semantics:['trade','session'],customTime:false,note:'CVD resets retain real sessions; chart-window projection needs an aggregation adapter.'},
+ 'native.multi-venue-cvd':{semantics:['trade','session'],customTime:true,note:'Cumulative signed-flow values sample at actual target bucket ends; source and session reset times remain explicit.'},
  'native.raw-open-interest':{semantics:['timestamp'],customTime:true,note:'Observed levels sample at each selected time bucket end; source timestamps and gaps remain explicit.'},
  'native.trade-bubbles':{semantics:['trade','timestamp'],customTime:true,note:'Executions retain their original times and prices.'},
  'native.daily-vwap':{semantics:['session','candle'],customTime:true,event:true,note:'Authoritative UTC-clipped candle segments retain saved price sources, daily prefix moments and observed elapsed support; missing coverage remains explicit.'},
