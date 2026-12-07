@@ -349,10 +349,7 @@ export class AudioEngine implements RulePlayer {
   }
 
   private pruneVoices(now: number) {
-    this.voices = this.voices.filter(voice => {
-      if (now - voice.startedAt > 8000) { this.stopVoice(voice); return false; }
-      return true;
-    });
+    for (const voice of this.voices.filter(item => now - item.startedAt > 8000)) this.stopVoice(voice);
     for (const [key, at] of this.recent) if (now - at > 60000) this.recent.delete(key);
     for (const [key, at] of this.cooldowns) if (now - at > 60000) this.cooldowns.delete(key);
   }

@@ -1,4 +1,4 @@
-import { defaultTiers, validateTiers, type Tier, type Sound } from '../ticker/model';
+import { SOUNDS, defaultTiers, validateTiers, type Tier, type Sound } from '../ticker/model';
 import type { LiquidationVenue, LiquidatedSide } from './model';
 export const LIQUIDATIONS_ID = 'native.liquidations';
 export const LIQUIDATION_COLUMNS = ['time', 'venue', 'side', 'notional', 'price', 'quantity'] as const;
@@ -20,7 +20,7 @@ export function liquidationSettings(value: unknown): LiquidationSettings {
     side: v.side === 'LONG' || v.side === 'SHORT' ? v.side : 'BOTH', minimum: clamp(v.minimum,0,0,1e12), units: v.units === 'BTC' ? 'BTC' : 'USDT',
     tiers, muted: v.muted === true, columns: LIQUIDATION_COLUMNS.filter(id => !Array.isArray(v.columns) || v.columns.includes(id)),
     burst: { windowMs: clamp(b.windowMs,12000,1000,300000), minimum: clamp(b.minimum,1000000,0,1e12), count: Math.round(clamp(b.count,3,2,4096)),
-      cooldownMs: clamp(b.cooldownMs,60000,1000,3600000), alerts: b.alerts === true, sound: ['silent','bell','chime','alarm'].includes(b.sound) ? b.sound : 'chime', volume: clamp(b.volume,.5,0,1), toast: b.toast !== false },
+      cooldownMs: clamp(b.cooldownMs,60000,1000,3600000), alerts: b.alerts === true, sound: (SOUNDS as readonly string[]).includes(b.sound) ? b.sound : 'chime', volume: clamp(b.volume,.5,0,1), toast: b.toast !== false },
     showBursts:v.showBursts!==false,markers: v.markers === true, markerMinimum: clamp(v.markerMinimum,100000,0,1e12), markerDensity: Math.round(clamp(v.markerDensity,80,1,200)), legend: v.legend !== false,
     paneWeight: clamp(v.paneWeight,.28,.08,3) };
 }
