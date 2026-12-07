@@ -10,15 +10,21 @@ test('large TRev preset initializes from genuine staging executions and renders 
  test.setTimeout(360000);
  const artifactPrefix=process.env.IQ_AGGREGATION_RECEIPT_PREFIX??'staging-large-trev-cold-start';
  if(!/^[a-z0-9-]{1,80}$/.test(artifactPrefix))throw Error('Invalid aggregation receipt prefix');
- const started=Date.now(),errors:string[]=[],responses:{status:number;detail:string|null;wireVersion:string|null;elapsedMs:number;bytes:number|null;frame?:unknown}[]=[];
+ const firstDataTimeoutMs=Number(process.env.IQ_AGGREGATION_FIRST_DATA_TIMEOUT_MS??120000);
+ if(!Number.isSafeInteger(firstDataTimeoutMs)||firstDataTimeoutMs<1000||firstDataTimeoutMs>120000)throw Error('Invalid first-data diagnostic timeout');
+ const firstUseRowPrice=1;
+ const started=Date.now(),errors:string[]=[],responses:{status:number;detail:string|null;wireVersion:string|null;market:string|null;rowPrice:string|null;elapsedMs:number;bytes:number|null;requestWindow:unknown;frame?:unknown}[]=[];
  page.on('pageerror',error=>errors.push(error.message));
  page.on('response',response=>{
   if(!response.url().includes('/v2/history/aggregation?'))return;
   void (async()=>{
    const url=new URL(response.url()),length=response.headers()['content-length'];let body:any;
    try{body=await response.json();}catch{}
-   const frame=body?.frame??body,entry={status:response.status(),detail:url.searchParams.get('detail'),wireVersion:url.searchParams.get('wireVersion'),elapsedMs:Date.now()-started,bytes:length?Number(length):null,
-    frame:frame&&typeof frame==='object'?{kind:frame.kind??null,state:frame.state??null,candles:Array.isArray(frame.candles)?frame.candles.length:null,progress:frame.progress??null,error:frame.error??null}:null};
+   const frame=body?.frame??body,entry={status:response.status(),detail:url.searchParams.get('detail'),wireVersion:url.searchParams.get('wireVersion'),market:url.searchParams.get('market'),rowPrice:url.searchParams.get('rowPrice'),elapsedMs:Date.now()-started,bytes:length?Number(length):null,
+    requestWindow:{spec:url.searchParams.get('spec'),from:url.searchParams.get('from'),to:url.searchParams.get('to'),originId:url.searchParams.get('originId'),beforeFirstExecution:url.searchParams.get('beforeFirstExecution')},
+    frame:frame&&typeof frame==='object'?{kind:frame.kind??null,state:frame.state??null,candles:Array.isArray(frame.candles)?frame.candles.length:null,progress:frame.progress??null,coverage:frame.coverage??null,origin:frame.origin??null,
+     first:Array.isArray(frame.candles)&&frame.candles.length?(({id,firstExecution,lastExecution,openTimeMs,closeTimeMs,closed}:any)=>({id,firstExecution,lastExecution,openTimeMs,closeTimeMs,closed}))(frame.candles[0]):null,
+     last:Array.isArray(frame.candles)&&frame.candles.length?(({id,firstExecution,lastExecution,openTimeMs,closeTimeMs,closed}:any)=>({id,firstExecution,lastExecution,openTimeMs,closeTimeMs,closed}))(frame.candles.at(-1)):null,error:frame.error??null}:null};
    responses.push(entry);
    const previous=responses.at(-2)?.frame as any,current=entry.frame as any;
    if(responses.length===1||responses.length%15===0||JSON.stringify(previous?.progress)!==JSON.stringify(current?.progress)||current?.state==='unavailable')console.log('LARGE_TREV_RESPONSE',JSON.stringify(entry));
@@ -35,21 +41,25 @@ test('large TRev preset initializes from genuine staging executions and renders 
   t.feed.send({type:'diagnostics'});
  });
  await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.feed.diagnostics.fixture)).toBe(false);
+ await page.evaluate(rowPrice=>{
+  const p=(window as any).__largeTrevPanel;p.select({...p.selection,rowPrice});
+ },firstUseRowPrice);
+ await page.waitForFunction(rowPrice=>(window as any).__largeTrevPanel?.selection.rowPrice===rowPrice,firstUseRowPrice,{timeout:10000});
  const switchStarted=Date.now();
  await selectChartInterval(panel,'TR 400–250');
  try{
   await page.waitForFunction(()=>{
    const p=(window as any).__largeTrevPanel;
    return p.selection.aggregation?.kind==='trend-reversal'&&p.selection.aggregation.continuation==='400'&&p.selection.aggregation.reversal==='250'&&p.candles.length>=5&&p.candles.every((c:any)=>c.aggregationOrderKey!==undefined);
-  },{},{timeout:120000});
+  },{},{timeout:firstDataTimeoutMs});
  }catch(error){
   await page.evaluate(()=>{(window as any).__terminal?.feed?.send({type:'diagnostics'});});
   await page.waitForTimeout(250);
   const snapshot=await page.evaluate(()=>{
    const t=(window as any).__terminal,p=(window as any).__largeTrevPanel;
-   return {fixture:t?.feed?.diagnostics?.fixture,selection:p?.selection?.aggregation,status:p?.status,candles:p?.candles?.length,footprintBars:p?.footprintBars?.length,executionAggregation:t?.feed?.diagnostics?.executionAggregation,sourceCapabilities:p?.aggregationCapabilities};
+   return {fixture:t?.feed?.diagnostics?.fixture,selection:p?.selection?.aggregation,rowPrice:p?.selection?.rowPrice,status:p?.status,candles:p?.candles?.length,footprintBars:p?.footprintBars?.length,executionAggregation:t?.feed?.diagnostics?.executionAggregation,sourceCapabilities:p?.aggregationCapabilities};
   });
-  const failure={evidence:'Failed 120-second first-data gate for TR 400–250. The first browser selection was new, but server-cache coldness is unverified. Captured source and worker diagnostics; not acceptance.',clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,aggregation:{version:1,kind:'trend-reversal',continuation:'400',reversal:'250',distanceUnit:'ticks'},snapshot,responseCount:responses.length,responseProgress:responses.filter((row,i)=>i===0||i===responses.length-1||JSON.stringify((responses[i-1]?.frame as any)?.progress)!==JSON.stringify((row.frame as any)?.progress)),errors};
+  const failure={evidence:`Failed ${firstDataTimeoutMs}-millisecond first-data gate for TR 400–250. Captured source and worker diagnostics; not acceptance.`,firstDataTimeoutMs,firstUseRowPrice,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,aggregation:{version:1,kind:'trend-reversal',continuation:'400',reversal:'250',distanceUnit:'ticks'},snapshot,responseCount:responses.length,responseProgress:responses.filter((row,i)=>i===0||i===responses.length-1||JSON.stringify((responses[i-1]?.frame as any)?.progress)!==JSON.stringify((row.frame as any)?.progress)),errors};
   await mkdir('artifacts/candle-aggregation-r1',{recursive:true});
   await writeFile(`artifacts/candle-aggregation-r1/${artifactPrefix}-failure.json`,JSON.stringify(failure,null,2));
   await panel.screenshot({path:`artifacts/candle-aggregation-r1/${artifactPrefix}-failure.png`});
@@ -64,6 +74,7 @@ test('large TRev preset initializes from genuine staging executions and renders 
  expect(first.keys.length).toBe(first.candles);
  expect(new Set(first.keys).size).toBe(first.keys.length);
  expect(first.lastExecution).toBeTruthy();
+ await expect.poll(()=>responses.some(r=>r.status===200&&r.wireVersion==='6'&&r.market==='perpetual'&&r.rowPrice===String(firstUseRowPrice)),{timeout:10000}).toBe(true);
  await page.waitForFunction(last=>{
   const p=(window as any).__largeTrevPanel;
   return Number(p.candles.at(-1)?.aggregationLastExecution?.split(':').at(-1))>Number(last.split(':').at(-1));
@@ -89,5 +100,5 @@ test('large TRev preset initializes from genuine staging executions and renders 
  expect(responses.some(r=>r.status===200&&r.wireVersion==='6')).toBe(true);
  await mkdir('artifacts/candle-aggregation-r1',{recursive:true});
  await panel.screenshot({path:`artifacts/candle-aggregation-r1/${artifactPrefix}-footprint.png`});
- await writeFile(`artifacts/candle-aggregation-r1/${artifactPrefix}.json`,JSON.stringify({evidence:stagingClientEvidence('Deployed staging services and genuine Binance executions; fresh browser selection, server-cache coldness unverified, not an immutable frontend release or full R1 performance acceptance'),clientServerUrl:process.env.IQ_STAGING_BROWSER_URL??null,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,renderer:'canvas2d',aggregation:{version:1,kind:'trend-reversal',continuation:'400',reversal:'250',distanceUnit:'ticks'},nativeReadyMs:switchStarted-started,firstDataMs,liveAdvanceMs,footprintReadyMs,result,responses,errors},null,2));
+ await writeFile(`artifacts/candle-aggregation-r1/${artifactPrefix}.json`,JSON.stringify({evidence:stagingClientEvidence('Deployed staging services and genuine Binance executions; first-use server-cache key selected after a read-only descriptor check, not an immutable frontend release or full R1 performance acceptance'),clientServerUrl:process.env.IQ_STAGING_BROWSER_URL??null,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,renderer:'canvas2d',aggregation:{version:1,kind:'trend-reversal',continuation:'400',reversal:'250',distanceUnit:'ticks'},firstUseRowPrice,nativeReadyMs:switchStarted-started,firstDataMs,liveAdvanceMs,footprintReadyMs,result,responses,errors},null,2));
 });
