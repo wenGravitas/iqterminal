@@ -5,11 +5,11 @@ persistence, native-compatible custom time composition, execution-backed candles
 and footprints, stable event renderer domain, drawings, Totals, Trade Size,
 Daily VWAP, Open Interest, Multi-Venue CVD, Net Longs & Shorts, Market Conditions,
 Order-book Heatmap and Order Walls custom-time adapters, and ordinal segment
-pagination are implemented. The perpetual staging aggregation worker reports
-revision `9120abc`; the spot footprint worker reports `8cda869`. The adjacent
-server `dev` head is `170f82c` and is not deployed. Actual Binance BTC perpetual
-execution and local ARM64 development-client evidence is bounded below. This does
-not establish an immutable frontend release or full R1 acceptance.
+pagination are implemented. The latest read-only staging cache preflight reports
+perpetual aggregation worker `9120abc`. The adjacent server `dev` candidate is
+`f199736` and is not deployed. Actual Binance BTC perpetual execution and local
+ARM64 development-client evidence is bounded below. This does not establish an
+immutable frontend release or full R1 acceptance.
 
 Outstanding work includes fast first-ever TRev initialization, additional venue
 execution sources, synchronization and full historical/live replay acceptance,
@@ -1638,3 +1638,47 @@ and [browser capture](../artifacts/candle-aggregation-r1/staging-large-trev-400-
 
 This is a failed warm delivery attempt on `9120abc`; it does not validate
 `170f82c`, establish cold-start behavior, or close R1.
+
+## Large TRev staging follow-up and candidate validation — 2026-12-07 UTC
+
+A later ARM64 client run (`74d3409`) selected `TR 400–250` against the staging
+worker build `8cda869`. Its 120-second first-data gate ended with zero visible
+candles and zero Footprint bars. The captured browser error list was empty; 97
+aggregation requests were counted, with 93 captured HTTP 200 responses and no
+captured non-200 status. The final status still reported 1,681 trades applied;
+certification progress was 162,000 records across 81 pages, with cursor
+`3608193351` and source watermark `3608345751`. A separate 20-second diagnostic
+also ended with zero candles (17 requests, 16 captured HTTP 200 responses). These
+are failed delivery attempts, not first-data acceptance. See the [120-second
+failure](../artifacts/candle-aggregation-r1/staging-large-trev-8cda869-failure.json),
+[diagnostic failure](../artifacts/candle-aggregation-r1/staging-large-trev-8cda869-diagnostic-failure.json),
+their [captures](../artifacts/candle-aggregation-r1/staging-large-trev-8cda869-failure.png)
+and [diagnostic capture](../artifacts/candle-aggregation-r1/staging-large-trev-8cda869-diagnostic-failure.png),
+and [post-failure cache snapshot](../artifacts/candle-aggregation-r1/staging-large-trev-post-failure-cache.json).
+The post-run snapshot found the matching descriptor with 258,000 canonical
+records and incomplete coverage; it cannot establish whether that server job
+existed before selection.
+
+The current server `dev` candidate is `f199736`, which uses the bounded
+10,000-row / 4 MiB certified replay quantum and includes the fair active-range
+scheduling change from `170f82c`. In the local server checkout, 29 focused
+certified-build/task/range-job tests pass; the shared-contract check, typecheck
+and full server build pass. The client `dev` checkout (`b8b9245`) passes 247
+focused aggregation/indicator tests across 17 files. `pnpm build` and
+`pnpm build:staging:diagnostics` pass with the existing dynamic-import and
+large-chunk warnings. The diagnostics build was restored after the production
+build so the existing preview continues to serve diagnostics assets. These are
+local deterministic validation results.
+
+A read-only predeploy preflight at 22:11 UTC reports the staging perpetual worker
+still on `9120abc`; it finds one matching `400–250` job with 258,000 canonical
+records and incomplete coverage. The history API reports `144971d`; the
+collector is live, the history materializer is caught up and unpaused, and the
+root filesystem has about 97 GB free. The two failed host units remain
+`aide-check.service` and the unrelated Squawkdeck staging restore test. The
+candidate has not been deployed or measured against this state. See the
+[predeploy cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-predeploy-preflight.json).
+
+No `400–250` staging acceptance, cold-start claim, cross-venue TRev acceptance,
+historical/live replay equivalence, or broader performance qualification follows
+from these checks. R1 remains open.

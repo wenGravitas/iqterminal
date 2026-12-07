@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "evidence": "Read-only staging snapshot after the large TRev browser failure; cache state before the browser selection was not captured, so this is not cold-start acceptance.",
+  "observedAt": "2026-12-07T18:25:38Z",
+  "client": {
+    "sourceRevision": "74d340951c047beaa329ba5679e14552d6322d9f",
+    "platform": "arm64",
+    "failureArtifact": "staging-large-trev-8cda869-failure.json",
+    "screenshot": "staging-large-trev-8cda869-failure.png"
+  },
+  "workers": {
+    "perpetualBuild": "8cda8691f21065f6cdc6ea71992ec0a8f605a022",
+    "spotBuild": "8cda8691f21065f6cdc6ea71992ec0a8f605a022",
+    "perpetualAggregationHealth": {
+      "enabled": true,
+      "jobs": 8,
+      "pending": 2,
+      "failed": 0,
+      "rangeJobs": 1,
+      "rangeOrigins": 1,
+      "rangeFailures": 0,
+      "historyFailures": 0,
+      "pages": 129,
+      "records": 258000,
+      "failures": 0,
+      "kernelMs": 17572.145119999594,
+      "maxKernelMs": 327.98225000000093
+    }
+  },
+  "firstUseAttempt": {
+    "aggregation": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "400",
+      "reversal": "250",
+      "distanceUnit": "ticks"
+    },
+    "firstDataGateMs": 120000,
+    "result": "failed",
+    "lastCertificationProgress": {
+      "records": 162000,
+      "pages": 81
+    },
+    "canonicalReplayProgress": {
+      "records": 1681,
+      "pages": 81,
+      "cursor": 3608193351,
+      "watermark": 3608345751,
+      "originOrdinal": 30
+    },
+    "visibleCandles": 0,
+    "serverCacheColdnessAtSelection": "unverified"
+  },
+  "postFailureCacheSnapshot": {
+    "observedAfterAttempt": true,
+    "jobFound": true,
+    "canonicalState": "present",
+    "complete": false,
+    "records": 258000,
+    "pages": 129,
+    "cursor": 3559384337,
+    "watermark": 3608341347,
+    "appliedOrdinal": 236,
+    "retainedBars": 49,
+    "anchorFrom": 1796060329618,
+    "to": 1796665129935,
+    "rangeCatalogue": {
+      "revision": 0,
+      "origins": 1,
+      "historyBefore": "pending",
+      "throughExecution": "binance:perpetual:BTCUSDT:agg:3608193351",
+      "tailOrdinal": 0
+    }
+  },
+  "limitations": [
+    "The cache snapshot was collected after the browser gate and cannot establish whether this job existed before selection.",
+    "The 120-second first-data gate failed; no genuine cold-start latency acceptance is established.",
+    "The seven-day canonical state was incomplete and does not establish full history, replay equivalence, or the cross-venue performance matrix."
+  ]
+}
