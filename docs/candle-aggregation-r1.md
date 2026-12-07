@@ -5,11 +5,11 @@ persistence, native-compatible custom time composition, execution-backed candles
 and footprints, stable event renderer domain, drawings, Totals, Trade Size,
 Daily VWAP, Open Interest, Multi-Venue CVD, Net Longs & Shorts, Market Conditions,
 Order-book Heatmap and Order Walls custom-time adapters, and ordinal segment
-pagination are implemented. Both staging footprint workers currently run backend
-`fb351ff`; the newer server `dev` candidate is `8cda869` and has not been deployed.
-Actual Binance BTC perpetual execution and local ARM64 development-client evidence
-is bounded below. This does not establish an immutable frontend release or full
-R1 acceptance.
+pagination are implemented. The perpetual staging aggregation worker reports
+revision `9120abc`; the spot footprint worker reports `8cda869`. The adjacent
+server `dev` head is `170f82c` and is not deployed. Actual Binance BTC perpetual
+execution and local ARM64 development-client evidence is bounded below. This does
+not establish an immutable frontend release or full R1 acceptance.
 
 Outstanding work includes fast first-ever TRev initialization, additional venue
 execution sources, synchronization and full historical/live replay acceptance,
@@ -1524,3 +1524,66 @@ These checks establish development build/test readiness and current staging
 health only. They do not close R1's first-ever TRev live gate, additional venue
 sources, cross-reconnect historical/live replay, durable paging acceptance or
 the requested staging/performance matrix.
+
+## First-use TRev preset measurements — 2026-12-07
+
+Three first-use browser runs used genuine Binance perpetual executions through
+the local ARM64 development client. A read-only inventory immediately before
+each selection found no persisted job for that TRev spec; after the first data,
+one matching descriptor existed. The perpetual aggregation worker reported the
+same build (`9120abc`) before and after each run. All captured aggregation
+responses were HTTP 200, the runtime reported `fixture: false`, and the browser
+reported no page errors.
+
+- `TR 70–42`: first data 4.597s, later live advancement 8.712s, and Footprint
+  ready 1.025s after switching. The final panel showed 120 candles and 120
+  footprint bars. See the [receipt](../artifacts/candle-aggregation-r1/staging-large-trev-r1-70-42.json),
+  [cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-r1-70-42-cache-preflight.json)
+  and [capture](../artifacts/candle-aggregation-r1/staging-large-trev-r1-70-42-footprint.png).
+- `TR 100–60`: first data 5.405s, with 21 visible bars in the first-data snapshot;
+  later live advancement took 21.268s and Footprint became ready in 1.678s. The
+  final panel showed 359 candles and 118 footprint bars. See the [receipt](../artifacts/candle-aggregation-r1/staging-large-trev-r1-100-60.json),
+  [cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-r1-100-60-cache-preflight.json)
+  and [capture](../artifacts/candle-aggregation-r1/staging-large-trev-r1-100-60-footprint.png).
+- `TR 150–90`: first data 4.622s, later live advancement 59.875s, and Footprint
+  ready 0.880s after switching. The final panel showed 486 candles and 33
+  footprint bars. See the [receipt](../artifacts/candle-aggregation-r1/staging-large-trev-r1-150-90.json),
+  [cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-r1-150-90-cache-preflight.json)
+  and [capture](../artifacts/candle-aggregation-r1/staging-large-trev-r1-150-90-footprint.png).
+
+The client checkout was `f596b72` on `dev`, served at `127.0.0.1:5173`. Its
+Vite process used this checkout as its working directory, but the injected
+`VITE_BUILD_COMMIT` was stale (`2922100`); the receipt's Git revision identifies
+the source checkout and is not an immutable release identifier. These runs
+measure first data, live advancement and footprint readiness only. They do not
+independently reconcile the 70–42/100–60/150–90 financial outputs, establish a
+latency service level, measure render performance, or qualify other venues.
+
+The cold `TR 250–150` browser gate did not pass within 120 seconds. Its preflight
+found no matching TRev descriptor before selection and found one afterward; the
+browser captured 95 successful HTTP responses and no page errors, but the final
+frame still had zero visible candles (`records: 2000`, `pages: 48`). The selected
+panel reported row price `1` while the aggregation requests used `0.1`, so this
+receipt does not support a row-price-specific conclusion. It does show that this
+first-use attempt produced no candles in the observed window. See the [failure
+receipt](../artifacts/candle-aggregation-r1/staging-large-trev-r1-250-150-failure.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-r1-250-150-cache-preflight.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-large-trev-r1-250-150-failure.png).
+The `TR 400–250` first-use gate also remains unaccepted; its earlier failures did
+not establish a cold server cache.
+
+The follow-up perpetual scheduler change in server commit `170f82c` alternates
+bounded work between the active certified range and a refresh candidate, so
+refresh scanning cannot starve the active range. Contract synchronization, all
+169 server aggregation tests, server typecheck and build pass. This commit is on
+server `dev` but is not deployed; current staging still reports worker build
+`9120abc`.
+
+A fresh staging readiness check found healthy Compose services, a live Binance
+collector, an empty history materializer backlog and 97 GB free. The failed host
+units were `aide-check.service` and the unrelated Squawkdeck restore test. This
+readiness evidence does not turn the failed 250–150 gate into acceptance.
+
+R1 remains incomplete. First-use initialization for 250–150 and 400–250,
+additional venue execution sources, cross-reconnect historical/live replay,
+durable paging and the broader staging/performance matrix remain open.
