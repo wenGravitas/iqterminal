@@ -9,7 +9,10 @@ test('one Net Longs & Shorts pane shares sources and settings, keeps independent
   const hostOpen = Math.floor(Date.now() / 60_000) * 60_000;
   const requests: string[] = [], routed: string[] = [], failed: string[] = [], errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error' && !message.location().url.endsWith('/favicon.ico')) errors.push(message.text()); });
+  page.on('console', message => {
+    const expectedFixtureRefusal = message.text() === 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)';
+    if (message.type() === 'error' && !message.location().url.endsWith('/favicon.ico') && !expectedFixtureRefusal) errors.push(message.text());
+  });
   page.on('requestfailed', request => failed.push(`${request.url()}: ${request.failure()?.errorText}`));
   await page.route('**/market-data/**', async route => {
     const url = new URL(route.request().url());
@@ -77,6 +80,36 @@ test('one Net Longs & Shorts pane shares sources and settings, keeps independent
   expect(initial.subscriptionCount).toBe(1);
   await page.screenshot({ path: '/tmp/net-positioning-combined-default.png' });
 
+  const sourceRequestsBeforeCustomTime = requests.length;
+  await panel.getByRole('button', { name: 'Choose interval', exact: true }).click();
+  const intervalDialog = page.getByRole('dialog', { name: 'Candle interval', exact: true });
+  await intervalDialog.getByRole('button', { name: 'Add custom interval', exact: true }).click();
+  await intervalDialog.getByLabel('Preset name', { exact: true }).fill('Seven minutes');
+  await intervalDialog.getByLabel('Period', { exact: true }).fill('7');
+  await intervalDialog.getByLabel('Time unit', { exact: true }).selectOption('minute');
+  await intervalDialog.getByRole('button', { name: 'Save interval preset', exact: true }).click();
+  await intervalDialog.getByRole('button', { name: 'Select 7m', exact: true }).click();
+  await expect(panel.getByRole('button', { name: 'Choose interval', exact: true })).toHaveText('7m ▾');
+  await expect.poll(() => page.evaluate(id => {
+    const p = [...(window as any).__terminal.panels.values()][0], view = p.engine.netPositioningPanes.get(id);
+    return { spec: p.selection.aggregation, history: p.netPositioningHistories.get('price-oi').diagnostics(),
+      pane: view.primitive.rangeSummary(p.candles.at(-2)?.t, p.candles.at(-1)?.t, 'longs'),
+      subscriptions: p.feed.protocolDiagnostics().subscriptions.netPositioning };
+  }, id)).toMatchObject({
+    spec: { version: 1, kind: 'time', period: 7, unit: 'minute' },
+    history: { aggregation: JSON.stringify([7, 'minute']) }, subscriptions: 1,
+  });
+  await expect.poll(() => page.evaluate(() => [...(window as any).__terminal.panels.values()][0].netPositioningHistories.get('price-oi').snapshot().length)).toBeGreaterThan(0);
+  const customSummary = await page.evaluate(id => {
+    const p = [...(window as any).__terminal.panels.values()][0], bars = p.candles.slice(-2);
+    return { first: bars[0]?.t, lastEnd: bars[1]?.aggregationEndMs,
+      summary: p.engine.netPositioningPanes.get(id).primitive.rangeSummary(bars[0]?.t, bars[1]?.t, 'longs') };
+  }, id);
+  expect(customSummary.summary?.barCount).toBe(2);
+  expect(customSummary.summary?.timeMs).toBe(customSummary.first);
+  expect(customSummary.summary?.endMs).toBe(customSummary.lastEnd);
+  expect(requests).toHaveLength(sourceRequestsBeforeCustomTime);
+
   const sources = panel.getByRole('group', { name: 'Net Longs & Shorts sources', exact: true });
   await expect(sources.locator('.net-positioning-source')).toHaveCount(3);
   const hyperliquid = sources.locator('[data-source="hyperliquid"]');
@@ -84,15 +117,16 @@ test('one Net Longs & Shorts pane shares sources and settings, keeps independent
   await expect(hyperliquid).toHaveAttribute('aria-pressed', 'true');
 
   await row.getByRole('button', { name: 'Net Longs & Shorts settings', exact: true }).click();
-  const settings = panel.locator('.net-positioning-settings');
+  const settings = page.getByRole('dialog', { name: 'Net Longs & Shorts settings', exact: true });
   await expect(settings.getByLabel('Cumulative bars')).toBeChecked();
+  await settings.getByLabel('Estimation inputs').selectOption('aggressor-flow-oi');
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await expect(settings.getByLabel('Show Longs')).toBeChecked();
   await expect(settings.getByLabel('Show Shorts')).toBeChecked();
   await expect(settings.getByLabel('Reverse order')).not.toBeChecked();
-  await settings.getByLabel('Estimation inputs').selectOption('aggressor-flow-oi');
   await settings.getByLabel('Show Longs').uncheck();
   await settings.getByLabel('Reverse order').check();
-  await settings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await settings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(id => {
     const p = [...(window as any).__terminal.panels.values()][0], view = p.engine.netPositioningPanes.get(id);
     return { bands: view.primitive.diagnostics().renderedBands.map((band: any) => band.side), settings: p.selection.indicators.find((item: any) => item.definitionId === id).settings,
@@ -101,9 +135,10 @@ test('one Net Longs & Shorts pane shares sources and settings, keeps independent
   await page.screenshot({ path: '/tmp/net-positioning-combined-shorts-only.png' });
 
   await row.getByRole('button', { name: 'Net Longs & Shorts settings', exact: true }).click();
+  await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.getByLabel('Show Longs').check();
   await settings.getByLabel('Reverse order').check();
-  await settings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await settings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(id => [...(window as any).__terminal.panels.values()][0].engine.netPositioningPanes.get(id)
     .primitive.diagnostics().renderedBands.map((band: any) => band.side), id)).toEqual(['shorts', 'longs']);
   await page.screenshot({ path: '/tmp/net-positioning-combined-reversed.png' });
@@ -112,9 +147,10 @@ test('one Net Longs & Shorts pane shares sources and settings, keeps independent
   const restoredRow = restoredPanel.locator(`.active-indicator[data-definition-id="${id}"]`);
   await expect(restoredRow).toBeVisible({timeout:30000});
   await restoredRow.getByRole('button', { name: 'Net Longs & Shorts settings', exact: true }).click();
-  const restoredSettings = restoredPanel.locator('.net-positioning-settings');
+  const restoredSettings = page.getByRole('dialog', { name: 'Net Longs & Shorts settings', exact: true });
   await expect(restoredSettings.getByLabel('Estimation inputs')).toHaveValue('aggressor-flow-oi');
   await expect(restoredSettings.getByLabel('Cumulative bars')).toBeChecked();
+  await restoredSettings.getByRole('tab', { name: 'Style', exact: true }).click();
   await expect(restoredSettings.getByLabel('Show Longs')).toBeChecked();
   await expect(restoredSettings.getByLabel('Show Shorts')).toBeChecked();
   await expect(restoredSettings.getByLabel('Reverse order')).toBeChecked();

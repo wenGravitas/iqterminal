@@ -470,7 +470,7 @@ export class OpenAlgoCandleChart {
 
   addNetPositioningPane(id: string, method: NetPositioningMethod, venues: readonly NetPositioningVenue[], intervalMs: number,
     display: import('./net-positioning-layout').NetPositioningDisplay = 'stacked', labels: NetPositioningLabels = 'auto',
-    colors?: Partial<Record<NetPositioningVenue, string>>, showLongs = true, showShorts = true, reverseOrder = false, cumulative = true) {
+    colors?: Partial<Record<NetPositioningVenue, string>>, showLongs = true, showShorts = true, reverseOrder = false, cumulative = true, aggregation?:Extract<AggregationSpec,{kind:'time'}>) {
     let view = this.netPositioningPanes.get(id);
     if (!view) {
       if (!this.netPositioningViewportSubscriptions.length) {
@@ -520,7 +520,7 @@ export class OpenAlgoCandleChart {
     view.primitive.setCurrency(currency);
     view.primitive.setThemeColors(netPositioningSourceColors(currentTheme(), 'longs'), 'longs');
     view.primitive.setThemeColors(netPositioningSourceColors(currentTheme(), 'shorts'), 'shorts');
-    view.primitive.setSettings(method, venues, intervalMs, display, labels, showLongs, showShorts, reverseOrder, cumulative);
+    view.primitive.setSettings(method, venues, intervalMs, display, labels, showLongs, showShorts, reverseOrder, cumulative,aggregation);
     view.primitive.setColorOverrides(colors);
     if(cumulative&&!view.cumulativeLayout){
       view.cumulativeLayout=true;

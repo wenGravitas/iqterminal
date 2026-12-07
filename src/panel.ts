@@ -4149,18 +4149,19 @@ export class CandlePanel implements IContentRenderer {
     for (const id of NET_POSITIONING_IDS) if (!activeIds.has(id)) engine.removeNetPositioningPane(id);
 
     const intervalMs = this.candleIntervalMs();
+    const selectedAggregation=seriesAggregation(this.selection),timeAggregation=selectedAggregation.kind==='time'?selectedAggregation:undefined;
     const venues = [...new Set(active.flatMap(instance => netPositioningSettings(instance.settings).venues))] as NetPositioningVenue[];
     const methods = [...new Set(active.map(instance => netPositioningSettings(instance.settings).method))] as NetPositioningMethod[];
     for (const method of methods) {
       let history = this.netPositioningHistories.get(method);
-      if (!history) this.netPositioningHistories.set(method, history = new NetPositioningHistory(method, intervalMs));
-      history.setCandleInterval(intervalMs, venues);
+      if (!history) this.netPositioningHistories.set(method, history = new NetPositioningHistory(method, intervalMs,timeAggregation));
+      history.setCandleInterval(intervalMs, venues,timeAggregation);
     }
 
     for (const instance of active) {
       const settings = netPositioningSettings(instance.settings);
       engine.addNetPositioningPane(instance.instanceId, settings.method, settings.venues, intervalMs, settings.display, settings.labels,
-        settings.colors, settings.showLongs, settings.showShorts, settings.reverseOrder, settings.cumulative !== false);
+        settings.colors, settings.showLongs, settings.showShorts, settings.reverseOrder, settings.cumulative !== false,timeAggregation);
       const history = this.netPositioningHistories.get(settings.method)!;
       const payload = history.metadata();
       engine.setNetPositioningSnapshot(instance.instanceId, history.snapshot(), payload?.feeds ?? {}, payload?.unitVerification ?? {}, payload?.pendingIntervals ?? 0, this.netPositioningErrors.get(settings.method) ?? '');
@@ -6011,11 +6012,11 @@ export class CandlePanel implements IContentRenderer {
       :this.footprintStatus.state==='loading'&&supportsFootprint(this.selection)?'Loading candle POC cell…':'Candle POC cell unavailable · no entry-price range inferred';
     if(range){if(!range.aggregate){const icon=document.createElement('img');icon.src=venueIconPath(range.venue);icon.alt='';icon.width=12;icon.height=12;icon.style.verticalAlign='middle';hint.prepend(icon,document.createTextNode(' '));}const ref=document.createElement('img');ref.src=venueIconPath(this.selection.venue);ref.alt='';ref.width=12;ref.height=12;ref.style.verticalAlign='middle';hint.append(document.createTextNode(' · Chart candle '),ref,document.createTextNode(` ${venueBadge(this.selection.venue,marketOf(this.selection))}`));}
   }
-  private rangeForPositioningHit(hit:{timeMs:number;intervalMs:number;side:'longs'|'shorts';method:import('./feed/net-positioning').NetPositioningMethod;hoveredVenue:import('./feed/net-positioning').NetPositioningVenue|null;sources:{sourceId:string;baseValue:number|null;quoteValue:number|null}[]}):PositioningRange|null {
+  private rangeForPositioningHit(hit:{timeMs:number;endMs?:number;intervalMs:number;side:'longs'|'shorts';method:import('./feed/net-positioning').NetPositioningMethod;hoveredVenue:import('./feed/net-positioning').NetPositioningVenue|null;sources:{sourceId:string;baseValue:number|null;quoteValue:number|null}[]}):PositioningRange|null {
     const area=candlePocCell(this.barAt(hit.timeMs/1000)),source=hit.sources.find(s=>s.sourceId===hit.hoveredVenue);
     const aggregate=hit.hoveredVenue===null;
     const sum=(key:'baseValue'|'quoteValue')=>hit.sources.some(s=>s[key]===null)?null:hit.sources.reduce((n,s)=>n+(s[key]??0),0);
-    return area?{...area,aggregate,baseAmount:aggregate?sum('baseValue'):source?.baseValue??null,quoteAmount:aggregate?sum('quoteValue'):source?.quoteValue??null,timeMs:hit.timeMs,endMs:hit.timeMs+hit.intervalMs,side:hit.side,method:hit.method,venue:hit.hoveredVenue??(hit.sources[0]?.sourceId as import('./feed/net-positioning').NetPositioningVenue)??'binance',reference:instrumentLabel(this.selection)}:null;
+    return area?{...area,aggregate,baseAmount:aggregate?sum('baseValue'):source?.baseValue??null,quoteAmount:aggregate?sum('quoteValue'):source?.quoteValue??null,timeMs:hit.timeMs,endMs:hit.endMs??hit.timeMs+hit.intervalMs,side:hit.side,method:hit.method,venue:hit.hoveredVenue??(hit.sources[0]?.sourceId as import('./feed/net-positioning').NetPositioningVenue)??'binance',reference:instrumentLabel(this.selection)}:null;
   }
   private positioningRangeAt(x:number,y:number){
     for(const instance of this.selection.indicators){

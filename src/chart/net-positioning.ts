@@ -1,6 +1,8 @@
 import {compactVol} from 'openalgo-charts/profile';
 import {candleGeometry} from 'openalgo-charts';
 import { netPositioningQuote } from '../feed/net-positioning';
+import {aggregationLabel,timeBucket,type AggregationSpec} from '../aggregation/spec';
+import {timeBucketCount} from '../aggregation/time-domain';
 import type { QuantityCurrency } from '../currency-display';
 import type { IPrimitive, PriceScale, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
 import type { Candle } from '../feed/protocol';
@@ -11,6 +13,8 @@ const VENUE_ORDER: readonly NetPositioningVenue[] = ['binance', 'hyperliquid', '
 const PANE_HEADER_HEIGHT = 30;
 const MAX_HOST_BARS = 5_000;
 type PositioningTimeAxis = Pick<PrimitiveRenderContext['dataLayer'], 'baseIndex' | 'indexToTime'>;
+type TimeAggregation=Extract<AggregationSpec,{kind:'time'}>;
+function aggregationKey(value?:TimeAggregation){return value?JSON.stringify([value.period,value.unit]):'';}
 
 export function netPositioningVenueSlot(venue: NetPositioningVenue) { return VENUE_ORDER.indexOf(venue); }
 
@@ -61,6 +65,8 @@ export class NetPositioningPane implements IPrimitive {
   private labels: NetPositioningLabels = 'auto';
   private cumulative = false;
   private cumulativeCache?: Record<NetPositioningSide,Map<number,ReturnType<typeof cumulativePositioning>[number]>>;
+  private aggregation?:TimeAggregation;
+  private aggregationKey='';
   private showLongs = true;
   private showShorts = true;
   private reverseOrder = false;
@@ -150,11 +156,12 @@ export class NetPositioningPane implements IPrimitive {
   sourceColor(venue: NetPositioningVenue, side: NetPositioningSide = 'longs') { return this.colors[side][venue]; }
 
   setSettings(method: NetPositioningMethod, venues: readonly NetPositioningVenue[], intervalMs: number, display: NetPositioningDisplay = 'stacked', labels: NetPositioningLabels = 'auto',
-    showLongs = true, showShorts = true, reverseOrder = false, cumulative = false) {
+    showLongs = true, showShorts = true, reverseOrder = false, cumulative = false, aggregation?:TimeAggregation) {
     this.cumulative=cumulative;this.cumulativeCache=undefined;
     const nextVenues = VENUE_ORDER.filter(venue => venues.includes(venue));
-    const filterChanged = this.method !== method || this.intervalMs !== intervalMs || JSON.stringify(this.venues) !== JSON.stringify(nextVenues);
-    this.method = method; this.venues = nextVenues; this.intervalMs = intervalMs; this.display = display; this.labels = labels;
+    const nextAggregationKey=aggregationKey(aggregation);
+    const filterChanged = this.method !== method || this.intervalMs !== intervalMs || this.aggregationKey!==nextAggregationKey || JSON.stringify(this.venues) !== JSON.stringify(nextVenues);
+    this.method = method; this.venues = nextVenues; this.intervalMs = intervalMs; this.aggregation=aggregation;this.aggregationKey=nextAggregationKey;this.display = display; this.labels = labels;
     this.showLongs = showLongs; this.showShorts = showShorts; this.reverseOrder = reverseOrder;
     if (filterChanged) {
       const previous = [...this.candles.values()]; this.candles.clear();
@@ -281,7 +288,8 @@ export class NetPositioningPane implements IPrimitive {
   private cumulativeRows() {
     if (!this.cumulativeCache) {
       const candles=[...this.candles.values()].sort((a,b)=>a.timeMs-b.timeMs);
-      this.cumulativeCache=Object.fromEntries((['longs','shorts'] as const).map(side=>[side,new Map(cumulativePositioning(candles.map(c=>({timeMs:c.timeMs,sources:this.sourceValues(c,side)})),this.intervalMs).map(row=>[row.timeMs,row]))])) as NonNullable<typeof this.cumulativeCache>;
+      const nextBoundary=this.aggregation?(timeMs:number)=>timeBucket(this.aggregation!,timeMs).to:undefined;
+      this.cumulativeCache=Object.fromEntries((['longs','shorts'] as const).map(side=>[side,new Map(cumulativePositioning(candles.map(c=>({timeMs:c.timeMs,sources:this.sourceValues(c,side)})),this.intervalMs,nextBoundary).map(row=>[row.timeMs,row]))])) as NonNullable<typeof this.cumulativeCache>;
     }
     return this.cumulativeCache;
   }
@@ -514,14 +522,16 @@ export class NetPositioningPane implements IPrimitive {
     if (!candle) return null;
     const sources = this.sourceValues(candle, hit.side).map(source => ({ ...source, color: this.colors[hit.side][source.sourceId],
       label: source.sourceId === 'binance' ? 'Binance Perp' : source.sourceId === 'bybit' ? 'Bybit Perp' : 'Hyperliquid Perp' }));
-    return { ...(this.cumulative?{cumulative:this.cumulativeRows()[hit.side].get(hit.timeMs),cumulativeFrom:[...this.cumulativeRows()[hit.side].keys()][0]}:{}), hoveredVenue: this.cumulative?null:hit.sourceId, timeMs: hit.timeMs, intervalMs: this.intervalMs, side: hit.side, currency: this.currency, sources,
+    const endMs=this.aggregation?timeBucket(this.aggregation,hit.timeMs).to:hit.timeMs+this.intervalMs;
+    return { ...(this.cumulative?{cumulative:this.cumulativeRows()[hit.side].get(hit.timeMs),cumulativeFrom:[...this.cumulativeRows()[hit.side].keys()][0]}:{}), hoveredVenue: this.cumulative?null:hit.sourceId, timeMs: hit.timeMs, endMs, intervalMs: endMs-hit.timeMs, side: hit.side, currency: this.currency, sources,
       total: sources.reduce((sum, source) => sum + (source.value ?? 0), 0),
       provisional: this.hostClosed.get(hit.timeMs) !== true, method: this.method,
       left: (hit.left + hit.right) / 2, top: hit.top, bottom: hit.bottom };
   }
   /** Sum candle changes, including both endpoints; cumulative display levels are never summed. */
   rangeSummary(firstMs:number,lastMs:number,side:NetPositioningSide) {
-    const from=Math.min(firstMs,lastMs),last=Math.max(firstMs,lastMs),barCount=Math.round((last-from)/this.intervalMs)+1;
+    const from=Math.min(firstMs,lastMs),last=Math.max(firstMs,lastMs),endMs=this.aggregation?timeBucket(this.aggregation,last).to:last+this.intervalMs;
+    const barCount=this.aggregation?timeBucketCount(this.aggregation,from,endMs):Math.round((last-from)/this.intervalMs)+1;
     if(![from,last].every(Number.isSafeInteger)||from<0||barCount<1||barCount>MAX_HOST_BARS||!this.venues.length)return null;
     const candles=[...this.candles.values()].filter(c=>c.timeMs>=from&&c.timeMs<=last).sort((a,b)=>a.timeMs-b.timeMs);
     const rows=candles.map(c=>this.sourceValues(c,side));
@@ -532,7 +542,7 @@ export class NetPositioningPane implements IPrimitive {
       return {sourceId,value:sum('value'),baseValue:sum('baseValue'),quoteValue:sum('quoteValue'),quality:!count?'unavailable' as const:count!==barCount||values.some(v=>v.quality!=='complete')?'partial' as const:'complete' as const,
         color:this.colors[side][sourceId],label:sourceId==='binance'?'Binance Perp':sourceId==='bybit'?'Bybit Perp':'Hyperliquid Perp'};
     });
-    return {timeMs:from,endMs:last+this.intervalMs,barCount,intervalMs:this.intervalMs,side,currency:this.currency,sources,total:sources.reduce((n,v)=>n+(v.value??0),0),
+    return {timeMs:from,endMs,barCount,intervalMs:endMs-from,side,currency:this.currency,sources,total:sources.reduce((n,v)=>n+(v.value??0),0),
       hoveredVenue:null,provisional:candles.some(c=>this.hostClosed.get(c.timeMs)!==true),method:this.method,left:0,top:0,bottom:0};
   }
   measureBand(side:NetPositioningSide){const band=this.renderedBands.find(b=>b.side===side);return band?{...band}:null;}
@@ -542,7 +552,7 @@ export class NetPositioningPane implements IPrimitive {
     const closed = this.hostClosed.get(timeMs) === true;
     const title = 'Net Longs & Shorts';
     const method = this.method === 'price-oi' ? 'Price + OI' : 'Aggressor Flow + OI';
-    const intervalLabel = `${this.intervalMs >= 3_600_000 ? `${this.intervalMs / 3_600_000}h` : this.intervalMs >= 60_000 ? `${this.intervalMs / 60_000}m` : `${this.intervalMs / 1000}s`} bar`;
+    const intervalLabel = `${this.aggregation?aggregationLabel(this.aggregation):`${this.intervalMs >= 3_600_000 ? `${this.intervalMs / 3_600_000}h` : this.intervalMs >= 60_000 ? `${this.intervalMs / 60_000}m` : `${this.intervalMs / 1000}s`}`} bar`;
     const lines = [`${title} · ${method} · ${this.display} · ${intervalLabel}`, new Date(timeMs).toISOString().replace('T', ' ').replace('.000Z', ' UTC').replace('Z', ' UTC'), closed ? 'Confirmed host candle' : 'Provisional · host candle still forming'];
     for (const side of ['longs', 'shorts'] as const) {
       if (side === 'longs' && !this.showLongs || side === 'shorts' && !this.showShorts) continue;

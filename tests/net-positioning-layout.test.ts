@@ -3,6 +3,7 @@ import { PriceScale } from 'openalgo-charts';
 import { groupedSourceSlot, layoutNetPositioningSources, netPositioningBands, roundDprBoundary, cumulativePositioning } from '../src/chart/net-positioning-layout';
 import { NetPositioningPane, netPositioningSourceColors, netPositioningTextColor } from '../src/chart/net-positioning';
 import type { NetPositioningCandle, NetVenueCandle } from '../src/feed/net-positioning';
+import { timeBucket } from '../src/aggregation/spec';
 
 function venueValue(venue: 'binance' | 'hyperliquid', longs: number): NetVenueCandle {
   return { venue, netLongsBtc: longs, netShortsBtc: longs, unclassifiedBtc: 0, oiDeltaBtc: longs,
@@ -358,6 +359,17 @@ it('combines 1 Binance and 669 Hyperliquid into a 670 running change and revises
 it('keeps missing cumulative inputs unknown and flags the known running subtotal after gaps',()=>{
  const rows=cumulativePositioning([{timeMs:0,sources:[{sourceId:'a',value:10}]},{timeMs:60000,sources:[{sourceId:'a',value:null}]},{timeMs:120000,sources:[{sourceId:'a',value:-3}]}],60000);
  expect(rows.map(r=>r.end)).toEqual([10,10,7]);expect(rows[1].available).toBe(false);expect(rows[2].partial).toBe(true);
+});
+
+it('uses actual calendar boundaries for cumulative continuity and inclusive range measurements',()=>{
+ const month={version:1,kind:'time',period:1,unit:'month'} as const;
+ const jan=timeBucket(month,Date.UTC(2024,0,15)).from,feb=timeBucket(month,Date.UTC(2024,1,15)).from,mar=timeBucket(month,Date.UTC(2024,2,15)).from;
+ const pane=new NetPositioningPane('calendar-measure');pane.setSettings('price-oi',['binance'],28*24*60*60*1000,'stacked','auto',true,true,false,true,month);
+ pane.setHostSnapshot([jan,feb,mar].map(t=>({t,closed:true})));
+ pane.setSnapshot([jan,feb,mar].map((timeMs,i)=>({timeMs,venues:{binance:venueValue('binance',[10,20,30][i]!)}})));
+ const rows=pane['cumulativeRows']().longs;
+ expect([rows.get(jan)?.partial,rows.get(feb)?.partial,rows.get(mar)?.partial]).toEqual([false,false,false]);
+ expect(pane.rangeSummary(jan,feb,'longs')).toMatchObject({timeMs:jan,endMs:mar,barCount:2,total:30,provisional:false});
 });
 
 it('measures inclusive signed candle changes in either direction without summing cumulative levels',()=>{

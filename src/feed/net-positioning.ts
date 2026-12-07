@@ -1,3 +1,5 @@
+import {timeBucket, type AggregationSpec} from '../aggregation/spec';
+
 export type NetPositioningMethod = 'price-oi' | 'aggressor-flow-oi';
 export type NetPositioningVenue = 'binance' | 'hyperliquid' | 'bybit';
 export type NetPositioningSide = 'longs' | 'shorts';
@@ -132,10 +134,13 @@ function decimalString(value: ExactDecimal) {
 
 function zero() { return { units: 0n, scale: 0 }; }
 function isVenue(value: unknown): value is NetPositioningVenue { return value === 'binance' || value === 'hyperliquid' || value === 'bybit'; }
-function candleOpenForEnd(endTimeMs: number, intervalMs: number) {
+type TimeAggregation=Extract<AggregationSpec,{kind:'time'}>;
+function candleOpenForEnd(endTimeMs: number, intervalMs: number, aggregation?:TimeAggregation) {
+  if(aggregation)return timeBucket(aggregation,endTimeMs).from;
   // Attribute by the interval's effective end timestamp to the host candle [open, close).
   return Math.floor(endTimeMs / intervalMs) * intervalMs;
 }
+function gridKey(aggregation?:TimeAggregation){return aggregation?JSON.stringify([aggregation.period,aggregation.unit]):'';}
 
 /** Incremental four-hour store shared by both side panes for one method. */
 export class NetPositioningHistory {
@@ -144,17 +149,20 @@ export class NetPositioningHistory {
   private readonly byCandle = new Map<number, Map<NetPositioningVenue, Map<string, NetPositioningObservation>>>();
   private readonly candles = new Map<number, NetPositioningCandle>();
   private latest?: NetPositioningPayload;
+  private aggregation?:TimeAggregation;
+  private aggregationKey='';
   readonly stats = { snapshots: 0, patches: 0, intervalUpdates: 0, candleRebuilds: 0, historyIntervals: 0, bytes: 0 };
 
-  constructor(readonly method: NetPositioningMethod, public candleIntervalMs: number) {
+  constructor(readonly method: NetPositioningMethod, public candleIntervalMs: number, aggregation?:TimeAggregation) {
     if (!Number.isSafeInteger(candleIntervalMs) || candleIntervalMs <= 0) throw new RangeError('Invalid host candle interval');
+    this.aggregation=aggregation;this.aggregationKey=gridKey(aggregation);
   }
 
-  setCandleInterval(intervalMs: number, requestedVenues: readonly NetPositioningVenue[] = ['binance', 'hyperliquid', 'bybit']) {
+  setCandleInterval(intervalMs: number, requestedVenues: readonly NetPositioningVenue[] = ['binance', 'hyperliquid', 'bybit'], aggregation?:TimeAggregation) {
     if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0) throw new RangeError('Invalid host candle interval');
-    if (intervalMs === this.candleIntervalMs) return [];
+    const nextKey=gridKey(aggregation);if (intervalMs === this.candleIntervalMs&&nextKey===this.aggregationKey) return [];
     const rows = [...this.intervals.values()];
-    this.candleIntervalMs = intervalMs;
+    this.candleIntervalMs = intervalMs;this.aggregation=aggregation;this.aggregationKey=nextKey;
     this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.stats.bytes = 0;
     const changed = this.upsert(rows, requestedVenues);
     this.updateStats();
@@ -195,7 +203,7 @@ export class NetPositioningHistory {
       this.stats.bytes += signature.length - (this.intervalByteSize.get(key) ?? 0);
       this.intervalByteSize.set(key, signature.length);
       this.intervals.set(key, row);
-      const timeMs = candleOpenForEnd(row.endTimeMs, this.candleIntervalMs);
+      const timeMs = candleOpenForEnd(row.endTimeMs, this.candleIntervalMs,this.aggregation);
       let byVenue = this.byCandle.get(timeMs);
       if (!byVenue) this.byCandle.set(timeMs, byVenue = new Map());
       let venueRows = byVenue.get(row.venue);
@@ -239,7 +247,7 @@ export class NetPositioningHistory {
       if (!first) break;
       const [key, row] = first; this.intervals.delete(key);
       this.stats.bytes -= this.intervalByteSize.get(key) ?? 0; this.intervalByteSize.delete(key);
-      const timeMs = candleOpenForEnd(row.endTimeMs, this.candleIntervalMs);
+      const timeMs = candleOpenForEnd(row.endTimeMs, this.candleIntervalMs,this.aggregation);
       const venueMap = this.byCandle.get(timeMs), venueRows = venueMap?.get(row.venue);
       venueRows?.delete(key);
       if (venueRows?.size === 0) venueMap?.delete(row.venue);
@@ -269,7 +277,7 @@ export class NetPositioningHistory {
   snapshot() { return [...this.candles.values()].sort((a, b) => a.timeMs - b.timeMs); }
   get(timeMs: number) { return this.candles.get(timeMs); }
   metadata() { return this.latest; }
-  diagnostics() { return { ...this.stats, candleCount: this.candles.size, method: this.method, candleIntervalMs: this.candleIntervalMs }; }
+  diagnostics() { return { ...this.stats, candleCount: this.candles.size, method: this.method, candleIntervalMs: this.candleIntervalMs,aggregation:this.aggregationKey||null }; }
   clear() { this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.latest = undefined; this.stats.bytes = 0; this.updateStats(); }
 }
 

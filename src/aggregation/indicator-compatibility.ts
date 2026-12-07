@@ -19,7 +19,7 @@ export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
  'native.orderbook-heatmap':{semantics:['timestamp'],customTime:false,note:'Observed book samples retain time; display bucketing needs an aggregation adapter.'},
  'native.order-walls':{semantics:['timestamp'],customTime:false,note:'Wall lifetimes retain actual time; display bucketing needs an aggregation adapter.'},
  'native.tpo':{semantics:['session','timestamp'],customTime:true,note:'TPO and opening ranges use independent one-minute/session history.'},
- 'native.net-longs-shorts-estimated':{semantics:['timestamp','trade'],customTime:false,note:'Positioning intervals and aggressor-flow inputs need aggregation-aware projection.'},
+ 'native.net-longs-shorts-estimated':{semantics:['timestamp','trade'],customTime:true,note:'Observed positioning intervals aggregate into the selected time bucket; gaps, unavailable intervals and source provenance remain explicit. Event candles remain unavailable.'},
  'native.composition-sma':{semantics:['candle'],customTime:true,note:'Length counts declared chart-candle outputs; source availability remains authoritative.'},
  'native.net-longs-estimated':{semantics:['timestamp','trade'],customTime:false,note:'Legacy positioning settings migrate to the combined indicator.'},
  'native.net-shorts-estimated':{semantics:['timestamp','trade'],customTime:false,note:'Legacy positioning settings migrate to the combined indicator.'},

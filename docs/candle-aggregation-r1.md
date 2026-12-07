@@ -2,8 +2,9 @@
 
 Status: **R1 remains incomplete.** The shared specification, selector and preset
 persistence, native-compatible custom time composition, execution-backed candles
-and footprints, stable event renderer domain, drawings, Totals, Trade Size and
-Daily VWAP, Open Interest and Multi-Venue CVD adapters, and ordinal segment pagination are implemented. Both staging
+and footprints, stable event renderer domain, drawings, Totals, Trade Size,
+Daily VWAP, Open Interest, Multi-Venue CVD and Net Longs & Shorts custom-time
+adapters, and ordinal segment pagination are implemented. Both staging
 footprint workers currently run backend `fb351ff`; the newer server `dev`
 candidate is `a56cf75` and has not been deployed. Actual Binance BTC perpetual
 execution and local ARM64 development-client evidence is bounded below. This does
@@ -138,7 +139,7 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Trade Size | Trade classification projected onto candle windows | Execution-backed time/event projection integrated; source availability remains explicit |
 | Multi-Venue CVD | Signed executions with actual session/reset times | Cumulative values sample at actual custom-time bucket ends; source coverage and reset periods remain explicit. Event/TRev remains blocked. |
 | Open Interest | Timestamped observed levels | Custom-time candles sample at the selected bucket end; source times and gaps remain explicit. Event/TRev candles remain blocked. |
-| Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Projection adapter pending; blocked; legacy records migrate normally |
+| Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Combined indicator projects retained intervals onto custom time buckets; TRev remains blocked; legacy records migrate normally |
 | Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
 | Effort–Result | Execution windows and time-based outcomes | Window adapter pending; blocked |
 | Market Conditions | Candle-count metrics plus duration/annualized volatility | Time context/continuity adapter pending; blocked |
@@ -1404,8 +1405,40 @@ responses are explicitly controlled fixtures. This is deterministic browser
 integration evidence, not genuine venue acceptance, production readiness or a
 rendering-performance measurement.
 
-This closes the CVD custom-time projection gap only. Net Longs & Shorts,
-Effort–Result, Market Conditions, Heatmap and Order Walls still need their own
-time-boundary adapters or a documented semantic reason to remain disabled.
+This closes the CVD custom-time projection gap only. Net Longs & Shorts custom-time
+projection is documented below. Effort–Result, Market Conditions, Heatmap and
+Order Walls still need their own time-boundary adapters or a documented semantic
+reason to remain disabled.
 Cross-venue execution sources, replay equivalence, first-ever TRev cold-start
 latency, durable paging, and the broader staging/performance matrix remain open.
+
+## Net Longs & Shorts custom-time projection — 2026-12-07
+
+`NetPositioningHistory` now groups retained timestamped positioning intervals by
+the selected custom-time bucket. A timeframe change reprojects its existing
+bounded observations in place; it does not change the raw positioning request or
+restart the shared source subscription. The chart pane carries the selected time
+spec for bucket-end labels, cumulative continuity and inclusive range-measurement
+bounds, including actual calendar-month lengths. Missing/unavailable intervals
+remain explicit and no missing candles or values are synthesized. The indicator
+compatibility audit enables custom time and continues to block TRev/event bars,
+whose source intervals do not have a supported event-candle projection.
+
+Validation: 51 focused tests pass across Net Positioning, its pane layout and
+indicator compatibility. They cover custom 20-minute grouping, retained-data
+reprojection to calendar months, cumulative continuity across actual month
+boundaries, inclusive range end times and explicit TRev unavailability.
+`pnpm typecheck`, the production build and the diagnostics build pass; both builds
+retain the known dynamic-import and large-chunk warnings. The focused browser
+fixture passes through the chart selector with a seven-minute custom interval. It
+verifies the existing positioning subscription count and request count stay
+unchanged, retained intervals are present on the new grid, and the pane range
+ends at the selected candle's actual aggregation end. Unrelated history routes
+remain explicit 503 fixture refusals. This is deterministic fixture evidence,
+not genuine venue acceptance, TRev support or performance qualification.
+
+This closes Net Longs & Shorts custom-time projection only. Effort–Result,
+Market Conditions, Heatmap and Order Walls still need their own time-boundary
+adapters or a documented semantic reason to remain disabled. Cross-venue
+execution sources, replay equivalence, first-ever TRev cold-start latency,
+durable paging and the broader staging/performance matrix remain open.

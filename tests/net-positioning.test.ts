@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NetPositioningHistory, netPositioningQuote, type NetPositioningObservation, type NetPositioningPayload, type NetPositioningVenue } from '../src/feed/net-positioning';
 import { StagingNetPositioningService } from '../src/feed/staging-net-positioning';
+import { timeBucket } from '../src/aggregation/spec';
 
 const minute = 60_000;
 const base = 1_800_000_000_000;
@@ -70,6 +71,26 @@ describe('NetPositioningHistory', () => {
     expect(history.snapshot()).toHaveLength(2);
     expect(history.get(base)?.venues.binance).toMatchObject({ netLongsBtc: 0.1, availableIntervals: 1 });
     expect(history.get(base + minute)?.venues.binance).toMatchObject({ netLongsBtc: 0.45, availableIntervals: 2 });
+  });
+
+  it('reprojects retained intervals onto custom fixed and calendar time buckets', () => {
+    const custom = { version: 1, kind: 'time', period: 20, unit: 'minute' } as const;
+    const start = timeBucket(custom, base).from;
+    const history = new NetPositioningHistory('price-oi', 5 * minute, custom);
+    const rows = [observation(start + 30_000), observation(start + 20 * minute), observation(start + 20 * minute + 30_000)];
+    history.replace(payload(rows, start + 40 * minute), ['binance']);
+    expect(history.get(start)?.venues.binance).toMatchObject({ availableIntervals: 1, netLongsBtc: 0.1 });
+    expect(history.get(start + 20 * minute)?.venues.binance).toMatchObject({ availableIntervals: 2, netLongsBtc: 0.2 });
+
+    const date = new Date(base), nextMonth = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1);
+    const month = { version: 1, kind: 'time', period: 1, unit: 'month' } as const;
+    const monthOpen = timeBucket(month, nextMonth).from;
+    const monthWidth = timeBucket(month, nextMonth).to - monthOpen;
+    history.replace(payload([observation(nextMonth - 1), observation(nextMonth + 30_000)], nextMonth + 60_000), ['binance']);
+    history.setCandleInterval(monthWidth, ['binance'], month);
+    expect(history.snapshot().map(row => row.timeMs)).toEqual([timeBucket(month, nextMonth - 1).from, monthOpen]);
+    expect(history.get(monthOpen)?.venues.binance).toMatchObject({ availableIntervals: 1, netLongsBtc: 0.1 });
+    expect(history.diagnostics().aggregation).toBe(JSON.stringify([1, 'month']));
   });
 
   it('keeps unavailable intervals explicit and does not count them as observed zero values', () => {
