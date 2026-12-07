@@ -59,5 +59,19 @@ test('explicit staging transport loads OI history through the real worker and re
  await page.screenshot({path:'artifacts/history-integration-oi-retry.png'});
  const retryCalls=calls.length;offline=false;await retry.click();await expect.poll(()=>calls.length).toBeGreaterThan(retryCalls);
  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).openInterestData.historyRecovery()?.loading??false,id)).toBe(false);
+ await selectChartInterval(page.locator('.candle-panel').first(),'20m');
+ await expect.poll(()=>page.evaluate(id=>{const p=(window as any).__terminal.panels.get(id);return {carrier:p.openInterestData.series.interval,aggregation:p.openInterestData.series.aggregation,hasTwentyMinuteBuckets:p.candles.some((c:any)=>Number.isSafeInteger(c.aggregationEndMs)&&c.aggregationEndMs-c.t===20*60000)};},id)).toMatchObject({carrier:'5m',aggregation:{version:1,kind:'time',period:20,unit:'minute'},hasTwentyMinuteBuckets:true});
+ await navigate(target.from,target.to);
+ const targetCallsBeforeCustomTime=targetCalls().length;
+ const customTimeSample=await page.evaluate(({id,target})=>{
+  const p=(window as any).__terminal.panels.get(id),c=p.candles.find((bar:any)=>bar.t>=target.from&&bar.t<target.to),end=Math.min(Date.now(),c?.aggregationEndMs??0),rows=c?p.openInterestData.history.observations(['binance'],c.t,c.aggregationEndMs).filter((row:any)=>row.sourceTimeMs<end):[],expected=rows.at(-1),point=c?p.openInterestData.viewFrame().lines.get('binance')?.points.find((sample:any)=>sample.time===c.t):undefined;
+  return {carrier:p.openInterestData.series.interval,aggregation:p.openInterestData.series.aggregation,bucketEnd:c?.aggregationEndMs,expectedSourceTimeMs:expected?.sourceTimeMs,expectedValue:expected?.value,pointSourceTimeMs:point?.sourceTimeMs,pointValue:point?.value,quality:point?.quality};
+ },{id,target});
+ expect(customTimeSample).toMatchObject({carrier:'5m',aggregation:{version:1,kind:'time',period:20,unit:'minute'}});
+ expect(customTimeSample.bucketEnd).toBeGreaterThan(target.from);
+ expect(customTimeSample.expectedSourceTimeMs).toEqual(expect.any(Number));
+ expect(customTimeSample.pointSourceTimeMs).toBe(customTimeSample.expectedSourceTimeMs);
+ expect(customTimeSample.pointValue).toBe(customTimeSample.expectedValue);
+ expect(targetCalls()).toHaveLength(targetCallsBeforeCustomTime);
  expect(errors).toEqual([]);
 });

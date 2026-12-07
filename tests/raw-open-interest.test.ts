@@ -29,13 +29,13 @@ function payload(venues: RawOpenInterestVenue[], observations: RawOpenInterestOb
 
 function projected(rows: RawOpenInterestObservation[], times: number[], options: {
   venues?: RawOpenInterestVenue[]; verification?: Partial<RawOpenInterestPayload['unitVerification']>;
-  intervalMs?: number; at?: number; truncated?: boolean; invalidRows?: number;
+  intervalMs?: number; at?: number; truncated?: boolean; invalidRows?: number; ends?:number[];
 } = {}) {
   const selected = options.venues ?? ['binance'];
   const body = payload(selected, rows, { unitVerification: { ...payload(selected, []).unitVerification, ...options.verification },
     truncated: options.truncated ?? false, invalidRows: options.invalidRows ?? 0, asOfMs: options.at ?? now, to: options.at ?? now });
   const history = new RawOpenInterestHistory(); history.merge(body);
-  return projectOpenInterest(history, body, selected, times, options.intervalMs ?? 60_000, options.at ?? now);
+  return projectOpenInterest(history, body, selected, times, options.intervalMs ?? 60_000, options.at ?? now,[],options.ends);
 }
 
 describe('raw Open Interest payload and bounded history', () => {
@@ -76,6 +76,13 @@ describe('raw Open Interest host-candle projection', () => {
     const base = now - 120_000, future = observation('binance', base + 60_000, 7);
     const frame = projected([future], [base, base + 60_000], { at: now });
     expect(frame.lines.get('binance')!.points.map(point => point.value)).toEqual([null, 7]);
+  });
+
+  it('uses the selected custom-time bucket end instead of its native carrier duration',()=>{
+    const base=now-20*60_000-10_000,end=base+20*60_000;
+    const early=observation('binance',base+30_000,4),late=observation('binance',end-30_000,9),boundary=observation('binance',end,11);
+    const frame=projected([early,late,boundary],[base],{at:now,intervalMs:60_000,ends:[end]});
+    expect(frame.lines.get('binance')!.points[0]).toMatchObject({value:9,sourceTimeMs:late.sourceTimeMs,ageMs:29_999});
   });
 
   it('requires every selected venue to have a verified BTC level for the total', () => {

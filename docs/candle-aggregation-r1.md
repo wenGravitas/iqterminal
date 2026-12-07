@@ -137,7 +137,7 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Footprint Totals and delta flips | Candle execution statistics; UTC extrema retain sessions | Integrated for execution-backed time/event profiles; anchored CVD, calendar/candle adjacency and observed UTC day parts |
 | Trade Size | Trade classification projected onto candle windows | Execution-backed time/event projection integrated; source availability remains explicit |
 | Multi-Venue CVD | Signed executions with actual session/reset times | Projection adapter pending; blocked |
-| Open Interest | Timestamped observed levels | Target ending-time adapter pending; blocked |
+| Open Interest | Timestamped observed levels | Custom-time candles sample at the selected bucket end; source times and gaps remain explicit. Event/TRev candles remain blocked. |
 | Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Projection adapter pending; blocked; legacy records migrate normally |
 | Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
 | Effort–Result | Execution windows and time-based outcomes | Window adapter pending; blocked |
@@ -1344,3 +1344,35 @@ execution aggregation, remaining indicator/time adapters, historical/live
 replay equivalence across reconnect and gaps, or the cold/warm/pagination/
 switching/transfer/memory matrix across venues and chart modes. No broad
 performance or production-readiness claim follows from the samples above.
+
+## Open Interest custom-time projection — 2026-12-07
+
+`OpenInterestDataController` now tracks the actual ending time of each host
+candle, including composed calendar and fixed custom-time buckets. Projection
+uses the latest validated observation strictly before that bucket's exclusive
+end, clamps future buckets to the current clock, and retains the original
+source timestamp, freshness, unit verification, gap/reset and conflict rules.
+Changing a custom time aggregation reprojects retained observations without
+restarting the timeframe-independent raw feed. Numeric outputs stay aligned to
+the selected candle opens. The indicator audit enables custom time only; its
+TRev/event path remains explicitly unavailable.
+
+Validation for this increment: 33 focused OI and compatibility tests pass across
+three files; the production build/typecheck passes. The dedicated-worker browser
+integration passes through the real FeedClient and worker with an explicitly
+selected deterministic HTTP fixture. It checks custom 20-minute bars on a
+five-minute native carrier, exact bucket-end source selection, retry behavior
+and unchanged raw-history HTTP request count after changing aggregation. Its
+JSON result and retry-state screenshot are
+[`artifacts/candle-aggregation-r1/open-interest-custom-time-browser.json`](../artifacts/candle-aggregation-r1/open-interest-custom-time-browser.json)
+and
+[`artifacts/candle-aggregation-r1/open-interest-custom-time-retry.png`](../artifacts/candle-aggregation-r1/open-interest-custom-time-retry.png).
+This fixture does not establish a genuine venue observation or TRev
+compatibility.
+
+This closes only the Open Interest custom-time projection gap. Multi-Venue CVD,
+Net Longs & Shorts, Effort–Result, Market Conditions, Heatmap and Order Walls
+still need their own time-boundary adapters or a documented semantic reason to
+remain disabled. Cross-venue execution sources, replay equivalence, first-ever
+TRev cold-start latency, durable paging, and the broader staging/performance
+matrix remain open.

@@ -75,6 +75,22 @@ describe('bounded resident OI ownership',()=>{
 });
 
 describe('resident OI projection and lifecycle',()=>{
+ it('reprojects observed levels when custom time changes but its native carrier interval does not',()=>{
+  vi.stubGlobal('document',{hidden:false,addEventListener:vi.fn(),removeEventListener:vi.fn()});
+  let receive!:(event:RawOpenInterestEvent)=>void;
+  const feed={subscribeRawOpenInterest:vi.fn((_id:unknown,_request:unknown,listener:typeof receive)=>{receive=listener;return vi.fn();})};
+  const registry=new ChartNumericOutputRegistry('oi-custom-time'),series={venue:'binance' as const,market:'perpetual' as const,interval:'1m' as const};
+  const controller=new OpenInterestDataController('oi-custom-time','oi',feed as unknown as FeedClient,registry,{venues:['binance']},series,()=>now);
+  try{
+   const base=now-20*60_000,end=base+20*60_000,early=observation(base+30_000),late=observation(end-30_000,{value:200,valueDecimal:'200'});
+   controller.setHostCandles([{t:base,o:1,h:1,l:1,c:1,v:1,revision:1,closed:false}]);controller.setDataDemand(true);
+   receive({type:'raw-open-interest-snapshot',ids:['oi'],context:'recorder',payload:payload([early,late])});
+   expect(controller.viewFrame().lines.get('binance')!.points[0]!.value).toBe(early.value);
+   controller.configure({venues:['binance']},{...series,aggregation:{version:1,kind:'time',period:20,unit:'minute'}});
+   controller.setHostCandles([{t:base,o:1,h:1,l:1,c:1,v:1,revision:2,closed:false,aggregationEndMs:end}]);
+   expect(controller.viewFrame().lines.get('binance')!.points[0]).toMatchObject({value:200,sourceTimeMs:late.sourceTimeMs});
+  }finally{controller.dispose();registry.dispose();vi.unstubAllGlobals();}
+ });
  it('projects explicitly retained old observations on host time without extending their freshness',()=>{
   const history=new RawOpenInterestHistory({maxWindows:1}),row=observation(old+10000);history.merge(payload([row],old+hour),window());
   const frame=projectOpenInterest(history,payload(),['binance'],[old,old+60000],60000,now);
