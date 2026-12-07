@@ -9,7 +9,7 @@ const assetUnit=(value:string)=>/^[A-Za-z0-9_.-]{1,40}$/.test(value);
 function nativeTickerIdentity(m:Listing){return validListing(m)&&m.venue==='lighter'&&m.quantityUnit!=='contracts'&&/^(0|[1-9]\d*)$/.test(m.native)&&Number.isSafeInteger(Number(m.native))&&assetUnit(m.base)&&assetUnit(m.quote)&&m.base!==m.quote&&(m.product==='perpetual'?m.quote==='USD'&&m.settlement==='USDC':m.quote==='USDC'&&m.settlement===undefined);}
 export function nativeTickerEligible(m:Listing){return nativeTickerIdentity(m)&&m.status==='active';}
 export function tickerUnits(instrument?:Listing){return instrument?{base:assetUnit(instrument.base)?instrument.base:'unknown-base',quote:assetUnit(instrument.quote)?instrument.quote:'unknown-quote'}:{base:'BTC',quote:'USDT'};}
-export const SOUNDS = ['silent', 'bell', 'chime', 'alarm'] as const;
+export const SOUNDS = ['silent', 'bell', 'chime', 'alarm', 'jacktar'] as const;
 export type Sound = typeof SOUNDS[number];
 export interface Tier<Unit extends TickerUnit=LegacyTickerUnit> { id: string; name: string; minimum: number; unit: Unit; buyColor: string; sellColor: string; bold: boolean; pulse: boolean; sound: Sound; volume: number; toast: boolean }
 export function isLegacyTier(tier:Tier<TickerUnit>):tier is Tier{return tier.unit==='BTC'||tier.unit==='USDT';}
