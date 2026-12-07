@@ -5,6 +5,7 @@ import {
 } from '../src/audio/preset';
 import { SoundPresetStore } from '../src/audio/store';
 import { EventRulesSettings, SoundRules, defaultEventRules, eventRules } from '../src/audio/rules';
+import { liquidationSettings } from '../src/liquidations/settings';
 
 const memory = () => {
   const values = new Map<string, string>();
@@ -85,6 +86,19 @@ describe('Jacktar sound presets', () => {
     expect(played[1]!.options.pan!).toBeLessThan(0);
     rules.setEnabled(false);
     expect(rules.triggerTrade(player, { side: 'buy', eventId: 'c' })).toBe(false);
+  });
+
+  it('persists custom presets, event rules and the jacktar burst sound across reloads', () => {
+    const storage = memory();
+    const first = new SoundPresetStore(storage);
+    const preset = first.create({ name: 'Reload tone', controls: { ...DEFAULT_CONTROLS, pitch: 330 } });
+    const rules = new SoundRules(first, storage);
+    rules.update('trade-buy', { presetId: preset.id, gain: .44, pan: .5, cooldownMs: 12 });
+    const second = new SoundPresetStore(storage);
+    const reloaded = new SoundRules(second, storage);
+    expect(second.get(preset.id)?.name).toBe('Reload tone');
+    expect(reloaded.settings.rules['trade-buy']).toMatchObject({ presetId: preset.id, gain: .44, pan: .5, cooldownMs: 12 });
+    expect(liquidationSettings({ burst: { sound: 'jacktar' } }).burst.sound).toBe('jacktar');
   });
 
   it('rejects unknown synthesizers while accepting the documented schema', () => {
