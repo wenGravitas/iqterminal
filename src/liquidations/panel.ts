@@ -16,6 +16,7 @@ import { deliverLiquidationAlerts, liquidationColour, liquidationText, liquidati
 import { liquidationValue, type LiquidationEvent, type LiquidatedSide } from './model';
 import { liquidationInk } from './colors';
 import type { LiquidationBatch } from './protocol';
+import { audioEngine, soundRules } from '../audio/sound-lab';
 import { positionMarketCard } from '../market-hover-card';
 import { getDisplayTimezone, getTimezonePreference, TIMEZONE_EVENT, timezoneName, formatDateTime, type TimezonePreference } from '../timezone';
 import { createBurstCard, updateBurstCard, renderBurstHoverCard, formatLiquidationExactTime, type BurstCardParts } from './burst-ui';
@@ -163,6 +164,10 @@ export class LiquidationTickerPanel implements IContentRenderer {
         this.limitPulses();
       }
       deliverLiquidationAlerts(batch, this.settings, this.notifications, props.api.id);
+      if (!this.settings.muted) {
+        for (const alert of Array.isArray(batch.alerts) ? batch.alerts : []) { const tier = this.settings.tiers.find(item => item.id === alert.tierId); if (tier?.sound === 'jacktar') soundRules.triggerLiquidation(audioEngine, { side: alert.event.liquidatedSide, eventId: alert.event.id }); }
+        if (this.settings.burst.sound === 'jacktar') for (const burst of Array.isArray(batch.burstAlerts) ? batch.burstAlerts : []) soundRules.triggerBurst(audioEngine, burst.id);
+      }
       this.scheduler.invalidate(this);
     });
     this.refreshTimer = setInterval(() => { if (!this.range) this.feed.updateLiquidations(this.props.api.id, this.request()); }, 30000);
