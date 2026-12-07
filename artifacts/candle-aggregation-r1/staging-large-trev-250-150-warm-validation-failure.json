@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "evidence": "Warm-cache Binance staging browser run: first TRev candles arrived, but the subsequent live-advance gate failed. This is a diagnostic failure, not acceptance.",
+  "client": {
+    "checkout": "59ae61ac64939b3719287bb2d4b8b11293d6d305",
+    "branch": "dev",
+    "platform": "arm64",
+    "url": "http://127.0.0.1:5173/",
+    "source": "existing local Vite staging-mode client"
+  },
+  "worker": {
+    "composeImage": "iqterminal-candle-aggregation:8cda869-36ed021c46d0",
+    "healthBuild": "9120abc623f6f2ff431610409fb7648c7dd29e7f",
+    "candidateDevRevision": "170f82c21e87ec8b1fa046da9c98d8ec1fb9c751"
+  },
+  "cache": {
+    "mode": "warm",
+    "preset": "250-150",
+    "rowPrice": "0.1",
+    "matchingJobsBefore": 1,
+    "matchingJobsAfter": 1,
+    "canonicalRecordsBefore": 454000,
+    "canonicalRecordsAfter": 538000,
+    "canonicalComplete": false,
+    "workerJobs": 8,
+    "workerPending": 6,
+    "workerFailed": 0,
+    "preflightBefore": "staging-large-trev-250-150-warm-validation-cache-preflight.json",
+    "preflightAfter": "staging-large-trev-250-150-warm-validation-postflight.json"
+  },
+  "test": {
+    "preset": "TR 250–150",
+    "firstDataGate": "passed",
+    "firstResponseMs": 6384,
+    "firstResponseCandles": 23,
+    "firstResponseProgress": {
+      "records": 27749,
+      "pages": 147,
+      "cursor": 3608816716,
+      "watermark": 3608828645,
+      "originOrdinal": 58
+    },
+    "liveAdvanceGateMs": 90000,
+    "liveAdvanceGate": "failed",
+    "observedResponse": {
+      "status": 503,
+      "elapsedMs": 54889
+    },
+    "responseProgressAtTimeout": {
+      "records": 27749,
+      "pages": 147,
+      "cursor": 3608816716,
+      "watermark": 3608831138,
+      "observedThrough": 1796677161749,
+      "sourceThrough": 1796677679367
+    },
+    "footprintGate": "not reached",
+    "playwrightError": "TimeoutError: page.waitForFunction: Timeout 90000ms exceeded at the live execution advance check"
+  },
+  "limitations": [
+    "The matching 250–150 descriptor was present before selection, so this was not a cold-cache test.",
+    "The test did not pass live advancement and did not reach Footprint acceptance.",
+    "The worker revision differs from backend dev 170f82c; the candidate scheduler change was not measured on staging.",
+    "One warm browser attempt is not a controlled benchmark or full R1 acceptance."
+  ]
+}

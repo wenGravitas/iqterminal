@@ -1587,3 +1587,25 @@ readiness evidence does not turn the failed 250–150 gate into acceptance.
 R1 remains incomplete. First-use initialization for 250–150 and 400–250,
 additional venue execution sources, cross-reconnect historical/live replay,
 durable paging and the broader staging/performance matrix remain open.
+
+## Warm-cache large TRev browser attempt — 2026-12-07 UTC
+
+The ARM64 `dev` client (`59ae61a`) ran the existing 250–150 descriptor in warm
+mode against the currently deployed staging worker. A read-only preflight found
+one matching job before selection (454,000 canonical records, incomplete).
+The first v6 response carried 23 candles after 6.384 s. The gate then failed:
+the latest execution did not advance during the following 90 s, and one
+aggregation response was HTTP 503. The captured range progress remained at
+27,749 records / 147 pages while the source watermark advanced. The post-run
+preflight still found one incomplete job, now with 538,000 canonical records;
+this separate canonical count does not establish successful range delivery.
+Footprint acceptance was not reached. See the [failure receipt](../artifacts/candle-aggregation-r1/staging-large-trev-250-150-warm-validation-failure.json)
+and before/after [cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-250-150-warm-validation-cache-preflight.json),
+[postflight](../artifacts/candle-aggregation-r1/staging-large-trev-250-150-warm-validation-postflight.json).
+
+Remote services and collection were healthy, the history materializer was
+caught up, and the local browser used the `dev` checkout. Staging's worker image
+was `8cda869`; its API build marker reported `9120abc`, while the backend `dev`
+candidate is `170f82c`. The candidate's fair scheduling change is therefore not
+validated by this attempt. This is a failed warm-cache delivery check, not
+cold-start or live-stream acceptance. R1 remains open.
