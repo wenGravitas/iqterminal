@@ -6,14 +6,15 @@ and footprints, stable event renderer domain, drawings, Totals, Trade Size,
 Daily VWAP, Open Interest, Multi-Venue CVD and Net Longs & Shorts custom-time
 adapters, and ordinal segment pagination are implemented. Both staging
 footprint workers currently run backend `fb351ff`; the newer server `dev`
-candidate is `a56cf75` and has not been deployed. Actual Binance BTC perpetual
+candidate is `8cda869` and has not been deployed. Actual Binance BTC perpetual
 execution and local ARM64 development-client evidence is bounded below. This does
 not establish an immutable frontend release or full R1 acceptance.
 
 Outstanding work includes fast first-ever TRev initialization, the remaining
-indicator adapters, additional venue execution sources, synchronization and full
-historical/live replay acceptance, and the requested cross-venue performance
-matrix. Later sections record incremental evidence chronologically: older
+custom-time adapters for Market Conditions, Order-book Heatmap and Order Walls,
+additional venue execution sources, synchronization and full historical/live
+replay acceptance, and the requested cross-venue performance matrix. Later
+sections record incremental evidence chronologically: older
 statements about missing deployment, transport or pagination describe their
 original increment and are superseded by the deployed sections at the end.
 
@@ -1334,11 +1335,12 @@ receipt remains the only independent raw-trade reconciliation evidence here.
 The separate first-use `TR 400–250` browser gate still fails at 120s against
 the deployed `fb351ff` worker: it retained zero candles and reported pending
 canonical replay. The capture says server-cache coldness was not established.
-The newer backend `dev` candidate `a56cf75` widens an unpinned search up to
-200,000 contiguous execution IDs with bounded serialized and compressed state;
-163 backend aggregation tests, typecheck and build pass. That candidate has not
-been deployed or measured against the staging source. Do not treat the bounded
-unit case as first-use latency acceptance.
+The current backend `dev` candidate `8cda869` includes the bounded unpinned
+search up to 200,000 contiguous execution IDs and preserves version-one proof
+semantics when reopening cached TRev ranges. The backend aggregation suite passes
+165 tests; typecheck and build pass. This candidate has not been deployed or
+measured against the staging source. Do not treat the bounded unit case as
+first-use latency acceptance.
 
 This increment does not close the other documented R1 gates: additional venue
 execution aggregation, remaining indicator/time adapters, historical/live
@@ -1456,8 +1458,8 @@ ends at the selected candle's actual aggregation end. Unrelated history routes
 remain explicit 503 fixture refusals. This is deterministic fixture evidence,
 not genuine venue acceptance, TRev support or performance qualification.
 
-This closes Net Longs & Shorts custom-time projection only. Effort–Result,
-Market Conditions, Heatmap and Order Walls still need their own time-boundary
-adapters or a documented semantic reason to remain disabled. Cross-venue
+This closes Net Longs & Shorts custom-time projection only. Market Conditions,
+Heatmap and Order Walls still need their own time-boundary adapters or a
+documented semantic reason to remain disabled. Cross-venue
 execution sources, replay equivalence, first-ever TRev cold-start latency,
 durable paging and the broader staging/performance matrix remain open.
