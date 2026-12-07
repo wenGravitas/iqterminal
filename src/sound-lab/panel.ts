@@ -3,7 +3,7 @@ import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import { audioEngine, soundRules } from '../audio/sound-lab';
 import { soundPresetStore } from '../audio/store';
 import {
-  DEFAULT_CONTROLS, WAVEFORMS, makePreset, soundDuration,
+  DEFAULT_CONTROLS, WAVEFORMS, makePreset, sanitizeControls, soundDuration,
   type SoundPreset, type SynthControls, type Waveform,
 } from '../audio/preset';
 import { EVENT_RULE_IDS, EVENT_RULE_LABELS, type EventRuleId } from '../audio/rules';
@@ -253,13 +253,14 @@ export class SoundLabPanel implements IContentRenderer {
     if (!context) return;
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.clearRect(0, 0, width, height);
+    const controls = sanitizeControls(this.draft.controls);
     const styles = getComputedStyle(this.element);
     const ink = styles.getPropertyValue('--trade-color').trim() || styles.getPropertyValue('--up').trim() || '#7fbf8a';
     const grid = styles.getPropertyValue('--border-soft').trim() || '#333';
     context.strokeStyle = grid; context.lineWidth = 1;
     context.beginPath(); context.moveTo(0, height / 2); context.lineTo(width, height / 2); context.stroke();
     let samples: Float32Array;
-    try { samples = audioEngine.renderSamples(this.draft, 32000); } catch { this.waveMeta.textContent = 'Waveform unavailable'; return; }
+    try { samples = audioEngine.renderSamples({ ...this.draft, controls }, 32000); } catch { this.waveMeta.textContent = 'Waveform unavailable'; return; }
     if (!samples.length) { this.waveMeta.textContent = 'No generated samples'; return; }
     const columns = Math.max(1, Math.floor(width));
     const step = samples.length / columns;
@@ -278,7 +279,7 @@ export class SoundLabPanel implements IContentRenderer {
       const bottom = height / 2 - min * height * .46;
       context.fillRect(column, top, 1, Math.max(1, bottom - top));
     }
-    const duration = soundDuration(this.draft.controls);
+    const duration = soundDuration(controls);
     let peak = 0, rms = 0;
     for (const sample of samples) { peak = Math.max(peak, Math.abs(sample)); rms += sample * sample; }
     this.waveMeta.textContent = `${duration.toFixed(2)} s · ${samples.length.toLocaleString()} samples · peak ${(peak * 100).toFixed(0)}% · RMS ${(Math.sqrt(rms / samples.length) * 100).toFixed(0)}%`;
