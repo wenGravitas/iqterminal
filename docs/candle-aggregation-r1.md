@@ -1722,6 +1722,34 @@ The 32–19 result validates this live earlier-page render path only. The client
 was a mutable ARM64 `dev` checkout, the matching descriptor was empty, and the
 test did not verify immutable-release behavior, reload persistence, full
 historical/live replay equivalence, other venues, or a performance matrix. R1
-remains incomplete: 250–150 first-use, 400–250 earlier-page continuity,
+remains incomplete: 250–150 cold first-use, 400–250 earlier-page continuity,
 additional venue execution sources, cross-reconnect reconciliation, durable
 paging and the cross-venue performance matrix remain open.
+
+## Updated staging gates — 2026-12-08 UTC
+
+The ARM64 `dev` client at commit `76723ed` ran the 250–150 gate in warm mode
+against the staging worker `f199736` and history API `144971d`. Preflight found
+one matching descriptor with 538,000 canonical records and incomplete coverage;
+after the run it held 560,000 records and was still incomplete. First visible
+data took 71.868 s, a later execution advanced the candle after 85.214 s, and
+Footprint became ready in 2.571 s. The final panel showed 91 candles and 89
+Footprint bars, with four visible candles and four Footprint statistics. This is
+warm delivery evidence only: the job was already populated and remained
+incomplete. See the [receipt](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-250-150-worker-followup.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-250-150-worker-followup-cache-preflight.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-250-150-worker-followup-footprint.png).
+
+The same client passed the certified Binance `TR 12–8` smoke: native startup
+took 4.269 s, first TRev data took 5.899 s, a later source execution advanced
+within 7.612 s, and Footprint rendered. The final state included 500 candles,
+300 Footprint bars, two certified origins and one pending gap; all 300
+Footprint bars still had unknown canonical ordinals and CVD prefixes. The
+client reached live status, but this does not establish complete canonical
+replay or cross-reconnect equivalence. See the [receipt](../artifacts/candle-aggregation-r1/staging-certified-browser.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-certified-footprint.png).
+
+These runs improve live delivery coverage for `250–150` warm mode and `12–8`
+Binance TRev. They do not close `250–150` cold first-use, `400–250` earlier-page
+continuity, full historical/live replay, other-venue TRev acceptance, durable
+page persistence, or the cross-venue performance matrix. R1 remains incomplete.

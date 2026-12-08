@@ -1,0 +1,2359 @@
+{
+  "evidence": "Browser client served by http://127.0.0.1:5173; Deployed staging services and genuine Binance executions; exact-spec/row-price inventory found 1 target descriptor(s), 1 with canonical records, 0 complete before selection and 1 target descriptor(s), 1 with canonical records, 0 complete after first data (matching descriptor existed before selection); this does not establish complete cached coverage, an immutable frontend release or full R1 performance acceptance",
+  "clientServerUrl": "http://127.0.0.1:5173",
+  "clientSourceRevision": "76723ed52b115e083ef1dddc0a76b26c61333e2b",
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "cacheMode": "warm",
+  "cacheStateBefore": {
+    "descriptors": 1,
+    "withCanonicalRecords": 1,
+    "completeCanonicalRanges": 0,
+    "records": [
+      538000
+    ]
+  },
+  "cacheStateAfter": {
+    "descriptors": 1,
+    "withCanonicalRecords": 1,
+    "completeCanonicalRanges": 0,
+    "records": [
+      560000
+    ]
+  },
+  "cacheStateFinal": null,
+  "targetPresetKey": "250-150",
+  "targetPreset": "TR 250–150",
+  "aggregation": {
+    "version": 1,
+    "kind": "trend-reversal",
+    "continuation": "250",
+    "reversal": "150",
+    "distanceUnit": "ticks"
+  },
+  "firstUseRowPrice": 0.1,
+  "visibleWindowFromMs": 1796687273698,
+  "firstVisibleBars": {
+    "bars": 89,
+    "firstExecution": "binance:perpetual:BTCUSDT:agg:3609095881",
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3609135315",
+    "status": {
+      "state": "stale",
+      "lastUpdate": 1796688193522,
+      "message": "Preparing execution candles · 61,417 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 89
+      }
+    }
+  },
+  "cachePreflightPath": "artifacts/candle-aggregation-r1/staging-large-trev-f199736-250-150-worker-followup-cache-preflight.json",
+  "cachePreflightBefore": {
+    "version": 1,
+    "observedAt": "2026-12-08T00:02:49.117Z",
+    "target": {
+      "preset": "250-150",
+      "label": "TR 250–150",
+      "market": "perpetual",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "continuation": "250",
+        "reversal": "150",
+        "distanceUnit": "ticks"
+      },
+      "rowPrice": "0.1"
+    },
+    "worker": {
+      "build": "f199736e7ecf6c4002ae52d865d200c0dc887282",
+      "enabled": true,
+      "jobs": 8,
+      "pending": 6,
+      "failed": 2
+    },
+    "cache": {
+      "descriptorCount": 8,
+      "trendReversalJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796677681006,
+          "anchorFrom": 1796068639726,
+          "to": 1796673465610,
+          "canonical": "present",
+          "records": 538000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "70",
+            "reversal": "42",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675512029,
+          "anchorFrom": 1796070679808,
+          "to": 1796675501901,
+          "canonical": "present",
+          "records": 72000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796687319400,
+          "anchorFrom": 1796060329618,
+          "to": 1796665129935,
+          "canonical": "present",
+          "records": 258000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "32",
+            "reversal": "19",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796687833057,
+          "anchorFrom": 1796078809966,
+          "to": 1796683638549,
+          "canonical": "present",
+          "records": 0,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "12",
+            "reversal": "8",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796646082524,
+          "anchorFrom": 1795955327766,
+          "to": 1796560143660,
+          "canonical": "present",
+          "records": 404000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "100",
+            "reversal": "60",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675857163,
+          "anchorFrom": 1796071009811,
+          "to": 1796675833530,
+          "canonical": "present",
+          "records": 74000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "150",
+            "reversal": "90",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675635892,
+          "anchorFrom": 1796070769809,
+          "to": 1796675575239,
+          "canonical": "present",
+          "records": 108000,
+          "complete": false
+        }
+      ],
+      "matchingSpecJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796677681006,
+          "anchorFrom": 1796068639726,
+          "to": 1796673465610,
+          "canonical": "present",
+          "records": 538000,
+          "complete": false
+        }
+      ],
+      "matchingIdentityJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796677681006,
+          "anchorFrom": 1796068639726,
+          "to": 1796673465610,
+          "canonical": "present",
+          "records": 538000,
+          "complete": false
+        }
+      ]
+    }
+  },
+  "cachePreflightAfter": {
+    "version": 1,
+    "observedAt": "2026-12-08T00:04:13.706Z",
+    "target": {
+      "preset": "250-150",
+      "label": "TR 250–150",
+      "market": "perpetual",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "continuation": "250",
+        "reversal": "150",
+        "distanceUnit": "ticks"
+      },
+      "rowPrice": "0.1"
+    },
+    "worker": {
+      "build": "f199736e7ecf6c4002ae52d865d200c0dc887282",
+      "enabled": true,
+      "jobs": 8,
+      "pending": 6,
+      "failed": 2
+    },
+    "cache": {
+      "descriptorCount": 8,
+      "trendReversalJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796688246015,
+          "anchorFrom": 1796068639726,
+          "to": 1796673465610,
+          "canonical": "present",
+          "records": 560000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "70",
+            "reversal": "42",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675512029,
+          "anchorFrom": 1796070679808,
+          "to": 1796675501901,
+          "canonical": "present",
+          "records": 72000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796687319400,
+          "anchorFrom": 1796060329618,
+          "to": 1796665129935,
+          "canonical": "present",
+          "records": 258000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "32",
+            "reversal": "19",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796687833057,
+          "anchorFrom": 1796078809966,
+          "to": 1796683638549,
+          "canonical": "present",
+          "records": 0,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "12",
+            "reversal": "8",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796646082524,
+          "anchorFrom": 1795955327766,
+          "to": 1796560143660,
+          "canonical": "present",
+          "records": 404000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "100",
+            "reversal": "60",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675857163,
+          "anchorFrom": 1796071009811,
+          "to": 1796675833530,
+          "canonical": "present",
+          "records": 74000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "150",
+            "reversal": "90",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796675635892,
+          "anchorFrom": 1796070769809,
+          "to": 1796675575239,
+          "canonical": "present",
+          "records": 108000,
+          "complete": false
+        }
+      ],
+      "matchingSpecJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796688246015,
+          "anchorFrom": 1796068639726,
+          "to": 1796673465610,
+          "canonical": "present",
+          "records": 560000,
+          "complete": false
+        }
+      ],
+      "matchingIdentityJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.1",
+          "usedAt": 1796688246015,
+          "anchorFrom": 1796068639726,
+          "to": 1796673465610,
+          "canonical": "present",
+          "records": 560000,
+          "complete": false
+        }
+      ]
+    }
+  },
+  "cachePreflightFinal": null,
+  "nativeReadyMs": 3999,
+  "firstDataMs": 71868,
+  "liveAdvanceMs": 85214,
+  "footprintReadyMs": 2571,
+  "historyPageMs": null,
+  "historyPage": null,
+  "result": {
+    "fixture": false,
+    "aggregation": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "250",
+      "reversal": "150",
+      "distanceUnit": "ticks"
+    },
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796688245045,
+      "message": "Preparing execution candles · 63,143 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 91
+      }
+    },
+    "candles": 91,
+    "firstKey": 3609095881,
+    "lastKey": 3609136607,
+    "footprintBars": 89,
+    "footprintStats": 4,
+    "executionAggregation": {
+      "groups": 0,
+      "clients": 0,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 0,
+      "vwapGroups": 0,
+      "sizeGroups": 0,
+      "footprintGroups": 0,
+      "footprintCells": 0,
+      "requests": 0,
+      "bytes": 0,
+      "snapshots": 0,
+      "patches": 0,
+      "candleUpdates": 0,
+      "refused": 0,
+      "cancelled": 0,
+      "validationMs": 0,
+      "maxValidationMs": 0,
+      "applyMs": 0,
+      "maxApplyMs": 0
+    },
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "finalRender": {
+    "displayMode": "footprint",
+    "component": null,
+    "runs": [
+      {
+        "first": 3609095881,
+        "last": 3609136607,
+        "active": true,
+        "before": "not-loaded",
+        "after": "none",
+        "keys": 91
+      }
+    ],
+    "renderer": {
+      "keys": [
+        3609095881,
+        3609096804,
+        3609097033,
+        3609097238,
+        3609097482,
+        3609097671,
+        3609098305,
+        3609098483,
+        3609098669,
+        3609099018,
+        3609099266,
+        3609100195,
+        3609100317,
+        3609100454,
+        3609101157,
+        3609101644,
+        3609101842,
+        3609102392,
+        3609102569,
+        3609102851,
+        3609103279,
+        3609103586,
+        3609104034,
+        3609104276,
+        3609104335,
+        3609104766,
+        3609105054,
+        3609105296,
+        3609105565,
+        3609106196,
+        3609106355,
+        3609106650,
+        3609106997,
+        3609107267,
+        3609107440,
+        3609108061,
+        3609108200,
+        3609108500,
+        3609109135,
+        3609109271,
+        3609109633,
+        3609109810,
+        3609110053,
+        3609110296,
+        3609111020,
+        3609111594,
+        3609112592,
+        3609113297,
+        3609113900,
+        3609114263,
+        3609114501,
+        3609115425,
+        3609115545,
+        3609115833,
+        3609116397,
+        3609118214,
+        3609118802,
+        3609119956,
+        3609120427,
+        3609122454,
+        3609122680,
+        3609122929,
+        3609123304,
+        3609123995,
+        3609124392,
+        3609124605,
+        3609124938,
+        3609125528,
+        3609125635,
+        3609126005,
+        3609126208,
+        3609126345,
+        3609126705,
+        3609127197,
+        3609127340,
+        3609127517,
+        3609127708,
+        3609127850,
+        3609128180,
+        3609128711,
+        3609129778,
+        3609130122,
+        3609131066,
+        3609131946,
+        3609132389,
+        3609132570,
+        3609134019,
+        3609134526,
+        3609134684,
+        3609136400,
+        3609136607
+      ],
+      "axis": 91,
+      "candles": 91,
+      "profiles": 89
+    },
+    "candleDomain": {
+      "kind": "event",
+      "count": 91,
+      "first": {
+        "t": 1796687382069,
+        "o": 47696.1,
+        "h": 47713.4,
+        "l": 47681.1,
+        "c": 47681.1,
+        "v": 100.443,
+        "closed": true,
+        "revision": 1,
+        "aggregationId": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796068639726,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:250:150\\\",\\\"binance:perpetual:BTCUSDT:agg:3609095881\\\"]\"]",
+        "aggregationOrderKey": 3609095881,
+        "aggregationOrigin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "ordinal": 57
+        },
+        "aggregationCloseMs": 1796687402786,
+        "aggregationFirstExecution": "binance:perpetual:BTCUSDT:agg:3609095881",
+        "aggregationLastExecution": "binance:perpetual:BTCUSDT:agg:3609096803",
+        "executionCoverage": {
+          "complete": true,
+          "anchorFrom": 1796068639726,
+          "observedThrough": 1796688244065,
+          "cursor": 3609135315
+        }
+      },
+      "last": {
+        "t": 1796688235574,
+        "o": 47448.8,
+        "h": 47465.2,
+        "l": 47446.8,
+        "c": 47448.1,
+        "v": 24.153999999999996,
+        "revision": 178,
+        "closed": false,
+        "aggregationId": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796068639726,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:250:150\\\",\\\"binance:perpetual:BTCUSDT:agg:3609136607\\\"]\"]",
+        "aggregationOrderKey": 3609136607,
+        "aggregationOrigin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "ordinal": 147
+        },
+        "aggregationCloseMs": 1796688245045,
+        "aggregationFirstExecution": "binance:perpetual:BTCUSDT:agg:3609136607",
+        "aggregationLastExecution": "binance:perpetual:BTCUSDT:agg:3609137041"
+      }
+    },
+    "visibleRange": {
+      "from": 88.58928571428571,
+      "to": 90.70535714285714
+    },
+    "visibleAxisRange": {
+      "from": 3609134526,
+      "to": 3609137301
+    },
+    "visibleCandles": 4,
+    "panelCandles": 91,
+    "panelFootprintBars": 89,
+    "panelFootprintBarsWithCells": 89,
+    "visibleFootprintStats": 4,
+    "visibleFootprintTimes": [
+      3609134526,
+      3609134684,
+      3609136400,
+      3609136607
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 24414,
+      "bytes": 1033,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688178700",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 27749,
+          "pages": 147,
+          "cursor": 3608816716,
+          "watermark": 3609135288,
+          "originOrdinal": 58
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688178700,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688192489,
+          "observedThrough": 1796677161749,
+          "discardedOriginBars": 0,
+          "firstRetainedOriginOrdinal": 0
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "2314.189",
+            "quoteVolume": "110134955.7423",
+            "delta": "-270.331",
+            "quoteDelta": "-12881408.4477",
+            "trades": 27749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 25215,
+      "bytes": 1030,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688199134",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 26586,
+      "bytes": 1030,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688199935",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 27749,
+          "pages": 147,
+          "cursor": 3608816716,
+          "watermark": 3609135322,
+          "originOrdinal": 58
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688199935,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688194339,
+          "observedThrough": 1796677161749,
+          "discardedOriginBars": 0,
+          "firstRetainedOriginOrdinal": 0
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "2314.189",
+            "quoteVolume": "110134955.7423",
+            "delta": "-270.331",
+            "quoteDelta": "-12881408.4477",
+            "trades": 27749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 28164,
+      "bytes": 1031,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688201303",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 27749,
+          "pages": 147,
+          "cursor": 3608816716,
+          "watermark": 3609135375,
+          "originOrdinal": 58
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688201303,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688196500,
+          "observedThrough": 1796677161749,
+          "discardedOriginBars": 0,
+          "firstRetainedOriginOrdinal": 0
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "2314.189",
+            "quoteVolume": "110134955.7423",
+            "delta": "-270.331",
+            "quoteDelta": "-12881408.4477",
+            "trades": 27749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 29790,
+      "bytes": 1028,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688202882",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 37749,
+          "pages": 148,
+          "cursor": 3608826716,
+          "watermark": 3609135390,
+          "originOrdinal": 84
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688202882,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688198104,
+          "observedThrough": 1796677504151,
+          "discardedOriginBars": 0,
+          "firstRetainedOriginOrdinal": 0
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "3065.859",
+            "quoteVolume": "145956966.1379",
+            "delta": "-351.143",
+            "quoteDelta": "-16733436.6331",
+            "trades": 37749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 31123,
+      "bytes": 1028,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688204511",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 37749,
+          "pages": 148,
+          "cursor": 3608826716,
+          "watermark": 3609135437,
+          "originOrdinal": 84
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688204511,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688199376,
+          "observedThrough": 1796677504151,
+          "discardedOriginBars": 0,
+          "firstRetainedOriginOrdinal": 0
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "3065.859",
+            "quoteVolume": "145956966.1379",
+            "delta": "-351.143",
+            "quoteDelta": "-16733436.6331",
+            "trades": 37749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 32881,
+      "bytes": 1026,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688205842",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 47749,
+          "pages": 149,
+          "cursor": 3608836716,
+          "watermark": 3609135486,
+          "originOrdinal": 104
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688205842,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688201077,
+          "observedThrough": 1796677947989,
+          "discardedOriginBars": 14,
+          "firstRetainedOriginOrdinal": 14
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "3790.385",
+            "quoteVolume": "180473717.7936",
+            "delta": "-378.585",
+            "quoteDelta": "-18037858.5984",
+            "trades": 47749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 34695,
+      "bytes": 1026,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688207599",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 47749,
+          "pages": 149,
+          "cursor": 3608836716,
+          "watermark": 3609135502,
+          "originOrdinal": 104
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688207599,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688202889,
+          "observedThrough": 1796677947989,
+          "discardedOriginBars": 14,
+          "firstRetainedOriginOrdinal": 14
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "3790.385",
+            "quoteVolume": "180473717.7936",
+            "delta": "-378.585",
+            "quoteDelta": "-18037858.5984",
+            "trades": 47749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 37316,
+      "bytes": 1026,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688209410",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 57749,
+          "pages": 150,
+          "cursor": 3608846716,
+          "watermark": 3609135574,
+          "originOrdinal": 131
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688209410,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688205716,
+          "observedThrough": 1796678495349,
+          "discardedOriginBars": 37,
+          "firstRetainedOriginOrdinal": 37
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "4815.73",
+            "quoteVolume": "229168777.6888",
+            "delta": "-635.416",
+            "quoteDelta": "-30223152.8638",
+            "trades": 57749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 38208,
+      "bytes": 1029,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688212032",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 57749,
+          "pages": 150,
+          "cursor": 3608846716,
+          "watermark": 3609135580,
+          "originOrdinal": 131
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688212032,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688206160,
+          "observedThrough": 1796678495349,
+          "discardedOriginBars": 37,
+          "firstRetainedOriginOrdinal": 37
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "4815.73",
+            "quoteVolume": "229168777.6888",
+            "delta": "-635.416",
+            "quoteDelta": "-30223152.8638",
+            "trades": 57749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 39738,
+      "bytes": 1029,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688212929",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 67749,
+          "pages": 151,
+          "cursor": 3608856716,
+          "watermark": 3609135609,
+          "originOrdinal": 154
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688212929,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688208070,
+          "observedThrough": 1796678665216,
+          "discardedOriginBars": 60,
+          "firstRetainedOriginOrdinal": 60
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "5916.731",
+            "quoteVolume": "281306358.0071",
+            "delta": "-632.663",
+            "quoteDelta": "-30087710.1601",
+            "trades": 67749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 41166,
+      "bytes": 1030,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688214457",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 67749,
+          "pages": 151,
+          "cursor": 3608856716,
+          "watermark": 3609135659,
+          "originOrdinal": 154
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688214457,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688208820,
+          "observedThrough": 1796678665216,
+          "discardedOriginBars": 60,
+          "firstRetainedOriginOrdinal": 60
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "5916.731",
+            "quoteVolume": "281306358.0071",
+            "delta": "-632.663",
+            "quoteDelta": "-30087710.1601",
+            "trades": 67749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 43217,
+      "bytes": 1030,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688215885",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 77749,
+          "pages": 152,
+          "cursor": 3608866716,
+          "watermark": 3609135688,
+          "originOrdinal": 178
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688215885,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688211480,
+          "observedThrough": 1796678957494,
+          "discardedOriginBars": 87,
+          "firstRetainedOriginOrdinal": 87
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "6904.731",
+            "quoteVolume": "328293268.5821",
+            "delta": "-361.819",
+            "quoteDelta": "-17216147.7301",
+            "trades": 77749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 44278,
+      "bytes": 1029,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688217930",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 46485,
+      "bytes": 1032,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688218994",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 48280,
+      "bytes": 1033,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688221197",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 50006,
+      "bytes": 1029,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688222998",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 97749,
+          "pages": 154,
+          "cursor": 3608886716,
+          "watermark": 3609135842,
+          "originOrdinal": 222
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688222998,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688218253,
+          "observedThrough": 1796680188510,
+          "discardedOriginBars": 133,
+          "firstRetainedOriginOrdinal": 133
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "8448.728",
+            "quoteVolume": "401729605.0675",
+            "delta": "-485.688",
+            "quoteDelta": "-23102451.8151",
+            "trades": 97749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 55701,
+      "bytes": 1030,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688224727",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 57365,
+      "bytes": 1028,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688230412",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 107749,
+          "pages": 155,
+          "cursor": 3608896716,
+          "watermark": 3609136211,
+          "originOrdinal": 246
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688230412,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688225428,
+          "observedThrough": 1796680583370,
+          "discardedOriginBars": 156,
+          "firstRetainedOriginOrdinal": 156
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "9514.38",
+            "quoteVolume": "452605024.6648",
+            "delta": "-259.976",
+            "quoteDelta": "-12321493.961",
+            "trades": 107749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 58202,
+      "bytes": 1028,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688232079",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 107749,
+          "pages": 155,
+          "cursor": 3608896716,
+          "watermark": 3609136248,
+          "originOrdinal": 246
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688232079,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688226326,
+          "observedThrough": 1796680583370,
+          "discardedOriginBars": 156,
+          "firstRetainedOriginOrdinal": 156
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "9514.38",
+            "quoteVolume": "452605024.6648",
+            "delta": "-259.976",
+            "quoteDelta": "-12321493.961",
+            "trades": 107749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 60118,
+      "bytes": 1032,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688232917",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 117749,
+          "pages": 156,
+          "cursor": 3608906716,
+          "watermark": 3609136285,
+          "originOrdinal": 270
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688232917,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688228404,
+          "observedThrough": 1796681062544,
+          "discardedOriginBars": 179,
+          "firstRetainedOriginOrdinal": 179
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "10541.781",
+            "quoteVolume": "501601130.3099",
+            "delta": "-281.765",
+            "quoteDelta": "-13355818.8725",
+            "trades": 117749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 61096,
+      "bytes": 1031,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688234835",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 62421,
+      "bytes": 1028,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688235807",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 127749,
+          "pages": 157,
+          "cursor": 3608916716,
+          "watermark": 3609136309,
+          "originOrdinal": 294
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688235807,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688230566,
+          "observedThrough": 1796681463949,
+          "discardedOriginBars": 200,
+          "firstRetainedOriginOrdinal": 200
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "11765.817",
+            "quoteVolume": "560055531.7427",
+            "delta": "-93.787",
+            "quoteDelta": "-4378081.7407",
+            "trades": 127749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 63883,
+      "bytes": 1028,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688237141",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 127749,
+          "pages": 157,
+          "cursor": 3608916716,
+          "watermark": 3609136358,
+          "originOrdinal": 294
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688237141,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688231779,
+          "observedThrough": 1796681463949,
+          "discardedOriginBars": 200,
+          "firstRetainedOriginOrdinal": 200
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "11765.817",
+            "quoteVolume": "560055531.7427",
+            "delta": "-93.787",
+            "quoteDelta": "-4378081.7407",
+            "trades": 127749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 65255,
+      "bytes": 1029,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688238605",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 66394,
+      "bytes": 1029,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688239971",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 68440,
+      "bytes": 1029,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688241115",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 147749,
+          "pages": 159,
+          "cursor": 3608936716,
+          "watermark": 3609136674,
+          "originOrdinal": 349
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688241115,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688236317,
+          "observedThrough": 1796682685934,
+          "discardedOriginBars": 251,
+          "firstRetainedOriginOrdinal": 251
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "13665.436",
+            "quoteVolume": "650716768.5086",
+            "delta": "244.194",
+            "quoteDelta": "11758223.9454",
+            "trades": 147749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 69364,
+      "bytes": 1029,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688243161",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 147749,
+          "pages": 159,
+          "cursor": 3608936716,
+          "watermark": 3609136681,
+          "originOrdinal": 349
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688243161,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688237612,
+          "observedThrough": 1796682685934,
+          "discardedOriginBars": 251,
+          "firstRetainedOriginOrdinal": 251
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "13665.436",
+            "quoteVolume": "650716768.5086",
+            "delta": "244.194",
+            "quoteDelta": "11758223.9454",
+            "trades": 147749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 71046,
+      "bytes": 1030,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688244084",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 157749,
+          "pages": 160,
+          "cursor": 3608946716,
+          "watermark": 3609136696,
+          "originOrdinal": 379
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688244084,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688239328,
+          "observedThrough": 1796683298551,
+          "discardedOriginBars": 281,
+          "firstRetainedOriginOrdinal": 281
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "14586.459",
+            "quoteVolume": "694774991.2157",
+            "delta": "430.757",
+            "quoteDelta": "20693376.2269",
+            "trades": 157749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 72488,
+      "bytes": 1030,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688245761",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 157749,
+          "pages": 160,
+          "cursor": 3608946716,
+          "watermark": 3609136765,
+          "originOrdinal": 379
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688245761,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688240511,
+          "observedThrough": 1796683298551,
+          "discardedOriginBars": 281,
+          "firstRetainedOriginOrdinal": 281
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3608788968",
+          "from": 1796676060277,
+          "totals": {
+            "volume": "14586.459",
+            "quoteVolume": "694774991.2157",
+            "delta": "430.757",
+            "quoteDelta": "20693376.2269",
+            "trades": 157749
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 74038,
+      "bytes": 1030,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688247207",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 75853,
+      "bytes": 13095,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688248755",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 84691,
+      "bytes": 1643,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688250571",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 3,
+        "progress": {
+          "records": 63066,
+          "pages": 16,
+          "cursor": 3609136964,
+          "watermark": 3609137041,
+          "originOrdinal": 147
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688250571,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688245046,
+          "observedThrough": 1796688244064,
+          "discardedOriginBars": 59,
+          "firstRetainedOriginOrdinal": 59
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "from": 1796686873615,
+          "totals": {
+            "volume": "5408.024",
+            "quoteVolume": "257124646.081",
+            "delta": "6.718",
+            "quoteDelta": "360640.5946",
+            "trades": 63066
+          }
+        },
+        "first": {
+          "id": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796068639726,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:250:150\\\",\\\"binance:perpetual:BTCUSDT:agg:3609134684\\\"]\"]",
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609134684",
+          "lastExecution": "binance:perpetual:BTCUSDT:agg:3609136399",
+          "openTimeMs": 1796688180999,
+          "closeTimeMs": 1796688232654,
+          "closed": true
+        },
+        "last": {
+          "id": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796068639726,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:250:150\\\",\\\"binance:perpetual:BTCUSDT:agg:3609136607\\\"]\"]",
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609136607",
+          "lastExecution": "binance:perpetual:BTCUSDT:agg:3609136964",
+          "openTimeMs": 1796688235574,
+          "closeTimeMs": 1796688244064,
+          "closed": false
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 84691,
+      "bytes": 1117,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688251609",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 63066,
+          "pages": 16,
+          "cursor": 3609136964,
+          "watermark": 3609137045,
+          "originOrdinal": 147
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688251609,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688245598,
+          "observedThrough": 1796688244064,
+          "discardedOriginBars": 59,
+          "firstRetainedOriginOrdinal": 59
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "from": 1796686873615,
+          "totals": {
+            "volume": "5408.024",
+            "quoteVolume": "257124646.081",
+            "delta": "6.718",
+            "quoteDelta": "360640.5946",
+            "trades": 63066
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 503,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 84692,
+      "bytes": null,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688252399",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 88116,
+      "bytes": 1118,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688259786",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 63066,
+          "pages": 16,
+          "cursor": 3609136964,
+          "watermark": 3609137314,
+          "originOrdinal": 147
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688259786,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688256509,
+          "observedThrough": 1796688244064,
+          "discardedOriginBars": 59,
+          "firstRetainedOriginOrdinal": 59
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "from": 1796686873615,
+          "totals": {
+            "volume": "5408.024",
+            "quoteVolume": "257124646.081",
+            "delta": "6.718",
+            "quoteDelta": "360640.5946",
+            "trades": 63066
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 89206,
+      "bytes": 1335,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688262835",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 1,
+        "progress": {
+          "records": 63143,
+          "pages": 17,
+          "cursor": 3609137041,
+          "watermark": 3609137338,
+          "originOrdinal": 147
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688262835,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688257533,
+          "observedThrough": 1796688245045,
+          "discardedOriginBars": 59,
+          "firstRetainedOriginOrdinal": 59
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "from": 1796686873615,
+          "totals": {
+            "volume": "5410.055",
+            "quoteVolume": "257221027.9712",
+            "delta": "5.085",
+            "quoteDelta": "283144.9882",
+            "trades": 63143
+          }
+        },
+        "first": {
+          "id": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796068639726,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:250:150\\\",\\\"binance:perpetual:BTCUSDT:agg:3609136607\\\"]\"]",
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609136607",
+          "lastExecution": "binance:perpetual:BTCUSDT:agg:3609137041",
+          "openTimeMs": 1796688235574,
+          "closeTimeMs": 1796688245045,
+          "closed": false
+        },
+        "last": {
+          "id": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796068639726,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:250:150\\\",\\\"binance:perpetual:BTCUSDT:agg:3609136607\\\"]\"]",
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609136607",
+          "lastExecution": "binance:perpetual:BTCUSDT:agg:3609137041",
+          "openTimeMs": 1796688235574,
+          "closeTimeMs": 1796688245045,
+          "closed": false
+        },
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 89678,
+      "bytes": 1115,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688263487",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 63143,
+          "pages": 17,
+          "cursor": 3609137041,
+          "watermark": 3609137340,
+          "originOrdinal": 147
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688263487,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688257804,
+          "observedThrough": 1796688245045,
+          "discardedOriginBars": 59,
+          "firstRetainedOriginOrdinal": 59
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "from": 1796686873615,
+          "totals": {
+            "volume": "5410.055",
+            "quoteVolume": "257221027.9712",
+            "delta": "5.085",
+            "quoteDelta": "283144.9882",
+            "trades": 63143
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 90802,
+      "bytes": 1116,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688264397",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 0,
+        "progress": {
+          "records": 63143,
+          "pages": 17,
+          "cursor": 3609137041,
+          "watermark": 3609137373,
+          "originOrdinal": 147
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688264397,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688259164,
+          "observedThrough": 1796688245045,
+          "discardedOriginBars": 59,
+          "firstRetainedOriginOrdinal": 59
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "from": 1796686873615,
+          "totals": {
+            "volume": "5410.055",
+            "quoteVolume": "257221027.9712",
+            "delta": "5.085",
+            "quoteDelta": "283144.9882",
+            "trades": 63143
+          }
+        },
+        "first": null,
+        "last": null,
+        "error": null
+      }
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "1",
+      "elapsedMs": 91706,
+      "bytes": 79877,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687358491",
+        "to": "1796688263491",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": null
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "market": "perpetual",
+      "rowPrice": "0.1",
+      "elapsedMs": 91823,
+      "bytes": 1330,
+      "requestWindow": {
+        "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"250\",\"reversal\":\"150\",\"distanceUnit\":\"ticks\"}",
+        "from": "1796687273698",
+        "to": "1796688265519",
+        "originId": null,
+        "beforeFirstExecution": null
+      },
+      "frame": {
+        "kind": null,
+        "state": "building",
+        "candles": 1,
+        "progress": {
+          "records": 63440,
+          "pages": 18,
+          "cursor": 3609137338,
+          "watermark": 3609137379,
+          "originOrdinal": 147
+        },
+        "coverage": {
+          "from": 1796687273698,
+          "to": 1796688265519,
+          "complete": false,
+          "stateAnchor": 1796068639726,
+          "sourceThrough": 1796688259767,
+          "observedThrough": 1796688257532,
+          "discardedOriginBars": 59,
+          "firstRetainedOriginOrdinal": 59
+        },
+        "origin": {
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609073899",
+          "from": 1796686873615,
+          "totals": {
+            "volume": "5427.412",
+            "quoteVolume": "258044785.8333",
+            "delta": "18.43",
+            "quoteDelta": "916497.8389",
+            "trades": 63440
+          }
+        },
+        "first": {
+          "id": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796068639726,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:250:150\\\",\\\"binance:perpetual:BTCUSDT:agg:3609136607\\\"]\"]",
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609136607",
+          "lastExecution": "binance:perpetual:BTCUSDT:agg:3609137338",
+          "openTimeMs": 1796688235574,
+          "closeTimeMs": 1796688257532,
+          "closed": false
+        },
+        "last": {
+          "id": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796068639726,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:250:150\\\",\\\"binance:perpetual:BTCUSDT:agg:3609136607\\\"]\"]",
+          "firstExecution": "binance:perpetual:BTCUSDT:agg:3609136607",
+          "lastExecution": "binance:perpetual:BTCUSDT:agg:3609137338",
+          "openTimeMs": 1796688235574,
+          "closeTimeMs": 1796688257532,
+          "closed": false
+        },
+        "error": null
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,25 +1,25 @@
 {
   "evidence": "Browser client served by http://127.0.0.1:5173; Deployed staging data; not an immutable frontend release, independent raw reconciliation or complete benchmark acceptance",
   "clientServerUrl": "http://127.0.0.1:5173",
-  "clientSourceRevision": "ba12d82f06ea963a1548fb21ebbe1e5efaac6573",
+  "clientSourceRevision": "76723ed52b115e083ef1dddc0a76b26c61333e2b",
   "platform": "arm64",
   "renderer": "canvas2d",
-  "nativeReadyMs": 7225,
-  "firstDataMs": 1703,
-  "liveAdvanceMs": 3224,
+  "nativeReadyMs": 4269,
+  "firstDataMs": 5899,
+  "liveAdvanceMs": 7612,
   "catchupSamples": [
     {
-      "at": 1796645977968,
+      "at": 1796688315226,
       "status": {
         "state": "live",
-        "lastUpdate": 1796645971285,
-        "message": "Preparing execution candles · 12,983 trades processed",
+        "lastUpdate": 1796688311648,
+        "message": "Preparing execution candles · 9,784 trades processed",
         "executionHistory": {
           "capacityLimited": false,
-          "retainedBars": 695
+          "retainedBars": 500
         }
       },
-      "lastExecution": "binance:perpetual:BTCUSDT:agg:3606741006"
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3609139162"
     }
   ],
   "result": {
@@ -33,22 +33,22 @@
     },
     "status": {
       "state": "live",
-      "lastUpdate": 1796645971285,
-      "message": "Preparing execution candles · 12,983 trades processed",
+      "lastUpdate": 1796688311648,
+      "message": "Preparing execution candles · 9,784 trades processed",
       "executionHistory": {
         "capacityLimited": false,
-        "retainedBars": 695
+        "retainedBars": 500
       }
     },
-    "candles": 695,
+    "candles": 500,
     "footprintBars": 300,
-    "firstKey": 3606737887,
-    "lastKey": 3606741006,
-    "lastExecution": "binance:perpetual:BTCUSDT:agg:3606741006",
+    "firstKey": 3609135925,
+    "lastKey": 3609139127,
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3609139162",
     "unknownOrdinals": 300,
     "unknownCvd": 300,
-    "footprintStats": 0,
-    "rangeRevision": 953,
+    "footprintStats": 6,
+    "rangeRevision": 969,
     "rangeOrigins": 2,
     "rangeGaps": 1,
     "executionAggregation": {
@@ -56,22 +56,22 @@
       "clients": 2,
       "failedSubscriptions": 0,
       "inactive": 0,
-      "bars": 995,
+      "bars": 800,
       "vwapGroups": 0,
       "sizeGroups": 0,
       "footprintGroups": 1,
-      "footprintCells": 680,
-      "requests": 11,
-      "bytes": 1631109,
-      "snapshots": 1,
-      "patches": 3,
-      "candleUpdates": 698,
+      "footprintCells": 696,
+      "requests": 8,
+      "bytes": 1171005,
+      "snapshots": 2,
+      "patches": 2,
+      "candleUpdates": 502,
       "refused": 0,
       "cancelled": 0,
-      "validationMs": 392.30000000819564,
-      "maxValidationMs": 160.5,
-      "applyMs": 97.8999999947846,
-      "maxApplyMs": 36
+      "validationMs": 205.99999997019768,
+      "maxValidationMs": 118,
+      "applyMs": 43.20000001788139,
+      "maxApplyMs": 27.80000001192093
     },
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
   },
@@ -80,67 +80,43 @@
       "status": 200,
       "detail": "candles",
       "wireVersion": "6",
-      "elapsedMs": 8980
+      "elapsedMs": 8008
     },
     {
       "status": 200,
       "detail": "candles",
       "wireVersion": "6",
-      "elapsedMs": 10917
+      "elapsedMs": 8796
     },
     {
       "status": 200,
       "detail": "candles",
       "wireVersion": "6",
-      "elapsedMs": 12382
+      "elapsedMs": 10454
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 12472
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 12809
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 14134
     },
     {
       "status": 200,
       "detail": "footprint",
       "wireVersion": "6",
-      "elapsedMs": 12782
-    },
-    {
-      "status": 200,
-      "detail": "candles",
-      "wireVersion": "6",
-      "elapsedMs": 14120
-    },
-    {
-      "status": 200,
-      "detail": "footprint",
-      "wireVersion": "6",
-      "elapsedMs": 14142
-    },
-    {
-      "status": 200,
-      "detail": "candles",
-      "wireVersion": "6",
-      "elapsedMs": 16105
-    },
-    {
-      "status": 200,
-      "detail": "footprint",
-      "wireVersion": "6",
-      "elapsedMs": 16113
-    },
-    {
-      "status": 200,
-      "detail": "candles",
-      "wireVersion": "6",
-      "elapsedMs": 17178
-    },
-    {
-      "status": 200,
-      "detail": "footprint",
-      "wireVersion": "6",
-      "elapsedMs": 17904
-    },
-    {
-      "status": 200,
-      "detail": "candles",
-      "wireVersion": "6",
-      "elapsedMs": 18015
+      "elapsedMs": 14417
     }
   ],
   "errors": []
