@@ -1,4 +1,4 @@
-import {test,expect} from 'vitest';
+import {test,expect,vi} from 'vitest';
 import {OpenAlgoCandleChart} from '../src/chart/openalgo';
 import {CandleDomain} from '../src/aggregation/candle-domain';
 
@@ -29,4 +29,19 @@ test.each([64, 180, 280])('Return to Present preserves footprint spacing %s acro
  engine.resetView();
  expect(timeScale.barSpacing).toBe(spacing);
  expect(timeScale.offset*spacing).toBeCloseTo(112,8);
+});
+
+test('event candle and footprint history demands ignore repeated paints but follow a changed visible range',()=>{
+ vi.stubGlobal('document',{hidden:false});
+ try{
+  const range={from:0,to:1},events=[0,1,2].map(ordinal=>({t:1_000+ordinal*1_000,o:100,h:110,l:90,c:101,v:1,revision:1,closed:true,aggregationId:`event:${ordinal}`,aggregationOrdinal:ordinal,aggregationCloseMs:1_000+ordinal*1_000}));
+  const domain=new CandleDomain('event');domain.setSnapshot(events);
+  const onEventCandleViewport=vi.fn(),onFootprintViewport=vi.fn(),engine=Object.create(OpenAlgoCandleChart.prototype) as any;
+  Object.assign(engine,{visible:true,disposed:false,mode:'footprint',candleDomain:domain,candleTimes:events.map(event=>event.t/1000),footprintTimes:[],footprintBars:[],footprintTotalsPanes:new Map(),callbacks:new Map(),visibleCallbacks:new Map(),stats:{draws:0},footprintActivity:{needsFrame:false},baseContextKey:'binance:perpetual:BTCUSDT:trev',eventContextKey:'event-domain',lastEventViewportDemandKey:'',lastFootprintViewportDemandKey:'',applyFootprintAnalysisSummaries:()=>{},onEventCandleViewport,onFootprintViewport,
+   chart:{getVisibleLogicalRange:()=>range,dataLayer:{length:events.length,indexToTimeFloat:(index:number)=>index+1},maximizedPane:()=>null,paneCollapsed:()=>false}});
+  engine.draw();engine.draw();
+  expect(onEventCandleViewport).toHaveBeenCalledOnce();expect(onFootprintViewport).toHaveBeenCalledOnce();
+  range.from=1;range.to=2;engine.draw();
+  expect(onEventCandleViewport).toHaveBeenCalledTimes(2);expect(onFootprintViewport).toHaveBeenCalledTimes(2);
+ }finally{vi.unstubAllGlobals();}
 });

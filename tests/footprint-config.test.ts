@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { config } from '../src/panel';
 import { DEFAULT_FOOTPRINT_TOTALS_SETTINGS, FOOTPRINT_TOTALS_ID, footprintTotalsSettings, NATIVE_DEFINITIONS } from '../src/indicators/model';
+import { representativeIndicatorSchema } from '../src/settings/indicator-schemas';
 
 it('retains versioned aggregation independently of display and price grouping and removes invalid saved specs',()=>{
  const aggregation={version:1,kind:'trend-reversal',continuation:'50',reversal:'29',distanceUnit:'ticks'} as const;
@@ -78,9 +79,12 @@ it('defaults the candle elapsed timer on for existing layouts and persists an ex
 
 it('enables flips for new Footprint Totals instances while preserving the legacy saved appearance', () => {
   const definition = NATIVE_DEFINITIONS.find(item => item.id === FOOTPRINT_TOTALS_ID)!;
-  expect(definition.defaults).toMatchObject(DEFAULT_FOOTPRINT_TOTALS_SETTINGS);
+  expect(definition.defaults).toMatchObject({ ...DEFAULT_FOOTPRINT_TOTALS_SETTINGS, showCandleDuration: true });
+  expect(footprintTotalsSettings({}).showCandleDuration).toBe(true);
+  expect(footprintTotalsSettings({ showCandleDuration: false }).showCandleDuration).toBe(false);
+  expect(representativeIndicatorSchema(FOOTPRINT_TOTALS_ID)?.fields.find(field => field.key === 'showCandleDuration')).toMatchObject({ tab: 'Style', impact: 'render', kind: 'boolean' });
   expect(footprintTotalsSettings({ rows: ['delta'], highlightHighest: true })).toMatchObject({
-    rows: ['delta'], highlightHighest: true, highlightDeltaFlips: false, deltaFlipLookback: 50,
+    rows: ['delta'], highlightHighest: true, showCandleDuration: true, highlightDeltaFlips: false, deltaFlipLookback: 50,
     deltaFlipMinimumStrength: .25, showDeltaFlipLivePreview: true,
   });
   expect(footprintTotalsSettings({ highlightDeltaFlips: true, deltaFlipTarget: 'whole-column', deltaFlipLookback: 300,

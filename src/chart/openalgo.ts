@@ -407,7 +407,7 @@ export class OpenAlgoCandleChart {
     this.instrumentPriceFormatter=value=>formatter.format(value);
     this.series.priceScale().setOptions({minMove:info.tickSize??0,minPrecision:decimals??6});
     this.aggregation=seriesAggregation(series);this.customAggregation=aggregationKey(this.aggregation)!==aggregationKey(legacyAggregation(series.interval));
-    for(const view of this.footprintTotalsPanes.values())view.primitive.setAggregation(this.customAggregation?this.aggregation:undefined);
+    for(const view of this.footprintTotalsPanes.values())if(view.primitive.setAggregation(this.customAggregation?this.aggregation:undefined))this.queueFootprintTotalsFit();
     const kind=this.aggregation.kind==='time'?'time':'event';
     const base=JSON.stringify([instrumentKey(series),info.native,aggregationKey(this.aggregation)]);
     if(base!==this.baseContextKey){this.baseContextKey=base;this.executionDomain='';}
@@ -657,7 +657,7 @@ export class OpenAlgoCandleChart {
   }
 
   addFootprintTotalsPane(id: string, rows: readonly FootprintStatRow[], units: FootprintUnits, highlightHighest = false,
-    deltaFlip: FootprintDeltaFlipPresentation = { enabled: false, target: 'delta-cell', lookback: 50, minimumStrength: .25, showLivePreview: true }, highlightUtcDayExtremes = true) {
+    deltaFlip: FootprintDeltaFlipPresentation = { enabled: false, target: 'delta-cell', lookback: 50, minimumStrength: .25, showLivePreview: true }, highlightUtcDayExtremes = true, showCandleDuration = true) {
     let view = this.footprintTotalsPanes.get(id);
     const previousDemand = view?.primitive.analysisDemand();
     if (!view) {
@@ -680,7 +680,7 @@ export class OpenAlgoCandleChart {
       primitive.setCandles(this.series.getData());
       primitive.setAnalysisSummaries(projectFootprintSummaries(this.footprintAnalysisSummaries,this.aggregation.kind==='trend-reversal'));
     }
-    view.primitive.setSettings(rows, units, highlightHighest, deltaFlip, highlightUtcDayExtremes);
+    view.primitive.setSettings(rows, units, highlightHighest, deltaFlip, highlightUtcDayExtremes, showCandleDuration);
     this.syncFootprintTotalsPresentation();
     const demand = view.primitive.analysisDemand();
     if (!previousDemand || previousDemand.enabled !== demand.enabled || previousDemand.lookback !== demand.lookback) this.enqueueFootprintRefresh();
@@ -1558,6 +1558,8 @@ export class OpenAlgoCandleChart {
   onEventCandleViewport?: (demand:{fromOrdinal?:number;toOrdinal?:number;fromFirstExecution?:string;toLastExecution?:string;observedFromMs:number;observedToMs:number})=>void;
   onFootprintViewport?: (from:number,to:number,analysis:FootprintAnalysisDemand)=>void;
   onHeatmapViewport?: (viewport:import('../feed/staging-heatmap').HeatmapViewport)=>void;
+  private lastEventViewportDemandKey = '';
+  private lastFootprintViewportDemandKey = '';
   captureJournalImage() {
     if (this.drawingPreviews.size || this.rectangleDragPreview.active) throw new Error('Finish or cancel the current drawing before capture.');
     // The installed engine listens to pointerleave on its public container. Clear
@@ -1578,9 +1580,14 @@ export class OpenAlgoCandleChart {
       const range=this.chart.getVisibleLogicalRange();if(range){
         const from=this.chart.dataLayer.indexToTimeFloat(range.from),to=this.chart.dataLayer.indexToTimeFloat(range.to),observed=this.candleDomain.observedRange(from,to);
         const fromOrdinal=Math.max(0,Math.floor(from)-1),toOrdinal=Math.max(fromOrdinal+1,Math.ceil(to));
-        if(observed){if(this.candleDomain.eventPosition==='execution'){const executions=this.candleDomain.observedExecutions(from,to);if(executions)this.onEventCandleViewport({...executions,observedFromMs:observed.from,observedToMs:observed.to});}else if(Number.isSafeInteger(fromOrdinal)&&Number.isSafeInteger(toOrdinal))this.onEventCandleViewport({fromOrdinal,toOrdinal,observedFromMs:observed.from,observedToMs:observed.to});}
+        if(observed){
+          const demand=this.candleDomain.eventPosition==='execution'
+            ? this.candleDomain.observedExecutions(from,to)?{...this.candleDomain.observedExecutions(from,to)!,observedFromMs:observed.from,observedToMs:observed.to}:undefined
+            : Number.isSafeInteger(fromOrdinal)&&Number.isSafeInteger(toOrdinal)?{fromOrdinal,toOrdinal,observedFromMs:observed.from,observedToMs:observed.to}:undefined;
+          if(demand){const key=JSON.stringify([this.baseContextKey,this.eventContextKey,this.candleDomain.eventPosition,demand]);if(key!==this.lastEventViewportDemandKey){this.lastEventViewportDemandKey=key;this.onEventCandleViewport(demand);}}
+        }
       }
-    }
+    }else this.lastEventViewportDemandKey='';
     if((this.mode==='candle'||this.nativeFootprintCandles)&&this.candleDomain.kind==='time'&&this.onCandleViewport&&this.candleTimes.length){
       const visible=this.visibleTimeRange(),logical=this.chart.getVisibleLogicalRange();
       // A viewport beyond loaded bars still expresses a real history demand.
@@ -1600,9 +1607,14 @@ export class OpenAlgoCandleChart {
           // Progressive chunks must not repeatedly cancel/rebase their own warmup.
           analysis.candidateFrom = Math.floor(times.from * 1000);
         }
-        this.onFootprintViewport(Math.floor(times.from*1000),Math.ceil(times.to*1000),analysis);
+        const from=Math.floor(times.from*1000),to=Math.ceil(times.to*1000);
+        const domainData=this.candleDomain.kind==='event'
+          ? [this.candleDomain.size,this.candleDomain.first?.aggregationId,this.candleDomain.last?.aggregationId,this.candleDomain.last?.revision]
+          : [this.candleTimes.length,this.candleTimes[0],this.candleTimes.at(-1)];
+        const key=JSON.stringify([this.baseContextKey,this.eventContextKey,this.mode,domainData,from,to,analysis]);
+        if(key!==this.lastFootprintViewportDemandKey){this.lastFootprintViewportDemandKey=key;this.onFootprintViewport(from,to,analysis);}
       }
-    }
+    }else this.lastFootprintViewportDemandKey='';
     if((this.heatmap||this.orderWalls)&&this.onHeatmapViewport){const times=this.visibleTimeRange(),prices=this.chart.panes()[this.chart.primaryPaneIndex()]?.priceScale.priceRange();if(times&&prices)this.onHeatmapViewport({from:Math.floor(times.from*1000),to:Math.ceil(times.to*1000),low:prices.min,high:prices.max,width:this.container.clientWidth,height:this.container.clientHeight});}
     const pending = [...this.callbacks.values()];
     this.callbacks.clear();

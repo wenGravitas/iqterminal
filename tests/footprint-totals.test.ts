@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { FootprintBarStats } from 'openalgo-charts/profile';
-import { FootprintTotalsPane, footprintStatText, footprintTotalsPreferredHeight, type FootprintDeltaFlipPresentation } from '../src/chart/footprint-totals';
+import { FootprintTotalsPane, footprintCandleDurationText, footprintStatText, footprintTotalsPreferredHeight, type FootprintDeltaFlipPresentation } from '../src/chart/footprint-totals';
 import type { FootprintAnalysisSummary } from '../src/chart/footprint-delta-flips';
 import { footprintAnalysisSourceKey } from '../src/feed/protocol';
 import { blendFootprintTotalsColor, FOOTPRINT_TOTALS_ROW_LABELS, footprintTotalsCellColor, footprintTotalsRowMax, footprintTotalsHighest, footprintTotalsTextColor } from '../src/chart/footprint-totals-style';
@@ -28,8 +28,44 @@ describe('Footprint Totals pane', () => {
     expect(footprintTotalsPreferredHeight(4)).toBe(104);
     expect(footprintTotalsPreferredHeight(6)).toBe(140);
     expect(footprintTotalsPreferredHeight(4, 18)).toBe(104);
-    expect(footprintTotalsPreferredHeight(12, 15)).toBe(167);
+    expect(footprintTotalsPreferredHeight(12, 15)).toBe(182);
     expect(footprintTotalsPreferredHeight(4, 2)).toBe(64);
+    expect(footprintTotalsPreferredHeight(5)).toBe(122);
+  });
+
+  it('shows actual TRev elapsed duration by default, with display-only opt-out and no time-chart row', () => {
+    const pane = new FootprintTotalsPane('duration');
+    const trendReversal = { version: 1, kind: 'trend-reversal', continuation: '50', reversal: '29', distanceUnit: 'ticks' } as const;
+    pane.setAggregation(trendReversal);
+    pane.setExecutionDays([{ time: 60, aggregationOpenMs: 1_000_000, aggregationCloseMs: 1_061_250 } as any]);
+    pane.setStats([{ ...stats, time: 60 }]);
+    expect(pane.diagnostics()).toMatchObject({ showCandleDuration: true, displayRows: ['volume', 'bidVolume', 'askVolume', 'delta', 'candleDuration'], durationBars: 1 });
+    expect(pane.preferredHeight()).toBe(122);
+    expect(pane.tooltip(60)).toContain('Candle duration  1m 1s');
+    expect(footprintCandleDurationText(0)).toBe('0ms');
+    expect(footprintCandleDurationText(-1)).toBeNull();
+
+    const labels: string[] = [], values: string[] = [];
+    const ctx: any = { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, fillRect() {}, moveTo() {}, lineTo() {}, stroke() {}, strokeRect() {},
+      fillText(text: string, _x: number, _y: number) { (text === 'Candle duration' ? labels : values).push(text); },
+      measureText(text: string) { return { width: text.length * 5 }; },
+      set fillStyle(_value: string) {}, set globalAlpha(_value: number) {}, set font(_value: string) {}, set textBaseline(_value: string) {},
+      set textAlign(_value: string) {}, set strokeStyle(_value: string) {}, set lineWidth(_value: number) {}, setLineDash() {} };
+    pane.draw(ctx, { dpr: 1, theme: { background: '#111111', axisText: '#eeeeee', grid: '#333333', upColor: '#55aa66', downColor: '#dd5555' },
+      plotWidth: 400, plotHeight: 140, dataLayer: { timeToIndex: (time: number) => time === 60 ? 0 : undefined },
+      timeScale: { barSpacing: 60, indexToX: () => 200 } } as any);
+    expect(labels).toContain('Candle duration');
+    expect(values).toContain('1m 1s');
+    const hover = pane.hoverSummary(60, 200, 30 + 4 * 18 + 9);
+    expect(hover).toMatchObject({ hoveredRow: 'candleDuration', rows: [{ key: 'volume' }, { key: 'bidVolume' }, { key: 'askVolume' }, { key: 'delta' }, { key: 'candleDuration', durationMs: 61_250 }] });
+
+    pane.setSettings(['volume', 'delta'], 'btc', false, undefined, true, false);
+    expect(pane.diagnostics()).toMatchObject({ showCandleDuration: false, displayRows: ['volume', 'delta'] });
+    pane.setSettings(['volume', 'delta'], 'btc', false, undefined, true, true);
+    pane.setAggregation({ ...trendReversal, continuation: '60' });
+    expect(pane.diagnostics()).toMatchObject({ durationBars: 0, displayRows: ['volume', 'delta', 'candleDuration'] });
+    pane.setAggregation({ version: 1, kind: 'time', period: 7, unit: 'minute' });
+    expect(pane.diagnostics()).toMatchObject({ durationBars: 0, displayRows: ['volume', 'delta'] });
   });
 
   it('finds signed row peaks, includes zero, ignores missing values and keeps text readable in both themes', () => {

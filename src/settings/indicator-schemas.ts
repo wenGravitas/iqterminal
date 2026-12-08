@@ -31,6 +31,7 @@ export const footprintTotalsFields: readonly ChartSettingField[] = [
   ].map(([value, label]) => ({ value: value!, label: label! })), validate: value => !Array.isArray(value) || !value.length ? 'Select at least one statistics row.' : undefined }),
   field('highlightHighest', 'Highlight highest value in each row', 'boolean', 'Style', 'render'),
   field('highlightUtcDayExtremes', 'Highlight UTC day high / low', 'boolean', 'Style', 'render', { tooltip: 'Total Volume cells: green for the first bar at the UTC day high, red for the low. Uses loaded observations; execution-based candles retain actual UTC days. Updates live.', enabled: values => Array.isArray(values.rows) && values.rows.includes('volume') }),
+  field('showCandleDuration', 'Show TRev candle duration', 'boolean', 'Style', 'render', { tooltip: 'Shows elapsed time from the first to last execution for Trend Reversal candles. It is hidden on time-based charts and uses no additional market data.' }),
   field('highlightDeltaFlips', 'Highlight delta flips', 'boolean', 'Style', 'render', { section: 'Delta flip highlight' }),
   field('deltaFlipTarget', 'Delta flip target', 'select', 'Style', 'render', { section: 'Delta flip highlight', options: [{ value: 'delta-cell', label: 'Delta cell' }, { value: 'whole-column', label: 'Whole column' }], enabled: values => values.highlightDeltaFlips === true }),
   field('showDeltaFlipLivePreview', 'Show live preview', 'boolean', 'Style', 'render', { section: 'Delta flip highlight', enabled: values => values.highlightDeltaFlips === true }),

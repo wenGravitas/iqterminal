@@ -81,7 +81,6 @@ This is deterministic reducer evidence only. No Exocharts reference-stream compa
 - Complete selector integration with the TRev worker path. Compatible custom time selection and its workspace/template persistence are integrated.
 - Bridge execution IDs and logical ordinals into the renderer while retaining real opening/closing times for crosshair, drawings, synchronization and session semantics. Disable time countdown for TRev.
 - Complete the required trade/time/session indicator adapters. All installed native definitions are classified and incomplete combinations are blocked explicitly; this is not full TRev indicator support.
-- Add an optional **Candle duration** row to Footprint Totals for Trend Reversal (TRev) candles; enable it by default.
 - Perform realistic replay integration tests, browser tests, cold/warm/pagination/switching/latency/transfer/memory benchmarks across available Binance, Hyperliquid and Lighter sources, staging deployment and resource-constrained-client acceptance.
 
 No incomplete combination is silently enabled. There are no benchmark or production-readiness claims for the requested R1 at this stage.
@@ -2337,3 +2336,22 @@ not establish cold first-use, complete source coverage, earlier-page replay,
 workspace reload, server-restart durability, full historical/live or
 cross-reconnect equivalence, another venue, an immutable frontend release or
 the cross-venue performance matrix. R1 remains incomplete.
+
+## TRev Footprint Totals duration row — 2026-12-08 UTC
+
+The Footprint Totals pane displays observed elapsed duration for TRev event
+candles. The row is enabled by default, can be hidden through the shared
+Style settings, and does not appear on time-based charts. It uses the existing
+TRev opening and latest observed execution timestamps; no new data subscription
+or viewport request is introduced by changing this presentation setting.
+
+Validation passed for 37 focused deterministic frontend tests, typecheck and
+the production build. The browser fixture reached the worker, chart, shared
+settings and tooltip using an explicitly selected execution fixture. Changing
+the duration setting produced zero candle/Footprint viewport or subscription
+commands, with no browser page errors. Evidence: [receipt](../artifacts/candle-aggregation-r1/totals-duration-fixture-2026-12-08.json),
+[browser spec](../tests/browser/execution-aggregation-totals.spec.ts) and
+[capture](../artifacts/candle-aggregation-r1/execution-totals-fixture.png).
+This does not provide genuine venue, reconnect, coverage-completeness or
+performance acceptance. The other R1 implementation and acceptance gates
+remain open.

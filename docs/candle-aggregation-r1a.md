@@ -7,7 +7,7 @@ completion of R1A or R1.
 
 ## Implementation
 
-- [ ] Add an optional **Candle duration** row to Footprint Totals for Trend
+- [x] Add an optional **Candle duration** row to Footprint Totals for Trend
   Reversal (TRev) candles. It is enabled by default. Keep native-timeframe
   behavior unchanged and avoid new market subscriptions for this display-only
   field.
@@ -46,3 +46,22 @@ completion of R1A or R1.
 - [ ] Publish a result for every gate with linked receipts and explicit bounds.
   R1 remains open until all required implementations and acceptance gates in
   the parent specification are satisfied.
+
+## Verified implementation increment — 2026-12-08
+
+Footprint Totals now shows the observed elapsed duration of TRev candles by
+default. **Show TRev candle duration** is a shared Style setting with render
+impact; time-based charts omit the row. It reads the existing execution candle
+opening and closing timestamps and adds no feed subscription or viewport
+request. Missing timestamps remain unavailable.
+
+The focused unit suite passed 37 tests across Totals layout, aggregation config
+and chart present-view behavior. `pnpm build` passed typecheck and the ordinary
+production build. The browser fixture also passed against the current local
+`dev:staging` Vite checkout with `?fixture=1`; during the setting change it
+recorded zero candle/Footprint viewport or subscription commands, and no page
+errors. See the [fixture receipt](../artifacts/candle-aggregation-r1/totals-duration-fixture-2026-12-08.json),
+[browser test](../tests/browser/execution-aggregation-totals.spec.ts) and
+[capture](../artifacts/candle-aggregation-r1/execution-totals-fixture.png).
+This is deterministic fixture evidence, not genuine venue acceptance or a
+performance measurement. The remaining checklist gates stay open.

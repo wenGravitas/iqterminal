@@ -1,0 +1,54 @@
+{
+  "evidence": "Explicit deterministic execution-aggregation fixture through the worker, panel, shared settings and chart; not genuine venue or staging acceptance",
+  "settingImpact": "render",
+  "settingFeedCalls": [],
+  "noHistoryOrSubscriptionCommands": {
+    "subscribe": 0,
+    "unsubscribe": 0,
+    "footprint-subscribe": 0,
+    "footprint-unsubscribe": 0,
+    "candle-viewport": 0,
+    "footprint-viewport": 0
+  },
+  "errors": [],
+  "durationEvidence": {
+    "aggregation": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "50",
+      "reversal": "29",
+      "distanceUnit": "ticks"
+    },
+    "displayRows": [
+      "volume",
+      "delta",
+      "cvd",
+      "trades",
+      "candleDuration"
+    ],
+    "showCandleDuration": true,
+    "durationSamples": [
+      {
+        "coordinate": 1,
+        "durationMs": 0
+      },
+      {
+        "coordinate": 2,
+        "durationMs": 0
+      },
+      {
+        "coordinate": 3,
+        "durationMs": 300
+      },
+      {
+        "coordinate": 4,
+        "durationMs": 300
+      },
+      {
+        "coordinate": 5,
+        "durationMs": 300
+      }
+    ]
+  },
+  "screenshot": "execution-totals-fixture.png"
+}

@@ -18,14 +18,30 @@ const DEFAULT_FLIP_PRESENTATION: FootprintDeltaFlipPresentation = {
   enabled: false, target: 'delta-cell', lookback: DEFAULT_DELTA_FLIP_LOOKBACK,
   minimumStrength: DEFAULT_DELTA_FLIP_MINIMUM_STRENGTH, showLivePreview: true,
 };
+export type FootprintTotalsRow = FootprintStatRow | 'candleDuration';
+const CANDLE_DURATION_LABEL = 'Candle duration';
 const PANE_HEADER_HEIGHT = 30;
 const TABLE_BOTTOM_RULE_HEIGHT = 2;
 
 /** Header, selected table rows and the bottom rule, in CSS pixels. */
 export function footprintTotalsPreferredHeight(rowCount: number, rowHeight = 18) {
-  const safeRowCount = Math.max(0, Math.min(9, Math.floor(Number.isFinite(rowCount) ? rowCount : 0)));
+  const safeRowCount = Math.max(0, Math.min(10, Math.floor(Number.isFinite(rowCount) ? rowCount : 0)));
   const safeRowHeight = Number.isFinite(rowHeight) ? Math.max(8, rowHeight) : 18;
   return Math.ceil(PANE_HEADER_HEIGHT + safeRowCount * safeRowHeight + TABLE_BOTTOM_RULE_HEIGHT);
+}
+
+/** Format observed elapsed time without treating TRev candles as fixed intervals. */
+export function footprintCandleDurationText(durationMs: number | null | undefined) {
+  if (!Number.isSafeInteger(durationMs) || durationMs! < 0) return null;
+  if (durationMs! < 1_000) return `${durationMs}ms`;
+  if (durationMs! < 60_000) {
+    const whole = Math.floor(durationMs! / 1_000), tenth = Math.floor(durationMs! % 1_000 / 100);
+    return tenth ? `${whole}.${tenth}s` : `${whole}s`;
+  }
+  const totalSeconds = Math.floor(durationMs! / 1_000);
+  if (durationMs! < 3_600_000) return `${Math.floor(totalSeconds / 60)}m ${totalSeconds % 60}s`;
+  if (durationMs! < 86_400_000) return `${Math.floor(totalSeconds / 3_600)}h ${Math.floor(totalSeconds % 3_600 / 60)}m`;
+  return `${Math.floor(totalSeconds / 86_400)}d ${Math.floor(totalSeconds % 86_400 / 3_600)}h`;
 }
 
 export function footprintStatText(stats: FootprintBarStats, row: FootprintStatRow) {
@@ -43,17 +59,25 @@ export function footprintStatText(stats: FootprintBarStats, row: FootprintStatRo
 export class FootprintTotalsPane implements IPrimitive {
   private host?: PrimitiveHost;
   private rows: FootprintStatRow[] = ['volume', 'bidVolume', 'askVolume', 'delta'];
+  private showCandleDuration = true;
+  private candleDurations = new Map<number, number>();
   private units: 'btc' | 'usdt' = 'btc';
   private highlightHighest = false;
   private highlightUtcDayExtremes = true;
   private dayExtremes = new FootprintDayExtremes();
   private aggregation?:AggregationSpec;
   setAggregation(spec:AggregationSpec|undefined){
-    if(JSON.stringify(spec)===JSON.stringify(this.aggregation))return;
-    this.aggregation=spec;this.dayExtremes.set([]);this.deltaFlipBaselines.entries.clear();this.recomputeDeltaFlips();
+    if(JSON.stringify(spec)===JSON.stringify(this.aggregation))return false;
+    this.aggregation=spec;this.candleDurations.clear();this.dayExtremes.set([]);this.deltaFlipBaselines.entries.clear();this.recomputeDeltaFlips();this.host?.requestUpdate();return true;
   }
   setExecutionDays(bars:readonly FootprintBar[]){
     if(!this.aggregation)return;
+    const durations=new Map<number,number>();
+    if(this.aggregation.kind==='trend-reversal')for(const bar of bars){
+      const from=bar.aggregationOpenMs,to=bar.aggregationCloseMs;
+      if(Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&to!>=from!)durations.set(bar.time,to!-from!);
+    }
+    this.candleDurations=durations;
     this.dayExtremes.set(bars.flatMap(bar=>(bar.aggregationUtcDays??[]).map(part=>({time:bar.time,utcDay:part.day/1000,high:part.high,low:part.low}))));
     this.host?.requestUpdate();
   }
@@ -68,6 +92,13 @@ export class FootprintTotalsPane implements IPrimitive {
   private deltaFlipBaselines: DeltaFlipBaselineCache = { entries: new Map(), evaluations: 0 };
   private deltaFlipSettings: FootprintDeltaFlipPresentation = { ...DEFAULT_FLIP_PRESENTATION };
   private presentation: FootprintTotalsPresentation = { font: 11, rowHeight: 18, labelWidth: 150 };
+
+  private displayedRows(): FootprintTotalsRow[] {
+    return this.showCandleDuration && this.aggregation?.kind === 'trend-reversal'
+      ? [...this.rows, 'candleDuration'] : [...this.rows];
+  }
+
+  private durationText(time: number) { return footprintCandleDurationText(this.candleDurations.get(time)) ?? '—'; }
 
   private flipPaint: Array<{ left: number; top: number; width: number; height: number; flip: Extract<DeltaFlipAssessment, { kind: 'flip' }>; color: string }> = [];
   needsAnimationFrame = false;
@@ -112,14 +143,16 @@ export class FootprintTotalsPane implements IPrimitive {
   attached(host: PrimitiveHost) { this.host = host; }
   detached() { this.host = undefined; this.flipPaint = []; this.needsAnimationFrame = false; }
 
-  setSettings(rows: readonly FootprintStatRow[], units: 'btc' | 'usdt', highlightHighest = false, deltaFlip: FootprintDeltaFlipPresentation = DEFAULT_FLIP_PRESENTATION, highlightUtcDayExtremes = true) {
+  setSettings(rows: readonly FootprintStatRow[], units: 'btc' | 'usdt', highlightHighest = false, deltaFlip: FootprintDeltaFlipPresentation = DEFAULT_FLIP_PRESENTATION, highlightUtcDayExtremes = true, showCandleDuration = true) {
     const next = rows.filter(row => Object.hasOwn(FOOTPRINT_TOTALS_ROW_LABELS, row)).slice(0, 9);
     const nextFlip = { ...deltaFlip };
     if (JSON.stringify(next) === JSON.stringify(this.rows) && units === this.units && highlightHighest === this.highlightHighest
-      && highlightUtcDayExtremes === this.highlightUtcDayExtremes && JSON.stringify(nextFlip) === JSON.stringify(this.deltaFlipSettings)) return;
+      && highlightUtcDayExtremes === this.highlightUtcDayExtremes && showCandleDuration === this.showCandleDuration
+      && JSON.stringify(nextFlip) === JSON.stringify(this.deltaFlipSettings)) return;
     const baselineConfigChanged = units !== this.units || nextFlip.lookback !== this.deltaFlipSettings.lookback;
     const flipConfigChanged = units !== this.units || JSON.stringify(nextFlip) !== JSON.stringify(this.deltaFlipSettings);
     this.rows = [...next]; this.units = units; this.highlightHighest = highlightHighest; this.deltaFlipSettings = nextFlip;
+    this.showCandleDuration = showCandleDuration;
     this.highlightUtcDayExtremes = highlightUtcDayExtremes;
     if (baselineConfigChanged) this.deltaFlipBaselines.entries.clear();
     if (flipConfigChanged) this.recomputeDeltaFlips(); this.hoverGeometry = undefined; this.host?.requestUpdate();
@@ -193,18 +226,20 @@ export class FootprintTotalsPane implements IPrimitive {
   setCandles(bars: readonly { time: number; high: number; low: number }[]) { if(!this.aggregation)this.dayExtremes.set(bars); this.host?.requestUpdate(); }
   patchCandles(bars: readonly { time: number; high: number; low: number }[], retainedFrom: number) { if(!this.aggregation)this.dayExtremes.patch(bars, retainedFrom); this.host?.requestUpdate(); }
 
-  preferredHeight() { return footprintTotalsPreferredHeight(this.rows.length, this.presentation.rowHeight); }
+  preferredHeight() { return footprintTotalsPreferredHeight(this.displayedRows().length, this.presentation.rowHeight); }
 
   tooltip(time: number) {
     const row = this.stats.find(item => item.time === time);
     if (!row) return null;
-    return [`Footprint Totals · ${this.units.toUpperCase()}`, ...this.rows.map(key => `${FOOTPRINT_TOTALS_ROW_LABELS[key]}  ${footprintStatText(row, key)}`)].join('\n');
+    return [`Footprint Totals · ${this.units.toUpperCase()}`, ...this.displayedRows().map(key => key === 'candleDuration'
+      ? `${CANDLE_DURATION_LABEL}  ${this.durationText(time)}`
+      : `${FOOTPRINT_TOTALS_ROW_LABELS[key]}  ${footprintStatText(row, key)}`)].join('\n');
   }
 
   hoverSummary(time: number, x: number, y: number) {
     const geometry = this.hoverGeometry;
     if (!geometry || x < geometry.labelWidth || x >= geometry.width || y < PANE_HEADER_HEIGHT || geometry.rowHeight <= 0) return null;
-    const index = Math.floor((y - PANE_HEADER_HEIGHT) / geometry.rowHeight), key = this.rows[index];
+    const displayRows=this.displayedRows(), index = Math.floor((y - PANE_HEADER_HEIGHT) / geometry.rowHeight), key = displayRows[index];
     const center = geometry.columns.get(time), stats = this.stats.find(row => row.time === time);
     if (!key || center === undefined || !stats || x < center - geometry.slot / 2 || x >= center + geometry.slot / 2) return null;
     const top = PANE_HEADER_HEIGHT + index * geometry.rowHeight;
@@ -213,11 +248,13 @@ export class FootprintTotalsPane implements IPrimitive {
       deltaFlip: this.deltaFlips.get(time) ?? null,
       deltaFlipUnavailableReason: this.deltaFlipUnavailable.get(time) ?? null,
       deltaFlipMinimumStrength: this.deltaFlipSettings.minimumStrength,
-      rows: this.rows.map(key => ({ key, label: FOOTPRINT_TOTALS_ROW_LABELS[key], value: stats[key] != null && Number.isFinite(stats[key]) ? stats[key]! : null })) };
+      rows: displayRows.map(key => key === 'candleDuration'
+        ? { key, label: CANDLE_DURATION_LABEL, value: null, durationMs: this.candleDurations.get(time) ?? null }
+        : { key, label: FOOTPRINT_TOTALS_ROW_LABELS[key], value: stats[key] != null && Number.isFinite(stats[key]) ? stats[key]! : null }) };
   }
 
   diagnostics() { return { mounted: Boolean(this.host), rows: [...this.rows], units: this.units, highlightHighest: this.highlightHighest,
-    highlightUtcDayExtremes: this.highlightUtcDayExtremes,
+    highlightUtcDayExtremes: this.highlightUtcDayExtremes, showCandleDuration:this.showCandleDuration,displayRows:this.displayedRows(),durationBars:this.candleDurations.size,
     utcDayExtremes: this.highlightUtcDayExtremes ? this.stats.flatMap(stats => { const mark = this.dayExtremes.at(stats.time); return mark ? [{ time: stats.time, ...mark }] : []; }) : [],
     deltaFlip: { ...this.deltaFlipSettings, summaries: this.analysisSummaries.length, candidates: this.deltaFlips.size, analysisEvaluations: this.analysisEvaluations,
       baselineEvaluations: this.deltaFlipBaselines.evaluations, cachedBaselines: this.deltaFlipBaselines.entries.size,
@@ -228,15 +265,16 @@ export class FootprintTotalsPane implements IPrimitive {
     this.flipPaint = []; this.needsAnimationFrame = false;
     const dpr = rc.dpr, theme = rc.theme;
     const width = rc.plotWidth * dpr, height = rc.plotHeight * dpr;
+    const displayRows=this.displayedRows();
     const labelWidth = Math.min(this.presentation.labelWidth, rc.plotWidth) * dpr;
     const headerHeight = Math.min(PANE_HEADER_HEIGHT, rc.plotHeight) * dpr;
     const availableHeight = Math.max(0, rc.plotHeight - PANE_HEADER_HEIGHT);
-    const rowHeight = this.rows.length
-      ? Math.max(8, Math.min(this.presentation.rowHeight, availableHeight / this.rows.length))
+    const rowHeight = displayRows.length
+      ? Math.max(8, Math.min(this.presentation.rowHeight, availableHeight / displayRows.length))
       : 0;
     const tableTop = headerHeight;
-    const tableBottom = Math.min(rc.plotHeight, PANE_HEADER_HEIGHT + rowHeight * this.rows.length + TABLE_BOTTOM_RULE_HEIGHT) * dpr;
-    const tableRowsBottom = Math.min(rc.plotHeight, PANE_HEADER_HEIGHT + rowHeight * this.rows.length) * dpr;
+    const tableBottom = Math.min(rc.plotHeight, PANE_HEADER_HEIGHT + rowHeight * displayRows.length + TABLE_BOTTOM_RULE_HEIGHT) * dpr;
+    const tableRowsBottom = Math.min(rc.plotHeight, PANE_HEADER_HEIGHT + rowHeight * displayRows.length) * dpr;
     const buy = this.presentation.buyTextColor ?? theme.upColor;
     const sell = this.presentation.sellTextColor ?? theme.downColor;
     const grid = blendFootprintTotalsColor(theme.background, theme.axisText, .25);
@@ -264,12 +302,12 @@ export class FootprintTotalsPane implements IPrimitive {
     ctx.strokeStyle = grid; ctx.lineWidth = dpr;
     ctx.beginPath(); ctx.moveTo(0, tableTop); ctx.lineTo(width, tableTop); ctx.stroke();
 
-    this.rows.forEach((row, index) => {
+    displayRows.forEach((row, index) => {
       const top = (PANE_HEADER_HEIGHT + rowHeight * index) * dpr;
       const y = top + rowHeight * dpr / 2;
       ctx.fillStyle = textColor;
       ctx.textAlign = 'left';
-      ctx.fillText(FOOTPRINT_TOTALS_ROW_LABELS[row], 5 * dpr, y);
+      ctx.fillText(row==='candleDuration'?CANDLE_DURATION_LABEL:FOOTPRINT_TOTALS_ROW_LABELS[row], 5 * dpr, y);
       ctx.beginPath(); ctx.moveTo(0, top + rowHeight * dpr); ctx.lineTo(width, top + rowHeight * dpr); ctx.stroke();
     });
 
@@ -281,11 +319,11 @@ export class FootprintTotalsPane implements IPrimitive {
       const highlightFlip = flip !== undefined && flip.strength !== null && flip.strength >= this.deltaFlipSettings.minimumStrength
         && ['small', 'medium', 'strong'].includes(flip.strengthBand);
       const peakMarkers: Array<{ left: number; top: number; height: number; borderWidth: number }> = [];
-      this.rows.forEach((row, rowIndex) => {
+      displayRows.forEach((row, rowIndex) => {
         const top = (PANE_HEADER_HEIGHT + rowHeight * rowIndex) * dpr;
-        const value = footprintStatText(stats, row);
-        const numeric = stats[row];
-        ctx.fillStyle = footprintTotalsCellColor(row, numeric, maxima.get(row) ?? 1, {
+        const value = row==='candleDuration'?this.durationText(stats.time):footprintStatText(stats, row);
+        const numeric = row==='candleDuration'?null:stats[row];
+        ctx.fillStyle = row==='candleDuration'?blendFootprintTotalsColor(theme.background,theme.axisText,.1):footprintTotalsCellColor(row, numeric, maxima.get(row) ?? 1, {
           background: theme.background, axisText: theme.axisText, buy, sell,
         });
         const bounds = totalsCellBounds(left, top, slot, rowHeight * dpr, dpr);
@@ -303,7 +341,7 @@ export class FootprintTotalsPane implements IPrimitive {
         if (markFlip && this.deltaFlipSettings.target === 'delta-cell' && row === 'delta') this.flipPaint.push({ left, top, width: slot, height: rowHeight * dpr, flip: flip!, color: flip!.direction === 'positive' ? buy : sell });
         const flipBorderWidth = markFlip && this.deltaFlipSettings.target === 'delta-cell' && row === 'delta'
           ? drawDeltaFlipOutline(ctx, left, top, slot, rowHeight * dpr, flip!, buy, sell, theme.background, dpr) : 0;
-        const peak = this.highlightHighest && numeric != null && Number.isFinite(numeric) && numeric === highest.get(row);
+        const peak = row!=='candleDuration'&&this.highlightHighest && numeric != null && Number.isFinite(numeric) && numeric === highest.get(row);
         if (peak && !(highlightFlip && (this.deltaFlipSettings.target === 'whole-column' || row === 'delta'))) {
           ctx.strokeStyle = textColor;
           ctx.strokeRect(left + dpr / 2, top + dpr / 2, Math.max(0, slot - dpr), Math.max(0, rowHeight * dpr - dpr));

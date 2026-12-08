@@ -470,7 +470,7 @@ export class CandlePanel implements IContentRenderer {
   private compositionWork = { indicatorReconciles: 0, activeIndicatorRenders: 0, objectRefreshes: 0, scriptObjectProviderSyncs: 0, dataCallbacks: 0, visibleRangeScaleUpdates: 0, autoscaleValuesScanned: 0 };
   private readonly compositionScaleRangeOwner = {};
   private ownedCompositionScales = new Map<string, { scale: PriceScale; originalMarginTop: number; originalMarginBottom: number; marginTop: number; marginBottom: number }>();
-  private executionHistoryControls?:ExecutionHistoryControls;private executionRuns:ExecutionComponent[]=[];private executionHistoryIntent=false;
+  private executionHistoryControls?:ExecutionHistoryControls;private executionRuns:ExecutionComponent[]=[];private executionHistoryIntent=false;private lastExecutionHistoryDemandKey='';
   private executionComponentFootprintSyncPending=false;
   private executionHistory=new Map<string,import('./feed/execution-ranges').ExecutionHistoryEvent>();
   private executionRetentionWindow:ExecutionRetentionWindow|null=null;
@@ -4057,7 +4057,7 @@ export class CandlePanel implements IContentRenderer {
     this.engine.addFootprintTotalsPane(instance.instanceId, settings.rows, this.displayFootprintUnits, settings.highlightHighest, {
       enabled: settings.highlightDeltaFlips, target: settings.deltaFlipTarget, lookback: settings.deltaFlipLookback,
       minimumStrength: settings.deltaFlipMinimumStrength, showLivePreview: settings.showDeltaFlipLivePreview,
-    }, settings.highlightUtcDayExtremes);
+    }, settings.highlightUtcDayExtremes, settings.showCandleDuration);
   }
 
   // Settings DOM is independent of subscriptions and rendering. Large optional
@@ -5465,18 +5465,24 @@ export class CandlePanel implements IContentRenderer {
     const range=this.engine?.chart.getVisibleLogicalRange(),rows=this.presentationCandles(),loaded=rows[0];
     if(!range||!loaded)return true;
     const from=loaded.t,to=Date.now()+5000;if(from<=0||from>=to)return true;
-    const beforeFirstExecution=loaded.aggregationOrderKey===undefined?undefined:loaded.aggregationFirstExecution,first=beforeFirstExecution===undefined?loaded.aggregationOrdinal:undefined;
-    if((force||range.from<20)&&(beforeFirstExecution!==undefined||first!==undefined&&first>=0))this.feed.requestCandleViewport(this.params.api.id,from,to,[],first,beforeFirstExecution);
     // Indicator caches are smaller than the primary candle cache. Seek using a
     // known successor execution, even when the viewport is far from its left edge.
     const end=Math.min(rows.length-1,Math.max(0,Math.ceil(range.to)+2)),visibleLast=rows[end],successor=rows[end+1]??(visibleLast?.aggregationOrderKey===undefined?undefined:this.candles.find(c=>c.aggregationOrderKey!==undefined&&c.aggregationOrderKey>visibleLast.aggregationOrderKey!));
     const target=successor??((force||range.from<20)?loaded:undefined);
-    if(!target)return true;
+    const demandKey=JSON.stringify([this.executionRenderedDomain,this.executionComponent?.first,this.executionHistoryIntent,
+      loaded.aggregationFirstExecution??loaded.aggregationId??loaded.aggregationOrdinal,
+      target?.aggregationFirstExecution??target?.aggregationId??target?.aggregationOrdinal,
+      Boolean(this.tradeSizeView),this.dailyVwapSourceKey]);
+    if(!force&&demandKey===this.lastExecutionHistoryDemandKey)return true;
+    const beforeFirstExecution=loaded.aggregationOrderKey===undefined?undefined:loaded.aggregationFirstExecution,first=beforeFirstExecution===undefined?loaded.aggregationOrdinal:undefined;
+    if((force||range.from<20)&&(beforeFirstExecution!==undefined||first!==undefined&&first>=0))this.feed.requestCandleViewport(this.params.api.id,from,to,[],first,beforeFirstExecution);
+    if(!target){this.lastExecutionHistoryDemandKey=demandKey;return true;}
     const execution=target.aggregationOrderKey===undefined?undefined:target.aggregationFirstExecution,ordinal=execution===undefined?target.aggregationOrdinal:undefined;
-    if(execution===undefined&&(ordinal===undefined||ordinal<0))return true;
+    if(execution===undefined&&(ordinal===undefined||ordinal<0)){this.lastExecutionHistoryDemandKey=demandKey;return true;}
     this.feed.requestFootprintViewport(this.params.api.id,from,to,undefined,ordinal,execution);
     if(this.dailyVwapSourceKey)this.feed.setSessionVwapViewport(this.dailyVwapDataId,from,to,ordinal,execution);
     this.tradeSizeView?.requestOrdinalHistory(from,to,ordinal,execution);
+    this.lastExecutionHistoryDemandKey=demandKey;
     return true;
   }
 
@@ -5503,7 +5509,7 @@ export class CandlePanel implements IContentRenderer {
     this.positioningMeasure?.clear();
     this.release?.();
     const epoch = ++this.selectionEpoch;
-    this.nativeCandleVersions.clear();this.nativeCandleDataEpoch=0;this.nativeCandleDemand=undefined;this.nativeCandleViewKey='';
+    this.nativeCandleVersions.clear();this.nativeCandleDataEpoch=0;this.nativeCandleDemand=undefined;this.nativeCandleViewKey='';this.lastExecutionHistoryDemandKey='';
     const selection = this.selection,executionKey=keyOf(selection);if(executionKey!==this.executionSeriesKey){this.executionSeriesKey=executionKey;this.executionRuns=[];this.executionHistoryIntent=false;this.executionHistoryControls?.update(null);this.executionHistory.clear();this.executionRetentionWindow=null;this.executionMetadataDomain=undefined;this.executionRenderedDomain=undefined;this.executionCatalogue=undefined;this.executionComponent=undefined;this.executionKeys=undefined;this.executionFollowing=true;this.executionSelection.clear();}
     this.engine?.setDrawingContext(selection);
     this.loadObjectTreeForSelection();

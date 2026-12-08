@@ -2,7 +2,7 @@ import type { FootprintStatRow } from 'openalgo-charts/profile';
 import type { FootprintBar } from './feed/protocol';
 import type { FootprintUnits } from './chart/footprint-units';
 import { footprintForUnits } from './chart/footprint-units';
-import type { FootprintTotalsPane } from './chart/footprint-totals';
+import { footprintCandleDurationText, type FootprintTotalsPane } from './chart/footprint-totals';
 import type { DeltaFlipAssessment } from './chart/footprint-delta-flips';
 
 export type TotalsHover = NonNullable<ReturnType<FootprintTotalsPane['hoverSummary']>>;
@@ -43,9 +43,11 @@ export function renderFootprintTotalsTooltip(element: HTMLElement, data: TotalsH
   };
   for (const metric of data.rows) {
     const row = node('div', 'footprint-totals-tooltip-row'); row.dataset.hovered = String(metric.key === data.hoveredRow);
-    const direction = SIGNED.has(metric.key) && metric.value != null ? metric.value < 0 ? ' negative' : metric.value > 0 ? ' positive' : '' : '';
-    const amount = node('span', `positioning-tooltip-amount positioning-tooltip-value${direction}`, format(metric.value, metric.key, data.units));
-    if (metric.key !== 'trades' && metric.key !== 'deltaPct') amount.append(node('small', 'positioning-tooltip-secondary', format(other[metric.key], metric.key, data.units === 'btc' ? 'usdt' : 'btc')));
+    const duration=metric.key==='candleDuration';
+    const direction = !duration && SIGNED.has(metric.key) && metric.value != null ? metric.value < 0 ? ' negative' : metric.value > 0 ? ' positive' : '' : '';
+    const text=duration?footprintCandleDurationText(metric.durationMs)??'N/A':format(metric.value,metric.key,data.units);
+    const amount = node('span', `positioning-tooltip-amount positioning-tooltip-value${direction}`, text);
+    if (!duration && metric.key !== 'trades' && metric.key !== 'deltaPct') amount.append(node('small', 'positioning-tooltip-secondary', format(other[metric.key], metric.key, data.units === 'btc' ? 'usdt' : 'btc')));
     row.append(node('span', 'positioning-tooltip-label', metric.label), amount); rows.append(row);
   }
   const flip = data.deltaFlip as DeltaFlipAssessment | null;
