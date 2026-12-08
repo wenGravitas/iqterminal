@@ -86,6 +86,10 @@ This is deterministic reducer evidence only. No Exocharts reference-stream compa
 
 No incomplete combination is silently enabled. There are no benchmark or production-readiness claims for the requested R1 at this stage.
 
+The sequenced follow-on checklist and acceptance gates are tracked in
+[`candle-aggregation-r1a.md`](candle-aggregation-r1a.md). R1A remains part of
+R1; it is not an acceptance claim or a scope reduction.
+
 ## Preset persistence and source planning progress
 
 `src/aggregation/presets.ts` implements a bounded global preference repository with optional instrument overrides. It seeds all 33 requested presets and familiar time favourites. Add/edit/duplicate/delete/reorder/favourite operations preserve instance identity, validate before publication, and retain the previous session state if storage refuses a write. Invalid saved data is reported without overwriting it. The chart-header selector consumes this repository, including storage-event refresh across charts.
