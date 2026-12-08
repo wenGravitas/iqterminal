@@ -15,6 +15,8 @@ const routes = [
   { path: '/market-data/v2/liquidation-map', upstream: 'wallHistory', pool: 'heatmap', timeoutMs: 1000 },
   { path: '/market-data/v1/stream', upstream: 'current', pool: 'none', timeoutMs: 1000, websocket: true },
   { path: '/market-data/v1/health', upstream: 'current', pool: 'current', timeoutMs: 1000 },
+  { path: '/market-data/v2/history/aggregation/capabilities', upstream: 'candleAggregation', pool: 'current', timeoutMs: 1000 },
+  { path: '/market-data/v2/history/aggregation', upstream: 'candleAggregation', pool: 'history', timeoutMs: 1000 },
   { path: '/market-data/v2/history/walls', upstream: 'wallHistory', pool: 'history', timeoutMs: 1000 },
   { path: '/market-data', upstream: 'history', pool: 'history', timeoutMs: 1000, websocket: true },
 ];
@@ -60,6 +62,10 @@ async function fixture(maxProxyBodyBytes,localAccountHandler) {
   const heatmapSockets=new Set();let heatmapActive=0,heatmapPeak=0;
   const wall = createHttpServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://upstream');
+    if (url.pathname === '/v2/history/aggregation/capabilities' || url.pathname === '/v2/history/aggregation') {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ path: url.pathname, query: url.search })); return;
+    }
     if(url.pathname==='/v2/liquidation-map/test'){heatmapSockets.add(request.socket.remotePort);heatmapPeak=Math.max(heatmapPeak,++heatmapActive);setTimeout(()=>{heatmapActive--;response.end('prepared');},20);return;}
     if (url.pathname === '/v2/history/walls') {
       response.writeHead(200, { 'content-type': 'application/octet-stream' });
@@ -71,7 +77,8 @@ async function fixture(maxProxyBodyBytes,localAccountHandler) {
   const [liveAddress, wallAddress] = await Promise.all([listening(live), listening(wall)]);
   const server = createStagingStaticServer({ staticRoot: dist, releaseFile, routes,
     upstreams: { current: `http://127.0.0.1:${liveAddress.port}`, history: `http://127.0.0.1:${wallAddress.port}`,
-      wallHistory: `http://127.0.0.1:${wallAddress.port}`, liquidationStream: `http://127.0.0.1:${liveAddress.port}` }, port: 0, maxProxyBodyBytes,localAccountHandler });
+      candleAggregation: `http://127.0.0.1:${wallAddress.port}`, wallHistory: `http://127.0.0.1:${wallAddress.port}`,
+      liquidationStream: `http://127.0.0.1:${liveAddress.port}` }, port: 0, maxProxyBodyBytes,localAccountHandler });
   const address = await listening(server);
   return { heatmapSockets,get heatmapPeak(){return heatmapPeak;},root, dist, server, live, wall, upgrades, upgradedSockets, origins, get liveRequests() { return liveRequests; }, base: `http://127.0.0.1:${address.port}` };
 }
@@ -105,6 +112,18 @@ test('same-origin API proxy rewrites only the prefix, preserves retry status, an
   assert.deepEqual(await health.json(), { retryable: true, path: '/v1/health', query: '?scope=live' });
   const wall = await fetch(`${f.base}/market-data/v2/history/walls?from=1&to=2`);
   assert.equal(wall.status, 200); assert.equal(await wall.text(), 'firstsecond');
+});
+
+test('candle aggregation proxy preserves capability and result paths and query parameters', async t => {
+  const f = await fixture(); t.after(async () => { f.upgradedSockets.forEach(socket => socket.destroy()); await close(f.server); await close(f.live); await close(f.wall); rmSync(f.root, { recursive: true, force: true }); });
+  for (const [path, query] of [
+    ['/market-data/v2/history/aggregation/capabilities', '?market=perpetual'],
+    ['/market-data/v2/history/aggregation', '?market=perpetual&wireVersion=6'],
+  ]) {
+    const response = await fetch(`${f.base}${path}${query}`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { path: path.replace('/market-data', ''), query });
+  }
 });
 
 test('proxy rejects request bodies above the configured request limit before forwarding', async t => {
@@ -167,8 +186,11 @@ test('server and Pi route presets stay loopback-only and retain separate live/hi
   assert.equal(new URL(server.publicMarkets).port, '18910');
   assert.equal(new URL(pi.publicMarkets).port, '18780');
   assert.equal(new URL(server.wallHistory).port, '18892');
+  assert.equal(new URL(server.candleAggregation).port, '18780');
   assert.equal(new URL(pi.current).port, '18781');
   assert.equal(new URL(pi.history).port, '18780');
+  assert.equal(new URL(pi.candleAggregation).port, '18780');
+  assert.equal(new URL(stagingUpstreams('server', { IQ_CANDLE_AGGREGATION_PORT: '18782' }).candleAggregation).port, '18782');
   assert.equal(matchStagingRoute('/market-data/v1/stream', routes).upstream, 'current');
   assert.throws(() => stagingUpstreams('server', { IQ_UPSTREAM_CURRENT: 'http://example.com' }), /loopback/);
 });
@@ -186,6 +208,10 @@ test('production manifest routes current, wall, history, liquidations, and watch
   assert.equal(route('/market-data/v2/history/walls/preparation').upstream, 'wallControl');
   assert.equal(route('/market-data/v2/history/walls/part').upstream, 'wallHistory');
   assert.equal(route('/market-data/v1/raw-open-interest').upstream, 'history');
+  assert.equal(route('/market-data/v2/history/aggregation/capabilities').upstream, 'candleAggregation');
+  assert.equal(route('/market-data/v2/history/aggregation/capabilities').pool, 'current');
+  assert.equal(route('/market-data/v2/history/aggregation').upstream, 'candleAggregation');
+  assert.equal(route('/market-data/v2/history/aggregation').pool, 'history');
 });
 
 test('hosted static server never exposes local credential routes or serves an SPA fallback for them',async t=>{
