@@ -2168,3 +2168,44 @@ reload against an incomplete mutable staging descriptor. It does not establish
 cold first-use, complete source coverage, server-restart durability, full
 historical/live equivalence, another venue, an immutable frontend release or
 the cross-venue performance matrix. R1 remains incomplete.
+
+## Spot earlier-page renderer handoff and reload replay — 2026-12-08 UTC
+
+The panel now defers a Footprint re-projection when an execution component
+changes during a candle snapshot/patch, then replays the panel-retained bars
+after the renderer has installed the new component filter. This closes the
+race where an earlier Footprint page had reached the panel cache while the
+chart renderer still held only the newer component. The focused
+`aggregation-panel-identity` regression covers that ordering.
+
+The ARM64 `dev` checkout hot-loaded from source HEAD `353cf20` through the
+staging client at `127.0.0.1:5173`; the deployed Binance Spot worker was
+`iqterminal-candle-aggregation:8cda869-36ed021c46d0`. The browser used genuine
+Spot executions (`fixture: false`) with `TR 250–150`, TRev row price `0.01`
+and Footprint row size `1`. The read-only exact-spec/row-price preflight found
+one matching descriptor with 142,000 canonical records before selection,
+after first data and at the end; coverage remained incomplete. First TRev data
+arrived 5.634 s after selection, a later source update was observed 33.633 s
+after selection, Footprint became ready in 2.343 s, and the earlier candle page
+loaded 187 closed candles in 4.525 s.
+
+That earlier range rendered eight candles, eight populated Footprints and
+eight statistics. The later-range check rendered 12 candles, 13 Footprints and
+12 statistics. After workspace reload, five recent closed candles matched
+exactly; re-requesting the earlier page returned all 187 candles with the same
+SHA-256, and the reloaded earlier viewport rendered eight candles, Footprints
+and statistics. The response log contains 66 wire-v6 candle responses and 44
+wire-v6 Footprint responses, all HTTP 200, plus one wire-version-unspecified
+HTTP 503 Footprint probe. No browser errors were reported. See the [browser
+receipt](../artifacts/candle-aggregation-r1/r1-pending-footprint-sync-spot-250-150-retry1.json),
+[Playwright report](../artifacts/candle-aggregation-r1/r1-pending-footprint-sync-spot-250-150-retry1-playwright.json),
+[cache preflight](../artifacts/candle-aggregation-r1/r1-pending-footprint-sync-spot-250-150-retry1-cache-preflight.json),
+[earlier-range capture](../artifacts/candle-aggregation-r1/r1-pending-footprint-sync-spot-250-150-retry1-earlier-page-footprint.png)
+and [reloaded-range capture](../artifacts/candle-aggregation-r1/r1-pending-footprint-sync-spot-250-150-retry1-reloaded-earlier-page-footprint.png).
+
+This validates warm Spot page rendering, later-range rendering and workspace
+reload replay against an incomplete mutable staging descriptor. It does not
+establish cold first-use, complete source coverage, server-restart durability,
+independent raw reconciliation, full historical/live equivalence, another
+venue, an immutable frontend release or the cross-venue performance matrix.
+R1 remains incomplete.

@@ -471,6 +471,7 @@ export class CandlePanel implements IContentRenderer {
   private readonly compositionScaleRangeOwner = {};
   private ownedCompositionScales = new Map<string, { scale: PriceScale; originalMarginTop: number; originalMarginBottom: number; marginTop: number; marginBottom: number }>();
   private executionHistoryControls?:ExecutionHistoryControls;private executionRuns:ExecutionComponent[]=[];private executionHistoryIntent=false;
+  private executionComponentFootprintSyncPending=false;
   private executionHistory=new Map<string,import('./feed/execution-ranges').ExecutionHistoryEvent>();
   private executionRetentionWindow:ExecutionRetentionWindow|null=null;
   private executionSourceRevision=0;private executionPresentationCache?:{source:Candle[];revision:number;keys:Set<number>;values:Candle[]};
@@ -5395,9 +5396,23 @@ export class CandlePanel implements IContentRenderer {
     this.executionRendering=true;try{
       const changed=this.engine.setExecutionComponentKeys(selected.keys,!this.executionFollowing&&Boolean(overlap));this.executionKeys=changed?next:old??next;this.syncExecutionHistoryControls();
       const rebuild=changed&&(!old||[...old].some(k=>!next.has(k))||selected.keys.some(k=>!old.has(k)&&!incoming.has(k)));
-      if(render&&changed){const candles=this.presentationCandles();this.engine.setSnapshot(candles,Boolean(overlap)&&!this.executionFollowing);this.engine.setFootprintBars(this.footprintBars,Boolean(overlap)&&!this.executionFollowing);this.engine.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()]);this.studyHost?.setSnapshot(candles);this.cvdData?.setHostCandles(candles);this.cvdView?.setHostCandles(candles);this.tradeSizeView?.setHostCandles(candles);this.openInterestData?.setHostCandles(candles);this.openInterestView?.setHostCandles(candles);this.liquidationsView?.setHostCandles(candles);if(this.executionFollowing||!overlap)this.engine.followExecutionLatest();}
+      if(render&&changed){const candles=this.presentationCandles();this.engine.setSnapshot(candles,Boolean(overlap)&&!this.executionFollowing);this.engine.setFootprintBars(this.footprintBars,Boolean(overlap)&&!this.executionFollowing);this.engine.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()]);this.executionComponentFootprintSyncPending=false;this.studyHost?.setSnapshot(candles);this.cvdData?.setHostCandles(candles);this.cvdView?.setHostCandles(candles);this.tradeSizeView?.setHostCandles(candles);this.openInterestData?.setHostCandles(candles);this.openInterestView?.setHostCandles(candles);this.liquidationsView?.setHostCandles(candles);if(this.executionFollowing||!overlap)this.engine.followExecutionLatest();}
+      else if(changed)this.executionComponentFootprintSyncPending=true;
       return rebuild;
     }finally{this.executionRendering=false;}
+  }
+
+  /** A component expansion can race with its older footprint page. Reproject
+   * the panel's retained source cache after the candle snapshot/patch has
+   * installed the new renderer filter, so profiles accepted before expansion
+   * are not stranded in the panel-only cache. */
+  private syncPendingExecutionFootprints(){
+    if(!this.executionComponentFootprintSyncPending)return;
+    this.executionComponentFootprintSyncPending=false;
+    if(!this.footprintDataWanted()){this.footprintNeedsSync=true;return;}
+    this.engine?.setFootprintBars(this.footprintBars,true);
+    this.engine?.setFootprintAnalysisSummaries([...this.footprintAnalysisSummaries.values()]);
+    this.footprintNeedsSync=false;
   }
 
   private selectedExecutionHistory(){const first=this.presentationCandles()[0]?.aggregationFirstExecution;return first?this.executionHistory.get(first):undefined;}
@@ -5552,6 +5567,7 @@ export class CandlePanel implements IContentRenderer {
         if(event.candles.length&&!event.aggregationDomain&&event.nativeVersion?.request===undefined)this.status = { ...this.status, lastUpdate: Date.now() };
       }
       if(this.executionKeys&&this.executionFollowing)this.engine?.followExecutionLatest();
+      this.syncPendingExecutionFootprints();
       if (this.nativeIndicator(DAILY_VWAP_ID) && vwapCoverage !== this.dailyVwapCoverage()) this.renderActiveIndicators();
       this.requestNativeCandleViewport();
     });

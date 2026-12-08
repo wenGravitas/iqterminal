@@ -37,7 +37,7 @@ test('TRev preset initializes from genuine staging executions and renders footpr
  const summarizeCache=(jobs:any[])=>({descriptors:jobs.length,withCanonicalRecords:jobs.filter(job=>Number.isSafeInteger(job.records)&&job.records>0).length,completeCanonicalRanges:jobs.filter(job=>job.complete===true&&Number.isSafeInteger(job.records)&&job.records>0).length,records:jobs.map(job=>job.records)});
  const describeCache=(value:ReturnType<typeof summarizeCache>)=>`${value.descriptors} target descriptor(s), ${value.withCanonicalRecords} with canonical records, ${value.completeCanonicalRanges} complete`;
  const readCachePreflight=()=>{
-  const snapshot=JSON.parse(execFileSync(process.execPath,[join(process.cwd(),'scripts/staging-aggregation-cache-preflight.mjs'),targetPresetKey,targetMarket,String(firstUseRowPrice)],{encoding:'utf8',timeout:30000}));
+  const snapshot=JSON.parse(execFileSync(process.execPath,[join(process.cwd(),'scripts/staging-aggregation-cache-preflight.mjs'),targetPresetKey,targetMarket,String(firstUseRowPrice)],{encoding:'utf8',timeout:60000}));
   if(snapshot.version!==1||snapshot.target?.preset!==targetPresetKey||snapshot.target?.market!==targetMarket||snapshot.target?.rowPrice!==String(firstUseRowPrice)||snapshot.worker?.enabled!==true||!Array.isArray(snapshot.cache?.matchingSpecJobs)||!Array.isArray(snapshot.cache?.matchingIdentityJobs))throw Error('Invalid staging aggregation cache preflight');
   return snapshot;
  };

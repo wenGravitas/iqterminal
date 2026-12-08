@@ -24,3 +24,12 @@ it('the actual footprint panel refuses identity conflicts before publishing any 
  const p=panel(),response=executionFixtureResponse({from:NOW-900000,to:NOW+5000,detail:'footprint'}),bars=response.candles.map((b,i)=>executionFootprint(b,response,i+1));p.footprintBars=[bars[0]];const original=structuredClone(p.footprintBars);
  for(const bad of [{...bars[0]!,aggregationId:'other'},{...bars[1]!,aggregationId:bars[0]!.aggregationId},{...bars[1]!,aggregationOrdinal:undefined}]){expect(()=>p.mergeFootprints([bars[1],bad],bars[0]!.time,0)).toThrow();expect(p.footprintBars).toEqual(original);}
 });
+it('replays panel-cached Footprints after a TRev candle component expands',()=>{
+ const older={...candle(1),aggregationOrderKey:1,aggregationFirstExecution:'binance:perpetual:BTCUSDT:agg:1'},latest={...candle(2),aggregationOrderKey:2,aggregationFirstExecution:'binance:perpetual:BTCUSDT:agg:2'};
+ const p=panel(),bars=[{aggregationId:'event:1',aggregationOrderKey:1,cells:[]},{aggregationId:'event:2',aggregationOrderKey:2,cells:[]}];
+ p.candles=[older,latest];p.selection={type:'footprint',aggregation:{version:1,kind:'trend-reversal',continuation:'12',reversal:'8',distanceUnit:'ticks'}};
+ p.executionCatalogue=null;p.executionMetadataDomain='domain';p.executionRenderedDomain='domain';p.executionFollowing=false;p.executionKeys=new Set([2]);p.executionRuns=[];p.executionSelection={choose:()=>({first:1,last:2,keys:[1,2],ids:['event:1','event:2'],origins:[],active:true,before:'none',after:'none'})};
+ p.engine={setExecutionComponentKeys:vi.fn(()=>true),setFootprintBars:vi.fn(),setFootprintAnalysisSummaries:vi.fn()};p.footprintBars=bars;p.footprintAnalysisSummaries=new Map();p.footprintDataWanted=()=>true;
+ const rebuild=p.syncExecutionComponent(false,[older],true);expect(rebuild).toBe(false);expect(p.executionComponentFootprintSyncPending).toBe(true);
+ p.syncPendingExecutionFootprints();expect(p.engine.setFootprintBars).toHaveBeenCalledWith(bars,true);expect(p.executionComponentFootprintSyncPending).toBe(false);
+});
