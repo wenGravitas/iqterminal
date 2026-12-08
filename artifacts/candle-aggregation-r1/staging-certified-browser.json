@@ -1,25 +1,25 @@
 {
-  "evidence": "Browser client served by http://127.0.0.1:5173; Deployed staging data; not an immutable frontend release, independent raw reconciliation or complete benchmark acceptance",
-  "clientServerUrl": "http://127.0.0.1:5173",
-  "clientSourceRevision": "76723ed52b115e083ef1dddc0a76b26c61333e2b",
+  "evidence": "Playwright-managed local development client; Deployed staging data; not an immutable frontend release, independent raw reconciliation or complete benchmark acceptance",
+  "clientServerUrl": null,
+  "clientSourceRevision": "235329ee5140ec677806c997b40aba12d479e924",
   "platform": "arm64",
   "renderer": "canvas2d",
-  "nativeReadyMs": 4269,
-  "firstDataMs": 5899,
-  "liveAdvanceMs": 7612,
+  "nativeReadyMs": 5492,
+  "firstDataMs": 3433,
+  "liveAdvanceMs": 5798,
   "catchupSamples": [
     {
-      "at": 1796688315226,
+      "at": 1796697948177,
       "status": {
         "state": "live",
-        "lastUpdate": 1796688311648,
-        "message": "Preparing execution candles · 9,784 trades processed",
+        "lastUpdate": 1796697943523,
+        "message": "Preparing execution candles · 10,348 trades processed",
         "executionHistory": {
           "capacityLimited": false,
-          "retainedBars": 500
+          "retainedBars": 558
         }
       },
-      "lastExecution": "binance:perpetual:BTCUSDT:agg:3609139162"
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3609571775"
     }
   ],
   "result": {
@@ -33,22 +33,22 @@
     },
     "status": {
       "state": "live",
-      "lastUpdate": 1796688311648,
-      "message": "Preparing execution candles · 9,784 trades processed",
+      "lastUpdate": 1796697943523,
+      "message": "Preparing execution candles · 10,348 trades processed",
       "executionHistory": {
         "capacityLimited": false,
-        "retainedBars": 500
+        "retainedBars": 558
       }
     },
-    "candles": 500,
+    "candles": 558,
     "footprintBars": 300,
-    "firstKey": 3609135925,
-    "lastKey": 3609139127,
-    "lastExecution": "binance:perpetual:BTCUSDT:agg:3609139162",
+    "firstKey": 3609568893,
+    "lastKey": 3609571769,
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3609571775",
     "unknownOrdinals": 300,
     "unknownCvd": 300,
     "footprintStats": 6,
-    "rangeRevision": 969,
+    "rangeRevision": 1038,
     "rangeOrigins": 2,
     "rangeGaps": 1,
     "executionAggregation": {
@@ -56,22 +56,22 @@
       "clients": 2,
       "failedSubscriptions": 0,
       "inactive": 0,
-      "bars": 800,
+      "bars": 858,
       "vwapGroups": 0,
       "sizeGroups": 0,
       "footprintGroups": 1,
-      "footprintCells": 696,
-      "requests": 8,
-      "bytes": 1171005,
+      "footprintCells": 681,
+      "requests": 6,
+      "bytes": 1214465,
       "snapshots": 2,
       "patches": 2,
-      "candleUpdates": 502,
+      "candleUpdates": 560,
       "refused": 0,
       "cancelled": 0,
-      "validationMs": 205.99999997019768,
-      "maxValidationMs": 118,
-      "applyMs": 43.20000001788139,
-      "maxApplyMs": 27.80000001192093
+      "validationMs": 411.20000003278255,
+      "maxValidationMs": 205.6000000089407,
+      "applyMs": 67.6000000089407,
+      "maxApplyMs": 41.70000000298023
     },
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
   },
@@ -80,43 +80,37 @@
       "status": 200,
       "detail": "candles",
       "wireVersion": "6",
-      "elapsedMs": 8008
+      "elapsedMs": 6698
     },
     {
       "status": 200,
       "detail": "candles",
       "wireVersion": "6",
-      "elapsedMs": 8796
+      "elapsedMs": 9152
     },
     {
       "status": 200,
       "detail": "candles",
       "wireVersion": "6",
-      "elapsedMs": 10454
+      "elapsedMs": 11829
     },
     {
       "status": 200,
       "detail": "candles",
       "wireVersion": "6",
-      "elapsedMs": 12472
-    },
-    {
-      "status": 200,
-      "detail": "candles",
-      "wireVersion": "6",
-      "elapsedMs": 12809
-    },
-    {
-      "status": 200,
-      "detail": "candles",
-      "wireVersion": "6",
-      "elapsedMs": 14134
+      "elapsedMs": 12529
     },
     {
       "status": 200,
       "detail": "footprint",
       "wireVersion": "6",
-      "elapsedMs": 14417
+      "elapsedMs": 13176
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "elapsedMs": 14042
     }
   ],
   "errors": []

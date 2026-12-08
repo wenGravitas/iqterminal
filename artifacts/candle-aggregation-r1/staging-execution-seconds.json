@@ -1,12 +1,12 @@
 {
-  "evidence": "Browser client served by http://127.0.0.1:5173; Deployed staging data and genuine trades; no fixture, immutable frontend release or TRev performance claim",
-  "clientServerUrl": "http://127.0.0.1:5173",
+  "evidence": "Playwright-managed local development client; Deployed staging data and genuine trades; no fixture, immutable frontend release or TRev performance claim",
+  "clientServerUrl": null,
   "platform": "arm64",
-  "clientSourceRevision": "ba12d82f06ea963a1548fb21ebbe1e5efaac6573",
+  "clientSourceRevision": "235329ee5140ec677806c997b40aba12d479e924",
   "renderer": "canvas2d",
-  "nativeReadyMs": 6845,
-  "switchReadyMs": 13077,
-  "historyReadyMs": 3203,
+  "nativeReadyMs": 6653,
+  "switchReadyMs": 3899,
+  "historyReadyMs": 1806,
   "result": {
     "fixture": false,
     "selected": {
@@ -16,69 +16,69 @@
       "unit": "second"
     },
     "display": "footprint",
-    "candles": 459,
+    "candles": 446,
     "footprintBars": 300,
-    "first": 1796645551000,
-    "last": 1796646009000,
+    "first": 1796697455000,
+    "last": 1796697900000,
     "status": {
       "state": "live",
-      "lastUpdate": 1796646009900,
-      "message": "Preparing execution candles · 15,949 trades processed",
+      "lastUpdate": 1796697900302,
+      "message": "Preparing execution candles · 15,938 trades processed",
       "executionHistory": {
         "capacityLimited": false,
-        "retainedBars": 459
+        "retainedBars": 446
       }
     },
     "displayMode": "footprint",
-    "footprintStats": 1,
+    "footprintStats": 6,
     "visibleTimeRange": {
-      "from": 1796645993.1785715,
-      "to": 1796646006
+      "from": 1796697892.3839285,
+      "to": 1796697897
     },
     "executionAggregation": {
       "groups": 2,
       "clients": 2,
       "failedSubscriptions": 0,
       "inactive": 0,
-      "bars": 759,
+      "bars": 746,
       "vwapGroups": 0,
       "sizeGroups": 0,
       "footprintGroups": 1,
-      "footprintCells": 342,
-      "requests": 29,
-      "bytes": 968263,
-      "snapshots": 5,
-      "patches": 14,
-      "candleUpdates": 471,
+      "footprintCells": 351,
+      "requests": 20,
+      "bytes": 957342,
+      "snapshots": 3,
+      "patches": 11,
+      "candleUpdates": 454,
       "refused": 0,
       "cancelled": 0,
-      "validationMs": 317.00000001862645,
-      "maxValidationMs": 64.90000000223517,
-      "applyMs": 92.00000000372529,
-      "maxApplyMs": 14.800000000745058
+      "validationMs": 214.29999999701977,
+      "maxValidationMs": 85.09999999403954,
+      "applyMs": 83.40000000596046,
+      "maxApplyMs": 28.200000002980232
     },
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
   },
   "responses": [
     {
       "status": 200,
-      "bytes": 496
+      "bytes": 495
     },
     {
       "status": 200,
-      "bytes": 4012
+      "bytes": 20177
     },
     {
       "status": 200,
-      "bytes": 765
+      "bytes": 19538
     },
     {
       "status": 200,
-      "bytes": 491
+      "bytes": 9708
     },
     {
       "status": 200,
-      "bytes": 17747
+      "bytes": 1168
     },
     {
       "status": 200,
@@ -86,39 +86,15 @@
     },
     {
       "status": 200,
-      "bytes": 14963
+      "bytes": 897
     },
     {
       "status": 200,
-      "bytes": 9701
+      "bytes": 4902
     },
     {
       "status": 200,
-      "bytes": 6025
-    },
-    {
-      "status": 200,
-      "bytes": 2126
-    },
-    {
-      "status": 200,
-      "bytes": 770
-    },
-    {
-      "status": 200,
-      "bytes": 489
-    },
-    {
-      "status": 200,
-      "bytes": 1037
-    },
-    {
-      "status": 200,
-      "bytes": 5200
-    },
-    {
-      "status": 200,
-      "bytes": 1016
+      "bytes": 768
     },
     {
       "status": 200,
@@ -126,63 +102,43 @@
     },
     {
       "status": 200,
-      "bytes": 5201
+      "bytes": 4904
     },
     {
       "status": 200,
-      "bytes": 8871
+      "bytes": 8156
     },
     {
       "status": 200,
-      "bytes": 892
+      "bytes": 910
     },
     {
       "status": 200,
-      "bytes": 30571
+      "bytes": 55404
     },
     {
       "status": 200,
-      "bytes": 1000
+      "bytes": 1053
     },
     {
       "status": 200,
-      "bytes": 8801
+      "bytes": 12804
     },
     {
       "status": 200,
-      "bytes": 877
+      "bytes": 923
     },
     {
       "status": 200,
-      "bytes": 912
+      "bytes": 11028
     },
     {
       "status": 200,
-      "bytes": 755
+      "bytes": 925
     },
     {
       "status": 200,
-      "bytes": 15362
-    },
-    {
-      "status": 200,
-      "bytes": 927
-    },
-    {
-      "status": 200,
-      "bytes": 1057
-    },
-    {
-      "status": 200,
-      "bytes": 30560
-    },
-    {
-      "status": 200,
-      "bytes": 750
-    },
-    {
-      "status": 200,
-      "bytes": 3440
+      "bytes": 7032
     }
   ],
   "errors": []

@@ -1936,3 +1936,61 @@ reload and rendered re-fetch against an incomplete staging descriptor. It does
 not establish cold perpetual first-use, complete coverage, persistence across a
 server restart, full historical/live or cross-reconnect equivalence, another
 venue, or the cross-venue performance matrix. R1 remains incomplete.
+
+## Real-staging native interval matrix — 2026-12-08 UTC
+
+The ARM64 `dev` client at `235329e` passed
+`tests/browser/staging-aggregation-matrix.spec.ts` against real staging APIs
+and public venue feeds (`fixture: false`). Binance and Hyperliquid each reached
+1,000 live native 1-minute candles. Their composed 20-minute charts loaded 287
+candles; changing intervals took 1.008 s and 1.780 s, the earlier-range loads
+took 552 ms and 742 ms, and the observed live updates followed 53 ms and 29 ms
+later. Lighter loaded 162 composed 20-minute candles; its interval change took
+4.744 s, earlier-range load 794 ms and observed update 12 ms. These are single
+ARM64 dev-route observations, not performance qualification.
+
+The Lighter 5-minute panel then displayed one session Footprint bar and cell.
+Footprint status was live, while panel status was stale and coverage was gapped;
+the source explicitly reports session prints only and no backfill. The request
+log contains 36 HTTP 200 responses and five HTTP 502 responses, all for
+`/market-data/v1/alerts/session`; there were no page errors. See the [browser
+receipt](../artifacts/candle-aggregation-r1/staging-aggregation-matrix.json).
+
+This confirms native-candle time composition on Binance, Hyperliquid and
+Lighter, plus one live-only Lighter Footprint sample. It does not validate TRev
+or execution-backed history on another venue, gap-free replay, historical
+Footprint coverage on Lighter, sustained FPS, or the requested cross-venue
+performance matrix. R1 remains incomplete.
+
+## Live Binance execution-backed seconds — 2026-12-08 UTC
+
+The ARM64 `dev` client at `235329e` passed
+`tests/browser/staging-execution-time-aggregation.spec.ts` against genuine
+Binance staging executions (`fixture: false`). Native readiness took 6.653 s;
+switching to 1-second execution candles took 3.899 s, and the earlier-range
+request completed in 1.806 s. The final chart held 446 candles, 300 Footprint
+bars and six visible statistics in live Footprint mode. All 20 aggregation
+responses returned HTTP 200, with no browser errors. See the [browser
+receipt](../artifacts/candle-aggregation-r1/staging-execution-seconds.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-seconds-footprint.png).
+
+This verifies one live Binance seconds/history/Footprint path. It is not TRev
+first-use, another-venue execution support, full replay equivalence or a
+platform-performance measurement.
+
+## Certified Binance TRev live-update follow-up — 2026-12-08 UTC
+
+The same ARM64 `dev` client passed
+`tests/browser/staging-certified-aggregation.spec.ts` with real staging data
+(`fixture: false`). Native readiness took 5.492 s, `TR 12–8` first data took
+3.433 s, and a later source execution advanced the selected candle 5.798 s
+after selection. The chart rendered 558 candles and 300 Footprint bars; all six
+observed aggregation responses used wire v6 and returned HTTP 200, with no
+browser errors.
+
+The renderer still reported 300 of 300 Footprint bars without canonical
+ordinals or CVD prefixes. The range catalogue had two origins and one gap. This
+is live TRev delivery evidence, not gap-free replay or full historical/live
+equivalence. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-certified-browser.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-certified-footprint.png).
+R1 remains incomplete.
