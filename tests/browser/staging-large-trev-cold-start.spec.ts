@@ -48,16 +48,17 @@ test('TRev preset initializes from genuine staging executions and renders footpr
  const cacheStateBefore=summarizeCache(cachePreflight.before.cache.matchingIdentityJobs);
  const cacheModeBlockReason=stagingAggregationCacheModeBlockReason(cacheMode,targetPreset.label,String(firstUseRowPrice),cachePreflight.before.cache);
  if(cacheModeBlockReason)throw Error(cacheModeBlockReason);
- const started=Date.now(),errors:string[]=[],responses:{status:number;detail:string|null;wireVersion:string|null;market:string|null;rowPrice:string|null;elapsedMs:number;bytes:number|null;requestWindow:{spec:string|null;from:string|null;to:string|null;originId:string|null;beforeFirstExecution:string|null};frame?:unknown}[]=[];
+ const started=Date.now(),errors:string[]=[],responses:{status:number;detail:string|null;wireVersion:string|null;market:string|null;rowPrice:string|null;elapsedMs:number;bytes:number|null;requestWindow:{spec:string|null;from:string|null;to:string|null;originId:string|null;beforeFirstExecution:string|null};frame?:{state?:string|null;candles?:number|null;first?:{firstExecution?:string}|null;last?:{firstExecution?:string}|null}|null}[]=[];
  const readRenderDiagnostics=()=>page.evaluate(()=>{
   const p=(window as any).__largeTrevPanel,e=p?.engine,c=e?.chart,r=c?.getVisibleLogicalRange(),layer=c?.dataLayer,stats=e?.footprint?.stats?.()??[],rows=p?.presentationCandles?.()??[],engineProfiles=e?.footprintBars??[];
   const from=r&&layer?layer.indexToTimeFloat(Math.floor(r.from)-1):undefined,to=r&&layer?layer.indexToTimeFloat(Math.ceil(r.to)+1):undefined,visibleStats=Number.isFinite(from)&&Number.isFinite(to)?stats.filter((row:any)=>Number(row.time)>=from&&Number(row.time)<=to):[],visibleProfiles=Number.isFinite(from)&&Number.isFinite(to)?(p?.footprintBars??[]).filter((bar:any)=>Number(bar.aggregationOrderKey)>=from&&Number(bar.aggregationOrderKey)<=to&&bar.cells?.length>0):[];
   const priceRange=c?.panes?.()[0]?.priceScale?.priceRange?.()??null,barDetail=(bar:any)=>({key:bar.aggregationOrderKey,time:bar.time,open:bar.open,high:bar.high,low:bar.low,close:bar.close,cells:bar.cells?.length??0,minCell:bar.cells?.length?Math.min(...bar.cells.map((cell:any)=>cell.price)):null,maxCell:bar.cells?.length?Math.max(...bar.cells.map((cell:any)=>cell.price)):null});
   const engineVisibleProfiles=Number.isFinite(from)&&Number.isFinite(to)?engineProfiles.filter((bar:any)=>Number(bar.time)>=from&&Number(bar.time)<=to):[];
-  const component=p?.executionComponent;
+  const component=p?.executionComponent,componentKeys=new Set<number>(e?.executionComponentDiagnostics?.().keys??[]);
   return {displayMode:e?.displayMode??null,component:component?{first:component.first,last:component.last,active:component.active,before:component.before,after:component.after,keys:component.keys.length}:null,
    runs:p?.executionRuns?.map((run:any)=>({first:run.first,last:run.last,active:run.active,before:run.before,after:run.after,keys:run.keys.length}))??[],renderer:(()=>{const value=e?.executionComponentDiagnostics?.();return value?{axis:value.axis,candles:value.candles,profiles:value.profiles,keyCount:value.keys?.length??null,firstKey:value.keys?.[0]??null,lastKey:value.keys?.at(-1)??null}:null;})(),candleDomain:e?.candleDomainDiagnostics?.()??null,
    visibleRange:r??null,visibleAxisRange:{from,to},visibleCandles:rows.filter((bar:any)=>Number(bar.aggregationOrderKey)>=Number(from)&&Number(bar.aggregationOrderKey)<=Number(to)).length,
+   visibleProfileMembership:visibleProfiles.map((bar:any)=>({key:bar.aggregationOrderKey,inExecutionComponent:componentKeys.size===0||componentKeys.has(bar.aggregationOrderKey)})),
    priceRange,footprintSliceKey:e?.footprintSliceKey??null,statsCount:stats.length,statsTimeRange:stats.length?{first:stats[0]?.time,last:stats.at(-1)?.time}:null,engineProfileTimeRange:engineProfiles.length?{first:engineProfiles[0]?.time,last:engineProfiles.at(-1)?.time}:null,engineVisibleProfiles:engineVisibleProfiles.slice(0,12).map(barDetail),
    panelCandles:p?.candles?.length??0,panelFootprintBars:p?.footprintBars?.length??0,panelFootprintBarsWithCells:p?.footprintBars?.filter((bar:any)=>bar.cells?.length>0).length??0,visibleFootprintBars:visibleProfiles.length,visibleFootprintStats:visibleStats.length,visibleFootprintTimes:visibleStats.map((row:any)=>row.time),visibleProfiles:visibleProfiles.slice(0,12).map(barDetail),visibleStats:visibleStats.slice(0,12)};
  });
@@ -242,11 +243,24 @@ test('TRev preset initializes from genuine staging executions and renders footpr
     const p=(window as any).__largeTrevPanel,r=p?.engine?.chart?.getVisibleLogicalRange();
     return Boolean(r&&Math.abs(r.from-from)<0.5&&Math.abs(r.to-to)<0.5);
    },earlierViewport,{timeout:20000});
+   await expect.poll(()=>responses.some(response=>{
+    if(response.detail!=='footprint'||response.wireVersion!=='6'||response.market!==targetMarket||response.requestWindow.beforeFirstExecution===null||response.frame?.state!=='ready'||!response.frame.candles)return false;
+    const first=Number(response.frame.first?.firstExecution?.split(':').at(-1)),last=Number(response.frame.last?.firstExecution?.split(':').at(-1));
+    return Number.isSafeInteger(first)&&Number.isSafeInteger(last)&&first<=earlierViewport.axisFrom&&last>=earlierViewport.axisTo;
+   }),{timeout:120000,intervals:[250,500,1000]}).toBe(true);
+   const footprintHistory=responses.find(response=>{
+    if(response.detail!=='footprint'||response.wireVersion!=='6'||response.market!==targetMarket||response.requestWindow.beforeFirstExecution===null||response.frame?.state!=='ready'||!response.frame.candles)return false;
+    const first=Number(response.frame.first?.firstExecution?.split(':').at(-1)),last=Number(response.frame.last?.firstExecution?.split(':').at(-1));
+    return Number.isSafeInteger(first)&&Number.isSafeInteger(last)&&first<=earlierViewport.axisFrom&&last>=earlierViewport.axisTo;
+   })!;
+   const footprintFrame=footprintHistory.frame;
+   if(!footprintFrame||!footprintFrame.first?.firstExecution||!footprintFrame.last?.firstExecution)throw Error('Ready earlier Footprint history response omitted its execution bounds');
+   historyPage.footprintHistory={elapsedMs:footprintHistory.elapsedMs,bars:footprintFrame.candles,firstExecution:footprintFrame.first.firstExecution,lastExecution:footprintFrame.last.firstExecution};
    await page.waitForFunction(({axisFrom,axisTo})=>{
     const p=(window as any).__largeTrevPanel,e=p?.engine,profiles=p?.footprintBars??[],stats=e?.footprint?.stats?.()??[];
     return e?.displayMode==='footprint'&&profiles.some((bar:any)=>bar.aggregationOrderKey>=axisFrom&&bar.aggregationOrderKey<=axisTo&&bar.cells?.length>0)&&stats.some((row:any)=>row.time>=axisFrom&&row.time<=axisTo);
    },earlierViewport,{timeout:20000});
-   historyPage.earlierRange={...earlierViewport,render:null};
+   historyPage.earlierRange={...earlierViewport,render:null,footprintHistory:historyPage.footprintHistory};
    historyPage.earlierRange.render=await readRenderDiagnostics();
    await panel.screenshot({path:`artifacts/candle-aggregation-r1/${artifactPrefix}-earlier-page-footprint.png`});
    if(historyPage.earlierRange.first>=historyPage.beforeOrderKey||historyPage.earlierRange.render.visibleAxisRange.from>=historyPage.beforeOrderKey||historyPage.earlierRange.render.visibleCandles<1||historyPage.earlierRange.render.visibleFootprintBars<1||historyPage.earlierRange.render.visibleFootprintStats<1){

@@ -14,8 +14,9 @@ immutable frontend release or full R1 acceptance.
 
 Outstanding work includes fast first-ever initialization for the larger TRev
 presets, additional venue execution sources, full historical/live replay and
-cross-reconnect equivalence beyond the bounded 50-bar client check, server-restart
-durability for page caches and the requested cross-venue performance matrix.
+cross-reconnect equivalence beyond the bounded 500-candle/250-Footprint client
+reconnect check, server-restart durability for page caches and the requested
+cross-venue performance matrix.
 Later sections record incremental evidence chronologically: older
 statements about missing deployment, transport or pagination describe their
 original increment and are superseded by the deployed sections at the end.
@@ -2110,3 +2111,60 @@ while the staging source stayed live. It does not establish source-collector or
 server reconnect recovery, gap-free historical/live equivalence, independent
 raw reconciliation, full-range coverage, or the cross-venue performance
 matrix. R1 remains incomplete.
+
+## Expanded Binance TRev reconnect and visible-render gate — 2026-12-08 UTC
+
+The ARM64 `dev` client at `e44aef4` used staging Binance perpetual data
+(`fixture: false`) for `TR 12–8`. Native live readiness took 4.699 s, TRev
+first data 1.713 s, and a later source execution advanced in 3.724 s. All eight
+observed aggregation responses returned HTTP 200 on wire v6, with no page
+errors.
+
+After 1.043 s offline, the client returned to live in 0.411 s and the execution
+cursor advanced. All 500 sampled closed candles and 250 sampled closed
+Footprints retained identical fingerprints: zero changed or missing. The
+range catalogue went from one gap before recovery to zero afterward. Clicking
+Latest restored a visible footprint viewport with six visible statistics;
+the saved image shows the actual rendered cells. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-certified-reconnect-500-browser.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-certified-reconnect-500-footprint.png).
+
+This extends recent client-reconnect continuity and visible-render evidence.
+The checked Footprints still had no canonical ordinals or cumulative CVD
+prefixes, and the run did not independently reconcile these 750 sampled bars
+to raw executions. It does not establish source-collector or server reconnect
+recovery, complete historical/live equivalence, full-range coverage,
+server-restart persistence, another venue, an immutable frontend release or
+the cross-venue performance matrix. R1 remains incomplete.
+
+## Binance Spot TR 250–150 earlier-page render and reload — 2026-12-08 UTC
+
+The ARM64 Playwright client served this `dev` checkout at source revision
+`e44aef4` and used deployed Spot worker
+`iqterminal-candle-aggregation:8cda869-36ed021c46d0` with genuine Binance Spot
+executions (`fixture: false`). The TRev candle request used `TR 250–150` and
+row-price setting `0.01`; the Footprint display used row size `1`. The exact
+descriptor preflight found 142,000 canonical records before and after the run,
+with coverage still incomplete. Native readiness took 7.521 s, first TRev
+data 1.580 s, a later source update 14.395 s, and Footprint readiness 9.171 s.
+
+The earlier candle-page request returned 208 closed candles in 0.908 s. A
+ready Footprint history response supplied 110 profiles across the selected
+earlier viewport. The chart rendered eight visible candles, eight populated
+Footprint bars and eight statistics. After workspace reload, the TRev preset
+and Footprint mode returned, five recent closed candles matched, and the
+re-requested earlier page's 208 candles had the same SHA-256 as the original
+page. The reloaded earlier viewport again rendered eight bars and eight
+statistics. The browser reported no page errors. During cache building, the
+response log also recorded one HTTP 503 Footprint probe and an unavailable
+candle response; the accepted ready page responses used wire v6 and HTTP 200.
+See the [browser receipt](../artifacts/candle-aggregation-r1/r1-final-history-debug.json),
+[Playwright report](../artifacts/candle-aggregation-r1/r1-final-history-debug-playwright.json),
+[cache preflight](../artifacts/candle-aggregation-r1/r1-final-history-debug-cache-preflight.json),
+[earlier-page capture](../artifacts/candle-aggregation-r1/r1-final-history-debug-earlier-page-footprint.png)
+and [reloaded-page capture](../artifacts/candle-aggregation-r1/r1-final-history-debug-reloaded-earlier-page-footprint.png).
+
+This verifies one warm Spot earlier-page candle/Footprint render and workspace
+reload against an incomplete mutable staging descriptor. It does not establish
+cold first-use, complete source coverage, server-restart durability, full
+historical/live equivalence, another venue, an immutable frontend release or
+the cross-venue performance matrix. R1 remains incomplete.
