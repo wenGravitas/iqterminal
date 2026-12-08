@@ -2475,3 +2475,25 @@ development client rather than the immutable staging release. Complete source
 coverage, immutable-release rendering, server-restart durability, other venue
 acceptance, independent reconciliation of this profile and the performance
 matrix remain open. R1 remains incomplete.
+
+## Perpetual TR 12–8 Daily VWAP retention boundary — 2026-12-08 UTC
+
+A read-only staging recheck at 20:21 UTC separated the VWAP request window from
+the canonical TRev anchor. The retained `TR 12–8` / row-price `0.1` descriptor
+starts at `1795955327766`; its 404,000-record canonical profile is incomplete
+and has no VWAP state. The venue source retention begins at `1796156480693`,
+leaving the canonical TRev anchor 201,152,927 ms before retained executions.
+The exact requested VWAP window beginning `1796601600000` was fully covered
+with no gaps, while the longer interval from the TRev anchor was incomplete
+with an explicit `not retained/recorded` gap. The collector was live and the
+aggregation capability remained enabled with zero gaps inside retained source
+coverage.
+
+The last genuine browser request for this profile returned HTTP 503 with
+`Aggregation execution coverage is incomplete`, accepted zero bars and zero
+VWAP points, and is recorded above. The later coverage/cache check did not retry
+the VWAP endpoint or establish acceptance. Matching the chart's TRev candles
+requires the expired canonical prefix or a validated VWAP state bound to that
+profile; requested-window venue coverage alone is insufficient. See the
+[retention-boundary receipt](../artifacts/candle-aggregation-r1/staging-daily-vwap-retention-boundary-2026-12-08.json).
+Daily VWAP and R1 remain incomplete.

@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "evidence": "Read-only staging source-retention diagnosis; not Daily VWAP acceptance",
+  "observedAt": "2026-12-08T20:21:26Z",
+  "checkout": {
+    "branch": "dev",
+    "revision": "5c539f7e0bc7b3c29cdbcfce29a9797df4db22b7",
+    "workingTreeCleanBeforeReceipt": true
+  },
+  "source": {
+    "apiBuild": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+    "materializerImage": "iqterminal-footprint-precision:f199736e7ecf6c4002ae52d865d200c0dc887282-04c8bc334b5271d607ba695c72380e18fee4f56cfcefb12e4f5251c30f9fe7f5",
+    "collectorState": "live",
+    "capability": {
+      "enabled": true,
+      "source": "binance:perpetual:BTCUSDT",
+      "wireVersions": [4, 5, 6],
+      "coverage": {
+        "from": 1796156480693,
+        "through": 1796761280545,
+        "gaps": 0
+      }
+    }
+  },
+  "cachedProfile": {
+    "spec": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "rowPrice": "0.1",
+    "anchorFrom": 1795955327766,
+    "to": 1796560143660,
+    "canonical": "present",
+    "records": 404000,
+    "complete": false,
+    "hasSessionVwap": false
+  },
+  "coverageChecks": [
+    {
+      "label": "cached TRev anchor to the checked horizon",
+      "from": 1795955327766,
+      "to": 1796761017715,
+      "confirmedFrom": 1796156480693,
+      "confirmedTo": 1796761283742,
+      "complete": false,
+      "gaps": [
+        {
+          "from": 1795955327766,
+          "to": 1796156480693,
+          "reason": "not retained/recorded"
+        }
+      ],
+      "anchorBeforeRetentionByMs": 201152927
+    },
+    {
+      "label": "Daily VWAP request window from 2026-12-07 UTC",
+      "from": 1796601600000,
+      "to": 1796761017715,
+      "confirmedFrom": 1796156480693,
+      "confirmedTo": 1796761286070,
+      "complete": true,
+      "gaps": []
+    }
+  ],
+  "lastBrowserRequest": {
+    "receipt": "artifacts/candle-aggregation-r1/staging-certified-reconnect-daily-vwap-04d9715-retry4-2026-12-08-daily-vwap-failure.json",
+    "observedAt": "2026-12-08T19:36:10Z",
+    "status": 503,
+    "error": "Aggregation execution coverage is incomplete",
+    "acceptedBars": 0,
+    "acceptedPoints": 0
+  },
+  "limitations": [
+    "The 20:21Z recheck queried source coverage and cached descriptors only; it did not retry the aggregation or open a browser.",
+    "Complete venue coverage for the requested display window does not restore the older canonical TRev path anchor.",
+    "No Daily VWAP bars or points are accepted by this receipt."
+  ]
+}
