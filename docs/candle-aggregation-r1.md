@@ -81,6 +81,7 @@ This is deterministic reducer evidence only. No Exocharts reference-stream compa
 - Complete selector integration with the TRev worker path. Compatible custom time selection and its workspace/template persistence are integrated.
 - Bridge execution IDs and logical ordinals into the renderer while retaining real opening/closing times for crosshair, drawings, synchronization and session semantics. Disable time countdown for TRev.
 - Complete the required trade/time/session indicator adapters. All installed native definitions are classified and incomplete combinations are blocked explicitly; this is not full TRev indicator support.
+- Add an optional **Candle duration** row to Footprint Totals for Trend Reversal (TRev) candles; enable it by default.
 - Perform realistic replay integration tests, browser tests, cold/warm/pagination/switching/latency/transfer/memory benchmarks across available Binance, Hyperliquid and Lighter sources, staging deployment and resource-constrained-client acceptance.
 
 No incomplete combination is silently enabled. There are no benchmark or production-readiness claims for the requested R1 at this stage.
