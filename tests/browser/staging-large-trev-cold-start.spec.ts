@@ -233,7 +233,7 @@ test('TRev preset initializes from genuine staging executions and renders footpr
     const p=(window as any).__largeTrevPanel,rows=p.presentationCandles(),older=rows.filter((c:any)=>Number(c.aggregationOrderKey)<boundary),layer=p.engine.chart.dataLayer;
     if(!older.length)return null;
     const sample=older[Math.floor(older.length/2)],index=layer.timeToIndexFloat(sample.aggregationOrderKey),from=Math.max(0,index-2),to=Math.min(layer.baseIndex,index+3);
-    p.engine.chart.setVisibleLogicalRange({from,to});
+    p.engine.setRange({from,to});
     const axisFrom=layer.indexToTimeFloat(Math.floor(from)-1),axisTo=layer.indexToTimeFloat(Math.ceil(to)+1);
     return {first:older[0].aggregationOrderKey,last:older.at(-1).aggregationOrderKey,selected:sample.aggregationOrderKey,componentFirst:p.executionComponent?.first,componentLast:p.executionComponent?.last,componentActive:p.executionComponent?.active,from,to,axisFrom,axisTo,axis:layer.length};
    },historyPage.beforeOrderKey);

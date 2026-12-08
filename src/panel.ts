@@ -547,7 +547,7 @@ export class CandlePanel implements IContentRenderer {
   setWatchZones(watches:LevelWatch[]){this.watchList=watches;const supported=instrumentKey(this.selection)==='binance:perpetual';if(this.watchButton){this.watchButton.disabled=!supported;this.watchButton.title=supported?'Select two zone boundaries':'Level Watch requires Binance BTCUSDT USD-M perpetual';}this.engine?.setWatchZones(supported&&this.watchZonesVisible?watches:[]);this.engine?.objects.refresh();}
   focusAlert(timeMs?: number) { this.params.api.setActive(); if (timeMs) { this.pendingAlertTime = timeMs; this.applyAlertTime(); } }
   private applyAlertTime() { if (this.pendingAlertTime && this.engine?.series.getData().length) { this.focusAlertTime(this.pendingAlertTime); this.pendingAlertTime = undefined; } }
-  focusLiquidation(event:import('./liquidations/model').LiquidationEvent){if(instrumentOf(this.selection).base!=='BTC')return false;this.params.api.setActive();const chart=this.engine?.chart;if(!chart)return false;const bars=this.engine?.series.getData();if(!bars?.length||event.timeMs<bars[0]!.time*1000||event.timeMs>(bars.at(-1)!.time*1000+this.candleIntervalMs()))return false;const index=chart.dataLayer.timeToIndexFloat(event.timeMs/1000);if(!Number.isFinite(index))return false;chart.setVisibleLogicalRange({from:index-30,to:index+30});return true;}
+  focusLiquidation(event:import('./liquidations/model').LiquidationEvent){if(instrumentOf(this.selection).base!=='BTC')return false;this.params.api.setActive();const engine=this.engine,chart=engine?.chart;if(!chart||!engine)return false;const bars=engine.series.getData();if(!bars?.length||event.timeMs<bars[0]!.time*1000||event.timeMs>(bars.at(-1)!.time*1000+this.candleIntervalMs()))return false;const index=chart.dataLayer.timeToIndexFloat(event.timeMs/1000);if(!Number.isFinite(index))return false;engine.setRange({from:index-30,to:index+30});return true;}
   focusWatch(w:LevelWatch){if(instrumentKey(this.selection)!=='binance:perpetual')return;this.params.api.setActive();const padding=Math.max(10,(w.definition.upper-w.definition.invalidation)*.5);this.engine?.focusWatch(w.definition.invalidation-padding,w.definition.upper+padding);}
   beginWatchZone(done:(bounds:{lower:number;upper:number})=>void){
     this.cancelWatchPick?.();if(instrumentKey(this.selection)!=='binance:perpetual'||!this.engine)return;
@@ -5367,7 +5367,7 @@ export class CandlePanel implements IContentRenderer {
     }
   }
 
-  private focusAlertTime(timeMs: number) { const chart = this.engine?.chart; if (!chart) return; const index = chart.dataLayer.timeToIndexFloat(timeMs / 1000); if (Number.isFinite(index)) chart.setVisibleLogicalRange({ from: index - 30, to: index + 30 }); }
+  private focusAlertTime(timeMs: number) { const engine=this.engine,chart=engine?.chart; if (!chart||!engine) return; const index = chart.dataLayer.timeToIndexFloat(timeMs / 1000); if (Number.isFinite(index)) engine.setRange({ from: index - 30, to: index + 30 }); }
 
   private presentationCandles(){
     if(!this.executionKeys){this.executionPresentationCache=undefined;return this.candles;}

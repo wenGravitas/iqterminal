@@ -12,7 +12,7 @@ const footprint=(time=120):FootprintBar=>({time,open:101,high:102,low:99,close:1
 function series(){let data:any[]=[];return {applyOptions:vi.fn(),setData:vi.fn((next:any[])=>{data=[...next];}),getData:()=>data,update:vi.fn((bar:any)=>{data=data.filter(b=>b.time!==bar.time).concat(bar).sort((a,b)=>a.time-b.time);})};}
 function harness(native=true){
  const engine=Object.create(OpenAlgoCandleChart.prototype) as any,index=series(),prices=series(),painted={setOptions:vi.fn(),setBars:vi.fn(),stats:()=>[]};
- Object.assign(engine,{mode:'footprint',nativeFootprintCandles:false,disposed:false,visible:false,series:prices,footprintIndexSeries:index,footprint:painted,footprintTotalsPanes:new Map(),netPositioningPanes:new Map(),footprintBars:[],footprintTimes:[],candleTimes:[],pendingView:null,footprintActivity:{clear:vi.fn()},drawingLifecycle:{refresh:vi.fn()},captureView:()=>null,restoreView:vi.fn(),enqueueFootprintRefresh:vi.fn(),footprintUnits:'btc',footprintOptions:{imbalanceThreshold:0},stats:{footprintSets:0},chart:{getVisibleLogicalRange:()=>({from:0,to:10}),dataLayer:{indexToTimeFloat:(i:number)=>60+i*60,timeToIndex:()=>1}}});
+ Object.assign(engine,{mode:'footprint',nativeFootprintCandles:false,disposed:false,visible:false,series:prices,footprintIndexSeries:index,footprint:painted,footprintTotalsPanes:new Map(),netPositioningPanes:new Map(),footprintBars:[],footprintTimes:[],candleTimes:[],pendingView:null,footprintActivity:{clear:vi.fn()},drawingLifecycle:{refresh:vi.fn()},captureView:()=>null,restoreView:vi.fn(),enqueueFootprintRefresh:vi.fn(),footprintUnits:'btc',footprintOptions:{imbalanceThreshold:0},stats:{footprintSets:0},chart:{setVisibleLogicalRange:vi.fn(),getVisibleLogicalRange:()=>({from:0,to:10}),dataLayer:{indexToTimeFloat:(i:number)=>60+i*60,timeToIndex:()=>1}}});
  Object.assign(engine,{candleDomain:new CandleDomain('time'),aggregation:legacyAggregation('1m'),candleTimer:{configure:vi.fn()},candleTimerEnabled:true});
  engine.setFootprintNativeCandles(native);return {engine,index,prices,painted};
 }
@@ -34,6 +34,10 @@ it('native candle corrections repaint OHLC without changing observed quantities 
 });
 it('incumbent footprint index continues to follow its collected execution bars',()=>{
  const {engine,index}=harness(false);engine.setSnapshot([candle()]);engine.setFootprintBars([footprint()]);expect(index.getData()[0].close).toBe(101);engine.applyFootprintPatch([{...footprint(),close:103}]);expect(index.getData()[0].close).toBe(103);
+});
+
+it('programmatic range changes enqueue a footprint viewport refresh',()=>{
+ const {engine}=harness();engine.enqueueFootprintRefresh.mockClear();engine.setRange({from:4,to:9});expect(engine.chart.setVisibleLogicalRange).toHaveBeenCalledWith({from:4,to:9});expect(engine.enqueueFootprintRefresh).toHaveBeenCalledOnce();
 });
 
 it('native footprint keeps genuine historical candles visible without fabricating historical cells',()=>{

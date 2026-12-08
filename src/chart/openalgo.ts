@@ -1306,7 +1306,7 @@ export class OpenAlgoCandleChart {
     this.applyPresentRightGutter();
   }
 
-  setRange(range: { from: number; to: number }) { this.chart.setVisibleLogicalRange(range); }
+  setRange(range: { from: number; to: number }) { this.chart.setVisibleLogicalRange(range); this.enqueueFootprintRefresh(); }
   visibleRange() { return this.chart.getVisibleLogicalRange(); }
   restoreHistoryTimeRange(range:{from:number;to:number}) {
     if(!this.chart.dataLayer.length)return false;
