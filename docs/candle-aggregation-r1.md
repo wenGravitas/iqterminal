@@ -2436,3 +2436,42 @@ release browser check. The supported staging release builder requires a clean
 commit shared by `dev` and `main`, while this R1 work remains on `dev` under the
 repository branch workflow. The immutable-release rendering and persistence
 gate therefore remains open.
+
+## Daily VWAP source gate and perpetual reconnect replay — 2026-12-08 UTC
+
+The ARM64 browser used the `dev` Vite client at source revision `04d9715` with a
+dirty worktree and fixture mode disabled. The enabled staging capability was
+`binance:perpetual:BTCUSDT`; the history API reported build `144971d`, and the
+perpetual materializer image was
+`iqterminal-footprint-precision:f199736e7ecf6c4002ae52d865d200c0dc887282-04c8bc334b5271d607ba695c72380e18fee4f56cfcefb12e4f5251c30f9fe7f5`.
+The chart used `TR 12–8`, row price `0.1`, and genuine staging executions.
+
+After a 1.020 s offline interval the client recovered in 1.571 s and advanced
+its source execution cursor. All 500 sampled closed candles and 250 closed
+Footprints retained identical fingerprints, with zero changed or missing
+records and zero remaining catalogue gaps. After workspace reload the
+Footprint Totals duration row remained enabled for all 300 retained bars.
+These checks establish one bounded client reconnect and setting-persistence
+path, not worker restart durability or complete history.
+
+Daily VWAP remained unavailable. Four `session-vwap` browser requests returned
+HTTP 503, both before and after workspace reload, and the chart accepted zero
+VWAP bars and points. A separate read-only request for the same TRev profile
+returned a 56-byte HTTP 503 JSON error: `Aggregation execution coverage is
+incomplete`. The [source-gate receipt](../artifacts/candle-aggregation-r1/staging-daily-vwap-source-gate-2026-12-08.json)
+records the API build, worker image, enabled capability and exact request
+window. The [browser receipt](../artifacts/candle-aggregation-r1/staging-certified-reconnect-daily-vwap-04d9715-retry4-2026-12-08-browser.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-certified-reconnect-daily-vwap-04d9715-retry4-2026-12-08-footprint.png)
+record the chart state. This is a source-coverage refusal, not Daily VWAP
+acceptance; no fallback or partial VWAP data was accepted.
+
+The client now reads at most 4 KiB from a non-OK bounded history response,
+passes only short plain public error text into the active execution status, and
+keeps the response rejected as data. Focused tests passed 8 cases across
+`history-json` and execution VWAP status handling; `pnpm typecheck` and a Vite
+production build to a temporary output directory passed. The build retained
+the existing dynamic-import and large-chunk warnings. This browser run used a
+development client rather than the immutable staging release. Complete source
+coverage, immutable-release rendering, server-restart durability, other venue
+acceptance, independent reconciliation of this profile and the performance
+matrix remain open. R1 remains incomplete.

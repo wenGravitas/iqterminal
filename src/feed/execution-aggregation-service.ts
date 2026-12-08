@@ -219,7 +219,7 @@ export class ExecutionAggregationService {
    for(const demand of group.historyDemands.values())this.command(demand);
   }catch(error){
    if(controller.signal.aborted||this.dead){this.metrics.cancelled++;return;}
-   const hard=error instanceof HistoryResponseFailure&&!error.retryable;if(view===group.live){group.failures++;group.hard=hard;this.status(group,{state:this.hasData(group)?'stale':'failed',message:hard?'Execution candle history is unavailable or invalid; use Retry after checking the source':'Execution candle connection interrupted; reconciling the source cursor',lastUpdate:group.status.lastUpdate});}else{view.failures=(view.failures??0)+1;view.retryAt=this.now()+Math.min(15000,500*2**Math.min(view.failures,5));if(hard)view.done=true;this.historyStatus(group,view,'unavailable',0,!hard);}
+   const hard=error instanceof HistoryResponseFailure&&!error.retryable,upstreamMessage=error instanceof HistoryResponseFailure?error.upstreamMessage:undefined;if(view===group.live){group.failures++;group.hard=hard;this.status(group,{state:this.hasData(group)?'stale':'failed',message:upstreamMessage??(hard?'Execution candle history is unavailable or invalid; use Retry after checking the source':'Execution candle connection interrupted; reconciling the source cursor'),lastUpdate:group.status.lastUpdate});}else{view.failures=(view.failures??0)+1;view.retryAt=this.now()+Math.min(15000,500*2**Math.min(view.failures,5));if(hard)view.done=true;this.historyStatus(group,view,'unavailable',0,!hard);}
   }finally{
    if(group.abort===controller)group.abort=undefined;if(group.active===view)group.active=undefined;group.busy=false;
    this.schedule(group,group.failures?Math.min(15000,500*2**Math.min(group.failures,5)):500);

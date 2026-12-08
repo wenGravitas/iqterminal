@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "evidence": "Read-only genuine staging Daily VWAP source gate; request returned incomplete execution coverage and yielded no accepted VWAP profile",
+  "observedAt": "2026-12-08T19:36:10Z",
+  "client": {
+    "serverUrl": "http://127.0.0.1:5173",
+    "sourceRevision": "04d9715f321d81a16daadcc037b396ebcdda50ea",
+    "branch": "dev",
+    "workingTreeDirty": true,
+    "platform": "arm64",
+    "renderer": "canvas2d",
+    "fixture": false
+  },
+  "source": {
+    "apiBuild": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+    "materializerImage": "iqterminal-footprint-precision:f199736e7ecf6c4002ae52d865d200c0dc887282-04c8bc334b5271d607ba695c72380e18fee4f56cfcefb12e4f5251c30f9fe7f5",
+    "capability": {
+      "enabled": true,
+      "source": "binance:perpetual:BTCUSDT",
+      "kinds": [
+        "time",
+        "trend-reversal"
+      ],
+      "wireVersions": [
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  "request": {
+    "route": "/v2/history/aggregation",
+    "market": "perpetual",
+    "spec": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "rowPrice": "0.1",
+    "detail": "session-vwap",
+    "fromMs": 1796601600000,
+    "toMs": 1796758571595,
+    "wireVersion": null
+  },
+  "response": {
+    "status": 503,
+    "bodyBytes": 56,
+    "error": "Aggregation execution coverage is incomplete"
+  },
+  "browserReceipt": {
+    "path": "artifacts/candle-aggregation-r1/staging-certified-reconnect-daily-vwap-04d9715-retry4-2026-12-08-browser.json",
+    "sessionVwapResponses": [
+      {
+        "status": 503,
+        "detail": "session-vwap",
+        "wireVersion": null,
+        "requestElapsedMs": 32557,
+        "elapsedMs": 33230
+      },
+      {
+        "status": 503,
+        "detail": "session-vwap",
+        "wireVersion": null,
+        "requestElapsedMs": 36490,
+        "elapsedMs": 37625
+      },
+      {
+        "status": 503,
+        "detail": "session-vwap",
+        "wireVersion": null,
+        "requestElapsedMs": 41927,
+        "elapsedMs": 42355
+      },
+      {
+        "status": 503,
+        "detail": "session-vwap",
+        "wireVersion": null,
+        "requestElapsedMs": 47198,
+        "elapsedMs": 56377
+      }
+    ],
+    "initial": {
+      "bars": 0,
+      "points": 0,
+      "status": {
+        "state": "failed",
+        "message": "Aggregation execution coverage is incomplete",
+        "lastUpdate": 0,
+        "executionHistory": {
+          "capacityLimited": false,
+          "retainedBars": 0
+        }
+      }
+    },
+    "afterWorkspaceReload": {
+      "bars": 0,
+      "points": 0,
+      "status": {
+        "state": "failed",
+        "message": "Aggregation execution coverage is incomplete",
+        "lastUpdate": 0,
+        "executionHistory": {
+          "capacityLimited": false,
+          "retainedBars": 0
+        }
+      }
+    }
+  },
+  "limitations": [
+    "No VWAP bars or points were accepted or rendered.",
+    "The development Vite client is not an immutable staging frontend release.",
+    "This does not establish complete history, server-restart durability, another venue, or the performance matrix."
+  ]
+}

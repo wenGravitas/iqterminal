@@ -1,0 +1,1185 @@
+{
+  "evidence": "Failed genuine staging Daily VWAP readiness gate; not acceptance",
+  "diagnostics": {
+    "panelStatus": {
+      "state": "live",
+      "lastUpdate": 1796754346655,
+      "message": "Preparing execution candles · 20,755 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 1271
+      }
+    },
+    "dailyVwap": {
+      "mounted": true,
+      "points": 0,
+      "latest": null,
+      "scope": {
+        "anchorFrom": null,
+        "nakedDropped": 0,
+        "waiting": true
+      },
+      "segments": 0,
+      "nakedGaps": [],
+      "gapGeometry": [],
+      "readout": null,
+      "readoutGeometry": null,
+      "settings": {
+        "source": "hlc3",
+        "bands": true,
+        "secondDeviation": false,
+        "thirdDeviation": false,
+        "readout": true,
+        "nakedGaps": true,
+        "multiplier": 1,
+        "lineColor": "#2962ff",
+        "bandColor": "#4b9b38",
+        "lineWidth": 1,
+        "fillOpacity": 0.04
+      },
+      "intervalSeconds": 0,
+      "execution": {
+        "domain": "",
+        "bars": 0,
+        "revision": 5,
+        "anchorFrom": null,
+        "nakedDropped": 0,
+        "status": {
+          "state": "failed",
+          "message": "Execution candle connection interrupted; reconciling the source cursor",
+          "lastUpdate": 0,
+          "executionHistory": {
+            "capacityLimited": false,
+            "retainedBars": 0
+          }
+        }
+      }
+    },
+    "feed": {
+      "series": 1,
+      "subscriptions": 1,
+      "sockets": 1,
+      "caches": [
+        {
+          "key": "hyperliquid:perpetual:BTC:1m",
+          "bars": 1,
+          "clients": 1,
+          "pending": 1
+        }
+      ],
+      "inactiveCaches": 0,
+      "aggregation": {
+        "groups": 0,
+        "clients": 0,
+        "sources": []
+      },
+      "executionAggregation": {
+        "groups": 0,
+        "clients": 0,
+        "failedSubscriptions": 0,
+        "inactive": 0,
+        "bars": 0,
+        "vwapGroups": 0,
+        "sizeGroups": 0,
+        "footprintGroups": 0,
+        "footprintCells": 0,
+        "requests": 0,
+        "bytes": 0,
+        "snapshots": 0,
+        "patches": 0,
+        "candleUpdates": 0,
+        "refused": 0,
+        "cancelled": 0,
+        "validationMs": 0,
+        "maxValidationMs": 0,
+        "applyMs": 0,
+        "maxApplyMs": 0
+      },
+      "comparison": {
+        "subscriptions": 0,
+        "activeIdentities": 0,
+        "transport": "direct",
+        "socket": "closed",
+        "socketCreations": 0,
+        "historyRequests": 0,
+        "reconnectAttempts": 0,
+        "retainedBars": 0,
+        "pendingCandles": 0,
+        "pendingHistory": 0,
+        "metadataCaches": 0
+      },
+      "tradeSize": {
+        "requests": 0,
+        "notModified": 0,
+        "pages": 0,
+        "emitted": 0,
+        "evictedPages": 0,
+        "failures": 0,
+        "profiles": 0,
+        "subscribers": 0,
+        "cacheBytes": 0,
+        "sources": []
+      },
+      "cvd": {
+        "clients": 0,
+        "sources": [],
+        "fixture": false
+      },
+      "cvdHistory": {
+        "enabled": false,
+        "disposed": false,
+        "active": false,
+        "queued": 0,
+        "consumers": 0,
+        "windowTurns": 0,
+        "states": {},
+        "sources": [],
+        "projections": {
+          "entries": 0,
+          "points": 0,
+          "bytes": 0,
+          "hits": 0,
+          "builds": 0,
+          "updates": 0,
+          "pointsUpdated": 0,
+          "evictions": 0,
+          "stale": 0
+        },
+        "restorations": [],
+        "session": {
+          "enabled": false,
+          "disposed": false,
+          "active": false,
+          "opening": false,
+          "closing": false,
+          "requests": 0,
+          "failures": 0,
+          "receivedBytes": 0
+        },
+        "reads": 0,
+        "coalesced": 0,
+        "admitted": 0,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "cvdTiered": {
+        "clients": 0,
+        "online": true,
+        "disposed": false,
+        "polling": false,
+        "loading": false,
+        "repairing": false,
+        "repairsBySource": {},
+        "frameBytes": 0,
+        "owner": {
+          "enabled": false,
+          "disposed": false,
+          "active": false,
+          "queued": 0,
+          "consumers": 0,
+          "windowTurns": 0,
+          "states": {},
+          "sources": [],
+          "projections": {
+            "entries": 0,
+            "points": 0,
+            "bytes": 0,
+            "hits": 0,
+            "builds": 0,
+            "updates": 0,
+            "pointsUpdated": 0,
+            "evictions": 0,
+            "stale": 0
+          },
+          "restorations": [],
+          "session": {
+            "enabled": false,
+            "disposed": false,
+            "active": false,
+            "opening": false,
+            "closing": false,
+            "requests": 0,
+            "failures": 0,
+            "receivedBytes": 0
+          },
+          "reads": 0,
+          "coalesced": 0,
+          "admitted": 0,
+          "failed": 0,
+          "cancelled": 0
+        },
+        "polls": 0,
+        "turns": 0,
+        "frames": 0,
+        "repairs": 0,
+        "failures": 0
+      },
+      "liquidations": {
+        "clients": 0,
+        "events": 0,
+        "sockets": 0,
+        "cursor": 0,
+        "state": "loading",
+        "loaded": 0,
+        "requests": 0,
+        "rejected": 0,
+        "reconnects": 0,
+        "historyPages": 0,
+        "stalePackets": 0,
+        "batches": 0
+      },
+      "tpo": {
+        "subscriptions": 0,
+        "cacheHits": 0,
+        "pagesFetched": 0,
+        "profileRecomputes": 0,
+        "nakedRecomputes": 0,
+        "livePatches": 0,
+        "groups": []
+      },
+      "staging": {
+        "historyLoadAttempts": [],
+        "nativePresentation": {
+          "hits": 2,
+          "admissions": 2,
+          "capacityMisses": 0,
+          "entries": 2,
+          "rows": 86,
+          "accountedBytes": 47584,
+          "activeLeases": 1,
+          "retainedKeys": 1,
+          "limits": {
+            "entries": 2,
+            "rows": 1000,
+            "accountedBytes": 1048576,
+            "ttlMs": 60000,
+            "activeLeases": 128
+          }
+        },
+        "scheduler": {
+          "submitted": 3,
+          "coalesced": 0,
+          "cancelled": 1,
+          "completed": 1,
+          "failed": 1,
+          "peakActive": 2,
+          "queueMs": 0.5,
+          "runMs": 1311.0999999940395,
+          "active": 1,
+          "queued": 0
+        },
+        "requests": [
+          {
+            "id": "view-31ac3d01-85c4-4a2e-903e-c14f677ab4d8-1",
+            "url": "/market-data/v1/native-candles?interval=1m&from=1796752860000",
+            "eligibleAt": 5644.9000000059605,
+            "wireAt": 5645.799999982119,
+            "queueMs": 0.8999999761581421,
+            "error": "signal is aborted without reason"
+          },
+          {
+            "id": "view-31ac3d01-85c4-4a2e-903e-c14f677ab4d8-2",
+            "url": "/market-data/v1/native-candles?interval=1m&from=1796750460000",
+            "eligibleAt": 6122.5,
+            "wireAt": 6122.799999982119,
+            "queueMs": 0.29999998211860657
+          }
+        ],
+        "config": {
+          "historyTaskYield": "user-visible-post-task",
+          "historyBackgroundYield": "background-post-task",
+          "dataMode": "staging",
+          "historyTiles": true,
+          "build": "04d9715f321d81a16daadcc037b396ebcdda50ea"
+        },
+        "views": [],
+        "source": "staging",
+        "transport": "websocket",
+        "streams": [
+          {
+            "key": "binance:perpetual:BTCUSDT:1m",
+            "connected": true,
+            "socketReadyState": 1,
+            "lastHeartbeat": 1796754307208,
+            "native": {
+              "historyReady": true,
+              "historyLoading": false,
+              "historyRetryAt": 0,
+              "lastCandleReceivedAt": 1796754307208,
+              "retainedStreamVersions": 2,
+              "viewportHistory": {
+                "requests": 2,
+                "receivedBars": 0,
+                "presentedBars": 0,
+                "applyMs": 0,
+                "retainedOHLC": 0,
+                "views": 1,
+                "busy": 1,
+                "retainedTimes": 63
+              }
+            }
+          }
+        ],
+        "groups": 1,
+        "subscriptions": 1,
+        "retainedLiveBars": 0,
+        "preparedClosedBars": 0,
+        "retainedBars": 1000
+      },
+      "depth": {
+        "subscribers": 0,
+        "bookObservers": 0,
+        "sockets": 0,
+        "state": "syncing",
+        "lastUpdateId": 0,
+        "buffered": 0,
+        "samples": 0,
+        "snapshotBidBoundary": null,
+        "snapshotAskBoundary": null,
+        "collectionStartedAt": null,
+        "synthetic": false
+      },
+      "heatmap": {
+        "prepared": {
+          "cacheReadMs": 0,
+          "cacheWriteMs": 0,
+          "cacheHits": 0,
+          "tileReads": 0,
+          "manifestReads": 0,
+          "retries": 0,
+          "headerMs": 0,
+          "transferMs": 0,
+          "decodeMs": 0,
+          "mergeMs": 0,
+          "bytes": 0
+        },
+        "scheduler": {
+          "submitted": 3,
+          "coalesced": 0,
+          "cancelled": 1,
+          "completed": 1,
+          "failed": 1,
+          "peakActive": 2,
+          "queueMs": 0.5,
+          "runMs": 1311.0999999940395,
+          "active": 1,
+          "queued": 0
+        },
+        "configurations": 0,
+        "streams": [],
+        "groups": []
+      },
+      "orderWalls": {
+        "pages": 0,
+        "records": 0,
+        "bytes": 0,
+        "replayMs": 0,
+        "failures": 0,
+        "active": 0,
+        "cacheHits": 0,
+        "cachePrefixHits": 0,
+        "cacheEpochRejects": 0,
+        "liveTailEvictions": 0,
+        "replayBridgePages": 0,
+        "replayBridgeRecords": 0,
+        "cacheEntries": 0,
+        "cacheBytes": 0,
+        "subscriptions": []
+      },
+      "orderWallsArchive": {
+        "preparedDeltaPublications": 0,
+        "preparedDeltaPatches": 0,
+        "preparedDeltaComparedSegments": 0,
+        "preparedDeltaComparedRuns": 0,
+        "preparedDeltaMs": 0,
+        "preparedDeltaYieldMs": 0,
+        "warmAdmissions": 0,
+        "warmPrefixHits": 0,
+        "warmCapacityMisses": 0,
+        "warmInvalidMisses": 0,
+        "warmCompactBuilds": 0,
+        "warmRevisionReuses": 0,
+        "warmValidatedReuses": 0,
+        "warmBuildFailures": 0,
+        "warmDecodeFailures": 0,
+        "incrementalSegments": 0,
+        "fullReconciliations": 0,
+        "comparisonVisits": 0,
+        "subscriptions": 0,
+        "groups": 0,
+        "historyRequests": 0,
+        "currentPages": 0,
+        "historyPages": 0,
+        "bytes": 0,
+        "historyBytes": 0,
+        "historyResponseHeadersMs": 0,
+        "historyBodyReadMs": 0,
+        "historyJsonParseMs": 0,
+        "historyValidationMs": 0,
+        "historyProjectorApplyMs": 0,
+        "historyUpdateCallbackMs": 0,
+        "historyEventLoopYieldDelayMs": 0,
+        "currentPatches": 0,
+        "ringDrops": 0,
+        "failures": 0,
+        "archivedRanges": [],
+        "resident": [],
+        "preparedPartCache": {
+          "hits": 0,
+          "misses": 0,
+          "reusedCanonicalBytes": 0,
+          "admissions": 0,
+          "evictions": 0,
+          "capacityMisses": 0,
+          "abortedAdmissions": 0,
+          "entries": 0,
+          "accountedBytes": 0,
+          "pinnedEntries": 0,
+          "stagedEntries": 0,
+          "maxBytes": 134217728,
+          "maxEntries": 256,
+          "warmPresentationBudgetBytes": 33554432
+        },
+        "projections": [],
+        "historyJobs": 0,
+        "historyActiveJobs": 0,
+        "historyJobStates": [],
+        "readerControl": {
+          "submitted": 0,
+          "coalesced": 0,
+          "cancelled": 0,
+          "completed": 0,
+          "failed": 0,
+          "peakActive": 0,
+          "queueMs": 0,
+          "runMs": 0,
+          "active": 0,
+          "queued": 0
+        },
+        "warmTimings": [],
+        "warmEntries": 0,
+        "warmBuilds": 0,
+        "warmReplayJobs": 0,
+        "warmReplaySegments": 0,
+        "warmReplayRuns": 0,
+        "warmCompactEntries": 0,
+        "warmReplayConsumers": 0,
+        "warmSegments": 0,
+        "warmRuns": 0,
+        "warmBytes": 0,
+        "historyConsumers": 0,
+        "ringPages": 0,
+        "ringBytes": 0,
+        "recentHistoryRequests": [],
+        "historyPageTiming": {
+          "totalPages": 0,
+          "retainedSamples": 0,
+          "completeSample": true,
+          "p50": {
+            "responseHeadersMs": null,
+            "responseBodyReadMs": null,
+            "jsonParseMs": null,
+            "validationMs": null,
+            "projectorApplyMs": null,
+            "updateCallbackMs": null,
+            "eventLoopYieldDelayMs": null,
+            "responseBytes": null
+          },
+          "p95": {
+            "responseHeadersMs": null,
+            "responseBodyReadMs": null,
+            "jsonParseMs": null,
+            "validationMs": null,
+            "projectorApplyMs": null,
+            "updateCallbackMs": null,
+            "eventLoopYieldDelayMs": null,
+            "responseBytes": null
+          },
+          "max": {
+            "responseHeadersMs": null,
+            "responseBodyReadMs": null,
+            "jsonParseMs": null,
+            "validationMs": null,
+            "projectorApplyMs": null,
+            "updateCallbackMs": null,
+            "eventLoopYieldDelayMs": null,
+            "responseBytes": null
+          }
+        }
+      },
+      "depthMatrix": {
+        "requests": 0,
+        "failures": 0,
+        "activeWidgets": 0,
+        "activeMarkets": 0,
+        "activeGrids": 0,
+        "emittedRows": 0,
+        "cacheHits": 0,
+        "markets": []
+      },
+      "netPositioning": {
+        "requests": 0,
+        "rowsReceived": 0,
+        "rowsChanged": 0,
+        "snapshots": 0,
+        "patches": 0,
+        "errors": 0,
+        "subscribers": 0,
+        "cachedIntervals": 0,
+        "lastPollMs": 0,
+        "historyPages": 0,
+        "historyBytes": 0,
+        "viewports": 0,
+        "activeHistory": false,
+        "retryAt": 0,
+        "cache": []
+      },
+      "rawOpenInterest": {
+        "requests": 0,
+        "rowsReceived": 0,
+        "rowsChanged": 0,
+        "snapshots": 0,
+        "patches": 0,
+        "errors": 0,
+        "subscribers": 0,
+        "lastPollMs": 0,
+        "fixtureSelected": false,
+        "history": {
+          "received": 0,
+          "changed": 0,
+          "snapshots": 0,
+          "patches": 0,
+          "duplicateRows": 0,
+          "retained": 0,
+          "conflictEvents": 0,
+          "evictions": 0,
+          "tracked": 0,
+          "conflicts": 0,
+          "windows": 0,
+          "maxObservations": 2000,
+          "maxWindows": 0
+        },
+        "cacheVenues": [],
+        "native": {
+          "clients": 0,
+          "groups": 0,
+          "pending": 0,
+          "history": {
+            "received": 0,
+            "changed": 0,
+            "snapshots": 0,
+            "patches": 0,
+            "duplicateRows": 0,
+            "retained": 0,
+            "conflictEvents": 0,
+            "evictions": 0,
+            "tracked": 0,
+            "conflicts": 0,
+            "windows": 0,
+            "maxObservations": 2000,
+            "maxWindows": 0
+          },
+          "entries": []
+        }
+      },
+      "rawOpenInterestHistory": {
+        "enabled": false,
+        "closed": false,
+        "disabledByServer": false,
+        "subscribers": 0,
+        "active": false,
+        "cacheWindows": 0,
+        "cacheBytes": 0,
+        "attemptKeys": 0,
+        "requests": 0,
+        "hits": 0,
+        "failures": 0,
+        "evictions": 0,
+        "receivedBytes": 0,
+        "capacityViews": 0
+      },
+      "nativeFootprint": {
+        "groups": 0,
+        "consumers": 0,
+        "entries": []
+      },
+      "footprint": {
+        "subscribers": 0,
+        "executionConsumers": 0,
+        "groups": [],
+        "sockets": 0,
+        "connected": false,
+        "tickSize": null,
+        "pending": 0,
+        "recentIds": 0,
+        "lastTradeId": null,
+        "expiredIdFloor": null,
+        "lastTradeTime": null,
+        "lastEventTime": null,
+        "counters": {
+          "messages": 0,
+          "accepted": 0,
+          "duplicates": 0,
+          "late": 0,
+          "unknownSide": 0,
+          "invalidGrid": 0,
+          "pendingFlushes": 0,
+          "socketOpens": 0,
+          "reconnects": 0,
+          "capacityDrops": 0,
+          "aggregationBatches": 0,
+          "aggregationObservations": 0,
+          "aggregationTotalMs": 0,
+          "aggregationMaxMs": 0
+        },
+        "rejected": {
+          "market": 0,
+          "contract": 0,
+          "symbol": 0,
+          "maker-side": 0,
+          "trade-id": 0,
+          "time": 0,
+          "price": 0,
+          "quantity": 0
+        },
+        "state": "loading"
+      },
+      "spotFootprint": {
+        "subscribers": 0,
+        "executionConsumers": 0,
+        "groups": [],
+        "sockets": 0,
+        "connected": false,
+        "tickSize": null,
+        "pending": 0,
+        "recentIds": 0,
+        "lastTradeId": null,
+        "expiredIdFloor": null,
+        "lastTradeTime": null,
+        "lastEventTime": null,
+        "counters": {
+          "messages": 0,
+          "accepted": 0,
+          "duplicates": 0,
+          "late": 0,
+          "unknownSide": 0,
+          "invalidGrid": 0,
+          "pendingFlushes": 0,
+          "socketOpens": 0,
+          "reconnects": 0,
+          "capacityDrops": 0,
+          "aggregationBatches": 0,
+          "aggregationObservations": 0,
+          "aggregationTotalMs": 0,
+          "aggregationMaxMs": 0
+        },
+        "rejected": {
+          "market": 0,
+          "contract": 0,
+          "symbol": 0,
+          "maker-side": 0,
+          "trade-id": 0,
+          "time": 0,
+          "price": 0,
+          "quantity": 0
+        },
+        "state": "loading"
+      },
+      "tickers": {
+        "publishedBatches": 0,
+        "publishedRecords": 0,
+        "widgets": 0,
+        "subscribers": []
+      },
+      "tradeBubbles": {
+        "subscribers": 0,
+        "feeds": [],
+        "fixture": false,
+        "caches": {
+          "binance:spot": 0,
+          "binance:perpetual": 0
+        },
+        "subscribersState": [],
+        "publishedRecords": 0,
+        "duplicateRecords": 0
+      },
+      "effortResult": [],
+      "fixture": false,
+      "networkSockets": 1,
+      "syntheticMessages": 0,
+      "historyApply": {
+        "footprintMs": 0,
+        "heatmapMs": 0,
+        "orderWallsMs": 0,
+        "footprintBatches": 0,
+        "heatmapBatches": 0,
+        "orderWallsBatches": 0
+      }
+    },
+    "commands": {
+      "subscribe": 6,
+      "aggregation-capabilities-subscribe": 1,
+      "unsubscribe": 4,
+      "candle-viewport": 3,
+      "diagnostics": 1,
+      "execution-presentation": 3,
+      "footprint-subscribe": 1,
+      "footprint-viewport": 1,
+      "footprint-ack": 26,
+      "session-vwap-subscribe": 1,
+      "session-vwap-ack": 2,
+      "session-vwap-viewport": 45
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 7216,
+      "elapsedMs": 8713
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 10215,
+      "elapsedMs": 11989
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 12683,
+      "elapsedMs": 13369
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 12686,
+      "elapsedMs": 14523
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 13871,
+      "elapsedMs": 15862
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 16367,
+      "elapsedMs": 16798
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 16581,
+      "elapsedMs": 17206
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 17115,
+      "elapsedMs": 17711
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 17711,
+      "elapsedMs": 18951
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 17307,
+      "elapsedMs": 18959
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 18958,
+      "elapsedMs": 19578
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 19454,
+      "elapsedMs": 19924
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 19580,
+      "elapsedMs": 20507
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 20427,
+      "elapsedMs": 20902
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 21012,
+      "elapsedMs": 21474
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 21579,
+      "elapsedMs": 22928
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 21407,
+      "elapsedMs": 23442
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 22929,
+      "elapsedMs": 23569
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 23980,
+      "elapsedMs": 24328
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 24092,
+      "elapsedMs": 24784
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 24848,
+      "elapsedMs": 25267
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 25288,
+      "elapsedMs": 25633
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 25776,
+      "elapsedMs": 26238
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 26137,
+      "elapsedMs": 26735
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 26748,
+      "elapsedMs": 27203
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 26928,
+      "elapsedMs": 27395
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 27241,
+      "elapsedMs": 27586
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 27711,
+      "elapsedMs": 28153
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 28089,
+      "elapsedMs": 28422
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 28658,
+      "elapsedMs": 28940
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 28921,
+      "elapsedMs": 29316
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 29452,
+      "elapsedMs": 29824
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 29821,
+      "elapsedMs": 30445
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 30333,
+      "elapsedMs": 30824
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 30950,
+      "elapsedMs": 31348
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 31331,
+      "elapsedMs": 32007
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 31853,
+      "elapsedMs": 32400
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 32528,
+      "elapsedMs": 32789
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 32906,
+      "elapsedMs": 33192
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 33298,
+      "elapsedMs": 33725
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 33699,
+      "elapsedMs": 34449
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 34239,
+      "elapsedMs": 35196
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 35205,
+      "elapsedMs": 35738
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 35734,
+      "elapsedMs": 36405
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 36405,
+      "elapsedMs": 37512
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 35743,
+      "elapsedMs": 37521
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 38017,
+      "elapsedMs": 38392
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 38033,
+      "elapsedMs": 38834
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 38893,
+      "elapsedMs": 39350
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 39346,
+      "elapsedMs": 39954
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 39856,
+      "elapsedMs": 40242
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 40466,
+      "elapsedMs": 40809
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 40745,
+      "elapsedMs": 41233
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 41316,
+      "elapsedMs": 41813
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 41740,
+      "elapsedMs": 42154
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 42322,
+      "elapsedMs": 42626
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 42659,
+      "elapsedMs": 43074
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 43132,
+      "elapsedMs": 43444
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 43578,
+      "elapsedMs": 43857
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 43953,
+      "elapsedMs": 44347
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 44360,
+      "elapsedMs": 44816
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 44857,
+      "elapsedMs": 45143
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 45323,
+      "elapsedMs": 45620
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 45655,
+      "elapsedMs": 46105
+    }
+  ],
+  "errors": []
+}

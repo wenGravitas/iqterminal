@@ -39,3 +39,11 @@ it('refuses unavailable source prefixes explicitly without falling back to chart
  const batches:SessionVwapBatch[]=[],request=vi.fn(),service=new ExecutionAggregationService({emit:event=>{if(event.type==='session-vwap-batch')batches.push(event);},enabled:()=>false,request,scheduler:new HistoryScheduler()});
  try{service.command({type:'session-vwap-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(batches.at(-1)!.status.state).toBe('failed');expect(batches.at(-1)!.bars).toEqual([]);expect(request).not.toHaveBeenCalled();}finally{service.dispose();}
 });
+it('surfaces a bounded upstream coverage reason for genuine execution VWAP failures',async()=>{
+ vi.useRealTimers();let resolveFailure!:()=>void;const failedStatus=new Promise<boolean>(resolve=>{const timeout=setTimeout(()=>resolve(false),2000);resolveFailure=()=>{clearTimeout(timeout);resolve(true);};});
+ const batches:SessionVwapBatch[]=[],request=vi.fn(async()=>new Response(JSON.stringify({error:'Aggregation execution coverage is incomplete'}),{status:503,headers:{'content-type':'application/json'}})),service=new ExecutionAggregationService({emit:event=>{if(event.type==='session-vwap-batch'){batches.push(event);if(event.status.state==='failed')resolveFailure();}},enabled:()=>true,request,scheduler:new HistoryScheduler()});
+ try{
+  service.command({type:'session-vwap-subscribe',id:'a',series});const loading=batches.at(-1)!;service.command({type:'session-vwap-ack',id:'a',generation:loading.generation,batchId:loading.batchId});expect(await failedStatus).toBe(true);
+  expect(request).toHaveBeenCalledOnce();expect(batches.at(-1)).toMatchObject({status:{state:'failed',message:'Aggregation execution coverage is incomplete'},bars:[],state:null});
+ }finally{service.dispose();}
+});

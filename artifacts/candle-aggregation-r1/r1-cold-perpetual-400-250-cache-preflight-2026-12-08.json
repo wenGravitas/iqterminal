@@ -1,0 +1,135 @@
+{
+  "evidence": "Read-only cache preflight; cold run gate",
+  "version": 1,
+  "observedAt": "2026-12-08T17:56:09.119Z",
+  "target": {
+    "preset": "400-250",
+    "label": "TR 400–250",
+    "market": "perpetual",
+    "spec": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "400",
+      "reversal": "250",
+      "distanceUnit": "ticks"
+    },
+    "rowPrice": "0.1"
+  },
+  "worker": {
+    "build": "iqterminal-footprint-precision:f199736e7ecf6c4002ae52d865d200c0dc887282-04c8bc334b5271d607ba695c72380e18fee4f56cfcefb12e4f5251c30f9fe7f5",
+    "enabled": true,
+    "wireVersions": [
+      4,
+      5,
+      6
+    ],
+    "source": "binance:perpetual:BTCUSDT"
+  },
+  "cache": {
+    "descriptorCount": 8,
+    "trendReversalJobs": [
+      {
+        "spec": {
+          "continuation": "250",
+          "reversal": "150",
+          "distanceUnit": "ticks"
+        },
+        "rowPrice": "0.1",
+        "usedAt": 1796688260926,
+        "anchorFrom": 1796068639726,
+        "to": 1796673465610,
+        "canonical": "present",
+        "records": 594000,
+        "complete": false
+      },
+      {
+        "spec": {
+          "continuation": "400",
+          "reversal": "250",
+          "distanceUnit": "ticks"
+        },
+        "rowPrice": "0.1",
+        "usedAt": 1796696619725,
+        "anchorFrom": 1796060329618,
+        "to": 1796665129935,
+        "canonical": "present",
+        "records": 258000,
+        "complete": false
+      },
+      {
+        "spec": {
+          "continuation": "32",
+          "reversal": "19",
+          "distanceUnit": "ticks"
+        },
+        "rowPrice": "0.1",
+        "usedAt": 1796691452785,
+        "anchorFrom": 1796078809966,
+        "to": 1796683638549,
+        "canonical": "present",
+        "records": 0,
+        "complete": false
+      },
+      {
+        "spec": {
+          "continuation": "12",
+          "reversal": "8",
+          "distanceUnit": "ticks"
+        },
+        "rowPrice": "0.1",
+        "usedAt": 1796751641077,
+        "anchorFrom": 1795955327766,
+        "to": 1796560143660,
+        "canonical": "present",
+        "records": 404000,
+        "complete": false
+      },
+      {
+        "spec": {
+          "continuation": "100",
+          "reversal": "60",
+          "distanceUnit": "ticks"
+        },
+        "rowPrice": "0.1",
+        "usedAt": 1796675857163,
+        "anchorFrom": 1796071009811,
+        "to": 1796675833530,
+        "canonical": "present",
+        "records": 74000,
+        "complete": false
+      }
+    ],
+    "matchingSpecJobs": [
+      {
+        "spec": {
+          "continuation": "400",
+          "reversal": "250",
+          "distanceUnit": "ticks"
+        },
+        "rowPrice": "0.1",
+        "usedAt": 1796696619725,
+        "anchorFrom": 1796060329618,
+        "to": 1796665129935,
+        "canonical": "present",
+        "records": 258000,
+        "complete": false
+      }
+    ],
+    "matchingIdentityJobs": [
+      {
+        "spec": {
+          "continuation": "400",
+          "reversal": "250",
+          "distanceUnit": "ticks"
+        },
+        "rowPrice": "0.1",
+        "usedAt": 1796696619725,
+        "anchorFrom": 1796060329618,
+        "to": 1796665129935,
+        "canonical": "present",
+        "records": 258000,
+        "complete": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,467 @@
+{
+  "evidence": "Browser client served by http://127.0.0.1:5173; Genuine deployed staging data; 500 closed TRev candles and 250 Footprint bars compared across one client reconnect, with TRev duration persisted after workspace reload; Daily VWAP remained unavailable on incomplete execution coverage and is not counted as accepted; not an immutable frontend release, complete history or independent raw reconciliation",
+  "clientServerUrl": "http://127.0.0.1:5173",
+  "clientSourceRevision": "04d9715f321d81a16daadcc037b396ebcdda50ea",
+  "clientWorkingTreeDirty": true,
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "nativeReadyMs": 13267,
+  "firstDataMs": 6084,
+  "liveAdvanceMs": 10137,
+  "reconnect": {
+    "offlineMs": 1020,
+    "recoveryMs": 1571,
+    "priorLastExecution": "binance:perpetual:BTCUSDT:agg:3611978549",
+    "offlineLastExecution": "binance:perpetual:BTCUSDT:agg:3611978549",
+    "postReconnectLastExecution": "binance:perpetual:BTCUSDT:agg:3611978675",
+    "postReconnectV6Responses": 2,
+    "priorClosedCandles": 500,
+    "restoredClosedCandles": 500,
+    "changedCandles": 0,
+    "missingCandles": 0,
+    "priorClosedFootprints": 250,
+    "restoredClosedFootprints": 250,
+    "changedFootprints": 0,
+    "missingFootprints": 0,
+    "canonicalMetadata": {
+      "ordinalsBefore": 0,
+      "ordinalsAfter": 0,
+      "cvdBefore": 0,
+      "cvdAfter": 0
+    },
+    "catalogueGapsBefore": 0,
+    "catalogueGapsAfter": 0
+  },
+  "catchupSamples": [
+    {
+      "at": 1796757223311,
+      "status": {
+        "state": "live",
+        "lastUpdate": 1796757213341,
+        "message": "Preparing execution candles · 10,074 trades processed",
+        "executionHistory": {
+          "capacityLimited": false,
+          "retainedBars": 1008
+        }
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3611978551"
+    }
+  ],
+  "initialDailyVwap": {
+    "fixture": false,
+    "selection": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "panelStatus": {
+      "state": "live",
+      "lastUpdate": 1796757213341,
+      "message": "Preparing execution candles · 10,074 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 1008
+      }
+    },
+    "diagnostics": {
+      "mounted": true,
+      "points": 0,
+      "latest": null,
+      "scope": {
+        "anchorFrom": null,
+        "nakedDropped": 0,
+        "waiting": true
+      },
+      "segments": 0,
+      "nakedGaps": [],
+      "gapGeometry": [],
+      "readout": null,
+      "readoutGeometry": null,
+      "settings": {
+        "source": "hlc3",
+        "bands": true,
+        "secondDeviation": false,
+        "thirdDeviation": false,
+        "readout": true,
+        "nakedGaps": true,
+        "multiplier": 1,
+        "lineColor": "#2962ff",
+        "bandColor": "#4b9b38",
+        "lineWidth": 1,
+        "fillOpacity": 0.04
+      },
+      "intervalSeconds": 0,
+      "execution": {
+        "domain": "",
+        "bars": 0,
+        "revision": 5,
+        "anchorFrom": null,
+        "nakedDropped": 0,
+        "status": {
+          "state": "failed",
+          "message": "Aggregation execution coverage is incomplete",
+          "lastUpdate": 0,
+          "executionHistory": {
+            "capacityLimited": false,
+            "retainedBars": 0
+          }
+        }
+      }
+    },
+    "candles": 1008,
+    "footprintBars": 300,
+    "footprintTotals": {
+      "id": "native.footprint-totals",
+      "paneIndex": 1,
+      "autoHeight": 122,
+      "autoWeight": 0.2332695984703633,
+      "manuallyResized": false,
+      "fixedHeight": true,
+      "paneHeight": 122,
+      "mounted": true,
+      "rows": [
+        "volume",
+        "bidVolume",
+        "askVolume",
+        "delta"
+      ],
+      "units": "btc",
+      "highlightHighest": false,
+      "highlightUtcDayExtremes": true,
+      "showCandleDuration": true,
+      "displayRows": [
+        "volume",
+        "bidVolume",
+        "askVolume",
+        "delta",
+        "candleDuration"
+      ],
+      "durationBars": 300,
+      "utcDayExtremes": [],
+      "deltaFlip": {
+        "enabled": true,
+        "target": "delta-cell",
+        "lookback": 50,
+        "minimumStrength": 0.25,
+        "showLivePreview": true,
+        "summaries": 500,
+        "candidates": 0,
+        "analysisEvaluations": 501,
+        "baselineEvaluations": 0,
+        "cachedBaselines": 0,
+        "highlighted": 0
+      },
+      "statsBars": 6,
+      "firstTime": 3611978482,
+      "lastTime": 3611978542,
+      "presentation": {
+        "font": 11,
+        "rowHeight": 18,
+        "labelWidth": 150,
+        "buyTextColor": "#6cbe73",
+        "sellTextColor": "#cf6a6a"
+      }
+    },
+    "commands": {
+      "subscribe": 6,
+      "aggregation-capabilities-subscribe": 1,
+      "unsubscribe": 4,
+      "candle-viewport": 3,
+      "diagnostics": 1,
+      "execution-presentation": 3,
+      "footprint-subscribe": 1,
+      "footprint-viewport": 1,
+      "footprint-ack": 3,
+      "session-vwap-subscribe": 1,
+      "session-vwap-ack": 2
+    }
+  },
+  "result": {
+    "fixture": false,
+    "selected": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796757221727,
+      "message": "Preparing execution candles · 10,200 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 1019
+      }
+    },
+    "candles": 1019,
+    "footprintBars": 300,
+    "firstKey": 3611975808,
+    "lastKey": 3611978763,
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3611978770",
+    "unknownOrdinals": 300,
+    "unknownCvd": 300,
+    "footprintStats": 6,
+    "footprintTotals": {
+      "id": "native.footprint-totals",
+      "paneIndex": 1,
+      "autoHeight": 122,
+      "autoWeight": 0.2332695984703633,
+      "manuallyResized": false,
+      "fixedHeight": true,
+      "paneHeight": 122,
+      "mounted": true,
+      "rows": [
+        "volume",
+        "bidVolume",
+        "askVolume",
+        "delta"
+      ],
+      "units": "btc",
+      "highlightHighest": false,
+      "highlightUtcDayExtremes": true,
+      "showCandleDuration": true,
+      "displayRows": [
+        "volume",
+        "bidVolume",
+        "askVolume",
+        "delta",
+        "candleDuration"
+      ],
+      "durationBars": 300,
+      "utcDayExtremes": [],
+      "deltaFlip": {
+        "enabled": true,
+        "target": "delta-cell",
+        "lookback": 50,
+        "minimumStrength": 0.25,
+        "showLivePreview": true,
+        "summaries": 500,
+        "candidates": 0,
+        "analysisEvaluations": 500,
+        "baselineEvaluations": 0,
+        "cachedBaselines": 0,
+        "highlighted": 0
+      },
+      "statsBars": 6,
+      "firstTime": 3611978731,
+      "lastTime": 3611978772,
+      "presentation": {
+        "font": 11,
+        "rowHeight": 18,
+        "labelWidth": 150,
+        "buyTextColor": "#6cbe73",
+        "sellTextColor": "#cf6a6a"
+      }
+    },
+    "dailyVwap": {
+      "mounted": true,
+      "points": 0,
+      "latest": null,
+      "scope": {
+        "anchorFrom": null,
+        "nakedDropped": 0,
+        "waiting": true
+      },
+      "segments": 0,
+      "nakedGaps": [],
+      "gapGeometry": [],
+      "readout": null,
+      "readoutGeometry": null,
+      "settings": {
+        "source": "hlc3",
+        "bands": true,
+        "secondDeviation": false,
+        "thirdDeviation": false,
+        "readout": true,
+        "nakedGaps": true,
+        "multiplier": 1,
+        "lineColor": "#2962ff",
+        "bandColor": "#4b9b38",
+        "lineWidth": 1,
+        "fillOpacity": 0.04
+      },
+      "intervalSeconds": 0,
+      "execution": {
+        "domain": "",
+        "bars": 0,
+        "revision": 4,
+        "anchorFrom": null,
+        "nakedDropped": 0,
+        "status": {
+          "state": "failed",
+          "message": "Aggregation execution coverage is incomplete",
+          "lastUpdate": 0,
+          "executionHistory": {
+            "capacityLimited": false,
+            "retainedBars": 0
+          }
+        }
+      }
+    },
+    "rangeRevision": 1515,
+    "rangeOrigins": 2,
+    "rangeGaps": 0,
+    "executionAggregation": {
+      "groups": 3,
+      "clients": 3,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 1319,
+      "vwapGroups": 1,
+      "sizeGroups": 0,
+      "footprintGroups": 1,
+      "footprintCells": 694,
+      "requests": 16,
+      "bytes": 1633384,
+      "snapshots": 2,
+      "patches": 5,
+      "candleUpdates": 1024,
+      "refused": 0,
+      "cancelled": 2,
+      "validationMs": 260.69999998807907,
+      "maxValidationMs": 118.2999999821186,
+      "applyMs": 70.19999995827675,
+      "maxApplyMs": 30.099999994039536
+    },
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 14244,
+      "elapsedMs": 15354
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 15862,
+      "elapsedMs": 19261
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 20413,
+      "elapsedMs": 23330
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 24059,
+      "elapsedMs": 24918
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 25422,
+      "elapsedMs": 26026
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 24059,
+      "elapsedMs": 26861
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 26527,
+      "elapsedMs": 32242
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 31917,
+      "elapsedMs": 32475
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 32557,
+      "elapsedMs": 33230
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 34970,
+      "elapsedMs": 36486
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 36490,
+      "elapsedMs": 37625
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 36338,
+      "elapsedMs": 38002
+    },
+    {
+      "status": 503,
+      "detail": "footprint",
+      "wireVersion": null,
+      "requestElapsedMs": 40819,
+      "elapsedMs": 41891
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": null,
+      "requestElapsedMs": 40819,
+      "elapsedMs": 41917
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 41927,
+      "elapsedMs": 42355
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 42787,
+      "elapsedMs": 45317
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 42788,
+      "elapsedMs": 47686
+    },
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 47198,
+      "elapsedMs": 56377
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 56376,
+      "elapsedMs": 56866
+    }
+  ],
+  "errors": []
+}

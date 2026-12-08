@@ -1,0 +1,154 @@
+{
+  "evidence": "Browser client served by http://127.0.0.1:4210; Deployed staging data; 500 closed TRev candles and 250 Footprint bars compared across one client reconnect; not an immutable frontend release, complete history or independent raw reconciliation",
+  "clientServerUrl": "http://127.0.0.1:4210",
+  "clientSourceRevision": "2ad5eb366c9ac9d7ad9bcf6e251fff4e02cf52d6",
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "nativeReadyMs": 1816,
+  "firstDataMs": 4040,
+  "liveAdvanceMs": 5897,
+  "reconnect": {
+    "offlineMs": 1018,
+    "recoveryMs": 363,
+    "priorLastExecution": "binance:perpetual:BTCUSDT:agg:3611599204",
+    "offlineLastExecution": "binance:perpetual:BTCUSDT:agg:3611599204",
+    "postReconnectLastExecution": "binance:perpetual:BTCUSDT:agg:3611599361",
+    "postReconnectV6Responses": 2,
+    "priorClosedCandles": 500,
+    "restoredClosedCandles": 500,
+    "changedCandles": 0,
+    "missingCandles": 0,
+    "priorClosedFootprints": 250,
+    "restoredClosedFootprints": 250,
+    "changedFootprints": 0,
+    "missingFootprints": 0,
+    "canonicalMetadata": {
+      "ordinalsBefore": 0,
+      "ordinalsAfter": 0,
+      "cvdBefore": 0,
+      "cvdAfter": 0
+    },
+    "catalogueGapsBefore": 1,
+    "catalogueGapsAfter": 1
+  },
+  "catchupSamples": [
+    {
+      "at": 1796750715538,
+      "status": {
+        "state": "live",
+        "lastUpdate": 1796750710684,
+        "message": "Preparing execution candles · 10,316 trades processed",
+        "executionHistory": {
+          "capacityLimited": false,
+          "retainedBars": 543
+        }
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3611599308"
+    }
+  ],
+  "result": {
+    "fixture": false,
+    "selected": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796750713686,
+      "message": "Preparing execution candles · 10,473 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 559
+      }
+    },
+    "candles": 559,
+    "footprintBars": 300,
+    "firstKey": 3611596247,
+    "lastKey": 3611599361,
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3611599361",
+    "unknownOrdinals": 300,
+    "unknownCvd": 300,
+    "footprintStats": 6,
+    "rangeRevision": 1227,
+    "rangeOrigins": 2,
+    "rangeGaps": 1,
+    "executionAggregation": {
+      "groups": 2,
+      "clients": 2,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 859,
+      "vwapGroups": 0,
+      "sizeGroups": 0,
+      "footprintGroups": 1,
+      "footprintCells": 679,
+      "requests": 9,
+      "bytes": 1231889,
+      "snapshots": 2,
+      "patches": 3,
+      "candleUpdates": 562,
+      "refused": 0,
+      "cancelled": 1,
+      "validationMs": 313.69999998807907,
+      "maxValidationMs": 157.69999998807907,
+      "applyMs": 65.50000002980232,
+      "maxApplyMs": 25.80000001192093
+    },
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 2973,
+      "elapsedMs": 3733
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 4245,
+      "elapsedMs": 6314
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 7052,
+      "elapsedMs": 8415
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 8578,
+      "elapsedMs": 9649
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 8582,
+      "elapsedMs": 10295
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 11788,
+      "elapsedMs": 12104
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 12112,
+      "elapsedMs": 13136
+    }
+  ],
+  "errors": []
+}
