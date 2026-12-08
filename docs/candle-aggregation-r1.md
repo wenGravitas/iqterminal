@@ -5,11 +5,11 @@ persistence, native-compatible custom time composition, execution-backed candles
 and footprints, stable event renderer domain, drawings, Totals, Trade Size,
 Daily VWAP, Open Interest, Multi-Venue CVD, Net Longs & Shorts, Market Conditions,
 Order-book Heatmap and Order Walls custom-time adapters, and ordinal segment
-pagination are implemented. The latest read-only staging cache preflight reports
-perpetual aggregation worker `9120abc`. The adjacent server `dev` candidate is
-`f199736` and is not deployed. Actual Binance BTC perpetual execution and local
-ARM64 development-client evidence is bounded below. This does not establish an
-immutable frontend release or full R1 acceptance.
+pagination are implemented. The latest read-only staging check reports the
+perpetual aggregation worker at `f199736` and history API at `144971d`. Actual
+Binance BTC perpetual execution and local ARM64 development-client evidence is
+bounded below. This does not establish an immutable frontend release or full R1
+acceptance.
 
 Outstanding work includes fast first-ever TRev initialization, additional venue
 execution sources, synchronization and full historical/live replay acceptance,
@@ -1682,3 +1682,46 @@ candidate has not been deployed or measured against this state. See the
 No `400–250` staging acceptance, cold-start claim, cross-venue TRev acceptance,
 historical/live replay equivalence, or broader performance qualification follows
 from these checks. R1 remains open.
+
+## Pending-prefix handling and staging recheck — 2026-12-07 UTC
+
+The client now selects the earliest certified origin while the range catalogue
+reports earlier history as pending, keeps that page pending when the earliest
+origin has not reached the requested boundary, and retargets the request when a
+new earlier origin is certified. Five focused range/history test files pass
+(26 tests); `pnpm typecheck` and `pnpm build:staging:diagnostics` pass. The build
+retains the existing dynamic-import and large-chunk warnings. These checks
+validate the client contract, not durable server paging.
+
+A fresh read-only preflight at 23:52 UTC found the staging perpetual worker on
+`f199736` and a matching 400–250 job with 258,000 canonical records and
+incomplete coverage. The history API health endpoint reported `144971d`. The
+worker snapshot also reported pending and failed jobs; this health state does
+not identify their causes. The 400–250 ARM64 browser gate received live candles
+and Footprint data, but the requested page before the first returned execution
+was unavailable: 49 candles were reported as loaded, while zero earlier
+execution keys were added. This is not earlier-page acceptance. See the
+[failure receipt](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-400-250-history-owner-history-page-failure.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-400-250-history-owner-cache-preflight.json)
+and [browser capture](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-400-250-history-owner-history-page-failure.png).
+
+The stricter `32–19` ARM64 browser check ran through the verified `dev` staging
+Vite client at `127.0.0.1:5173`. Genuine Binance data was used (`fixture: false`),
+the page reported no browser errors, and v6 history responses were received.
+The read-only preflight found one matching row-price descriptor before and after
+selection, but it held zero canonical records at both points. First data took
+4.599 s, a later live candle arrived after 8.825 s, Footprint became ready in
+1.919 s, and the earlier page completed in 3.583 s. That page added 500 candles;
+selecting the earlier range showed six visible candles and four visible
+Footprint statistics, and returning to the live range showed four visible
+candles and three Footprint statistics. See the [receipt](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-history-pending-fix.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-history-pending-fix-cache-preflight.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-history-pending-fix-footprint.png).
+
+The 32–19 result validates this live earlier-page render path only. The client
+was a mutable ARM64 `dev` checkout, the matching descriptor was empty, and the
+test did not verify immutable-release behavior, reload persistence, full
+historical/live replay equivalence, other venues, or a performance matrix. R1
+remains incomplete: 250–150 first-use, 400–250 earlier-page continuity,
+additional venue execution sources, cross-reconnect reconciliation, durable
+paging and the cross-venue performance matrix remain open.

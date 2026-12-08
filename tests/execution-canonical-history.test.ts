@@ -10,7 +10,7 @@ import {rangeFixtureFrame} from './fixtures/execution-ranges';
 import {certifiedFixtureResponse} from './fixtures/certified-aggregation';
 import {executionFixtureTrades,EXECUTION_FIXTURE_NOW as NOW,EXECUTION_FIXTURE_SPEC as spec} from './fixtures/execution-aggregation';
 const source='binance:perpetual:BTCUSDT',origin='b'.repeat(64),incarnation='c'.repeat(64),series={venue:'binance',market:'perpetual',interval:'1m',aggregation:spec} as const;
-function catalogue(revision=0):AggregationRangeCatalogue{return {incarnation,revision,activeOrigin:origin,historyBefore:'pending',origins:[{id:origin,firstExecution:source+':agg:101',retainedFirstExecution:source+':agg:101',throughExecution:source+':agg:104'}],gaps:[],joins:[],suspendedFormingIds:[]};}
+function catalogue(revision=0,historyBefore:'pending'|'unavailable'='unavailable'):AggregationRangeCatalogue{return {incarnation,revision,activeOrigin:origin,historyBefore,origins:[{id:origin,firstExecution:source+':agg:101',retainedFirstExecution:source+':agg:101',throughExecution:source+':agg:104'}],gaps:[],joins:[],suspendedFormingIds:[]};}
 function canonical(url:URL){
  const trades=executionFixtureTrades(),all=[...trades,...[100,200].flatMap(offset=>trades.map(t=>({...t,id:source+':agg:'+String(Number(t.sequence)+offset),sequence:String(Number(t.sequence)+offset)})))],frame=certifiedFixtureResponse('footprint',NOW,all);
  frame.origin={kind:'canonical',firstExecution:null,from:frame.anchorFrom,totals:frame.origin.totals};frame.prefix={ordinal:'available',cvd:'available',vwap:'unavailable',ordinalOffset:0,deltaOffset:'0',quoteDeltaOffset:'0'};frame.prefixRevision=certifiedPrefixRevision(frame.prefix);

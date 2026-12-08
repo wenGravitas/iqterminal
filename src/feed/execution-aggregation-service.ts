@@ -3,7 +3,7 @@ import {executionPosition} from '../aggregation/execution-key';
 import {retainExecutionWindows,retainOrderedWindows,validExecutionRetentionWindow,type OrderedRetentionWindow} from '../aggregation/execution-retention';
 import {ExecutionRanges,executionInRange,executionRangeResponse,type ExecutionRangeContext} from './execution-ranges';
 import {decodeRangeAggregation} from '../aggregation/range-wire-validation';
-import type {RangeAggregationAfter} from '../aggregation/range-wire';
+import type {AggregationRangeCatalogue,RangeAggregationAfter} from '../aggregation/range-wire';
 import {decodeCertifiedResult} from '../aggregation/certified-wire-validation';
 import type {CertifiedAggregationResponse,CertifiedAggregationAfter,CertifiedWireCandle} from '../aggregation/certified-wire';
 import {certifiedCandle} from './certified-candles';
@@ -24,6 +24,12 @@ import {Reconciler} from './reconcile';
 import {ExecutionFootprints,executionVersionOlder,executionCursor,executionCanonicalOrdinal} from './execution-footprints';
 interface Window {retry?:boolean;failures?:number;retryAt?:number;originId?:string;from:number;to:number;beforeOrdinal?:number;beforeFirstExecution?:string;historyDomain?:string;epoch?:string;after?:AggregationAfter|CertifiedAggregationAfter|RangeAggregationAfter;revision:number;done?:boolean}
 function isRangeAfter(value:Window['after']):value is RangeAggregationAfter{return value!==undefined&&'scope' in value;}
+function historyOrigin(catalogue:AggregationRangeCatalogue|null|undefined,beforeFirstExecution:string){
+ if(!catalogue)return CANONICAL_HISTORY_ORIGIN;
+ const boundary=executionCursor(beforeFirstExecution),previous=[...catalogue.origins].reverse().find(origin=>executionCursor(origin.retainedFirstExecution)<boundary);
+ if(previous)return previous.id;
+ return catalogue.historyBefore==='pending'?catalogue.origins[0]?.id??CANONICAL_HISTORY_ORIGIN:CANONICAL_HISTORY_ORIGIN;
+}
 interface Group {presentation:Map<string,OrderedRetentionWindow>;pages:Map<string,OrderedRetentionWindow>;capacityLimited:boolean;ranges?:ExecutionRanges;wireVersion:4|5|6;key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;tickSize:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;earliestOrdinal?:number;earliestExecution?:string;live:Window;views:Map<string,Window>;historyDemands:Map<string,Extract<Command,{type:'candle-viewport'|'footprint-viewport'|'trade-size-viewport'|'session-vwap-viewport'}>>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
 type Subscription=Extract<Command,{type:'subscribe'|'footprint-subscribe'|'trade-size-subscribe'|'session-vwap-subscribe'}>;
 export interface ExecutionAggregationPort {emit:(event:Event)=>void;enabled:(series:Series)=>boolean;rangesEnabled?:(series:Series)=>boolean;certifiedEnabled?:(series:Series)=>boolean;tickSize?:(series:Series)=>string|undefined;request?:typeof fetch;scheduler?:HistoryScheduler;now?:()=>number}
@@ -95,7 +101,7 @@ export class ExecutionAggregationService {
      if(command.beforeOrdinal!==undefined||!requested.startsWith(prefix)||! /^[1-9]\d{0,15}$/.test(requested.slice(prefix.length))||!Number.isSafeInteger(executionCursor(requested)))return true;
      group.historyDemands.set(command.id,command);const anchor=group.live.after?.anchorFrom;if(anchor===undefined||!group.identity)return true;
      const before=requested,old=group.views.get(command.id),catalogue=group.ranges?.catalogue;
-     const originId=group.wireVersion===6?(catalogue?[...catalogue.origins].reverse().find(o=>executionCursor(o.retainedFirstExecution)<executionCursor(before))?.id??CANONICAL_HISTORY_ORIGIN:CANONICAL_HISTORY_ORIGIN):undefined;
+     const originId=group.wireVersion===6?historyOrigin(catalogue,before):undefined;
      if(old?.beforeFirstExecution===before&&old.from===anchor&&old.historyDomain===group.identity&&old.originId===originId)return true;
      const shared=[...group.views.values()].find(view=>view.beforeFirstExecution===before&&view.from===anchor&&view.historyDomain===group.identity&&view.originId===originId);
      group.views.set(command.id,shared??{originId,from:anchor,to:group.live.to,beforeFirstExecution:before,historyDomain:group.identity,epoch:group.live.after?.epoch,revision:(old?.revision??0)+1});
@@ -156,14 +162,35 @@ export class ExecutionAggregationService {
    if(this.dead||controller.signal.aborted||this.groups.get(group.key)!==group||view.revision!==revision||view!==group.live&&![...group.views.values()].includes(view))return;
    this.metrics.bytes+=result.bytes;
    const payload=result.payload.version===6?result.payload.frame:result.payload;let range:ExecutionRangeContext|undefined;
-   if(result.payload.version===6){const previous=group.ranges!.catalogue;const transition=group.ranges!.accept(result.payload,view===group.live);if(!transition)return;range=group.ranges!.context(result.payload.scope);if(transition.changed){const current=group.ranges!.catalogue;for(const historical of group.views.values())if(historical!==view&&historical.originId&&historical.originId!==CANONICAL_HISTORY_ORIGIN){const before=previous?.origins.find(o=>o.id===historical.originId),now=current?.origins.find(o=>o.id===historical.originId);if(!now)historical.done=true;else if(before?.throughExecution!==now.throughExecution){historical.done=false;historical.revision++;}}}if(transition.changed)this.port.emit({type:'aggregation-ranges',key:group.key,ids:[...group.ids],aggregationDomain:payload.identity,catalogue:group.ranges!.catalogue});}
+   let redirectHistory=false;
+   if(result.payload.version===6){
+    const previous=group.ranges!.catalogue,transition=group.ranges!.accept(result.payload,view===group.live);
+    if(!transition)return;
+    range=group.ranges!.context(result.payload.scope);
+    if(transition.changed){
+     const current=group.ranges!.catalogue;
+     for(const historical of group.views.values())if(historical.beforeFirstExecution&&historical.historyDomain===payload.identity){
+      const nextOrigin=historyOrigin(current,historical.beforeFirstExecution);
+      if(historical.originId!==nextOrigin){historical.originId=nextOrigin;historical.after=undefined;historical.done=false;historical.retryAt=undefined;historical.revision++;if(historical===view)redirectHistory=true;continue;}
+      if(historical!==view&&historical.originId&&historical.originId!==CANONICAL_HISTORY_ORIGIN){
+       const before=previous?.origins.find(o=>o.id===historical.originId),now=current?.origins.find(o=>o.id===historical.originId);
+       if(!now)historical.done=true;else if(before?.throughExecution!==now.throughExecution){historical.done=false;historical.revision++;}
+      }
+     }
+    }
+    if(transition.changed)this.port.emit({type:'aggregation-ranges',key:group.key,ids:[...group.ids],aggregationDomain:payload.identity,catalogue:group.ranges!.catalogue});
+    if(redirectHistory)return;
+   }
 
    if('kind' in payload){
     const unavailable=payload.state==='unavailable';if(view===group.live){group.failures=0;group.retry=false;}view.retry=false;
     if(view===group.live){group.hard=unavailable;this.status(group,{...group.status,state:this.hasData(group)?'stale':unavailable?'failed':'loading',message:unavailable?'Execution aggregation unavailable; use Retry':'Building execution candle history'});}else{if(unavailable)view.done=true;this.historyStatus(group,view,unavailable?'unavailable':'loading');}
     return;
    }
-   this.historyStatus(group,view,payload.state==='building'?'loading':payload.state==='unavailable'?'unavailable':payload.candles.length?'ready':payload.version===5&&payload.origin.kind==='canonical'&&payload.coverage.firstRetainedOriginOrdinal===0?'exhausted':'unavailable',payload.candles.length);const applyStarted=performance.now();this.apply(group,payload,view===group.live,range);const applyMs=performance.now()-applyStarted;this.metrics.applyMs+=applyMs;this.metrics.maxApplyMs=Math.max(this.metrics.maxApplyMs,applyMs);if(view===group.live)group.failures=0;view.failures=0;view.retryAt=undefined;view.retry=false;if(view===group.live)group.retry=false;if(payload.state==='unavailable'){if(view!==group.live)view.done=true;return;}view.after=payload.version===5?{epoch:payload.epoch,anchorFrom:payload.anchorFrom,cursor:payload.progress.cursor,prefixRevision:payload.prefixRevision,...(result.payload.version===6&&result.payload.scope?{scope:result.payload.scope}:{})}:{epoch:payload.epoch,anchorFrom:payload.anchorFrom,cursor:payload.progress.cursor,ordinal:payload.progress.ordinal};
+   const earliestCertifiedOrigin=result.payload.version===6?result.payload.catalogue?.origins[0]:undefined;
+   const awaitingCertifiedPrefix=result.payload.version===6&&result.payload.scope?.kind==='origin'&&result.payload.catalogue?.historyBefore==='pending'&&!!earliestCertifiedOrigin&&result.payload.scope.originId===earliestCertifiedOrigin.id&&executionCursor(view.beforeFirstExecution??'')<=executionCursor(earliestCertifiedOrigin.firstExecution);
+   const pageState=payload.state==='building'?'loading':payload.state==='unavailable'?'unavailable':payload.candles.length?'ready':awaitingCertifiedPrefix?'loading':payload.version===5&&payload.origin.kind==='canonical'&&payload.coverage.firstRetainedOriginOrdinal===0?'exhausted':'unavailable';
+   this.historyStatus(group,view,pageState,payload.candles.length);const applyStarted=performance.now();this.apply(group,payload,view===group.live,range);const applyMs=performance.now()-applyStarted;this.metrics.applyMs+=applyMs;this.metrics.maxApplyMs=Math.max(this.metrics.maxApplyMs,applyMs);if(view===group.live)group.failures=0;view.failures=0;view.retryAt=undefined;view.retry=false;if(view===group.live)group.retry=false;if(payload.state==='unavailable'){if(view!==group.live)view.done=true;return;}view.after=payload.version===5?{epoch:payload.epoch,anchorFrom:payload.anchorFrom,cursor:payload.progress.cursor,prefixRevision:payload.prefixRevision,...(result.payload.version===6&&result.payload.scope?{scope:result.payload.scope}:{})}:{epoch:payload.epoch,anchorFrom:payload.anchorFrom,cursor:payload.progress.cursor,ordinal:payload.progress.ordinal};
    if(view!==group.live&&payload.state==='ready')view.done=true;
    for(const demand of group.historyDemands.values())this.command(demand);
   }catch(error){

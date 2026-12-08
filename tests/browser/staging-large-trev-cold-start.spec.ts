@@ -7,6 +7,8 @@ import {nativeInstance} from '../../src/indicators/model';
 import {stagingClientEvidence} from './staging-evidence';
 
 const TREV_PRESETS={
+ '21-14':{label:'TR 21–14',spec:{version:1,kind:'trend-reversal',continuation:'21',reversal:'14',distanceUnit:'ticks'}},
+ '32-19':{label:'TR 32–19',spec:{version:1,kind:'trend-reversal',continuation:'32',reversal:'19',distanceUnit:'ticks'}},
  '250-150':{label:'TR 250–150',spec:{version:1,kind:'trend-reversal',continuation:'250',reversal:'150',distanceUnit:'ticks'}},
  '70-42':{label:'TR 70–42',spec:{version:1,kind:'trend-reversal',continuation:'70',reversal:'42',distanceUnit:'ticks'}},
  '150-90':{label:'TR 150–90',spec:{version:1,kind:'trend-reversal',continuation:'150',reversal:'90',distanceUnit:'ticks'}},
@@ -16,7 +18,7 @@ const TREV_PRESETS={
 
 test('TRev preset initializes from genuine staging executions and renders footprints',async({page})=>{
  test.skip(process.env.IQ_AGGREGATION_STAGING_ACCEPTANCE!=='1','Explicit genuine staging selection required');
- test.setTimeout(360000);
+ test.setTimeout(process.env.IQ_AGGREGATION_HISTORY_PAGE==='1'?480000:360000);
  const artifactPrefix=process.env.IQ_AGGREGATION_RECEIPT_PREFIX??'staging-large-trev-cold-start';
  if(!/^[a-z0-9-]{1,80}$/.test(artifactPrefix))throw Error('Invalid aggregation receipt prefix');
  const targetPresetKey=process.env.IQ_AGGREGATION_TREV_PRESET??'400-250',targetPreset=TREV_PRESETS[targetPresetKey as keyof typeof TREV_PRESETS];
@@ -27,19 +29,29 @@ test('TRev preset initializes from genuine staging executions and renders footpr
  if(!Number.isSafeInteger(firstDataTimeoutMs)||firstDataTimeoutMs<1000||firstDataTimeoutMs>120000)throw Error('Invalid first-data diagnostic timeout');
  const firstUseRowPrice=0.1;
  const cachePreflightPath=`artifacts/candle-aggregation-r1/${artifactPrefix}-cache-preflight.json`;
+ const summarizeCache=(jobs:any[])=>({descriptors:jobs.length,withCanonicalRecords:jobs.filter(job=>Number.isSafeInteger(job.records)&&job.records>0).length,completeCanonicalRanges:jobs.filter(job=>job.complete===true&&Number.isSafeInteger(job.records)&&job.records>0).length,records:jobs.map(job=>job.records)});
+ const describeCache=(value:ReturnType<typeof summarizeCache>)=>`${value.descriptors} target descriptor(s), ${value.withCanonicalRecords} with canonical records, ${value.completeCanonicalRanges} complete`;
  const readCachePreflight=()=>{
   const snapshot=JSON.parse(execFileSync(process.execPath,[join(process.cwd(),'scripts/staging-aggregation-cache-preflight.mjs'),targetPresetKey],{encoding:'utf8',timeout:30000}));
-  if(snapshot.version!==1||snapshot.target?.preset!==targetPresetKey||snapshot.target?.rowPrice!==String(firstUseRowPrice)||snapshot.worker?.enabled!==true||!Array.isArray(snapshot.cache?.matchingSpecJobs))throw Error('Invalid staging aggregation cache preflight');
+  if(snapshot.version!==1||snapshot.target?.preset!==targetPresetKey||snapshot.target?.rowPrice!==String(firstUseRowPrice)||snapshot.worker?.enabled!==true||!Array.isArray(snapshot.cache?.matchingSpecJobs)||!Array.isArray(snapshot.cache?.matchingIdentityJobs))throw Error('Invalid staging aggregation cache preflight');
   return snapshot;
  };
  await mkdir('artifacts/candle-aggregation-r1',{recursive:true});
  const cachePreflight:any={version:1,targetPresetKey,firstUseRowPrice,before:readCachePreflight(),after:null,
-  limitations:['The read-only inventory checks persistent job descriptors immediately before chart selection; it does not lock against another concurrent staging client.','A missing TRev job means this preset has no persisted sibling that the candles request can reuse.']};
+  limitations:['The read-only inventory checks exact-spec and exact-row-price job descriptors immediately before chart selection; it does not lock against another concurrent staging client.','A matching descriptor is not proof that its canonical records cover the requested viewport; completeness and record counts are reported separately.']};
  await writeFile(cachePreflightPath,JSON.stringify(cachePreflight,null,2));
- const matchingBefore=cachePreflight.before.cache.matchingSpecJobs.length;
- if(cacheMode==='cold'&&matchingBefore!==0)throw Error(`TRev cache preflight found ${matchingBefore} persisted ${targetPreset.label} jobs; refusing to call the run cold`);
- if(cacheMode==='warm'&&matchingBefore===0)throw Error(`TRev cache preflight found no persisted ${targetPreset.label} job; refusing to call the run warm`);
+ const matchingBefore=cachePreflight.before.cache.matchingIdentityJobs.length,cacheStateBefore=summarizeCache(cachePreflight.before.cache.matchingIdentityJobs);
+ if(cacheMode==='cold'&&matchingBefore!==0)throw Error(`TRev cache preflight found ${matchingBefore} persisted ${targetPreset.label} descriptors at row price ${firstUseRowPrice}; refusing to call the run descriptor-cold`);
+ if(cacheMode==='warm'&&matchingBefore===0)throw Error(`TRev cache preflight found no persisted ${targetPreset.label} descriptor at row price ${firstUseRowPrice}; refusing to call the run descriptor-existing`);
  const started=Date.now(),errors:string[]=[],responses:{status:number;detail:string|null;wireVersion:string|null;market:string|null;rowPrice:string|null;elapsedMs:number;bytes:number|null;requestWindow:{spec:string|null;from:string|null;to:string|null;originId:string|null;beforeFirstExecution:string|null};frame?:unknown}[]=[];
+ const readRenderDiagnostics=()=>page.evaluate(()=>{
+  const p=(window as any).__largeTrevPanel,e=p?.engine,c=e?.chart,r=c?.getVisibleLogicalRange(),layer=c?.dataLayer,stats=e?.footprint?.stats?.()??[],rows=p?.presentationCandles?.()??[];
+  const from=r&&layer?layer.indexToTimeFloat(Math.floor(r.from)-1):undefined,to=r&&layer?layer.indexToTimeFloat(Math.ceil(r.to)+1):undefined;
+  return {displayMode:e?.displayMode??null,component:e?.executionComponent?{first:e.executionComponent.first,last:e.executionComponent.last,active:e.executionComponent.active,before:e.executionComponent.before,after:e.executionComponent.after,keys:e.executionComponent.keys.length}:null,
+   runs:p?.executionRuns?.map((run:any)=>({first:run.first,last:run.last,active:run.active,before:run.before,after:run.after,keys:run.keys.length}))??[],renderer:e?.executionComponentDiagnostics?.()??null,candleDomain:e?.candleDomainDiagnostics?.()??null,
+   visibleRange:r??null,visibleAxisRange:{from,to},visibleCandles:rows.filter((bar:any)=>Number(bar.aggregationOrderKey)>=Number(from)&&Number(bar.aggregationOrderKey)<=Number(to)).length,
+   panelCandles:p?.candles?.length??0,panelFootprintBars:p?.footprintBars?.length??0,panelFootprintBarsWithCells:p?.footprintBars?.filter((bar:any)=>bar.cells?.length>0).length??0,visibleFootprintStats:stats.length,visibleFootprintTimes:stats.map((row:any)=>row.time)};
+ });
  page.on('pageerror',error=>errors.push(error.message));
  page.on('response',response=>{
   if(!response.url().includes('/v2/history/aggregation?'))return;
@@ -63,7 +75,7 @@ test('TRev preset initializes from genuine staging executions and renders footpr
  await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.selection.venue==='binance'&&p.candles.length>100&&p.status.state==='live'),{},{timeout:90000});
  const panel=page.locator('.candle-panel').filter({has:page.getByRole('button',{name:'Chart market',exact:true}).filter({hasText:'Binance'})}).first();
  let firstDataSnapshot:any=null;
- const captureFailure=async(stage:'first-data'|'live-advance'|'footprint',timeoutMs:number,error:unknown)=>{
+ const captureFailure=async(stage:'first-data'|'live-advance'|'footprint'|'history-page',timeoutMs:number,error:unknown)=>{
   try{cachePreflight.after=readCachePreflight();}catch(cacheError){cachePreflight.afterError=cacheError instanceof Error?cacheError.message:String(cacheError);}
   await writeFile(cachePreflightPath,JSON.stringify(cachePreflight,null,2));
   await page.evaluate(()=>{(window as any).__terminal?.feed?.send({type:'diagnostics'});});
@@ -72,8 +84,9 @@ test('TRev preset initializes from genuine staging executions and renders footpr
    const t=(window as any).__terminal,p=(window as any).__largeTrevPanel;
    return {fixture:t?.feed?.diagnostics?.fixture,selection:p?.selection?.aggregation,rowPrice:p?.selection?.rowPrice,status:p?.status,candles:p?.candles?.length,footprintBars:p?.footprintBars?.length,executionAggregation:t?.feed?.diagnostics?.executionAggregation,sourceCapabilities:p?.aggregationCapabilities};
   });
+  const render=await readRenderDiagnostics();
   const screenshotPath=`artifacts/candle-aggregation-r1/${artifactPrefix}${stage==='first-data'?'':`-${stage}`}-failure.png`;
-  const failure:any={evidence:`Failed the ${stage} gate for ${targetPreset.label} in ${cacheMode}-cache mode; read-only cache preflight found ${matchingBefore} matching persisted jobs before selection. Captured source and worker diagnostics; not acceptance.`,failureStage:stage,timeoutMs,error:error instanceof Error?error.message:String(error),firstDataTimeoutMs,cacheMode,firstUseRowPrice,targetPresetKey,cachePreflightPath,cachePreflightBefore:cachePreflight.before,cachePreflightAfter:cachePreflight.after??null,cachePreflightAfterError:cachePreflight.afterError??null,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,aggregation:targetPreset.spec,firstDataSnapshot,snapshot,responseCount:responses.length,responseProgress:responses.filter((row,i)=>i===0||i===responses.length-1||JSON.stringify((responses[i-1]?.frame as any)?.progress)!==JSON.stringify((row.frame as any)?.progress)),errors,screenshotPath};
+  const failure:any={evidence:`Failed the ${stage} gate for ${targetPreset.label}; read-only preflight found ${describeCache(cacheStateBefore)} before selection. Captured source and renderer diagnostics; not acceptance.`,failureStage:stage,timeoutMs,error:error instanceof Error?error.message:String(error),firstDataTimeoutMs,cacheMode,cacheStateBefore,firstUseRowPrice,targetPresetKey,cachePreflightPath,cachePreflightBefore:cachePreflight.before,cachePreflightAfter:cachePreflight.after??null,cachePreflightAfterError:cachePreflight.afterError??null,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,aggregation:targetPreset.spec,firstDataSnapshot,snapshot,render,responseCount:responses.length,responseProgress:responses.filter((row,i)=>i===0||i===responses.length-1||JSON.stringify((responses[i-1]?.frame as any)?.progress)!==JSON.stringify((row.frame as any)?.progress)),errors,screenshotPath};
   try{await panel.screenshot({path:screenshotPath});}catch(screenshotError){failure.screenshotError=screenshotError instanceof Error?screenshotError.message:String(screenshotError);}
   const failurePath=`artifacts/candle-aggregation-r1/${artifactPrefix}${stage==='first-data'?'':`-${stage}`}-failure.json`;
   await writeFile(failurePath,JSON.stringify(failure,null,2));
@@ -113,7 +126,7 @@ test('TRev preset initializes from genuine staging executions and renders footpr
  expect(firstDataSnapshot.bars).toBeGreaterThanOrEqual(5);
  cachePreflight.after=readCachePreflight();
  if(cachePreflight.after.worker.build!==cachePreflight.before.worker.build)throw Error('Perpetual aggregation worker changed during first-use acceptance');
- if(cachePreflight.after.cache.matchingSpecJobs.length===0)throw Error('First-use response produced no persisted TRev job descriptor');
+  if(cachePreflight.after.cache.matchingIdentityJobs.length===0)throw Error('First-use response produced no persisted TRev descriptor for the selected row price');
  await writeFile(cachePreflightPath,JSON.stringify(cachePreflight,null,2));
  const first=await page.evaluate(()=>{
   const p=(window as any).__largeTrevPanel;
@@ -149,15 +162,97 @@ test('TRev preset initializes from genuine staging executions and renders footpr
   throw error;
  }
  const footprintReadyMs=Date.now()-footprintStarted;
+ let historyPage:any=null,historyPageMs:number|null=null;
+ if(process.env.IQ_AGGREGATION_HISTORY_PAGE==='1'){
+  const historyStarted=Date.now(),before=await page.evaluate(()=>{
+   const p=(window as any).__largeTrevPanel,first=p.presentationCandles()[0];
+   return {firstExecution:first?.aggregationFirstExecution,firstOrderKey:first?.aggregationOrderKey,candles:p.candles.length};
+  });
+  if(typeof before.firstExecution!=='string')throw Error('TRev viewport has no earlier-page execution boundary');
+  await panel.getByRole('button',{name:'Load earlier candles',exact:true}).click();
+  try{
+   await page.waitForFunction(boundary=>{
+    const p=(window as any).__largeTrevPanel,event=p?.executionHistory?.get(boundary);
+    return Boolean(event&&event.state!=='loading');
+   },before.firstExecution,{timeout:120000});
+  }catch(error){
+   await captureFailure('history-page',120000,error);
+   throw error;
+  }
+  historyPage=await page.evaluate(boundary=>{
+   const p=(window as any).__largeTrevPanel,event=p.executionHistory.get(boundary),beforeSequence=Number(boundary.split(':').at(-1));
+   return {beforeFirstExecution:boundary,beforeOrderKey:p.executionHistory.get(boundary)?.beforeFirstExecution===boundary?beforeSequence:null,event:event?{state:event.state,loadedCandles:event.loadedCandles,retryable:event.retryable}:null,
+    firstExecutionAfter:p.presentationCandles()[0]?.aggregationFirstExecution,firstOrderKeyAfter:p.presentationCandles()[0]?.aggregationOrderKey,
+    olderCandles:p.candles.filter((c:any)=>Number(c.aggregationOrderKey)<beforeSequence).length,candlesAfter:p.candles.length};
+  },before.firstExecution);
+  historyPage.renderBefore=await readRenderDiagnostics();
+  historyPageMs=Date.now()-historyStarted;
+  if(historyPage.event?.state!=='ready'||historyPage.event.loadedCandles<1||historyPage.olderCandles<1){
+   const error=new Error(`Earlier TRev page did not add retained candles: ${JSON.stringify(historyPage)}`);
+   await captureFailure('history-page',120000,error);
+   throw error;
+  }
+  const historyControls=panel.getByRole('group',{name:'Candle history',exact:true});
+  try{
+   await historyControls.getByRole('button',{name:'View earlier cached range',exact:true}).click({timeout:10000});
+   await page.waitForFunction(boundary=>{
+    const p=(window as any).__largeTrevPanel,c=p?.executionComponent,d=p?.engine?.executionComponentDiagnostics?.();
+    return Boolean(c&&c.first<boundary&&d?.keys?.length>0);
+   },historyPage.beforeOrderKey,{timeout:20000});
+   await page.waitForFunction(()=>{
+    const p=(window as any).__largeTrevPanel,e=p?.engine;
+    return e?.displayMode==='footprint'&&e.footprint?.stats?.().length>0&&e.executionComponentDiagnostics?.().profiles>0;
+   },{},{timeout:20000});
+   historyPage.earlierRange=await page.evaluate(boundary=>{
+    const p=(window as any).__largeTrevPanel,c=p.executionComponent,d=p.engine.executionComponentDiagnostics?.();
+    return {component:c?{first:c.first,last:c.last,keys:c.keys.length}:null,renderer:d??null,render:null,beforeOrderKey:boundary};
+   },historyPage.beforeOrderKey);
+   historyPage.earlierRange.render=await readRenderDiagnostics();
+   if(!historyPage.earlierRange.component||historyPage.earlierRange.component.first>=historyPage.beforeOrderKey||historyPage.earlierRange.render.visibleCandles<1||historyPage.earlierRange.render.visibleFootprintStats<1){
+    throw new Error(`Earlier TRev range did not render candles and Footprint: ${JSON.stringify(historyPage.earlierRange)}`);
+   }
+   await historyControls.getByRole('button',{name:'View later cached range',exact:true}).click({timeout:10000});
+   await page.waitForFunction(boundary=>{
+    const p=(window as any).__largeTrevPanel,c=p?.executionComponent;
+    return Boolean(c&&c.first>=boundary&&c.active);
+   },historyPage.beforeOrderKey,{timeout:20000});
+   historyPage.laterRange=await page.evaluate(()=>{
+    const p=(window as any).__largeTrevPanel,c=p.executionComponent;
+    return c?{component:{first:c.first,last:c.last,keys:c.keys.length,active:c.active}}:{component:null};
+   });
+  }catch(error){
+   historyPage.renderAfterRangeNavigation=await readRenderDiagnostics();
+   await captureFailure('history-page',20000,new Error(`Cached earlier-range render/navigation failed: ${error instanceof Error?error.message:String(error)}; ${JSON.stringify(historyPage)}`));
+   throw error;
+  }
+  try{
+   await page.waitForFunction(()=>{
+    const p=(window as any).__largeTrevPanel,e=p?.engine;
+    return e?.displayMode==='footprint'&&e.footprint?.stats?.().length>0&&e.executionComponentDiagnostics?.().profiles>0;
+   },{},{timeout:20000});
+  }catch(error){
+   historyPage.renderAfter=await readRenderDiagnostics();
+   await captureFailure('history-page',20000,new Error(`Earlier-page data loaded but visible Footprint did not recover: ${JSON.stringify(historyPage)}; ${error instanceof Error?error.message:String(error)}`));
+   throw error;
+  }
+  historyPage.renderAfter=await readRenderDiagnostics();
+  cachePreflight.final=readCachePreflight();
+  await writeFile(cachePreflightPath,JSON.stringify(cachePreflight,null,2));
+ }
  const result=await page.evaluate(()=>{
   const t=(window as any).__terminal,p=(window as any).__largeTrevPanel;
   return {fixture:t.feed.diagnostics.fixture,aggregation:p.selection.aggregation,status:p.status,candles:p.candles.length,firstKey:p.candles[0]?.aggregationOrderKey,lastKey:p.candles.at(-1)?.aggregationOrderKey,footprintBars:p.footprintBars.length,footprintStats:p.engine.footprint.stats().length,executionAggregation:t.feed.diagnostics.executionAggregation,userAgent:navigator.userAgent};
  });
+ const finalRender=await readRenderDiagnostics();
+ expect(finalRender.displayMode).toBe('footprint');
+ expect(finalRender.visibleCandles).toBeGreaterThan(0);
+ expect(finalRender.visibleFootprintStats).toBeGreaterThan(0);
  expect(result.fixture).toBe(false);
  expect(errors).toEqual([]);
  expect(responses.some(r=>r.status===200&&r.wireVersion==='6')).toBe(true);
  await mkdir('artifacts/candle-aggregation-r1',{recursive:true});
  await panel.screenshot({path:`artifacts/candle-aggregation-r1/${artifactPrefix}-footprint.png`});
- const evidence=stagingClientEvidence(`Deployed staging services and genuine Binance executions; read-only cache inventory found ${matchingBefore} persisted ${targetPreset.label} jobs before selection and ${cachePreflight.after.cache.matchingSpecJobs.length} after first data (${cacheMode}-cache mode), not an immutable frontend release or full R1 performance acceptance`);
- await writeFile(`artifacts/candle-aggregation-r1/${artifactPrefix}.json`,JSON.stringify({evidence,clientServerUrl:process.env.IQ_STAGING_BROWSER_URL??null,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,renderer:'canvas2d',cacheMode,targetPresetKey,targetPreset:targetPreset.label,aggregation:targetPreset.spec,firstUseRowPrice,visibleWindowFromMs:visibleWindowFromMs!,firstVisibleBars:firstDataSnapshot,cachePreflightPath,cachePreflightBefore:cachePreflight.before,cachePreflightAfter:cachePreflight.after,nativeReadyMs:switchStarted-started,firstDataMs,liveAdvanceMs,footprintReadyMs,result,responses,errors},null,2));
+ const cacheStateAfter=summarizeCache(cachePreflight.after.cache.matchingIdentityJobs),cacheStateFinal=cachePreflight.final?summarizeCache(cachePreflight.final.cache.matchingIdentityJobs):null;
+ const evidence=stagingClientEvidence(`Deployed staging services and genuine Binance executions; exact-spec/row-price inventory found ${describeCache(cacheStateBefore)} before selection and ${describeCache(cacheStateAfter)} after first data (${cacheMode==='cold'?'no matching descriptor before selection':'matching descriptor existed before selection'})${historyPage?' with one earlier history page loaded':''}; this does not establish complete cached coverage, an immutable frontend release or full R1 performance acceptance`);
+ await writeFile(`artifacts/candle-aggregation-r1/${artifactPrefix}.json`,JSON.stringify({evidence,clientServerUrl:process.env.IQ_STAGING_BROWSER_URL??null,clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),platform:process.arch,renderer:'canvas2d',cacheMode,cacheStateBefore,cacheStateAfter,cacheStateFinal,targetPresetKey,targetPreset:targetPreset.label,aggregation:targetPreset.spec,firstUseRowPrice,visibleWindowFromMs:visibleWindowFromMs!,firstVisibleBars:firstDataSnapshot,cachePreflightPath,cachePreflightBefore:cachePreflight.before,cachePreflightAfter:cachePreflight.after,cachePreflightFinal:cachePreflight.final??null,nativeReadyMs:switchStarted-started,firstDataMs,liveAdvanceMs,footprintReadyMs,historyPageMs,historyPage,result,finalRender,responses,errors},null,2));
 });

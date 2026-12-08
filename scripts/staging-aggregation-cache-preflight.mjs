@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 
 const PRESETS = Object.freeze({
+  '21-14': { label: 'TR 21–14', spec: { version: 1, kind: 'trend-reversal', continuation: '21', reversal: '14', distanceUnit: 'ticks' } },
+  '32-19': { label: 'TR 32–19', spec: { version: 1, kind: 'trend-reversal', continuation: '32', reversal: '19', distanceUnit: 'ticks' } },
   '250-150': { label: 'TR 250–150', spec: { version: 1, kind: 'trend-reversal', continuation: '250', reversal: '150', distanceUnit: 'ticks' } },
   '70-42': { label: 'TR 70–42', spec: { version: 1, kind: 'trend-reversal', continuation: '70', reversal: '42', distanceUnit: 'ticks' } },
   '150-90': { label: 'TR 150–90', spec: { version: 1, kind: 'trend-reversal', continuation: '150', reversal: '90', distanceUnit: 'ticks' } },
@@ -22,7 +24,8 @@ const remoteCode = [
   'const health=await fetch("http://127.0.0.1:18788/health").then(r=>{if(!r.ok)throw Error("Worker health HTTP "+r.status);return r.json();});',
   'const a=health.aggregation;if(!a?.enabled||typeof health.build!=="string")throw Error("Perpetual aggregation worker is not ready");',
   'const matches=jobs.filter(j=>j.spec.continuation===targetSpec.continuation&&j.spec.reversal===targetSpec.reversal&&j.spec.distanceUnit===targetSpec.distanceUnit);',
-  `console.log(JSON.stringify({version:1,observedAt:new Date().toISOString(),target:{preset:${JSON.stringify(presetKey)},label:${JSON.stringify(preset.label)},market:"perpetual",spec:targetSpec,rowPrice:"0.1"},worker:{build:health.build,enabled:a.enabled,jobs:a.jobs,pending:a.pending,failed:a.failed},cache:{descriptorCount:files.length,trendReversalJobs:jobs,matchingSpecJobs:matches}}));`,
+  'const identityMatches=matches.filter(j=>j.rowPrice==="0.1");',
+  `console.log(JSON.stringify({version:1,observedAt:new Date().toISOString(),target:{preset:${JSON.stringify(presetKey)},label:${JSON.stringify(preset.label)},market:"perpetual",spec:targetSpec,rowPrice:"0.1"},worker:{build:health.build,enabled:a.enabled,jobs:a.jobs,pending:a.pending,failed:a.failed},cache:{descriptorCount:files.length,trendReversalJobs:jobs,matchingSpecJobs:matches,matchingIdentityJobs:identityMatches}}));`,
   '})().catch(error=>{console.error(error);process.exit(1);});',
 ].join('');
 const shellQuote = value => "'" + value.replaceAll("'", "'\\''") + "'";
