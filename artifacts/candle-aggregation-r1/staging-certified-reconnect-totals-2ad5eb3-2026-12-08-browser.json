@@ -1,0 +1,333 @@
+{
+  "evidence": "Browser client served by http://127.0.0.1:5173; Deployed staging data; 500 closed TRev candles and 250 Footprint bars compared across one client reconnect, including TRev duration row render and workspace reload persistence; not an immutable frontend release, complete history or independent raw reconciliation",
+  "clientServerUrl": "http://127.0.0.1:5173",
+  "clientSourceRevision": "2ad5eb366c9ac9d7ad9bcf6e251fff4e02cf52d6",
+  "clientWorkingTreeDirty": true,
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "nativeReadyMs": 8691,
+  "firstDataMs": 2524,
+  "liveAdvanceMs": 5134,
+  "reconnect": {
+    "offlineMs": 1419,
+    "recoveryMs": 774,
+    "priorLastExecution": "binance:perpetual:BTCUSDT:agg:3611667271",
+    "offlineLastExecution": "binance:perpetual:BTCUSDT:agg:3611667340",
+    "postReconnectLastExecution": "binance:perpetual:BTCUSDT:agg:3611667492",
+    "postReconnectV6Responses": 2,
+    "priorClosedCandles": 500,
+    "restoredClosedCandles": 500,
+    "changedCandles": 0,
+    "missingCandles": 0,
+    "priorClosedFootprints": 250,
+    "restoredClosedFootprints": 250,
+    "changedFootprints": 0,
+    "missingFootprints": 0,
+    "canonicalMetadata": {
+      "ordinalsBefore": 0,
+      "ordinalsAfter": 0,
+      "cvdBefore": 0,
+      "cvdAfter": 0
+    },
+    "catalogueGapsBefore": 0,
+    "catalogueGapsAfter": 0
+  },
+  "catchupSamples": [
+    {
+      "at": 1796751651874,
+      "status": {
+        "state": "live",
+        "lastUpdate": 1796751646979,
+        "message": "Preparing execution candles · 10,218 trades processed",
+        "executionHistory": {
+          "capacityLimited": false,
+          "retainedBars": 1022
+        }
+      },
+      "lastExecution": "binance:perpetual:BTCUSDT:agg:3611667271"
+    }
+  ],
+  "result": {
+    "fixture": false,
+    "selected": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "status": {
+      "state": "live",
+      "lastUpdate": 1796751653466,
+      "message": "Preparing execution candles · 10,502 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 1050
+      }
+    },
+    "candles": 1050,
+    "footprintBars": 300,
+    "firstKey": 3611664428,
+    "lastKey": 3611667549,
+    "lastExecution": "binance:perpetual:BTCUSDT:agg:3611667552",
+    "unknownOrdinals": 300,
+    "unknownCvd": 300,
+    "footprintStats": 6,
+    "rangeRevision": 1302,
+    "rangeOrigins": 2,
+    "rangeGaps": 0,
+    "executionAggregation": {
+      "groups": 2,
+      "clients": 2,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 1350,
+      "vwapGroups": 0,
+      "sizeGroups": 0,
+      "footprintGroups": 1,
+      "footprintCells": 688,
+      "requests": 15,
+      "bytes": 1712380,
+      "snapshots": 2,
+      "patches": 7,
+      "candleUpdates": 1057,
+      "refused": 0,
+      "cancelled": 0,
+      "validationMs": 728.3000000119209,
+      "maxValidationMs": 273.89999997615814,
+      "applyMs": 395.89999997615814,
+      "maxApplyMs": 185.69999998807907
+    },
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "footprintTotals": {
+      "id": "native.footprint-totals",
+      "paneIndex": 1,
+      "autoHeight": 122,
+      "autoWeight": 0.2332695984703633,
+      "manuallyResized": false,
+      "fixedHeight": true,
+      "paneHeight": 122,
+      "mounted": true,
+      "rows": [
+        "volume",
+        "bidVolume",
+        "askVolume",
+        "delta"
+      ],
+      "units": "btc",
+      "highlightHighest": false,
+      "highlightUtcDayExtremes": true,
+      "showCandleDuration": true,
+      "displayRows": [
+        "volume",
+        "bidVolume",
+        "askVolume",
+        "delta",
+        "candleDuration"
+      ],
+      "durationBars": 300,
+      "utcDayExtremes": [],
+      "deltaFlip": {
+        "enabled": true,
+        "target": "delta-cell",
+        "lookback": 50,
+        "minimumStrength": 0.25,
+        "showLivePreview": true,
+        "summaries": 512,
+        "candidates": 0,
+        "analysisEvaluations": 527,
+        "baselineEvaluations": 0,
+        "cachedBaselines": 0,
+        "highlighted": 0
+      },
+      "statsBars": 6,
+      "firstTime": 3611667851,
+      "lastTime": 3611667885,
+      "presentation": {
+        "font": 11,
+        "rowHeight": 18,
+        "labelWidth": 150,
+        "buyTextColor": "#6cbe73",
+        "sellTextColor": "#cf6a6a"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 11845,
+      "elapsedMs": 13132
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 13826,
+      "elapsedMs": 15728
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 16206,
+      "elapsedMs": 17840
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 16228,
+      "elapsedMs": 18087
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 18640,
+      "elapsedMs": 19185
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 19103,
+      "elapsedMs": 19599
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 19769,
+      "elapsedMs": 20631
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 20224,
+      "elapsedMs": 21271
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 21172,
+      "elapsedMs": 22363
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 21837,
+      "elapsedMs": 22364
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 22895,
+      "elapsedMs": 23791
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 22926,
+      "elapsedMs": 23797
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 25420,
+      "elapsedMs": 25891
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 25904,
+      "elapsedMs": 26703
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 26529,
+      "elapsedMs": 26922
+    },
+    {
+      "status": 503,
+      "detail": "footprint",
+      "wireVersion": null,
+      "requestElapsedMs": 32345,
+      "elapsedMs": 33401
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": null,
+      "requestElapsedMs": 32325,
+      "elapsedMs": 33412
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 34630,
+      "elapsedMs": 35343
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 35196,
+      "elapsedMs": 36412
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 36313,
+      "elapsedMs": 36878
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 37359,
+      "elapsedMs": 37660
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 37418,
+      "elapsedMs": 37958
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 38193,
+      "elapsedMs": 38565
+    },
+    {
+      "status": 200,
+      "detail": "candles",
+      "wireVersion": "6",
+      "requestElapsedMs": 38457,
+      "elapsedMs": 39064
+    },
+    {
+      "status": 200,
+      "detail": "footprint",
+      "wireVersion": "6",
+      "requestElapsedMs": 39093,
+      "elapsedMs": 39611
+    }
+  ],
+  "errors": []
+}

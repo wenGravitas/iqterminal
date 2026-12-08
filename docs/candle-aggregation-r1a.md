@@ -18,7 +18,9 @@ completion of R1A or R1.
 ## Genuine-source history and lifecycle acceptance
 
 - [ ] Qualify cold first-use for the large TRev presets (`250–150` and
-  `400–250`) with the exact descriptor absent before selection. Record time to
+  `400–250`) only after a read-only preflight shows no persisted descriptor for
+  the same market and TRev spec, and no exact geometry identity, before
+  selection. Record time to
   first visible candles, Footprint/Totals readiness, source progress and the
   actual visible range. Keep warm-cache results separate.
 - [ ] Exercise current-to-earlier-page navigation, viewport switching and

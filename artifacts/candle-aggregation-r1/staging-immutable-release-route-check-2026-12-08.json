@@ -1,0 +1,25 @@
+{
+  "evidence": "Read-only immutable-release and current-dev capability route check; not browser acceptance",
+  "observedAt": "2026-12-08T17:50:23.971Z",
+  "immutableRelease": {
+    "url": "https://sd-fn-01.tailc14e8b.ts.net:8443",
+    "healthStatus": 200,
+    "releaseId": "b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+    "frontendCommit": "b626a48eb98493aa07094a3da8dd74d1a5744e75",
+    "backendCommit": "8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+    "apiRouteCount": 23,
+    "apiRoutesSha256": "f8407eb321c200cdfd3dda35719f1b5d56ed68c2983857d2012fd451a333b41f",
+    "capabilityRouteStatus": 404
+  },
+  "currentDevVite": {
+    "url": "http://127.0.0.1:5173",
+    "capabilityRouteStatus": 200,
+    "enabled": true,
+    "source": "binance:perpetual:BTCUSDT",
+    "wireVersions": [
+      4,
+      5,
+      6
+    ]
+  }
+}

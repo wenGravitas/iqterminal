@@ -2378,3 +2378,61 @@ Vite client rather than the immutable production frontend. It does not prove
 server restart durability, complete historical/live coverage, independent raw
 execution reconciliation, TRev acceptance on another venue, or the requested
 performance matrix. R1 remains incomplete.
+
+## Binance perpetual reconnect with TRev Totals persistence — 2026-12-08 UTC
+
+The ARM64 Playwright client used the `dev` worktree at `2ad5eb3` through the
+local Vite client on `127.0.0.1:5173`. The worktree was dirty for the test,
+including the Vite history-gateway target fix and the browser assertions; this
+was not an immutable frontend release. The aggregation capability route now
+returns the enabled Binance perpetual capability through the same history
+gateway path used by the staging static server. Genuine staging executions
+were used (`fixture: false`) for `TR 12–8`.
+
+Native readiness took 8.691 s, TRev data arrived in 2.524 s, and a later
+execution advanced 5.134 s after selection. All 25 recorded aggregation
+responses returned HTTP 200; 23 carried wire v6 and two did not include a
+`wireVersion` query parameter. There were no browser page errors. After a
+1.419 s offline interval, live recovery took 0.774 s and the execution cursor
+advanced. All 500 sampled closed candles and all 250 sampled closed Footprints
+retained identical fingerprints: zero changed or missing. The range catalogue
+had two origins and zero gaps at the end of this run.
+
+After workspace reload, the TRev selection, Footprint mode and Footprint Totals
+instance returned. The shared Style setting remained checked, and Totals
+reported the duration row for all 300 retained Footprint bars. The capture
+shows the rendered duration values. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-certified-reconnect-totals-2ad5eb3-2026-12-08-browser.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-certified-reconnect-totals-2ad5eb3-2026-12-08-footprint.png).
+
+The 300 retained Footprints still had no canonical ordinals or CVD prefixes.
+This is one development-client reconnect and settings-persistence check. It
+does not prove immutable-release rendering, complete history, independent raw
+execution reconciliation, server restart durability, another venue, or the
+requested performance matrix. R1 remains incomplete.
+
+## Spot TR 400–250 cold-cache preflight — 2026-12-08 UTC
+
+A read-only preflight inspected the Spot aggregation worker
+`iqterminal-candle-aggregation:8cda869-36ed021c46d0` before selecting
+`TR 400–250` at row price `0.02`. That exact geometry identity was absent, but
+the same TRev spec already had a descriptor at row price `0.01` with
+1,346,000 canonical records and incomplete coverage. The cold-mode guard
+therefore refused the run before chart selection; the receipt records no
+post-selection cache state. No cold first-use result is claimed. The guard
+requires no persisted descriptor for the same market and TRev spec, in addition
+to an absent exact geometry identity. See the [preflight receipt](../artifacts/candle-aggregation-r1/r1-cold-spot-400-250-row002-2026-12-08-cache-preflight.json).
+
+## Immutable staging aggregation route check — 2026-12-08 UTC
+
+The deployed private release remained frontend `b626a48` / backend pin
+`8056d99`. Its release manifest returned HTTP 200 with 23 API routes, while
+`/market-data/v2/history/aggregation/capabilities?market=perpetual` returned
+404. The current `dev` Vite client returned HTTP 200 for that route and an
+enabled Binance perpetual capability supporting TRev. See the [route-check
+receipt](../artifacts/candle-aggregation-r1/staging-immutable-release-route-check-2026-12-08.json).
+
+This establishes a stale immutable-route gap; it is not the required immutable
+release browser check. The supported staging release builder requires a clean
+commit shared by `dev` and `main`, while this R1 work remains on `dev` under the
+repository branch workflow. The immutable-release rendering and persistence
+gate therefore remains open.
