@@ -46,11 +46,11 @@ test('TRev preset initializes from genuine staging executions and renders footpr
  const started=Date.now(),errors:string[]=[],responses:{status:number;detail:string|null;wireVersion:string|null;market:string|null;rowPrice:string|null;elapsedMs:number;bytes:number|null;requestWindow:{spec:string|null;from:string|null;to:string|null;originId:string|null;beforeFirstExecution:string|null};frame?:unknown}[]=[];
  const readRenderDiagnostics=()=>page.evaluate(()=>{
   const p=(window as any).__largeTrevPanel,e=p?.engine,c=e?.chart,r=c?.getVisibleLogicalRange(),layer=c?.dataLayer,stats=e?.footprint?.stats?.()??[],rows=p?.presentationCandles?.()??[];
-  const from=r&&layer?layer.indexToTimeFloat(Math.floor(r.from)-1):undefined,to=r&&layer?layer.indexToTimeFloat(Math.ceil(r.to)+1):undefined;
+  const from=r&&layer?layer.indexToTimeFloat(Math.floor(r.from)-1):undefined,to=r&&layer?layer.indexToTimeFloat(Math.ceil(r.to)+1):undefined,visibleStats=Number.isFinite(from)&&Number.isFinite(to)?stats.filter((row:any)=>Number(row.time)>=from&&Number(row.time)<=to):[],visibleProfiles=Number.isFinite(from)&&Number.isFinite(to)?(p?.footprintBars??[]).filter((bar:any)=>Number(bar.aggregationOrderKey)>=from&&Number(bar.aggregationOrderKey)<=to&&bar.cells?.length>0):[];
   return {displayMode:e?.displayMode??null,component:e?.executionComponent?{first:e.executionComponent.first,last:e.executionComponent.last,active:e.executionComponent.active,before:e.executionComponent.before,after:e.executionComponent.after,keys:e.executionComponent.keys.length}:null,
    runs:p?.executionRuns?.map((run:any)=>({first:run.first,last:run.last,active:run.active,before:run.before,after:run.after,keys:run.keys.length}))??[],renderer:e?.executionComponentDiagnostics?.()??null,candleDomain:e?.candleDomainDiagnostics?.()??null,
    visibleRange:r??null,visibleAxisRange:{from,to},visibleCandles:rows.filter((bar:any)=>Number(bar.aggregationOrderKey)>=Number(from)&&Number(bar.aggregationOrderKey)<=Number(to)).length,
-   panelCandles:p?.candles?.length??0,panelFootprintBars:p?.footprintBars?.length??0,panelFootprintBarsWithCells:p?.footprintBars?.filter((bar:any)=>bar.cells?.length>0).length??0,visibleFootprintStats:stats.length,visibleFootprintTimes:stats.map((row:any)=>row.time)};
+   panelCandles:p?.candles?.length??0,panelFootprintBars:p?.footprintBars?.length??0,panelFootprintBarsWithCells:p?.footprintBars?.filter((bar:any)=>bar.cells?.length>0).length??0,visibleFootprintBars:visibleProfiles.length,visibleFootprintStats:visibleStats.length,visibleFootprintTimes:visibleStats.map((row:any)=>row.time)};
  });
  page.on('pageerror',error=>errors.push(error.message));
  page.on('response',response=>{
@@ -192,34 +192,40 @@ test('TRev preset initializes from genuine staging executions and renders footpr
    await captureFailure('history-page',120000,error);
    throw error;
   }
-  const historyControls=panel.getByRole('group',{name:'Candle history',exact:true});
   try{
-   await historyControls.getByRole('button',{name:'View earlier cached range',exact:true}).click({timeout:10000});
-   await page.waitForFunction(boundary=>{
-    const p=(window as any).__largeTrevPanel,c=p?.executionComponent,d=p?.engine?.executionComponentDiagnostics?.();
-    return Boolean(c&&c.first<boundary&&d?.keys?.length>0);
-   },historyPage.beforeOrderKey,{timeout:20000});
-   await page.waitForFunction(()=>{
-    const p=(window as any).__largeTrevPanel,e=p?.engine;
-    return e?.displayMode==='footprint'&&e.footprint?.stats?.().length>0&&e.executionComponentDiagnostics?.().profiles>0;
-   },{},{timeout:20000});
-   historyPage.earlierRange=await page.evaluate(boundary=>{
-    const p=(window as any).__largeTrevPanel,c=p.executionComponent,d=p.engine.executionComponentDiagnostics?.();
-    return {component:c?{first:c.first,last:c.last,keys:c.keys.length}:null,renderer:d??null,render:null,beforeOrderKey:boundary};
+   const earlierViewport=await page.evaluate(boundary=>{
+    const p=(window as any).__largeTrevPanel,rows=p.presentationCandles(),older=rows.filter((c:any)=>Number(c.aggregationOrderKey)<boundary),layer=p.engine.chart.dataLayer;
+    if(!older.length)return null;
+    const sample=older[Math.floor(older.length/2)],index=layer.timeToIndexFloat(sample.aggregationOrderKey),from=Math.max(20,index-2),to=Math.min(layer.baseIndex,index+3);
+    p.engine.chart.setVisibleLogicalRange({from,to});
+    const axisFrom=layer.indexToTimeFloat(Math.floor(from)-1),axisTo=layer.indexToTimeFloat(Math.ceil(to)+1);
+    return {first:older[0].aggregationOrderKey,last:older.at(-1).aggregationOrderKey,selected:sample.aggregationOrderKey,from,to,axisFrom,axisTo,axis:layer.length};
    },historyPage.beforeOrderKey);
+   if(!earlierViewport)throw new Error('Earlier page contained no execution candles before its boundary');
+   await page.waitForFunction(({from,to})=>{
+    const p=(window as any).__largeTrevPanel,r=p?.engine?.chart?.getVisibleLogicalRange();
+    return Boolean(r&&Math.abs(r.from-from)<0.5&&Math.abs(r.to-to)<0.5);
+   },earlierViewport,{timeout:20000});
+   await page.waitForFunction(({axisFrom,axisTo})=>{
+    const p=(window as any).__largeTrevPanel,e=p?.engine,profiles=p?.footprintBars??[],stats=e?.footprint?.stats?.()??[];
+    return e?.displayMode==='footprint'&&profiles.some((bar:any)=>bar.aggregationOrderKey>=axisFrom&&bar.aggregationOrderKey<=axisTo&&bar.cells?.length>0)&&stats.some((row:any)=>row.time>=axisFrom&&row.time<=axisTo);
+   },earlierViewport,{timeout:20000});
+   historyPage.earlierRange={...earlierViewport,render:null};
    historyPage.earlierRange.render=await readRenderDiagnostics();
-   if(!historyPage.earlierRange.component||historyPage.earlierRange.component.first>=historyPage.beforeOrderKey||historyPage.earlierRange.render.visibleCandles<1||historyPage.earlierRange.render.visibleFootprintStats<1){
+   await panel.screenshot({path:`artifacts/candle-aggregation-r1/${artifactPrefix}-earlier-page-footprint.png`});
+   if(historyPage.earlierRange.first>=historyPage.beforeOrderKey||historyPage.earlierRange.render.visibleAxisRange.from>=historyPage.beforeOrderKey||historyPage.earlierRange.render.visibleCandles<1||historyPage.earlierRange.render.visibleFootprintBars<1||historyPage.earlierRange.render.visibleFootprintStats<1){
     throw new Error(`Earlier TRev range did not render candles and Footprint: ${JSON.stringify(historyPage.earlierRange)}`);
    }
-   await historyControls.getByRole('button',{name:'View later cached range',exact:true}).click({timeout:10000});
-   await page.waitForFunction(boundary=>{
-    const p=(window as any).__largeTrevPanel,c=p?.executionComponent;
-    return Boolean(c&&c.first>=boundary&&c.active);
-   },historyPage.beforeOrderKey,{timeout:20000});
    historyPage.laterRange=await page.evaluate(()=>{
-    const p=(window as any).__largeTrevPanel,c=p.executionComponent;
-    return c?{component:{first:c.first,last:c.last,keys:c.keys.length,active:c.active}}:{component:null};
+    const p=(window as any).__largeTrevPanel,layer=p.engine.chart.dataLayer,from=Math.max(0,layer.baseIndex-10),to=layer.baseIndex+1;
+    p.engine.chart.setVisibleLogicalRange({from,to});
+    return {from,to,latestKey:layer.indexToTime(layer.baseIndex)};
    });
+   await page.waitForFunction(()=>{
+    const p=(window as any).__largeTrevPanel,layer=p?.engine?.chart?.dataLayer,r=p?.engine?.chart?.getVisibleLogicalRange();
+    return Boolean(layer&&r&&r.to>=layer.baseIndex-0.25&&p.executionComponent?.active);
+   },{},{timeout:20000});
+   historyPage.laterRange.render=await readRenderDiagnostics();
   }catch(error){
    historyPage.renderAfterRangeNavigation=await readRenderDiagnostics();
    await captureFailure('history-page',20000,new Error(`Cached earlier-range render/navigation failed: ${error instanceof Error?error.message:String(error)}; ${JSON.stringify(historyPage)}`));

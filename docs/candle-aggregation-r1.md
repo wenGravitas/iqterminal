@@ -11,9 +11,10 @@ Binance BTC perpetual execution and local ARM64 development-client evidence is
 bounded below. This does not establish an immutable frontend release or full R1
 acceptance.
 
-Outstanding work includes fast first-ever TRev initialization, additional venue
-execution sources, synchronization and full historical/live replay acceptance,
-durable paging and the requested cross-venue performance matrix. Later sections
+Outstanding work includes fast first-ever initialization for the larger TRev
+presets, additional venue execution sources, cross-reconnect historical/live
+replay acceptance, durable historical paging/reload acceptance and the requested
+cross-venue performance matrix. Later sections
 record incremental evidence chronologically: older
 statements about missing deployment, transport or pagination describe their
 original increment and are superseded by the deployed sections at the end.
@@ -1753,3 +1754,29 @@ These runs improve live delivery coverage for `250–150` warm mode and `12–8`
 Binance TRev. They do not close `250–150` cold first-use, `400–250` earlier-page
 continuity, full historical/live replay, other-venue TRev acceptance, durable
 page persistence, or the cross-venue performance matrix. R1 remains incomplete.
+
+## Warm 400–250 earlier-page render — 2026-12-08 UTC
+
+The ARM64 `dev` client at source commit `8fd4ca0` ran the opt-in browser gate
+against the staging perpetual worker `f199736`. The exact `400–250` / `0.1`
+row-price preflight found one persisted descriptor with 258,000 canonical
+records before selection and the same incomplete descriptor after the run. This
+was a warm run, not a cold-start result. The client reported `fixture: false`,
+16 aggregation responses all returned HTTP 200, and no browser errors. First
+visible candles appeared in 1.341 s, a later source execution advanced the
+candle in 10.063 s, and Footprint was ready in 2.129 s.
+
+Loading one earlier page completed in 3.631 s and added 49 candles before the
+previous first execution. Moving the chart to that earlier range showed eight
+visible candles, eight populated Footprint bars and eight Footprint statistics;
+returning to the live edge showed 12 candles, 12 populated bars and 12
+statistics. The final panel held 154 candles and 133 populated Footprint bars.
+See the [browser receipt](../artifacts/candle-aggregation-r1/staging-large-trev-r1-400-250-current3.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-r1-400-250-current3-cache-preflight.json),
+[earlier-page capture](../artifacts/candle-aggregation-r1/staging-large-trev-r1-400-250-current3-earlier-page-footprint.png)
+and [live-edge capture](../artifacts/candle-aggregation-r1/staging-large-trev-r1-400-250-current3-footprint.png).
+
+This closes the earlier-page-to-visible-Footprint path for this warm Binance
+perpetual run. It does not establish cold initialization, full source coverage,
+reload or server-restart persistence, gap-free historical/live replay, other
+venue support, or performance across devices. R1 remains incomplete.
