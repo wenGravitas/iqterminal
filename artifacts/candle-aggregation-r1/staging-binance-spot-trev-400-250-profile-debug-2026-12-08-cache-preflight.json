@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "targetPresetKey": "400-250",
+  "targetMarket": "spot",
+  "firstUseRowPrice": 0.01,
+  "before": {
+    "version": 1,
+    "observedAt": "2026-12-08T04:04:16.160Z",
+    "target": {
+      "preset": "400-250",
+      "label": "TR 400–250",
+      "market": "spot",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "continuation": "400",
+        "reversal": "250",
+        "distanceUnit": "ticks"
+      },
+      "rowPrice": "0.01"
+    },
+    "worker": {
+      "build": "iqterminal-candle-aggregation:8cda869-36ed021c46d0",
+      "enabled": true,
+      "wireVersions": [
+        4,
+        5,
+        6
+      ],
+      "source": "binance:spot:BTCUSDT"
+    },
+    "cache": {
+      "descriptorCount": 2,
+      "trendReversalJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796695503373,
+          "anchorFrom": 1796090654494,
+          "to": 1796695472915,
+          "canonical": "present",
+          "records": 142000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702563436,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 720000,
+          "complete": false
+        }
+      ],
+      "matchingSpecJobs": [
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702563436,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 720000,
+          "complete": false
+        }
+      ],
+      "matchingIdentityJobs": [
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702563436,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 720000,
+          "complete": false
+        }
+      ]
+    }
+  },
+  "after": {
+    "version": 1,
+    "observedAt": "2026-12-08T04:04:30.841Z",
+    "target": {
+      "preset": "400-250",
+      "label": "TR 400–250",
+      "market": "spot",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "continuation": "400",
+        "reversal": "250",
+        "distanceUnit": "ticks"
+      },
+      "rowPrice": "0.01"
+    },
+    "worker": {
+      "build": "iqterminal-candle-aggregation:8cda869-36ed021c46d0",
+      "enabled": true,
+      "wireVersions": [
+        4,
+        5,
+        6
+      ],
+      "source": "binance:spot:BTCUSDT"
+    },
+    "cache": {
+      "descriptorCount": 2,
+      "trendReversalJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796695503373,
+          "anchorFrom": 1796090654494,
+          "to": 1796695472915,
+          "canonical": "present",
+          "records": 142000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702668710,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 736000,
+          "complete": false
+        }
+      ],
+      "matchingSpecJobs": [
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702668710,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 736000,
+          "complete": false
+        }
+      ],
+      "matchingIdentityJobs": [
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702668710,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 736000,
+          "complete": false
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "The read-only inventory checks exact-spec descriptors across row prices and exact-spec/row-price identity immediately before chart selection; it does not lock against another concurrent staging client.",
+    "A matching descriptor is not proof that its canonical records cover the requested viewport; completeness and record counts are reported separately."
+  ],
+  "final": {
+    "version": 1,
+    "observedAt": "2026-12-08T04:05:05.992Z",
+    "target": {
+      "preset": "400-250",
+      "label": "TR 400–250",
+      "market": "spot",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "continuation": "400",
+        "reversal": "250",
+        "distanceUnit": "ticks"
+      },
+      "rowPrice": "0.01"
+    },
+    "worker": {
+      "build": "iqterminal-candle-aggregation:8cda869-36ed021c46d0",
+      "enabled": true,
+      "wireVersions": [
+        4,
+        5,
+        6
+      ],
+      "source": "binance:spot:BTCUSDT"
+    },
+    "cache": {
+      "descriptorCount": 2,
+      "trendReversalJobs": [
+        {
+          "spec": {
+            "continuation": "250",
+            "reversal": "150",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796695503373,
+          "anchorFrom": 1796090654494,
+          "to": 1796695472915,
+          "canonical": "present",
+          "records": 142000,
+          "complete": false
+        },
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702703944,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 804000,
+          "complete": false
+        }
+      ],
+      "matchingSpecJobs": [
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702703944,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 804000,
+          "complete": false
+        }
+      ],
+      "matchingIdentityJobs": [
+        {
+          "spec": {
+            "continuation": "400",
+            "reversal": "250",
+            "distanceUnit": "ticks"
+          },
+          "rowPrice": "0.01",
+          "usedAt": 1796702703944,
+          "anchorFrom": 1796095904579,
+          "to": 1796700713730,
+          "canonical": "present",
+          "records": 804000,
+          "complete": false
+        }
+      ]
+    }
+  }
+}

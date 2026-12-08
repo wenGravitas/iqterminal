@@ -1684,6 +1684,26 @@ No `400–250` staging acceptance, cold-start claim, cross-venue TRev acceptance
 historical/live replay equivalence, or broader performance qualification follows
 from these checks. R1 remains open.
 
+## Cold Binance TR 32–19 first-use display — 2026-12-07 UTC
+
+The ARM64 `dev` client at source commit `6fa0fd4` ran against the staging
+perpetual worker `f199736`. Read-only preflight found no matching `TR 32–19` /
+`0.1` descriptor before selection; after first data it found one descriptor with
+zero canonical records and incomplete coverage. The browser used genuine
+Binance executions (`fixture: false`), received ten HTTP 200 wire-v6 aggregation
+responses, and reported no page errors. First data appeared in 2.512 s with 471
+visible bars; a later live execution advanced after 5.488 s, and Footprint was
+ready after 6.430 s with 300 retained bars and four visible statistics. The
+final panel held 475 candles. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-cold.json),
+[cold-cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-cold-cache-preflight.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-cold-footprint.png).
+
+This validates a cold-cache live first-use display for one smaller Binance
+perpetual TRev preset. The post-run descriptor had no canonical records at the
+observed preflight, so the result does not establish completed historical
+preparation, cold first-use for `250–150` or `400–250`, complete coverage,
+durable paging, other-venue TRev, replay equivalence or performance.
+
 ## Pending-prefix handling and staging recheck — 2026-12-07 UTC
 
 The client now selects the earliest certified origin while the range catalogue
@@ -1994,3 +2014,36 @@ is live TRev delivery evidence, not gap-free replay or full historical/live
 equivalence. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-certified-browser.json)
 and [capture](../artifacts/candle-aggregation-r1/staging-certified-footprint.png).
 R1 remains incomplete.
+
+## Warm Binance Spot TRev page replay after workspace reload — 2026-12-08 UTC
+
+The ARM64 `dev` client at source commit `5a7ee62` ran Binance Spot
+`TR 400–250` / `0.01` against staging worker
+`iqterminal-candle-aggregation:8cda869-36ed021c46d0`. The exact-spec/row-price
+preflight found one descriptor with 720,000 canonical records and incomplete
+coverage before selection. It held 736,000 records after first data and 804,000
+at the end, still incomplete. This was a warm-cache run. Genuine Binance Spot
+executions were used (`fixture: false`); 54 observed aggregation responses all
+returned HTTP 200, the browser used wire v6, and no page errors were reported.
+First data appeared in 2.356 s, a later execution advanced after 10.967 s, and
+Footprint became ready in 1.425 s.
+
+The earlier-page request returned 500 closed candles in 1.172 s. The selected
+earlier range rendered eight candles, eight populated Footprint bars and eight
+statistics. Workspace reload restored the TRev selection and Footprint mode;
+five checked recent closed candles replayed with matching identity, execution
+bounds, OHLC, volume and closure state. Re-requesting the earlier page returned
+500 closed candles; all overlapped the original page with an identical SHA-256.
+The reloaded earlier viewport again rendered eight candles, eight populated
+Footprint bars and eight statistics. See the [browser
+receipt](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-profile-debug-2026-12-08.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-profile-debug-2026-12-08-cache-preflight.json),
+[Playwright report](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-profile-debug-2026-12-08-playwright.json),
+[earlier-page capture](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-profile-debug-2026-12-08-earlier-page-footprint.png)
+and [reloaded-page capture](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-profile-debug-2026-12-08-reloaded-earlier-page-footprint.png).
+
+This validates one warm Binance Spot page/render/workspace-reload replay path
+against an incomplete mutable staging descriptor. It does not establish cold
+server-cache behavior, complete coverage, server-restart durability,
+cross-reconnect or full historical/live equivalence, another venue, or the
+cross-venue performance matrix. R1 remains incomplete.
