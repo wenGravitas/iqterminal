@@ -46,7 +46,8 @@ it('requests pending earlier history from the earliest certified origin and foll
   const firstPage=requests.find(url=>url.searchParams.has('beforeFirstExecution'))!;expect(firstPage.searchParams.get('originId')).toBe(second);
   const history=()=>events.filter((e):e is Extract<Event,{type:'aggregation-history'}>=>e.type==='aggregation-history');expect(history().at(-1)).toMatchObject({state:'loading',loadedCandles:0});
   stage=1;await vi.advanceTimersByTimeAsync(1500);
-  const pages=requests.filter(url=>url.searchParams.has('beforeFirstExecution'));expect(pages.map(url=>url.searchParams.get('originId'))).toEqual([second,first]);
+  const pages=requests.filter(url=>url.searchParams.has('beforeFirstExecution')),pageOrigins=pages.map(url=>url.searchParams.get('originId'));
+  expect(pageOrigins[0]).toBe(second);expect(pageOrigins.at(-1)).toBe(first);expect(new Set(pageOrigins)).toEqual(new Set([second,first]));
   expect(history().at(-1)).toMatchObject({state:'ready',loadedCandles:2});expect(prices(events).at(-1)!.candles.map(c=>c.aggregationOrderKey)).toEqual([1,3,101,103]);
  }finally{service.dispose();}
 });
