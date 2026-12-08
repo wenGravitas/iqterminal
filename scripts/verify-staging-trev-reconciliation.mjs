@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import Decimal from 'decimal.js';
 
 if (process.env.IQ_AGGREGATION_STAGING_ACCEPTANCE !== '1') {
@@ -8,17 +9,32 @@ if (process.env.IQ_AGGREGATION_STAGING_ACCEPTANCE !== '1') {
 }
 
 const stagingOrigin = 'http://127.0.0.1:18780';
-const spec = {version: 1, kind: 'trend-reversal', continuation: '12', reversal: '8', distanceUnit: 'ticks'};
-const rowPrice = '0.1';
+const market = process.env.IQ_AGGREGATION_MARKET ?? 'perpetual';
+if (market !== 'spot' && market !== 'perpetual') throw Error('Aggregation market must be spot or perpetual.');
+const continuation = process.env.IQ_AGGREGATION_TREV_CONTINUATION ?? '12';
+const reversal = process.env.IQ_AGGREGATION_TREV_REVERSAL ?? '8';
+if (![continuation, reversal].every(value => /^\d{1,6}$/.test(value) && Number(value) > 0)) {
+  throw Error('TRev continuation and reversal must be positive integer tick distances.');
+}
+const spec = {version: 1, kind: 'trend-reversal', continuation, reversal, distanceUnit: 'ticks'};
+const rowPrice = process.env.IQ_AGGREGATION_ROW_PRICE ?? (market === 'spot' ? '1' : '0.1');
+if (!/^\d+(?:\.\d+)?$/.test(rowPrice) || Number(rowPrice) <= 0) throw Error('Footprint row price must be a positive decimal.');
+const source = `binance:${market}:BTCUSDT`;
+const tickSize = market === 'spot' ? '0.01' : '0.1';
 const barLimit = 50;
 const rawTradeLimit = 2_000;
 const reconciliationOutput = process.env.IQ_AGGREGATION_RECONCILIATION_OUTPUT
-  ?? 'artifacts/candle-aggregation-r1/staging-independent-trev-reconciliation.json';
+  ?? (market === 'perpetual'
+    ? 'artifacts/candle-aggregation-r1/staging-independent-trev-reconciliation.json'
+    : 'artifacts/candle-aggregation-r1/staging-independent-spot-trev-reconciliation.json');
 if (!/^artifacts\/candle-aggregation-r1\/[a-z0-9-]+\.json$/.test(reconciliationOutput)) {
   throw Error('Reconciliation output must be a JSON file under artifacts/candle-aggregation-r1.');
 }
 const from = Date.now() - 15 * 60 * 1000;
 const to = Date.now() - 30_000;
+const verificationScriptSha256 = createHash('sha256')
+  .update(await readFile(new URL(import.meta.url)))
+  .digest('hex');
 
 async function boundedJson(response, maximumBytes, label) {
   const bytes = Buffer.from(await response.arrayBuffer());
@@ -39,7 +55,7 @@ function boundedCurlJson(url, maximumBytes, label) {
 
 const request = new URL('/v2/history/aggregation', stagingOrigin);
 for (const [key, value] of Object.entries({
-  market: 'perpetual', spec: JSON.stringify(spec), rowPrice,
+  market, spec: JSON.stringify(spec), rowPrice,
   from: String(from), to: String(to), detail: 'footprint', wireVersion: '6',
 })) request.searchParams.set(key, value);
 
@@ -47,11 +63,11 @@ const stagedResponse = await fetch(request, {signal: AbortSignal.timeout(30_000)
 const staged = await boundedJson(stagedResponse, 8 * 1024 * 1024, 'Staging aggregation response');
 assert.equal(staged.value.version, 6);
 const frame = staged.value.frame;
-assert.equal(frame.source, 'binance:perpetual:BTCUSDT');
+assert.equal(frame.source, source);
 assert.equal(frame.aggregation.kind, 'trend-reversal');
 assert.equal(frame.aggregation.continuation, spec.continuation);
 assert.equal(frame.aggregation.reversal, spec.reversal);
-assert.equal(frame.geometry.tickSize, '0.1');
+assert.equal(frame.geometry.tickSize, tickSize);
 assert.equal(frame.geometry.rowPrice, rowPrice);
 const candles = frame.candles.filter(candle => candle.closed).slice(-barLimit);
 assert.equal(candles.length, barLimit, 'The staging window must contain 50 closed candles.');
@@ -68,7 +84,9 @@ if (!Number.isSafeInteger(firstExecution) || !Number.isSafeInteger(lastExecution
 const rawTrades = [];
 for (let cursor = firstExecution; cursor <= lastExecution;) {
   const limit = Math.min(1000, lastExecution - cursor + 1);
-  const url = new URL('https://fapi.binance.com/fapi/v1/aggTrades');
+  const url = new URL(market === 'spot'
+    ? 'https://api.binance.com/api/v3/aggTrades'
+    : 'https://fapi.binance.com/fapi/v1/aggTrades');
   url.searchParams.set('symbol', 'BTCUSDT');
   url.searchParams.set('fromId', String(cursor));
   url.searchParams.set('limit', String(limit));
@@ -158,8 +176,9 @@ for (const candle of candles) {
 }
 
 const report = {
-  evidence: 'A recent 50-candle staging TRev window was reconciled independently against Binance USD-M public aggTrades; this is bounded real-source financial evidence, not full-history or cross-venue acceptance.',
+  evidence: `A recent 50-candle staging ${market === 'spot' ? 'Binance Spot' : 'Binance USD-M'} TRev window was reconciled independently against public aggTrades; this is bounded real-source financial evidence, not full-history or cross-venue acceptance.`,
   clientSourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(),
+  verificationScriptSha256,
   platform: process.arch,
   stagingWireVersion: staged.value.version,
   source: frame.source,
@@ -173,7 +192,7 @@ const report = {
   stagingResponseBytes: staged.bytes,
   checks: ['contiguous exchange aggregate IDs', 'OHLC', 'base and quote volume', 'buy/sell delta and ordered extrema', 'price-row quantities and observed notionals', 'first and last execution times'],
   checked,
-  limitations: 'This checks 50 recent Binance USD-M candles for one 12/8 tick preset and 0.1 quote-price rows. It does not prove all history, other presets or venues, or platform performance.',
+  limitations: `This checks 50 recent Binance ${market === 'spot' ? 'Spot' : 'USD-M'} candles for one ${continuation}/${reversal} tick preset and ${rowPrice} quote-price rows. It does not prove all history, other presets or venues, or platform performance.`,
 };
 await mkdir('artifacts/candle-aggregation-r1', {recursive: true});
 await writeFile(reconciliationOutput, `${JSON.stringify(report, null, 2)}\n`);

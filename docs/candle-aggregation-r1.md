@@ -1330,11 +1330,12 @@ See the current `staging-aggregation-matrix.json`,
 `staging-trade-size-classification.json` receipts. They record the client URL,
 checkout revision, source/worker diagnostics, response timings and limitations.
 
-The stored independent Binance reconciliation covers 50 closed 12/8 candles
-and 429 contiguous aggregate executions, matching OHLC, volume, quote volume,
-delta/extrema, price rows and execution times. A refresh attempt during this
-run could not connect to Binance's aggregate-trade endpoint; the prior bounded
-receipt remains the only independent raw-trade reconciliation evidence here.
+At this earlier increment, the stored independent Binance reconciliation
+covered 50 closed 12/8 candles and 429 contiguous aggregate executions,
+matching OHLC, volume, quote volume, delta/extrema, price rows and execution
+times. A refresh attempt during that run could not connect to Binance's
+aggregate-trade endpoint; the later bounded receipts below extend that
+evidence to Binance Spot.
 
 The separate first-use `TR 400–250` browser gate still fails at 120s against
 the deployed `fb351ff` worker: it retained zero candles and reported pending
@@ -2235,11 +2236,28 @@ viewport again rendered eight candles, Footprints and statistics. See the
 [Playwright report](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-playwright.json),
 [cache preflight](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-cache-preflight.json),
 [earlier-page capture](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-earlier-page-footprint.png)
-and [reloaded-page capture](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-reloaded-earlier-page-footprint.png).
+and [reloaded-page capture](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-reloaded-earlier-page-footprint.png)
+and [final viewport capture](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-footprint.png).
 
 This measures a warm Spot first-visible path and bounded earlier-page render
 and reload replay against an incomplete mutable staging descriptor. It does
 not establish cold first-use, complete source coverage, server-restart
-durability, independent raw reconciliation for this Spot run, another venue,
-full historical/live equivalence, an immutable frontend release or the
-cross-venue performance matrix. R1 remains incomplete.
+durability, independent raw reconciliation of the 209-candle earlier page,
+another venue, full historical/live equivalence, an immutable frontend release
+or the cross-venue performance matrix. R1 remains incomplete.
+
+## Independent Binance Spot reconciliation for TRev 250–150 — 2026-12-08 UTC
+
+The ARM64 `dev` client at source commit `782aa1b` supplied 50 closed staging
+Spot TRev candles for independent reconciliation against Binance Spot public
+aggregate trades. All 987 source IDs from `4158290961` through `4158291947`
+were contiguous. Exact checks passed for OHLC, base and quote volume,
+buy/sell quantity and notional delta extrema, row-price quantities and
+notionals, and first/last execution times. The staging response was 823,314
+bytes at row price `1`; the verification script hash is in the [receipt](../artifacts/candle-aggregation-r1/staging-independent-spot-trev-reconciliation-2026-12-08.json).
+
+The response remained `building` with incomplete total coverage. This validates
+the returned 50 closed bars only; it does not reconcile the separate 209-candle
+earlier-page replay, full Spot history, other TRev presets or venues, or
+platform performance. Cross-reconnect, server-restart durability and the
+cross-venue performance matrix remain open. R1 remains incomplete.
