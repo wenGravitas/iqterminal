@@ -126,6 +126,28 @@ export class ExecutionAggregationService {
   }
   return false;
  }
+ /** Re-evaluate restored TRev subscriptions once the source capability request
+  * resolves. A chart can subscribe before its capability metadata is ready;
+  * otherwise it can get pinned to the legacy transport for that whole session.
+  */
+ capabilitiesChanged(source:string,state:'loading'|'ready'|'unavailable'){
+  if(this.dead||state!=='ready')return;
+  for(const group of this.groups.values()){
+   if(group.source!==source||group.spec.kind!=='trend-reversal'||group.detail==='session-vwap')continue;
+   const next=this.port.certifiedEnabled?.(group.series)===true?(this.port.rangesEnabled?.(group.series)===true?6:5):4;
+   if(next===group.wireVersion||this.hasData(group))continue;
+   group.abort?.abort();if(group.timer)clearTimeout(group.timer);group.timer=undefined;
+   group.wireVersion=next;group.ranges=next===6?new ExecutionRanges():undefined;
+   group.data.clear();group.signatures.clear();group.identity=undefined;group.earliestOrdinal=undefined;group.earliestExecution=undefined;
+   group.pages.clear();group.views.clear();group.historyDemands.clear();group.active=undefined;
+   group.live.after=undefined;group.live.done=false;group.live.retryAt=undefined;group.live.revision++;
+   group.failures=0;group.hard=false;group.retry=false;
+   group.status={state:'loading',message:'Loading execution candles',lastUpdate:0};
+   if(group.footprints)group.footprints=this.createFootprints(group);
+   if(group.sizes)group.sizes=this.createSizes(group);
+   this.status(group,group.status);this.schedule(group,0);
+  }
+ }
  private refuse(command:Subscription,series:Series,message:string){const id=command.id;this.failed.delete(id);this.failed.set(id,command.type==='trade-size-subscribe'?{...command,request:{...command.request,series}}:{...command,series});while(this.failed.size>32)this.failed.delete(this.failed.keys().next().value!);this.metrics.refused++;const status:Status={state:'failed',message,lastUpdate:0};if(command.type==='session-vwap-subscribe'){new ExecutionVwap(()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else if(command.type==='trade-size-subscribe'){let boundaries:string[];try{boundaries=aggregationSizeBoundaries(command.request.boundaries);}catch{boundaries=[...TSIZE_DEFAULT_BOUNDARIES];}new ExecutionSizes(series,boundaries,seriesAggregation(series),()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else if(command.type==='footprint-subscribe'){new ExecutionFootprints(footprintKeyOf(series,Number.isFinite(command.rowPrice)?command.rowPrice:0),()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else this.port.emit({type:'status',key:keyOf(series),ids:[id],status});}
  private schedule(group:Group,delay:number){if(this.dead||!this.online||!group.ids.size||group.hard||group.busy)return;if(group.timer)clearTimeout(group.timer);group.timer=setTimeout(()=>{group.timer=undefined;void this.read(group);},delay);}
  private evictIdle(){const now=this.now(),idle=[...this.groups.values()].filter(g=>!g.ids.size).sort((a,b)=>(a.idleAt??0)-(b.idleAt??0));let remaining=idle.length;for(const group of idle){if(now-(group.idleAt??0)<10000&&remaining<=4&&this.groups.size<8)continue;group.abort?.abort();if(group.timer)clearTimeout(group.timer);this.groups.delete(group.key);remaining--;}}
@@ -136,6 +158,8 @@ export class ExecutionAggregationService {
   const ids=[...group.views].filter(([,window])=>window===view).map(([id])=>id);if(ids.length)this.port.emit({type:'aggregation-history',key:group.key,ids,aggregationDomain:group.identity,beforeFirstExecution:view.beforeFirstExecution,state,loadedCandles,retryable});
  }
  private hasData(group:Group){return group.vwap?group.vwap.size>0:group.sizes?group.sizes.size>0:group.footprints?group.footprints.size>0:group.data.bars.size>0;}
+ private createFootprints(group:Group){const owner=group;return new ExecutionFootprints(group.key,()=>[...owner.ids],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch,()=>this.now());}
+ private createSizes(group:Group){const owner=group;return new ExecutionSizes(group.series,group.sizeBoundaries!,group.spec,()=>[...owner.ids],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch);}
  private async read(group:Group){
   if(this.dead||!this.online||!group.ids.size||group.busy||group.hard)return;group.busy=true;
   const updatedTick=this.port.tickSize?.(group.series);if(updatedTick!==undefined&&updatedTick!==group.tickSize){group.tickSize=updatedTick;group.live.after=undefined;group.live.revision++;for(const prior of group.views.values()){prior.after=undefined;prior.done=false;prior.revision++;}}

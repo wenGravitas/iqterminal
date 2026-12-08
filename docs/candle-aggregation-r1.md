@@ -1780,3 +1780,129 @@ This closes the earlier-page-to-visible-Footprint path for this warm Binance
 perpetual run. It does not establish cold initialization, full source coverage,
 reload or server-restart persistence, gap-free historical/live replay, other
 venue support, or performance across devices. R1 remains incomplete.
+
+## Earlier and later cached-range navigation on the current client — 2026-12-08
+
+The ARM64 `dev` client at source commit `6ab488d` passed the updated
+`32–19` Binance perpetual browser gate against worker `f199736` and history API
+`144971d`, with `fixture: false` and no page errors. First visible data took
+2.312 s, a later live candle arrived after 6.915 s, and Footprint became ready
+in 7.826 s. The exact `32–19` / `0.1` descriptor existed before selection, but
+the read-only inventory reported zero canonical records both before and after;
+this is descriptor-existing evidence, not a warm-data acceptance.
+
+Loading one earlier page completed in 2.989 s and returned 500 candles. The
+browser then used the chart's earlier-range control and rendered eight candles,
+eight populated Footprint bars and eight statistics in that older run. Returning
+through the later-range control rendered seven candles, seven populated bars and
+seven statistics in the active run. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-current-segment-nav.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-current-segment-nav-cache-preflight.json),
+[earlier-range capture](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-current-segment-nav-earlier-page-footprint.png)
+and [later-range capture](../artifacts/candle-aggregation-r1/staging-large-trev-f199736-32-19-current-segment-nav-footprint.png).
+
+This validates one mutable-client range-navigation path with incomplete
+coverage. It does not establish persisted canonical paging, reload or
+server-restart recovery, complete history, cross-reconnect replay equivalence,
+cold initialization for `250–150` or `400–250`, other-venue execution
+aggregation, or the requested cross-venue performance matrix. R1 remains
+incomplete.
+
+## Warm 400–250 page and viewport render — 2026-12-08 UTC
+
+The ARM64 `dev` client at source commit `6ab488d` passed the warm
+`TR 400–250` / `0.1` browser gate against worker `f199736`. Before and after
+the run, the read-only inventory found the same matching descriptor with
+258,000 canonical records and incomplete coverage. The run used genuine Binance
+data (`fixture: false`) and reported no page errors. First visible candles took
+0.902 s, a later execution advanced after 10.625 s, Footprint became ready in
+2.124 s, and the browser gate passed in 41.5 s.
+
+The earlier-page request returned 50 candles in 8.485 s and prepended them
+before execution `binance:perpetual:BTCUSDT:agg:3609229378`. The renderer showed
+an older viewport with eight candles, eight populated Footprint bars and eight
+statistics, then a programmatic return to the active range showed 12 of each.
+The page joined the same contiguous active run, so this did not exercise the
+separate cached-range controls. The capture still says “Earlier candles not
+loaded”; response coverage remained `complete: false`. See the [browser
+receipt](../artifacts/candle-aggregation-r1/staging-large-trev-r1-400-250-current4.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-r1-400-250-current4-cache-preflight.json),
+[earlier-page capture](../artifacts/candle-aggregation-r1/staging-large-trev-r1-400-250-current4-earlier-page-footprint.png)
+and [active-range capture](../artifacts/candle-aggregation-r1/staging-large-trev-r1-400-250-current4-footprint.png).
+
+This closes one warm page-to-viewport path. It does not establish cold first-use,
+complete canonical coverage, reload or server-restart persistence, gap-free
+historical/live replay, other-venue aggregation, or the cross-venue performance
+matrix. R1 remains incomplete.
+
+## Independent Binance reconciliation for TRev 12–8 — 2026-12-08 UTC
+
+The ARM64 `dev` client at source commit `6ab488d` independently reconciled
+50 closed Binance USD-M `TR 12–8` / `0.1` candles against the venue's public
+aggregate trades. The checked source IDs were contiguous from `3609358452`
+through `3609358931` (480 aggregate executions) across a 12.5-second candle
+window. Exact checks passed for OHLC, base and quote volume, signed quantity and
+notional delta extrema, price-row quantities and notionals, and first/last
+execution times. The staging response was 1,069,300 bytes. See the [bounded
+reconciliation receipt](../artifacts/candle-aggregation-r1/staging-independent-trev-reconciliation-2026-12-08-r2.json).
+
+The response state was `building` and its coverage remained `complete: false`;
+the result validates only these 50 returned closed candles. It does not establish
+full-history coverage, another TRev preset or venue, or platform performance.
+The earlier 12–8 live smoke and this bounded calculation do not close the
+cross-reconnect, durable paging or broader staging gates. R1 remains incomplete.
+
+## Warm 400–250 earlier-page and workspace reload replay — 2026-12-08 UTC
+
+The ARM64 `dev` client served this checkout with the capability-refresh fix in
+the working tree; the browser receipt records base revision `6ab488d`. The
+staging worker remained `f199736`. Exact-spec/row-price preflight found one
+matching `TR 400–250` / `0.1` descriptor with 258,000 canonical records before,
+after first data, and at the end; coverage was incomplete throughout. The run
+used genuine Binance executions (`fixture: false`) and reported no browser
+errors. First data took 0.913 s, a later live update arrived after 13.139 s,
+Footprint became ready in 1.375 s, and the earlier-page request completed in
+8.396 s with 52 candles.
+
+The earlier viewport rendered eight candles, eight populated Footprint bars
+and eight statistics; returning to the active range rendered 12 candles, 11
+populated Footprint bars and 11 statistics. After workspace reload, the
+selector and Footprint mode were restored, the client used wire v6, and the
+five checked recent closed candles replayed with matching identity, execution
+bounds, OHLC, volume and closure state. The final viewport showed four candles
+and four Footprint statistics. Captures use the project Dark theme. See the [browser
+receipt](../artifacts/candle-aggregation-r1/staging-large-trev-capability-refresh-400-250.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-capability-refresh-400-250-cache-preflight.json),
+[earlier-range capture](../artifacts/candle-aggregation-r1/staging-large-trev-capability-refresh-400-250-earlier-page-footprint.png)
+and [active-range capture](../artifacts/candle-aggregation-r1/staging-large-trev-capability-refresh-400-250-footprint.png).
+
+This validates one warm Binance page/render/workspace-reload replay path against
+an incomplete mutable staging descriptor. It does not establish cold
+first-use, complete source coverage, persistence of the earlier-page slice
+across reload, server-restart recovery, full historical/live or cross-reconnect
+equivalence, another venue, or the cross-venue performance matrix. R1 remains
+incomplete.
+
+## Cold Binance Spot TRev first-use — 2026-12-08 UTC
+
+The ARM64 `dev` client at source revision `6ab488d`, including the working-tree
+capability-refresh change, selected Binance Spot `TR 250–150` / `0.01` with no
+matching descriptor or canonical records in the read-only preflight. The
+deployed Spot worker was `iqterminal-candle-aggregation:8cda869-36ed021c46d0`.
+The browser used genuine Binance executions (`fixture: false`); all observed
+aggregation responses used wire v6 and returned HTTP 200, with no page errors.
+First data appeared in 6.810 s, a later execution advanced the candle after
+14.379 s, and Footprint became ready in 15.430 s. The final panel held 728
+candles and 300 Footprint bars, with four visible candles and four populated
+Footprint statistics.
+
+After first data, the exact descriptor contained 28,000 canonical records and
+coverage was still incomplete. The UI reported that earlier history exceeded
+the retained source cache, and this run did not load an earlier page. See the
+[browser receipt](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-250-150-cold-2026-12-08.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-250-150-cold-2026-12-08-cache-preflight.json)
+and [Footprint capture](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-250-150-cold-2026-12-08-footprint.png).
+
+This validates one cold-cache Binance Spot first-use path for `250–150`. It does
+not establish cold first-use on Binance perpetual, complete history, historical
+paging, reload or server-restart recovery, other-venue TRev, or the requested
+cross-venue performance matrix. R1 remains incomplete.

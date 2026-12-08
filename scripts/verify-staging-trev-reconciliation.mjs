@@ -12,6 +12,11 @@ const spec = {version: 1, kind: 'trend-reversal', continuation: '12', reversal: 
 const rowPrice = '0.1';
 const barLimit = 50;
 const rawTradeLimit = 2_000;
+const reconciliationOutput = process.env.IQ_AGGREGATION_RECONCILIATION_OUTPUT
+  ?? 'artifacts/candle-aggregation-r1/staging-independent-trev-reconciliation.json';
+if (!/^artifacts\/candle-aggregation-r1\/[a-z0-9-]+\.json$/.test(reconciliationOutput)) {
+  throw Error('Reconciliation output must be a JSON file under artifacts/candle-aggregation-r1.');
+}
 const from = Date.now() - 15 * 60 * 1000;
 const to = Date.now() - 30_000;
 
@@ -160,6 +165,9 @@ const report = {
   source: frame.source,
   aggregation: frame.aggregation,
   rowPrice,
+  stagingFrameState: frame.state,
+  stagingCoverage: frame.coverage,
+  stagingProgress: frame.progress,
   window: {fromMs: candles[0].openTimeMs, toMs: candles.at(-1).closeTimeMs, bars: candles.length},
   exchangeExecutionRange: {first: firstExecution, last: lastExecution, records: rawTrades.length},
   stagingResponseBytes: staged.bytes,
@@ -168,5 +176,5 @@ const report = {
   limitations: 'This checks 50 recent Binance USD-M candles for one 12/8 tick preset and 0.1 quote-price rows. It does not prove all history, other presets or venues, or platform performance.',
 };
 await mkdir('artifacts/candle-aggregation-r1', {recursive: true});
-await writeFile('artifacts/candle-aggregation-r1/staging-independent-trev-reconciliation.json', `${JSON.stringify(report, null, 2)}\n`);
+await writeFile(reconciliationOutput, `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify({status: 'verified', ...report, checked: `${checked.length} event candles`}));

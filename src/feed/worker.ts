@@ -106,7 +106,7 @@ let executionAggregations=new ExecutionAggregationService({rangesEnabled:series=
  if(fixture){if(fixtureExecutionResponse===undefined)return new Response(null,{status:404});const {executionAggregationFixture}=await import('./execution-aggregation-fixture');return executionAggregationFixture(fixtureExecutionResponse,input);}
  return fetch(input,init);
 }});
-const aggregationCapabilities=new AggregationCapabilities({emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
+const aggregationCapabilities=new AggregationCapabilities({emit:e=>{if(e.type==='aggregation-capabilities')executionAggregations.capabilitiesChanged(e.source,e.state);scope.postMessage(e);},enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
  if(fixture){const fixtureValue=fixtureExecutionResponse as import('../aggregation/wire').ExecutionAggregationResponse|import('../aggregation/certified-wire').CertifiedAggregationResponse|import('../aggregation/range-wire').RangeAggregationResponse|undefined;if(!fixtureValue)return Response.json({version:1,enabled:false});const value=fixtureValue.version===6?fixtureValue.frame:fixtureValue;if('kind' in value)return Response.json({version:1,enabled:false});return Response.json({version:1,reducerVersion:4,enabled:true,...(fixtureValue.version===6?{wireVersions:[4,5,6]}:value.version===5?{wireVersions:[4,5]}:{}),source:value.source,epoch:value.epoch,tickSize:value.geometry.tickSize,kinds:['time','trend-reversal'],coverage:{from:value.anchorFrom,through:value.coverage.sourceThrough,gaps:0},limits:{requestWindowMs:604800000,candles:500}});}
  return fetch(input,init);
 }});

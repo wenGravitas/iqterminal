@@ -4,6 +4,7 @@ import {ExecutionAggregationService} from '../src/feed/execution-aggregation-ser
 import {HistoryScheduler} from '../src/feed/history-scheduler';
 import type {Event,Series} from '../src/feed/protocol';
 import {EXECUTION_FIXTURE_NOW as NOW,EXECUTION_FIXTURE_SPEC as spec,executionFixtureTrades,executionFixtureForUrl,executionFixtureResponse} from './fixtures/execution-aggregation';
+import {rangeFixtureFrame} from './fixtures/execution-ranges';
 const series:Series={venue:'binance',market:'perpetual',interval:'1m',aggregation:spec};
 beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(NOW);});afterEach(()=>vi.useRealTimers());
 const priceEvents=(events:Event[])=>events.filter((e):e is Extract<Event,{type:'snapshot'|'patch'}>=>e.type==='snapshot'||e.type==='patch');
@@ -140,6 +141,41 @@ it('negotiates certified candle transport and acknowledges prefix metadata indep
  try{service.command({type:'subscribe',id:'certified',series});await vi.advanceTimersByTimeAsync(1);expect(requests[0]!.searchParams.get('wireVersion')).toBe('5');const first=priceEvents(events).at(-1)!;expect(first.aggregationPosition).toBe('execution');expect(first.candles.map(c=>c.aggregationOrderKey)).toEqual([1,3]);expect(first.candles.every(c=>c.aggregationOrdinal===undefined)).toBe(true);
   service.command({type:'candle-viewport',id:'certified',from:NOW-60000,to:NOW,known:[],beforeOrdinal:2});
   await vi.advanceTimersByTimeAsync(500);expect(requests[1]!.searchParams.get('afterCursor')).toBe('4');expect(requests[1]!.searchParams.has('afterOrdinal')).toBe(false);expect(requests[1]!.searchParams.get('afterPrefixRevision')).toContain('prefix:1');expect(priceEvents(events)).toHaveLength(1);expect(requests.every(url=>!url.searchParams.has('beforeOrdinal'))).toBe(true);
+ }finally{service.dispose();}
+});
+it('upgrades a restored TRev subscription after the advertised range capability arrives',async()=>{
+ let advertised=false,expectedRangeBars=0;const events:Event[]=[],requests:URL[]=[],source='binance:perpetual:BTCUSDT';
+ const request=vi.fn(async(input:RequestInfo|URL)=>{
+  const url=new URL(String(input),'http://local');requests.push(url);
+  if(url.searchParams.get('wireVersion')===null){const unavailable=executionFixtureForUrl(input);unavailable.candles=[];unavailable.state='unavailable';unavailable.error='Aggregation source continuity or unread retention changed';return Response.json(unavailable);}
+  const frame=rangeFixtureFrame(url,100,4,'candles',NOW),originId='a'.repeat(64),incarnation='b'.repeat(64),catalogue={incarnation,revision:0,activeOrigin:originId,historyBefore:'pending' as const,origins:[{id:originId,firstExecution:frame.origin.firstExecution,retainedFirstExecution:frame.origin.firstExecution,throughExecution:`${source}:agg:${frame.progress.cursor}`}],gaps:[],joins:[],suspendedFormingIds:[]};expectedRangeBars=frame.candles.length;
+  return Response.json({version:6,catalogue,scope:{kind:'origin',incarnation,originId,revision:0},frame});
+ });
+ const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>advertised,rangesEnabled:()=>advertised,request,scheduler:new HistoryScheduler()});
+ try{
+  service.command({type:'subscribe',id:'restored',series});await vi.advanceTimersByTimeAsync(1);
+  expect(requests).toHaveLength(1);expect(requests[0]!.searchParams.has('wireVersion')).toBe(false);expect(events.some(e=>e.type==='status'&&e.status.state==='failed')).toBe(true);
+  advertised=true;service.capabilitiesChanged(source,'ready');await vi.advanceTimersByTimeAsync(1);
+  expect(requests.at(-1)!.searchParams.get('wireVersion')).toBe('6');expect(priceEvents(events).at(-1)?.candles).toHaveLength(expectedRangeBars);expect(service.diagnostics()).toMatchObject({groups:1,clients:1,bars:expectedRangeBars});
+ }finally{service.dispose();}
+});
+it('restarts an in-flight legacy TRev request when range capability becomes ready',async()=>{
+ let advertised=false,expectedRangeBars=0;const events:Event[]=[],requests:URL[]=[],source='binance:perpetual:BTCUSDT';
+ const request=vi.fn(async(input:RequestInfo|URL,init?:RequestInit)=>{
+  const url=new URL(String(input),'http://local');requests.push(url);
+  if(url.searchParams.get('wireVersion')===null)return await new Promise<Response>((_resolve,reject)=>{
+   const signal=init?.signal;if(!signal)throw Error('Legacy request did not receive an abort signal');
+   signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true});
+  });
+  const frame=rangeFixtureFrame(url,100,4,'candles',NOW),originId='c'.repeat(64),incarnation='d'.repeat(64),catalogue={incarnation,revision:0,activeOrigin:originId,historyBefore:'pending' as const,origins:[{id:originId,firstExecution:frame.origin.firstExecution,retainedFirstExecution:frame.origin.firstExecution,throughExecution:`${source}:agg:${frame.progress.cursor}`}],gaps:[],joins:[],suspendedFormingIds:[]};expectedRangeBars=frame.candles.length;
+  return Response.json({version:6,catalogue,scope:{kind:'origin',incarnation,originId,revision:0},frame});
+ });
+ const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>advertised,rangesEnabled:()=>advertised,request,scheduler:new HistoryScheduler()});
+ try{
+  service.command({type:'subscribe',id:'restored-inflight',series});await vi.advanceTimersByTimeAsync(1);
+  expect(requests).toHaveLength(1);expect(requests[0]!.searchParams.has('wireVersion')).toBe(false);
+  advertised=true;service.capabilitiesChanged(source,'ready');await vi.advanceTimersByTimeAsync(500);
+  expect(requests.at(-1)!.searchParams.get('wireVersion')).toBe('6');expect(priceEvents(events).at(-1)?.candles).toHaveLength(expectedRangeBars);expect(service.diagnostics()).toMatchObject({groups:1,clients:1,bars:expectedRangeBars});
  }finally{service.dispose();}
 });
 it('does not accept certified responses without explicit source capability',async()=>{
