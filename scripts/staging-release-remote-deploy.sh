@@ -46,13 +46,21 @@ fi
 
 base_image=$(docker inspect iqterminal-history-api --format '{{.Config.Image}}')
 base_image_id=$(docker inspect iqterminal-history-api --format '{{.Image}}')
+server_image=$(docker inspect iqterminal-server --format '{{.Config.Image}}')
 server_image_id=$(docker inspect iqterminal-server --format '{{.Image}}')
-[[ "$base_image_id" == "$server_image_id" ]] || { echo 'Current and historical API containers use different images; refusing to guess a Node runtime base.' >&2; exit 3; }
 docker image inspect "$base_image" >/dev/null
 tagged_base_image_id=$(docker image inspect "$base_image" --format '{{.Id}}')
 [[ "$tagged_base_image_id" == "$base_image_id" ]] || { echo "Runtime image tag $base_image no longer identifies the running API image; refusing to build from a different base." >&2; exit 3; }
-base_node=$(docker run --rm --network none --entrypoint node "$base_image" --version)
-echo "Backend runtime base image=$base_image imageId=$base_image_id node=$base_node"
+docker image inspect "$server_image" >/dev/null
+tagged_server_image_id=$(docker image inspect "$server_image" --format '{{.Id}}')
+[[ "$tagged_server_image_id" == "$server_image_id" ]] || { echo "Runtime image tag $server_image no longer identifies the running collector image; refusing to compare a different base." >&2; exit 3; }
+base_node=$(docker run --rm --network none --entrypoint node "$base_image_id" --version)
+server_node=$(docker run --rm --network none --entrypoint node "$server_image_id" --version)
+if [[ "$base_image_id" != "$server_image_id" && "$base_node" != "$server_node" ]]; then
+  echo "Current and historical API containers use different images and Node runtimes ($base_node vs $server_node); refusing to select a runtime base." >&2
+  exit 3
+fi
+echo "Backend runtime base image=$base_image imageId=$base_image_id node=$base_node; collector image=$server_image imageId=$server_image_id node=$server_node"
 curl --fail --silent --show-error --max-time 5 http://127.0.0.1:18780/v1/health >/dev/null
 curl --fail --silent --show-error --max-time 5 http://127.0.0.1:18892/v2/history/health >/dev/null
 

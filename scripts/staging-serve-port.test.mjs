@@ -14,3 +14,11 @@ test('existing TCP or Web ownership on the requested port fails closed',()=>{
  assert.equal(allowed({Web:{'host:8444':{Handlers:{}}}},8444),false);
  assert.equal(allowed({TCP:[]},8444),false);
 });
+test('different history and collector images are accepted only with verified tags and matching Node runtimes',()=>{
+ assert.match(source,/tagged_base_image_id"\s*==\s*"\$base_image_id"/);
+ assert.match(source,/tagged_server_image_id"\s*==\s*"\$server_image_id"/);
+ assert.match(source,/docker run --rm --network none --entrypoint node "\$base_image_id" --version/);
+ assert.match(source,/docker run --rm --network none --entrypoint node "\$server_image_id" --version/);
+ assert.match(source,/base_node" != "\$server_node/);
+ assert.match(source,/refusing to select a runtime base/);
+});

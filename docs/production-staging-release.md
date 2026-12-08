@@ -142,7 +142,7 @@ The staging host is `sd-fn-01`; the Raspberry Pi is the build, browser, and perf
 - Caddy already owns public ports 80 and 443 for other applications. This release does not modify its configuration.
 - The IQTerminal frontend is private to the existing Tailscale network. Tailscale Serve maps HTTPS port 8443 to a loopback-only static-server container. Tailnet ACL policy controls which peers can reach it. Funnel and public DNS are not used.
 - The frontend container uses host networking but binds `127.0.0.1` only; it has no published Docker port. Tailscale Serve is the HTTPS entry point.
-- The runtime base is selected from the current staging API image after confirming that the current and historical API containers use the same image. Current and historical REST traffic, prepared wall delivery, and WebSocket lanes remain distinct.
+- The runtime base is selected from the running staging history API image only after its image tag is confirmed to identify that exact container image. If the collector uses a different image, both immutable running image IDs must provide the same `node --version`; the static server imports Node built-ins only. Current and historical REST traffic, prepared wall delivery, and WebSocket lanes remain distinct.
 - ClickHouse and internal service ports remain private. The staging API and ClickHouse containers are not restarted by a frontend deployment.
 - The Pi's existing development setup remains available: Vite on `127.0.0.1:5173`, with the existing SSH tunnels on 18780/18781/18882/18883. Production-on-Pi tests can use this path without stopping the current Vite client.
 
