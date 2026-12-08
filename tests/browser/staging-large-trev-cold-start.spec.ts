@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {createHash} from 'node:crypto';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -174,7 +175,7 @@ test('TRev preset initializes from genuine staging executions and renders footpr
   throw error;
  }
  const footprintReadyMs=Date.now()-footprintStarted;
- let historyPage:any=null,historyPageMs:number|null=null;
+ let historyPage:any=null,historyPageMs:number|null=null,historyPageBars:any[]=[];
  if(process.env.IQ_AGGREGATION_HISTORY_PAGE==='1'){
   const historyStarted=Date.now(),before=await page.evaluate(()=>{
    const p=(window as any).__largeTrevPanel,first=p.presentationCandles()[0];
@@ -197,6 +198,12 @@ test('TRev preset initializes from genuine staging executions and renders footpr
     firstExecutionAfter:p.presentationCandles()[0]?.aggregationFirstExecution,firstOrderKeyAfter:p.presentationCandles()[0]?.aggregationOrderKey,
     olderCandles:p.candles.filter((c:any)=>Number(c.aggregationOrderKey)<beforeSequence).length,candlesAfter:p.candles.length};
   },before.firstExecution);
+  historyPageBars=await page.evaluate(boundary=>{
+   const p=(window as any).__largeTrevPanel,before=Number(boundary.split(':').at(-1));
+   return p.candles.filter((c:any)=>c.closed&&Number(c.aggregationOrderKey)<before).sort((a:any,b:any)=>Number(a.aggregationOrderKey)-Number(b.aggregationOrderKey)).map((c:any)=>({key:Number(c.aggregationOrderKey),id:c.aggregationId,firstExecution:c.aggregationFirstExecution,lastExecution:c.aggregationLastExecution,open:c.o,high:c.h,low:c.l,close:c.c,volume:c.v,closed:c.closed}));
+  },before.firstExecution);
+  if(historyPageBars.length===0)throw Error('Earlier TRev page returned no closed candles for reload comparison');
+  historyPage.pageReplay={loadedClosedCandles:historyPageBars.length,sha256:createHash('sha256').update(JSON.stringify(historyPageBars)).digest('hex'),firstKey:historyPageBars[0]!.key,lastKey:historyPageBars.at(-1)!.key};
   historyPage.renderBefore=await readRenderDiagnostics();
   historyPageMs=Date.now()-historyStarted;
   if(historyPage.event?.state!=='ready'||historyPage.event.loadedCandles<1||historyPage.olderCandles<1){
@@ -310,6 +317,51 @@ test('TRev preset initializes from genuine staging executions and renders footpr
    const reloaded=reloadAfter.filter(Boolean);
    if(reloaded.length!==reloadBefore.length||JSON.stringify(reloaded)!==JSON.stringify(reloadBefore))throw Error(`Reloaded closed execution candles changed: ${JSON.stringify({reloadBefore,reloadAfter})}`);
    historyPage.reloadParity={selectionRestored:true,typeRestored:'footprint',wireVersion:'6',matchedClosedCandles:reloaded.length,bars:reloaded};
+   const replayBoundary=historyPage.beforeFirstExecution;
+   await page.evaluate(boundary=>{
+    const p=(window as any).__largeTrevPanel,first=p?.presentationCandles?.()[0];
+    if(!first||typeof boundary!=='string')throw Error('Reloaded TRev chart has no execution boundary for earlier-page replay');
+    p.feed.requestCandleViewport(p.params.api.id,first.t,Date.now()+5000,[],undefined,boundary);
+   },replayBoundary);
+   await page.waitForFunction(boundary=>{
+    const p=(window as any).__largeTrevPanel,event=p?.executionHistory?.get(boundary);
+    return Boolean(event?.state==='ready'&&event.loadedCandles>0);
+   },replayBoundary,{timeout:120000});
+   const reloadedEarlierBars=await page.evaluate(boundary=>{
+    const p=(window as any).__largeTrevPanel,before=Number(boundary.split(':').at(-1));
+    return p.candles.filter((c:any)=>c.closed&&Number(c.aggregationOrderKey)<before).sort((a:any,b:any)=>Number(a.aggregationOrderKey)-Number(b.aggregationOrderKey)).map((c:any)=>({key:Number(c.aggregationOrderKey),id:c.aggregationId,firstExecution:c.aggregationFirstExecution,lastExecution:c.aggregationLastExecution,open:c.o,high:c.h,low:c.l,close:c.c,volume:c.v,closed:c.closed}));
+   },replayBoundary);
+   const earlierByKey=new Map(historyPageBars.map((bar:any)=>[bar.key,bar])),matchingEarlierBars=reloadedEarlierBars.filter((bar:any)=>earlierByKey.has(bar.key)),reloadedEarlierByKey=new Map(reloadedEarlierBars.map((bar:any)=>[bar.key,bar]));
+   const baselineOverlap=historyPageBars.filter((bar:any)=>reloadedEarlierByKey.has(bar.key)),replayedOverlap=baselineOverlap.map((bar:any)=>reloadedEarlierByKey.get(bar.key));
+   if(matchingEarlierBars.length<Math.min(3,historyPageBars.length))throw Error(`Earlier page did not replay enough previously loaded candles after workspace reload: ${JSON.stringify({before:historyPage.pageReplay,reloadedEarlierCandles:reloadedEarlierBars.length,matching:matchingEarlierBars.length,replayBoundary})}`);
+   if(JSON.stringify(replayedOverlap)!==JSON.stringify(baselineOverlap))throw Error('Previously loaded closed TRev candles changed when their earlier page was requested after workspace reload');
+   const reloadedPageHash=createHash('sha256').update(JSON.stringify(reloadedEarlierBars)).digest('hex');
+   historyPage.reloadPageReplay={beforeFirstExecution:replayBoundary,loadedClosedCandles:reloadedEarlierBars.length,matchingPriorCandles:matchingEarlierBars.length,priorOverlapSha256:createHash('sha256').update(JSON.stringify(baselineOverlap)).digest('hex'),reloadedPageSha256:reloadedPageHash,exactOverlap:true};
+   const alreadyInOlderRun=await page.evaluate(boundary=>{
+    const p=(window as any).__largeTrevPanel,limit=Number(boundary.split(':').at(-1));
+    return Boolean(p?.executionComponent&&p.executionComponent.first<limit&&p.presentationCandles().some((c:any)=>Number(c.aggregationOrderKey)<limit));
+   },replayBoundary);
+   if(!alreadyInOlderRun){
+    const earlierControl=panel.getByRole('button',{name:'View earlier cached range',exact:true});
+    await expect(earlierControl).toBeVisible();await earlierControl.click();
+    await page.waitForFunction(boundary=>{const p=(window as any).__largeTrevPanel;return Boolean(p?.executionComponent&&p.executionComponent.first<Number(boundary.split(':').at(-1)));},replayBoundary,{timeout:20000});
+   }
+   const reloadedEarlierViewport=await page.evaluate(boundary=>{
+    const p=(window as any).__largeTrevPanel,before=Number(boundary.split(':').at(-1)),older=p.presentationCandles().filter((c:any)=>Number(c.aggregationOrderKey)<before),layer=p.engine.chart.dataLayer;
+    if(!older.length)return null;
+    const sample=older[Math.floor(older.length/2)],index=layer.timeToIndexFloat(sample.aggregationOrderKey);if(!Number.isFinite(index)||index<0)return null;
+    const from=Math.max(0,index-2),to=Math.min(layer.baseIndex,index+3);p.engine.chart.setVisibleLogicalRange({from,to});
+    return {key:sample.aggregationOrderKey,from,to,axisFrom:layer.indexToTimeFloat(Math.floor(from)-1),axisTo:layer.indexToTimeFloat(Math.ceil(to)+1)};
+   },replayBoundary);
+   if(!reloadedEarlierViewport)throw Error('Reloaded earlier TRev page has no renderable execution candle');
+   await page.waitForFunction(({from,to})=>{const p=(window as any).__largeTrevPanel,r=p?.engine?.chart?.getVisibleLogicalRange();return Boolean(r&&Math.abs(r.from-from)<0.5&&Math.abs(r.to-to)<0.5);},reloadedEarlierViewport,{timeout:20000});
+   await page.waitForFunction(({axisFrom,axisTo})=>{
+    const p=(window as any).__largeTrevPanel,e=p?.engine,profiles=p?.footprintBars??[],stats=e?.footprint?.stats?.()??[];
+    return e?.displayMode==='footprint'&&profiles.some((bar:any)=>bar.aggregationOrderKey>=axisFrom&&bar.aggregationOrderKey<=axisTo&&bar.cells?.length>0)&&stats.some((row:any)=>row.time>=axisFrom&&row.time<=axisTo);
+   },reloadedEarlierViewport,{timeout:20000});
+   historyPage.reloadEarlierRangeRender=await readRenderDiagnostics();
+   if(historyPage.reloadEarlierRangeRender.visibleCandles<1||historyPage.reloadEarlierRangeRender.visibleFootprintBars<1||historyPage.reloadEarlierRangeRender.visibleFootprintStats<1)throw Error(`Reloaded earlier TRev page did not render populated Footprint: ${JSON.stringify(historyPage.reloadEarlierRangeRender)}`);
+   await panel.screenshot({path:`artifacts/candle-aggregation-r1/${artifactPrefix}-reloaded-earlier-page-footprint.png`});
    cachePreflight.final=readCachePreflight();
    await writeFile(cachePreflightPath,JSON.stringify(cachePreflight,null,2));
   }catch(error){

@@ -1906,3 +1906,33 @@ This validates one cold-cache Binance Spot first-use path for `250–150`. It do
 not establish cold first-use on Binance perpetual, complete history, historical
 paging, reload or server-restart recovery, other-venue TRev, or the requested
 cross-venue performance matrix. R1 remains incomplete.
+
+## Warm TRev page replay after workspace reload — 2026-12-08 UTC
+
+The ARM64 `dev` client at source revision `d7c211a` ran Binance perpetual
+`TR 400–250` / `0.1` against staging worker `f199736`. The exact-spec/row-price
+preflight found one descriptor with 258,000 canonical records before and after
+the run; coverage was incomplete. The client used genuine Binance executions
+(`fixture: false`) and reported no page errors. First data took 1.523 s, a later
+execution advanced after 20.398 s, Footprint became ready in 3.360 s, and the
+earlier-page request completed in 6.933 s with 54 closed candles.
+
+After workspace reload, five recent closed candles replayed with matching
+identity, execution bounds, OHLC, volume and closure state. The browser
+re-requested the same earlier-page execution boundary and received the same 54
+closed candles; the SHA-256 of the prior and reloaded page contents matched.
+The reloaded earlier viewport rendered eight candles, eight populated
+Footprint bars and eight statistics. The receipt records one initial legacy
+Footprint request that returned HTTP 503 before capability refresh; the client
+then used wire v6 and completed the candle and page replay. Across the 31
+aggregation responses, 30 returned HTTP 200 and that one legacy response
+returned 503. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-large-trev-capability-refresh-400-250-page-reload-v2.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-large-trev-capability-refresh-400-250-page-reload-v2-cache-preflight.json),
+[earlier-page capture](../artifacts/candle-aggregation-r1/staging-large-trev-capability-refresh-400-250-page-reload-v2-earlier-page-footprint.png)
+and [reloaded-page capture](../artifacts/candle-aggregation-r1/staging-large-trev-capability-refresh-400-250-page-reload-v2-reloaded-earlier-page-footprint.png).
+
+This validates one warm Binance page request, exact replay across a workspace
+reload and rendered re-fetch against an incomplete staging descriptor. It does
+not establish cold perpetual first-use, complete coverage, persistence across a
+server restart, full historical/live or cross-reconnect equivalence, another
+venue, or the cross-venue performance matrix. R1 remains incomplete.
