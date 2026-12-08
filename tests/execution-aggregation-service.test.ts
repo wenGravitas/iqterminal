@@ -134,6 +134,27 @@ it('retains execution cursor demand until canonical domain metadata arrives',asy
  try{f.service.command({type:'subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);f.service.command({type:'candle-viewport',id:'a',from:NOW-1000,to:NOW,known:[],beforeFirstExecution:'binance:perpetual:BTCUSDT:agg:1'});finish!(Response.json(executionFixtureForUrl(f.fetcher.mock.calls[0]![0])));await vi.advanceTimersByTimeAsync(1001);expect(f.fetcher.mock.calls.some(c=>new URL(String(c[0]),'http://local').searchParams.has('beforeFirstExecution'))).toBe(true);}finally{f.service.dispose();}
 });
 
+it('keeps a ready-empty earlier page pending until the certified prefix settles',async()=>{
+ const events:Event[]=[],requests:URL[]=[],source='binance:perpetual:BTCUSDT',originId='a'.repeat(64),incarnation='b'.repeat(64);let pageCalls=0;
+ const request=vi.fn(async(input:RequestInfo|URL)=>{
+  const url=new URL(String(input),'http://local');requests.push(url);const frame=rangeFixtureFrame(url,100,4,'candles',NOW),historical=url.searchParams.has('beforeFirstExecution');
+  if(historical){pageCalls++;frame.candles=[];frame.state='ready';}
+  const revision=historical?pageCalls:0,catalogue={incarnation,revision,activeOrigin:originId,historyBefore:'pending' as const,origins:[{id:originId,firstExecution:frame.origin.firstExecution,retainedFirstExecution:frame.origin.firstExecution,throughExecution:`${source}:agg:${frame.progress.cursor}`}],gaps:[],joins:[],suspendedFormingIds:[]};
+  return Response.json({version:6,catalogue,scope:{kind:'origin',incarnation,originId,revision},frame});
+ });
+ const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,rangesEnabled:()=>true,request,scheduler:new HistoryScheduler()});
+ const historyEvents=()=>events.filter((e):e is Extract<Event,{type:'aggregation-history'}>=>e.type==='aggregation-history');
+ const pageRequests=()=>requests.filter(url=>url.searchParams.has('beforeFirstExecution'));
+ try{
+  service.command({type:'subscribe',id:'pending-prefix',series});await vi.advanceTimersByTimeAsync(1);
+  const current=priceEvents(events).at(-1)!;expect(current.aggregationDomain).toBeTruthy();const beforeFirstExecution=rangeFixtureFrame(new URL(`http://local/?from=${NOW-900000}&to=${NOW+5000}`),100,4,'candles',NOW).origin.firstExecution!;
+  service.command({type:'candle-viewport',id:'pending-prefix',from:NOW-1000,to:NOW,known:[],beforeFirstExecution});await vi.advanceTimersByTimeAsync(1);
+  expect(pageRequests()).toHaveLength(1);expect(pageRequests()[0]!.searchParams.get('historyDomain')).toBe(current.aggregationDomain);expect(pageRequests()[0]!.searchParams.has('afterCursor')).toBe(false);expect(historyEvents().at(-1)).toMatchObject({beforeFirstExecution,state:'loading',loadedCandles:0});
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(pageRequests()).toHaveLength(2);expect(historyEvents().at(-1)).toMatchObject({beforeFirstExecution,state:'loading',loadedCandles:0});
+ }finally{service.dispose();}
+});
+
 it('negotiates certified candle transport and acknowledges prefix metadata independently of ordinals',async()=>{
  const events:Event[]=[],requests:URL[]=[],request=vi.fn(async(input:RequestInfo|URL)=>{const url=new URL(String(input),'http://local');requests.push(url);const value=certifiedFixtureResponse();value.detail='candles';value.candles=value.candles.map(({cells,utcDays,tradeSizes,...bar})=>bar);value.coverage.from=Number(url.searchParams.get('from'));value.coverage.to=Number(url.searchParams.get('to'));
   if(url.searchParams.has('afterCursor')){value.mode='patch';value.candles=[];}return Response.json(value);});
