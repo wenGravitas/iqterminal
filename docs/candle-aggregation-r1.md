@@ -2304,3 +2304,31 @@ not establish cold first-use, complete source coverage, server-restart
 durability, full historical/live or cross-reconnect equivalence, another
 venue, an immutable frontend release, or the cross-venue performance matrix.
 R1 remains incomplete.
+
+## Warm Binance Spot TR 400–250 first-visible chart — 2026-12-08 UTC
+
+The ARM64 browser served the `dev` checkout at source revision `9040e86`
+through `http://127.0.0.1:5173`, using deployed Spot worker
+`iqterminal-candle-aggregation:8cda869-36ed021c46d0`. The exact
+`TR 400–250` / `0.01` descriptor already existed with 1,278,000 canonical
+records and no complete cached ranges; after first data it held 1,310,000
+records and still had no complete cached ranges. This was a warm-cache run
+against genuine Binance Spot executions (`fixture: false`). All 18 observed
+aggregation responses used wire v6 and returned HTTP 200, with no browser
+errors.
+
+Native readiness took 8.483 s, first TRev data 9.428 s, a later source advance
+22.393 s, and Footprint readiness 2.448 s. The first snapshot contained 441
+bars, 192 within the actual visible window. The final viewport rendered 14
+candles, 14 populated Footprint bars and 14 statistics. The run did not request
+an earlier history page; the capture reports that the history gap is
+unavailable. See the [browser receipt](../artifacts/candle-aggregation-r1/r1-large-spot-400-250-warm-2026-12-08.json),
+[Playwright report](../artifacts/candle-aggregation-r1/r1-large-spot-400-250-warm-2026-12-08-playwright.json),
+[cache preflight](../artifacts/candle-aggregation-r1/r1-large-spot-400-250-warm-2026-12-08-cache-preflight.json)
+and [capture](../artifacts/candle-aggregation-r1/r1-large-spot-400-250-warm-2026-12-08-footprint.png).
+
+This verifies one warm large-preset first-visible and Footprint render. It does
+not establish cold first-use, complete source coverage, earlier-page replay,
+workspace reload, server-restart durability, full historical/live or
+cross-reconnect equivalence, another venue, an immutable frontend release or
+the cross-venue performance matrix. R1 remains incomplete.

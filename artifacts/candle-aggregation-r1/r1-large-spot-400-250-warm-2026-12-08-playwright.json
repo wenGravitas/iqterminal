@@ -1,0 +1,234 @@
+{
+  "config": {
+    "argv": [
+      "/home/daz/.nvm/versions/node/v22.19.0/bin/node",
+      "/home/daz/workarea/iqterminal/node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "playwright.footprint-staging.config.ts",
+      "tests/browser/staging-large-trev-cold-start.spec.ts"
+    ],
+    "configFile": "/home/daz/workarea/iqterminal/playwright.footprint-staging.config.ts",
+    "rootDir": "/home/daz/workarea/iqterminal/tests/browser",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "/home/daz/workarea/iqterminal/scripts/test-browser-i3-setup.mjs",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/daz/workarea/iqterminal/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/daz/workarea/iqterminal/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "snapshotDir": "/home/daz/workarea/iqterminal/tests/browser",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5173",
+          "storageState": {
+            "cookies": [],
+            "origins": []
+          },
+          "viewport": {
+            "width": 1600,
+            "height": 1000
+          },
+          "deviceScaleFactor": 2,
+          "launchOptions": {
+            "executablePath": "/usr/bin/chromium",
+            "args": [
+              "--class=IQTerminalPerf",
+              "--name=IQTerminalPerf",
+              "--ozone-platform=x11",
+              "--no-sandbox",
+              "--enable-webgl",
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "artifacts/candle-aggregation-r1/r1-large-spot-400-250-warm-2026-12-08-playwright.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "staging-large-trev-cold-start.spec.ts",
+      "file": "staging-large-trev-cold-start.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TRev preset initializes from genuine staging executions and renders footprints",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 360000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 49872,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":10141,\"bytes\":1079,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737080350\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":0,\"progress\":{\"records\":10499,\"pages\":37,\"cursor\":4158090145,\"watermark\":4158500547,\"originOrdinal\":467},\"coverage\":{\"from\":1796736175348,\"to\":1796737080350,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737074574,\"observedThrough\":1796707266963,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158079647\",\"from\":1796706367529,\"totals\":{\"volume\":\"140.01649\",\"quoteVolume\":\"6622134.7775804\",\"delta\":\"22.33975\",\"quoteDelta\":\"1058496.4056602\",\"trades\":10499}},\"first\":null,\"last\":null,\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":11419,\"bytes\":1076,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737081375\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":17176,\"bytes\":55123,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737082647\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":441,\"progress\":{\"records\":9787,\"pages\":5,\"cursor\":4158500547,\"watermark\":4158500591,\"originOrdinal\":440},\"coverage\":{\"from\":1796736175348,\"to\":1796737082647,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737077578,\"observedThrough\":1796737074573,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"209.55981\",\"quoteVolume\":\"9941922.9439287\",\"delta\":\"-5.33213\",\"quoteDelta\":\"-253340.1713933\",\"trades\":9787}},\"first\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158490761\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158490769\",\"openTimeMs\":1796736515356,\"closeTimeMs\":1796736515432,\"closed\":true},\"last\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500539\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500539\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500547\",\"openTimeMs\":1796737074115,\"closeTimeMs\":1796737074573,\"closed\":false},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28814,\"bytes\":1717,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737088388\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":3,\"progress\":{\"records\":9857,\"pages\":7,\"cursor\":4158500617,\"watermark\":4158500657,\"originOrdinal\":442},\"coverage\":{\"from\":1796736175348,\"to\":1796737088388,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737083227,\"observedThrough\":1796737080400,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"210.46159\",\"quoteVolume\":\"9984753.2030808\",\"delta\":\"-5.60211\",\"quoteDelta\":\"-266163.7373898\",\"trades\":9857}},\"first\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500539\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500539\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500569\",\"openTimeMs\":1796737074115,\"closeTimeMs\":1796737075871,\"closed\":true},\"last\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500604\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500604\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500617\",\"openTimeMs\":1796737078225,\"closeTimeMs\":1796737080400,\"closed\":false},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28816,\"bytes\":1423,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737089609\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":1,\"progress\":{\"records\":9875,\"pages\":8,\"cursor\":4158500635,\"watermark\":4158500659,\"originOrdinal\":442},\"coverage\":{\"from\":1796736175348,\"to\":1796737089609,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737083871,\"observedThrough\":1796737082553,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"210.48955\",\"quoteVolume\":\"9986081.2768749\",\"delta\":\"-5.61965\",\"quoteDelta\":\"-266996.8919979\",\"trades\":9875}},\"first\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500604\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500604\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500635\",\"openTimeMs\":1796737078225,\"closeTimeMs\":1796737082553,\"closed\":false},\"last\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500604\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500604\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500635\",\"openTimeMs\":1796737078225,\"closeTimeMs\":1796737082553,\"closed\":false},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28819,\"bytes\":1178,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737090647\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":0,\"progress\":{\"records\":9875,\"pages\":8,\"cursor\":4158500635,\"watermark\":4158500663,\"originOrdinal\":442},\"coverage\":{\"from\":1796736175348,\"to\":1796737090647,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737084714,\"observedThrough\":1796737082553,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"210.48955\",\"quoteVolume\":\"9986081.2768749\",\"delta\":\"-5.61965\",\"quoteDelta\":\"-266996.8919979\",\"trades\":9875}},\"first\":null,\"last\":null,\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28820,\"bytes\":1545,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737091528\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":2,\"progress\":{\"records\":9899,\"pages\":9,\"cursor\":4158500659,\"watermark\":4158500668,\"originOrdinal\":443},\"coverage\":{\"from\":1796736175348,\"to\":1796737091528,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737086240,\"observedThrough\":1796737083870,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"210.78756\",\"quoteVolume\":\"10000234.80828\",\"delta\":\"-5.91766\",\"quoteDelta\":\"-281150.423403\",\"trades\":9899}},\"first\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500604\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500604\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500653\",\"openTimeMs\":1796737078225,\"closeTimeMs\":1796737083044,\"closed\":true},\"last\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500654\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500654\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500659\",\"openTimeMs\":1796737083044,\"closeTimeMs\":1796737083870,\"closed\":false},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28822,\"bytes\":1179,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737092498\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28835,\"bytes\":1401,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737093569\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":1,\"progress\":{\"records\":9908,\"pages\":10,\"cursor\":4158500668,\"watermark\":4158500693,\"originOrdinal\":443},\"coverage\":{\"from\":1796736175348,\"to\":1796737093569,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737088543,\"observedThrough\":1796737086239,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"211.02598\",\"quoteVolume\":\"10011558.0369087\",\"delta\":\"-6.15186\",\"quoteDelta\":\"-292273.2324579\",\"trades\":9908}},\"first\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500654\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500654\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500668\",\"openTimeMs\":1796737083044,\"closeTimeMs\":1796737086239,\"closed\":false},\"last\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500654\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500654\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500668\",\"openTimeMs\":1796737083044,\"closeTimeMs\":1796737086239,\"closed\":false},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28838,\"bytes\":1184,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737094867\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":0,\"progress\":{\"records\":9908,\"pages\":10,\"cursor\":4158500668,\"watermark\":4158500698,\"originOrdinal\":443},\"coverage\":{\"from\":1796736175348,\"to\":1796737094867,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737089929,\"observedThrough\":1796737086239,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"211.02598\",\"quoteVolume\":\"10011558.0369087\",\"delta\":\"-6.15186\",\"quoteDelta\":\"-292273.2324579\",\"trades\":9908}},\"first\":null,\"last\":null,\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28839,\"bytes\":1573,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737096146\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":2,\"progress\":{\"records\":9933,\"pages\":11,\"cursor\":4158500693,\"watermark\":4158500718,\"originOrdinal\":444},\"coverage\":{\"from\":1796736175348,\"to\":1796737096146,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737090917,\"observedThrough\":1796737088542,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"211.26458\",\"quoteVolume\":\"10022890.0239635\",\"delta\":\"-6.1592\",\"quoteDelta\":\"-292621.5944523\",\"trades\":9933}},\"first\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500654\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500654\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500689\",\"openTimeMs\":1796737083044,\"closeTimeMs\":1796737088242,\"closed\":true},\"last\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500690\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500690\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500693\",\"openTimeMs\":1796737088242,\"closeTimeMs\":1796737088542,\"closed\":false},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":28840,\"bytes\":1420,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737097901\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":1,\"progress\":{\"records\":9955,\"pages\":12,\"cursor\":4158500715,\"watermark\":4158500815,\"originOrdinal\":444},\"coverage\":{\"from\":1796736175348,\"to\":1796737097901,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737092216,\"observedThrough\":1796737090442,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"211.6368\",\"quoteVolume\":\"10040569.6669191\",\"delta\":\"-6.2268\",\"quoteDelta\":\"-295832.0583765\",\"trades\":9955}},\"first\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500690\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500690\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500715\",\"openTimeMs\":1796737088242,\"closeTimeMs\":1796737090442,\"closed\":false},\"last\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500690\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500690\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500715\",\"openTimeMs\":1796737088242,\"closeTimeMs\":1796737090442,\"closed\":false},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":29359,\"bytes\":1179,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737098877\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":0,\"progress\":{\"records\":9955,\"pages\":12,\"cursor\":4158500715,\"watermark\":4158500820,\"originOrdinal\":444},\"coverage\":{\"from\":1796736175348,\"to\":1796737098877,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737092806,\"observedThrough\":1796737090442,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"211.6368\",\"quoteVolume\":\"10040569.6669191\",\"delta\":\"-6.2268\",\"quoteDelta\":\"-295832.0583765\",\"trades\":9955}},\"first\":null,\"last\":null,\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":30882,\"bytes\":2064,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737100592\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":6,\"progress\":{\"records\":10055,\"pages\":13,\"cursor\":4158500815,\"watermark\":4158500826,\"originOrdinal\":449},\"coverage\":{\"from\":1796736175348,\"to\":1796737100592,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737095405,\"observedThrough\":1796737092215,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"222.30455\",\"quoteVolume\":\"10547286.7647793\",\"delta\":\"-15.55927\",\"quoteDelta\":\"-739124.1563253\",\"trades\":10055}},\"first\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500690\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500690\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500724\",\"openTimeMs\":1796737088242,\"closeTimeMs\":1796737091577,\"closed\":true},\"last\":{\"id\":\"[\\\"01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381\\\",1796095904579,\\\"[\\\\\\\"binance:spot:BTCUSDT\\\\\\\",\\\\\\\"agg:1:trev:ticks:400:250\\\\\\\",\\\\\\\"binance:spot:BTCUSDT:agg:4158500811\\\\\\\"]\\\"]\",\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158500811\",\"lastExecution\":\"binance:spot:BTCUSDT:agg:4158500815\",\"openTimeMs\":1796737092215,\"closeTimeMs\":1796737092215,\"closed\":false},\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":31579,\"bytes\":1186,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737101708\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":0,\"progress\":{\"records\":10055,\"pages\":13,\"cursor\":4158500815,\"watermark\":4158500834,\"originOrdinal\":449},\"coverage\":{\"from\":1796736175348,\"to\":1796737101708,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737096004,\"observedThrough\":1796737092215,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"222.30455\",\"quoteVolume\":\"10547286.7647793\",\"delta\":\"-15.55927\",\"quoteDelta\":\"-739124.1563253\",\"trades\":10055}},\"first\":null,\"last\":null,\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":32601,\"bytes\":1184,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737102810\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":{\"kind\":null,\"state\":\"building\",\"candles\":0,\"progress\":{\"records\":10055,\"pages\":13,\"cursor\":4158500815,\"watermark\":4158500841,\"originOrdinal\":449},\"coverage\":{\"from\":1796736175348,\"to\":1796737102810,\"complete\":false,\"stateAnchor\":1796095904579,\"sourceThrough\":1796737096985,\"observedThrough\":1796737092215,\"discardedOriginBars\":0,\"firstRetainedOriginOrdinal\":0},\"origin\":{\"firstExecution\":\"binance:spot:BTCUSDT:agg:4158490761\",\"from\":1796736515356,\"totals\":{\"volume\":\"222.30455\",\"quoteVolume\":\"10547286.7647793\",\"delta\":\"-15.55927\",\"quoteDelta\":\"-739124.1563253\",\"trades\":10055}},\"first\":null,\"last\":null,\"error\":null}}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_RESPONSE {\"status\":200,\"detail\":\"candles\",\"wireVersion\":\"6\",\"market\":\"spot\",\"rowPrice\":\"0.01\",\"elapsedMs\":34083,\"bytes\":1422,\"requestWindow\":{\"spec\":\"{\\\"version\\\":1,\\\"kind\\\":\\\"trend-reversal\\\",\\\"continuation\\\":\\\"400\\\",\\\"reversal\\\":\\\"250\\\",\\\"distanceUnit\\\":\\\"ticks\\\"}\",\"from\":\"1796736175348\",\"to\":\"1796737103868\",\"originId\":null,\"beforeFirstExecution\":null},\"frame\":null}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    },
+                    {
+                      "text": "LARGE_TREV_REQUEST_FAILED {\"url\":\"/market-data/v2/history/aggregation\",\"error\":\"net::ERR_ABORTED\"}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T13:37:29.772Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "47ec82ca331cae68eb72-6ae24f323c713ca610e9",
+          "file": "staging-large-trev-cold-start.spec.ts",
+          "line": 21,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T13:37:27.819Z",
+    "duration": 53369.946,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
