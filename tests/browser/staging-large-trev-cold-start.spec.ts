@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {selectChartInterval} from './interval-actions';
 import {nativeInstance} from '../../src/indicators/model';
 import {stagingClientEvidence} from './staging-evidence';
+import {stagingAggregationCacheModeBlockReason} from '../staging-aggregation-cache-mode';
 
 const TREV_PRESETS={
  '21-14':{label:'TR 21–14',spec:{version:1,kind:'trend-reversal',continuation:'21',reversal:'14',distanceUnit:'ticks'}},
@@ -42,11 +43,11 @@ test('TRev preset initializes from genuine staging executions and renders footpr
  };
  await mkdir('artifacts/candle-aggregation-r1',{recursive:true});
  const cachePreflight:any={version:1,targetPresetKey,targetMarket,firstUseRowPrice,before:readCachePreflight(),after:null,
-  limitations:['The read-only inventory checks exact-spec and exact-row-price job descriptors immediately before chart selection; it does not lock against another concurrent staging client.','A matching descriptor is not proof that its canonical records cover the requested viewport; completeness and record counts are reported separately.']};
+  limitations:['The read-only inventory checks exact-spec descriptors across row prices and exact-spec/row-price identity immediately before chart selection; it does not lock against another concurrent staging client.','A matching descriptor is not proof that its canonical records cover the requested viewport; completeness and record counts are reported separately.']};
  await writeFile(cachePreflightPath,JSON.stringify(cachePreflight,null,2));
- const matchingBefore=cachePreflight.before.cache.matchingIdentityJobs.length,cacheStateBefore=summarizeCache(cachePreflight.before.cache.matchingIdentityJobs);
- if(cacheMode==='cold'&&matchingBefore!==0)throw Error(`TRev cache preflight found ${matchingBefore} persisted ${targetPreset.label} descriptors at row price ${firstUseRowPrice}; refusing to call the run descriptor-cold`);
- if(cacheMode==='warm'&&matchingBefore===0)throw Error(`TRev cache preflight found no persisted ${targetPreset.label} descriptor at row price ${firstUseRowPrice}; refusing to call the run descriptor-existing`);
+ const cacheStateBefore=summarizeCache(cachePreflight.before.cache.matchingIdentityJobs);
+ const cacheModeBlockReason=stagingAggregationCacheModeBlockReason(cacheMode,targetPreset.label,String(firstUseRowPrice),cachePreflight.before.cache);
+ if(cacheModeBlockReason)throw Error(cacheModeBlockReason);
  const started=Date.now(),errors:string[]=[],responses:{status:number;detail:string|null;wireVersion:string|null;market:string|null;rowPrice:string|null;elapsedMs:number;bytes:number|null;requestWindow:{spec:string|null;from:string|null;to:string|null;originId:string|null;beforeFirstExecution:string|null};frame?:unknown}[]=[];
  const readRenderDiagnostics=()=>page.evaluate(()=>{
   const p=(window as any).__largeTrevPanel,e=p?.engine,c=e?.chart,r=c?.getVisibleLogicalRange(),layer=c?.dataLayer,stats=e?.footprint?.stats?.()??[],rows=p?.presentationCandles?.()??[];
