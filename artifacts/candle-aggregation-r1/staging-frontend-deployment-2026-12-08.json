@@ -1,0 +1,61 @@
+{
+  "evidence": "Immutable production frontend deployment and HTTP health checks; not deployed-route browser acceptance or backend-worker rollout",
+  "releaseId": "b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+  "frontendSha": "b626a48eb98493aa07094a3da8dd74d1a5744e75",
+  "backendMainSourceSha": "8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+  "build": {
+    "viteMode": "staging",
+    "viteProduction": true,
+    "diagnostics": false,
+    "platform": "linux",
+    "arch": "arm64",
+    "node": "v22.19.0",
+    "assetFiles": 54,
+    "precompressedFiles": 46,
+    "bundleChecksumVerified": true
+  },
+  "deployment": {
+    "url": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+    "container": "iqterminal-web-b626a48eb984-4181",
+    "loopbackPort": 4181,
+    "frontendImageId": "sha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb",
+    "health": "passed",
+    "deployedAt": "2026-12-08T17:38:33+01:00"
+  },
+  "checks": {
+    "pageStatus": 200,
+    "releaseEndpointStatus": 200,
+    "releaseManifestMatches": true,
+    "mainAsset": {
+      "path": "/assets/main-BwAHUYw-.js",
+      "status": 200,
+      "bytes": 2313825
+    },
+    "perpetualApi": {
+      "market": "perpetual",
+      "instrument": "binance:perpetual:BTCUSDT",
+      "collector": "live",
+      "depth": "live"
+    },
+    "historyMaterializer": {
+      "reportedBuild": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+      "headCursor": 48569004,
+      "liveCursor": 48569004,
+      "pinnedCaughtUp": true,
+      "liveLagMs": 0,
+      "paused": false,
+      "error": ""
+    }
+  },
+  "existingRuntimeImages": {
+    "historyApi": "iqterminal-candle-aggregation:144971d",
+    "perpetualCollector": "iqterminal-personal:8a13e9d",
+    "spotCollector": "iqterminal-personal:8a13e9d",
+    "spotFootprintMaterializer": "iqterminal-candle-aggregation:8cda869-36ed021c46d0"
+  },
+  "limitations": [
+    "No aggregation worker was deployed or restarted; backendMainSourceSha is release metadata only",
+    "The deployed immutable route was not visually inspected because the browser access host was unavailable",
+    "HTTP health and one real-source client reconnect do not establish full R1 acceptance"
+  ]
+}

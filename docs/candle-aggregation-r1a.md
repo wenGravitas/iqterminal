@@ -35,6 +35,7 @@ completion of R1A or R1.
 
 ## Measured performance and release acceptance
 
+- [ ] Open the immutable staging release in a browser with genuine TRev data and verify that the duration row renders and persists; the local fixture and HTTP health checks do not establish this.
 - [ ] Measure cold and warm first-visible latency, earlier-page latency,
   preset-switch/reload latency, bytes transferred, retained memory, CPU and
   foreground responsiveness on the Pi and each available staging source. Pin
@@ -65,3 +66,29 @@ errors. See the [fixture receipt](../artifacts/candle-aggregation-r1/totals-dura
 [capture](../artifacts/candle-aggregation-r1/execution-totals-fixture.png).
 This is deterministic fixture evidence, not genuine venue acceptance or a
 performance measurement. The remaining checklist gates stay open.
+
+## Private staging frontend release — 2026-12-08
+
+The immutable diagnostics-off production bundle built from frontend b626a48
+with backend main source pin 8056d99 passed its bundle checksum and deployed
+to the private [staging URL](https://sd-fn-01.tailc14e8b.ts.net:8443/). Its
+release ID is
+b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf.
+The Pi build used ARM64 Node v22.19.0 and produced 54 assets plus 46
+precompressed variants. The deployment record reports a passing health gate
+on loopback port 4181.
+
+Post-deployment checks returned HTTP 200 for the page, release metadata and
+immutable main JavaScript bundle. The manifest matched both source SHAs.
+Proxied Binance perpetual health reported a live collector and depth feed;
+history health reported the pinned materializer caught up, zero live lag and
+no error. See the [deployment receipt](../artifacts/candle-aggregation-r1/staging-frontend-deployment-2026-12-08.json).
+
+This frontend rollout did not change or restart aggregation workers. The
+running API and Spot materializer remained on their existing images; 8056d99
+is the release's backend source pin, not proof that this worker candidate was
+deployed. The browser access host was unavailable, so the immutable route was
+not visually inspected. The separate staging Playwright reconnect check
+through the current dev Vite client is recorded in the parent [R1 evidence](candle-aggregation-r1.md).
+These checks establish deployment and bounded readiness only; they do not
+close the remaining R1 venue, coverage, server-restart or performance gates.

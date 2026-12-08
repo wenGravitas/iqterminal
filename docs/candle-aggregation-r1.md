@@ -81,7 +81,7 @@ This is deterministic reducer evidence only. No Exocharts reference-stream compa
 - Complete selector integration with the TRev worker path. Compatible custom time selection and its workspace/template persistence are integrated.
 - Bridge execution IDs and logical ordinals into the renderer while retaining real opening/closing times for crosshair, drawings, synchronization and session semantics. Disable time countdown for TRev.
 - Complete the required trade/time/session indicator adapters. All installed native definitions are classified and incomplete combinations are blocked explicitly; this is not full TRev indicator support.
-- Perform realistic replay integration tests, browser tests, cold/warm/pagination/switching/latency/transfer/memory benchmarks across available Binance, Hyperliquid and Lighter sources, staging deployment and resource-constrained-client acceptance.
+- Complete realistic replay integration tests, browser checks and cold/warm/pagination/switching/latency/transfer/memory measurements across available Binance, Hyperliquid and Lighter sources, plus resource-constrained-client acceptance. A production frontend is deployed to staging; that deployment alone does not satisfy these acceptance gates.
 
 No incomplete combination is silently enabled. There are no benchmark or production-readiness claims for the requested R1 at this stage.
 
@@ -2355,3 +2355,26 @@ commands, with no browser page errors. Evidence: [receipt](../artifacts/candle-a
 This does not provide genuine venue, reconnect, coverage-completeness or
 performance acceptance. The other R1 implementation and acceptance gates
 remain open.
+
+## Binance perpetual TRev reconnect replay on current dev — 2026-12-08 UTC
+
+The ARM64 Playwright client used the current dev source at b626a48 through the
+local staging Vite client on 127.0.0.1:5173, with fixture mode disabled and
+genuine Binance perpetual staging data. For TR 12–8, native readiness took
+6.558 s, TRev first data took 12.340 s, and a later source execution advanced
+13.912 s after selection. All seven observed wire-v6 aggregation responses
+returned HTTP 200, with no page errors.
+
+After 1.016 s offline, the client recovered live data in 11.067 s and advanced
+its execution cursor. All 500 sampled closed candles and 250 Footprint bars
+retained identical fingerprints: zero changed or missing. The execution
+catalogue gap count fell from two to one, so an explicit gap remained. The
+sampled Footprints had no canonical ordinals or cumulative CVD metadata.
+Evidence: [browser receipt](../artifacts/candle-aggregation-r1/staging-certified-reconnect-500-browser.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-certified-reconnect-500-footprint.png).
+
+This is one client reconnect on the staging source, served by the development
+Vite client rather than the immutable production frontend. It does not prove
+server restart durability, complete historical/live coverage, independent raw
+execution reconciliation, TRev acceptance on another venue, or the requested
+performance matrix. R1 remains incomplete.
