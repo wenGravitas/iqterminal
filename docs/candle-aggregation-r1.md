@@ -13,10 +13,10 @@ development-client evidence are bounded below. This does not establish an
 immutable frontend release or full R1 acceptance.
 
 Outstanding work includes fast first-ever initialization for the larger TRev
-presets, additional venue execution sources, full historical/live and
-cross-reconnect replay acceptance, server-restart durability for page caches and
-the requested cross-venue performance matrix. Later sections
-record incremental evidence chronologically: older
+presets, additional venue execution sources, full historical/live replay and
+cross-reconnect equivalence beyond the bounded 50-bar client check, server-restart
+durability for page caches and the requested cross-venue performance matrix.
+Later sections record incremental evidence chronologically: older
 statements about missing deployment, transport or pagination describe their
 original increment and are superseded by the deployed sections at the end.
 
@@ -2083,4 +2083,30 @@ incomplete mutable staging descriptor and exercises the programmatic-range
 Footprint refresh. It does not establish cold first-use, complete source
 coverage, server-restart durability, full historical/live or cross-reconnect
 equivalence, TRev on another venue, or the requested cross-venue performance
+matrix. R1 remains incomplete.
+
+## Binance perpetual TRev client reconnect replay — 2026-12-08 UTC
+
+The ARM64 browser ran against the `dev` worktree at `9736b6d` through the local
+staging client. The Vite process still advertised startup build marker
+`235329e`; this was a hot-loaded development-client check, not an immutable
+frontend release. The browser used genuine Binance perpetual executions
+(`fixture: false`) and `TR 12–8`. The browser gate in
+`tests/browser/staging-certified-aggregation.spec.ts` passed. All eight
+observed aggregation responses returned HTTP 200 on wire v6, with no page
+errors. Native readiness took 6.089 s, TRev data arrived in 7.350 s, and the
+source advanced 9.157 s after selection.
+
+The browser was offline for 1.013 s. After it came back online, live recovery
+took 1.022 s and the execution cursor advanced. All 50 sampled closed TRev
+candles and all 50 sampled closed Footprints matched their prior fingerprints;
+none were missing or changed. The run reported no canonical ordinals or CVD
+prefixes for those sampled Footprints, and the range catalogue retained one gap.
+See the [reconnect receipt](../artifacts/candle-aggregation-r1/staging-certified-reconnect-browser.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-certified-reconnect-footprint.png).
+
+This verifies recent closed-bar continuity across one client network reconnect
+while the staging source stayed live. It does not establish source-collector or
+server reconnect recovery, gap-free historical/live equivalence, independent
+raw reconciliation, full-range coverage, or the cross-venue performance
 matrix. R1 remains incomplete.
