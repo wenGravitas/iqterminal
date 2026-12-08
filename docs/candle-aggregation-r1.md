@@ -5,16 +5,17 @@ persistence, native-compatible custom time composition, execution-backed candles
 and footprints, stable event renderer domain, drawings, Totals, Trade Size,
 Daily VWAP, Open Interest, Multi-Venue CVD, Net Longs & Shorts, Market Conditions,
 Order-book Heatmap and Order Walls custom-time adapters, and ordinal segment
-pagination are implemented. The latest read-only staging check reports the
-perpetual aggregation worker at `f199736` and history API at `144971d`. Actual
-Binance BTC perpetual execution and local ARM64 development-client evidence is
-bounded below. This does not establish an immutable frontend release or full R1
-acceptance.
+pagination are implemented. The read-only perpetual staging check reports
+the aggregation worker at `f199736` and history API at `144971d`; the Spot
+aggregation check reports worker `iqterminal-candle-aggregation:8cda869-36ed021c46d0`.
+Actual Binance BTC perpetual and Spot execution evidence and local ARM64
+development-client evidence are bounded below. This does not establish an
+immutable frontend release or full R1 acceptance.
 
 Outstanding work includes fast first-ever initialization for the larger TRev
-presets, additional venue execution sources, cross-reconnect historical/live
-replay acceptance, durable historical paging/reload acceptance and the requested
-cross-venue performance matrix. Later sections
+presets, additional venue execution sources, full historical/live and
+cross-reconnect replay acceptance, server-restart durability for page caches and
+the requested cross-venue performance matrix. Later sections
 record incremental evidence chronologically: older
 statements about missing deployment, transport or pagination describe their
 original increment and are superseded by the deployed sections at the end.
@@ -2047,3 +2048,39 @@ against an incomplete mutable staging descriptor. It does not establish cold
 server-cache behavior, complete coverage, server-restart durability,
 cross-reconnect or full historical/live equivalence, another venue, or the
 cross-venue performance matrix. R1 remains incomplete.
+
+## Binance Spot warm TRev range render and reload replay — 2026-12-08 UTC
+
+The ARM64 `dev` client at `328e1f5` served this checkout on
+`http://127.0.0.1:5173`; the staging Spot worker was
+`iqterminal-candle-aggregation:8cda869-36ed021c46d0`. A read-only, exact-spec
+and row-price preflight found one `TR 400–250` / `0.01` descriptor with
+1,066,000 canonical execution records before selection. It remained incomplete;
+the descriptor held 1,212,000 records at the end. The browser used genuine
+Binance Spot executions (`fixture: false`). All 80 observed aggregation
+responses returned HTTP 200 and the browser reported no page errors.
+
+First TRev data arrived in 5.894 s, the later live update in 18.372 s,
+Footprint became ready in 2.502 s, and an earlier-history request returned 500
+closed candles in 3.624 s. The selected earlier viewport displayed eight
+candles, eight populated Footprint bars and eight Footprint statistics. After
+workspace reload, the preset and Footprint mode were restored, five recent
+closed candles matched exactly, and requesting the earlier boundary again
+returned 500 closed candles with 267 exact matches against the prior page. The
+reloaded earlier viewport also displayed eight candles, eight populated bars
+and eight statistics. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-post-range-fix-2026-12-08.json),
+[cache preflight](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-post-range-fix-2026-12-08-cache-preflight.json),
+[earlier-page capture](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-post-range-fix-2026-12-08-earlier-page-footprint.png)
+and [reloaded-page capture](../artifacts/candle-aggregation-r1/staging-binance-spot-trev-400-250-post-range-fix-2026-12-08-reloaded-earlier-page-footprint.png).
+
+`tests/browser/staging-large-trev-cold-start.spec.ts` passed this warm-path
+run. `pnpm exec vitest run tests/native-footprint-chart.test.ts` passed all six
+tests, and `pnpm build` passed typecheck and production bundling. The build
+emitted dynamic-import and large-chunk warnings.
+
+This verifies a warm Spot page/render/workspace-reload path against an
+incomplete mutable staging descriptor and exercises the programmatic-range
+Footprint refresh. It does not establish cold first-use, complete source
+coverage, server-restart durability, full historical/live or cross-reconnect
+equivalence, TRev on another venue, or the requested cross-venue performance
+matrix. R1 remains incomplete.
