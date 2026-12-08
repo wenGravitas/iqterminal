@@ -9,8 +9,10 @@ pagination are implemented. The read-only perpetual staging check reports
 the aggregation worker at `f199736` and history API at `144971d`; the Spot
 aggregation check reports worker `iqterminal-candle-aggregation:8cda869-36ed021c46d0`.
 Actual Binance BTC perpetual and Spot execution evidence and local ARM64
-development-client evidence are bounded below. This does not establish an
-immutable frontend release or full R1 acceptance.
+development-client evidence are bounded below. A recent Spot earlier-page
+replay also matches across workspace reload and was independently reconciled
+against public aggregate trades. This does not establish an immutable frontend
+release or full R1 acceptance.
 
 Outstanding work includes fast first-ever initialization for the larger TRev
 presets; the warm Spot first-visible result below does not establish cold
@@ -2261,3 +2263,44 @@ the returned 50 closed bars only; it does not reconcile the separate 209-candle
 earlier-page replay, full Spot history, other TRev presets or venues, or
 platform performance. Cross-reconnect, server-restart durability and the
 cross-venue performance matrix remain open. R1 remains incomplete.
+
+## Binance Spot TRev earlier-page reload and independent reconciliation — 2026-12-08 UTC
+
+The ARM64 browser used the `dev` checkout at source revision `0835326` through
+`http://127.0.0.1:5173` with the staging Binance Spot worker
+`iqterminal-candle-aggregation:8cda869-36ed021c46d0`. The run selected
+`TR 250–150`, TRev row price `0.01`, and Footprint row size `1`; genuine Spot
+executions were used (`fixture: false`). The exact descriptor was already
+present with 142,000 canonical records and remained incomplete before, during,
+and after the run. All 68 observed aggregation responses returned HTTP 200 on
+wire v6, with no browser page errors.
+
+First TRev data arrived in 2.370 s, a later live update in 14.963 s, and
+Footprint became ready in 2.633 s. The earlier candle request returned 500
+closed bars in 2.221 s. The earlier viewport rendered eight candles, eight
+populated Footprints, and eight statistics; a later viewport rendered 12
+candles. After workspace reload, the TRev selection and Footprint mode were
+restored, five recent closed candles matched exactly, and the same 500-bar
+earlier page replayed with an identical SHA-256. Its reloaded viewport again
+rendered eight candles, Footprints, and statistics. The browser gate waits for
+both history readiness and the matching prior candle identities before it
+compares the replay. See the [browser receipt](../artifacts/candle-aggregation-r1/r1-recheck-replay-sync-spot-250-150-2026-12-08.json),
+[Playwright report](../artifacts/candle-aggregation-r1/r1-recheck-replay-sync-spot-250-150-playwright.json),
+[cache preflight](../artifacts/candle-aggregation-r1/r1-recheck-replay-sync-spot-250-150-2026-12-08-cache-preflight.json),
+[earlier-page capture](../artifacts/candle-aggregation-r1/r1-recheck-replay-sync-spot-250-150-2026-12-08-earlier-page-footprint.png),
+[reloaded-page capture](../artifacts/candle-aggregation-r1/r1-recheck-replay-sync-spot-250-150-2026-12-08-reloaded-earlier-page-footprint.png),
+and [final viewport capture](../artifacts/candle-aggregation-r1/r1-recheck-replay-sync-spot-250-150-2026-12-08-footprint.png).
+
+The exact earlier page from this browser receipt was independently requested
+from staging and reconciled to Binance Spot public aggregate trades. Its 7,538
+aggregate IDs were contiguous from `4158472372` through `4158479909`. Exact
+checks passed for OHLC, base and quote volume, buy/sell delta extrema, price-row
+quantities and notionals, and first/last execution times. The page response was
+826,448 bytes. See the [independent reconciliation receipt](../artifacts/candle-aggregation-r1/staging-independent-spot-trev-500-replay-sync-2026-12-08.json).
+
+This validates a warm, bounded Spot earlier-page reload replay and raw-source
+reconciliation for one preset and one incomplete staging descriptor. It does
+not establish cold first-use, complete source coverage, server-restart
+durability, full historical/live or cross-reconnect equivalence, another
+venue, an immutable frontend release, or the cross-venue performance matrix.
+R1 remains incomplete.

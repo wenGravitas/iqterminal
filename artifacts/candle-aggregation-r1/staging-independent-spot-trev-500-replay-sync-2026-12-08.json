@@ -1,0 +1,2563 @@
+{
+  "evidence": "A 500-candle staging TRev earlier page from the recorded browser run was reconciled independently against Binance public aggTrades; this is bounded real-source financial evidence, not full-history or cross-venue acceptance.",
+  "clientSourceRevision": "0835326d1f85250df211001aca8127e78112354a",
+  "verificationScriptSha256": "c290c32948f27d10fbdc03bed6d8cf81670dc54f32b0a80f5e7a2534c77d86fb",
+  "platform": "arm64",
+  "sourceReceipt": "artifacts/candle-aggregation-r1/r1-recheck-replay-sync-spot-250-150-2026-12-08.json",
+  "browserPageReplay": {
+    "loadedClosedCandles": 500,
+    "sha256": "4503f6de8e73f3005baeb2e9e5262864e78d364a8ca140edb863ce5ec8ae17e9",
+    "firstKey": 4158472372,
+    "lastKey": 4158479890
+  },
+  "stagingWireVersion": 6,
+  "source": "binance:spot:BTCUSDT",
+  "aggregation": {
+    "version": 1,
+    "kind": "trend-reversal",
+    "continuation": "250",
+    "reversal": "150",
+    "distanceUnit": "ticks"
+  },
+  "rowPrice": "1",
+  "stagingFrameState": "ready",
+  "stagingCoverage": {
+    "from": 1796090654494,
+    "to": 1796736599176,
+    "complete": false,
+    "stateAnchor": 1796090654494,
+    "sourceThrough": 1796736653068,
+    "observedThrough": 1796736616145,
+    "discardedOriginBars": 938,
+    "firstRetainedOriginOrdinal": 938
+  },
+  "stagingProgress": {
+    "records": 33308,
+    "pages": 150,
+    "cursor": 4158492058,
+    "watermark": 4158492629,
+    "originOrdinal": 2138
+  },
+  "window": {
+    "fromMs": 1796735229823,
+    "toMs": 1796735649764,
+    "bars": 500
+  },
+  "exchangeExecutionRange": {
+    "first": 4158472372,
+    "last": 4158479909,
+    "records": 7538
+  },
+  "stagingResponseBytes": 826448,
+  "checks": [
+    "contiguous exchange aggregate IDs",
+    "OHLC",
+    "base and quote volume",
+    "buy/sell delta and ordered extrema",
+    "price-row quantities and observed notionals",
+    "first and last execution times"
+  ],
+  "checked": [
+    {
+      "firstExecution": 4158472372,
+      "lastExecution": 4158472389,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158472390,
+      "lastExecution": 4158472391,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158472392,
+      "lastExecution": 4158472397,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158472398,
+      "lastExecution": 4158472404,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158472405,
+      "lastExecution": 4158472415,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158472416,
+      "lastExecution": 4158472426,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158472427,
+      "lastExecution": 4158472433,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158472434,
+      "lastExecution": 4158472441,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158472442,
+      "lastExecution": 4158472447,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158472448,
+      "lastExecution": 4158472460,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158472461,
+      "lastExecution": 4158472473,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158472474,
+      "lastExecution": 4158472497,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158472498,
+      "lastExecution": 4158472508,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158472509,
+      "lastExecution": 4158472519,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158472520,
+      "lastExecution": 4158472530,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158472531,
+      "lastExecution": 4158472538,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158472539,
+      "lastExecution": 4158472543,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158472544,
+      "lastExecution": 4158472558,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158472559,
+      "lastExecution": 4158472579,
+      "aggregateExecutions": 21
+    },
+    {
+      "firstExecution": 4158472580,
+      "lastExecution": 4158472589,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158472590,
+      "lastExecution": 4158472610,
+      "aggregateExecutions": 21
+    },
+    {
+      "firstExecution": 4158472611,
+      "lastExecution": 4158472617,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158472618,
+      "lastExecution": 4158472626,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158472627,
+      "lastExecution": 4158472630,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158472631,
+      "lastExecution": 4158472638,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158472639,
+      "lastExecution": 4158472644,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158472645,
+      "lastExecution": 4158472654,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158472655,
+      "lastExecution": 4158472662,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158472663,
+      "lastExecution": 4158472685,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158472686,
+      "lastExecution": 4158472697,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158472698,
+      "lastExecution": 4158472708,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158472709,
+      "lastExecution": 4158472725,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158472726,
+      "lastExecution": 4158472733,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158472734,
+      "lastExecution": 4158472742,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158472743,
+      "lastExecution": 4158472755,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158472756,
+      "lastExecution": 4158472761,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158472762,
+      "lastExecution": 4158472769,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158472770,
+      "lastExecution": 4158472778,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158472779,
+      "lastExecution": 4158472787,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158472788,
+      "lastExecution": 4158472799,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158472800,
+      "lastExecution": 4158472811,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158472812,
+      "lastExecution": 4158472837,
+      "aggregateExecutions": 26
+    },
+    {
+      "firstExecution": 4158472838,
+      "lastExecution": 4158472853,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158472854,
+      "lastExecution": 4158472865,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158472866,
+      "lastExecution": 4158472879,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158472880,
+      "lastExecution": 4158472886,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158472887,
+      "lastExecution": 4158472894,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158472895,
+      "lastExecution": 4158472901,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158472902,
+      "lastExecution": 4158472922,
+      "aggregateExecutions": 21
+    },
+    {
+      "firstExecution": 4158472923,
+      "lastExecution": 4158472965,
+      "aggregateExecutions": 43
+    },
+    {
+      "firstExecution": 4158472966,
+      "lastExecution": 4158472982,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158472983,
+      "lastExecution": 4158473000,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158473001,
+      "lastExecution": 4158473026,
+      "aggregateExecutions": 26
+    },
+    {
+      "firstExecution": 4158473027,
+      "lastExecution": 4158473031,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158473032,
+      "lastExecution": 4158473071,
+      "aggregateExecutions": 40
+    },
+    {
+      "firstExecution": 4158473072,
+      "lastExecution": 4158473081,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158473082,
+      "lastExecution": 4158473091,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158473092,
+      "lastExecution": 4158473116,
+      "aggregateExecutions": 25
+    },
+    {
+      "firstExecution": 4158473117,
+      "lastExecution": 4158473129,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158473130,
+      "lastExecution": 4158473147,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158473148,
+      "lastExecution": 4158473159,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158473160,
+      "lastExecution": 4158473167,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158473168,
+      "lastExecution": 4158473181,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158473182,
+      "lastExecution": 4158473193,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158473194,
+      "lastExecution": 4158473203,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158473204,
+      "lastExecution": 4158473218,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158473219,
+      "lastExecution": 4158473232,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158473233,
+      "lastExecution": 4158473249,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158473250,
+      "lastExecution": 4158473261,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158473262,
+      "lastExecution": 4158473273,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158473274,
+      "lastExecution": 4158473321,
+      "aggregateExecutions": 48
+    },
+    {
+      "firstExecution": 4158473322,
+      "lastExecution": 4158473338,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158473339,
+      "lastExecution": 4158473358,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158473359,
+      "lastExecution": 4158473367,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158473368,
+      "lastExecution": 4158473409,
+      "aggregateExecutions": 42
+    },
+    {
+      "firstExecution": 4158473410,
+      "lastExecution": 4158473419,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158473420,
+      "lastExecution": 4158473457,
+      "aggregateExecutions": 38
+    },
+    {
+      "firstExecution": 4158473458,
+      "lastExecution": 4158473463,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158473464,
+      "lastExecution": 4158473501,
+      "aggregateExecutions": 38
+    },
+    {
+      "firstExecution": 4158473502,
+      "lastExecution": 4158473519,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158473520,
+      "lastExecution": 4158473543,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158473544,
+      "lastExecution": 4158473557,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158473558,
+      "lastExecution": 4158473568,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158473569,
+      "lastExecution": 4158473607,
+      "aggregateExecutions": 39
+    },
+    {
+      "firstExecution": 4158473608,
+      "lastExecution": 4158473616,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158473617,
+      "lastExecution": 4158473622,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158473623,
+      "lastExecution": 4158473636,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158473637,
+      "lastExecution": 4158473652,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158473653,
+      "lastExecution": 4158473661,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158473662,
+      "lastExecution": 4158473671,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158473672,
+      "lastExecution": 4158473676,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158473677,
+      "lastExecution": 4158473695,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158473696,
+      "lastExecution": 4158473714,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158473715,
+      "lastExecution": 4158473737,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158473738,
+      "lastExecution": 4158473743,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158473744,
+      "lastExecution": 4158473773,
+      "aggregateExecutions": 30
+    },
+    {
+      "firstExecution": 4158473774,
+      "lastExecution": 4158473811,
+      "aggregateExecutions": 38
+    },
+    {
+      "firstExecution": 4158473812,
+      "lastExecution": 4158473827,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158473828,
+      "lastExecution": 4158473859,
+      "aggregateExecutions": 32
+    },
+    {
+      "firstExecution": 4158473860,
+      "lastExecution": 4158473871,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158473872,
+      "lastExecution": 4158473887,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158473888,
+      "lastExecution": 4158473900,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158473901,
+      "lastExecution": 4158473911,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158473912,
+      "lastExecution": 4158473917,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158473918,
+      "lastExecution": 4158473930,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158473931,
+      "lastExecution": 4158473940,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158473941,
+      "lastExecution": 4158473958,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158473959,
+      "lastExecution": 4158473973,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158473974,
+      "lastExecution": 4158473991,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158473992,
+      "lastExecution": 4158474012,
+      "aggregateExecutions": 21
+    },
+    {
+      "firstExecution": 4158474013,
+      "lastExecution": 4158474025,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158474026,
+      "lastExecution": 4158474027,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474028,
+      "lastExecution": 4158474029,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474030,
+      "lastExecution": 4158474035,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158474036,
+      "lastExecution": 4158474051,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158474052,
+      "lastExecution": 4158474065,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158474066,
+      "lastExecution": 4158474075,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158474076,
+      "lastExecution": 4158474083,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158474084,
+      "lastExecution": 4158474088,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158474089,
+      "lastExecution": 4158474090,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474091,
+      "lastExecution": 4158474092,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474093,
+      "lastExecution": 4158474094,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474095,
+      "lastExecution": 4158474107,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158474108,
+      "lastExecution": 4158474114,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158474115,
+      "lastExecution": 4158474116,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474117,
+      "lastExecution": 4158474119,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158474120,
+      "lastExecution": 4158474124,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158474125,
+      "lastExecution": 4158474127,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158474128,
+      "lastExecution": 4158474135,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158474136,
+      "lastExecution": 4158474138,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158474139,
+      "lastExecution": 4158474145,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158474146,
+      "lastExecution": 4158474147,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474148,
+      "lastExecution": 4158474151,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158474152,
+      "lastExecution": 4158474156,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158474157,
+      "lastExecution": 4158474158,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474159,
+      "lastExecution": 4158474165,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158474166,
+      "lastExecution": 4158474171,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158474172,
+      "lastExecution": 4158474178,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158474179,
+      "lastExecution": 4158474185,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158474186,
+      "lastExecution": 4158474188,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158474189,
+      "lastExecution": 4158474190,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474191,
+      "lastExecution": 4158474195,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158474196,
+      "lastExecution": 4158474199,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158474200,
+      "lastExecution": 4158474216,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158474217,
+      "lastExecution": 4158474223,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158474224,
+      "lastExecution": 4158474256,
+      "aggregateExecutions": 33
+    },
+    {
+      "firstExecution": 4158474257,
+      "lastExecution": 4158474278,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158474279,
+      "lastExecution": 4158474281,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158474282,
+      "lastExecution": 4158474291,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158474292,
+      "lastExecution": 4158474301,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158474302,
+      "lastExecution": 4158474315,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158474316,
+      "lastExecution": 4158474332,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158474333,
+      "lastExecution": 4158474343,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158474344,
+      "lastExecution": 4158474357,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158474358,
+      "lastExecution": 4158474365,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158474366,
+      "lastExecution": 4158474416,
+      "aggregateExecutions": 51
+    },
+    {
+      "firstExecution": 4158474417,
+      "lastExecution": 4158474440,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158474441,
+      "lastExecution": 4158474451,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158474452,
+      "lastExecution": 4158474460,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158474461,
+      "lastExecution": 4158474483,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158474484,
+      "lastExecution": 4158474500,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158474501,
+      "lastExecution": 4158474569,
+      "aggregateExecutions": 69
+    },
+    {
+      "firstExecution": 4158474570,
+      "lastExecution": 4158474585,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158474586,
+      "lastExecution": 4158474598,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158474599,
+      "lastExecution": 4158474610,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158474611,
+      "lastExecution": 4158474618,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158474619,
+      "lastExecution": 4158474627,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158474628,
+      "lastExecution": 4158474635,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158474636,
+      "lastExecution": 4158474647,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158474648,
+      "lastExecution": 4158474652,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158474653,
+      "lastExecution": 4158474654,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474655,
+      "lastExecution": 4158474656,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474657,
+      "lastExecution": 4158474658,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158474659,
+      "lastExecution": 4158474668,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158474669,
+      "lastExecution": 4158474686,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158474687,
+      "lastExecution": 4158474697,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158474698,
+      "lastExecution": 4158474702,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158474703,
+      "lastExecution": 4158474725,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158474726,
+      "lastExecution": 4158474738,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158474739,
+      "lastExecution": 4158474756,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158474757,
+      "lastExecution": 4158474767,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158474768,
+      "lastExecution": 4158474791,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158474792,
+      "lastExecution": 4158474806,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158474807,
+      "lastExecution": 4158474815,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158474816,
+      "lastExecution": 4158474837,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158474838,
+      "lastExecution": 4158474844,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158474845,
+      "lastExecution": 4158474876,
+      "aggregateExecutions": 32
+    },
+    {
+      "firstExecution": 4158474877,
+      "lastExecution": 4158474900,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158474901,
+      "lastExecution": 4158474925,
+      "aggregateExecutions": 25
+    },
+    {
+      "firstExecution": 4158474926,
+      "lastExecution": 4158474952,
+      "aggregateExecutions": 27
+    },
+    {
+      "firstExecution": 4158474953,
+      "lastExecution": 4158474969,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158474970,
+      "lastExecution": 4158474997,
+      "aggregateExecutions": 28
+    },
+    {
+      "firstExecution": 4158474998,
+      "lastExecution": 4158475038,
+      "aggregateExecutions": 41
+    },
+    {
+      "firstExecution": 4158475039,
+      "lastExecution": 4158475058,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158475059,
+      "lastExecution": 4158475063,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158475064,
+      "lastExecution": 4158475097,
+      "aggregateExecutions": 34
+    },
+    {
+      "firstExecution": 4158475098,
+      "lastExecution": 4158475113,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158475114,
+      "lastExecution": 4158475138,
+      "aggregateExecutions": 25
+    },
+    {
+      "firstExecution": 4158475139,
+      "lastExecution": 4158475169,
+      "aggregateExecutions": 31
+    },
+    {
+      "firstExecution": 4158475170,
+      "lastExecution": 4158475188,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158475189,
+      "lastExecution": 4158475202,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158475203,
+      "lastExecution": 4158475210,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158475211,
+      "lastExecution": 4158475223,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158475224,
+      "lastExecution": 4158475230,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158475231,
+      "lastExecution": 4158475272,
+      "aggregateExecutions": 42
+    },
+    {
+      "firstExecution": 4158475273,
+      "lastExecution": 4158475289,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158475290,
+      "lastExecution": 4158475305,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158475306,
+      "lastExecution": 4158475310,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158475311,
+      "lastExecution": 4158475328,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158475329,
+      "lastExecution": 4158475332,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158475333,
+      "lastExecution": 4158475350,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158475351,
+      "lastExecution": 4158475357,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158475358,
+      "lastExecution": 4158475371,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158475372,
+      "lastExecution": 4158475378,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158475379,
+      "lastExecution": 4158475410,
+      "aggregateExecutions": 32
+    },
+    {
+      "firstExecution": 4158475411,
+      "lastExecution": 4158475420,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158475421,
+      "lastExecution": 4158475427,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158475428,
+      "lastExecution": 4158475443,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158475444,
+      "lastExecution": 4158475448,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158475449,
+      "lastExecution": 4158475478,
+      "aggregateExecutions": 30
+    },
+    {
+      "firstExecution": 4158475479,
+      "lastExecution": 4158475484,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158475485,
+      "lastExecution": 4158475487,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158475488,
+      "lastExecution": 4158475518,
+      "aggregateExecutions": 31
+    },
+    {
+      "firstExecution": 4158475519,
+      "lastExecution": 4158475523,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158475524,
+      "lastExecution": 4158475570,
+      "aggregateExecutions": 47
+    },
+    {
+      "firstExecution": 4158475571,
+      "lastExecution": 4158475577,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158475578,
+      "lastExecution": 4158475581,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158475582,
+      "lastExecution": 4158475599,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158475600,
+      "lastExecution": 4158475611,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158475612,
+      "lastExecution": 4158475621,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158475622,
+      "lastExecution": 4158475645,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158475646,
+      "lastExecution": 4158475660,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158475661,
+      "lastExecution": 4158475681,
+      "aggregateExecutions": 21
+    },
+    {
+      "firstExecution": 4158475682,
+      "lastExecution": 4158475695,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158475696,
+      "lastExecution": 4158475703,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158475704,
+      "lastExecution": 4158475743,
+      "aggregateExecutions": 40
+    },
+    {
+      "firstExecution": 4158475744,
+      "lastExecution": 4158475757,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158475758,
+      "lastExecution": 4158475765,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158475766,
+      "lastExecution": 4158475775,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158475776,
+      "lastExecution": 4158475795,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158475796,
+      "lastExecution": 4158475802,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158475803,
+      "lastExecution": 4158475811,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158475812,
+      "lastExecution": 4158475820,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158475821,
+      "lastExecution": 4158475845,
+      "aggregateExecutions": 25
+    },
+    {
+      "firstExecution": 4158475846,
+      "lastExecution": 4158475869,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158475870,
+      "lastExecution": 4158475888,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158475889,
+      "lastExecution": 4158475908,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158475909,
+      "lastExecution": 4158475927,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158475928,
+      "lastExecution": 4158475939,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158475940,
+      "lastExecution": 4158475948,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158475949,
+      "lastExecution": 4158475958,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158475959,
+      "lastExecution": 4158475961,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158475962,
+      "lastExecution": 4158475965,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158475966,
+      "lastExecution": 4158475978,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158475979,
+      "lastExecution": 4158475983,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158475984,
+      "lastExecution": 4158475990,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158475991,
+      "lastExecution": 4158475994,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158475995,
+      "lastExecution": 4158475998,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158475999,
+      "lastExecution": 4158476000,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158476001,
+      "lastExecution": 4158476004,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158476005,
+      "lastExecution": 4158476016,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158476017,
+      "lastExecution": 4158476028,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158476029,
+      "lastExecution": 4158476056,
+      "aggregateExecutions": 28
+    },
+    {
+      "firstExecution": 4158476057,
+      "lastExecution": 4158476073,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158476074,
+      "lastExecution": 4158476088,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158476089,
+      "lastExecution": 4158476102,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158476103,
+      "lastExecution": 4158476113,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158476114,
+      "lastExecution": 4158476117,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158476118,
+      "lastExecution": 4158476122,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158476123,
+      "lastExecution": 4158476169,
+      "aggregateExecutions": 47
+    },
+    {
+      "firstExecution": 4158476170,
+      "lastExecution": 4158476195,
+      "aggregateExecutions": 26
+    },
+    {
+      "firstExecution": 4158476196,
+      "lastExecution": 4158476243,
+      "aggregateExecutions": 48
+    },
+    {
+      "firstExecution": 4158476244,
+      "lastExecution": 4158476257,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158476258,
+      "lastExecution": 4158476277,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158476278,
+      "lastExecution": 4158476298,
+      "aggregateExecutions": 21
+    },
+    {
+      "firstExecution": 4158476299,
+      "lastExecution": 4158476310,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158476311,
+      "lastExecution": 4158476319,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158476320,
+      "lastExecution": 4158476330,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158476331,
+      "lastExecution": 4158476340,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158476341,
+      "lastExecution": 4158476358,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158476359,
+      "lastExecution": 4158476374,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158476375,
+      "lastExecution": 4158476391,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158476392,
+      "lastExecution": 4158476415,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158476416,
+      "lastExecution": 4158476418,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158476419,
+      "lastExecution": 4158476426,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158476427,
+      "lastExecution": 4158476457,
+      "aggregateExecutions": 31
+    },
+    {
+      "firstExecution": 4158476458,
+      "lastExecution": 4158476462,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158476463,
+      "lastExecution": 4158476482,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158476483,
+      "lastExecution": 4158476496,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158476497,
+      "lastExecution": 4158476509,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158476510,
+      "lastExecution": 4158476529,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158476530,
+      "lastExecution": 4158476541,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158476542,
+      "lastExecution": 4158476547,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158476548,
+      "lastExecution": 4158476586,
+      "aggregateExecutions": 39
+    },
+    {
+      "firstExecution": 4158476587,
+      "lastExecution": 4158476601,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158476602,
+      "lastExecution": 4158476621,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158476622,
+      "lastExecution": 4158476636,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158476637,
+      "lastExecution": 4158476653,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158476654,
+      "lastExecution": 4158476659,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158476660,
+      "lastExecution": 4158476677,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158476678,
+      "lastExecution": 4158476691,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158476692,
+      "lastExecution": 4158476715,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158476716,
+      "lastExecution": 4158476732,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158476733,
+      "lastExecution": 4158476782,
+      "aggregateExecutions": 50
+    },
+    {
+      "firstExecution": 4158476783,
+      "lastExecution": 4158476793,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158476794,
+      "lastExecution": 4158476798,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158476799,
+      "lastExecution": 4158476825,
+      "aggregateExecutions": 27
+    },
+    {
+      "firstExecution": 4158476826,
+      "lastExecution": 4158476852,
+      "aggregateExecutions": 27
+    },
+    {
+      "firstExecution": 4158476853,
+      "lastExecution": 4158476866,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158476867,
+      "lastExecution": 4158476888,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158476889,
+      "lastExecution": 4158476902,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158476903,
+      "lastExecution": 4158476916,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158476917,
+      "lastExecution": 4158476935,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158476936,
+      "lastExecution": 4158476958,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158476959,
+      "lastExecution": 4158476974,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158476975,
+      "lastExecution": 4158476988,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158476989,
+      "lastExecution": 4158476996,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158476997,
+      "lastExecution": 4158477007,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158477008,
+      "lastExecution": 4158477040,
+      "aggregateExecutions": 33
+    },
+    {
+      "firstExecution": 4158477041,
+      "lastExecution": 4158477054,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158477055,
+      "lastExecution": 4158477069,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158477070,
+      "lastExecution": 4158477091,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158477092,
+      "lastExecution": 4158477105,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158477106,
+      "lastExecution": 4158477108,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158477109,
+      "lastExecution": 4158477118,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158477119,
+      "lastExecution": 4158477137,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158477138,
+      "lastExecution": 4158477140,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158477141,
+      "lastExecution": 4158477156,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158477157,
+      "lastExecution": 4158477176,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158477177,
+      "lastExecution": 4158477186,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158477187,
+      "lastExecution": 4158477203,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158477204,
+      "lastExecution": 4158477225,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158477226,
+      "lastExecution": 4158477228,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158477229,
+      "lastExecution": 4158477236,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158477237,
+      "lastExecution": 4158477255,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158477256,
+      "lastExecution": 4158477257,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158477258,
+      "lastExecution": 4158477268,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158477269,
+      "lastExecution": 4158477290,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158477291,
+      "lastExecution": 4158477308,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158477309,
+      "lastExecution": 4158477331,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158477332,
+      "lastExecution": 4158477337,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158477338,
+      "lastExecution": 4158477345,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158477346,
+      "lastExecution": 4158477359,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158477360,
+      "lastExecution": 4158477368,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158477369,
+      "lastExecution": 4158477407,
+      "aggregateExecutions": 39
+    },
+    {
+      "firstExecution": 4158477408,
+      "lastExecution": 4158477426,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158477427,
+      "lastExecution": 4158477441,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158477442,
+      "lastExecution": 4158477457,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158477458,
+      "lastExecution": 4158477474,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158477475,
+      "lastExecution": 4158477486,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158477487,
+      "lastExecution": 4158477503,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158477504,
+      "lastExecution": 4158477514,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158477515,
+      "lastExecution": 4158477532,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158477533,
+      "lastExecution": 4158477584,
+      "aggregateExecutions": 52
+    },
+    {
+      "firstExecution": 4158477585,
+      "lastExecution": 4158477599,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158477600,
+      "lastExecution": 4158477649,
+      "aggregateExecutions": 50
+    },
+    {
+      "firstExecution": 4158477650,
+      "lastExecution": 4158477661,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158477662,
+      "lastExecution": 4158477678,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158477679,
+      "lastExecution": 4158477701,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158477702,
+      "lastExecution": 4158477721,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158477722,
+      "lastExecution": 4158477733,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158477734,
+      "lastExecution": 4158477747,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158477748,
+      "lastExecution": 4158477770,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158477771,
+      "lastExecution": 4158477786,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158477787,
+      "lastExecution": 4158477804,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158477805,
+      "lastExecution": 4158477843,
+      "aggregateExecutions": 39
+    },
+    {
+      "firstExecution": 4158477844,
+      "lastExecution": 4158477854,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158477855,
+      "lastExecution": 4158477876,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158477877,
+      "lastExecution": 4158477894,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158477895,
+      "lastExecution": 4158477911,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158477912,
+      "lastExecution": 4158477921,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158477922,
+      "lastExecution": 4158477932,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158477933,
+      "lastExecution": 4158477949,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158477950,
+      "lastExecution": 4158477955,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158477956,
+      "lastExecution": 4158477961,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158477962,
+      "lastExecution": 4158477979,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158477980,
+      "lastExecution": 4158477982,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158477983,
+      "lastExecution": 4158478008,
+      "aggregateExecutions": 26
+    },
+    {
+      "firstExecution": 4158478009,
+      "lastExecution": 4158478024,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158478025,
+      "lastExecution": 4158478040,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158478041,
+      "lastExecution": 4158478056,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158478057,
+      "lastExecution": 4158478082,
+      "aggregateExecutions": 26
+    },
+    {
+      "firstExecution": 4158478083,
+      "lastExecution": 4158478090,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158478091,
+      "lastExecution": 4158478119,
+      "aggregateExecutions": 29
+    },
+    {
+      "firstExecution": 4158478120,
+      "lastExecution": 4158478131,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478132,
+      "lastExecution": 4158478166,
+      "aggregateExecutions": 35
+    },
+    {
+      "firstExecution": 4158478167,
+      "lastExecution": 4158478171,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158478172,
+      "lastExecution": 4158478190,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158478191,
+      "lastExecution": 4158478212,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158478213,
+      "lastExecution": 4158478236,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158478237,
+      "lastExecution": 4158478248,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478249,
+      "lastExecution": 4158478255,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158478256,
+      "lastExecution": 4158478269,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158478270,
+      "lastExecution": 4158478285,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158478286,
+      "lastExecution": 4158478309,
+      "aggregateExecutions": 24
+    },
+    {
+      "firstExecution": 4158478310,
+      "lastExecution": 4158478332,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158478333,
+      "lastExecution": 4158478344,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478345,
+      "lastExecution": 4158478353,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158478354,
+      "lastExecution": 4158478364,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158478365,
+      "lastExecution": 4158478376,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478377,
+      "lastExecution": 4158478389,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158478390,
+      "lastExecution": 4158478421,
+      "aggregateExecutions": 32
+    },
+    {
+      "firstExecution": 4158478422,
+      "lastExecution": 4158478433,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478434,
+      "lastExecution": 4158478445,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478446,
+      "lastExecution": 4158478457,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478458,
+      "lastExecution": 4158478463,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158478464,
+      "lastExecution": 4158478475,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478476,
+      "lastExecution": 4158478500,
+      "aggregateExecutions": 25
+    },
+    {
+      "firstExecution": 4158478501,
+      "lastExecution": 4158478517,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158478518,
+      "lastExecution": 4158478543,
+      "aggregateExecutions": 26
+    },
+    {
+      "firstExecution": 4158478544,
+      "lastExecution": 4158478563,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158478564,
+      "lastExecution": 4158478574,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158478575,
+      "lastExecution": 4158478595,
+      "aggregateExecutions": 21
+    },
+    {
+      "firstExecution": 4158478596,
+      "lastExecution": 4158478599,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158478600,
+      "lastExecution": 4158478611,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158478612,
+      "lastExecution": 4158478630,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158478631,
+      "lastExecution": 4158478649,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158478650,
+      "lastExecution": 4158478672,
+      "aggregateExecutions": 23
+    },
+    {
+      "firstExecution": 4158478673,
+      "lastExecution": 4158478679,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158478680,
+      "lastExecution": 4158478704,
+      "aggregateExecutions": 25
+    },
+    {
+      "firstExecution": 4158478705,
+      "lastExecution": 4158478713,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158478714,
+      "lastExecution": 4158478734,
+      "aggregateExecutions": 21
+    },
+    {
+      "firstExecution": 4158478735,
+      "lastExecution": 4158478754,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158478755,
+      "lastExecution": 4158478798,
+      "aggregateExecutions": 44
+    },
+    {
+      "firstExecution": 4158478799,
+      "lastExecution": 4158478813,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158478814,
+      "lastExecution": 4158478821,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158478822,
+      "lastExecution": 4158478830,
+      "aggregateExecutions": 9
+    },
+    {
+      "firstExecution": 4158478831,
+      "lastExecution": 4158478845,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158478846,
+      "lastExecution": 4158478872,
+      "aggregateExecutions": 27
+    },
+    {
+      "firstExecution": 4158478873,
+      "lastExecution": 4158478904,
+      "aggregateExecutions": 32
+    },
+    {
+      "firstExecution": 4158478905,
+      "lastExecution": 4158478934,
+      "aggregateExecutions": 30
+    },
+    {
+      "firstExecution": 4158478935,
+      "lastExecution": 4158478948,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158478949,
+      "lastExecution": 4158478955,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158478956,
+      "lastExecution": 4158478998,
+      "aggregateExecutions": 43
+    },
+    {
+      "firstExecution": 4158478999,
+      "lastExecution": 4158479018,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158479019,
+      "lastExecution": 4158479036,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158479037,
+      "lastExecution": 4158479052,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158479053,
+      "lastExecution": 4158479063,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158479064,
+      "lastExecution": 4158479069,
+      "aggregateExecutions": 6
+    },
+    {
+      "firstExecution": 4158479070,
+      "lastExecution": 4158479071,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158479072,
+      "lastExecution": 4158479085,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158479086,
+      "lastExecution": 4158479093,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158479094,
+      "lastExecution": 4158479095,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158479096,
+      "lastExecution": 4158479097,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158479098,
+      "lastExecution": 4158479108,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158479109,
+      "lastExecution": 4158479111,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158479112,
+      "lastExecution": 4158479113,
+      "aggregateExecutions": 2
+    },
+    {
+      "firstExecution": 4158479114,
+      "lastExecution": 4158479117,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158479118,
+      "lastExecution": 4158479120,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158479121,
+      "lastExecution": 4158479133,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158479134,
+      "lastExecution": 4158479150,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158479151,
+      "lastExecution": 4158479162,
+      "aggregateExecutions": 12
+    },
+    {
+      "firstExecution": 4158479163,
+      "lastExecution": 4158479194,
+      "aggregateExecutions": 32
+    },
+    {
+      "firstExecution": 4158479195,
+      "lastExecution": 4158479213,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158479214,
+      "lastExecution": 4158479224,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158479225,
+      "lastExecution": 4158479240,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158479241,
+      "lastExecution": 4158479254,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158479255,
+      "lastExecution": 4158479257,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158479258,
+      "lastExecution": 4158479285,
+      "aggregateExecutions": 28
+    },
+    {
+      "firstExecution": 4158479286,
+      "lastExecution": 4158479288,
+      "aggregateExecutions": 3
+    },
+    {
+      "firstExecution": 4158479289,
+      "lastExecution": 4158479316,
+      "aggregateExecutions": 28
+    },
+    {
+      "firstExecution": 4158479317,
+      "lastExecution": 4158479338,
+      "aggregateExecutions": 22
+    },
+    {
+      "firstExecution": 4158479339,
+      "lastExecution": 4158479355,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158479356,
+      "lastExecution": 4158479375,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158479376,
+      "lastExecution": 4158479434,
+      "aggregateExecutions": 59
+    },
+    {
+      "firstExecution": 4158479435,
+      "lastExecution": 4158479449,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158479450,
+      "lastExecution": 4158479456,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158479457,
+      "lastExecution": 4158479463,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158479464,
+      "lastExecution": 4158479481,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158479482,
+      "lastExecution": 4158479489,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158479490,
+      "lastExecution": 4158479504,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158479505,
+      "lastExecution": 4158479508,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158479509,
+      "lastExecution": 4158479512,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158479513,
+      "lastExecution": 4158479542,
+      "aggregateExecutions": 30
+    },
+    {
+      "firstExecution": 4158479543,
+      "lastExecution": 4158479550,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158479551,
+      "lastExecution": 4158479554,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158479555,
+      "lastExecution": 4158479561,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158479562,
+      "lastExecution": 4158479581,
+      "aggregateExecutions": 20
+    },
+    {
+      "firstExecution": 4158479582,
+      "lastExecution": 4158479597,
+      "aggregateExecutions": 16
+    },
+    {
+      "firstExecution": 4158479598,
+      "lastExecution": 4158479604,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158479605,
+      "lastExecution": 4158479608,
+      "aggregateExecutions": 4
+    },
+    {
+      "firstExecution": 4158479609,
+      "lastExecution": 4158479619,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158479620,
+      "lastExecution": 4158479633,
+      "aggregateExecutions": 14
+    },
+    {
+      "firstExecution": 4158479634,
+      "lastExecution": 4158479640,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158479641,
+      "lastExecution": 4158479657,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158479658,
+      "lastExecution": 4158479665,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158479666,
+      "lastExecution": 4158479680,
+      "aggregateExecutions": 15
+    },
+    {
+      "firstExecution": 4158479681,
+      "lastExecution": 4158479710,
+      "aggregateExecutions": 30
+    },
+    {
+      "firstExecution": 4158479711,
+      "lastExecution": 4158479721,
+      "aggregateExecutions": 11
+    },
+    {
+      "firstExecution": 4158479722,
+      "lastExecution": 4158479738,
+      "aggregateExecutions": 17
+    },
+    {
+      "firstExecution": 4158479739,
+      "lastExecution": 4158479746,
+      "aggregateExecutions": 8
+    },
+    {
+      "firstExecution": 4158479747,
+      "lastExecution": 4158479773,
+      "aggregateExecutions": 27
+    },
+    {
+      "firstExecution": 4158479774,
+      "lastExecution": 4158479780,
+      "aggregateExecutions": 7
+    },
+    {
+      "firstExecution": 4158479781,
+      "lastExecution": 4158479790,
+      "aggregateExecutions": 10
+    },
+    {
+      "firstExecution": 4158479791,
+      "lastExecution": 4158479808,
+      "aggregateExecutions": 18
+    },
+    {
+      "firstExecution": 4158479809,
+      "lastExecution": 4158479813,
+      "aggregateExecutions": 5
+    },
+    {
+      "firstExecution": 4158479814,
+      "lastExecution": 4158479826,
+      "aggregateExecutions": 13
+    },
+    {
+      "firstExecution": 4158479827,
+      "lastExecution": 4158479870,
+      "aggregateExecutions": 44
+    },
+    {
+      "firstExecution": 4158479871,
+      "lastExecution": 4158479889,
+      "aggregateExecutions": 19
+    },
+    {
+      "firstExecution": 4158479890,
+      "lastExecution": 4158479909,
+      "aggregateExecutions": 20
+    }
+  ],
+  "limitations": "This checks only the 500-candle earlier page recorded by artifacts/candle-aggregation-r1/r1-recheck-replay-sync-spot-250-150-2026-12-08.json against Binance Spot executions for one 250/150 tick preset and 1 quote-price rows. The source browser run passed its recorded gate; this does not validate workspace replay. The staging descriptor remains incomplete; this does not prove full source history, other presets or venues, or platform performance."
+}

@@ -346,10 +346,11 @@ test('TRev preset initializes from genuine staging executions and renders footpr
     if(!first||typeof boundary!=='string')throw Error('Reloaded TRev chart has no execution boundary for earlier-page replay');
     p.feed.requestCandleViewport(p.params.api.id,first.t,Date.now()+5000,[],undefined,boundary);
    },replayBoundary);
-   await page.waitForFunction(boundary=>{
-    const p=(window as any).__largeTrevPanel,event=p?.executionHistory?.get(boundary);
-    return Boolean(event?.state==='ready'&&event.loadedCandles>0);
-   },replayBoundary,{timeout:120000});
+   const replayKeys=historyPageBars.slice(0,Math.min(3,historyPageBars.length)).map((bar:any)=>bar.key);
+   await page.waitForFunction(({boundary,keys})=>{
+    const p=(window as any).__largeTrevPanel,event=p?.executionHistory?.get(boundary),loaded=new Set((p?.candles??[]).filter((c:any)=>c.closed).map((c:any)=>Number(c.aggregationOrderKey)));
+    return Boolean(event?.state==='ready'&&event.loadedCandles>0&&keys.filter((key:number)=>loaded.has(key)).length===keys.length);
+   },{boundary:replayBoundary,keys:replayKeys},{timeout:120000});
    const reloadedEarlierBars=await page.evaluate(boundary=>{
     const p=(window as any).__largeTrevPanel,before=Number(boundary.split(':').at(-1));
     return p.candles.filter((c:any)=>c.closed&&Number(c.aggregationOrderKey)<before).sort((a:any,b:any)=>Number(a.aggregationOrderKey)-Number(b.aggregationOrderKey)).map((c:any)=>({key:Number(c.aggregationOrderKey),id:c.aggregationId,firstExecution:c.aggregationFirstExecution,lastExecution:c.aggregationLastExecution,open:c.o,high:c.h,low:c.l,close:c.c,volume:c.v,closed:c.closed}));

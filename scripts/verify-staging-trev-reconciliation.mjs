@@ -9,10 +9,16 @@ if (process.env.IQ_AGGREGATION_STAGING_ACCEPTANCE !== '1') {
 }
 
 const stagingOrigin = 'http://127.0.0.1:18780';
-const market = process.env.IQ_AGGREGATION_MARKET ?? 'perpetual';
+const receiptPath = process.env.IQ_AGGREGATION_RECONCILIATION_RECEIPT;
+if (receiptPath && !/^artifacts\/candle-aggregation-r1\/[a-z0-9-]+\.json$/.test(receiptPath)) {
+  throw Error('Reconciliation receipt must be a JSON file under artifacts/candle-aggregation-r1.');
+}
+const sourceReceipt = receiptPath ? JSON.parse(await readFile(receiptPath, 'utf8')) : undefined;
+const receiptMarket = sourceReceipt?.targetMarket ?? sourceReceipt?.snapshot?.market;
+const market = process.env.IQ_AGGREGATION_MARKET ?? receiptMarket ?? 'perpetual';
 if (market !== 'spot' && market !== 'perpetual') throw Error('Aggregation market must be spot or perpetual.');
-const continuation = process.env.IQ_AGGREGATION_TREV_CONTINUATION ?? '12';
-const reversal = process.env.IQ_AGGREGATION_TREV_REVERSAL ?? '8';
+const continuation = process.env.IQ_AGGREGATION_TREV_CONTINUATION ?? sourceReceipt?.aggregation?.continuation ?? '12';
+const reversal = process.env.IQ_AGGREGATION_TREV_REVERSAL ?? sourceReceipt?.aggregation?.reversal ?? '8';
 if (![continuation, reversal].every(value => /^\d{1,6}$/.test(value) && Number(value) > 0)) {
   throw Error('TRev continuation and reversal must be positive integer tick distances.');
 }
@@ -21,8 +27,10 @@ const rowPrice = process.env.IQ_AGGREGATION_ROW_PRICE ?? (market === 'spot' ? '1
 if (!/^\d+(?:\.\d+)?$/.test(rowPrice) || Number(rowPrice) <= 0) throw Error('Footprint row price must be a positive decimal.');
 const source = `binance:${market}:BTCUSDT`;
 const tickSize = market === 'spot' ? '0.01' : '0.1';
-const barLimit = 50;
-const rawTradeLimit = 2_000;
+const rawTradeLimit = Number(process.env.IQ_AGGREGATION_MAX_TRADES ?? 2_000);
+if (!Number.isSafeInteger(rawTradeLimit) || rawTradeLimit < 1 || rawTradeLimit > 50_000) {
+  throw Error('Raw execution limit must be an integer between 1 and 50,000.');
+}
 const reconciliationOutput = process.env.IQ_AGGREGATION_RECONCILIATION_OUTPUT
   ?? (market === 'perpetual'
     ? 'artifacts/candle-aggregation-r1/staging-independent-trev-reconciliation.json'
@@ -30,8 +38,56 @@ const reconciliationOutput = process.env.IQ_AGGREGATION_RECONCILIATION_OUTPUT
 if (!/^artifacts\/candle-aggregation-r1\/[a-z0-9-]+\.json$/.test(reconciliationOutput)) {
   throw Error('Reconciliation output must be a JSON file under artifacts/candle-aggregation-r1.');
 }
-const from = Date.now() - 15 * 60 * 1000;
-const to = Date.now() - 30_000;
+let pageRequest;
+let expectedPageCount;
+let browserPageReplay;
+if (sourceReceipt) {
+  const history = sourceReceipt.historyPage;
+  const receiptResponses = sourceReceipt.responses ?? sourceReceipt.responseProgress;
+  const receiptRender = sourceReceipt.finalRender ?? sourceReceipt.render;
+  const earlierResponse = receiptResponses?.findLast(response =>
+    response.detail === 'candles'
+    && (history?.beforeFirstExecution === undefined || response.requestWindow?.beforeFirstExecution === history.beforeFirstExecution)
+    && typeof response.requestWindow?.beforeFirstExecution === 'string'
+    && response.frame?.state === 'ready'
+    && response.frame?.candles > 0
+    && (history?.olderCandles === undefined || response.frame.candles === history.olderCandles));
+  if (!earlierResponse?.requestWindow?.originId) {
+    throw Error('Receipt does not contain a ready earlier candle page with an origin ID.');
+  }
+  if (receiptMarket !== market
+    || sourceReceipt.aggregation?.kind !== 'trend-reversal'
+    || sourceReceipt.aggregation.continuation !== continuation
+    || sourceReceipt.aggregation.reversal !== reversal) {
+    throw Error('Reconciliation market or TRev spec differs from the browser receipt.');
+  }
+  const candleId = JSON.parse(receiptRender?.candleDomain?.first?.aggregationId ?? 'null');
+  if (!Array.isArray(candleId) || candleId.length !== 3 || !/^[a-f0-9]{64}$/.test(candleId[0])
+    || !Number.isSafeInteger(candleId[1])) {
+    throw Error('Receipt lacks the aggregation epoch and anchor needed to bind its history domain.');
+  }
+  const aggregationKey = `agg:1:trev:${sourceReceipt.aggregation.distanceUnit}:${continuation}:${reversal}`;
+  const historyDomain = JSON.stringify([
+    'execution-aggregation:4', candleId[0], source, aggregationKey, tickSize, candleId[1],
+  ]);
+  pageRequest = {
+    from: earlierResponse.requestWindow.from,
+    to: earlierResponse.requestWindow.to,
+    originId: earlierResponse.requestWindow.originId,
+    beforeFirstExecution: earlierResponse.requestWindow.beforeFirstExecution,
+    historyDomain,
+  };
+  expectedPageCount = history?.olderCandles ?? earlierResponse.frame.candles;
+  browserPageReplay = history?.pageReplay ?? {
+    firstKey: Number(earlierResponse.frame.first?.firstExecution?.split(':').at(-1)),
+    lastKey: Number(earlierResponse.frame.last?.firstExecution?.split(':').at(-1)),
+  };
+  if (!Number.isSafeInteger(browserPageReplay.firstKey) || !Number.isSafeInteger(browserPageReplay.lastKey)) {
+    throw Error('Receipt does not include the earlier page execution bounds.');
+  }
+} else {
+  pageRequest = {from: String(Date.now() - 15 * 60 * 1000), to: String(Date.now() - 30_000)};
+}
 const verificationScriptSha256 = createHash('sha256')
   .update(await readFile(new URL(import.meta.url)))
   .digest('hex');
@@ -56,7 +112,7 @@ function boundedCurlJson(url, maximumBytes, label) {
 const request = new URL('/v2/history/aggregation', stagingOrigin);
 for (const [key, value] of Object.entries({
   market, spec: JSON.stringify(spec), rowPrice,
-  from: String(from), to: String(to), detail: 'footprint', wireVersion: '6',
+  ...pageRequest, detail: 'footprint', wireVersion: '6',
 })) request.searchParams.set(key, value);
 
 const stagedResponse = await fetch(request, {signal: AbortSignal.timeout(30_000)});
@@ -69,8 +125,17 @@ assert.equal(frame.aggregation.continuation, spec.continuation);
 assert.equal(frame.aggregation.reversal, spec.reversal);
 assert.equal(frame.geometry.tickSize, tickSize);
 assert.equal(frame.geometry.rowPrice, rowPrice);
-const candles = frame.candles.filter(candle => candle.closed).slice(-barLimit);
-assert.equal(candles.length, barLimit, 'The staging window must contain 50 closed candles.');
+const candles = frame.candles.filter(candle => candle.closed);
+assert.ok(candles.length > 0, 'The staging response must contain closed candles.');
+if (expectedPageCount !== undefined) {
+  assert.equal(frame.mode, 'snapshot', 'The staging history page must be an immutable snapshot.');
+  assert.equal(candles.length, expectedPageCount, 'The staging page must match the browser receipt candle count.');
+  assert.equal(candles[0].firstExecution, `${source}:agg:${browserPageReplay.firstKey}`);
+  assert.equal(candles.at(-1).firstExecution, `${source}:agg:${browserPageReplay.lastKey}`);
+} else {
+  assert.equal(candles.length >= 50, true, 'The staging window must contain at least 50 closed candles.');
+  candles.splice(0, candles.length - 50);
+}
 
 const sequence = value => Number(value.slice(value.lastIndexOf(':') + 1));
 const firstExecution = sequence(candles[0].firstExecution);
@@ -176,10 +241,17 @@ for (const candle of candles) {
 }
 
 const report = {
-  evidence: `A recent 50-candle staging ${market === 'spot' ? 'Binance Spot' : 'Binance USD-M'} TRev window was reconciled independently against public aggTrades; this is bounded real-source financial evidence, not full-history or cross-venue acceptance.`,
+  evidence: sourceReceipt
+    ? `A ${candles.length}-candle staging TRev earlier page from the recorded browser run was reconciled independently against Binance public aggTrades; this is bounded real-source financial evidence, not full-history or cross-venue acceptance.`
+    : `A recent 50-candle staging ${market === 'spot' ? 'Binance Spot' : 'Binance USD-M'} TRev window was reconciled independently against public aggTrades; this is bounded real-source financial evidence, not full-history or cross-venue acceptance.`,
   clientSourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(),
   verificationScriptSha256,
   platform: process.arch,
+  ...(receiptPath ? {
+    sourceReceipt: receiptPath,
+    browserPageReplay,
+    ...(sourceReceipt.failureStage ? {browserRunFailureStage: sourceReceipt.failureStage} : {}),
+  } : {}),
   stagingWireVersion: staged.value.version,
   source: frame.source,
   aggregation: frame.aggregation,
@@ -192,7 +264,9 @@ const report = {
   stagingResponseBytes: staged.bytes,
   checks: ['contiguous exchange aggregate IDs', 'OHLC', 'base and quote volume', 'buy/sell delta and ordered extrema', 'price-row quantities and observed notionals', 'first and last execution times'],
   checked,
-  limitations: `This checks 50 recent Binance ${market === 'spot' ? 'Spot' : 'USD-M'} candles for one ${continuation}/${reversal} tick preset and ${rowPrice} quote-price rows. It does not prove all history, other presets or venues, or platform performance.`,
+  limitations: sourceReceipt
+    ? `This checks only the ${candles.length}-candle earlier page recorded by ${receiptPath} against Binance ${market === 'spot' ? 'Spot' : 'USD-M'} executions for one ${continuation}/${reversal} tick preset and ${rowPrice} quote-price rows. The source browser run${sourceReceipt.failureStage ? ` later failed its ${sourceReceipt.failureStage} gate` : ' passed its recorded gate'}; this does not validate workspace replay. The staging descriptor remains ${frame.coverage.complete ? 'complete' : 'incomplete'}; this does not prove full source history, other presets or venues, or platform performance.`
+    : `This checks 50 recent Binance ${market === 'spot' ? 'Spot' : 'USD-M'} candles for one ${continuation}/${reversal} tick preset and ${rowPrice} quote-price rows. It does not prove all history, other presets or venues, or platform performance.`,
 };
 await mkdir('artifacts/candle-aggregation-r1', {recursive: true});
 await writeFile(reconciliationOutput, `${JSON.stringify(report, null, 2)}\n`);
