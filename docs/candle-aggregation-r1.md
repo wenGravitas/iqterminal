@@ -13,10 +13,11 @@ development-client evidence are bounded below. This does not establish an
 immutable frontend release or full R1 acceptance.
 
 Outstanding work includes fast first-ever initialization for the larger TRev
-presets, additional venue execution sources, full historical/live replay and
+presets; the warm Spot first-visible result below does not establish cold
+first-use. Additional venue execution sources, full historical/live replay and
 cross-reconnect equivalence beyond the bounded 500-candle/250-Footprint client
 reconnect check, server-restart durability for page caches and the requested
-cross-venue performance matrix.
+cross-venue performance matrix also remain open.
 Later sections record incremental evidence chronologically: older
 statements about missing deployment, transport or pagination describe their
 original increment and are superseded by the deployed sections at the end.
@@ -2209,3 +2210,36 @@ establish cold first-use, complete source coverage, server-restart durability,
 independent raw reconciliation, full historical/live equivalence, another
 venue, an immutable frontend release or the cross-venue performance matrix.
 R1 remains incomplete.
+
+## Spot TRev first-visible viewport and page reload — 2026-12-08 UTC
+
+The ARM64 browser used the `dev` checkout at `c234e70` through
+`http://127.0.0.1:5173`, with the staging Binance Spot source and
+`TR 250–150`. The exact-spec/row-price preflight found one matching
+`0.01` descriptor with 142,000 canonical records and incomplete coverage
+before, after first data and at the end. This was a warm-cache run. The browser
+used genuine executions (`fixture: false`). All 99 recorded aggregation
+responses were wire v6 and HTTP 200; there were no Playwright page errors.
+
+The browser-test first-data gate now requires at least five candles inside the
+chart's actual visible logical range. It observed 192 visible candles 5.549 s
+after selection. Native readiness took 10.070 s, a later execution update was
+observed 19.712 s after selection, and Footprint became ready in 2.209 s. The
+earlier candle page returned 209 closed candles in 1.913 s. Its selected
+viewport rendered eight candles, eight populated Footprints and eight
+statistics. After workspace reload, the preset and Footprint mode returned;
+five recent closed candles matched exactly, and re-requesting the earlier page
+returned the same 209 candles with an identical SHA-256. The reloaded earlier
+viewport again rendered eight candles, Footprints and statistics. See the
+[browser receipt](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08.json),
+[Playwright report](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-playwright.json),
+[cache preflight](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-cache-preflight.json),
+[earlier-page capture](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-earlier-page-footprint.png)
+and [reloaded-page capture](../artifacts/candle-aggregation-r1/r1-first-visible-spot-250-150-2026-12-08-reloaded-earlier-page-footprint.png).
+
+This measures a warm Spot first-visible path and bounded earlier-page render
+and reload replay against an incomplete mutable staging descriptor. It does
+not establish cold first-use, complete source coverage, server-restart
+durability, independent raw reconciliation for this Spot run, another venue,
+full historical/live equivalence, an immutable frontend release or the
+cross-venue performance matrix. R1 remains incomplete.

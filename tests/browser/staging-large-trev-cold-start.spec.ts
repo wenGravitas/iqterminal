@@ -127,21 +127,26 @@ test('TRev preset initializes from genuine staging executions and renders footpr
   const liveRequest=responses.find(r=>r.detail==='candles'&&r.wireVersion==='6'&&r.market===targetMarket&&r.rowPrice===String(firstUseRowPrice)&&r.requestWindow.originId===null);
    const from=Number(liveRequest?.requestWindow.from);if(!Number.isSafeInteger(from))return false;
    visibleWindowFromMs=from;
-   return page.evaluate(({expected,from})=>{
+   const matches=await page.evaluate(({expected,from})=>{
     const p=(window as any).__largeTrevPanel,visible=p?.candles?.filter((c:any)=>Number(c.aggregationCloseMs)>=from&&Number(c.aggregationCloseMs)<=Date.now()+10000)??[];
     return p?.selection?.aggregation?.kind==='trend-reversal'&&p.selection.aggregation.continuation===expected.continuation&&p.selection.aggregation.reversal===expected.reversal&&visible.length>=5&&visible.every((c:any)=>c.aggregationOrderKey!==undefined);
    },{expected:targetPreset.spec,from});
+   const render=await readRenderDiagnostics();
+   return matches&&render.visibleCandles>=5;
   },{timeout:firstDataTimeoutMs}).toBe(true);
  }catch(error){
   await captureFailure('first-data',firstDataTimeoutMs,error);
   throw error;
  }
  const firstDataMs=Date.now()-switchStarted;
+ const firstDataRender=await readRenderDiagnostics();
  firstDataSnapshot=await page.evaluate(from=>{
   const p=(window as any).__largeTrevPanel,visible=p.candles.filter((c:any)=>Number(c.aggregationCloseMs)>=from&&Number(c.aggregationCloseMs)<=Date.now()+10000);
   return {bars:visible.length,firstExecution:visible[0]?.aggregationFirstExecution,lastExecution:visible.at(-1)?.aggregationLastExecution,status:p.status};
  },visibleWindowFromMs!);
+ firstDataSnapshot.render=firstDataRender;
  expect(firstDataSnapshot.bars).toBeGreaterThanOrEqual(5);
+ expect(firstDataRender.visibleCandles).toBeGreaterThanOrEqual(5);
  cachePreflight.after=readCachePreflight();
  if(cachePreflight.after.worker.build!==cachePreflight.before.worker.build)throw Error(`${targetMarket} aggregation worker changed during first-use acceptance`);
   if(cachePreflight.after.cache.matchingIdentityJobs.length===0)throw Error('First-use response produced no persisted TRev descriptor for the selected row price');
