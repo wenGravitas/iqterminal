@@ -23,8 +23,9 @@ The companion backend design and evidence are in
 
 - Raspberry Pi frontend `/home/daz/workarea/iqterminal`: on
   `feature/candle-aggregation-r1-complete`, clean and tracking
-  `origin/feature/candle-aggregation-r1-complete`; this handover edit is its
-  latest commit. Shared `dev` remains at `7ba1cdf`.
+  `origin/feature/candle-aggregation-r1-complete`. The branch tip includes the
+  Open Interest and Multi-Venue CVD TRev increments and their refreshed
+  receipts. Shared `dev` remains at `7ba1cdf`.
 - Staging frontend `/home/daz/workarea/iqterminal` (staging host): pulled to the
   same feature branch. Attach the pre-created tmux session `iqterminal-dev`,
   then run `~/.opencode/bin/opencode`.
