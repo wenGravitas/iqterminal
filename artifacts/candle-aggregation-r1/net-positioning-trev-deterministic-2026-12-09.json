@@ -1,0 +1,57 @@
+{
+  "evidence": "Deterministic frontend validation plus an explicit development browser fixture. No genuine recorder, venue, staging deployment or performance result is claimed.",
+  "date": "2026-12-09",
+  "increment": "Net Longs & Shorts attributes TRev event candles by real attribution time and renders on the event ordinal axis",
+  "clientSourceRevision": "473bb6bc",
+  "clientWorkingTreeDirty": true,
+  "platform": "linux-x64",
+  "commands": {
+    "focused": "pnpm exec vitest run tests/net-positioning.test.ts tests/net-positioning-layout.test.ts tests/positioning-range.test.ts tests/aggregation-indicator-compatibility.test.ts",
+    "fullSuite": "pnpm test",
+    "typecheck": "pnpm typecheck",
+    "build": "pnpm build",
+    "browserBuild": "VITE_DIAGNOSTICS=1 pnpm build",
+    "browserFixture": "pnpm exec playwright test tests/browser/net-positioning-trev.spec.ts",
+    "browserRegression": "pnpm exec playwright test tests/browser/net-positioning-trev.spec.ts tests/browser/net-positioning-axis.spec.ts tests/browser/open-interest-trev.spec.ts tests/browser/cvd-trev.spec.ts tests/browser/order-flow-pane.spec.ts --repeat-each=2"
+  },
+  "results": {
+    "focusedSuites": 4,
+    "focusedTests": 58,
+    "focusedStatus": "passed",
+    "fullSuite": "2628 passed, 4 skipped, 1 expected fail, 2 failed",
+    "fullSuiteFailures": [
+      "tests/indicators.test.ts > unified indicator configuration > registers Footprint Totals as an independent pane and preserves selected rows through reload",
+      "tests/recorded-minute-history.test.ts > shared bounded historical JSON transport > waits for HTTP-error response cancellation too"
+    ],
+    "fullSuiteFailuresPreExisting": "Both reproduce unchanged on parent 3fb1e3e2.",
+    "typecheck": "passed",
+    "build": "passed with the incumbent dynamic-import and chunk-size warnings",
+    "browserRepeat": "11 passed of 12 executions in the regression batch; the one order-flow cold-start retry passed on repetition (4/4 standalone)"
+  },
+  "netPositioningBrowserFixture": {
+    "spec": "tests/browser/net-positioning-trev.spec.ts",
+    "status": "passed",
+    "source": "explicit development snapshot injected through the panel subscription seam; recorder transport is not used",
+    "bars": 60,
+    "uniqueOpenTimes": 2,
+    "uniqueCloseTimes": 2,
+    "attributedCandles": [
+      { "timeMs": 1000, "actualTimeMs": 1796834640000, "actualEndMs": 1796834640000, "netLongsBtc": 0.1, "availableIntervals": 1 },
+      { "timeMs": 31000, "actualTimeMs": 1796834700000, "actualEndMs": 1796834700000, "netLongsBtc": 0.2, "availableIntervals": 1 }
+    ],
+    "axisKeysPresentInChartAxis": true,
+    "paneCandleCount": 2,
+    "visibleBarsDrawn": 4,
+    "browserErrors": []
+  },
+  "notProved": [
+    "genuine recorder or exchange acceptance for net positioning",
+    "historical recorder page qualification or cold first use",
+    "live catch-up, server restart durability or complete history",
+    "event-domain numeric outputs or script composition",
+    "any latency, FPS, memory or cross-host performance result"
+  ],
+  "recorderOnlyBrowserBaseline": [
+    "net-positioning-display.spec.ts and net-positioning-viewport.spec.ts fail on this host without staging recorder data; net-positioning-axis.spec.ts passes."
+  ]
+}

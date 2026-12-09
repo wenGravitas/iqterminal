@@ -21,6 +21,31 @@ function payload(intervals: NetPositioningObservation[], to: number, venues: Net
     history: 'Observed intervals only.', semantics: 'estimated-side-activity-from-observed-open-interest' };
 }
 
+describe('NetPositioningHistory event candles',()=>{
+  it('attributes observations to the owning event candle and keeps the renderer axis separate from real time',()=>{
+    const history=new NetPositioningHistory('price-oi',minute);
+    history.replace(payload([observation(base+30_000),observation(base+minute+30_000),observation(base+2*minute+30_000)],base+4*minute),['binance']);
+    const ranges=[{axisMs:1000,openMs:base,closeMs:base+minute},{axisMs:2000,openMs:base+minute,closeMs:base+2*minute},{axisMs:3000,openMs:base+2*minute,closeMs:base+3*minute}];
+    const changed=history.setEventCandles(ranges);
+    expect(changed).toHaveLength(3);
+    expect(history.snapshot().map(candle=>[candle.timeMs,candle.actualTimeMs,candle.actualEndMs,candle.venues.binance?.availableIntervals])).toEqual([
+      [1000,base,base+minute,1],[2000,base+minute,base+2*minute,1],[3000,base+2*minute,base+3*minute,1]]);
+    expect(history.setEventCandles(ranges)).toEqual([]);
+    expect(history.diagnostics()).toMatchObject({candleCount:3,historyIntervals:3});
+  });
+
+  it('keeps shared-close candle axes distinct and attributes newer observations to the forming candle',()=>{
+    const history=new NetPositioningHistory('price-oi',minute);
+    history.replace(payload([observation(base+10_000),observation(base+20_000)],base+2*minute),['binance']);
+    history.setEventCandles([{axisMs:1000,openMs:base,closeMs:base+minute},{axisMs:2000,openMs:base,closeMs:base+minute}]);
+    expect(history.snapshot().map(candle=>candle.timeMs)).toEqual([1000]);
+    const late=observation(base+minute+1);
+    history.apply(payload([],base+2*minute),[late],['binance']);
+    expect(history.snapshot().map(candle=>candle.timeMs)).toEqual([1000,2000]);
+    expect(history.get(2000)).toMatchObject({actualTimeMs:base,actualEndMs:base+minute});
+  });
+});
+
 describe('NetPositioningHistory', () => {
   it('projects each interval at its own recorded price, preserves signed BTC, and rejects missing prices', () => {
     const history = new NetPositioningHistory('price-oi', minute);

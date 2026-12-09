@@ -17,11 +17,11 @@ completion of R1A or R1.
 - [ ] Complete the other remaining TRev indicator adapters in the parent
   compatibility matrix. Keep unsupported combinations explicitly unavailable
   with saved settings intact until their aggregation-specific semantics are
-  implemented. Open Interest and Multi-Venue CVD pane paths now sample at real
-  close times and render on the event axis; their event-domain numeric outputs
-  and script composition remain unavailable. Net Longs & Shorts, Liquidations,
-  Liquidation Map, Effort–Result, Order-book Heatmap and Order Walls are still
-  gated.
+  implemented. Open Interest, Multi-Venue CVD and Net Longs & Shorts pane paths
+  now sample or attribute at real close/attribution times and render on the
+  event axis; their event-domain numeric outputs and script composition remain
+  unavailable. Liquidations, Liquidation Map, Effort–Result, Order-book Heatmap
+  and Order Walls are still gated.
 
 ## Genuine-source history and lifecycle acceptance
 
@@ -161,5 +161,27 @@ CVD TRev, Market Conditions TRev, Open Interest SMA, order-flow and composition)
 passed twice each against a `VITE_DIAGNOSTICS=1` preview, with two CVD-spec
 failures still reproducing on the parent commit. See the
 [deterministic receipt](../artifacts/candle-aggregation-r1/cvd-trev-deterministic-2026-12-09.json).
+The remaining TRev adapters and all genuine-source, lifecycle, release and
+performance gates stay open.
+
+## Verified implementation increment — 2026-12-09 (Net Longs & Shorts)
+
+Net Longs & Shorts now accepts TRev event candles. Retained source intervals are
+attributed by their real attribution time to the event candle whose close covers
+that time; newer intervals belong to the forming candle. Buckets use the unique
+renderer axis while actual open/close times remain available for tooltips and
+hover labels. Time buckets, legacy migration, exact-decimal aggregation, quote
+projection and unavailable intervals are unchanged; event outputs and script
+composition stay unavailable.
+
+Focused deterministic suites passed 58 net-positioning/aggregation cases,
+including event ownership, shared-close axes and forming-candle cases; the full
+suite reports only the two failures verified on parent `3fb1e3e2`; typecheck and
+`pnpm build` pass. The explicit browser fixture
+`tests/browser/net-positioning-trev.spec.ts` passed with two attributed event
+candles, axis-aligned keys, four painted side segments and no page errors. The
+recorder-only browser specs still require staging data and are not satisfied
+here. See the
+[deterministic receipt](../artifacts/candle-aggregation-r1/net-positioning-trev-deterministic-2026-12-09.json).
 The remaining TRev adapters and all genuine-source, lifecycle, release and
 performance gates stay open.

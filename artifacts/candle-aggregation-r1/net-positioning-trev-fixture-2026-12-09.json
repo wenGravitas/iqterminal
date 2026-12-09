@@ -1,0 +1,172 @@
+{
+  "evidence": "Explicit development snapshot through the panel subscription seam on the event candle domain; deterministic integration only, not genuine recorder, venue acceptance or performance measurement",
+  "clientSourceRevision": "473bb6bcee09938ca9edc6da8b3bba0e406f719d",
+  "clientWorkingTreeDirty": true,
+  "platform": "x64",
+  "fixture": true,
+  "bars": 60,
+  "uniqueOpenTimes": 2,
+  "uniqueCloseTimes": 2,
+  "candles": [
+    {
+      "timeMs": 1000,
+      "actualTimeMs": 1796834640000,
+      "actualEndMs": 1796834640000,
+      "longs": 0.1,
+      "intervals": 1
+    },
+    {
+      "timeMs": 31000,
+      "actualTimeMs": 1796834700000,
+      "actualEndMs": 1796834700000,
+      "longs": 0.2,
+      "intervals": 1
+    }
+  ],
+  "chartAxis": [
+    1000,
+    2000,
+    3000,
+    4000,
+    5000,
+    6000,
+    7000,
+    8000,
+    9000,
+    10000,
+    11000,
+    12000,
+    13000,
+    14000,
+    15000,
+    16000,
+    17000,
+    18000,
+    19000,
+    20000,
+    21000,
+    22000,
+    23000,
+    24000,
+    25000,
+    26000,
+    27000,
+    28000,
+    29000,
+    30000,
+    31000,
+    32000,
+    33000,
+    34000,
+    35000,
+    36000,
+    37000,
+    38000,
+    39000,
+    40000,
+    41000,
+    42000,
+    43000,
+    44000,
+    45000,
+    46000,
+    47000,
+    48000,
+    49000,
+    50000,
+    51000,
+    52000,
+    53000,
+    54000,
+    55000,
+    56000,
+    57000,
+    58000,
+    59000,
+    60000
+  ],
+  "diagnostics": {
+    "id": "native.net-longs-shorts-estimated",
+    "paneIndex": 1,
+    "cumulative": true,
+    "currency": "btc",
+    "mounted": true,
+    "sides": [
+      "longs",
+      "shorts"
+    ],
+    "method": "price-oi",
+    "venues": [
+      "binance"
+    ],
+    "showLongs": true,
+    "showShorts": true,
+    "reverseOrder": false,
+    "candleCount": 2,
+    "visibleDraws": 2,
+    "visibleBarsDrawn": 4,
+    "sourcePatches": 0,
+    "snapshots": 2,
+    "display": "stacked",
+    "labels": "auto",
+    "visibleScaleBars": 2,
+    "renderedBands": [
+      {
+        "side": "longs",
+        "top": 33,
+        "bottom": 145,
+        "baseline": 89
+      },
+      {
+        "side": "shorts",
+        "top": 145,
+        "bottom": 257,
+        "baseline": 201
+      }
+    ],
+    "visibleScaleBySide": {
+      "longs": {
+        "min": -1,
+        "max": 1.3,
+        "hasZero": true
+      },
+      "shorts": {
+        "min": -1,
+        "max": 1.6,
+        "hasZero": true
+      }
+    },
+    "visibleScaleMinBtc": -1,
+    "visibleScaleMaxBtc": 1.6,
+    "maxAbsBtc": 1.6,
+    "feeds": {
+      "binance": {
+        "state": "live",
+        "source": "explicit development fixture",
+        "lastObservedAt": 1796834700000,
+        "expectedIntervalMs": 30000,
+        "stale": false
+      }
+    },
+    "unitVerification": {
+      "binance": {
+        "status": "verified",
+        "units": "BTC"
+      }
+    },
+    "pendingIntervals": 0,
+    "error": ""
+  },
+  "requestedOptions": {
+    "method": "price-oi",
+    "venues": [
+      "binance"
+    ],
+    "display": "stacked",
+    "labels": "auto",
+    "showLongs": true,
+    "showShorts": true,
+    "reverseOrder": false
+  },
+  "browserErrors": []
+}

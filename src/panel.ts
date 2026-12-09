@@ -4160,14 +4160,20 @@ export class CandlePanel implements IContentRenderer {
     const activeIds = new Set(active.map(instance => instance.instanceId));
     for (const id of NET_POSITIONING_IDS) if (!activeIds.has(id)) engine.removeNetPositioningPane(id);
 
-    const intervalMs = this.candleIntervalMs();
     const selectedAggregation=seriesAggregation(this.selection),timeAggregation=selectedAggregation.kind==='time'?selectedAggregation:undefined;
+    // Event charts have no fixed candle duration; use the native carrier as a
+    // bounded fallback for display only. Event bucketing uses actual close times.
+    const intervalMs=timeAggregation?this.candleIntervalMs():duration[this.selection.interval]??60_000;
+    const eventRanges=selectedAggregation.kind==='trend-reversal'
+      ?this.presentationCandles().map(candle=>({axisMs:candleAxisPosition(candle)*1000,openMs:candle.t,closeMs:candle.aggregationCloseMs??candle.t}))
+      :[];
     const venues = [...new Set(active.flatMap(instance => netPositioningSettings(instance.settings).venues))] as NetPositioningVenue[];
     const methods = [...new Set(active.map(instance => netPositioningSettings(instance.settings).method))] as NetPositioningMethod[];
     for (const method of methods) {
       let history = this.netPositioningHistories.get(method);
       if (!history) this.netPositioningHistories.set(method, history = new NetPositioningHistory(method, intervalMs,timeAggregation));
       history.setCandleInterval(intervalMs, venues,timeAggregation);
+      history.setEventCandles(eventRanges);
     }
 
     for (const instance of active) {

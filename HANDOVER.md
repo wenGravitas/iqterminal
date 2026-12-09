@@ -117,12 +117,15 @@ deployment repo while it remains on `codex/order-walls-r2-release`.
   `VITE_DIAGNOSTICS=1 pnpm build` before `pnpm exec playwright test ...`, or run
   the Vite dev server and set `PLAYWRIGHT_BASE_URL`.
 - `tests/browser/open-interest-trev.spec.ts`, `tests/browser/cvd-trev.spec.ts`,
-  `open-interest-sma.spec.ts`, `order-flow-pane.spec.ts`, the Market Conditions
-  TRev case and `composition-cvd.spec.ts` pass here when repeated. The shared
-  settings dialog confirms with `OK`; the moving-average editor uses `Add SMA`
-  when creating and `Apply` when editing (stable accessible name
-  `Add moving average`), and revalidates its output on Apply even without field
-  edits.
+  `tests/browser/net-positioning-trev.spec.ts`, `open-interest-sma.spec.ts`,
+  `order-flow-pane.spec.ts`, the Market Conditions TRev case and
+  `composition-cvd.spec.ts` pass here when repeated. The shared settings dialog
+  confirms with `OK`; the moving-average editor uses `Add SMA` when creating and
+  `Apply` when editing (stable accessible name `Add moving average`), and
+  revalidates its output on Apply even without field edits.
+- Recorder-only Net Positioning browser specs (`net-positioning-display`,
+  `net-positioning-viewport`, `net-positioning-combined`) need staging recorder
+  data and remain unsatisfied on this host; `net-positioning-axis` passes.
 - Remaining host baseline: `tests/browser/cvd.spec.ts` still has two failures
   (global-currency help text, `Invalid candle domain input`) that reproduce on
   parent `3fb1e3e2`; several other composition specs that the dialog fix now
@@ -142,17 +145,19 @@ At a high level, the frontend and adjacent backend now contain:
   renderer mapping, and drawing/workspace persistence support.
 - Time/custom-time adapters for multiple indicators and explicit availability
   classification. TRev support is narrower: Footprint, Footprint Totals,
-  Trade Size, Daily VWAP semantics, Market Conditions, Open Interest and
-  Multi-Venue CVD have event paths; data/source acceptance is not implied by
-  having an adapter.
+  Trade Size, Daily VWAP semantics, Market Conditions, Open Interest,
+  Multi-Venue CVD and Net Longs & Shorts have event paths; data/source
+  acceptance is not implied by having an adapter.
 - Open Interest and Multi-Venue CVD sample TRev event candles at their real
-  close times and render on the event ordinal axis. Their `chart-candles-v1`
-  numeric outputs (and script composition from them) are explicitly unavailable
-  on event candles because that contract requires unique native candle-open
-  times. Validation is recorded in
-  [`artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json`](artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json)
+  close times; Net Longs & Shorts attributes each observed interval to the event
+  candle that owns its real attribution time. All three render on the event
+  ordinal axis. OI/CVD `chart-candles-v1` outputs (and script composition from
+  them) are explicitly unavailable on event candles because that contract
+  requires unique native candle-open times. Validation is recorded in
+  [`artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json`](artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json),
+  [`artifacts/candle-aggregation-r1/cvd-trev-deterministic-2026-12-09.json`](artifacts/candle-aggregation-r1/cvd-trev-deterministic-2026-12-09.json)
   and
-  [`artifacts/candle-aggregation-r1/cvd-trev-deterministic-2026-12-09.json`](artifacts/candle-aggregation-r1/cvd-trev-deterministic-2026-12-09.json).
+  [`artifacts/candle-aggregation-r1/net-positioning-trev-deterministic-2026-12-09.json`](artifacts/candle-aggregation-r1/net-positioning-trev-deterministic-2026-12-09.json).
 - The latest frontend increment, `9d06e7a`, adapts Market Conditions to stable
   TRev identity/ordinals, source-gap and incomplete-coverage resets,
   close-time volatility, and the event chart axis. Its validation is explicitly
@@ -162,11 +167,12 @@ At a high level, the frontend and adjacent backend now contain:
 Progress recorded since the previous handover: `cc74563` serves Daily VWAP from
 certified TRev ranges, `99a8229` refreshes the certified VWAP staging receipt,
 and the latest increments adapt Open Interest and Multi-Venue CVD to TRev
-close-time sampling and the event axis, then repair the stale dialog and browser
-timing expectations that blocked fixture verification. Daily VWAP is the only
-TRev path marked resolved, and only for the active certified origin. `807a77b`
-moves the required workflow to feature branches. No other R1 implementation or
-acceptance gate is newly satisfied; the remaining list below is current.
+close-time sampling and Net Longs & Shorts to event attribution, then repair the
+stale dialog and browser timing expectations that blocked fixture verification.
+Daily VWAP is the only TRev path marked resolved, and only for the active
+certified origin. `807a77b` moves the required workflow to feature branches. No
+other R1 implementation or acceptance gate is newly satisfied; the remaining
+list below is current.
 
 The parent document's compatibility table is the authoritative per-indicator
 matrix. The public TRev selector remains gated while remaining adapters and
@@ -177,9 +183,9 @@ broader integration are unfinished.
 ### Implementation and source capability
 
 - Complete or explicitly retain as unavailable the other TRev indicator paths
-  in the compatibility matrix: Net Longs & Shorts, Liquidations, Liquidation
-  Map, Effort–Result, and Order-book Heatmap and Order Walls. Open Interest and
-  Multi-Venue CVD pane paths are done; their event-domain numeric outputs and
+  in the compatibility matrix: Liquidations, Liquidation Map, Effort–Result, and
+  Order-book Heatmap and Order Walls. Open Interest, Multi-Venue CVD and Net
+  Longs & Shorts pane paths are done; OI/CVD event-domain numeric outputs and
   script composition remain unavailable. Preserve saved instances/settings when
   a combination is unavailable. Do not enable timestamp-based indicators on an
   ordinal axis without defining their event/candle membership semantics.

@@ -95,9 +95,16 @@ export interface NetVenueCandle {
 }
 
 export interface NetPositioningCandle {
+  /** Renderer coordinate in milliseconds: native candle open, or the event-candle axis. */
   timeMs: number;
+  /** Actual UTC observation time and close retained separately from the renderer axis. */
+  actualTimeMs?: number;
+  actualEndMs?: number;
   venues: Partial<Record<NetPositioningVenue, NetVenueCandle>>;
 }
+
+/** Host event-candle ownership ranges; observations are attributed by their real attribution time. */
+export interface NetEventCandleRange { axisMs: number; openMs: number; closeMs: number }
 
 interface ExactDecimal { units: bigint; scale: number }
 const decimalPattern = /^(-?)(0|[1-9]\d*)(?:\.(\d+))?$/;
@@ -135,11 +142,7 @@ function decimalString(value: ExactDecimal) {
 function zero() { return { units: 0n, scale: 0 }; }
 function isVenue(value: unknown): value is NetPositioningVenue { return value === 'binance' || value === 'hyperliquid' || value === 'bybit'; }
 type TimeAggregation=Extract<AggregationSpec,{kind:'time'}>;
-function candleOpenForEnd(endTimeMs: number, intervalMs: number, aggregation?:TimeAggregation) {
-  if(aggregation)return timeBucket(aggregation,endTimeMs).from;
-  // Attribute by the interval's effective end timestamp to the host candle [open, close).
-  return Math.floor(endTimeMs / intervalMs) * intervalMs;
-}
+function lowerBound(values:readonly number[],target:number){let lo=0,hi=values.length;while(lo<hi){const mid=(lo+hi)>>>1;if(values[mid]!<target)lo=mid+1;else hi=mid;}return lo;}
 function gridKey(aggregation?:TimeAggregation){return aggregation?JSON.stringify([aggregation.period,aggregation.unit]):'';}
 
 /** Incremental four-hour store shared by both side panes for one method. */
@@ -151,6 +154,11 @@ export class NetPositioningHistory {
   private latest?: NetPositioningPayload;
   private aggregation?:TimeAggregation;
   private aggregationKey='';
+  private requestedVenues:readonly NetPositioningVenue[]=['binance','hyperliquid','bybit'];
+  private eventRanges:NetEventCandleRange[]=[];
+  private eventCloseTimes:number[]=[];
+  private eventSignature='';
+  private candlePlacement=new Map<number,{actualTimeMs:number;actualEndMs:number}>();
   readonly stats = { snapshots: 0, patches: 0, intervalUpdates: 0, candleRebuilds: 0, historyIntervals: 0, bytes: 0 };
 
   constructor(readonly method: NetPositioningMethod, public candleIntervalMs: number, aggregation?:TimeAggregation) {
@@ -160,18 +168,71 @@ export class NetPositioningHistory {
 
   setCandleInterval(intervalMs: number, requestedVenues: readonly NetPositioningVenue[] = ['binance', 'hyperliquid', 'bybit'], aggregation?:TimeAggregation) {
     if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0) throw new RangeError('Invalid host candle interval');
-    const nextKey=gridKey(aggregation);if (intervalMs === this.candleIntervalMs&&nextKey===this.aggregationKey) return [];
+    this.requestedVenues=requestedVenues;
+    const nextKey=gridKey(aggregation);
+    const eventCleared=Boolean(aggregation)&&this.eventRanges.length>0;
+    if (intervalMs === this.candleIntervalMs&&nextKey===this.aggregationKey&&!eventCleared) return [];
     const rows = [...this.intervals.values()];
     this.candleIntervalMs = intervalMs;this.aggregation=aggregation;this.aggregationKey=nextKey;
-    this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.stats.bytes = 0;
+    if(eventCleared){this.eventRanges=[];this.eventCloseTimes=[];this.eventSignature='';}
+    this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.candlePlacement.clear(); this.stats.bytes = 0;
     const changed = this.upsert(rows, requestedVenues);
     this.updateStats();
     return changed;
   }
 
+  /**
+   * Re-bucket retained observations into host event candles. Axis keys are
+   * unique even when event candles share a real open timestamp. The last range
+   * owns observations that end after its current close (a live forming bar).
+   */
+  setEventCandles(ranges: readonly NetEventCandleRange[]): NetPositioningCandle[] {
+    const valid=ranges.filter(range=>[range.axisMs,range.openMs,range.closeMs].every(Number.isSafeInteger)
+      &&range.axisMs>0&&range.openMs>0&&range.closeMs>=range.openMs)
+      .slice()
+      .sort((a,b)=>a.closeMs-b.closeMs||a.axisMs-b.axisMs);
+    const stableSignature=valid.map((range,index)=>`${range.axisMs}:${range.openMs}:${index===valid.length-1?'*':range.closeMs}`).join('|');
+    if(stableSignature===this.eventSignature){
+      if(valid.length){
+        const last=valid[valid.length-1]!,candle=this.candles.get(last.axisMs);
+        this.eventRanges=valid;this.eventCloseTimes=valid.map(range=>range.closeMs);
+        if(candle&&candle.actualEndMs!==last.closeMs){
+          const next={...candle,actualEndMs:last.closeMs};
+          this.candles.set(last.axisMs,next);
+          this.candlePlacement.set(last.axisMs,{actualTimeMs:last.openMs,actualEndMs:last.closeMs});
+          return [next];
+        }
+      }
+      return [];
+    }
+    this.eventRanges=valid;this.eventCloseTimes=valid.map(range=>range.closeMs);this.eventSignature=stableSignature;
+    const rows=[...this.intervals.values()];
+    this.intervals.clear();this.intervalByteSize.clear();this.stats.bytes=0;
+    this.byCandle.clear();this.candles.clear();this.candlePlacement.clear();
+    const changed=this.upsert(rows,this.requestedVenues);
+    this.updateStats();
+    return changed;
+  }
+
+  private placementFor(endTimeMs:number):{key:number;actualTimeMs:number;actualEndMs:number}|null {
+    if(this.aggregation){
+      const bucket=timeBucket(this.aggregation,endTimeMs);
+      return {key:bucket.from,actualTimeMs:bucket.from,actualEndMs:bucket.to};
+    }
+    if(this.eventRanges.length){
+      let index=lowerBound(this.eventCloseTimes,endTimeMs);
+      if(index>=this.eventRanges.length)index=this.eventRanges.length-1;
+      const range=this.eventRanges[Math.max(0,index)]!;
+      return {key:range.axisMs,actualTimeMs:range.openMs,actualEndMs:range.closeMs};
+    }
+    const key=Math.floor(endTimeMs/this.candleIntervalMs)*this.candleIntervalMs;
+    return {key,actualTimeMs:key,actualEndMs:key+this.candleIntervalMs};
+  }
+
   replace(payload: NetPositioningPayload, requestedVenues: readonly NetPositioningVenue[]) {
     if (payload.method !== this.method) return [];
-    this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.stats.bytes = 0; this.latest = payload;
+    this.requestedVenues=requestedVenues;
+    this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.candlePlacement.clear(); this.stats.bytes = 0; this.latest = payload;
     this.stats.snapshots++;
     const changed = this.upsert(payload.intervals, requestedVenues);
     changed.push(...this.prune(payload.to - 7 * 86400000));
@@ -181,6 +242,7 @@ export class NetPositioningHistory {
 
   apply(payload: NetPositioningPayload, changedRows: readonly NetPositioningObservation[], requestedVenues: readonly NetPositioningVenue[]) {
     if (payload.method !== this.method) return [];
+    this.requestedVenues=requestedVenues;
     this.latest = payload; this.stats.patches++;
     const changed = this.upsert(changedRows, requestedVenues);
     changed.push(...this.prune(payload.to - 7 * 86400000));
@@ -203,12 +265,14 @@ export class NetPositioningHistory {
       this.stats.bytes += signature.length - (this.intervalByteSize.get(key) ?? 0);
       this.intervalByteSize.set(key, signature.length);
       this.intervals.set(key, row);
-      const timeMs = candleOpenForEnd(row.endTimeMs, this.candleIntervalMs,this.aggregation);
+      const placement=this.placementFor(row.endTimeMs);if(!placement)continue;
+      const timeMs = placement.key;
       let byVenue = this.byCandle.get(timeMs);
       if (!byVenue) this.byCandle.set(timeMs, byVenue = new Map());
       let venueRows = byVenue.get(row.venue);
       if (!venueRows) byVenue.set(row.venue, venueRows = new Map());
       venueRows.set(key, row);
+      this.candlePlacement.set(timeMs,{actualTimeMs:placement.actualTimeMs,actualEndMs:placement.actualEndMs});
       touched.add(`${timeMs}:${row.venue}`);
       this.stats.intervalUpdates++;
     }
@@ -216,13 +280,14 @@ export class NetPositioningHistory {
     for (const item of touched) {
       const split = item.lastIndexOf(':');
       const timeMs = Number(item.slice(0, split)), venue = item.slice(split + 1) as NetPositioningVenue;
-      const venues = this.candles.get(timeMs)?.venues ?? {};
-      const next = { timeMs, venues: { ...venues } };
+      const existing=this.candles.get(timeMs),venues = existing?.venues ?? {};
+      const placement=this.candlePlacement.get(timeMs);
+      const next = { timeMs, actualTimeMs: placement?.actualTimeMs??existing?.actualTimeMs??timeMs, actualEndMs: placement?.actualEndMs??existing?.actualEndMs??timeMs, venues: { ...venues } };
       const source = this.byCandle.get(timeMs)?.get(venue);
       if (source?.size) next.venues[venue] = aggregateVenue(venue, source.values());
       else delete next.venues[venue];
       if (Object.keys(next.venues).length) this.candles.set(timeMs, next);
-      else this.candles.delete(timeMs);
+      else { this.candles.delete(timeMs); this.candlePlacement.delete(timeMs); }
       changed.push(next); this.stats.candleRebuilds++;
     }
     return changed;
@@ -247,7 +312,8 @@ export class NetPositioningHistory {
       if (!first) break;
       const [key, row] = first; this.intervals.delete(key);
       this.stats.bytes -= this.intervalByteSize.get(key) ?? 0; this.intervalByteSize.delete(key);
-      const timeMs = candleOpenForEnd(row.endTimeMs, this.candleIntervalMs,this.aggregation);
+      const placement=this.placementFor(row.endTimeMs);if(!placement)continue;
+      const timeMs = placement.key;
       const venueMap = this.byCandle.get(timeMs), venueRows = venueMap?.get(row.venue);
       venueRows?.delete(key);
       if (venueRows?.size === 0) venueMap?.delete(row.venue);
@@ -262,9 +328,10 @@ export class NetPositioningHistory {
       const source = this.byCandle.get(timeMs)?.get(venue);
       if (source?.size) venues[venue] = aggregateVenue(venue, source.values());
       else delete venues[venue];
-      const next = { timeMs, venues };
+      const placement=this.candlePlacement.get(timeMs);
+      const next = { timeMs, actualTimeMs: placement?.actualTimeMs??existing?.actualTimeMs??timeMs, actualEndMs: placement?.actualEndMs??existing?.actualEndMs??timeMs, venues };
       if (Object.keys(venues).length) this.candles.set(timeMs, next);
-      else this.candles.delete(timeMs);
+      else { this.candles.delete(timeMs); this.candlePlacement.delete(timeMs); }
       changed.push(next); this.stats.candleRebuilds++;
     }
     return changed;
@@ -278,7 +345,7 @@ export class NetPositioningHistory {
   get(timeMs: number) { return this.candles.get(timeMs); }
   metadata() { return this.latest; }
   diagnostics() { return { ...this.stats, candleCount: this.candles.size, method: this.method, candleIntervalMs: this.candleIntervalMs,aggregation:this.aggregationKey||null }; }
-  clear() { this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.latest = undefined; this.stats.bytes = 0; this.updateStats(); }
+  clear() { this.intervals.clear(); this.intervalByteSize.clear(); this.byCandle.clear(); this.candles.clear(); this.candlePlacement.clear(); this.latest = undefined; this.stats.bytes = 0; this.updateStats(); }
 }
 
 function shallowSignature(row: NetPositioningObservation) {

@@ -19,7 +19,7 @@ export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
  'native.orderbook-heatmap':{semantics:['timestamp'],customTime:true,note:'Observed liquidity retains source bucket times and maps both edges through the selected time chart; source resolution stays within the collected depth tiers.'},
  'native.order-walls':{semantics:['timestamp'],customTime:true,note:'Wall lifetimes and value runs retain actual times and project through fractional time mapping; viewport padding follows selected bucket boundaries.'},
  'native.tpo':{semantics:['session','timestamp'],customTime:true,note:'TPO and opening ranges use independent one-minute/session history.'},
- 'native.net-longs-shorts-estimated':{semantics:['timestamp','trade'],customTime:true,note:'Observed positioning intervals aggregate into the selected time bucket; gaps, unavailable intervals and source provenance remain explicit. Event candles remain unavailable.'},
+ 'native.net-longs-shorts-estimated':{semantics:['timestamp','trade'],customTime:true,event:true,note:'Observed positioning intervals aggregate into the selected time bucket or the event candle that owns their attribution time; gaps, unavailable intervals and source provenance remain explicit. Event candles use the ordinal axis with actual UTC times retained.'},
  'native.composition-sma':{semantics:['candle'],customTime:true,note:'Length counts declared chart-candle outputs; source availability remains authoritative.'},
  'native.net-longs-estimated':{semantics:['timestamp','trade'],customTime:false,note:'Legacy positioning settings migrate to the combined indicator.'},
  'native.net-shorts-estimated':{semantics:['timestamp','trade'],customTime:false,note:'Legacy positioning settings migrate to the combined indicator.'},
