@@ -14,6 +14,12 @@
     "focusedSuites": 28,
     "focusedTests": 228,
     "focusedStatus": "passed",
+    "fullSuite": "2624 passed, 4 skipped, 1 expected fail, 2 failed",
+    "fullSuiteFailures": [
+      "tests/indicators.test.ts > unified indicator configuration > registers Footprint Totals as an independent pane and preserves selected rows through reload",
+      "tests/recorded-minute-history.test.ts > shared bounded historical JSON transport > waits for HTTP-error response cancellation too"
+    ],
+    "fullSuiteFailuresPreExisting": "Both failures reproduce unchanged on parent commit 3fb1e3e2 in a clean worktree and are unrelated to this increment.",
     "typecheck": "passed",
     "build": "passed with the incumbent dynamic-import and chunk-size warnings"
   },

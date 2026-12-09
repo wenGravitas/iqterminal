@@ -2663,7 +2663,10 @@ supervised pane itself does not depend on those outputs.
 Deterministic validation: 28 focused aggregation/open-interest suites passed 228
 cases, including new projection and controller cases for shared-timestamp event
 candles, close-time sampling, axis readout and explicit output unavailability.
-`pnpm typecheck` and `pnpm build` pass with the incumbent warnings. The explicit
+`pnpm typecheck` and `pnpm build` pass with the incumbent warnings. The full
+suite reports two failures (`tests/indicators.test.ts` Footprint Totals reload and
+`tests/recorded-minute-history.test.ts` HTTP-error cancellation) that reproduce
+unchanged on parent `3fb1e3e2` and are unrelated to this increment. The explicit
 browser fixture `tests/browser/open-interest-trev.spec.ts` was added but could
 not run on this host (no usable Chromium runtime and no staging SSH target), so
 no browser or ordinal-axis rendering result is claimed. See the
