@@ -68,6 +68,10 @@ no longer resolve.
   file on the next planned deploy.
 - Frontend dev checkout `/home/daz/workarea/iqterminal` uses
   `pnpm@10.18.1` and Node `>=22.19` (nvm has v22.22.1 and v22.23.4).
+- Staging bootstrap verified 2026-12-09 on `c78b689`: `pnpm install
+  --frozen-lockfile` succeeded, `pnpm typecheck` was clean, and the 21 focused
+  aggregation suites passed (163 tests). This is deterministic test evidence,
+  not venue or browser acceptance.
 - Health probes: `18784/v1/health` collector, `18780/v1/health` history API,
   `18782/health`, `18894/v1/liquidation-map/health`, `18895/v2/liquidation-map/health`,
   `18920/v1/alerts/health`, `4190/` alerts web, `18911/v1/health` history
