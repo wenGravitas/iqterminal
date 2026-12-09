@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "evidence": "Deterministic custom-time liquidation histogram validation",
+  "dateUTC": "2026-12-09",
+  "checkout": {
+    "branch": "dev",
+    "revision": "0f48d11ec7f2a6538e6d24859fd706d428806484",
+    "workingTreeDirtyDuringValidation": true,
+    "server": "local dev:staging Vite client at http://127.0.0.1:5173"
+  },
+  "unitTests": {
+    "command": "pnpm exec vitest run tests/liquidations-engine.test.ts tests/liquidations-service.test.ts tests/liquidations-chart.test.ts tests/aggregation-indicator-compatibility.test.ts",
+    "filesPassed": 4,
+    "testsPassed": 32
+  },
+  "build": {
+    "command": "pnpm build",
+    "typecheck": "passed",
+    "productionBundle": "passed",
+    "warnings": [
+      "Existing ineffective dynamic import warning for src/indicators/templates.ts",
+      "Existing chunk-size warning for chunks above 500 kB"
+    ]
+  },
+  "browserFixture": {
+    "command": "PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test tests/browser/liquidations.spec.ts --grep \"selected custom time aggregation\"",
+    "test": "liquidation histogram follows the selected custom time aggregation",
+    "result": "passed",
+    "fixtureMode": true,
+    "aggregation": "7m",
+    "observedBarWidthMs": 420000,
+    "pageErrors": 0
+  },
+  "limitations": [
+    "Fixture evidence only; no genuine venue data was used",
+    "No performance or FPS measurement was made",
+    "Trend-reversal liquidation histogram projection remains unavailable",
+    "This does not close the remaining R1 acceptance gates"
+  ]
+}

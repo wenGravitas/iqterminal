@@ -1,6 +1,6 @@
 import {InvalidationLevel,type Chart,type CrosshairMoveEvent,type SeriesApi}from 'openalgo-charts';
 import type {FeedClient}from '../feed/client';
-import {duration,instrumentOf,type Candle,type Series}from '../feed/protocol';
+import {duration,instrumentOf,seriesAggregation,type Candle,type Series}from '../feed/protocol';
 import type {Scheduler,Drawable}from '../chart/scheduler';
 import type {Notifications}from '../notifications';
 import {anchorTimeAxisToPrimary}from '../chart/primary-time-axis';
@@ -16,6 +16,7 @@ import type {LiquidationBatch}from './protocol';
 import {renderLiquidationTooltip}from './tooltip';
 import {TooltipDwell}from '../tooltip-dwell';
 import {currentTheme,isLightTheme}from '../theme';
+import {aggregationLabel,timeBucket}from '../aggregation/spec';
 export class LiquidationsView implements Drawable {
   onSettings?: () => void; private timeframeVisible=true; private previousCollapsed=false;
  visible=true;private dead=false;private settings=liquidationSettings(undefined);private pane:HTMLElement;private anchor:SeriesApi;private histogram:LiquidationHistogram;private markers=new LiquidationMarkers();private batch?:LiquidationBatch;
@@ -48,10 +49,10 @@ export class LiquidationsView implements Drawable {
   const primary=this.chart.plotRect(this.chart.primaryPaneIndex()),marker=primary&&e.paneIndex===this.chart.primaryPaneIndex()?this.markers.hit(e.point.x-primary.left,e.point.y-primary.top):undefined;
   if(marker){const show=()=>{if(this.dead||!this.visible)return;this.tooltip.textContent=liquidationText(marker);this.tooltip.hidden=false;this.placeTooltip(e.point!.x,e.point!.y);};const ready=this.tooltipDwell.request(`liquidation-marker:${marker.id}`,show);this.tooltip.hidden=!ready;if(ready)show();return;}
   if(e.paneIndex!==this.paneIndex()||e.time==null){this.cancelTooltip();return;}
-  const time=Math.floor(e.time*1000/duration[this.series.interval])*duration[this.series.interval],bar=this.batch.bars.find(b=>b.time===time);if(!bar){this.cancelTooltip();return;}
+  const selected=seriesAggregation(this.series),timeMs=Math.floor(e.time*1000),time=selected.kind==='time'?timeBucket(selected,timeMs).from:Math.floor(timeMs/duration[this.series.interval])*duration[this.series.interval],bar=this.batch.bars.find(b=>b.time===time);if(!bar){this.cancelTooltip();return;}
   const plot=this.chart.plotRect(this.paneIndex());if(!plot){this.cancelTooltip();return;}
   const side=e.point.y-plot.top>=this.anchor.priceScale().priceToY(0)?'LONG':'SHORT';
-  const show=()=>{if(this.dead||!this.visible)return;renderLiquidationTooltip(this.tooltip,{bar,side,venues:this.settings.venues,units:this.settings.units,intervalMs:duration[this.series.interval],quality:this.quality(),light:isLightTheme(currentTheme())});this.tooltip.hidden=false;this.placeTooltip(e.point!.x,e.point!.y);};
+  const show=()=>{if(this.dead||!this.visible)return;renderLiquidationTooltip(this.tooltip,{bar,side,venues:this.settings.venues,units:this.settings.units,intervalLabel:aggregationLabel(selected),showSeconds:selected.kind==='time'&&selected.unit==='second',quality:this.quality(),light:isLightTheme(currentTheme())});this.tooltip.hidden=false;this.placeTooltip(e.point!.x,e.point!.y);};
   const ready=this.tooltipDwell.request(`liquidation-bar:${bar.time}:${side}`,show);this.tooltip.hidden=!ready;if(ready)show();
  }
  private cancelTooltip(){this.tooltipDwell.clear();this.tooltip.hidden=true;}
@@ -65,7 +66,7 @@ export class LiquidationsView implements Drawable {
  }
  private placeTooltip(x:number,y:number){const width=this.tooltip.offsetWidth,height=this.tooltip.offsetHeight,above=y-height-8;this.tooltip.style.left=`${Math.max(4,Math.min(this.tooltipHost.clientWidth-width-4,x-width/2))}px`;this.tooltip.style.top=`${Math.max(4,Math.min(this.tooltipHost.clientHeight-height-4,above>=4?above:y+8))}px`;}
  private range(){const visible=this.chart.timeScale.visibleRange();const from=this.chart.dataLayer.indexToTimeFloat(visible.from-1)*1000,to=this.chart.dataLayer.indexToTimeFloat(visible.to+1)*1000,now=Date.now();return Number.isFinite(from+to)&&from<to?{from,to}:{from:now-900000,to:now};}
- private request(){const range=this.range();return {settings:this.settings,from:Math.max(range.from,range.to-7*86400000),to:range.to,intervalMs:duration[this.series.interval],kind:'chart' as const};}
+ private request(){const range=this.range(),aggregation=seriesAggregation(this.series);return {settings:this.settings,from:Math.max(range.from,range.to-7*86400000),to:range.to,intervalMs:duration[this.series.interval],kind:'chart' as const,...(aggregation.kind==='time'?{timeAggregation:aggregation}:{})};}
  private conciseStatus(compatible:boolean){
   if(!this.settings.venues.length)return 'Choose an exchange.';
   const batch=this.batch;if(!batch)return 'Waiting for reports…';

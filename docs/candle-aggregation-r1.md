@@ -152,6 +152,7 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Open Interest | Timestamped observed levels | Custom-time candles sample at the selected bucket end; source times and gaps remain explicit. Event/TRev candles remain blocked. |
 | Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Combined indicator projects retained intervals onto custom time buckets; TRev remains blocked; legacy records migrate normally |
 | Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
+| Liquidations | Reported-event timestamps and notional | Custom-time histograms use selected UTC bucket edges; TRev projection remains blocked |
 | Effort–Result | Execution windows, outcome events and signed points retain actual timestamps | Integrated for custom-time charts without changing detector windows or execution subscriptions; TRev remains blocked |
 | Market Conditions | Candle-count metrics plus duration/annualized volatility | Custom-time bucket ends, continuity and observed-duration annualization integrated; TRev remains unavailable |
 | Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Custom-time bucket projection and viewport padding integrated; TRev remains unavailable |
@@ -2526,3 +2527,25 @@ No fallback or partial VWAP data was accepted. The staging VWAP gate remains
 failed and R1 remains incomplete; this run does not establish full source
 coverage, server-restart durability, immutable-release rendering, other venue
 acceptance or the performance matrix.
+
+## Custom-time liquidation histogram adapter — 2026-12-09 UTC
+
+The `native.liquidations` pane now buckets its reported liquidation events on
+the selected custom-time UTC boundaries. Bar end times drive histogram width
+and autoscaling, and the tooltip uses the selected aggregation label (with
+second precision for second-based intervals). Report timestamps remain
+unchanged. TRev/event-candle projection remains unavailable because the pane
+does not define execution-candle membership semantics.
+
+Validation passed 32 focused deterministic tests across four frontend suites,
+`pnpm build` (typecheck and ordinary production bundle), and the browser fixture
+`liquidation histogram follows the selected custom time aggregation` against
+the running local `dev:staging` Vite client. The browser fixture selected 7m,
+observed 420,000 ms liquidation bucket widths and reported no page errors. See
+the [validation receipt](../artifacts/candle-aggregation-r1/liquidations-custom-time-2026-12-09.json),
+[browser test](../tests/browser/liquidations.spec.ts), and engine/service tests.
+The build retained the existing dynamic-import and large-chunk warnings. This
+is deterministic fixture evidence, not genuine venue acceptance or a
+performance measurement. It closes only custom-time compatibility for the
+liquidations histogram; remaining TRev adapters and R1 acceptance gates remain
+open.

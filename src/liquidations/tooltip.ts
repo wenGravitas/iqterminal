@@ -8,7 +8,8 @@ interface LiquidationTooltipData {
   side: LiquidatedSide;
   venues: readonly LiquidationVenue[];
   units: 'BTC' | 'USDT';
-  intervalMs: number;
+  intervalLabel:string;
+  showSeconds:boolean;
   quality: string;
   light: boolean;
 }
@@ -25,10 +26,9 @@ export function renderLiquidationTooltip(element: HTMLElement, data: Liquidation
   const total = data.venues.reduce((sum, venue) => sum + values[venue], 0);
   const colour = liquidationColour(data.side, data.light);
   const date = new Date(data.bar.time);
-  const stamp = `${date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}, ${date.toISOString().slice(11, 16)} UTC`;
-  const interval = data.intervalMs >= 3_600_000 ? `${data.intervalMs / 3_600_000}h` : `${data.intervalMs / 60_000}m`;
+  const stamp = `${date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}, ${date.toISOString().slice(11, data.showSeconds?19:16)} UTC`;
   const header = node('div', 'positioning-tooltip-header');
-  header.append(node('span', '', stamp), node('span', 'positioning-tooltip-muted', interval));
+  header.append(node('span', '', stamp), node('span', 'positioning-tooltip-muted', data.intervalLabel));
   const heading = node('div', 'positioning-tooltip-heading');
   const totalValue = node('strong', 'positioning-tooltip-value', `${quantity(total)} ${data.units}`);
   totalValue.style.color = colour;

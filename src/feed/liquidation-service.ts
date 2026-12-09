@@ -4,6 +4,7 @@ import {liquidationSettings} from '../liquidations/settings';
 import {parseBybitLiquidations,parseBinanceLiquidations} from '../liquidations/adapters';
 import {LIQUIDATION_MAX_EVENTS,liquidationValue,type LiquidationEvent,type LiquidationCoverage,type LiquidationHistory,type StoredLiquidation} from '../liquidations/model';
 import type {LiquidationBatch,LiquidationRequest} from '../liquidations/protocol';
+import {aggregationSpec} from '../aggregation/spec';
 interface LoadedRange {from:number;to:number;head:number;asOf:number}
 interface LoadResult {truncated:boolean;head:number;asOf:number}
 interface Client {id:string;request:LiquidationRequest;generation:number;flight?:number;dirty:boolean;detector:LiquidationBurstDetector;burstKey:string;alerts:LiquidationBatch['alerts'];burstAlerts:LiquidationBatch['burstAlerts'];truncated:boolean;historyEpoch:number;abort:AbortController}
@@ -25,7 +26,7 @@ export class LiquidationService {
   else if(!this.started){this.started=true;void this.connect();}
   void this.history(client);this.flush();
  }
- private request(request:LiquidationRequest):LiquidationRequest {const now=this.transport.now();return {...request,settings:liquidationSettings(request.settings),from:Number.isFinite(request.from)?Math.max(0,request.from):now-900000,to:Number.isFinite(request.to)&&request.to>request.from?request.to:now,intervalMs:Number.isSafeInteger(request.intervalMs)&&request.intervalMs>0?request.intervalMs:60000};}
+ private request(request:LiquidationRequest):LiquidationRequest {const now=this.transport.now(),timeAggregation=request.timeAggregation===undefined?undefined:aggregationSpec(request.timeAggregation);if(timeAggregation&&timeAggregation.kind!=='time')throw Error('Liquidation histogram requires time aggregation');return {...request,...(timeAggregation?{timeAggregation}:{}),settings:liquidationSettings(request.settings),from:Number.isFinite(request.from)?Math.max(0,request.from):now-900000,to:Number.isFinite(request.to)&&request.to>request.from?request.to:now,intervalMs:Number.isSafeInteger(request.intervalMs)&&request.intervalMs>0?request.intervalMs:60000};}
  update(id:string,request:LiquidationRequest){const c=this.clients.get(id);if(!c)return;c.request=this.request(request);c.generation=++this.generation;c.flight=undefined;c.alerts=[];c.burstAlerts=[];if(c.burstKey!==this.detectorKey(c.request))this.rebuild(c);else this.prime(c);void this.history(c);c.dirty=true;this.flush();}
  unsubscribe(id:string){const c=this.clients.get(id);c?.abort.abort();this.clients.delete(id);if(!this.clients.size){this.epoch++;this.started=false;this.transportReady=false;this.abort.abort();this.abort=new AbortController();this.socket?.close();this.socket=undefined;clearInterval(this.timer);this.timer=undefined;clearTimeout(this.retry);this.requests.clear();}}
  ack(id:string,generation:number,batchId:number){const c=this.clients.get(id);if(c?.generation===generation&&c.flight===batchId){c.flight=undefined;this.flush();}}
@@ -99,7 +100,7 @@ export class LiquidationService {
    const eligibleEvents=c.request.replay?events.filter(e=>e.timeMs<=(c.request.asOf??c.request.to)):events;
    const visible=eligibleEvents.filter(e=>selectedLiquidation(e,s)),bounded=c.request.kind==='ticker'?visible.slice(-500):[...visible].sort((a,b)=>(b.quoteNotional??0)-(a.quoteNotional??0)).slice(0,500).sort((a,b)=>a.timeMs-b.timeMs);
    c.flight=++this.batch;c.dirty=false;this.metrics.batches++;
-   this.emit({type:'liquidation-batch',ids:[c.id],generation:c.generation,batchId:c.flight,events:bounded,bars:liquidationBars(eligibleEvents,s,c.request.intervalMs),summary:liquidationSummary(all,s.venues,c.request.replay?(c.request.asOf??c.request.to):this.transport.now()),
+   this.emit({type:'liquidation-batch',ids:[c.id],generation:c.generation,batchId:c.flight,events:bounded,bars:liquidationBars(eligibleEvents,s,c.request.intervalMs,c.request.timeAggregation),summary:liquidationSummary(all,s.venues,c.request.replay?(c.request.asOf??c.request.to):this.transport.now()),
     bursts:c.detector.bursts.map(b=>({...b,events:b.events.slice(-50),notify:false})),alerts:c.alerts.splice(0),burstAlerts:c.burstAlerts.splice(0),coverage:this.coverage,state:s.venues.length?this.state:'unsupported',message:s.venues.length?this.message:'No liquidation venues selected',truncated:c.truncated||(c.request.kind==='ticker'&&visible.length>bounded.length)||this.cache.dropped>0,dropped:this.cache.dropped,revision:this.revision});
   }}
  private seed(){const now=this.transport.now();const events:LiquidationEvent[]=[];for(let i=0;i<180;i++){const at=now-(179-i)*5000;const venue=i%2?'bybit':'binance';const side=i%3?'LONG':'SHORT';const quantity=i%17===0?'12':'0.125';

@@ -1,5 +1,7 @@
 import { LIQUIDATION_MAX_EVENTS, liquidationValue, type LiquidationEvent, type LiquidationVenue, type LiquidatedSide } from './model';
 import type { BurstRule, LiquidationSettings } from './settings';
+import {aggregationSpec,timeBucket} from '../aggregation/spec';
+import type {TimeAggregation} from '../aggregation/source-plan';
 
 export class LiquidationCache {
   readonly events = new Map<string,LiquidationEvent>();
@@ -17,18 +19,21 @@ export class LiquidationCache {
   sorted() { return [...this.events.values()].sort((a,b)=>a.timeMs-b.timeMs || a.id.localeCompare(b.id)); }
   clear() { this.events.clear(); }
 }
-export interface LiquidationBar { time: number; longs: Record<LiquidationVenue,number>; shorts: Record<LiquidationVenue,number>; count: number }
+export interface LiquidationBar { time: number; endTime:number; longs: Record<LiquidationVenue,number>; shorts: Record<LiquidationVenue,number>; count: number }
 export function selectedLiquidation(event: LiquidationEvent, settings: Pick<LiquidationSettings,'venues'|'side'|'minimum'|'units'>) {
   const value = liquidationValue(event,settings.units);
   return settings.venues.includes(event.venue) && (settings.side === 'BOTH' || settings.side === event.liquidatedSide) && (value === null ? settings.minimum === 0 : value >= settings.minimum);
 }
 /** Millisecond UTC bucket boundaries, independent of browser timezone or arrival order. */
-export function liquidationBars(events: readonly LiquidationEvent[], settings: LiquidationSettings, intervalMs: number): LiquidationBar[] {
+export function liquidationBars(events: readonly LiquidationEvent[], settings: LiquidationSettings, intervalMs: number, aggregation?:TimeAggregation): LiquidationBar[] {
   if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0) throw Error('Invalid liquidation candle interval');
+  const selected=aggregation===undefined?undefined:aggregationSpec(aggregation);
+  if(selected&&selected.kind!=='time')throw Error('Liquidation histogram requires time aggregation');
   const bars = new Map<number,LiquidationBar>();
   for (const event of events) if (selectedLiquidation(event,settings) && liquidationValue(event,settings.units) !== null) {
-    const time = Math.floor(event.timeMs/intervalMs)*intervalMs;
-    let bar = bars.get(time); if (!bar) { bar={ time,longs:{bybit:0,binance:0},shorts:{bybit:0,binance:0},count:0 }; bars.set(time,bar); }
+    const bucket=selected?timeBucket(selected,event.timeMs):{from:Math.floor(event.timeMs/intervalMs)*intervalMs,to:Math.floor(event.timeMs/intervalMs)*intervalMs+intervalMs};
+    const time=bucket.from;
+    let bar = bars.get(time); if (!bar) { bar={ time,endTime:bucket.to,longs:{bybit:0,binance:0},shorts:{bybit:0,binance:0},count:0 }; bars.set(time,bar); }
     bar[event.liquidatedSide==='LONG'?'longs':'shorts'][event.venue] += liquidationValue(event,settings.units)!; bar.count++;
   }
   return [...bars.values()].sort((a,b)=>a.time-b.time);

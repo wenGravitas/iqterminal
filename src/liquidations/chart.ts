@@ -20,7 +20,8 @@ export class LiquidationHistogram implements IPrimitive {
  constructor(private range:()=>{from:number;to:number}){}
  zOrder(){return 'normal' as const;}attached(host:PrimitiveHost){this.host=host;}detached(){this.host=undefined;}
  update(bars:LiquidationBar[],intervalMs:number){this.bars=bars;this.intervalMs=intervalMs;this.host?.requestUpdate();}
- autoscaleInfo(){const range=this.range();let min=0,max=0;for(const b of this.bars)if(b.time+this.intervalMs>=range.from&&b.time<=range.to){min=Math.min(min,-b.longs.bybit-b.longs.binance);max=Math.max(max,b.shorts.bybit+b.shorts.binance);}const extent=Math.max(Math.abs(min),Math.abs(max),1);return {min:-extent,max:extent};}
+ private end(bar:LiquidationBar){return bar.endTime>bar.time?bar.endTime:bar.time+this.intervalMs;}
+ autoscaleInfo(){const range=this.range();let min=0,max=0;for(const b of this.bars)if(this.end(b)>=range.from&&b.time<=range.to){min=Math.min(min,-b.longs.bybit-b.longs.binance);max=Math.max(max,b.shorts.bybit+b.shorts.binance);}const extent=Math.max(Math.abs(min),Math.abs(max),1);return {min:-extent,max:extent};}
  draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext){if(!this.enabled)return;const started=performance.now();this.draws++;this.painted=0;const range=this.range(),scale=rc.priceScale,light=isLightChartBackground(rc.theme.background);ctx.save();ctx.setTransform(rc.dpr,0,0,rc.dpr,0,0);ctx.beginPath();ctx.rect(0,0,rc.plotWidth,rc.plotHeight);ctx.clip();
   const missing=liquidationMissingCoverage(range,this.coverage,this.venues);
   const merged:typeof missing=[];for(const gap of missing.sort((a,b)=>a.from-b.from)){const last=merged.at(-1);if(last&&gap.from<=last.to)last.to=Math.max(last.to,gap.to);else merged.push({...gap});}
@@ -28,7 +29,7 @@ export class LiquidationHistogram implements IPrimitive {
   const zero=scale.priceToY(0);ctx.strokeStyle=rc.theme.axisText;ctx.globalAlpha=.3;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(0,zero);ctx.lineTo(rc.plotWidth,zero);ctx.stroke();ctx.setLineDash([]);
   // Combine subpixel candle columns rather than averaging away large events.
   const columns=new Map<number,{x:number;width:number;longs:LiquidationBar['longs'];shorts:LiquidationBar['shorts']}>();
-  for(const b of this.bars){if(b.time+this.intervalMs<range.from||b.time>range.to)continue;const x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(b.time/1000)),next=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat((b.time+this.intervalMs)/1000));if(!Number.isFinite(x+next)||x>rc.plotWidth+2||x<-Math.abs(next-x))continue;
+  for(const b of this.bars){const end=this.end(b);if(end<range.from||b.time>range.to)continue;const x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(b.time/1000)),next=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end/1000));if(!Number.isFinite(x+next)||x>rc.plotWidth+2||x<-Math.abs(next-x))continue;
    const key=Math.floor(x),old=columns.get(key);if(old){for(const v of ['bybit','binance']as const){old.longs[v]+=b.longs[v];old.shorts[v]+=b.shorts[v];}}else columns.set(key,{x,width:Math.max(1,Math.abs(next-x)*.72),longs:{...b.longs},shorts:{...b.shorts}});
   }
   for(const b of columns.values())for(const side of ['LONG','SHORT']as const){let cumulative=0;for(const venue of ['bybit','binance']as const){const value=b[side==='LONG'?'longs':'shorts'][venue];if(!value)continue;const sign=side==='LONG'?-1:1,y1=scale.priceToY(sign*cumulative),y2=scale.priceToY(sign*(cumulative+value));ctx.fillStyle=liquidationColour(side,light);ctx.globalAlpha=venue==='bybit'?.95:.8;ctx.fillRect(b.x-b.width/2,Math.min(y1,y2),b.width,Math.max(1,Math.abs(y2-y1)));cumulative+=value;this.painted++;}}
