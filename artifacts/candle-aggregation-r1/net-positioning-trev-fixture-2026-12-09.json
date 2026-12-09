@@ -1,6 +1,6 @@
 {
   "evidence": "Explicit development snapshot through the panel subscription seam on the event candle domain; deterministic integration only, not genuine recorder, venue acceptance or performance measurement",
-  "clientSourceRevision": "473bb6bcee09938ca9edc6da8b3bba0e406f719d",
+  "clientSourceRevision": "c3ae33236a24e6f056c34af708b2e9bf627aa427",
   "clientWorkingTreeDirty": true,
   "platform": "x64",
   "fixture": true,
@@ -10,15 +10,15 @@
   "candles": [
     {
       "timeMs": 1000,
-      "actualTimeMs": 1796834640000,
-      "actualEndMs": 1796834640000,
+      "actualTimeMs": 1796834760000,
+      "actualEndMs": 1796834760000,
       "longs": 0.1,
       "intervals": 1
     },
     {
       "timeMs": 31000,
-      "actualTimeMs": 1796834700000,
-      "actualEndMs": 1796834700000,
+      "actualTimeMs": 1796834820000,
+      "actualEndMs": 1796834820000,
       "longs": 0.2,
       "intervals": 1
     }
@@ -143,7 +143,7 @@
       "binance": {
         "state": "live",
         "source": "explicit development fixture",
-        "lastObservedAt": 1796834700000,
+        "lastObservedAt": 1796834820000,
         "expectedIntervalMs": 30000,
         "stale": false
       }
