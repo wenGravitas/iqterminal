@@ -98,3 +98,20 @@ not visually inspected. The separate staging Playwright reconnect check
 through the current dev Vite client is recorded in the parent [R1 evidence](candle-aggregation-r1.md).
 These checks establish deployment and bounded readiness only; they do not
 close the remaining R1 venue, coverage, server-restart or performance gates.
+
+## Verified implementation increment — 2026-12-09
+
+Daily VWAP now works on certified TRev charts. v5/v6 transport accepts
+`detail=session-vwap`, and the server derives session VWAP from the certified
+origin's own candles/segments so endpoints keep the chart's execution-key
+candle identity. Backend `25ed532` is deployed to both staging footprint
+workers. Direct v6 probes returned HTTP 200 VWAP frames for Binance perpetual
+(274 candles, 12,619 trades) and Spot (500 candles, 6,000 trades), and the
+ARM64 genuine browser gate `tests/browser/staging-certified-vwap.spec.ts`
+passed with 500 VWAP bars/points on `TR 12–8` and no page errors. The capture's
+source status was `stale` while building; this resolves the prior
+`Aggregation execution coverage is incomplete` refusal but does not establish
+live catch-up, complete history, independent VWAP moment reconciliation,
+server-restart durability or performance. VWAP history outside the active
+retained origin, cross-venue execution aggregation, cold first-use,
+reload/restart durability and the measurement matrix remain open.

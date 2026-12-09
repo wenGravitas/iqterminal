@@ -1,5 +1,8 @@
 import {certifiedFixtureResponse as response} from './fixtures/certified-aggregation';
 import {ExecutionSizes} from '../src/feed/execution-sizes';
+import {ExecutionVwap} from '../src/feed/execution-vwap';
+import {ExecutionDailyVwapModel} from '../src/indicators/execution-daily-vwap';
+import {CandleDomain} from '../src/aggregation/candle-domain';
 import {TSizeModel} from '../src/trade-size/model';
 import {tsizeTotals} from '../src/trade-size/core';
 import {certifiedCandle} from '../src/feed/certified-candles';
@@ -75,4 +78,15 @@ it('accepts canonical origin without fabricating an evicted first execution and 
  const result=decodeCertifiedAggregation(value,expected);expect(result.origin.firstExecution).toBeNull();expect(result.candles.map(bar=>certifiedCandle(bar,result,1).aggregationOrderKey)).toEqual([1,3]);
  for(const origin of [{...value.origin,firstExecution:original.candles[0]!.firstExecution},{...value.origin,from:original.anchorFrom+1},{...value.origin,kind:'unknown'}])expect(()=>decodeCertifiedAggregation({...value,origin},expected)).toThrow();
  const invalid={...value,prefix:{...value.prefix,ordinalOffset:1}};invalid.prefixRevision=certifiedPrefixRevision(invalid.prefix);expect(()=>decodeCertifiedAggregation(invalid,expected)).toThrow();
+});
+
+it('projects certified session VWAP at execution-key positions without canonical ordinals',()=>{
+ const raw=response('session-vwap'),want={source:raw.source,spec,detail:'session-vwap' as const,rowPrice:'0.1',from:raw.coverage.from,to:raw.coverage.to},value=decodeCertifiedAggregation(raw,want);
+ expect(value.sessionVwap).toBeTruthy();expect(value.candles.length).toBeGreaterThan(0);expect(value.candles.every(c=>c.sessionVwap!.length===c.utcDays!.length)).toBe(true);
+ const batches:any[]=[];let serial=0;const owner=new ExecutionVwap(()=>['chart'],batch=>batches.push(batch),()=>++serial,()=>++serial);owner.apply(value,()=>++serial,true);owner.status({state:'live',message:'certified VWAP',lastUpdate:NOW});
+ const batch=batches.at(-1)!,bars=batch.bars;expect(bars.length).toBe(value.candles.length);expect(bars.every((b:any)=>b.ordinal===undefined&&Number.isSafeInteger(b.orderKey)&&b.origin)).toBe(true);
+ const candles=value.candles.map((bar,index)=>certifiedCandle(bar,value,index+1)),domain=new CandleDomain('event',5000,'execution');domain.setSnapshot(candles);
+ const model=new ExecutionDailyVwapModel();model.apply(batch);const plot=model.project(domain,'hlc3',value.identity);
+ expect(plot.points.length).toBeGreaterThan(0);expect(plot.points.every(point=>candles.some(candle=>candle.aggregationId===point.candleId))).toBe(true);
+ expect(new Set(plot.points.map(point=>point.candleId))).toEqual(new Set(bars.map((b:any)=>b.id)));
 });

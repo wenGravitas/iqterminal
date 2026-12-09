@@ -1,0 +1,167 @@
+{
+  "evidence": "Genuine Binance perpetual staging executions; Daily VWAP projected from the certified TRev range for the same execution-key candles. Not an immutable frontend release, complete history, independent raw reconciliation or a performance measurement",
+  "clientServerUrl": "http://127.0.0.1:5173",
+  "clientSourceRevision": "807a77b93b4dc87e8694afc9c88a97c7c3f59435",
+  "clientWorkingTreeDirty": true,
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "firstDataMs": 2003,
+  "diagnostics": {
+    "fixture": false,
+    "selection": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "panelStatus": {
+      "state": "stale",
+      "lastUpdate": 1796800388032,
+      "message": "Preparing execution candles · 22,898 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 1000
+      }
+    },
+    "candles": 1000,
+    "orders": [
+      3612978582,
+      3612978591,
+      3612978598,
+      3612978605,
+      3612978613,
+      3612978624,
+      3612978634,
+      3612978644,
+      3612978650,
+      3612978667,
+      3612978676,
+      3612978683,
+      3612978691,
+      3612978699,
+      3612978712,
+      3612978721,
+      3612978729,
+      3612978739,
+      3612978745,
+      3612978752,
+      3612978758,
+      3612978767,
+      3612978776,
+      3612978786,
+      3612978810,
+      3612978818,
+      3612978827,
+      3612978834,
+      3612978845,
+      3612978854,
+      3612978859,
+      3612978868,
+      3612978875,
+      3612978898,
+      3612978904,
+      3612978920,
+      3612978926,
+      3612978937,
+      3612978946,
+      3612978963
+    ],
+    "dailyVwap": {
+      "mounted": true,
+      "points": 500,
+      "latest": {
+        "time": 1796800388.032,
+        "day": 1796774400,
+        "value": 48274.252326213275,
+        "deviation": 71.98714627769392,
+        "partial": true,
+        "breakBefore": false,
+        "actualTimeMs": 1796800388032,
+        "candleId": "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1795955327766,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3612978963\\\"]\"]",
+        "axisTime": 3612978963
+      },
+      "scope": {
+        "anchorFrom": 1796800201068,
+        "nakedDropped": 0,
+        "waiting": false
+      },
+      "segments": 1,
+      "nakedGaps": [],
+      "gapGeometry": [],
+      "readout": {
+        "time": 1796800388.032,
+        "day": 1796774400,
+        "aboveSeconds": 7.853,
+        "belowSeconds": 170.119,
+        "neutralSeconds": 0,
+        "observedSeconds": 177.972,
+        "abovePercent": 4.412491852650978,
+        "belowPercent": 95.58750814734903,
+        "partial": true
+      },
+      "readoutGeometry": null,
+      "settings": {
+        "source": "hlc3",
+        "bands": true,
+        "secondDeviation": false,
+        "thirdDeviation": false,
+        "readout": true,
+        "nakedGaps": true,
+        "multiplier": 1,
+        "lineColor": "#2962ff",
+        "bandColor": "#4b9b38",
+        "lineWidth": 1,
+        "fillOpacity": 0.04
+      },
+      "intervalSeconds": 0,
+      "execution": {
+        "domain": "[\"execution-aggregation:4\",\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"binance:perpetual:BTCUSDT\",\"agg:1:trev:ticks:12:8\",\"0.1\",1795955327766]",
+        "bars": 500,
+        "revision": 5,
+        "anchorFrom": 1796800201068,
+        "nakedDropped": 0,
+        "status": {
+          "state": "stale",
+          "lastUpdate": 1796800388032,
+          "message": "Preparing execution candles · 22,898 trades processed",
+          "executionHistory": {
+            "capacityLimited": false,
+            "retainedBars": 0
+          }
+        }
+      }
+    },
+    "executionAggregation": {
+      "groups": 0,
+      "clients": 0,
+      "failedSubscriptions": 0,
+      "inactive": 0,
+      "bars": 0,
+      "vwapGroups": 0,
+      "sizeGroups": 0,
+      "footprintGroups": 0,
+      "footprintCells": 0,
+      "requests": 0,
+      "bytes": 0,
+      "snapshots": 0,
+      "patches": 0,
+      "candleUpdates": 0,
+      "refused": 0,
+      "cancelled": 0,
+      "validationMs": 0,
+      "maxValidationMs": 0,
+      "applyMs": 0,
+      "maxApplyMs": 0
+    }
+  },
+  "vwapResponses": [
+    {
+      "status": 200,
+      "detail": "session-vwap",
+      "wireVersion": "6",
+      "elapsedMs": 21018
+    }
+  ],
+  "errors": []
+}

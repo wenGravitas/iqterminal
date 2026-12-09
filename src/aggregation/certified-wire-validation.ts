@@ -4,7 +4,7 @@ import {decodeExecutionAggregation,type ExecutionAggregationExpected} from './wi
 import {executionAggregationIdentity} from './wire';
 import {certifiedPrefixRevision,type CertifiedAggregationResponse,type CertifiedAggregationAfter,type CertifiedAggregationPending} from './certified-wire';
 const D=Decimal.clone({precision:80});
-export type CertifiedAggregationExpected=Omit<ExecutionAggregationExpected,'after'|'beforeOrdinal'|'sessionVwap'>&{after?:CertifiedAggregationAfter};
+export type CertifiedAggregationExpected=Omit<ExecutionAggregationExpected,'after'|'beforeOrdinal'>&{after?:CertifiedAggregationAfter};
 function shape(v:any,required:string,optional:string[]=[]){if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).filter(k=>!optional.includes(k)).sort().join(',')!==required)throw Error('Invalid certified response fields');}
 function integer(v:any,min=0){if(!Number.isSafeInteger(v)||v<min)throw Error('Invalid certified integer');return v as number;}
 function decimal(v:any){if(typeof v!=='string'||v.length>100||! /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/.test(v))throw Error('Invalid certified decimal');const d=new D(v);if(!d.isFinite()||!Number.isFinite(d.toNumber())||d.toNumber()===0&&!d.isZero()||d.sd()>80||d.toString()!==v)throw Error('Invalid certified decimal');return d;}
@@ -12,8 +12,10 @@ function decimal(v:any){if(typeof v!=='string'||v.length>100||! /^-?\d+(?:\.\d+)
  * returned response retains explicit availability and never invents canonical
  * metadata. Domain identity remains independent of the origin's first candle. */
 export function decodeCertifiedAggregation(value:unknown,expected:CertifiedAggregationExpected):CertifiedAggregationResponse {
- const v=value as CertifiedAggregationResponse;shape(v,'aggregation,anchorFrom,candles,coverage,detail,epoch,geometry,identity,mode,origin,prefix,prefixRevision,progress,source,state,version',['error']);
- const spec=aggregationSpec(v.aggregation);if(v.version!==5||spec.kind!=='trend-reversal'||aggregationKey(spec)!==aggregationKey(expected.spec)||!['candles','footprint','trade-size'].includes(v.detail)||!['snapshot','patch'].includes(v.mode))throw Error('Invalid certified aggregation');
+ const v=value as CertifiedAggregationResponse;shape(v,'aggregation,anchorFrom,candles,coverage,detail,epoch,geometry,identity,mode,origin,prefix,prefixRevision,progress,source,state,version',['error','sessionVwap']);
+ const spec=aggregationSpec(v.aggregation);const vwap=expected.detail==='session-vwap'||expected.sessionVwap===true;
+ if(vwap&&expected.detail!=='session-vwap')throw Error('Session VWAP requires the VWAP detail');
+ if(v.version!==5||spec.kind!=='trend-reversal'||aggregationKey(spec)!==aggregationKey(expected.spec)||!['candles','footprint','trade-size','session-vwap'].includes(v.detail)||!['snapshot','patch'].includes(v.mode)||vwap!==(v.sessionVwap!==undefined))throw Error('Invalid certified aggregation');
  shape(v.geometry,'rowPrice,tickSize');integer(v.anchorFrom,1);shape(v.origin,'firstExecution,from,totals',['kind']);if(v.origin.kind!==undefined&&v.origin.kind!=='certified'&&v.origin.kind!=='canonical')throw Error('Invalid certified origin kind');integer(v.origin.from,1);if(v.origin.from<v.anchorFrom)throw Error('Invalid certified origin');
  if(v.identity!==executionAggregationIdentity({epoch:v.epoch,source:v.source,aggregation:spec,tickSize:v.geometry.tickSize,anchorFrom:v.anchorFrom}))throw Error('Certified domain mismatch');
  shape(v.prefix,'cvd,ordinal,vwap',['ordinalOffset','deltaOffset','quoteDeltaOffset']);const p=v.prefix;
@@ -30,11 +32,12 @@ export function decodeCertifiedAggregation(value:unknown,expected:CertifiedAggre
  const first=canonical?0:sequence(v.origin.firstExecution!),boundary=expected.beforeFirstExecution===undefined?undefined:sequence(expected.beforeFirstExecution);if(first>v.progress.watermark||v.progress.records>0&&first>v.progress.cursor)throw Error('Invalid certified source frontier');
  if(!Array.isArray(v.candles)||v.candles.length>501)throw Error('Certified candle capacity');
  const candles=v.candles.map(b=>{
-  shape(b,['id','originOrdinal','openTimeMs','closeTimeMs','bucketEndMs','open','high','low','close','volume','quoteVolume','delta','quoteDelta','trades','minDelta','maxDelta','minQuoteDelta','maxQuoteDelta','originCumulativeDelta','originCumulativeQuoteDelta','firstExecution','lastExecution','closed','firstSequence'].sort().join(','),['cells','utcDays','tradeSizes','ordinal','cumulativeDelta','cumulativeQuoteDelta']);
+  shape(b,['id','originOrdinal','openTimeMs','closeTimeMs','bucketEndMs','open','high','low','close','volume','quoteVolume','delta','quoteDelta','trades','minDelta','maxDelta','minQuoteDelta','maxQuoteDelta','originCumulativeDelta','originCumulativeQuoteDelta','firstExecution','lastExecution','closed','firstSequence'].sort().join(','),['cells','utcDays','tradeSizes','ordinal','cumulativeDelta','cumulativeQuoteDelta','sessionVwap']);
   const local=integer(b.originOrdinal),firstSequence=sequence(b.firstExecution);if(b.firstSequence!==String(firstSequence)||firstSequence<first||!canonical&&local===0&&(b.firstExecution!==v.origin.firstExecution||b.openTimeMs!==v.origin.from)||boundary!==undefined&&firstSequence>=boundary)throw Error('Certified candle boundary mismatch');
   if(p.ordinal==='available'){if(b.ordinal!==local+p.ordinalOffset!||!Number.isSafeInteger(b.ordinal))throw Error('Certified ordinal offset mismatch');}else if(b.ordinal!==undefined)throw Error('Unknown canonical ordinal supplied');
   if(p.cvd==='available'){if(!decimal(b.cumulativeDelta).eq(decimal(b.originCumulativeDelta).add(p.deltaOffset!))||!decimal(b.cumulativeQuoteDelta).eq(decimal(b.originCumulativeQuoteDelta).add(p.quoteDeltaOffset!)))throw Error('Certified CVD offset mismatch');}else if(b.cumulativeDelta!==undefined||b.cumulativeQuoteDelta!==undefined)throw Error('Unknown canonical CVD supplied');
-  const original=JSON.stringify([v.source,aggregationKey(spec),b.firstExecution]);if(b.id!==JSON.stringify([v.epoch,v.anchorFrom,original])||'sessionVwap' in b)throw Error('Certified candle identity mismatch');
+  const original=JSON.stringify([v.source,aggregationKey(spec),b.firstExecution]);if(b.id!==JSON.stringify([v.epoch,v.anchorFrom,original]))throw Error('Certified candle identity mismatch');
+  if(vwap?(!Array.isArray(b.utcDays)||!Array.isArray(b.sessionVwap)||b.sessionVwap.length!==b.utcDays.length||b.cells!==undefined):('sessionVwap' in b))throw Error('Certified VWAP candle shape mismatch');
   const {firstSequence:_key,originOrdinal,originCumulativeDelta,originCumulativeQuoteDelta,...bar}=b;
   return {...bar,id:JSON.stringify([v.epoch,v.origin.from,original]),ordinal:originOrdinal,cumulativeDelta:originCumulativeDelta,cumulativeQuoteDelta:originCumulativeQuoteDelta};
  });
@@ -48,7 +51,7 @@ export function decodeCertifiedResult(value:unknown,expected:CertifiedAggregatio
  const v=value as CertifiedAggregationPending;
  shape(v,'aggregation,anchorFrom,coverage,detail,epoch,geometry,identity,kind,progress,source,state,version');
  const spec=aggregationSpec(v.aggregation);
- if(v.version!==5||v.kind!=='pending'||!['building','unavailable'].includes(v.state)||spec.kind!=='trend-reversal'||aggregationKey(spec)!==aggregationKey(expected.spec)||v.source!==expected.source||v.detail!==expected.detail||!['candles','footprint','trade-size'].includes(v.detail)||typeof v.epoch!=='string'||! /^[a-f0-9]{64}$/.test(v.epoch))throw Error('Invalid certified pending response');
+ if(v.version!==5||v.kind!=='pending'||!['building','unavailable'].includes(v.state)||spec.kind!=='trend-reversal'||aggregationKey(spec)!==aggregationKey(expected.spec)||v.source!==expected.source||v.detail!==expected.detail||!['candles','footprint','trade-size','session-vwap'].includes(v.detail)||typeof v.epoch!=='string'||! /^[a-f0-9]{64}$/.test(v.epoch))throw Error('Invalid certified pending response');
  integer(v.anchorFrom,1);shape(v.geometry,'rowPrice,tickSize');
  if(decimal(v.geometry.tickSize).lte(0)||decimal(v.geometry.rowPrice).lte(0)||expected.tickSize!==undefined&&v.geometry.tickSize!==expected.tickSize||v.geometry.rowPrice!==expected.rowPrice)throw Error('Invalid certified pending geometry');
  if(v.identity!==executionAggregationIdentity({epoch:v.epoch,source:v.source,aggregation:spec,tickSize:v.geometry.tickSize,anchorFrom:v.anchorFrom})||expected.historyDomain!==undefined&&v.identity!==expected.historyDomain)throw Error('Certified pending domain mismatch');

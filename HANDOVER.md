@@ -71,12 +71,16 @@ broader integration are unfinished.
   and Order Walls. Preserve saved instances/settings when a combination is
   unavailable. Do not enable timestamp-based indicators on an ordinal axis
   without defining their event/candle membership semantics.
-- Resolve Daily VWAP's genuine-source refusal. The 2026-12-09 hydration-build
-  browser attempt returned HTTP 503, `Aggregation execution coverage is
-  incomplete`, and accepted zero VWAP bars/points. The documented expired
-  canonical prefix precedes retained raw executions; no fixture or requested-
-  window-only coverage can establish the missing prefix. Investigate the
-  profile/retention state and retest before claiming acceptance.
+- ~~Resolve Daily VWAP's genuine-source refusal.~~ **Resolved 2026-12-09** for the
+  active certified origin: v5/v6 transport now supports `detail=session-vwap`
+  derived from the certified candles/segments, backend `25ed532` is deployed to
+  both staging footprint workers, and the ARM64 browser gate
+  `tests/browser/staging-certified-vwap.spec.ts` passed with 500 execution VWAP
+  bars/points on genuine Binance perpetual `TR 12–8` data. See
+  [`docs/candle-aggregation-r1.md`](docs/candle-aggregation-r1.md) and
+  [`artifacts/candle-aggregation-r1/staging-certified-vwap.json`](artifacts/candle-aggregation-r1/staging-certified-vwap.json).
+  VWAP history outside the active retained origin, live catch-up acceptance,
+  independent moment reconciliation and performance remain open.
 - Verify venue-specific execution capabilities. Existing Binance Spot and
   USD-M Perpetual evidence does not establish ordered-execution history for
   Hyperliquid or Lighter; record unsupported paths explicitly instead of

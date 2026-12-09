@@ -2593,3 +2593,51 @@ were no browser errors. See the [fixture receipt](../artifacts/candle-aggregatio
 The build retains the existing dynamic-import and large-chunk warnings. This
 is deterministic fixture evidence, not genuine venue acceptance or a
 performance measurement; remaining R1 gates are still open.
+
+## Certified-range Daily VWAP integration — 2026-12-09
+
+Daily VWAP previously requested only the canonical v4 path. For TRev charts
+served by the certified/range owner that replay can be expired or frozen while
+the chart's actual candles come from the certified origin, so the profile was
+refused with `Aggregation execution coverage is incomplete` even though the
+chart candles existed. Version 5/6 transport now supports `detail=session-vwap`:
+the server derives session VWAP from the certified origin's own retained candles
+and archived segments, so every VWAP endpoint keeps the chart's execution-key
+candle identity and (when available) canonical ordinal. A mid-session certified
+start stays explicitly partial; no volume, session prefix or candle is invented.
+The canonical v4 session-VWAP path remains in use for time charts, and no new
+collector, exchange connection or raw-trade transport was added.
+
+The shared certified wire carries an optional session-VWAP snapshot and per-candle
+day-part endpoints, validated with the existing UTC-day and VWAP continuation
+rules. `ExecutionVwap` now stores execution ordering keys/origin positions for
+v5 frames, and the service selects v5/v6 for TRev VWAP once capability
+advertisement permits it. VWAP remains confined to the active-origin retained
+window; earlier canonical/other-origin VWAP history is not paged in this
+increment.
+
+Deterministic validation: all 171 server aggregation tests pass, including a new
+certified-range VWAP case that checks per-candle day partitions, partial-session
+identity and the source execution count; server typecheck and build pass and the
+shared contract matches. Frontend focused VWAP/certified/range/service suites
+pass 96 cases, with a new certified execution-key VWAP decode/projection test;
+frontend typecheck and `pnpm build` pass with the incumbent warnings.
+
+Genuine staging backend `25ed532` is deployed to both Binance perpetual and Spot
+footprint workers (immutable bundles, isolated container replacement, source
+epochs and other containers preserved). Direct v6 API probes returned HTTP 200
+`session-vwap` frames: perpetual produced 274 candles, 12,619 trades and HLC3
+`48232.559…` (partial session); Spot produced 500 candles, 6,000 trades and HLC3
+`48183.971…`. The ARM64 browser gate
+`tests/browser/staging-certified-vwap.spec.ts` then passed on genuine Binance
+perpetual `TR 12–8` executions with 500 execution VWAP bars, 500 plotted points,
+one HTTP 200 wire-v6 `session-vwap` response and no page errors. See
+[`../artifacts/candle-aggregation-r1/staging-certified-vwap.json`](../artifacts/candle-aggregation-r1/staging-certified-vwap.json)
+and its capture.
+
+The browser capture reported the certified source status as `stale` while still
+building, so this establishes genuine VWAP projection and rendering, not live
+catch-up acceptance, an immutable frontend release, complete history, independent
+raw-trade reconciliation of the VWAP moments or a performance measurement. The
+remaining R1 gates (live catch-up, cross-venue execution aggregation,
+server-restart durability, complete history and the measurement matrix) stay open.
