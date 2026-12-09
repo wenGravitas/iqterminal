@@ -6,9 +6,9 @@ documents and receipts remain the detailed source of truth.
 ## Objective and current status
 
 The requested objective is to complete the remaining IQTerminal Candle
-Aggregation R1 work on the shared `dev` branch, preserve unrelated work, and
-record only acceptance supported by evidence. **R1 is still incomplete.** The
-most current summary is at the top of
+Aggregation R1 work on a dedicated `feature/<name>` branch cut from `dev`,
+preserve unrelated work, and record only acceptance supported by evidence.
+**R1 is still incomplete.** The most current summary is at the top of
 [`docs/candle-aggregation-r1.md`](docs/candle-aggregation-r1.md); its dated
 sections below are an evidence log, not a replacement checklist. Older status
 statements are often historical and are superseded by newer dated entries.
@@ -21,20 +21,82 @@ The companion backend design and evidence are in
 
 ## Checkout state at handover
 
-- Frontend `/home/daz/workarea/iqterminal`: before this file was created,
-  branch `dev` was clean and synced with `origin/dev` at `9d06e7a` (`Support
-  Market Conditions on TRev candles`). This handover is the only intended new
-  change in the frontend checkout.
-- Adjacent backend `/home/daz/workarea/iqterminal-server`: local `dev` is at
-  `03364cf` (`Hydrate TRev VWAP from retained candle summaries`). Its refs are
-  not aligned: configured upstream `github/dev` is at `8056d99`, while
-  `origin/dev` and `github/main` point at `03364cf`; local `main` is at
-  `8056d99`. Recheck all remotes and branches before any backend push, pull or
-  merge. Do not normalize this state as part of unrelated frontend work.
-- The supplied frontend `AGENTS.md` requires all frontend development on the
-  shared `dev` branch, preserving unrelated edits, committing and pushing to
-  `dev`, and merging/pushing `main` only after an explicit user request. No
-  separate feature branch or worktree.
+- Raspberry Pi frontend `/home/daz/workarea/iqterminal`: on
+  `feature/candle-aggregation-r1-complete`, clean and tracking
+  `origin/feature/candle-aggregation-r1-complete`; this handover edit is its
+  latest commit. Shared `dev` remains at `7ba1cdf`.
+- Staging frontend `/home/daz/workarea/iqterminal` (staging host): pulled to the
+  same feature branch. Attach the pre-created tmux session `iqterminal-dev`,
+  then run `~/.opencode/bin/opencode`.
+- Branch workflow: `AGENTS.md` (commit `807a77b`) now requires a dedicated
+  `feature/<name>` branch created from the current `dev`; develop there and push
+  the feature branch. Merge to `dev`/`main` only on explicit request. This
+  supersedes the older "develop directly on `dev`" rule.
+- Pi adjacent backend `/home/daz/workarea/iqterminal-server`: local `dev` at
+  `03364cf` (`Hydrate TRev VWAP from retained candle summaries`). Its refs were
+  previously misaligned (`github/dev` `8056d99`, `origin/dev` and `github/main`
+  `03364cf`, local `main` `8056d99`); recheck all remotes and branches before
+  any backend push, pull or merge. Do not normalize that state as part of
+  unrelated frontend work.
+- Staging backend deployment repo `/opt/iqterminal/staging` (git
+  `iqterminal-server`, branch `codex/order-walls-r2-release` at `491e7f2`) is
+  the deploy/state root, not the Pi's adjacent backend checkout. It does not
+  currently contain `ops/sync-aggregation-contract.mjs`; fetch the matching
+  backend branch before treating it as the contract source.
+
+## Staging environment after the 2026-12-09 migration
+
+The staging host was reorganised on 2026-12-09 into
+`/opt/iqterminal/staging`, mirroring `/opt/squawkdeck/staging`. Older absolute
+paths quoted in dated evidence below describe the original increment and may
+no longer resolve.
+
+- Deployment root `/opt/iqterminal/staging` (git `iqterminal-server`):
+  `compose.yaml` + `compose.staging-order-book.yaml` (project
+  `iqterminal-server`), `state/`, `data/clickhouse`, `data/oi-r2/*`,
+  `features/*` (alerts, liquidation-map, liquidation-heatmap, perf-history,
+  trade-size, wall), `compose/*`, `releases/*`, `frontend/`,
+  `liquidation-map-frontend/`. Cold evidence, retired worktrees and old
+  receipts are under `/opt/iqterminal/archive`.
+- `/opt/iqterminal/{state,data,ops,secrets,compose*.yaml,.env}` are compatibility
+  symlinks into `staging/`; the core `iqterminal-server` stack still mounts the
+  old paths. Do not delete them until that stack is recreated against
+  `staging/`.
+- The four materializers and `sql-admission` were recreated as standalone
+  containers (same image/env/mounts/healthchecks) to avoid the shared
+  `iqterminal-server` compose project. Fold them back into one canonical compose
+  file on the next planned deploy.
+- Frontend dev checkout `/home/daz/workarea/iqterminal` uses
+  `pnpm@10.18.1` and Node `>=22.19` (nvm has v22.22.1 and v22.23.4).
+- Health probes: `18784/v1/health` collector, `18780/v1/health` history API,
+  `18782/health`, `18894/v1/liquidation-map/health`, `18895/v2/liquidation-map/health`,
+  `18920/v1/alerts/health`, `4190/` alerts web, `18911/v1/health` history
+  release1, `18910` public markets.
+- Immutable frontend releases live under
+  `/opt/iqterminal/staging/frontend/releases`; recheck which static server
+  actually serves the dev checkout before any browser gate.
+- Rollback snapshot:
+  `/opt/iqterminal/staging/backups/pre-migration-20261209T132354Z/`.
+
+### Staging quick start
+
+```bash
+ssh -t staging 'tmux attach -t iqterminal-dev'     # cwd ~/workarea/iqterminal
+export PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"   # node + pnpm shim
+git -C ~/workarea/iqterminal status -sb           # expect the feature branch
+for u in 18784/v1/health 18780/v1/health 18894/v1/liquidation-map/health \
+         18895/v2/liquidation-map/health 18920/v1/alerts/health 4190/; do
+  printf '%s ' "$u"; curl -s -m5 -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:$u"
+done
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm exec vitest run tests/candle-aggregation.test.ts tests/aggregation-*.test.ts tests/execution-aggregation-*.test.ts
+```
+
+Contract sync (`node ops/sync-aggregation-contract.mjs --check`) must run from a
+backend checkout that actually contains the script (the Pi's
+`~/workarea/iqterminal-server` on the matching branch), not the staging
+deployment repo while it remains on `codex/order-walls-r2-release`.
 
 ## What is implemented
 
@@ -56,6 +118,13 @@ At a high level, the frontend and adjacent backend now contain:
   close-time volatility, and the event chart axis. Its validation is explicitly
   a deterministic fixture result in
   [`artifacts/candle-aggregation-r1/market-conditions-trev-fixture-2026-12-09.json`](artifacts/candle-aggregation-r1/market-conditions-trev-fixture-2026-12-09.json).
+
+Progress recorded since the previous handover: `cc74563` serves Daily VWAP from
+certified TRev ranges and `99a8229` refreshes the certified VWAP staging
+receipt. Daily VWAP is the only TRev path marked resolved, and only for the
+active certified origin. `807a77b` moves the required workflow to feature
+branches. No other R1 implementation or acceptance gate is newly satisfied; the
+remaining list below is current.
 
 The parent document's compatibility table is the authoritative per-indicator
 matrix. The public TRev selector remains gated while remaining adapters and
@@ -126,9 +195,10 @@ broader integration are unfinished.
   relevant dated section for current evidence.
 - [`docs/candle-aggregation-r1a.md`](docs/candle-aggregation-r1a.md): actionable
   R1A implementation, genuine-source/lifecycle, and release/performance gates.
-- `../iqterminal-server/docs/candle-aggregation-r1.md`: backend ownership,
+- Pi `../iqterminal-server/docs/candle-aggregation-r1.md`: backend ownership,
   bounds, source/cursor behavior, deployment state, and backend-specific
-  acceptance limits.
+  acceptance limits. On staging, `/opt/iqterminal/staging` is the deployment
+  repo; verify the matching backend branch/doc is present before relying on it.
 - [`src/aggregation/`](src/aggregation/): frontend spec, reducer, wire,
   checkpoint, domain, source planning and indicator compatibility. Relevant
   focused suites are `tests/candle-aggregation.test.ts`,
@@ -141,17 +211,19 @@ broader integration are unfinished.
 - [`artifacts/candle-aggregation-r1/`](artifacts/candle-aggregation-r1/):
   receipts, preflights, browser results and captures. Read each receipt's
   evidence type and bounds; a health check is not chart acceptance.
-- Backend contract files are synchronized from this checkout by
+- Backend contract files are synchronized from this checkout by the Pi's
   `../iqterminal-server/ops/sync-aggregation-contract.mjs`. Run
-  `node ops/sync-aggregation-contract.mjs --check` from the server checkout
-  before committing changes to either side of that shared contract.
+  `node ops/sync-aggregation-contract.mjs --check` from that backend checkout
+  before committing changes to either side of the shared contract. The staging
+  deployment repo `/opt/iqterminal/staging` does not contain the script on its
+  current branch, so do not substitute it.
 
 ## Safe continuation sequence
 
-1. Recheck both checkout statuses, branch tips, remotes, current staging health,
-   and which client/runtime is actually serving the dev checkout. Preserve all
-   existing work; the server branch/ref state above is particularly easy to
-   misread.
+1. On staging, recheck the frontend feature-branch tip, the
+   `/opt/iqterminal/staging` deployment-repo refs, current container health, and
+   which static server actually serves the dev checkout. Preserve all existing
+   work; the server branch/ref state above is particularly easy to misread.
 2. Read the parent status, R1A checklist, compatibility table and the latest
    receipt for the gate being worked. Confirm whether the next gap is code,
    source retention/capability, deployment, or measurement before changing it.
@@ -166,6 +238,6 @@ broader integration are unfinished.
 5. Append evidence to the R1 docs only after the result is observed. State the
    exact venue, preset/geometry, source, client/server revisions, whether data
    is fixture or genuine, and what the result does not prove.
-6. Keep work on frontend `dev`, commit and push there per the supplied
-   instructions. Do not merge or push frontend `main` without an explicit user
-   request.
+6. Keep work on the frontend `feature/<name>` branch, commit and push it per the
+   supplied instructions. Merge to `dev` only on explicit request, and never
+   merge or push `main` without one.
