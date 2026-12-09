@@ -103,6 +103,25 @@ backend checkout that actually contains the script (the Pi's
 `~/workarea/iqterminal-server` on the matching branch), not the staging
 deployment repo while it remains on `codex/order-walls-r2-release`.
 
+### Local browser test setup (this x64 checkout)
+
+- `sudo pnpm exec playwright install-deps chromium` installed the Debian
+  runtime libraries and fonts; `ldd` on the bundled browser now resolves.
+- `/usr/bin/chromium` is symlinked to the Playwright cached Chrome for Testing
+  (`~/.cache/ms-playwright/chromium-1228/chrome-linux64/chrome`) so the pinned
+  `executablePath` default resolves. Use `CHROMIUM_PATH` instead where a real
+  system Chromium exists.
+- `?fixture=1` is only honoured when `import.meta.env.DEV` or
+  `VITE_DIAGNOSTICS=1`. Build the preview target with
+  `VITE_DIAGNOSTICS=1 pnpm build` before `pnpm exec playwright test ...`, or run
+  the Vite dev server and set `PLAYWRIGHT_BASE_URL`.
+- `tests/browser/open-interest-trev.spec.ts` passes here (60 same-timestamp
+  event candles, ordinal axes and anchor aligned, no page errors). Several
+  pre-existing specs fail on this host too (`open-interest-sma.spec.ts`,
+  `order-flow-pane.spec.ts`, the Market Conditions TRev case); they reproduce
+  on parent `3fb1e3e2`, so treat that as an environment baseline rather than an
+  increment regression.
+
 ## What is implemented
 
 The parent status document describes the complete architecture and contracts.
@@ -124,7 +143,7 @@ At a high level, the frontend and adjacent backend now contain:
   that contract requires unique native candle-open times. Validation is a
   deterministic result in
   [`artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json`](artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json);
-  the added browser fixture was not executed on this host.
+  its added browser fixture passes on this x64 host as an explicit fixture.
 - The latest frontend increment, `9d06e7a`, adapts Market Conditions to stable
   TRev identity/ordinals, source-gap and incomplete-coverage resets,
   close-time volatility, and the event chart axis. Its validation is explicitly

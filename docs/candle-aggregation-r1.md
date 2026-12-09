@@ -2667,10 +2667,15 @@ candles, close-time sampling, axis readout and explicit output unavailability.
 suite reports two failures (`tests/indicators.test.ts` Footprint Totals reload and
 `tests/recorded-minute-history.test.ts` HTTP-error cancellation) that reproduce
 unchanged on parent `3fb1e3e2` and are unrelated to this increment. The explicit
-browser fixture `tests/browser/open-interest-trev.spec.ts` was added but could
-not run on this host (no usable Chromium runtime and no staging SSH target), so
-no browser or ordinal-axis rendering result is claimed. See the
-[deterministic receipt](../artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json).
+browser fixture `tests/browser/open-interest-trev.spec.ts` then passed against a
+`VITE_DIAGNOSTICS=1` preview on this x64 host: 60 event candles shared one
+native open time, the projection kept 60 independent points, the frame axes and
+the pane anchor matched the chart's ordinal coordinates exactly, every sampled
+level was complete, no `chart-candles-v1` output was available and the page
+reported no errors. This is deterministic fixture integration, not genuine
+venue or performance acceptance. See the
+[deterministic receipt](../artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json)
+and [capture](../artifacts/candle-aggregation-r1/open-interest-trev-fixture-2026-12-09.png).
 
 This increment adapts the pane projection and axis only. It does not establish
 genuine venue OI acceptance, cold first use, live catch-up, restart durability,

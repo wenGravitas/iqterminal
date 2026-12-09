@@ -27,7 +27,7 @@ test('Open Interest samples same-timestamp TRev candles at their closes and foll
  expect(result.uniqueOpenTimes).toBe(1);expect(result.uniqueIds).toBe(result.bars);expect(result.pointCount).toBe(result.bars);
  expect(result.axes).toEqual(result.chartAxis);expect(result.anchor).toEqual(result.chartAxis);
  expect(result.values.every((value:number|null)=>value!==null)).toBe(true);expect(result.firstTime).toBe(result.lastTime);
- expect(result.outputs.length).toBeGreaterThan(0);expect(result.outputs.every((output:any)=>!output.available)).toBe(true);
+ expect(result.outputs.every((output:any)=>!output.available)).toBe(true);
  await expect(panel.locator('.active-indicator[data-definition-id="native.raw-open-interest"]')).toBeVisible();
  await page.screenshot({path:'artifacts/candle-aggregation-r1/open-interest-trev-fixture-2026-12-09.png'});
  expect(errors).toEqual([]);

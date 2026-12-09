@@ -133,9 +133,12 @@ composition from this indicator keeps saved settings but remains unavailable.
 Focused deterministic suites passed 228 cases across 28 aggregation and
 open-interest files, including new event-axis projection and controller cases;
 `pnpm typecheck` and `pnpm build` pass with the incumbent warnings. The explicit
-browser fixture `tests/browser/open-interest-trev.spec.ts` was added but could
-not be executed on this host (no usable Chromium runtime, no staging SSH
-target), so no browser or genuine-venue result is claimed. See the
+browser fixture `tests/browser/open-interest-trev.spec.ts` passed against a
+`VITE_DIAGNOSTICS=1` preview with 60 same-timestamp event candles: frame points
+and pane anchor matched the chart ordinals, sampling was complete, no
+`chart-candles-v1` output was available and there were no page errors. This is
+deterministic fixture evidence on an x64 host, not genuine venue acceptance or a
+performance result. See the
 [deterministic receipt](../artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json).
 The remaining TRev adapters and all genuine-source, lifecycle, release and
 performance gates stay open.

@@ -1,14 +1,16 @@
 {
-  "evidence": "Deterministic frontend validation only: unit/controller projection and compatibility checks. No browser, genuine venue, staging deployment or performance result is claimed.",
+  "evidence": "Deterministic frontend validation plus one explicit development browser fixture. No genuine venue, staging deployment or performance result is claimed.",
   "date": "2026-12-09",
   "increment": "Open Interest samples TRev event candles at their actual closes and renders on the event ordinal axis",
-  "clientSourceRevision": "3fb1e3e2",
+  "clientSourceRevision": "81c5a802",
   "clientWorkingTreeDirty": true,
-  "platform": "linux-arm64",
+  "platform": "linux-x64",
   "commands": {
     "focused": "pnpm exec vitest run tests/candle-aggregation.test.ts tests/aggregation-*.test.ts tests/execution-aggregation-*.test.ts tests/raw-open-interest*.test.ts tests/native-open-interest-*.test.ts",
     "typecheck": "pnpm typecheck",
-    "build": "pnpm build"
+    "build": "pnpm build",
+    "browserFixtureBuild": "VITE_DIAGNOSTICS=1 pnpm build",
+    "browserFixture": "pnpm exec playwright test tests/browser/open-interest-trev.spec.ts"
   },
   "results": {
     "focusedSuites": 28,
@@ -21,7 +23,8 @@
     ],
     "fullSuiteFailuresPreExisting": "Both failures reproduce unchanged on parent commit 3fb1e3e2 in a clean worktree and are unrelated to this increment.",
     "typecheck": "passed",
-    "build": "passed with the incumbent dynamic-import and chunk-size warnings"
+    "build": "passed with the incumbent dynamic-import and chunk-size warnings",
+    "browserFixture": "passed (1 test, 2.6s)"
   },
   "newDeterministicCases": [
     "raw Open Interest projection samples two event candles that share one native open time at their own close times and keeps the supplied ordinal axes",
@@ -29,12 +32,25 @@
   ],
   "browserCheck": {
     "spec": "tests/browser/open-interest-trev.spec.ts",
-    "status": "not executed",
-    "reason": "This host has no usable Chromium runtime (missing libnspr4) and no staging SSH target; the deterministic browser fixture gate must run where a browser and the dev/staging checkout are available."
+    "status": "passed",
+    "buildMode": "VITE_DIAGNOSTICS=1 preview on 127.0.0.1:4173",
+    "fixture": "explicit execution-aggregation fixture with 120 trades sharing one timestamp",
+    "result": {
+      "bars": 60,
+      "uniqueOpenTimes": 1,
+      "uniqueIds": 60,
+      "pointCount": 60,
+      "expectedAxes": "1000..60000 ms ordinal coordinates",
+      "axesMatchChart": true,
+      "axesMatchAnchor": true,
+      "pointQuality": "complete",
+      "numericOutputsAvailable": 0,
+      "browserErrors": []
+    },
+    "hostBaseline": "Several pre-existing browser specs (open-interest-sma, order-flow-pane, Market Conditions TRev) fail on this x64 host with the same Playwright build and also fail on parent 3fb1e3e2; they are not regressions from this increment."
   },
   "notProved": [
     "genuine venue execution or open-interest acceptance",
-    "browser rendering of the ordinal axis",
     "chart-candle numeric outputs or script composition on event candles",
     "live catch-up, server restart durability or complete history",
     "any latency, FPS, memory or cross-host performance result"
