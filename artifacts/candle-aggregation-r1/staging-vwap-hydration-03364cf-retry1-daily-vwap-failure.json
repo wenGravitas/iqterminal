@@ -1,0 +1,153 @@
+{
+  "evidence": "Genuine Binance perpetual TRev Daily VWAP source gate remained unavailable; no VWAP data accepted",
+  "clientServerUrl": "http://127.0.0.1:5173",
+  "clientSourceRevision": "0ca223f59379adccc04195acf503294a39f0ff55",
+  "clientWorkingTreeDirty": false,
+  "platform": "arm64",
+  "renderer": "canvas2d",
+  "nativeReadyMs": 6911,
+  "firstDataMs": 19999,
+  "liveAdvanceMs": 21538,
+  "diagnostics": {
+    "fixture": false,
+    "selection": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "12",
+      "reversal": "8",
+      "distanceUnit": "ticks"
+    },
+    "panelStatus": {
+      "state": "live",
+      "lastUpdate": 1796784961901,
+      "message": "Preparing execution candles · 10,170 trades processed",
+      "executionHistory": {
+        "capacityLimited": false,
+        "retainedBars": 509
+      }
+    },
+    "diagnostics": {
+      "mounted": true,
+      "points": 0,
+      "latest": null,
+      "scope": {
+        "anchorFrom": null,
+        "nakedDropped": 0,
+        "waiting": true
+      },
+      "segments": 0,
+      "nakedGaps": [],
+      "gapGeometry": [],
+      "readout": null,
+      "readoutGeometry": null,
+      "settings": {
+        "source": "hlc3",
+        "bands": true,
+        "secondDeviation": false,
+        "thirdDeviation": false,
+        "readout": true,
+        "nakedGaps": true,
+        "multiplier": 1,
+        "lineColor": "#2962ff",
+        "bandColor": "#4b9b38",
+        "lineWidth": 1,
+        "fillOpacity": 0.04
+      },
+      "intervalSeconds": 0,
+      "execution": {
+        "domain": "",
+        "bars": 0,
+        "revision": 5,
+        "anchorFrom": null,
+        "nakedDropped": 0,
+        "status": {
+          "state": "failed",
+          "message": "Aggregation execution coverage is incomplete",
+          "lastUpdate": 0,
+          "executionHistory": {
+            "capacityLimited": false,
+            "retainedBars": 0
+          }
+        }
+      }
+    },
+    "candles": 509,
+    "footprintBars": 300,
+    "footprintTotals": {
+      "id": "native.footprint-totals",
+      "paneIndex": 1,
+      "autoHeight": 122,
+      "autoWeight": 0.2332695984703633,
+      "manuallyResized": false,
+      "fixedHeight": true,
+      "paneHeight": 122,
+      "mounted": true,
+      "rows": [
+        "volume",
+        "bidVolume",
+        "askVolume",
+        "delta"
+      ],
+      "units": "btc",
+      "highlightHighest": false,
+      "highlightUtcDayExtremes": true,
+      "showCandleDuration": true,
+      "displayRows": [
+        "volume",
+        "bidVolume",
+        "askVolume",
+        "delta",
+        "candleDuration"
+      ],
+      "durationBars": 300,
+      "utcDayExtremes": [],
+      "deltaFlip": {
+        "enabled": true,
+        "target": "delta-cell",
+        "lookback": 50,
+        "minimumStrength": 0.25,
+        "showLivePreview": true,
+        "summaries": 500,
+        "candidates": 0,
+        "analysisEvaluations": 501,
+        "baselineEvaluations": 0,
+        "cachedBaselines": 0,
+        "highlighted": 0
+      },
+      "statsBars": 6,
+      "firstTime": 3612571622,
+      "lastTime": 3612571656,
+      "presentation": {
+        "font": 11,
+        "rowHeight": 18,
+        "labelWidth": 150,
+        "buyTextColor": "#6cbe73",
+        "sellTextColor": "#cf6a6a"
+      }
+    },
+    "commands": {
+      "subscribe": 6,
+      "aggregation-capabilities-subscribe": 1,
+      "unsubscribe": 4,
+      "candle-viewport": 5,
+      "diagnostics": 1,
+      "execution-presentation": 3,
+      "footprint-subscribe": 1,
+      "footprint-viewport": 1,
+      "footprint-ack": 3,
+      "session-vwap-subscribe": 1,
+      "session-vwap-ack": 2,
+      "session-vwap-viewport": 1
+    }
+  },
+  "responses": [
+    {
+      "status": 503,
+      "detail": "session-vwap",
+      "wireVersion": null,
+      "requestElapsedMs": 32551,
+      "elapsedMs": 33037
+    }
+  ],
+  "errors": []
+}

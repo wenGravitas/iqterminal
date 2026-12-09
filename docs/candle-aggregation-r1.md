@@ -2497,3 +2497,32 @@ requires the expired canonical prefix or a validated VWAP state bound to that
 profile; requested-window venue coverage alone is insufficient. See the
 [retention-boundary receipt](../artifacts/candle-aggregation-r1/staging-daily-vwap-retention-boundary-2026-12-08.json).
 Daily VWAP and R1 remain incomplete.
+
+## Perpetual TR 12–8 Daily VWAP retry against the hydration build — 2026-12-09 UTC
+
+The ARM64 browser used the `dev` client at `0ca223f`, with fixtures disabled,
+and retried the genuine Binance perpetual `TR 12–8` / row-price `0.1` profile.
+The perpetual aggregation worker was running build `03364cf` before the browser
+receipt was created. The history API reported build `144971d`; its materializer
+was caught up with zero live lag, and the collector reported live. The browser
+received HTTP 503 for `session-vwap` with
+`Aggregation execution coverage is incomplete`; it accepted zero VWAP bars and
+zero points. The chart itself had 513 TRev candles and 300 Footprint bars, but
+those do not count as VWAP acceptance. See the [browser receipt](../artifacts/candle-aggregation-r1/staging-vwap-hydration-03364cf-retry1-browser.json),
+[VWAP failure receipt](../artifacts/candle-aggregation-r1/staging-vwap-hydration-03364cf-retry1-daily-vwap-failure.json),
+[worker and readiness snapshot](../artifacts/candle-aggregation-r1/staging-vwap-hydration-03364cf-retry1-worker-health.json)
+and [capture](../artifacts/candle-aggregation-r1/staging-vwap-hydration-03364cf-retry1-footprint.png).
+
+The candidate backend commit's focused aggregation suite passed 170 tests,
+including deterministic hydration from retained canonical TRev pages after raw
+source expiry, and `pnpm typecheck` passed in the adjacent server checkout.
+Those deterministic results do not change the genuine staging refusal. The
+health snapshot verifies the deployed build and service readiness, but does
+not establish why the requested profile was refused or prove successful VWAP
+hydration. The host health check also listed failed `aide-check.service` and
+`staging-restore-test.service` units; neither was changed during this work.
+
+No fallback or partial VWAP data was accepted. The staging VWAP gate remains
+failed and R1 remains incomplete; this run does not establish full source
+coverage, server-restart durability, immutable-release rendering, other venue
+acceptance or the performance matrix.

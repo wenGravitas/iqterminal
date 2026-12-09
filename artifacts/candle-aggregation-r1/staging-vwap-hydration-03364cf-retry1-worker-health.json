@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-09T03:04:38Z",
+  "evidence": "Read-only staging readiness snapshot after the genuine-source Daily VWAP retry; the perpetual worker image had started before the browser receipt was written.",
+  "client": {
+    "branch": "dev",
+    "sourceRevision": "0ca223f59379adccc04195acf503294a39f0ff55",
+    "fixture": false,
+    "browserReceipt": "staging-vwap-hydration-03364cf-retry1-browser.json",
+    "browserReceiptMtimeUtc": "2026-12-09T02:56:14.722Z",
+    "failureReceipt": "staging-vwap-hydration-03364cf-retry1-daily-vwap-failure.json"
+  },
+  "history": {
+    "status": 200,
+    "build": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+    "materializerBacklog": [],
+    "materializerCaughtUp": true,
+    "liveLagMs": 0,
+    "paused": false,
+    "error": ""
+  },
+  "current": {
+    "status": 200,
+    "collectorState": "live",
+    "diskPaused": false
+  },
+  "perpetualAggregationWorker": {
+    "container": "iqterminal-footprint-materializer",
+    "image": "iqterminal-footprint-precision:03364cf5695e422c537bd876dbf4a05627d9cf96-952e0e35484ccf46a5f66aca9cc892f0320df00f3afa22864573cf9f6c7898a3",
+    "build": "03364cf5695e422c537bd876dbf4a05627d9cf96",
+    "startedAtUtc": "2026-12-09T02:43:06.526Z",
+    "containerHealth": "healthy",
+    "aggregation": {
+      "enabled": true,
+      "jobs": 1,
+      "pending": 0,
+      "failed": 1,
+      "rangeFailures": 0,
+      "historyFailures": 0
+    }
+  },
+  "otherFailedHostUnits": [
+    "aide-check.service",
+    "staging-restore-test.service"
+  ],
+  "limitations": [
+    "Health proves the deployed worker build and service readiness, not successful Daily VWAP hydration.",
+    "The browser request returned HTTP 503 and accepted no VWAP bars or points.",
+    "This snapshot does not establish the failure cause, complete history, server-restart durability, or performance acceptance."
+  ]
+}
