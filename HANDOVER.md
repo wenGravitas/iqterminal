@@ -85,9 +85,10 @@ no longer resolve.
 ### Staging quick start
 
 ```bash
-ssh -t staging 'tmux attach -t iqterminal-dev'     # cwd ~/workarea/iqterminal
+ssh -t staging 'tmux attach -t iqterminal-dev'
 export PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"   # node + pnpm shim
-git -C ~/workarea/iqterminal status -sb           # expect the feature branch
+cd ~/workarea/iqterminal                          # ~/.bashrc starts in /opt/squawkdeck
+git status -sb                                    # expect the feature branch
 for u in 18784/v1/health 18780/v1/health 18894/v1/liquidation-map/health \
          18895/v2/liquidation-map/health 18920/v1/alerts/health 4190/; do
   printf '%s ' "$u"; curl -s -m5 -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:$u"
