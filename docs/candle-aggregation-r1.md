@@ -153,6 +153,7 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Combined indicator projects retained intervals onto custom time buckets; TRev remains blocked; legacy records migrate normally |
 | Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
 | Liquidations | Reported-event timestamps and notional | Custom-time histograms use selected UTC bucket edges; TRev projection remains blocked |
+| Liquidation Map | As-of exposure snapshots and source freshness times | Actual availability/freshness intervals project through the selected custom-time axis; TRev remains blocked |
 | Effort–Result | Execution windows, outcome events and signed points retain actual timestamps | Integrated for custom-time charts without changing detector windows or execution subscriptions; TRev remains blocked |
 | Market Conditions | Candle-count metrics plus duration/annualized volatility | Custom-time bucket ends, continuity and observed-duration annualization integrated; TRev remains unavailable |
 | Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Custom-time bucket projection and viewport padding integrated; TRev remains unavailable |
@@ -2549,3 +2550,21 @@ is deterministic fixture evidence, not genuine venue acceptance or a
 performance measurement. It closes only custom-time compatibility for the
 liquidations histogram; remaining TRev adapters and R1 acceptance gates remain
 open.
+
+## Custom-time Liquidation Map projection — 2026-12-09 UTC
+
+`native.liquidation-map` is now enabled on custom-time charts. It keeps exposure
+snapshots on their actual availability and freshness timestamps and projects
+those intervals through the chart time axis; it does not aggregate stock
+snapshots into candle buckets. Trend-reversal compatibility remains blocked.
+
+The focused deterministic frontend suite passed 32 tests across four files,
+`pnpm build` passed typecheck and the ordinary production bundle, and the
+browser fixture selected 20m, injected a timestamped exposure sample and
+rendered its tooltip on that chart. It reported no page errors. See the
+[validation receipt](../artifacts/candle-aggregation-r1/liquidation-map-custom-time-2026-12-09.json),
+[browser test](../tests/browser/liquidation-map.spec.ts) and
+[compatibility test](../tests/aggregation-indicator-compatibility.test.ts).
+The build retained the existing dynamic-import and large-chunk warnings. This
+is deterministic fixture evidence, not genuine venue acceptance or a
+performance measurement; R1 remains open.

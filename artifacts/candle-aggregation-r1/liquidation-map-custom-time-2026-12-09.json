@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "evidence": "Deterministic custom-time Liquidation Map projection validation",
+  "dateUTC": "2026-12-09",
+  "checkout": {
+    "branch": "dev",
+    "revision": "d7dd049",
+    "workingTreeDirtyDuringValidation": true,
+    "server": "local dev:staging Vite client at http://127.0.0.1:5173"
+  },
+  "unitTests": {
+    "command": "pnpm exec vitest run tests/liquidations-engine.test.ts tests/liquidations-service.test.ts tests/liquidations-chart.test.ts tests/aggregation-indicator-compatibility.test.ts",
+    "filesPassed": 4,
+    "testsPassed": 32
+  },
+  "build": {
+    "command": "pnpm build",
+    "typecheck": "passed",
+    "productionBundle": "passed",
+    "warnings": [
+      "Existing ineffective dynamic import warning for src/indicators/templates.ts",
+      "Existing chunk-size warning for chunks above 500 kB"
+    ]
+  },
+  "browserFixture": {
+    "command": "PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 pnpm exec playwright test tests/browser/liquidation-map.spec.ts --grep \"custom-time candles\"",
+    "test": "Liquidation Map exposure snapshots project onto custom-time candles",
+    "result": "passed",
+    "fixtureMode": true,
+    "aggregation": "20m",
+    "timestampedExposureTooltip": "rendered",
+    "pageErrors": 0
+  },
+  "limitations": [
+    "Fixture evidence only; no genuine venue data was used",
+    "No performance or FPS measurement was made",
+    "Trend-reversal Liquidation Map support remains unavailable",
+    "This does not close the remaining R1 acceptance gates"
+  ]
+}

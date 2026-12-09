@@ -11,6 +11,7 @@ it('makes incomplete projection paths explicit instead of using their native ada
  expect(indicatorAggregationUnavailable('native.effort-result',target,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.footprint-totals',target,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.trade-size',target,'1m')).toBeNull();
+ expect(indicatorAggregationUnavailable('native.liquidation-map',target,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.raw-open-interest',target,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.net-longs-shorts-estimated',target,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.liquidations',target,'1m')).toBeNull();
@@ -28,6 +29,7 @@ it('admits execution footprint projection while keeping unadapted time-based ind
  expect(indicatorAggregationUnavailable('native.multi-venue-cvd',event,'1m')).toMatch(/Not available on TR/);
  expect(indicatorAggregationUnavailable('native.net-longs-shorts-estimated',event,'1m')).toMatch(/Not available on TR/);
  expect(indicatorAggregationUnavailable('native.liquidations',event,'1m')).toMatch(/Not available on TR/);
+ expect(indicatorAggregationUnavailable('native.liquidation-map',event,'1m')).toMatch(/Not available on TR/);
  expect(indicatorAggregationUnavailable('native.effort-result',event,'1m')).toMatch(/Not available on TR/);
  for(const id of ['native.market-conditions'])expect(indicatorAggregationUnavailable(id,event,'1m')).toMatch(/Not available on TR/);
 });

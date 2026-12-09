@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { addIndicator } from './indicator-actions';
+import { selectChartInterval } from './interval-actions';
 test('Liquidation Map persists settings, hides the primitive, and disposes its view', async ({ page }) => {
     page.on('pageerror', e => console.log('MAP PAGE ERROR', e.message));
     await page.goto('/?fixture=1');
@@ -44,6 +45,14 @@ test('explicit fixture map hover and latest profile use matching stock timestamp
  await page.screenshot({path:'/tmp/iq-liquidation-map-tooltip.png'});
  await page.mouse.move(box.x+target.mapX,box.y+target.y);
  await expect(panel.locator('.positioning-tooltip').filter({hasText:'Mean 2.00'})).toBeVisible();
+});
+
+test('Liquidation Map exposure snapshots project onto custom-time candles',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/?fixture=1&fixtureTime=now');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.diagnostics().bars>20);
+ const panel=page.locator('.candle-panel').first();await selectChartInterval(panel,'20m');await expect(panel.getByRole('button',{name:'Choose interval',exact:true})).toHaveText('20m ▾');await addIndicator(panel,'Liquidation Map');
+ const target=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView,c=p.engine.chart;if(!v)throw Error('Custom-time chart did not mount Liquidation Map');clearTimeout(v.timer);v.subscription?.dispose();v.subscription=undefined;const plot=c.plotRect(c.primaryPaneIndex()),scale=c.panes()[c.primaryPaneIndex()].priceScale,range=scale.priceRange(),price=range.min+(range.max-range.min)*.04,at=Math.floor(c.dataLayer.indexToTimeFloat(c.timeScale.xToIndex(plot.width*.5))*1000),cell={freshUntil:Date.now()+120000,low:Math.floor(price/100)*100,high:Math.floor(price/100)*100+100,quantity:2,side:'long',venue:'hyperliquid',kind:'observed',scenario:'fixture',leverage:null,quote:'USD',nativePrice:price,modelVersion:'fixture-only',riskVersion:'fixture-only'};v.settings={...v.settings,minimum:0,profile:false,profileCrosshair:false,includeUnknownLeverage:true};v.primitive.settings=v.settings;v.primitive.columns=[{at,availableAt:at,validUntil:at+120000,resolution:60000,revision:1,cells:[cell],quality:['fixture-only']}];v.primitive.profile=undefined;v.primitive.update();return{mapX:plot.left+plot.width*.5,y:plot.top+scale.priceToY(price),columns:v.diagnostics().columns,aggregation:p.selection.aggregation};});
+ expect(target.aggregation).toMatchObject({kind:'time',period:20,unit:'minute'});expect(target.columns).toBe(1);const box=(await panel.locator('.chart-stage').boundingBox())!;await page.mouse.move(box.x+target.mapX,box.y+target.y);await expect(panel.locator('.positioning-tooltip').filter({hasText:'Mean 2.00'})).toBeVisible();expect(errors).toEqual([]);
 });
 
 test('explicit fixture shows a loading message until the first shared-worker response arrives',async({page})=>{

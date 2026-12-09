@@ -6,7 +6,7 @@ interface Audit {semantics:readonly IndicatorTimeSemantics[];customTime:boolean;
 export const INDICATOR_AGGREGATION_AUDIT:Readonly<Record<string,Audit>>={
  'native.trade-size':{semantics:['trade','candle'],customTime:true,event:true,note:'Execution-derived candles classify exact observed notionals and published event counts; source availability is explicit.'},
  'native.chart-journal':{semantics:['timestamp'],customTime:true,event:true,note:'Journal timestamps retain their actual event times.'},
- 'native.liquidation-map':{semantics:['timestamp'],customTime:false,note:'Exposure time windows require an aggregation-aware renderer adapter.'},
+ 'native.liquidation-map':{semantics:['timestamp'],customTime:true,note:'As-of exposure snapshots retain their actual availability and freshness times and project through the selected time axis; TRev remains unavailable.'},
  'native.liquidations':{semantics:['trade','timestamp'],customTime:true,note:'Reported liquidations retain actual timestamps and histogram buckets follow the selected UTC time boundaries; event-candle projections remain unavailable.'},
  'native.multi-venue-cvd':{semantics:['trade','session'],customTime:true,note:'Cumulative signed-flow values sample at actual target bucket ends; source and session reset times remain explicit.'},
  'native.raw-open-interest':{semantics:['timestamp'],customTime:true,note:'Observed levels sample at each selected time bucket end; source timestamps and gaps remain explicit.'},
