@@ -17,7 +17,11 @@ completion of R1A or R1.
 - [ ] Complete the other remaining TRev indicator adapters in the parent
   compatibility matrix. Keep unsupported combinations explicitly unavailable
   with saved settings intact until their aggregation-specific semantics are
-  implemented.
+  implemented. Open Interest's pane path now samples at real close times and
+  renders on the event axis; its event-domain numeric outputs and script
+  composition remain unavailable. Multi-Venue CVD, Net Longs & Shorts,
+  Liquidations, Liquidation Map, Effort–Result, Order-book Heatmap and Order
+  Walls are still gated.
 
 ## Genuine-source history and lifecycle acceptance
 
@@ -115,3 +119,23 @@ live catch-up, complete history, independent VWAP moment reconciliation,
 server-restart durability or performance. VWAP history outside the active
 retained origin, cross-venue execution aggregation, cold first-use,
 reload/restart durability and the measurement matrix remain open.
+
+## Verified implementation increment — 2026-12-09 (Open Interest)
+
+Open Interest now accepts TRev event candles. Each candle is sampled at its real
+`aggregationCloseMs` using the existing observed-level projection, and the pane
+draws, autoscales and reads out on the same event ordinal axis as the primary
+series. Same-timestamp candles keep independent identities and axis coordinates.
+Its `chart-candles-v1` numeric outputs stay explicitly unavailable on event
+candles because that contract requires unique native candle-open times; script
+composition from this indicator keeps saved settings but remains unavailable.
+
+Focused deterministic suites passed 228 cases across 28 aggregation and
+open-interest files, including new event-axis projection and controller cases;
+`pnpm typecheck` and `pnpm build` pass with the incumbent warnings. The explicit
+browser fixture `tests/browser/open-interest-trev.spec.ts` was added but could
+not be executed on this host (no usable Chromium runtime, no staging SSH
+target), so no browser or genuine-venue result is claimed. See the
+[deterministic receipt](../artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json).
+The remaining TRev adapters and all genuine-source, lifecycle, release and
+performance gates stay open.

@@ -150,7 +150,7 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Footprint Totals and delta flips | Candle execution statistics; UTC extrema retain sessions | Integrated for execution-backed time/event profiles; anchored CVD, calendar/candle adjacency and observed UTC day parts |
 | Trade Size | Trade classification projected onto candle windows | Execution-backed time/event projection integrated; source availability remains explicit |
 | Multi-Venue CVD | Signed executions with actual session/reset times | Cumulative values sample at actual custom-time bucket ends; source coverage and reset periods remain explicit. Event/TRev remains blocked. |
-| Open Interest | Timestamped observed levels | Custom-time candles sample at the selected bucket end; source times and gaps remain explicit. Event/TRev candles remain blocked. |
+| Open Interest | Timestamped observed levels | Custom-time candles sample at the selected bucket end; event/TRev candles sample at each candle's actual close and render on the ordinal axis. Source times and gaps remain explicit; chart-candle numeric outputs and script composition stay unavailable on event candles. |
 | Net Longs & Shorts, legacy per-side records | Timestamped OI intervals and optional trade flow | Combined indicator projects retained intervals onto custom time buckets; TRev remains blocked; legacy records migrate normally |
 | Daily VWAP | Session-based candle-volume price proxy | Execution-backed time/event UTC-clipped segments integrated with explicit source-prefix coverage; see generation 4 contract below |
 | Liquidations | Reported-event timestamps and notional | Custom-time histograms use selected UTC bucket edges; TRev projection remains blocked |
@@ -159,7 +159,7 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Market Conditions | Candle-count metrics plus duration/annualized volatility | Custom-time and TRev candles use selected candle identity/order, observed close times and explicit coverage; source gaps reset warmup |
 | Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Custom-time bucket projection and viewport padding integrated; TRev remains unavailable |
 
-The Footprint runtime and Market Conditions adapter accept TRev observations with stable IDs/ordinals. Other TRev runtime indicator adapters remain gated pending their actual time/candle semantics. The interval selector remains gated for TRev while broader integration is unfinished. Dynamic script inputs retain real timestamps; this audit does not claim verification of arbitrary user-authored script semantics or exact Exocharts behavior.
+The Footprint runtime, Trade Size, Daily VWAP, Market Conditions and Open Interest adapters accept TRev observations with stable IDs/ordinals or actual close times. Other TRev runtime indicator adapters remain gated pending their actual time/candle semantics. The interval selector remains gated for TRev while broader integration is unfinished. Dynamic script inputs retain real timestamps; this audit does not claim verification of arbitrary user-authored script semantics or exact Exocharts behavior.
 
 Staged native-source composition borrows the existing `StagingFeedService` subscription and `NativeCandleHistory` viewport owner through `AggregationNativeReader`. It does not open a parallel public feed or bypass native history validation. Source stream/read versions remain separate from incomparable REST receipt and exchange event clocks. Provisional archive presentation is not promoted into complete derived candles. Each historical read releases only its own native consumer; internal readers never reach the UI. The incumbent 60-second staged history timeout and direct native routes for 30m/1d are retained. Direct/fixture native sources continue through `MarketService`.
 
@@ -2641,3 +2641,36 @@ catch-up acceptance, an immutable frontend release, complete history, independen
 raw-trade reconciliation of the VWAP moments or a performance measurement. The
 remaining R1 gates (live catch-up, cross-venue execution aggregation,
 server-restart durability, complete history and the measurement matrix) stay open.
+
+## Open Interest on TRev event candles — 2026-12-09
+
+Open Interest now renders on TRev candles. The existing projection already
+sampled each host candle at its selected bucket end; it now also accepts the
+event axis and samples each event candle at its real `aggregationCloseMs`
+(skewed by the same one-millisecond as-of guard used for time buckets). Points
+keep their actual observation and candle times for tooltips and diagnostics and
+add an independent renderer axis used by autoscale, line drawing, visible-range
+lookups and readout. Two event candles that share the same native open time
+therefore retain separate sampled levels and separate axis coordinates.
+
+`chart-candles-v1` numeric outputs require strictly increasing native candle-open
+times, which event candles cannot provide. Rather than publish pseudo-times into
+that contract, Open Interest marks its numeric outputs explicitly unavailable on
+event candles; script composition from this indicator therefore keeps its saved
+settings but stays unavailable until an event-domain output contract exists. The
+supervised pane itself does not depend on those outputs.
+
+Deterministic validation: 28 focused aggregation/open-interest suites passed 228
+cases, including new projection and controller cases for shared-timestamp event
+candles, close-time sampling, axis readout and explicit output unavailability.
+`pnpm typecheck` and `pnpm build` pass with the incumbent warnings. The explicit
+browser fixture `tests/browser/open-interest-trev.spec.ts` was added but could
+not run on this host (no usable Chromium runtime and no staging SSH target), so
+no browser or ordinal-axis rendering result is claimed. See the
+[deterministic receipt](../artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json).
+
+This increment adapts the pane projection and axis only. It does not establish
+genuine venue OI acceptance, cold first use, live catch-up, restart durability,
+complete history, event-domain script composition or any performance result. The
+remaining TRev adapters (Multi-Venue CVD, Net Longs & Shorts, Liquidations,
+Liquidation Map, Effort–Result, Order-book Heatmap and Order Walls) stay gated.

@@ -1,0 +1,36 @@
+import {expect,test} from '@playwright/test';
+import {execFileSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {addIndicator} from './indicator-actions';
+import {executionFixtureResponse} from '../fixtures/execution-aggregation';
+test.use({storageState:{cookies:[],origins:[]}});
+test('Open Interest samples same-timestamp TRev candles at their closes and follows the event axis',async({page})=>{
+ test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/?fixture=1&fixtureTime=now');
+ await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.selection.venue==='binance'&&p.candles.length>100));
+ const now=Date.now(),from=now-10000,trades=Array.from({length:120},(_,i)=>{const price=i%2?'106':'100';return {id:`binance:perpetual:BTCUSDT:agg:${i+1}`,sequence:String(i+1),timeMs:now-1000,price,quantity:'0.1',quoteNotional:(Number(price)*.1).toFixed(1),side:i%2?'sell' as const:'buy' as const};});
+ const response=executionFixtureResponse({from,to:now+5000,now,trades});
+ await page.evaluate(response=>{const terminal=(window as any).__terminal,p=[...terminal.panels.values()].find((x:any)=>x.selection.venue==='binance');terminal.feed.send({type:'execution-aggregation-fixture',response});p.select({venue:'binance',market:'perpetual',interval:'1m',aggregation:response.aggregation});},response);
+ await page.waitForFunction(()=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal');return p?.candles.length>30&&p.engine.candleDomainDiagnostics().kind==='event';});
+ const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Open Interest');
+ await expect.poll(()=>page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal');return p.openInterestData.diagnostics().subscribed;})).toBe(true);
+ await page.evaluate(()=>{
+  const now=Date.now(),from=now-4*60*60_000,venues=['binance','hyperliquid','bybit'];
+  const unitVerification=Object.fromEntries(venues.map(venue=>[venue,{status:'verified',units:'BTC',evidence:'explicit browser recorder fixture'}]));
+  const feeds=Object.fromEntries(venues.map(venue=>[venue,{state:'ready',source:`${venue}-recorder fixture`,lastObservedAt:now-30_000,expectedIntervalMs:30_000,stale:false,unitVerification:unitVerification[venue]}]));
+  const observations=venues.flatMap((venue,venueIndex)=>Array.from({length:20},(_,index)=>{const sourceTimeMs=now-600_000+index*30_000,value=100+venueIndex*50+index;return {venue,market:'perpetual',nativeSymbol:venue==='hyperliquid'?'BTC':'BTCUSDT',sourceTimeMs,observedAtMs:sourceTimeMs+500,epoch:1,value,valueDecimal:String(value),units:'BTC',source:`${venue}-recorder fixture`,sourceTimeQuality:'collector-sampled',quality:'valid',gapBefore:false};}));
+  (window as any).__terminal.feed.send({type:'raw-open-interest-fixture',payload:{version:1,market:'perpetual',nativeSymbol:'BTC',semantics:'observed-open-interest-level',units:'BTC',from,to:now,asOfMs:now,venues,unitVerification,observations,truncated:false,invalidRows:0,expectedIntervalMs:30_000,retentionDays:7,feeds,history:'Explicit browser fixture: persisted raw perpetual OI records.'}});
+ });
+ await expect.poll(()=>page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal');return p.openInterestData.diagnostics().retainedObservations;})).toBeGreaterThan(0);
+ await expect.poll(()=>page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal'),points=p.openInterestData.viewFrame().lines.get('total')?.points??[];return points.length===p.candles.length&&points.every((point:any)=>point.value!==null);})).toBe(true);
+ const result=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal'),frame=p.openInterestData.viewFrame(),total=frame.lines.get('total'),chartAxis=p.engine.series.getData().map((bar:any)=>bar.time*1000),anchor=p.openInterestView.anchors.get('total').getData().map((bar:any)=>bar.time*1000);return {bars:p.candles.length,uniqueOpenTimes:new Set(p.candles.map((c:any)=>c.t)).size,uniqueIds:new Set(p.candles.map((c:any)=>c.aggregationId)).size,quality:frame.quality,pointCount:total.points.length,axes:total.points.map((point:any)=>point.axis),values:total.points.map((point:any)=>point.value),firstTime:total.points[0]?.time,lastTime:total.points.at(-1)?.time,chartAxis,anchor,outputs:p.outputRegistry.outputsForOwner(p.openInterestData.instanceId).map((output:any)=>({available:output.available,quality:output.quality})),status:total.points.at(-1)?.quality};});
+ expect(result.uniqueOpenTimes).toBe(1);expect(result.uniqueIds).toBe(result.bars);expect(result.pointCount).toBe(result.bars);
+ expect(result.axes).toEqual(result.chartAxis);expect(result.anchor).toEqual(result.chartAxis);
+ expect(result.values.every((value:number|null)=>value!==null)).toBe(true);expect(result.firstTime).toBe(result.lastTime);
+ expect(result.outputs.length).toBeGreaterThan(0);expect(result.outputs.every((output:any)=>!output.available)).toBe(true);
+ await expect(panel.locator('.active-indicator[data-definition-id="native.raw-open-interest"]')).toBeVisible();
+ await page.screenshot({path:'artifacts/candle-aggregation-r1/open-interest-trev-fixture-2026-12-09.png'});
+ expect(errors).toEqual([]);
+ await mkdir('artifacts/candle-aggregation-r1',{recursive:true});
+ await writeFile('artifacts/candle-aggregation-r1/open-interest-trev-fixture-2026-12-09.json',JSON.stringify({evidence:'Explicit development fixture through execution worker, event candle domain and Open Interest pane; deterministic integration only, not genuine venue acceptance or performance measurement',clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),clientWorkingTreeDirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim().length>0,platform:process.arch,fixture:true,...result,browserErrors:errors},null,2)+'\n');
+});

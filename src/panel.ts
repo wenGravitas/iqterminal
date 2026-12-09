@@ -15,7 +15,7 @@ import { ChartActionMenu } from './chart/action-menu';
 import { AlertsChartBridge } from './alerts/chart-bridge';
 import type { AlertsController } from './alerts/controller';
 import { alertInstrumentFromSeries } from './alerts/view-model';
-import { keyOf,seriesAggregation,candleIdentity,candlePosition,footprintIdentity,footprintPosition,footprintAxisPosition,isEventFootprint,isEventCandle,type Candle } from './feed/protocol';
+import { keyOf,seriesAggregation,candleAxisPosition,candleIdentity,candlePosition,footprintIdentity,footprintPosition,footprintAxisPosition,isEventFootprint,isEventCandle,type Candle } from './feed/protocol';
 import { localIndicatorTemplates, indicatorPreset, indicatorCollectionSeries, validIndicatorPaneLayout, type IndicatorPaneLayout, type IndicatorCollection } from './indicators/templates';
 import { effectiveIndicator, indicatorTimeframeAllowed } from './indicators/model';
 import type { ChartSettingsDialog } from './settings/dialog';
@@ -3918,7 +3918,8 @@ export class CandlePanel implements IContentRenderer {
     const members = this.orderFlowMembersByPane.get(this.orderFlowPaneIndex) ?? new Set<string>();
     const instances = this.selection.indicators, cvd = instances.find(item => item.definitionId === CVD_ID);
     const openInterest = instances.find(item => item.definitionId === OPEN_INTEREST_ID);
-    const readTime = time ?? this.candles.at(-1)?.t;
+    const lastCandle = this.candles.at(-1);
+    const readTime = time ?? (lastCandle ? (isEventCandle(lastCandle) ? candleAxisPosition(lastCandle) * 1000 : lastCandle.t) : undefined);
     const rows: OrderFlowRow[] = [], summary: string[] = [];
     const hasCvd = Boolean(cvd && members.has(cvd.instanceId)), hasOpenInterest = Boolean(openInterest && members.has(openInterest.instanceId));
     let hasVolume = false, volumeBandHeightPercent: number | undefined;

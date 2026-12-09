@@ -116,8 +116,15 @@ At a high level, the frontend and adjacent backend now contain:
   renderer mapping, and drawing/workspace persistence support.
 - Time/custom-time adapters for multiple indicators and explicit availability
   classification. TRev support is narrower: Footprint, Footprint Totals,
-  Trade Size, Daily VWAP semantics, and now Market Conditions have event paths;
-  data/source acceptance is not implied by having an adapter.
+  Trade Size, Daily VWAP semantics, Market Conditions and now Open Interest have
+  event paths; data/source acceptance is not implied by having an adapter.
+- Open Interest samples TRev event candles at their real close times and renders
+  on the event ordinal axis. Its `chart-candles-v1` numeric outputs (and script
+  composition from them) are explicitly unavailable on event candles because
+  that contract requires unique native candle-open times. Validation is a
+  deterministic result in
+  [`artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json`](artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json);
+  the added browser fixture was not executed on this host.
 - The latest frontend increment, `9d06e7a`, adapts Market Conditions to stable
   TRev identity/ordinals, source-gap and incomplete-coverage resets,
   close-time volatility, and the event chart axis. Its validation is explicitly
@@ -125,9 +132,10 @@ At a high level, the frontend and adjacent backend now contain:
   [`artifacts/candle-aggregation-r1/market-conditions-trev-fixture-2026-12-09.json`](artifacts/candle-aggregation-r1/market-conditions-trev-fixture-2026-12-09.json).
 
 Progress recorded since the previous handover: `cc74563` serves Daily VWAP from
-certified TRev ranges and `99a8229` refreshes the certified VWAP staging
-receipt. Daily VWAP is the only TRev path marked resolved, and only for the
-active certified origin. `807a77b` moves the required workflow to feature
+certified TRev ranges, `99a8229` refreshes the certified VWAP staging receipt,
+and the latest increment adapts Open Interest to TRev close-time sampling and
+the event axis. Daily VWAP is the only TRev path marked resolved, and only for
+the active certified origin. `807a77b` moves the required workflow to feature
 branches. No other R1 implementation or acceptance gate is newly satisfied; the
 remaining list below is current.
 
@@ -140,11 +148,12 @@ broader integration are unfinished.
 ### Implementation and source capability
 
 - Complete or explicitly retain as unavailable the other TRev indicator paths
-  in the compatibility matrix: Multi-Venue CVD, Open Interest, Net Longs &
-  Shorts, Liquidations, Liquidation Map, Effort–Result, and Order-book Heatmap
-  and Order Walls. Preserve saved instances/settings when a combination is
-  unavailable. Do not enable timestamp-based indicators on an ordinal axis
-  without defining their event/candle membership semantics.
+  in the compatibility matrix: Multi-Venue CVD, Net Longs & Shorts, Liquidations,
+  Liquidation Map, Effort–Result, and Order-book Heatmap and Order Walls.
+  Open Interest's pane path is done; its event-domain numeric outputs and script
+  composition remain unavailable. Preserve saved instances/settings when a
+  combination is unavailable. Do not enable timestamp-based indicators on an
+  ordinal axis without defining their event/candle membership semantics.
 - ~~Resolve Daily VWAP's genuine-source refusal.~~ **Resolved 2026-12-09** for the
   active certified origin: v5/v6 transport now supports `detail=session-vwap`
   derived from the certified candles/segments, backend `25ed532` is deployed to

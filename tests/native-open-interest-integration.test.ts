@@ -25,6 +25,22 @@ it('projects live native USD notional through the existing OI controller without
  const outputs=s.registry.outputsForOwner('oi');expect(outputs).toHaveLength(2);expect(outputs.every(o=>o.unit==='USD')).toBe(true);expect(outputs.some(o=>o.plotKey===openInterestNumericPlotKey('total',market))).toBe(true);expect(s.feed.updateRawOpenInterestViewport).not.toHaveBeenCalled();expect(s.request).not.toHaveBeenCalled();expect(s.data.historyRecovery()).toBeUndefined();
  s.service.setEnabled(false);expect(s.service.diagnostics().native?.history.retained).toBe(1);s.data.dispose();s.service.dispose();s.registry.dispose();expect(vi.getTimerCount()).toBe(0);
 });
+it('samples event candles at their real closes, renders on the ordinal axis and keeps chart-candle outputs explicitly unavailable',()=>{
+ const s=setup();const trev={version:1,kind:'trend-reversal',distanceUnit:'ticks',continuation:'50',reversal:'29'} as const;
+ s.data.configure({instrument:market},{venue:'lighter',market:'perpetual',interval:'1m',instrument:market,aggregation:trev});
+ s.data.setDataDemand(true);s.ack();s.send();
+ const t=Math.floor(now/1000)*1000;
+ const candle=(ordinal:number,closeMs:number)=>({t,o:1,h:1,l:1,c:1,v:1,revision:1,closed:true,aggregationId:`event-${ordinal}`,aggregationOrdinal:ordinal,aggregationCloseMs:closeMs,aggregationFirstExecution:`lighter:perpetual:${ordinal+1}`});
+ s.data.setHostCandles([candle(0,t+1000),candle(1,t+2000)]);
+ vi.advanceTimersByTime(1000);s.ack();s.send('12');vi.advanceTimersByTime(1000);
+ const frame=s.data.viewFrame(),points=frame.lines.get('lighter')!.points;
+ expect(points).toHaveLength(2);
+ expect(points.map(point=>point.axis)).toEqual([1000,2000]);
+ expect(points[1]).toMatchObject({time:t,value:12,unit:'USD'});
+ const readout=s.data.readoutAt(2000);expect(readout.lines.find(line=>line.id==='lighter')?.value).toBe(12);
+ expect(s.registry.outputsForOwner('oi').every(output=>!output.available)).toBe(true);
+ s.data.dispose();s.service.dispose();s.registry.dispose();expect(vi.getTimerCount()).toBe(0);
+});
 it('retains an explicitly configured native source across charts, retargets only explicitly, and fences old callbacks',()=>{
  const s=setup();s.data.setDataDemand(true);s.ack();s.send();vi.advanceTimersByTime(1000);s.ack();const old=s.callbacks[0]!;
  const btc:Listing={...market,id:'lighter:perpetual:1:USDC',native:'1',base:'BTC',name:'BTC'};

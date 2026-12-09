@@ -2,7 +2,7 @@ import {validListing,type Listing} from '../market-identity';
 import {nativeTickerEligible} from '../ticker/model';
 import {lighterStatsProfileKey,type LighterOpenInterestObservation} from '../feed/lighter-market-stats';
 import type {NativeOiEvent} from '../feed/native-open-interest-service';
-import { duration, instrumentOf, marketOf, seriesAggregation, type Candle, type Series } from '../feed/protocol';
+import { candleAxisPosition, duration, instrumentOf, marketOf, seriesAggregation, type Candle, type Series } from '../feed/protocol';
 import { aggregationKey, timeBucket } from '../aggregation/spec';
 import type { FeedClient } from '../feed/client';
 import {OI_HISTORY_CLIENT_LIMITS,oiHistoryKey,type OiHistoryRange} from '../feed/raw-open-interest-history';
@@ -29,6 +29,8 @@ export type OpenInterestDisplayVenue=RawOpenInterestVenue|'lighter';
 export type OpenInterestSettings = { instrument?:Listing|null;venues: RawOpenInterestVenue[]; hidden: string[]; paneWeight: number };
 export interface OpenInterestPoint {
   time: number;
+  /** Renderer coordinate in milliseconds: native UTC time, or the event-candle ordinal axis. */
+  axis: number;
   value: number | null;
   sourceTimeMs: number | null;
   observedAtMs: number | null;
@@ -66,17 +68,18 @@ function oiSourceKey(s:OpenInterestSettings){return Object.hasOwn(s,'instrument'
 
 /** Project as-of source states onto the host candle timeline without interpolation or synthetic bars. */
 export function projectOpenInterest(history: RawOpenInterestHistory, payload: RawOpenInterestPayload | undefined,
-  venues: readonly RawOpenInterestVenue[], times: readonly number[], intervalMs: number, now: number, coverage:readonly {from:number;to:number;partial:boolean}[] = [], ends?:readonly number[]) {
+  venues: readonly RawOpenInterestVenue[], times: readonly number[], intervalMs: number, now: number, coverage:readonly {from:number;to:number;partial:boolean}[] = [], ends?:readonly number[], axes?:readonly number[]) {
   const selected = compatibleRawOpenInterestVenues(venues);
   const targetEnds=ends?.length===times.length?ends:undefined;
   const payloadFrom = Math.max(1, (times[0] ?? now) - RAW_OPEN_INTEREST_MAX_AGE_MS);
   const payloadTo = Math.min(now, targetEnds?.at(-1) ?? (times.at(-1) ?? now) + intervalMs);
   const rows = history.observations(selected, payloadFrom, payloadTo);
   const conflicts = history.conflicts(selected, payloadFrom, payloadTo).sort((a, b) => a.sourceTimeMs - b.sourceTimeMs);
-  return projectOiLevels(rows,conflicts,payload,selected,times,intervalMs,now,coverage,'BTC',undefined,targetEnds);
+  return projectOiLevels(rows,conflicts,payload,selected,times,intervalMs,now,coverage,'BTC',undefined,targetEnds,axes);
 }
 interface OiProjectionMetadata{truncated:boolean;invalidRows:number;feeds:Partial<Record<OpenInterestDisplayVenue,RawOpenInterestFeedStatus>>;unitVerification:Partial<Record<OpenInterestDisplayVenue,RawOpenInterestUnitVerification>>;asOfMs:number;history:string}
-function projectOiLevels(rows:readonly OpenInterestMetricObservation[],conflicts:readonly Pick<OpenInterestMetricObservation,'venue'|'sourceTimeMs'>[],payload:OiProjectionMetadata|undefined,selected:readonly OpenInterestDisplayVenue[],times:readonly number[],intervalMs:number,now:number,coverage:readonly {from:number;to:number;partial:boolean}[],unit:'BTC'|'USD',nativeLabel?:string,ends?:readonly number[]){
+function projectOiLevels(rows:readonly OpenInterestMetricObservation[],conflicts:readonly Pick<OpenInterestMetricObservation,'venue'|'sourceTimeMs'>[],payload:OiProjectionMetadata|undefined,selected:readonly OpenInterestDisplayVenue[],times:readonly number[],intervalMs:number,now:number,coverage:readonly {from:number;to:number;partial:boolean}[],unit:'BTC'|'USD',nativeLabel?:string,ends?:readonly number[],axes?:readonly number[]){
+  const targetAxes=axes?.length===times.length?axes:undefined;
   const lines=new Map<string,OpenInterestLine>();
   const perVenue = new Map<OpenInterestDisplayVenue, OpenInterestPoint[]>();
   let anyStale = false, anyPartial = Boolean(payload?.truncated || payload?.invalidRows), anyAvailable = false;
@@ -118,7 +121,7 @@ function projectOiLevels(rows:readonly OpenInterestMetricObservation[],conflicts
       const stale = Boolean(sample && ageMs !== null && ageMs > RAW_OPEN_INTEREST_MAX_AGE_MS);
       const quality: OpenInterestPoint['quality'] = usable ? (reset || payload?.truncated || partialHistory ? 'partial' : 'complete')
         : blocked ? 'partial' : stale ? 'stale' : sample && (!verified || sample.units !== unit || sample.quality !== 'valid') ? 'partial' : 'unavailable';
-      points.push({ time, value: usable ? sample!.value : null, sourceTimeMs: sample?.sourceTimeMs ?? null,
+      points.push({ time, axis: targetAxes?.[index] ?? time, value: usable ? sample!.value : null, sourceTimeMs: sample?.sourceTimeMs ?? null,
         observedAtMs: sample?.observedAtMs ?? null, ageMs, epoch: sample?.epoch ?? null, unit: sample?.units ?? null,
         quality, reset, source: sample?.source ?? null, sourceTimeQuality: sample?.sourceTimeQuality ?? null });
       if (usable) { anyAvailable = true; anyPartial ||= reset || Boolean(payload?.truncated || payload?.invalidRows); sawUsableSample = true; }
@@ -141,7 +144,7 @@ function projectOiLevels(rows:readonly OpenInterestMetricObservation[],conflicts
     const value = !missing && used.length ? used.reduce((sum, point) => sum + point.value!, 0) : null;
     const reset = points.some(point => point.reset);
     const partial = missing || points.some(point => point.quality === 'partial') || Boolean(payload?.truncated || payload?.invalidRows);
-    const point: OpenInterestPoint = { time: times[index]!, value, sourceTimeMs: maxNullable(used.map(p => p.sourceTimeMs)),
+    const point: OpenInterestPoint = { time: times[index]!, axis: targetAxes?.[index] ?? times[index]!, value, sourceTimeMs: maxNullable(used.map(p => p.sourceTimeMs)),
       observedAtMs: maxNullable(used.map(p => p.observedAtMs)), ageMs: maxNullable(used.map(p => p.ageMs)),
       epoch: null, unit: used.length ? unit : null,
       quality: value === null ? used.length ? 'partial' : points.some(p => p.quality === 'stale') ? 'stale' : 'unavailable' : partial ? 'partial' : 'complete',
@@ -162,13 +165,13 @@ function projectOiLevels(rows:readonly OpenInterestMetricObservation[],conflicts
     history: payload?.history ?? 'Waiting for persisted raw open-interest observations.' } satisfies OpenInterestFrame;
 }
 
-export function projectNativeOpenInterest(history:RawOpenInterestHistory<LighterOpenInterestObservation>,event:NativeOiEvent|undefined,instrument:Listing|null,times:readonly number[],intervalMs:number,now:number,ends?:readonly number[]){
+export function projectNativeOpenInterest(history:RawOpenInterestHistory<LighterOpenInterestObservation>,event:NativeOiEvent|undefined,instrument:Listing|null,times:readonly number[],intervalMs:number,now:number,ends?:readonly number[],axes?:readonly number[]){
   const targetEnds=ends?.length===times.length?ends:undefined;
   const key=instrument?lighterStatsProfileKey(instrument):'',from=Math.max(1,(times[0]??now)-RAW_OPEN_INTEREST_MAX_AGE_MS),to=Math.min(now+1,targetEnds?.at(-1)??(times.at(-1)??now)+intervalMs);
   const rows=history.observations(['lighter'],from,to).filter(r=>r.profileKey===key),conflicts=history.conflicts(['lighter'],from,to).filter(r=>r.profileKey===key).sort((a,b)=>a.sourceTimeMs-b.sourceTimeMs);
   const verification:RawOpenInterestUnitVerification={status:'verified',units:'USD',evidence:'Venue-reported market_stats.open_interest_usd; no base or counting-convention conversion.'};
   const metadata:OiProjectionMetadata={truncated:event?.truncated??false,invalidRows:0,unitVerification:{lighter:verification},feeds:{lighter:{state:event?.status.state??'loading',source:'lighter:market_stats:open_interest_usd',lastError:event?.status.state==='live'?null:event?.status.message,lastObservedAt:event?.status.lastUpdate??null,expectedIntervalMs:1000,stale:event?.status.state!=='live',unitVerification:verification}},asOfMs:event?.to?event.to-1:now,history:'Venue-reported OI notional (USD), affected by mark price. Session observations only; no archive/backfill.'};
-  const frame=projectOiLevels(rows,conflicts,metadata,instrument?['lighter']:[],times,intervalMs,now,[],'USD',instrument?`Lighter · ${instrument.base} · reported notional`:'Lighter',targetEnds);
+  const frame=projectOiLevels(rows,conflicts,metadata,instrument?['lighter']:[],times,intervalMs,now,[],'USD',instrument?`Lighter · ${instrument.base} · reported notional`:'Lighter',targetEnds,axes);
   if(event&&event.status.state!=='live'&&rows.length)frame.quality='stale';return frame;
 }
 
@@ -180,6 +183,7 @@ export class OpenInterestDataController {
   private hostCandles: readonly Candle[] = [];
   private hostTimes: number[] = [];
   private hostEnds: number[] = [];
+  private hostAxes: number[] = [];
   private hostKey = '';
   private contextId: string;
   private contextRevision = 0;
@@ -235,7 +239,7 @@ export class OpenInterestDataController {
       if (!canRetainPerpetualHistory) { this.history.clear(); this.payload = undefined; this.historyCoverage.clear(); this.historyStatuses.clear(); this.viewport = undefined; this.viewportRequestKey = ''; }
       this.frameCache = undefined; this.hostKey = '';
     } else if (venuesChanged || timeframeChanged || sourceChanged) { this.contextRevision++; this.frameCache = undefined; }
-    if (timeframeChanged) { this.hostKey = ''; this.hostTimes = []; this.hostEnds=[]; }
+    if (timeframeChanged) { this.hostKey = ''; this.hostTimes = []; this.hostEnds=[]; this.hostAxes=[]; }
     // The panel supplies the new timeframe's candle timeline immediately after
     // configure. Publish from that timeline in setHostCandles; the raw OI feed
     // itself is timeframe-independent and remains subscribed.
@@ -246,25 +250,27 @@ export class OpenInterestDataController {
   setHostCandles(candles: readonly Candle[]) {
     if (this.dead) return;
     const last = candles.at(-1), first = candles[0];
-    const aggregation=seriesAggregation(this.series),aggregationId=aggregationKey(aggregation),lastEnd=last?hostCandleEndMs(this.series,last):'';
-    const key = `${candles.length}:${first?.t ?? ''}:${last?.t ?? ''}:${last?.closed ?? ''}:${lastEnd}:${this.contextId}:${aggregationId}`;
+    const aggregation=seriesAggregation(this.series),aggregationId=aggregationKey(aggregation),eventMode=aggregation.kind==='trend-reversal',lastEnd=last?hostCandleEndMs(this.series,last):'';
+    const key = `${candles.length}:${first?.t ?? ''}:${last?.t ?? ''}:${last?.aggregationId ?? last?.aggregationOrdinal ?? ''}:${last?.closed ?? ''}:${lastEnd}:${this.contextId}:${aggregationId}`;
     // This is the hot path: panel candle patches mutate the forming OHLCV
     // object in place. Return before slicing/copying the 5,000-bar timeline.
     if (candles === this.hostCandles && key === this.hostKey) return;
     const previousLength = this.hostCandles.length, previousCandles = this.hostCandles.slice(-5_000);
     const nextCandles = candles.slice(-5_000), nextTimes = nextCandles.map(candle => candle.t),nextEnds=nextCandles.map(candle=>hostCandleEndMs(this.series,candle));
+    const nextAxes=nextCandles.map(candle=>eventMode?candleAxisPosition(candle)*1000:candle.t);
     const timesChanged = nextTimes.length !== this.hostTimes.length || nextTimes.some((time, index) => time !== this.hostTimes[index]);
     const endsChanged=nextEnds.length!==this.hostEnds.length||nextEnds.some((time,index)=>time!==this.hostEnds[index]);
+    const axesChanged=nextAxes.length!==this.hostAxes.length||nextAxes.some((axis,index)=>axis!==this.hostAxes[index]);
     const closedChanged = previousCandles.length !== nextCandles.length
       || nextCandles.some((candle, index) => previousCandles[index]?.t === candle.t
         && previousCandles[index]?.closed !== candle.closed);
-    if (key === this.hostKey && !timesChanged && !endsChanged && !closedChanged) {
+    if (key === this.hostKey && !timesChanged && !endsChanged && !axesChanged && !closedChanged) {
       // Snapshots may replace the array while retaining the same candle grid.
       this.hostCandles = candles;
       return;
     }
-    this.hostCandles = candles; this.hostTimes = nextTimes;this.hostEnds=nextEnds; this.hostKey = key; this.frameCache = undefined;
-    this.publishOutputs(previousLength !== candles.length || !previousLength || timesChanged || endsChanged || closedChanged);
+    this.hostCandles = candles; this.hostTimes = nextTimes;this.hostEnds=nextEnds;this.hostAxes=nextAxes; this.hostKey = key; this.frameCache = undefined;
+    this.publishOutputs(previousLength !== candles.length || !previousLength || timesChanged || endsChanged || axesChanged || closedChanged);
   }
 
   get historicalEnabled(){return this.historyEnabled;}
@@ -285,7 +291,7 @@ export class OpenInterestDataController {
   readoutAt(time: number) {
     const frame = this.viewFrame();
     return { frame, lines: [...frame.lines.values()].map(line => {
-      const point = pointAtTime(line.points, time);
+      const point = pointAtAxis(line.points, time);
       return { id: line.id, name: line.name, value: point?.value ?? null, ageMs: point?.ageMs ?? null,
         quality: point?.quality ?? 'unavailable', sourceTimeMs: point?.sourceTimeMs ?? null,
         hidden: this.settings.hidden.includes(line.id), unit: point?.unit ?? openInterestUnit(this.settings) };
@@ -384,8 +390,9 @@ export class OpenInterestDataController {
   private notify(event: RawOpenInterestEvent) { for (const listener of [...this.listeners]) listener(event); }
 
   private buildFrame(): OpenInterestFrame {
-    if(Object.hasOwn(this.settings,'instrument')){const frame=projectNativeOpenInterest(this.nativeHistory??new RawOpenInterestHistory<LighterOpenInterestObservation>(),this.nativeEvent,this.settings.instrument??null,this.hostTimes,duration[this.series.interval],this.now(),this.hostEnds);if(this.feedError)frame.quality='stale';this.frameCache=frame;return frame;}
-    const frame = projectOpenInterest(this.history, this.payload, this.settings.venues, this.hostTimes, duration[this.series.interval], this.now(),[...this.historyCoverage.values()],this.hostEnds);
+    const axes=this.hostAxes.length===this.hostTimes.length?this.hostAxes:undefined;
+    if(Object.hasOwn(this.settings,'instrument')){const frame=projectNativeOpenInterest(this.nativeHistory??new RawOpenInterestHistory<LighterOpenInterestObservation>(),this.nativeEvent,this.settings.instrument??null,this.hostTimes,duration[this.series.interval],this.now(),this.hostEnds,axes);if(this.feedError)frame.quality='stale';this.frameCache=frame;return frame;}
+    const frame = projectOpenInterest(this.history, this.payload, this.settings.venues, this.hostTimes, duration[this.series.interval], this.now(),[...this.historyCoverage.values()],this.hostEnds,axes);
     const range=this.viewport,concerns=[...this.historyStatuses.values()].filter(s=>range&&s.range.from<range.to&&s.range.to>range.from&&s.state!=='ready');
     if(concerns.length){if(frame.quality==='complete')frame.quality='partial';frame.history=concerns.some(s=>s.state==='loading')?'Historical observations are loading.':'Historical observations are unavailable for part of this view.';}
     else if(range&&[...this.historyCoverage.values()].some(c=>c.partial&&c.from<range.to&&c.to>range.from))frame.history='Historical observations are partial.';
@@ -395,6 +402,15 @@ export class OpenInterestDataController {
 
   private publishOutputs(full: boolean) {
     if (this.dead) return;
+    if (seriesAggregation(this.series).kind === 'trend-reversal') {
+      // chart-candles-v1 requires strictly increasing native candle-open times.
+      // Event candles share real timestamps, so their numeric outputs stay
+      // explicitly unavailable until the event-domain contract exists. The pane
+      // itself renders from actual close-time samples on the ordinal axis.
+      this.publishedIds.clear();
+      this.registry.markUnavailable(this.instanceId, 'Open Interest chart-candle numeric outputs are unavailable on event candles.');
+      return;
+    }
     const frame = this.buildFrame(), outputs: ChartNumericOutput[] = [];
     if(this.settings.instrument){for(const id of ['lighter','total'] as const){const line=frame.lines.get(id);if(line)outputs.push(this.toOutput(openInterestNumericPlotKey(id,this.settings.instrument),line.name,`open-interest:native:${lighterStatsProfileKey(this.settings.instrument)}:reported-usd-notional`,line.points.map(p=>p.value),line.points,full,'USD'));}}
     for (const venue of this.settings.venues) {
@@ -455,10 +471,10 @@ function firstChangedIndex(previous: readonly (number | null)[], next: readonly 
   for (let index = 0; index < next.length; index++) if (previous[index] !== next[index]) return index;
   return next.length;
 }
-function pointAtTime(points: readonly OpenInterestPoint[], time: number) {
+function pointAtAxis(points: readonly OpenInterestPoint[], coordinate: number) {
   let low = 0, high = points.length;
-  while (low < high) { const middle = (low + high) >>> 1; if (points[middle]!.time < time) low = middle + 1; else high = middle; }
-  if (points[low]?.time === time) return points[low];
+  while (low < high) { const middle = (low + high) >>> 1; if (points[middle]!.axis < coordinate) low = middle + 1; else high = middle; }
+  if (points[low]?.axis === coordinate) return points[low];
   return points[low - 1];
 }
 function samePublishedOutput(previous: ChartNumericOutput | undefined, next: ChartNumericOutput) {

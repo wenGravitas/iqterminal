@@ -2,7 +2,7 @@ import type { Chart, IPrimitive, PriceScaleId, PrimitiveHost, PrimitiveRenderCon
 import { InvalidationLevel } from 'openalgo-charts';
 import { anchorTimeAxisToPrimary } from '../chart/primary-time-axis';
 import { PANE_HEADER_ACTION_SPACE, paneHeaderSlots } from '../chart/pane-header';
-import { duration, type Candle, type Series } from '../feed/protocol';
+import { candleAxisPosition, seriesAggregation, type Candle, type Series } from '../feed/protocol';
 import type { Scheduler, Drawable } from '../chart/scheduler';
 import { RAW_OPEN_INTEREST_VENUES, type RawOpenInterestVenue } from '../feed/raw-open-interest';
 import { openInterestSettings,openInterestSources,openInterestUnit,type OpenInterestDisplayVenue, type OpenInterestDataController, type OpenInterestFrame, type OpenInterestPoint, type OpenInterestSettings } from './open-interest-data';
@@ -20,7 +20,7 @@ class OpenInterestLine implements IPrimitive {
   draws = 0;
   segments = 0;
   constructor(private readonly id: string, private readonly frame: () => OpenInterestFrame, private readonly settings: () => OpenInterestSettings,
-    private readonly range: () => { from: number; to: number }, private readonly intervalMs: () => number, private readonly foreground: () => string) {}
+    private readonly range: () => { from: number; to: number }, private readonly foreground: () => string) {}
   zOrder() { return 'normal' as const; }
   attached(host: PrimitiveHost) { this.host = host; }
   detached() { this.host = undefined; }
@@ -29,9 +29,9 @@ class OpenInterestLine implements IPrimitive {
     const line = this.frame().lines.get(this.id);
     if (!line || this.settings().hidden.includes(this.id)) return null;
     let min = Infinity, max = -Infinity; const range = this.range();
-    const start = lowerBound(line.points, range.from, point => point.time);
+    const start = lowerBound(line.points, range.from, point => point.axis);
     for (let index = Math.max(0, start - 1); index < line.points.length; index++) {
-      const point = line.points[index]!; if (point.time > range.to) break;
+      const point = line.points[index]!; if (point.axis > range.to) break;
       if (point.value !== null && Number.isFinite(point.value)) { min = Math.min(min, point.value); max = Math.max(max, point.value); }
     }
     if (min === Infinity) return null;
@@ -46,13 +46,13 @@ class OpenInterestLine implements IPrimitive {
     ctx.save(); ctx.setTransform(rc.dpr, 0, 0, rc.dpr, 0, 0); ctx.beginPath(); ctx.rect(0, 0, rc.plotWidth, rc.plotHeight); ctx.clip();
     ctx.strokeStyle = this.id === 'total' ? this.foreground() : colors[this.id] ?? '#9da4ad';
     ctx.lineWidth = this.id === 'total' ? 1.8 : 1.1; ctx.globalAlpha = this.id === 'total' ? 1 : .78;
-    const start = lowerBound(line.points, range.from, point => point.time); let previous: OpenInterestPoint | undefined;
+    const start = lowerBound(line.points, range.from, point => point.axis); let previous: OpenInterestPoint | undefined;
     for (let index = Math.max(0, start - 1); index < line.points.length; index++) {
-      const point = line.points[index]!; if (point.time > range.to) break;
+      const point = line.points[index]!; if (point.axis > range.to) break;
       if (point.value === null) { previous = undefined; continue; }
-      if (previous && previous.value !== null && point.time - previous.time <= this.intervalMs()) {
-        const x1 = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(previous.time / 1000));
-        const x2 = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(point.time / 1000));
+      if (previous && previous.value !== null) {
+        const x1 = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(previous.axis / 1000));
+        const x2 = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(point.axis / 1000));
         const y1 = rc.priceScale.priceToY(previous.value!), y2 = rc.priceScale.priceToY(point.value);
         if ([x1, x2, y1, y2].every(Number.isFinite)) {
           ctx.setLineDash(point.quality === 'partial' || previous.quality === 'partial' ? [3, 3] : []);
@@ -194,12 +194,18 @@ export class OpenInterestView implements Drawable {
     this.invalidate();
   }
   setHostCandles(candles: readonly Candle[]) {
-    const key = `${candles.length}:${candles[0]?.t}:${candles.at(-1)?.t}`;
-    if ((this.hostCandles.length ? `${this.hostCandles.length}:${this.hostCandles[0]?.t}:${this.hostCandles.at(-1)?.t}` : '') === key) return;
+    const eventMode=seriesAggregation(this.series).kind==='trend-reversal';
+    const key = `${candles.length}:${candles[0]?.t}:${candles.at(-1)?.t}:${candles.at(-1)?.aggregationOrdinal ?? ''}:${eventMode}`;
+    if ((this.hostCandles.length ? `${this.hostCandles.length}:${this.hostCandles[0]?.t}:${this.hostCandles.at(-1)?.t}:${this.hostCandles.at(-1)?.aggregationOrdinal ?? ''}:${eventMode}` : '') === key) return;
     this.hostCandles = candles;
-    const data = candles.map(candle => ({ time: candle.t / 1000, open: 0, high: 0, low: 0, close: 0, volume: 0 }));
+    const data = this.anchorData(candles);
     for (const anchor of this.anchors.values()) anchor.setData(data);
     this.invalidate();
+  }
+  /** Native UTC times on time charts; the same event-candle ordinals the primary series renders. */
+  private anchorData(candles: readonly Candle[]) {
+    const eventMode=seriesAggregation(this.series).kind==='trend-reversal';
+    return candles.map(candle => ({ time: eventMode?candleAxisPosition(candle):candle.t/1000, open: 0, high: 0, low: 0, close: 0, volume: 0 }));
   }
   setVisible(value: boolean) { this.visible = value; if (!value) this.cancelTooltip(); if (value) this.invalidate(); }
   /** Let the managed Order Flow pane own shared chrome while leaving this view's settings available. */
@@ -220,7 +226,7 @@ export class OpenInterestView implements Drawable {
   }
   private createAnchor(id: OpenInterestLineId, paneIndex: number, candles: readonly Candle[]) {
     const anchor = this.chart.addSeries('line', { paneIndex, priceScaleId: this.scaleIds.get(id)!, style: { visible: false } });
-    anchor.setData(candles.map(candle => ({ time: candle.t / 1000, open: 0, high: 0, low: 0, close: 0, volume: 0 })));
+    anchor.setData(this.anchorData(candles));
     anchor.priceScale().setOptions({ marginTop: .16, marginBottom: .12, minMove: 0, minPrecision: 2 });
     anchor.priceScale().setPriceFormatter(formatOpenInterest); anchor.priceScale().setAutoScale(true);
     this.anchors.set(id, anchor);
@@ -230,7 +236,7 @@ export class OpenInterestView implements Drawable {
     const scaleId = this.scaleIds.get(id)!;
     const anchor = this.anchors.get(id) ?? this.createAnchor(id, paneIndex, candles);
     const primitive = new OpenInterestLine(id, () => this.data.viewFrame(), () => this.settings,
-      () => this.visibleRange(), () => duration[this.series.interval], () => getComputedStyle(this.pane).getPropertyValue('--text').trim() || '#c7c7c7');
+      () => this.visibleRange(), () => getComputedStyle(this.pane).getPropertyValue('--text').trim() || '#c7c7c7');
     this.primitives.set(id, primitive);
     this.chart.addPrimitive(primitive, paneIndex); this.chart.panes()[paneIndex]?.bindPrimitiveScale(primitive, scaleId);
     this.chart.setPriceAxisPlacement(paneIndex, scaleId, 'right', OPEN_INTEREST_LINE_IDS.indexOf(id));
@@ -308,12 +314,13 @@ export class OpenInterestView implements Drawable {
           : frame.quality === 'stale' ? 'Updates paused.' : 'Data unavailable.';
     this.status.textContent = statusText; this.status.hidden = this.combinedChrome || !statusText;
     this.status.dataset.quality = frame.quality; this.status.title = statusText;
-    const latestTime = Math.max(0, ...lines.map(line => line.points.at(-1)?.time ?? 0)), time = this.hoverTime ?? latestTime;
+    const latestAxis = Math.max(0, ...lines.map(line => line.points.at(-1)?.axis ?? 0)), coordinate = this.hoverTime ?? latestAxis;
     if (!this.tooltip.hidden) {
+      const stampPoint=lines.map(line=>pointAt(line.points, coordinate)).find(point=>point!==undefined);
       this.tooltip.replaceChildren(); const stamp = document.createElement('div'); stamp.className = 'open-interest-tooltip-header';
-      stamp.textContent = time ? new Date(time).toLocaleString('en-GB', { timeZone: getDisplayTimezone() }) : 'Waiting for host candles'; this.tooltip.append(stamp);
+      stamp.textContent = stampPoint ? new Date(stampPoint.time).toLocaleString('en-GB', { timeZone: getDisplayTimezone() }) : 'Waiting for host candles'; this.tooltip.append(stamp);
       for (const line of lines.filter(item => !this.settings.hidden.includes(item.id))) {
-        const point = pointAt(line.points, time), row = document.createElement('div'), label = document.createElement('span'), value = document.createElement('span');
+        const point = pointAt(line.points, coordinate), row = document.createElement('div'), label = document.createElement('span'), value = document.createElement('span');
         label.textContent = line.name; value.textContent = `${formatOpenInterest(point?.value ?? null)} ${unit}${point?.ageMs === null || point?.ageMs === undefined ? '' : ` · ${formatAge(point.ageMs)} old`}`;
         row.className = 'open-interest-tooltip-row'; row.append(label, value); this.tooltip.append(row);
       }
@@ -340,4 +347,4 @@ export class OpenInterestView implements Drawable {
 function formatOpenInterest(value: number | null) { return value === null || !Number.isFinite(value) ? '—' : new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(value); }
 function formatAge(value: number) { return value < 1_000 ? '<1s' : `${Math.floor(value / 1_000)}s`; }
 function lowerBound<T>(values: readonly T[], time: number, get: (item: T) => number) { let low = 0, high = values.length; while (low < high) { const middle = (low + high) >>> 1; if (get(values[middle]!) < time) low = middle + 1; else high = middle; } return low; }
-function pointAt(points: readonly OpenInterestPoint[], time: number) { let index = lowerBound(points, time, point => point.time); if (points[index]?.time !== time) index--; return points[index]; }
+function pointAt(points: readonly OpenInterestPoint[], coordinate: number) { let index = lowerBound(points, coordinate, point => point.axis); if (points[index]?.axis !== coordinate) index--; return points[index]; }

@@ -1,0 +1,36 @@
+{
+  "evidence": "Deterministic frontend validation only: unit/controller projection and compatibility checks. No browser, genuine venue, staging deployment or performance result is claimed.",
+  "date": "2026-12-09",
+  "increment": "Open Interest samples TRev event candles at their actual closes and renders on the event ordinal axis",
+  "clientSourceRevision": "3fb1e3e2",
+  "clientWorkingTreeDirty": true,
+  "platform": "linux-arm64",
+  "commands": {
+    "focused": "pnpm exec vitest run tests/candle-aggregation.test.ts tests/aggregation-*.test.ts tests/execution-aggregation-*.test.ts tests/raw-open-interest*.test.ts tests/native-open-interest-*.test.ts",
+    "typecheck": "pnpm typecheck",
+    "build": "pnpm build"
+  },
+  "results": {
+    "focusedSuites": 28,
+    "focusedTests": 228,
+    "focusedStatus": "passed",
+    "typecheck": "passed",
+    "build": "passed with the incumbent dynamic-import and chunk-size warnings"
+  },
+  "newDeterministicCases": [
+    "raw Open Interest projection samples two event candles that share one native open time at their own close times and keeps the supplied ordinal axes",
+    "Open Interest controller samples a live TRev candle at its real close, resolves readout by axis coordinate and keeps chart-candle numeric outputs explicitly unavailable"
+  ],
+  "browserCheck": {
+    "spec": "tests/browser/open-interest-trev.spec.ts",
+    "status": "not executed",
+    "reason": "This host has no usable Chromium runtime (missing libnspr4) and no staging SSH target; the deterministic browser fixture gate must run where a browser and the dev/staging checkout are available."
+  },
+  "notProved": [
+    "genuine venue execution or open-interest acceptance",
+    "browser rendering of the ordinal axis",
+    "chart-candle numeric outputs or script composition on event candles",
+    "live catch-up, server restart durability or complete history",
+    "any latency, FPS, memory or cross-host performance result"
+  ]
+}

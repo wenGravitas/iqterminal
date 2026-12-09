@@ -29,13 +29,13 @@ function payload(venues: RawOpenInterestVenue[], observations: RawOpenInterestOb
 
 function projected(rows: RawOpenInterestObservation[], times: number[], options: {
   venues?: RawOpenInterestVenue[]; verification?: Partial<RawOpenInterestPayload['unitVerification']>;
-  intervalMs?: number; at?: number; truncated?: boolean; invalidRows?: number; ends?:number[];
+  intervalMs?: number; at?: number; truncated?: boolean; invalidRows?: number; ends?:number[]; axes?:number[];
 } = {}) {
   const selected = options.venues ?? ['binance'];
   const body = payload(selected, rows, { unitVerification: { ...payload(selected, []).unitVerification, ...options.verification },
     truncated: options.truncated ?? false, invalidRows: options.invalidRows ?? 0, asOfMs: options.at ?? now, to: options.at ?? now });
   const history = new RawOpenInterestHistory(); history.merge(body);
-  return projectOpenInterest(history, body, selected, times, options.intervalMs ?? 60_000, options.at ?? now,[],options.ends);
+  return projectOpenInterest(history, body, selected, times, options.intervalMs ?? 60_000, options.at ?? now,[],options.ends,options.axes);
 }
 
 describe('raw Open Interest payload and bounded history', () => {
@@ -83,6 +83,16 @@ describe('raw Open Interest host-candle projection', () => {
     const early=observation('binance',base+30_000,4),late=observation('binance',end-30_000,9),boundary=observation('binance',end,11);
     const frame=projected([early,late,boundary],[base],{at:now,intervalMs:60_000,ends:[end]});
     expect(frame.lines.get('binance')!.points[0]).toMatchObject({value:9,sourceTimeMs:late.sourceTimeMs,ageMs:29_999});
+  });
+
+  it('projects event candles from their actual closes and retains their independent ordinal axis', () => {
+    const base = now - 180_000;
+    const rows = [observation('binance', base + 10_000, 1), observation('binance', base + 40_000, 2), observation('binance', base + 70_000, 3)];
+    // Both event candles share the native open timestamp; only their ordinals and closes differ.
+    const frame = projected(rows, [base, base], { at: now, intervalMs: 30_000, ends: [base + 30_000, base + 60_000], axes: [5_001_000, 5_002_000] });
+    const points = frame.lines.get('binance')!.points;
+    expect(points.map(point => [point.axis, point.time, point.value])).toEqual([[5_001_000, base, 1], [5_002_000, base, 2]]);
+    expect(frame.lines.get('total')!.points.map(point => point.axis)).toEqual([5_001_000, 5_002_000]);
   });
 
   it('requires every selected venue to have a verified BTC level for the total', () => {

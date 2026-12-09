@@ -25,7 +25,7 @@ it('admits execution footprint projection while keeping unadapted time-based ind
  expect(indicatorAggregationUnavailable('native.trade-size',event,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.chart-journal',event,'1m')).toBeNull();expect(indicatorAggregationUnavailable('native.footprint-totals',event,'1m')).toBeNull();expect(indicatorAggregationUnavailable('native.footprint',event,'1m')).toBeNull();expect(indicatorAggregationUnavailable('native.footprint',legacyAggregation('7m'),'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.daily-vwap',event,'1m')).toBeNull();
- expect(indicatorAggregationUnavailable('native.raw-open-interest',event,'1m')).toMatch(/Not available on TR/);
+ expect(indicatorAggregationUnavailable('native.raw-open-interest',event,'1m')).toBeNull();
  expect(indicatorAggregationUnavailable('native.multi-venue-cvd',event,'1m')).toMatch(/Not available on TR/);
  expect(indicatorAggregationUnavailable('native.net-longs-shorts-estimated',event,'1m')).toMatch(/Not available on TR/);
  expect(indicatorAggregationUnavailable('native.liquidations',event,'1m')).toMatch(/Not available on TR/);
