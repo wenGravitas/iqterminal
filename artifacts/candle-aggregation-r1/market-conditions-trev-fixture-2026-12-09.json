@@ -1,17 +1,17 @@
 {
   "evidence": "Explicit development fixture through execution worker, event candle domain and Market Conditions pane; deterministic integration only, not genuine venue acceptance or performance measurement",
-  "clientSourceRevision": "391b520389d822604e03b5449bee5269e7c159d5",
+  "clientSourceRevision": "a765d2b5e8eaf7c01f3d2c34a7508e773c015179",
   "clientWorkingTreeDirty": true,
   "platform": "x64",
   "bars": 60,
   "uniqueOpenTimes": 1,
   "uniqueIds": 60,
   "latest": {
-    "identity": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",1796830890498,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:50:29\\\",\\\"binance:perpetual:BTCUSDT:agg:119\\\"]\"]",
+    "identity": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",1796833329370,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:50:29\\\",\\\"binance:perpetual:BTCUSDT:agg:119\\\"]\"]",
     "order": 59,
     "axis": 60,
-    "t": 1796830899498,
-    "endMs": 1796830899498,
+    "t": 1796833338370,
+    "endMs": 1796833338370,
     "count": 60,
     "ready": true
   },

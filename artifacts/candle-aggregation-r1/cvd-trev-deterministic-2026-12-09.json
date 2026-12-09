@@ -2,7 +2,7 @@
   "evidence": "Deterministic frontend validation plus explicit development browser fixtures. No genuine venue, staging deployment or performance result is claimed.",
   "date": "2026-12-09",
   "increment": "Multi-Venue CVD samples TRev event candles at their actual closes and renders on the event ordinal axis",
-  "clientSourceRevision": "391b5203",
+  "clientSourceRevision": "a765d2b5",
   "clientWorkingTreeDirty": true,
   "platform": "linux-x64",
   "commands": {
@@ -37,7 +37,12 @@
     "distinctSampleValues": 2,
     "axesMatchChart": true,
     "axesMatchAnchor": true,
-    "readout": { "id": "total", "value": 80, "unit": "BTC", "partial": true },
+    "readout": {
+      "id": "total",
+      "value": 80,
+      "unit": "BTC",
+      "partial": true
+    },
     "numericOutputs": [],
     "browserErrors": []
   },
