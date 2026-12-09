@@ -97,7 +97,7 @@ test('CVD end labels reserve a pane gutter and follow live values, visibility an
   await panel.getByRole('button',{name:'Multi-Venue CVD settings',exact:true}).click();
   const settings=panel.getByRole('dialog',{name:'Multi-Venue CVD settings'});
   await settings.getByLabel('CVD display unit',{exact:true}).selectOption('usdt');
-  await settings.getByRole('button',{name:'Apply',exact:true}).click();
+  await settings.getByRole('button',{name:'OK',exact:true}).click();
   await expect(gutter).toContainText('USDT');expect(await subscribeCount(page)).toBe(subscriptions);
   const beforeRange=await page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].engine.chart.getVisibleLogicalRange());
   const box=(await gutter.boundingBox())!;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.wheel(0,-200);
@@ -165,7 +165,7 @@ test('CVD pane reuses sources, separates visibility and membership, persists nam
   const settings=panel.getByRole('dialog',{name:'Multi-Venue CVD settings'});
   await settings.getByLabel('Reset mode',{exact:true}).selectOption('weekly');
   await settings.getByLabel('CVD display unit',{exact:true}).selectOption('usdt');
-  await settings.getByRole('button',{name:'Apply',exact:true}).click();
+  await settings.getByRole('button',{name:'OK',exact:true}).click();
   await expect.poll(async()=>(await state(page)).settings.anchor).toBe('weekly');
   await expect(controls.locator('.cvd-legend')).toContainText('USDT');
   expect((await state(page)).settings.colors.total).toBeUndefined(); // untouched total stays theme-adaptive

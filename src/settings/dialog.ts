@@ -4,6 +4,8 @@ import { SETTINGS_TABS, assertSettingsSchema, changedSettings, settingsImpact, v
 export interface SettingsAction { id: string; label: string; close?: boolean; run(values: SettingsValues): SettingsValues | void | Promise<SettingsValues | void> }
 export interface ChartSettingsSession {
   title: string; ariaLabel?: string; className?: string;
+  /** Primary action label; defaults to OK. */
+  confirmLabel?: string;
   fields: readonly ChartSettingField[]; values: SettingsValues;
   defaults: () => SettingsValues;
   /** A preview is transient; it must not save, publish history, or change feeds. */
@@ -67,6 +69,7 @@ export class ChartSettingsDialog {
     this.title.className = session.className?.includes('drawing-settings-dialog') ? 'drawing-settings-title' : '';
     this.title.textContent = session.title; this.dialog.className = `indicator-settings chart-object-settings ${session.className ?? ''}`;
     this.dialog.setAttribute('aria-label', session.ariaLabel ?? `${session.title} settings`);
+    this.confirm.textContent = session.confirmLabel ?? 'OK';
     this.help.textContent = session.help ?? ''; this.help.hidden = !session.help;
     this.templates.replaceChildren(new Option('Template', ''), new Option('Reset to factory defaults', '@factory'));
     for (const action of session.actions ?? []) this.templates.add(new Option(action.label, action.id));

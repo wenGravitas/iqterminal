@@ -17,11 +17,11 @@ completion of R1A or R1.
 - [ ] Complete the other remaining TRev indicator adapters in the parent
   compatibility matrix. Keep unsupported combinations explicitly unavailable
   with saved settings intact until their aggregation-specific semantics are
-  implemented. Open Interest's pane path now samples at real close times and
-  renders on the event axis; its event-domain numeric outputs and script
-  composition remain unavailable. Multi-Venue CVD, Net Longs & Shorts,
-  Liquidations, Liquidation Map, Effort–Result, Order-book Heatmap and Order
-  Walls are still gated.
+  implemented. Open Interest and Multi-Venue CVD pane paths now sample at real
+  close times and render on the event axis; their event-domain numeric outputs
+  and script composition remain unavailable. Net Longs & Shorts, Liquidations,
+  Liquidation Map, Effort–Result, Order-book Heatmap and Order Walls are still
+  gated.
 
 ## Genuine-source history and lifecycle acceptance
 
@@ -140,5 +140,26 @@ and pane anchor matched the chart ordinals, sampling was complete, no
 deterministic fixture evidence on an x64 host, not genuine venue acceptance or a
 performance result. See the
 [deterministic receipt](../artifacts/candle-aggregation-r1/open-interest-trev-deterministic-2026-12-09.json).
+The remaining TRev adapters and all genuine-source, lifecycle, release and
+performance gates stay open.
+
+## Verified implementation increment — 2026-12-09 (Multi-Venue CVD)
+
+Multi-Venue CVD now accepts TRev event candles. Each included source is sampled
+at the ring candle's real `aggregationCloseMs`, totals and named groups keep the
+existing exact/unit rules, and the pane draws, autoscales, end-labels and
+interpolates hover values on the event ordinal axis while keeping observed UTC
+times for tooltips. Minute-bucketed samples inside shorter candles remain
+explicitly partial. `chart-candles-v1` outputs and script composition stay
+unavailable on event candles; time charts are unchanged.
+
+Focused deterministic suites passed 383 cases across 43 aggregation/CVD/open
+interest files, including new event-axis model and controller cases. The full
+suite reports only the two pre-existing failures verified on parent `3fb1e3e2`;
+typecheck and `pnpm build` pass. Six browser fixture specs (Open Interest and
+CVD TRev, Market Conditions TRev, Open Interest SMA, order-flow and composition)
+passed twice each against a `VITE_DIAGNOSTICS=1` preview, with two CVD-spec
+failures still reproducing on the parent commit. See the
+[deterministic receipt](../artifacts/candle-aggregation-r1/cvd-trev-deterministic-2026-12-09.json).
 The remaining TRev adapters and all genuine-source, lifecycle, release and
 performance gates stay open.

@@ -1,0 +1,66 @@
+{
+  "evidence": "Deterministic frontend validation plus explicit development browser fixtures. No genuine venue, staging deployment or performance result is claimed.",
+  "date": "2026-12-09",
+  "increment": "Multi-Venue CVD samples TRev event candles at their actual closes and renders on the event ordinal axis",
+  "clientSourceRevision": "391b5203",
+  "clientWorkingTreeDirty": true,
+  "platform": "linux-x64",
+  "commands": {
+    "focused": "pnpm exec vitest run tests/candle-aggregation.test.ts tests/aggregation-*.test.ts tests/execution-aggregation-*.test.ts tests/raw-open-interest*.test.ts tests/native-open-interest-*.test.ts tests/cvd*.test.ts tests/native-cvd-*.test.ts tests/native-candle-projection.test.ts",
+    "fullSuite": "pnpm test",
+    "typecheck": "pnpm typecheck",
+    "build": "pnpm build",
+    "browserBuild": "VITE_DIAGNOSTICS=1 pnpm build",
+    "browserSpecs": "pnpm exec playwright test tests/browser/open-interest-trev.spec.ts tests/browser/cvd-trev.spec.ts tests/browser/open-interest-sma.spec.ts tests/browser/order-flow-pane.spec.ts tests/browser/composition-cvd.spec.ts tests/browser/composition-hardening.spec.ts --repeat-each=2"
+  },
+  "results": {
+    "focusedSuites": 43,
+    "focusedTests": 383,
+    "focusedStatus": "passed",
+    "fullSuite": "2626 passed, 4 skipped, 1 expected fail, 2 failed",
+    "fullSuiteFailures": [
+      "tests/indicators.test.ts > unified indicator configuration > registers Footprint Totals as an independent pane and preserves selected rows through reload",
+      "tests/recorded-minute-history.test.ts > shared bounded historical JSON transport > waits for HTTP-error response cancellation too"
+    ],
+    "fullSuiteFailuresPreExisting": "Both reproduce unchanged on parent 3fb1e3e2.",
+    "typecheck": "passed",
+    "build": "passed with the incumbent dynamic-import and chunk-size warnings",
+    "browserRepeat": "14 passed (6 specs / 7 tests, repeat-each=2)"
+  },
+  "cvdBrowserFixture": {
+    "spec": "tests/browser/cvd-trev.spec.ts",
+    "status": "passed",
+    "bars": 60,
+    "pointCount": 60,
+    "uniqueOpenTimes": 2,
+    "uniqueCloseTimes": 2,
+    "distinctSampleValues": 2,
+    "axesMatchChart": true,
+    "axesMatchAnchor": true,
+    "readout": { "id": "total", "value": 80, "unit": "BTC", "partial": true },
+    "numericOutputs": [],
+    "browserErrors": []
+  },
+  "dialogAndTimingFixes": [
+    "ChartSettingsSession gained an explicit primary-action label; Add moving average uses Add SMA and the edit flow uses Apply.",
+    "The moving-average editor keeps the stable accessible name Add moving average for add and edit flows.",
+    "The moving-average output select drops its placeholder when real choices exist, so index 0 now selects a valid output.",
+    "Applying the moving-average editor revalidates the selected output even without field edits, so a source withdrawn while the dialog is open leaves the dialog open with an explicit message.",
+    "Browser specs wait for the scheduled/republished state they assert: Market Conditions event-line draw, Open Interest output after an interval switch, republished CVD group outputs, and the asynchronous dialog status line."
+  ],
+  "staleBrowserExpectationsRepaired": [
+    "tests/browser/cvd.spec.ts: generic indicator settings confirm with OK, not Apply (two places).",
+    "tests/browser/composition-cvd.spec.ts: generic CVD settings confirm with OK; group output selected by locator and awaited after republishing.",
+    "tests/browser/composition-hardening.spec.ts: Style tab selected before the colour field; exact colour label; dialog status polled after async Apply."
+  ],
+  "remainingBrowserBaseline": [
+    "tests/browser/cvd.spec.ts still has 2 failures (missing global-currency help text; Invalid candle domain input) that reproduce unchanged on parent 3fb1e3e2.",
+    "Other composition specs that were unreachable before the dialog fix (composition-input-recovery, composition-release1, composition-sma-registry) now progress further and still expose pre-existing availability/timing expectations; they were already failing before this increment."
+  ],
+  "notProved": [
+    "genuine venue execution, CVD or open-interest acceptance",
+    "chart-candle numeric outputs or script composition on event candles",
+    "live catch-up, server restart durability or complete history",
+    "any latency, FPS, memory or cross-host performance result"
+  ]
+}

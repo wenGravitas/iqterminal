@@ -21,6 +21,15 @@ it('keeps exact known-zero intervals complete and uses the declared chart grid',
  plot.update({source,points:[{time:end,period:day,base:0,quote:0,baseText:'0',quoteText:'0',observed:false,available:true,partial:false,reset:true}],snapshot:true,removeBefore:day,coverage:{from:day,to:end,gaps:[]},status:'live',message:'Recorded history',asOf:end,stepMs:5*M});
  plot.derive(settings,'btc');expect(plot.value(source)).toMatchObject({value:0,partial:false});expect(plot.lines.get(source)!.stepMs).toBe(5*M);const output=plot.projectNumericOutputs(settings,[{t:day,o:1,h:1,l:1,c:1,v:1,revision:1,closed:true}],5*M,end);expect(output.find(p=>p.plotKey==='cvdTotalBtc')).toMatchObject({values:[0],quality:'complete'});
 });
+it('samples event candles at their real closes and keeps the supplied ordinal axis',()=>{
+ const plot=new CvdPlotModel(),settings=cvdSettings({sources:[source],anchor:'continuous',origin:day}),step=5*M;
+ plot.update({source,points:[1,2,3].map(i=>({time:day+i*step,period:day,base:10*i,quote:100*i,baseText:String(10*i),quoteText:String(100*i),observed:true,available:true,partial:false,reset:false})),snapshot:true,removeBefore:day,coverage:{from:day,to:day+3*step,gaps:[]},status:'live',message:'',asOf:day+3*step,stepMs:step});
+ const candles=[0,1].map(ordinal=>({t:day,o:1,h:1,l:1,c:1,v:1,revision:1,closed:true,aggregationId:`event-${ordinal}`,aggregationOrdinal:ordinal,aggregationCloseMs:day+(ordinal+1)*step}));
+ plot.deriveEvent(settings,'btc',candles,step,day+3*step,candles.map(candle=>candle.aggregationCloseMs),[1000,2000]);
+ const points=plot.lines.get('total')!.points;
+ expect(points.map(point=>[point.axis,point.time,point.value,point.partial])).toEqual([[1000,day,10,false],[2000,day,20,false]]);
+ expect(plot.value('total',2000)).toMatchObject({axis:2000,value:20});
+});
 it('samples CVD at actual custom-time bucket ends without mistaking the carrier interval for a gap',()=>{
  const plot=new CvdPlotModel(),settings=cvdSettings({sources:[source],anchor:'continuous',origin:day}),step=20*M;
  plot.update({source,points:[1,2].map(i=>({time:day+i*step,period:day,base:10*i,quote:100*i,baseText:String(10*i),quoteText:String(100*i),observed:true,available:true,partial:false,reset:false})),snapshot:true,removeBefore:day,coverage:{from:day,to:day+2*step,gaps:[]},status:'live',message:'',asOf:day+2*step,stepMs:step});

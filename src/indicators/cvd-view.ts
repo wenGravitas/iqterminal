@@ -3,7 +3,7 @@ import type {Chart,IPrimitive,PrimitiveHost,PrimitiveRenderContext,SeriesApi,Pri
 import {InvalidationLevel}from 'openalgo-charts';
 import {CURRENCY_EVENT,effectiveCurrency}from '../currency-display';
 import {MarketPicker}from '../market-picker';
-import {type Candle,type Series}from '../feed/protocol';
+import {type Candle,type Series,candleAxisPosition,seriesAggregation}from '../feed/protocol';
 import {cvdSettings,cvdDefaultColor,cvdAnchorAt,CVD_STEP,cvdIncluded,cvdUnit,type CvdSettings,type CvdSeries,type CvdRequest}from '../feed/cvd';
 import {CvdPlotModel,compactCvd,cvdLowerBound,type CvdLine}from '../chart/cvd-model';
 import type {Scheduler,Drawable}from '../chart/scheduler';
@@ -22,8 +22,8 @@ class CvdLines implements IPrimitive {
   autoscaleInfo(){
     let min=0,max=0;const settings=this.settings(),range=this.range();
     for(const line of this.model.lines.values())if(!settings.hidden.includes(line.id)){
-      const start=cvdLowerBound(line.points,range.from,p=>p.time);
-      for(let i=Math.max(0,start-1);i<line.points.length;i++){const p=line.points[i]!;if(p.time>range.to)break;if(p.value!=null){min=Math.min(min,p.value);max=Math.max(max,p.value);}}
+      const start=cvdLowerBound(line.points,range.from,p=>p.axis??p.time);
+      for(let i=Math.max(0,start-1);i<line.points.length;i++){const p=line.points[i]!;if((p.axis??p.time)>range.to)break;if(p.value!=null){min=Math.min(min,p.value);max=Math.max(max,p.value);}}
     }
     return min===max?{min:-1,max:1}:{min,max};
   }
@@ -38,13 +38,14 @@ class CvdLines implements IPrimitive {
       if(settings.hidden.includes(line.id))continue;
       const color=settings.colors[line.id]??(line.id==='total'?this.foreground():cvdDefaultColor(line.id));
       ctx.strokeStyle=color;ctx.lineWidth=line.id==='total'?settings.totalWidth:settings.componentWidth;ctx.globalAlpha=line.id==='total'?1:.85;
-      const start=cvdLowerBound(line.points,range.from,p=>p.time);
+      const start=cvdLowerBound(line.points,range.from,p=>p.axis??p.time);
       let previous:typeof line.points[number]|undefined;
       for(let index=Math.max(0,start-1);index<line.points.length;index++){
-        const p=line.points[index]!;if(p.time>range.to+(line.stepMs??CVD_STEP))break;
+        const p=line.points[index]!,coordinate=p.axis??p.time;if(coordinate>range.to+(line.stepMs??CVD_STEP))break;
         if(p.value==null){previous=undefined;continue;}
-        if(previous&&previous.value!=null&&previous.period===p.period&&p.time-previous.time<=(line.stepMs??CVD_STEP)){
-          const x1=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(previous.time/1000)),x2=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(p.time/1000));
+        const previousCoordinate=previous?(previous.axis??previous.time):undefined;
+        if(previous&&previous.value!=null&&previous.period===p.period&&(p.axis!==undefined||coordinate-(previousCoordinate??coordinate)<=(line.stepMs??CVD_STEP))){
+          const x1=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat((previousCoordinate??previous.time)/1000)),x2=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(coordinate/1000));
           const y1=rc.priceScale.priceToY(previous.value),y2=rc.priceScale.priceToY(p.value);
           if([x1,x2,y1,y2].every(Number.isFinite)){ctx.setLineDash(p.partial||previous.partial?[3,3]:[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();this.segments++;}
         }
@@ -174,9 +175,14 @@ export class CvdView implements Drawable {
   }
   private createAnchor(paneIndex:number,candles:readonly Candle[]){
     const anchor=this.chart.addSeries('line',{paneIndex,priceScaleId:this.assignedScaleId,style:{visible:false}});
-    anchor.setData(candles.map(c=>({time:c.t/1000,open:0,high:0,low:0,close:0,volume:0})));
+    anchor.setData(this.anchorData(candles));
     anchor.priceScale().setOptions({marginTop:this.scaleTop,marginBottom:.12,minMove:0,minPrecision:2});
     return anchor;
+  }
+  private eventMode(){return seriesAggregation(this.series).kind==='trend-reversal';}
+  private anchorData(candles:readonly Candle[]){
+    const eventMode=this.eventMode();
+    return candles.map(c=>({time:eventMode?candleAxisPosition(c):c.t/1000,open:0,high:0,low:0,close:0,volume:0}));
   }
   private unitLabel(unit:string){return cvdUnit(this.settings,unit==='btc'?'btc':'usdt')??'incompatible units';}
   private syncUnitScale(unit:'btc'|'usdt'){
@@ -197,14 +203,14 @@ export class CvdView implements Drawable {
     for(const button of this.modeButtons)button.setAttribute('aria-pressed',String(button.dataset.mode===this.settings.mode));
     if(this.ownsPaneWeight&&index>=0&&Math.abs(this.chart.paneWeight(index)-this.settings.paneWeight)>.001)this.chart.setPaneWeight(index,this.settings.paneWeight);
     if(previous.mode!==this.settings.mode)this.cancelTooltip();
-    this.model.derive(this.settings,this.settings.units);this.lastLegendKey='';this.invalidate();
+    if(!this.eventMode())this.model.derive(this.settings,this.settings.units);this.lastLegendKey='';this.invalidate();
   }
   setHostCandles(candles:readonly Candle[]){
-    const key=`${candles.length}:${candles[0]?.t}:${candles.at(-1)?.t}`;
+    const eventMode=this.eventMode(),key=`${candles.length}:${candles[0]?.t}:${candles.at(-1)?.t}:${candles.at(-1)?.aggregationOrdinal??''}:${eventMode}`;
     if(key===this.lastHostTimes)return;this.lastHostTimes=key;
     this.hostCandles=candles;
     // Reuse host timestamps only. Minute execution samples never expand the host chart timeline.
-    this.anchor.setData(candles.map(c=>({time:c.t/1000,open:0,high:0,low:0,close:0,volume:0})));
+    this.anchor.setData(this.anchorData(candles));
     this.invalidate();
   }
   setVisible(value:boolean){this.visible=value;this.endLabelLayer.hidden=!value;if(!value)this.cancelTooltip();if(value)this.invalidate();}
@@ -279,16 +285,18 @@ export class CvdView implements Drawable {
     return '';
   }
   private lineSampleAtPointer(line:CvdLine,time:number,x:number){
-    const points=line.points,insertion=cvdLowerBound(points,time,point=>point.time),period=cvdAnchorAt(time-1,this.settings),scale=this.anchor.priceScale();
+    const points=line.points,key=(point:typeof points[number])=>point.axis??point.time,insertion=cvdLowerBound(points,time,key);
+    const axisMode=points[0]?.axis!==undefined;
     for(const start of [insertion-1,insertion]){
       const first=points[start],last=points[start+1];
-      if(!first||!last||first.value==null||last.value==null||!Number.isFinite(first.value)||!Number.isFinite(last.value)||first.period!==period||last.period!==period)continue;
-      const span=last.time-first.time;if(span<=0||span>(line.stepMs??CVD_STEP)||time<first.time||time>last.time)continue;
-      const firstX=this.chart.timeScale.indexToX(this.chart.dataLayer.timeToIndexFloat(first.time/1000));
-      const lastX=this.chart.timeScale.indexToX(this.chart.dataLayer.timeToIndexFloat(last.time/1000));
+      if(!first||!last||first.value==null||last.value==null||!Number.isFinite(first.value)||!Number.isFinite(last.value)||first.period!==last.period)continue;
+      const firstTime=key(first),lastTime=key(last),span=lastTime-firstTime;
+      if(span<=0||(!axisMode&&span>(line.stepMs??CVD_STEP))||time<firstTime||time>lastTime)continue;
+      const firstX=this.chart.timeScale.indexToX(this.chart.dataLayer.timeToIndexFloat(firstTime/1000));
+      const lastX=this.chart.timeScale.indexToX(this.chart.dataLayer.timeToIndexFloat(lastTime/1000));
       if(!Number.isFinite(firstX+lastX)||lastX<=firstX||x<firstX-1||x>lastX+1)continue;
       const fraction=Math.max(0,Math.min(1,(x-firstX)/(lastX-firstX)));
-      return {value:first.value+(last.value-first.value)*fraction,partial:first.partial||last.partial};
+      return {value:first.value+(last.value-first.value)*fraction,partial:first.partial||last.partial,displayTime:axisMode?first.time:time};
     }
     return undefined;
   }
@@ -343,7 +351,7 @@ export class CvdView implements Drawable {
       const sample=this.lineSampleAtPointer(line,time,localX);if(!sample)continue;
       const y=this.anchor.priceScale().priceToY(sample.value);if(!Number.isFinite(y)||y<0||y>plot.height)continue;
       const screenY=plot.top+y,distance=Math.abs(screenY-pointer.y);
-      if(distance<=bestDistance){bestDistance=distance;target={id:line.id,name:line.name,time,value:sample.value,partial:sample.partial,x:pointer.x,y:screenY};}
+      if(distance<=bestDistance){bestDistance=distance;target={id:line.id,name:line.name,time:sample.displayTime,value:sample.value,partial:sample.partial,x:pointer.x,y:screenY};}
     }
     if(!target){this.tooltip.hidden=true;this.hoverDot.hidden=true;return;}
     const values=lines.map(line=>({line,sample:this.lineSampleAtPointer(line,time,localX)}));
@@ -359,9 +367,10 @@ export class CvdView implements Drawable {
   }
   draw(){
     if(this.dead||!this.visible)return;
-    const unit=effectiveCurrency(this.settings.units);this.syncUnitScale(unit);this.model.derive(this.settings,unit);
+    const unit=effectiveCurrency(this.settings.units);this.syncUnitScale(unit);if(!this.eventMode())this.model.derive(this.settings,unit);
     const range=this.visibleRange();this.anchor.priceScale().setPriceFormatter(v=>`${compactCvd(v)} ${this.unitLabel(unit)}`);
-    const latest=Math.max(0,...[...this.model.lines.values()].map(line=>line.points.at(-1)?.time??0)),time=this.hoverTime??latest;
+    const eventMode=this.eventMode();
+    const latest=Math.max(0,...[...this.model.lines.values()].map(line=>{const point=line.points.at(-1);return point?(point.axis??point.time):0})),time=this.hoverTime??latest;
     const keys=JSON.stringify([this.settings.mode,[...this.model.lines.keys()],this.settings.hidden,unit]);
     if(keys!==this.lastLegendKey){this.legend.replaceChildren();this.lineButtons.clear();
       for(const line of this.model.lines.values()){
@@ -373,7 +382,7 @@ export class CvdView implements Drawable {
     }
     for(const line of this.model.lines.values()){
       const button=this.lineButtons.get(line.id)!;const point=this.model.value(line.id,time);
-      const value=point?.period===cvdAnchorAt(time-1,this.settings)?point.value:null;
+      const value=point?(eventMode||point.period===cvdAnchorAt(time-1,this.settings)?point.value:null):null;
       button.querySelector('span')!.textContent=`${line.name}${line.filtered?' [filtered]':''} ${compactCvd(value)}${line.id==='total'?' '+this.unitLabel(unit):''}`;
       button.style.setProperty('--source-color',this.settings.colors[line.id]??(line.id==='total'?'var(--text)':cvdDefaultColor(line.id)));
       button.setAttribute('aria-pressed',String(!this.settings.hidden.includes(line.id)));

@@ -1,6 +1,6 @@
 {
   "evidence": "Explicit development fixture through execution worker, event candle domain and Open Interest pane; deterministic integration only, not genuine venue acceptance or performance measurement",
-  "clientSourceRevision": "81c5a8029ce376c2be1eed37cb609a3840665ec6",
+  "clientSourceRevision": "391b520389d822604e03b5449bee5269e7c159d5",
   "clientWorkingTreeDirty": true,
   "platform": "x64",
   "fixture": true,
@@ -133,8 +133,8 @@
     507,
     507
   ],
-  "firstTime": 1796830034944,
-  "lastTime": 1796830034944,
+  "firstTime": 1796833226812,
+  "lastTime": 1796833226812,
   "chartAxis": [
     1000,
     2000,

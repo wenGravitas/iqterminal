@@ -1,4 +1,4 @@
-import { duration, instrumentOf, seriesAggregation, type Candle, type Series } from '../feed/protocol';
+import { candleAxisPosition, duration, instrumentOf, seriesAggregation, type Candle, type Series } from '../feed/protocol';
 import { aggregationKey, timeBucket } from '../aggregation/spec';
 import { CVD_STEP, cvdAnchorAt, cvdDefaultColor, cvdSettings, cvdIncluded, cvdUnit, type CvdEvent, type CvdRequest, type CvdSettings } from '../feed/cvd';
 import type { FeedClient } from '../feed/client';
@@ -15,6 +15,7 @@ export class CvdDataController {
   private hostCandles: readonly Candle[] = [];
   private hostTimes: number[] = [];
   private hostEnds: number[] = [];
+  private hostAxes: number[] = [];
   private hostKey = '';
   private contextId = '';
   private contextRevision = 0;
@@ -64,8 +65,9 @@ export class CvdDataController {
     const canRetainSourceHistory = contextChanged && !requestChanged
       && (!!nextSettings.nativeInstruments?.length||instrumentOf(previousSeries).base==='BTC'&&instrumentOf(series).base==='BTC');
     if (requestChanged || contextChanged && !canRetainSourceHistory) this.model.clear();
-    this.model.derive(this.settings, this.settings.units);
-    if(timeframeChanged)this.hostKey='';
+    if(timeframeChanged){this.hostKey='';this.hostAxes=[];}
+    if(this.eventMode())this.refreshEventLines();
+    else this.model.derive(this.settings, this.settings.units);
     if(requestChanged||contextChanged||timeframeChanged||groupsChanged)this.publishOutputs(true);
     this.syncSubscription();
   }
@@ -73,8 +75,8 @@ export class CvdDataController {
   setHostCandles(candles: readonly Candle[]) {
     if (this.dead) return;
     const last = candles.at(-1), first = candles[0];
-    const aggregation=seriesAggregation(this.series),aggregationId=aggregationKey(aggregation),lastEnd=last?hostCandleEndMs(this.series,last):'';
-    const key = `${candles.length}:${first?.t ?? ''}:${last?.t ?? ''}:${last?.closed ?? ''}:${lastEnd}:${this.contextId}:${aggregationId}`;
+    const aggregation=seriesAggregation(this.series),aggregationId=aggregationKey(aggregation),eventMode=aggregation.kind==='trend-reversal',lastEnd=last?hostCandleEndMs(this.series,last):'';
+    const key = `${candles.length}:${first?.t ?? ''}:${last?.t ?? ''}:${last?.aggregationId ?? last?.aggregationOrdinal ?? ''}:${last?.closed ?? ''}:${lastEnd}:${this.contextId}:${aggregationId}`;
     // The panel mutates its candle array for forming-bar patches. CVD only
     // consumes candle opens and close state, so ordinary OHLCV revisions do
     // not need another bounded history projection.
@@ -85,21 +87,24 @@ export class CvdDataController {
     const timesChanged = nextCandles.length !== this.hostTimes.length
       || nextCandles.some((candle, index) => candle.t !== this.hostTimes[index]);
     const nextEnds=nextCandles.map(candle=>hostCandleEndMs(this.series,candle));
+    const nextAxes=nextCandles.map(candle=>eventMode?candleAxisPosition(candle)*1000:candle.t);
     const endsChanged=nextEnds.length!==this.hostEnds.length||nextEnds.some((time,index)=>time!==this.hostEnds[index]);
+    const axesChanged=nextAxes.length!==this.hostAxes.length||nextAxes.some((axis,index)=>axis!==this.hostAxes[index]);
     const closedChanged = previousCandles.length !== nextCandles.length
       || nextCandles.some((candle, index) => previousCandles[index]?.t === candle.t
         && previousCandles[index]?.closed !== candle.closed);
-    if (key === this.hostKey && !timesChanged && !endsChanged && !closedChanged) {
+    if (key === this.hostKey && !timesChanged && !endsChanged && !axesChanged && !closedChanged) {
       // Snapshots can replace the array without changing its timeline.
       this.hostCandles = candles;
       return;
     }
     this.hostCandles = candles;
     this.hostTimes = nextCandles.map(candle => candle.t);
-    this.hostEnds=nextEnds;
+    this.hostEnds=nextEnds;this.hostAxes=nextAxes;
     this.hostKey = key;
     this.hostAggregationKey=aggregationId;
-    this.publishOutputs(previousLength !== candles.length || !previousLength || timesChanged || closedChanged);
+    this.refreshEventLines();
+    this.publishOutputs(previousLength !== candles.length || !previousLength || timesChanged || closedChanged || axesChanged);
     this.syncHistoryViewport();
   }
 
@@ -126,11 +131,11 @@ export class CvdDataController {
   /** Current candle/execution projection for the shared Order Flow legend and crosshair. */
   readoutAt(time: number) {
     const unit = effectiveCurrency(this.settings.units), period = cvdAnchorAt(time - 1, this.settings);
-    this.model.derive(this.settings, unit);
+    if (!this.eventMode()) this.model.derive(this.settings, unit);
     return [...this.model.lines.values()].map(line => {
-      const point = this.model.value(line.id, time);
-      return { id: line.id, name: line.name, value: point?.period === period ? point.value : null,
-        partial: point?.period === period ? point.partial : false, hidden: this.settings.hidden.includes(line.id),
+      const point = this.model.value(line.id, time), current = this.eventMode() || point?.period === period;
+      return { id: line.id, name: line.name, value: current ? point?.value ?? null : null,
+        partial: current ? point?.partial ?? false : false, hidden: this.settings.hidden.includes(line.id),
         filtered: line.filtered, unit: cvdUnit(this.settings,unit)??'incompatible units', color: this.settings.colors[line.id] ?? (line.id === 'total' ? '' : cvdDefaultColor(line.id)) };
     });
   }
@@ -236,14 +241,32 @@ export class CvdDataController {
     }
     if(!changed){if(recoveryChanged)this.notifyRecovery();return;}
     this.dataRevision++;
-    this.model.derive(this.settings, this.settings.units);
+    if(this.eventMode())this.refreshEventLines();
+    else this.model.derive(this.settings, this.settings.units);
     this.publishOutputs(full || changedFrom === Infinity, changedFrom);
     this.notifyRecovery();
     for (const listener of [...this.listeners]) listener(event);
   }
 
+  private eventMode() { return seriesAggregation(this.series).kind === 'trend-reversal'; }
+
+  private refreshEventLines() {
+    if (!this.eventMode()) return;
+    const axes = this.hostAxes.length === Math.min(this.hostCandles.length, 5_000) ? this.hostAxes : undefined;
+    this.model.deriveEvent(this.settings, effectiveCurrency(this.settings.units), this.hostCandles,
+      duration[this.series.interval], this.now(), this.hostEnds, axes);
+  }
+
   private publishOutputs(full: boolean, changedFrom = Infinity) {
     if (this.dead) return;
+    if (this.eventMode()) {
+      // chart-candles-v1 requires strictly increasing native candle-open times.
+      // Event candles share real timestamps, so their numeric outputs stay
+      // explicitly unavailable; the supervised pane renders from actual closes.
+      this.publishedIds.clear();
+      this.registry.markUnavailable(this.instanceId, 'Multi-Venue CVD chart-candle numeric outputs are unavailable on event candles.');
+      return;
+    }
     const projections = this.model.projectNumericOutputs(this.settings, this.hostCandles, duration[this.series.interval], this.now(),this.hostEnds);
     const outputs: ChartNumericOutput[] = projections.map(projection => {
       const outputId = numericOutputId(this.instanceId, projection.plotKey), previous = this.registry.get(outputId);

@@ -1,7 +1,7 @@
 import { cvdAnchorAt, cvdValues, cvdIncluded, cvdUnit, cvdDisplaySourceLabel, CVD_STEP, type CvdPoint,type CvdSeries,type CvdSettings } from '../feed/cvd';
 import type { Candle } from '../feed/protocol';
 import {cvdAdd} from '../feed/cvd-exact-decimal';
-export interface CvdLinePoint {time:number;period:number;value:number|null;partial:boolean}
+export interface CvdLinePoint {time:number;axis?:number;period:number;value:number|null;partial:boolean}
 export interface CvdLine {id:string;name:string;points:CvdLinePoint[];filtered:boolean;stepMs?:number}
 export interface CvdNumericProjection {
   plotKey:string;title:string;unit:string;sourceScope:string;values:(number|null)[];
@@ -64,8 +64,45 @@ export class CvdPlotModel {
     }
     this.first=Infinity;
   }
+  /**
+   * Event candles share real timestamps, so their samples are aligned to the
+   * host candles themselves and plotted on the supplied ordinal/execution axis.
+   * The source-time derivation stays authoritative for time charts.
+   */
+  deriveEvent(settings:CvdSettings,unit:'btc'|'usdt',candles:readonly Candle[],intervalMs:number,now:number,ends?:readonly number[],axes?:readonly number[]){
+    if(!Number.isSafeInteger(intervalMs)||intervalMs<=0)return;
+    const included=cvdIncluded(settings),host=candles.slice(-5_000);
+    const configured=[{id:'total',name:'Total',markets:[...included],filtered:false},
+      ...included.map(id=>({id,name:cvdDisplaySourceLabel(id,settings),markets:[id],filtered:false})),
+      ...settings.groups.map(group=>({id:`group:${group.id}`,name:group.name,markets:group.markets,filtered:group.markets.some(id=>!included.includes(id as CvdSettings['sources'][number]))}))];
+    const wanted=configured.filter(line=>line.id==='total'
+      ||(line.id.startsWith('group:')?settings.mode==='aggregations':settings.mode==='venues'));
+    this.lines.clear();
+    for(const line of wanted)this.lines.set(line.id,{id:line.id,name:line.name,filtered:line.filtered,points:[]});
+    for(let index=0;index<host.length;index++){
+      const candle=host[index]!,end=ends?.length===host.length?ends[index]!:candle.aggregationEndMs??candle.t+intervalMs;
+      const samples=new Map<string,{value:number;text?:string;period:number;partial:boolean;stale:boolean}>();let stale=false;
+      for(const source of included){
+        const series=this.sources.get(source),sample=series&&projectSourcePoint(series,candle,end,now,settings,unit);
+        if(sample)samples.set(source,sample);
+        if(series?.status==='stale')stale=true;
+      }
+      const values=new Map([...samples].map(([id,sample])=>[id,{value:sample.value,text:sample.text,period:sample.period,observed:true,partial:sample.partial}]));
+      const groups=settings.mode==='aggregations'?cvdValues(included,values,settings.groups):undefined;
+      const period=cvdAnchorAt((candle.closed?end:Math.min(end,now))-1,settings),axis=axes?.[index]??candle.t;
+      for(const line of wanted){
+        let value:number|null=null,partial=false;
+        if(line.id==='total'){const total=cvdValues(included,values,[]).total;value=total.value;partial=total.partial;}
+        else if(line.id.startsWith('group:')){const group=groups?.groups.find(candidate=>`group:${candidate.id}`===line.id);if(group){value=group.value;partial=group.partial;}else partial=true;}
+        else{const sample=samples.get(line.id);if(sample){value=sample.value;partial=sample.partial;}else partial=true;}
+        this.lines.get(line.id)!.points.push({time:candle.t,axis,period,value,partial:partial||stale});
+      }
+    }
+    this.first=Infinity;this.times=[];this.dirtyTimes=true;this.key='';
+  }
+
   value(id:string,time?:number){const points=this.lines.get(id)?.points??[];if(time===undefined)return points.at(-1);
-    let at=cvdLowerBound(points,time,p=>p.time);if(points[at]?.time!==time)at--;return points[at];}
+    let at=cvdLowerBound(points,time,point=>point.axis??point.time);if((points[at]?.axis??points[at]?.time)!==time)at--;return points[at];}
 
   /** Stable native numeric outputs, projected only onto the host candle timeline. */
   projectNumericOutputs(settings:CvdSettings,candles:readonly Candle[],intervalMs:number,now:number,ends?:readonly number[]):CvdNumericProjection[]{

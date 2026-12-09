@@ -39,15 +39,18 @@ test('CVD output feeds a managed SMA, preserves reset/quality metadata, and move
     const current=(window as any).__terminal.panels.get(id),cvd=current.selection.indicators.find((item:any)=>item.definitionId==='native.multi-venue-cvd');
     return cvd.settings.groups[0]?.markets;
   },panelId)).toEqual(['binance:spot']);
+  // Group membership edits republish the source output; wait for the republished
+  // output before the composition dialog builds its available choices.
+  await expect.poll(()=>page.evaluate(id=>{
+    const current=(window as any).__terminal.panels.get(id),cvd=current.selection.indicators.find((item:any)=>item.definitionId==='native.multi-venue-cvd');
+    return current.outputRegistry.outputsForOwner(cvd.instanceId).some((output:any)=>output.title.includes('R2 aggregation consumer')&&output.unit==='BTC'&&output.available);
+  },panelId)).toBe(true);
 
   await cvdRow().getByRole('button',{name:'Add moving average to Multi-Venue CVD',exact:true}).click();
   const add=page.getByRole('dialog',{name:'Add moving average',exact:true});
-  const groupOption=await add.getByLabel('Indicator output').locator('option').evaluateAll((options,name)=>{
-    const option=options.find((candidate:any)=>candidate.textContent?.includes(name)&&candidate.textContent?.includes('(BTC)')) as HTMLOptionElement|undefined;
-    return option?{value:option.value,label:option.textContent}:null;
-  },'R2 aggregation consumer');
-  expect(groupOption).toBeTruthy();
-  await add.getByLabel('Indicator output').selectOption(groupOption!.value);
+  const groupOption=await add.getByLabel('Indicator output').locator('option').filter({hasText:/R2 aggregation consumer.*\(BTC\)/}).first().getAttribute('value');
+  if(!groupOption)throw new Error(`Missing CVD group option: ${JSON.stringify(await add.getByLabel('Indicator output').locator('option').allTextContents())}`);
+  await add.getByLabel('Indicator output').selectOption(groupOption);
   await add.getByRole('button',{name:'Add SMA',exact:true}).click();
   const smaRow=()=>panel.locator('.active-indicator[data-definition-id="native.composition-sma"]');
   await expect(smaRow()).toBeVisible();
@@ -99,7 +102,7 @@ test('CVD output feeds a managed SMA, preserves reset/quality metadata, and move
   await panel.getByRole('button',{name:'Multi-Venue CVD settings',exact:true}).click();
   const cvdSettings=panel.getByRole('dialog',{name:'Multi-Venue CVD settings'});
   await cvdSettings.getByLabel('CVD display unit',{exact:true}).selectOption('usdt');
-  await cvdSettings.getByRole('button',{name:'Apply',exact:true}).click();
+  await cvdSettings.getByRole('button',{name:'OK',exact:true}).click();
   const afterCosmetics=await read();
   expect(afterCosmetics.ref).toEqual(initial.ref);expect(afterCosmetics.source.revision).toBe(initial.source.revision);
   expect(afterCosmetics.dataDiagnostics.dataRevision).toBe(initial.dataDiagnostics.dataRevision);

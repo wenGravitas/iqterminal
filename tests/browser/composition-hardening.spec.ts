@@ -104,7 +104,8 @@ test('editing a moved SMA preserves its output and pane; an unavailable saved so
   await smaRow().getByRole('button', { name: 'SMA 20 · Multi-Venue CVD settings', exact: true }).click();
   const editDialog = page.getByRole('dialog', { name: 'Add moving average', exact: true });
   await editDialog.getByLabel('Length').fill('12');
-  await editDialog.getByLabel('Line colour').fill('#e05454');
+  await editDialog.getByRole('tab',{name:'Style',exact:true}).click();
+  await editDialog.getByLabel('Line colour',{exact:true}).fill('#e05454');
   await editDialog.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect.poll(() => compositionState(page, panelId!)).toMatchObject({ ref: savedRef, settings: { length: 12, color: '#e05454' } });
   state = await compositionState(page, panelId);
@@ -139,13 +140,18 @@ test('editing a moved SMA preserves its output and pane; an unavailable saved so
   await panel.locator('.active-indicator[data-definition-id="native.composition-sma"]')
     .getByRole('button', { name: 'SMA 12 · Multi-Venue CVD settings', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Add moving average', exact: true })).toBeVisible();
-  const applyResult = await page.evaluate(({ id, sourceInstanceId }) => {
+  await page.evaluate(({ id, sourceInstanceId }) => {
     // Simulate a producer withdrawal between opening settings and pressing Apply.
     const current = (window as any).__terminal.panels.get(id);
     current.outputRegistry.markUnavailable(sourceInstanceId, 'Synthetic unavailable-output race fixture.');
     const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-label="Add moving average"]');
-    const form = dialog?.querySelector('form');
-    form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    dialog?.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  }, { id: panelId, sourceInstanceId: restored.ref.instanceId });
+  // Validation runs in the dialog's async apply path; wait for its status line.
+  await expect.poll(() => page.evaluate(() => document.querySelector<HTMLDialogElement>('dialog[aria-label="Add moving average"]')?.querySelector('[role="status"]')?.textContent ?? '')).toMatch(/unavailable/i);
+  const applyResult = await page.evaluate(({ id, sourceInstanceId }) => {
+    const current = (window as any).__terminal.panels.get(id);
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-label="Add moving average"]');
     return { open: Boolean(dialog?.open), message: dialog?.querySelector('[role="status"]')?.textContent ?? '',
       sourceAvailable: current.outputRegistry.outputsForOwner(sourceInstanceId).some((output: any) => output.available) };
   }, { id: panelId, sourceInstanceId: restored.ref.instanceId });

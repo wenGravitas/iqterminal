@@ -34,6 +34,23 @@ describe('native candle-aligned output projection', () => {
     expect(feed.setCvdViewport).toHaveBeenLastCalledWith('cvd:custom-cvd:cvd',{from:monthStart,to:monthEnd,stepMs:86_400_000});
     expect(feed.subscribeCvd).toHaveBeenCalledOnce();data.dispose();registry.dispose();
   });
+  it('projects TRev CVD on the event axis and withholds chart-candle outputs',()=>{
+    const listeners:((event:import('../src/feed/cvd').CvdEvent)=>void)[]=[];
+    const feed={tieredCvdEnabled:()=>false,subscribeCvd:vi.fn((_id:string,_request:unknown,cb:(event:import('../src/feed/cvd').CvdEvent)=>void)=>{listeners.push(cb);return vi.fn();})} as any;
+    const registry=new ChartNumericOutputRegistry('event-cvd');
+    const selected:Series={...series,aggregation:{version:1,kind:'trend-reversal',distanceUnit:'ticks',continuation:'50',reversal:'29'}};
+    const data=new CvdDataController('event-cvd','cvd',feed,registry,{anchor:'continuous',origin:base},selected,()=>base+4*60_000);
+    const bars=[0,1].map(ordinal=>({t:base,o:1,h:1,l:1,c:1,v:1,revision:1,closed:true,
+      aggregationId:`event-${ordinal}`,aggregationOrdinal:ordinal,aggregationCloseMs:base+(ordinal+1)*60_000}));
+    data.setHostCandles(bars);data.setDataDemand(true);
+    listeners[0]!({type:'cvd-batch',ids:['cvd:event-cvd:cvd'],generation:1,batchId:1,series:[{source:'binance:spot',
+      points:[1,2].map(index=>({time:base+index*60_000,period:base,base:10*index,quote:1_000*index,baseText:String(10*index),quoteText:String(1_000*index),observed:true,available:true,partial:false,reset:false})),
+      snapshot:true,removeBefore:base,coverage:{from:base,to:base+2*60_000,gaps:[]},status:'live',message:'Recorded history',asOf:base+2*60_000,stepMs:60_000}]});
+    expect(data.model.lines.get('total')!.points.map(point=>[point.axis,point.time,point.value])).toEqual([[1000,base,10],[2000,base,20]]);
+    expect(data.readoutAt(2000).find(line=>line.id==='total')).toMatchObject({value:20,unit:'BTC'});
+    expect(registry.outputsForOwner('cvd')).toEqual([]);
+    data.dispose();registry.dispose();
+  });
   it('skips full CVD and Open Interest projections for forming OHLC revisions and detects timeline, close, and context changes', () => {
     vi.stubGlobal('document', { hidden: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
     const registry = new ChartNumericOutputRegistry('chart'), feed = {} as any;

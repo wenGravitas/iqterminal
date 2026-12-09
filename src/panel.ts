@@ -3494,14 +3494,15 @@ export class CandlePanel implements IContentRenderer {
     const initialSource = instance ? choices.find(choice => currentRef && JSON.stringify(numericOutputRef(choice.output)) === JSON.stringify(currentRef))?.output.outputId ?? '' : choices[0]?.output.outputId ?? '';
     let initial = { source: initialSource, length: Number(instance?.settings.length) || 20, color: instance?.settings.color ?? '#63c7b2', changeScale: false, $timeframes: instance?.timeframes ?? allTimeframes() };
     if (!instance) { const defaults = this.indicatorTemplates().defaultFor(nativeInstance(COMPOSITION_SMA_ID, { length: 20, color: '#63c7b2' })); initial = { ...initial, length: Number(defaults.settings.length), color: String(defaults.settings.color), $timeframes: defaults.timeframes ?? allTimeframes() }; }
-    dialog.open({ actions: instance ? await this.presetActions(instance, values => ({ length: values.length, color: values.color })) : [], title: instance ? 'Moving average' : 'Add moving average', ariaLabel: instance ? 'Moving average settings' : 'Add moving average', values: initial, defaults: () => ({ ...initial, length: 20, color: '#63c7b2', $timeframes: allTimeframes() }), fields: [
-      { key: 'source', label: 'Indicator output', kind: 'select', tab: 'Inputs', impact: 'lifecycle', options: [{ value: '', label: 'Choose an available output' }, ...choices.map(choice => ({ value: choice.output.outputId, label: choice.label }))], validate: value => value ? undefined : 'Choose an available numeric output.' },
+    dialog.open({ actions: instance ? await this.presetActions(instance, values => ({ length: values.length, color: values.color })) : [], title: instance ? 'Moving average' : 'Add moving average', ariaLabel: 'Add moving average', confirmLabel: instance ? 'Apply' : 'Add SMA', values: initial, defaults: () => ({ ...initial, length: 20, color: '#63c7b2', $timeframes: allTimeframes() }), fields: [
+      { key: 'source', label: 'Indicator output', kind: 'select', tab: 'Inputs', impact: 'lifecycle', options: choices.length ? choices.map(choice => ({ value: choice.output.outputId, label: choice.label })) : [{ value: '', label: 'Choose an available output' }], validate: value => value ? undefined : 'Choose an available numeric output.' },
       { key: 'length', label: 'Length', kind: 'number', tab: 'Inputs', impact: 'compute', min: 1, max: 250, integer: true },
       { key: 'color', label: 'Line colour', kind: 'color', tab: 'Style', impact: 'render' },
       { key: 'changeScale', label: 'Use the selected output scale', kind: 'boolean', tab: 'Inputs', impact: 'lifecycle', visible: () => Boolean(instance) },
       indicatorVisibilityField(seriesAggregation(this.selection)),
-    ], help: 'Uses the selected numeric output, preserving gaps. A different unit requires an explicit scale change. Existing pane placement is retained.', commit: (values, _impact, changed) => {
-      if (instance && !changed.length) return;
+    ], help: 'Uses the selected numeric output, preserving gaps. A different unit requires an explicit scale change. Existing pane placement is retained.', commit: (values) => {
+      // Revalidate even without field edits: a saved source may have become
+      // unavailable while the dialog was open, and Apply must not close on it.
       const choice = choices.find(choice => choice.output.outputId === values.source);
       if (!choice) throw Error('Choose a current numeric output.');
       const result = this.addCompositionSma(choice.output, { length: Number(values.length), color: String(values.color) }, instance?.instanceId, values.changeScale === true);

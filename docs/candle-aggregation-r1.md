@@ -159,7 +159,13 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Market Conditions | Candle-count metrics plus duration/annualized volatility | Custom-time and TRev candles use selected candle identity/order, observed close times and explicit coverage; source gaps reset warmup |
 | Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Custom-time bucket projection and viewport padding integrated; TRev remains unavailable |
 
-The Footprint runtime, Trade Size, Daily VWAP, Market Conditions and Open Interest adapters accept TRev observations with stable IDs/ordinals or actual close times. Other TRev runtime indicator adapters remain gated pending their actual time/candle semantics. The interval selector remains gated for TRev while broader integration is unfinished. Dynamic script inputs retain real timestamps; this audit does not claim verification of arbitrary user-authored script semantics or exact Exocharts behavior.
+The Footprint runtime, Trade Size, Daily VWAP, Market Conditions, Open Interest
+and Multi-Venue CVD adapters accept TRev observations with stable IDs/ordinals,
+actual close times or the event axis. Other TRev runtime indicator adapters
+remain gated pending their actual time/candle semantics. The interval selector
+remains gated for TRev while broader integration is unfinished. Dynamic script
+inputs retain real timestamps; this audit does not claim verification of
+arbitrary user-authored script semantics or exact Exocharts behavior.
 
 Staged native-source composition borrows the existing `StagingFeedService` subscription and `NativeCandleHistory` viewport owner through `AggregationNativeReader`. It does not open a parallel public feed or bypass native history validation. Source stream/read versions remain separate from incomparable REST receipt and exchange event clocks. Provisional archive presentation is not promoted into complete derived candles. Each historical read releases only its own native consumer; internal readers never reach the UI. The incumbent 60-second staged history timeout and direct native routes for 30m/1d are retained. Direct/fixture native sources continue through `MarketService`.
 
@@ -2682,3 +2688,42 @@ genuine venue OI acceptance, cold first use, live catch-up, restart durability,
 complete history, event-domain script composition or any performance result. The
 remaining TRev adapters (Multi-Venue CVD, Net Longs & Shorts, Liquidations,
 Liquidation Map, Effort–Result, Order-book Heatmap and Order Walls) stay gated.
+
+## Multi-Venue CVD on TRev event candles — 2026-12-09
+
+Multi-Venue CVD now renders on TRev candles. `CvdPlotModel.deriveEvent` samples
+each included source at the host candle's real `aggregationCloseMs`, aggregates
+total and named-group lines with the existing exact/decimal and unit rules, and
+stores actual candle times separately from an independent renderer axis. The
+pane draws, autoscales, end-labels and hover-interpolates on that axis, while
+tooltips and diagnostics keep the observed UTC times. Numeric reset periods use
+the actual sample period, so a daily/weekly reset still breaks the line. Sampling
+a minute-bucketed cumulative inside a shorter event candle remains explicitly
+`partial` rather than claiming an exact close-time total.
+
+`chart-candles-v1` numeric outputs require unique native candle-open times.
+They are therefore explicitly unavailable on event candles, as with Open
+Interest; script composition from CVD keeps saved settings but stays unavailable
+until an event-domain output contract exists. Time-chart derivation and outputs
+are unchanged.
+
+Deterministic validation: 43 focused aggregation/CVD/open-interest suites passed
+383 cases, including new event-axis model and controller cases; the full suite
+reports only the two failures that reproduce on parent `3fb1e3e2`. The explicit
+browser fixture `tests/browser/cvd-trev.spec.ts` passed with 60 event candles,
+two real close times, 60 axis-aligned samples, two distinct cumulative values,
+an axis-aligned pane anchor, no available `chart-candles-v1` outputs and no page
+errors. Together with the Open Interest, Market Conditions, order-flow and
+composition checks, six fixture specs passed twice each. See the
+[deterministic receipt](../artifacts/candle-aggregation-r1/cvd-trev-deterministic-2026-12-09.json),
+[fixture receipt](../artifacts/candle-aggregation-r1/cvd-trev-fixture-2026-12-09.json)
+and [capture](../artifacts/candle-aggregation-r1/cvd-trev-fixture-2026-12-09.png).
+
+The same increment fixed stale dialog/timing expectations that blocked these
+checks: the moving-average editor has explicit Add SMA/Apply actions and a stable
+accessible name, revalidates its selected output on Apply even without field
+edits, and the fixture specs now wait for scheduled draws, republished outputs
+and asynchronous dialog status instead of reading them too early. These are
+browser-harness and UX corrections, not genuine venue acceptance. Remaining TRev
+adapters (Net Longs & Shorts, Liquidations, Liquidation Map, Effort–Result,
+Order-book Heatmap and Order Walls) stay gated.

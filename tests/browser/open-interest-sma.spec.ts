@@ -155,6 +155,10 @@ test('explicit raw BTC Open Interest fixture feeds a chart-scoped SMA and surviv
     return current.selection.interval;
   }, panelId)).toBe('5m');
   await expect.poll(async () => (await read()).seriesInterval).toBe('5m');
+  // The interval switch clears the candle timeline before the new fixture history
+  // is applied; wait for the republished host timeline instead of assuming the
+  // output is already sized by the time the selection reports 5m.
+  await expect.poll(async () => (await read()).output?.valueCount,{timeout:20000}).toBe(5000);
   const fiveMinute = await read();
   expect(fiveMinute.data.contextRevision).toBe(beforeTimeframe.data.contextRevision + 1);
   expect(fiveMinute.data.subscriptionStarts).toBe(beforeTimeframe.data.subscriptionStarts);
