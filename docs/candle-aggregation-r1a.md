@@ -11,9 +11,13 @@ completion of R1A or R1.
   Reversal (TRev) candles. It is enabled by default. Keep native-timeframe
   behavior unchanged and avoid new market subscriptions for this display-only
   field.
-- [ ] Complete the remaining TRev indicator adapters in the parent compatibility
-  matrix. Keep unsupported combinations explicitly unavailable with saved
-  settings intact until their aggregation-specific semantics are implemented.
+- [x] Adapt Market Conditions to TRev candle identity, ordinal continuity and
+  observed close-time volatility. Deterministic fixture and validation evidence
+  is recorded in the parent [R1 status](candle-aggregation-r1.md).
+- [ ] Complete the other remaining TRev indicator adapters in the parent
+  compatibility matrix. Keep unsupported combinations explicitly unavailable
+  with saved settings intact until their aggregation-specific semantics are
+  implemented.
 
 ## Genuine-source history and lifecycle acceptance
 

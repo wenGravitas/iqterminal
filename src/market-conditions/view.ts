@@ -21,7 +21,7 @@ class RegimeShading implements IPrimitive {
   draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext){
     if(!this.enabled||!this.settings.shading||this.settings.mode!=='detailed')return;
     ctx.save();ctx.globalAlpha=.055;
-    for(const p of this.points){if(!p.regime)continue;const i=rc.dataLayer.timeToIndex(p.t/1000);if(i===undefined)continue;const x=rc.timeScale.indexToX(i)*rc.dpr,w=rc.timeScale.barSpacing*rc.dpr;if(x+w<0||x-w>rc.plotWidth*rc.dpr)continue;ctx.fillStyle=regColor(p,this.settings);ctx.fillRect(x-w/2,0,w,rc.plotHeight*rc.dpr);}
+    for(const p of this.points){if(!p.regime)continue;const i=rc.dataLayer.timeToIndex(p.axis);if(i===undefined)continue;const x=rc.timeScale.indexToX(i)*rc.dpr,w=rc.timeScale.barSpacing*rc.dpr;if(x+w<0||x-w>rc.plotWidth*rc.dpr)continue;ctx.fillStyle=regColor(p,this.settings);ctx.fillRect(x-w/2,0,w,rc.plotHeight*rc.dpr);}
     ctx.restore();
   }
 }
@@ -77,7 +77,7 @@ export class ConditionsView implements Drawable {
           if(update.initial||update.corrected)detector.seed(update.points.at(-1));
           else for(const p of update.changed)for(const event of detector.next(p)){
             const timeMs=p.endMs;const text=`${instrumentLabel(frame.series)} · ${frame.label} · ${event} · tradeability ${number(p.score)} · ${p.regime} · ${new Date(timeMs).toISOString()}`;
-            this.notifications.deliver({owner:'market-conditions',ruleId:`market-conditions:${keyOf(frame.series)}:${event}:${this.settings.alertAbove}:${this.settings.alertBelow}:${this.settings.combinedThreshold}`,eventId:`${p.t}:${event}`,timeMs,fresh:true,title:'Market Conditions',text,sound:this.settings.alertSound?'chime':'silent',volume:.5,toast:true});
+            this.notifications.deliver({owner:'market-conditions',ruleId:`market-conditions:${keyOf(frame.series)}:${event}:${this.settings.alertAbove}:${this.settings.alertBelow}:${this.settings.combinedThreshold}`,eventId:`${p.identity}:${event}`,timeMs,fresh:true,title:'Market Conditions',text,sound:this.settings.alertSound?'chime':'silent',volume:.5,toast:true});
           }
           if (update.initial || update.reset || update.changed.length) {
             const pending = this.dirty.get(frame.id);
@@ -140,7 +140,7 @@ export class ConditionsView implements Drawable {
     const pending=this.dirty.get(this.mainFrameId);
     if(pending){
       const points=pending.reset||pending.initial?pending.points:pending.changed;
-      for(const [key,series]of this.series){const data=points.map(p=>{const value=key.startsWith('hv:')?p.hv[key.slice(3)]??null:key==='er'?p.er===null?null:100*p.er:key==='chop'?p.chop===null?null:100-p.chop:p[key as 'score'|'atrRank'|'bbwRank'];return value===null||!Number.isFinite(value)?{time:p.t/1000}:{time:p.t/1000,value};});
+      for(const [key,series]of this.series){const data=points.map(p=>{const value=key.startsWith('hv:')?p.hv[key.slice(3)]??null:key==='er'?p.er===null?null:100*p.er:key==='chop'?p.chop===null?null:100-p.chop:p[key as 'score'|'atrRank'|'bbwRank'];return value===null||!Number.isFinite(value)?{time:p.axis}:{time:p.axis,value};});
         if(pending.reset||pending.initial)series.setData(data);else for(const point of data)series.update(point);
       }
       this.shading.points=pending.points;

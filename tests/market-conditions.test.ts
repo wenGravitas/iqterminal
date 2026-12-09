@@ -9,7 +9,8 @@ import { MARKET_CONDITIONS_ID } from '../src/market-conditions/settings';
 const step=60000,origin=1700000040000;
 const candles=(n:number,close:(i:number)=>number=()=>100):Candle[]=>Array.from({length:n},(_,i)=>{const c=close(i);return {t:origin+i*step,o:c,h:c+1,l:c-1,c,v:1,revision:1,closed:true};});
 const quick=()=>conditionsSettings({atrPeriod:3,atrLookback:20,bbwPeriod:3,bbwLookback:20,erPeriod:3,chopPeriod:3,regimeConfirmation:1,scoreHysteresis:0});
-const point=(t:number,extra:Partial<ConditionsPoint>={}):ConditionsPoint=>({t,endMs:t+step,atr:1,atrPercent:1,atrRank:50,bbw:1,bbwRank:50,er:.5,chop:40,hv:{},score:60,regime:'NORMAL',band:'DEVELOPING',warning:false,ready:true,count:600,...extra});
+const point=(t:number,extra:Partial<ConditionsPoint>={}):ConditionsPoint=>({t,identity:t,order:t,axis:t/1000,endMs:t+step,atr:1,atrPercent:1,atrRank:50,bbw:1,bbwRank:50,er:.5,chop:40,hv:{},score:60,regime:'NORMAL',band:'DEVELOPING',warning:false,ready:true,count:600,...extra});
+const eventCandles=(closes:readonly number[],times:readonly number[]=closes.map((_,i)=>origin+i*step),closeTimes:readonly number[]=times.map(t=>t+1000)):Candle[]=>closes.map((c,i)=>({t:times[i]!,o:c-.5,h:c+1,l:c-1,c,v:1,revision:1,closed:true,aggregationId:`event:${i}`,aggregationOrdinal:i,aggregationCloseMs:closeTimes[i]!,executionCoverage:{complete:true,anchorFrom:times[0]!,observedThrough:closeTimes[i]!,cursor:i+1}}));
 describe('Market Conditions calculations',()=>{
  it('true range includes gaps and Wilder ATR seeds with an SMA then smooths',()=>{const bars=candles(5);bars[0].h=102;bars[1].h=104;bars[2].h=106;const e=new ConditionsEngine(quick(),step);e.update(bars);expect(e.points[2].atr).toBe(5);expect(e.points[3].atr).toBe(4);expect(e.points[4].atr).toBeCloseTo(10/3);expect(e.points[2].atrPercent).toBe(5);expect(trueRange({...bars[0],h:110,l:105,o:106,c:108},100)).toBe(10);});
  it('strict percentile excludes current values and handles ties deterministically',()=>{const r=new RollingRank(3);expect(r.push(1)).toBeNull();r.push(2);r.push(3);expect(r.push(2)).toBeCloseTo(100/3);expect(r.push(4)).toBe(100);const flat=new RollingRank(2);flat.push(0);flat.push(0);expect(flat.push(0)).toBe(0);});
@@ -118,6 +119,30 @@ describe('custom time candles',()=>{
   const engine=new ConditionsEngine(quick(),86400000),rows=[month(0,100),month(1,101),month(2,102),month(3,103)];engine.update(rows);
   const revised={...rows[2]!,revision:2,aggregationEndMs:Date.UTC(2024,2,30)};const result=engine.update([revised]);
   expect(result.corrected).toBe(true);expect(engine.points.find(p=>p.t===revised.t)?.endMs).toBe(revised.aggregationEndMs);
+ });
+});
+
+describe('event candles',()=>{
+ it('retains repeated timestamps by stable candle identity and plots on ordinal coordinates',()=>{
+  const closes=Array.from({length:60},(_,i)=>100+Math.sin(i)*2),bars=eventCandles(closes,closes.map(()=>origin),closes.map(()=>origin));
+  const engine=new ConditionsEngine(quick(),step,true),result=engine.update(bars);
+  expect(result.changed).toHaveLength(60);expect(engine.candles.size).toBe(60);expect(engine.points.map(p=>p.axis)).toEqual(Array.from({length:60},(_,i)=>i+1));
+  expect(engine.points.at(-1)).toMatchObject({identity:'event:59',order:59,axis:60,t:origin,count:60,ready:true});
+ });
+ it('replays event corrections by ordinal and resets at missing ordinals',()=>{
+  const bars=eventCandles(Array.from({length:10},(_,i)=>100+Math.sin(i))),engine=new ConditionsEngine(quick(),step,true);engine.update(bars);
+  const correction={...bars[4]!,revision:2,c:103,h:104};const result=engine.update([correction]);
+  expect(result.corrected).toBe(true);expect(engine.rebuilds).toBe(1);expect(engine.points.find(p=>p.identity==='event:4')?.t).toBe(correction.t);
+  const gap=new ConditionsEngine(quick(),step,true);const update=gap.update([bars[0]!,bars[1]!,bars[3]!]);
+  expect(update.reset).toBe(true);expect(gap.points.at(-1)?.count).toBe(1);expect(gap.points.at(-1)?.order).toBe(3);
+ });
+ it('uses observed close-to-close time for event realized volatility',()=>{
+  const closes=[100,110,99,108],closeTimes=closes.map((_,i)=>origin+i*60000+5000),times=closeTimes.map(t=>t-1000),bars=eventCandles(closes,times,closeTimes);
+  const settings=conditionsSettings({...quick(),hvEnabled:true,hvPeriods:[2]}),engine=new ConditionsEngine(settings,step,true);engine.update(bars);
+  expect(engine.points.at(-1)?.endMs).toBe(closeTimes.at(-1));
+  expect(engine.points.at(-1)?.hv['2']).toBeCloseTo(historicalVolatilityByDuration(closes.slice(-3),[60000,60000])!);
+  const tied=eventCandles([100,101,99],times.map(()=>origin),closeTimes.map(()=>origin));const simultaneous=new ConditionsEngine(settings,step,true);simultaneous.update(tied);
+  expect(simultaneous.points.at(-1)?.hv['2']).toBeUndefined();
  });
 });
 

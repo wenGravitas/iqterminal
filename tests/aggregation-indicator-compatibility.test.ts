@@ -31,5 +31,5 @@ it('admits execution footprint projection while keeping unadapted time-based ind
  expect(indicatorAggregationUnavailable('native.liquidations',event,'1m')).toMatch(/Not available on TR/);
  expect(indicatorAggregationUnavailable('native.liquidation-map',event,'1m')).toMatch(/Not available on TR/);
  expect(indicatorAggregationUnavailable('native.effort-result',event,'1m')).toMatch(/Not available on TR/);
- for(const id of ['native.market-conditions'])expect(indicatorAggregationUnavailable(id,event,'1m')).toMatch(/Not available on TR/);
+ expect(indicatorAggregationUnavailable('native.market-conditions',event,'1m')).toBeNull();
 });

@@ -16,10 +16,11 @@ release or full R1 acceptance.
 
 Outstanding work includes fast first-ever initialization for the larger TRev
 presets; the warm Spot first-visible result below does not establish cold
-first-use. Additional venue execution sources, full historical/live replay and
-cross-reconnect equivalence beyond the bounded 500-candle/250-Footprint client
-reconnect check, server-restart durability for page caches and the requested
-cross-venue performance matrix also remain open.
+first-use. Remaining TRev indicator adapters, additional venue execution
+sources, full historical/live replay and cross-reconnect equivalence beyond the
+bounded 500-candle/250-Footprint client reconnect check, server-restart
+durability for page caches and the requested cross-venue performance matrix
+also remain open.
 Later sections record incremental evidence chronologically: older
 statements about missing deployment, transport or pagination describe their
 original increment and are superseded by the deployed sections at the end.
@@ -155,10 +156,10 @@ The worker reports missing target slots, partial source coverage, failed reads a
 | Liquidations | Reported-event timestamps and notional | Custom-time histograms use selected UTC bucket edges; TRev projection remains blocked |
 | Liquidation Map | As-of exposure snapshots and source freshness times | Actual availability/freshness intervals project through the selected custom-time axis; TRev remains blocked |
 | Effort–Result | Execution windows, outcome events and signed points retain actual timestamps | Integrated for custom-time charts without changing detector windows or execution subscriptions; TRev remains blocked |
-| Market Conditions | Candle-count metrics plus duration/annualized volatility | Custom-time bucket ends, continuity and observed-duration annualization integrated; TRev remains unavailable |
+| Market Conditions | Candle-count metrics plus duration/annualized volatility | Custom-time and TRev candles use selected candle identity/order, observed close times and explicit coverage; source gaps reset warmup |
 | Order-book Heatmap and Order Walls | Actual book sample times and wall lifetimes | Custom-time bucket projection and viewport padding integrated; TRev remains unavailable |
 
-The Footprint runtime accepts TRev observations with stable IDs/ordinals. Other TRev runtime indicator adapters remain gated pending their actual time/candle semantics. The interval selector remains gated for TRev while broader integration is unfinished. Dynamic script inputs retain real timestamps; this audit does not claim verification of arbitrary user-authored script semantics or exact Exocharts behavior.
+The Footprint runtime and Market Conditions adapter accept TRev observations with stable IDs/ordinals. Other TRev runtime indicator adapters remain gated pending their actual time/candle semantics. The interval selector remains gated for TRev while broader integration is unfinished. Dynamic script inputs retain real timestamps; this audit does not claim verification of arbitrary user-authored script semantics or exact Exocharts behavior.
 
 Staged native-source composition borrows the existing `StagingFeedService` subscription and `NativeCandleHistory` viewport owner through `AggregationNativeReader`. It does not open a parallel public feed or bypass native history validation. Source stream/read versions remain separate from incomparable REST receipt and exchange event clocks. Provisional archive presentation is not promoted into complete derived candles. Each historical read releases only its own native consumer; internal readers never reach the UI. The incumbent 60-second staged history timeout and direct native routes for 30m/1d are retained. Direct/fixture native sources continue through `MarketService`.
 
@@ -2568,3 +2569,27 @@ rendered its tooltip on that chart. It reported no page errors. See the
 The build retained the existing dynamic-import and large-chunk warnings. This
 is deterministic fixture evidence, not genuine venue acceptance or a
 performance measurement; R1 remains open.
+
+## TRev Market Conditions adapter — 2026-12-09 UTC
+
+Market Conditions now consumes complete TRev candles in stable ordinal order,
+so candles that share an actual opening timestamp retain separate calculations
+and plot points. Continuity and warmup use consecutive event ordinals; a source
+gap or explicitly incomplete candle resets state. Annualized realized
+volatility uses each event candle's observed close-to-close duration and stays
+unavailable when the observed duration is zero. The view plots and shades on
+the event axis, and alerts use stable candle identity plus the event kind.
+Native and custom-time candle handling is unchanged. This does not enable the
+public TRev selector, which remains gated on broader integration.
+
+Validation: 47 focused tests pass across the Market Conditions engine and
+aggregation compatibility suites; all five `market-conditions.spec.ts` browser
+tests pass through the existing local `dev` Vite checkout; `pnpm typecheck` and
+`pnpm build` pass. The new explicit execution-worker fixture produced 60
+same-timestamp TRev candles with 60 unique identities. Its latest calculation
+was ready, and the final indicator point aligned with chart ordinal 60; there
+were no browser errors. See the [fixture receipt](../artifacts/candle-aggregation-r1/market-conditions-trev-fixture-2026-12-09.json),
+[browser test](../tests/browser/market-conditions.spec.ts), and [engine tests](../tests/market-conditions.test.ts).
+The build retains the existing dynamic-import and large-chunk warnings. This
+is deterministic fixture evidence, not genuine venue acceptance or a
+performance measurement; remaining R1 gates are still open.

@@ -2,6 +2,10 @@ import {selectChartInterval} from './interval-actions';
 import { installDepthFixture } from './depth-fixture';
 import { expect,test } from '@playwright/test';
 import { addIndicator, chooseChartMarket, expectHeatmapLiveQuiet, setFootprint } from './indicator-actions';
+import {executionFixtureResponse} from '../fixtures/execution-aggregation';
+import {conditionsSettings,DEFAULT_CONDITIONS} from '../../src/market-conditions/settings';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 test('Market Conditions switches modes in one native pane and persists configuration',async({page})=>{
  test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/?fixture=1');await page.setViewportSize({width:1920,height:1080});
@@ -76,4 +80,20 @@ test('Market Conditions follows custom time candles and their exact bucket ends'
  await expect(surface).toHaveAttribute('aria-label',/7m/);
  await expect.poll(()=>page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0],frame=p.diagnostics().marketConditions.timeframes[0],point=frame?.latest,candle=p.candles.find((value:any)=>value.t===point?.t);return {label:frame?.label,aggregation:frame?.aggregation,endMs:point?.endMs,matches:Boolean(candle&&candle.aggregationEndMs===point.endMs),step:point?.endMs-point?.t};}),{timeout:15000}).toMatchObject({label:'7m',aggregation:{version:1,kind:'time',period:7,unit:'minute'},matches:true,step:420000});
  expect(errors).toEqual([]);
+});
+
+test('Market Conditions preserves same-timestamp TRev candles on the event axis',async({page})=>{
+ test.setTimeout(90000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/?fixture=1&fixtureTime=now');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.selection.venue==='binance'&&p.candles.length>100));
+ const now=Date.now(),from=now-10000,trades=Array.from({length:120},(_,i)=>{const price=i%2?'106':'100';return {id:`binance:perpetual:BTCUSDT:agg:${i+1}`,sequence:String(i+1),timeMs:now-1000,price,quantity:'0.1',quoteNotional:(Number(price)*.1).toFixed(1),side:i%2?'sell' as const:'buy' as const};}),response=executionFixtureResponse({from,to:now+5000,now,trades});
+ await page.evaluate((response)=>{const terminal=(window as any).__terminal,p=[...terminal.panels.values()].find((x:any)=>x.selection.venue==='binance');terminal.feed.send({type:'execution-aggregation-fixture',response});p.select({venue:'binance',market:'perpetual',interval:'1m',aggregation:response.aggregation});},response);
+ await page.waitForFunction(()=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal');return p?.candles.length>30&&p.engine.candleDomainDiagnostics().kind==='event';});
+ const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Market Conditions');const surface=panel.locator('.market-conditions-surface');
+ const settings=conditionsSettings({...DEFAULT_CONDITIONS,mode:'detailed',plotEr:true,hvEnabled:true,hvPeriods:[2],atrPeriod:3,atrLookback:20,bbwPeriod:3,bbwLookback:20,erPeriod:3,chopPeriod:3,regimeConfirmation:1,expansionWindow:1,exitLookback:1});
+ await page.evaluate((settings)=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal');p.conditionsView.configure(settings,p.selection);},settings);
+ await expect.poll(()=>page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal');return p.diagnostics().marketConditions.timeframes[0]?.latest?.count;})).toBeGreaterThan(30);
+ const result=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()].find((x:any)=>x.selection.aggregation?.kind==='trend-reversal'),point=p.diagnostics().marketConditions.timeframes[0].latest,axis=p.engine.series.getData().map((bar:any)=>bar.time),er=p.conditionsView.series.get('er')?.getData()??[];return {bars:p.candles.length,uniqueOpenTimes:new Set(p.candles.map((c:any)=>c.t)).size,uniqueIds:new Set(p.candles.map((c:any)=>c.aggregationId)).size,latest:{identity:point.identity,order:point.order,axis:point.axis,t:point.t,endMs:point.endMs,count:point.count,ready:point.ready},chartAxisLast:axis.at(-1),eventLineLast:er.at(-1)?.time,renderer:p.engine.backend};});
+ expect(result.uniqueOpenTimes).toBe(1);expect(result.uniqueIds).toBe(result.bars);expect(result.latest).toMatchObject({identity:expect.any(String),order:result.bars-1,axis:result.bars,count:result.bars,ready:true});expect(result.eventLineLast).toBe(result.chartAxisLast);
+ await expect(surface).toHaveAttribute('aria-label',/TR/);expect(errors).toEqual([]);
+ await mkdir('artifacts/candle-aggregation-r1',{recursive:true});await writeFile('artifacts/candle-aggregation-r1/market-conditions-trev-fixture-2026-12-09.json',JSON.stringify({evidence:'Explicit development fixture through execution worker, event candle domain and Market Conditions pane; deterministic integration only, not genuine venue acceptance or performance measurement',clientSourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),clientWorkingTreeDirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim().length>0,platform:process.arch,...result,browserErrors:errors},null,2));
 });

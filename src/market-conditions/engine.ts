@@ -1,8 +1,8 @@
-import { type Candle, validCandle } from '../feed/protocol';
+import { candleAxisPosition, candleIdentity, isEventCandle, type Candle, validCandle } from '../feed/protocol';
 import { newer } from '../feed/reconcile';
 import { BANDS, type Band, type ConditionsSettings, type Regime } from './settings';
 export interface ConditionsPoint {
-  t:number; endMs:number; atr:number|null; atrPercent:number|null; atrRank:number|null; bbw:number|null; bbwRank:number|null;
+  t:number; identity:number|string; order:number; axis:number; endMs:number; atr:number|null; atrPercent:number|null; atrRank:number|null; bbw:number|null; bbwRank:number|null;
   er:number|null; chop:number|null; hv:Record<string,number>; score:number|null; regime:Regime|null; band:Band|null;
   warning:boolean; ready:boolean; count:number;
 }
@@ -32,13 +32,16 @@ export function historicalVolatilityByDuration(closes:readonly number[],duration
   return finite(100*Math.sqrt(varianceRate*365*86400));
 }
 function candleEndMs(c:Candle,step:number){
-  return Number.isSafeInteger(c.aggregationEndMs)&&c.aggregationEndMs!>c.t?c.aggregationEndMs!:c.t+step;
+  if(Number.isSafeInteger(c.aggregationEndMs)&&c.aggregationEndMs!>c.t)return c.aggregationEndMs!;
+  return isEventCandle(c)?c.aggregationCloseMs??c.t:c.t+step;
 }
-function completeCandle(c:Candle){return c.aggregationCoverage?.complete!==false&&(c.aggregationCoverage?.missingSourceBars??0)===0;}
+function completeCandle(c:Candle){return c.aggregationCoverage?.complete!==false&&(c.aggregationCoverage?.missingSourceBars??0)===0&&c.executionCoverage?.complete!==false;}
 function sameCalculationInput(a:Candle,b:Candle){
   const x=a.aggregationCoverage,y=b.aggregationCoverage;
   return ['o','h','l','c','closed'].every(k=>a[k as keyof Candle]===b[k as keyof Candle])
     &&a.aggregationEndMs===b.aggregationEndMs
+    &&a.aggregationCloseMs===b.aggregationCloseMs&&a.aggregationOrdinal===b.aggregationOrdinal&&a.aggregationOrderKey===b.aggregationOrderKey
+    &&a.executionCoverage?.complete===b.executionCoverage?.complete
     &&x?.complete===y?.complete&&x?.sourceBars===y?.sourceBars&&x?.missingSourceBars===y?.missingSourceBars;
 }
 /** Strict rank against previous N observations. Binary search + insert/evict, never sort the window per update. */
@@ -66,33 +69,38 @@ export function classifyRegime(atr:number,bbw:number,history:readonly Conditions
 }
 /** Appends are incremental. Only explicit closed-bar changes/backfill replay bounded retained history. */
 export class ConditionsEngine {
-  readonly candles=new Map<number,Candle>();points:ConditionsPoint[]=[];processed=0;rebuilds=0;
+  readonly candles=new Map<number|string,Candle>();points:ConditionsPoint[]=[];processed=0;rebuilds=0;
   private window:Candle[]=[];private trs:number[]=[];private count=0;private atr:number|null=null;private atrSeed=0;
   private atrRanks:RollingRank;private bbwRanks:RollingRank;private regime=new Confirmation<Regime>();private band=new Confirmation<Band>();
   private recent:ConditionsPoint[]=[];private previous?:Candle;
-  constructor(readonly settings:ConditionsSettings,readonly step:number){this.atrRanks=new RollingRank(settings.atrLookback);this.bbwRanks=new RollingRank(settings.bbwLookback);}
+  constructor(readonly settings:ConditionsSettings,readonly step:number,readonly eventMode=false){this.atrRanks=new RollingRank(settings.atrLookback);this.bbwRanks=new RollingRank(settings.bbwLookback);}
+  private key(c:Candle){return this.eventMode?candleIdentity(c):c.t;}
+  private order(c:Candle){return this.eventMode?c.aggregationOrdinal!:c.t;}
+  private accepts(c:Candle){return validCandle(c)&&(this.eventMode?isEventCandle(c)&&Number.isSafeInteger(c.aggregationOrdinal):!isEventCandle(c));}
+  private compare(a:Candle,b:Candle){return this.order(a)-this.order(b);}
+  private continuous(c:Candle,previous:Candle){return this.eventMode?c.aggregationOrdinal===previous.aggregationOrdinal!+1:c.t===candleEndMs(previous,this.step);}
   private reset(){this.window=[];this.trs=[];this.count=0;this.atr=null;this.atrSeed=0;this.atrRanks=new RollingRank(this.settings.atrLookback);this.bbwRanks=new RollingRank(this.settings.bbwLookback);this.regime=new Confirmation();this.band=new Confirmation();this.recent=[];this.previous=undefined;}
   update(input:readonly Candle[]){
-    const changed:Candle[]=[];let replay=false;const last=this.points.at(-1)?.t??-Infinity;
-    for(const c of input){if(!validCandle(c)||!Number.isFinite(new Date(c.t).getTime()))continue;const old=this.candles.get(c.t);if(old&&(!newer(c,old)||old.closed&&!c.closed))continue;
-      if(old&&sameCalculationInput(old,c)){this.candles.set(c.t,{...c});continue;}
-      this.candles.set(c.t,{...c});if(c.closed){changed.push(c);if(c.t<=last)replay=true;}
+    const changed:Candle[]=[];let replay=false;const last=this.points.at(-1)?.order??-Infinity;
+    for(const c of input){if(!this.accepts(c)||!Number.isFinite(new Date(c.t).getTime()))continue;const key=this.key(c),old=this.candles.get(key);if(old&&(!newer(c,old)||old.closed&&!c.closed))continue;
+      if(old&&sameCalculationInput(old,c)){this.candles.set(key,{...c});continue;}
+      this.candles.set(key,{...c});if(c.closed){changed.push(c);if(this.order(c)<=last)replay=true;}
     }
     if(!changed.length){
-      if(this.candles.size>5128){const times=[...this.candles.keys()].sort((a,b)=>a-b);for(const t of times.slice(0,times.length-5000))this.candles.delete(t);}
+      if(this.candles.size>5128){const ordered=[...this.candles.values()].sort((a,b)=>this.compare(a,b));for(const c of ordered.slice(0,ordered.length-5000))this.candles.delete(this.key(c));}
       return {changed:[] as ConditionsPoint[],reset:false,corrected:false};
     }
-    changed.sort((a,b)=>a.t-b.t);
+    changed.sort((a,b)=>this.compare(a,b));
     let changedPoints:ConditionsPoint[]=[];let incomplete=false;let continuityReset=false;
-    if(replay){this.rebuilds++;this.reset();this.points=[];for(const c of [...this.candles.values()].filter(c=>c.closed).sort((a,b)=>a.t-b.t)){if(!completeCandle(c)){this.reset();incomplete=true;continue;}this.points.push(this.append(c));}changedPoints=this.points;}
-    else for(const c of changed){if(!completeCandle(c)){this.reset();incomplete=true;continue;}if(this.previous&&c.t!==candleEndMs(this.previous,this.step))continuityReset=true;const point=this.append(c);this.points.push(point);changedPoints.push(point);}
+    if(replay){this.rebuilds++;this.reset();this.points=[];for(const c of [...this.candles.values()].filter(c=>c.closed).sort((a,b)=>this.compare(a,b))){if(!completeCandle(c)){this.reset();incomplete=true;continue;}this.points.push(this.append(c));}changedPoints=this.points;}
+    else for(const c of changed){if(!completeCandle(c)){this.reset();incomplete=true;continue;}if(this.previous&&!this.continuous(c,this.previous))continuityReset=true;const point=this.append(c);this.points.push(point);changedPoints.push(point);}
     // Retain at most 5000 points; rolling state remains continuous when old display history is evicted.
     let trimmed=false;
-    if(this.points.length>5000){trimmed=true;const removed=this.points.splice(0,Math.max(128,this.points.length-5000));for(const p of removed)this.candles.delete(p.t);}
+    if(this.points.length>5000){trimmed=true;const removed=this.points.splice(0,Math.max(128,this.points.length-5000));for(const p of removed)this.candles.delete(p.identity);}
     return {changed:replay?this.points:changedPoints,reset:replay||trimmed||incomplete||continuityReset,corrected:replay};
   }
   private append(c:Candle):ConditionsPoint {
-    const s=this.settings;if(this.previous&&c.t!==candleEndMs(this.previous,this.step))this.reset();
+    const s=this.settings;if(this.previous&&!this.continuous(c,this.previous))this.reset();
     const tr=trueRange(c,this.previous?.c);this.count++;this.processed++;
     if(this.atr===null){this.atrSeed+=(tr-this.atrSeed)/this.count;if(this.count===s.atrPeriod)this.atr=this.atrSeed;}else this.atr+=(tr-this.atr)/s.atrPeriod;
     this.window.push(c);this.trs.push(tr);const max=Math.max(s.bbwPeriod,s.erPeriod+1,s.chopPeriod,...s.hvPeriods.map(n=>n+1));if(this.window.length>max){this.window.shift();this.trs.shift();}
@@ -101,12 +109,12 @@ export class ConditionsEngine {
     const atrRank=atrPercent===null?null:this.atrRanks.push(atrPercent),bbwRank=bbw===null?null:this.bbwRanks.push(bbw);
     const er=this.count>s.erPeriod?efficiency(closes.slice(-s.erPeriod-1)):null;
     const chop=this.count>=s.chopPeriod?finite(choppiness(this.window.slice(-s.chopPeriod),this.trs.slice(-s.chopPeriod))):null;
-    const hv:Record<string,number>={};if(s.hvEnabled)for(const n of s.hvPeriods)if(this.count>n){const window=this.window.slice(-n-1),windowCloses=window.map(b=>b.c),durations=window.slice(0,-1).map((b,i)=>Math.min(candleEndMs(b,this.step),window[i+1]!.t)-b.t);const v=historicalVolatilityByDuration(windowCloses,durations);if(v!==null)hv[n]=v;}
+    const hv:Record<string,number>={};if(s.hvEnabled)for(const n of s.hvPeriods)if(this.count>n){const window=this.window.slice(-n-1),windowCloses=window.map(b=>b.c),durations=window.slice(0,-1).map((b,i)=>this.eventMode?window[i+1]!.aggregationCloseMs!-b.aggregationCloseMs!:Math.min(candleEndMs(b,this.step),window[i+1]!.t)-b.t);const v=historicalVolatilityByDuration(windowCloses,durations);if(v!==null)hv[n]=v;}
     const score=atrRank!==null&&er!==null&&chop!==null?finite(composite(er,chop,atrRank,s)):null;
     let regime:Regime|null=null,band:Band|null=null;
     if(atrRank!==null&&bbwRank!==null&&this.recent.filter(p=>p.atrRank!==null&&p.bbwRank!==null).length>=Math.max(s.expansionWindow,s.exitLookback))regime=this.regime.next(classifyRegime(atrRank,bbwRank,this.recent,this.regime.value,s),s.regimeConfirmation);
     if(score!==null){let candidate=scoreBand(score,s);if(this.band.value){const index=BANDS.indexOf(this.band.value),lower=s.bands[index-1]??0,upper=s.bands[index]??100;if(score>=lower-s.scoreHysteresis&&score<upper+s.scoreHysteresis)candidate=this.band.value;}band=this.band.next(candidate,s.scoreConfirmation);}
-    const p:ConditionsPoint={t:c.t,endMs:candleEndMs(c,this.step),atr:this.atr===null?null:finite(this.atr),atrPercent,atrRank,bbw,bbwRank,er,chop,hv,score,regime,band,warning:atrRank!==null&&atrRank>s.warningPercentile,ready:regime!==null&&band!==null,count:this.count};
+    const p:ConditionsPoint={t:c.t,identity:this.key(c),order:this.order(c),axis:candleAxisPosition(c),endMs:candleEndMs(c,this.step),atr:this.atr===null?null:finite(this.atr),atrPercent,atrRank,bbw,bbwRank,er,chop,hv,score,regime,band,warning:atrRank!==null&&atrRank>s.warningPercentile,ready:regime!==null&&band!==null,count:this.count};
     this.recent.push(p);if(this.recent.length>Math.max(s.expansionWindow,s.exitLookback)+1)this.recent.shift();this.previous=c;return p;
   }
 }

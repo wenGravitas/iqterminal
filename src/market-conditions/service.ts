@@ -11,7 +11,7 @@ export class ConditionsService {
   subscribe(series:Series,settings:ConditionsSettings,listener:(update:ConditionsUpdate)=>void){
     const key=`${keyOf(series)}:${calculationKey(settings)}`;let entry=this.entries.get(key);
     if(!entry){
-      entry={engine:new ConditionsEngine(settings,duration[series.interval]),listeners:new Set(),release:()=>{},initialized:false,status:null,forming:null};this.entries.set(key,entry);
+      entry={engine:new ConditionsEngine(settings,duration[series.interval],series.aggregation?.kind==='trend-reversal'),listeners:new Set(),release:()=>{},initialized:false,status:null,forming:null};this.entries.set(key,entry);
       const e=entry;
       e.release=this.source.subscribe(`market-conditions-${++this.sequence}`,series,event=>{
         if(event.type==='status'){const changed=e.status?.state!==event.status.state||e.status?.message!==event.status.message;e.status=event.status;if(changed)this.publish(e,[],false,false,false);return;}
