@@ -12,7 +12,7 @@ Fixtures and diagnostics require explicit development selection. Never use fixtu
 
 ## Branch workflow
 
-Carry out all development in `/home/daz/workarea/iqterminal` on the shared `dev` branch. Do not create separate feature branches or development worktrees. Preserve unrelated work already on `dev`. Commit and push development changes to `dev`; merge into and push `main` only when explicitly requested by the user. Before starting the local client, verify it serves this checkout on `dev` so recent fixes are not omitted.
+Carry out all development in `/home/daz/workarea/iqterminal` on a dedicated `feature/<name>` branch created from the current shared `dev` branch. Do not develop directly on `dev` or create development worktrees. Preserve unrelated work already on `dev`. Commit and push development changes to the feature branch; merge the feature branch into `dev` (and push `dev`) only when explicitly requested by the user. Merge into and push `main` only when explicitly requested. Before starting the local client, verify it serves this checkout on the feature branch so recent fixes are not omitted.
 
 ## Chart settings and templates
 
