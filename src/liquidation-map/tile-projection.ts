@@ -1,18 +1,26 @@
 import{heatmapValues,type NumericalHeatmapTile}from'./tile-resident';
 import type{HeatmapLayer}from'./tile-format';import type{MapSettings}from'./model';
+import {isOiInventory} from './model';
 export interface ScenarioIdentity {venue:string;id:string;leverage:number}
 export function selectedHeatmapLayer(layer:HeatmapLayer,settings:MapSettings,quote:string){return settings.venues.includes(layer.venue as any)&&(layer.side==='long'?settings.longs:settings.shorts)&&(layer.kind==='observed'?settings.observed:settings.estimated)&&(layer.leverage===null?settings.includeUnknownLeverage:settings.leverage.includes(layer.leverage))&&(settings.units==='BTC'||layer.quote===quote&&layer.quoteVerified);}
 /** Numerical display runs: from, to, absolute price-bin, selected stock amount.
  * Recompute stock from active contributions at boundaries instead of repeatedly
  * adding/subtracting floats: an empty active set is EXACT zero after retirement. */
 export function projectHeatmapTile(tile:NumericalHeatmapTile,settings:MapSettings,quote:string,catalog:ScenarioIdentity[]):Float64Array{
- const alternatives=new Map<string,Set<string>>();for(const s of catalog)if(settings.venues.includes(s.venue as any)&&settings.leverage.includes(s.leverage)){let set=alternatives.get(s.venue);if(!set){set=new Set();alternatives.set(s.venue,set);}set.add(s.id);}
- const factors=tile.header.layers.map(l=>{if(!selectedHeatmapLayer(l,settings,quote))return 0;if(l.kind==='observed')return 1;const count=alternatives.get(l.venue)?.size;if(!count)throw Error('Estimated heatmap scenario catalogue unavailable');return 1/count;});
+ const alternatives=new Map<string,Set<string>>();for(const s of catalog)if(!/^oi-L\d+$/.test(s.id)&&settings.venues.includes(s.venue as any)&&settings.leverage.includes(s.leverage)){let set=alternatives.get(s.venue);if(!set){set=new Set();alternatives.set(s.venue,set);}set.add(s.id);}
+ const factors=tile.header.layers.map(l=>{if(!selectedHeatmapLayer(l,settings,quote))return 0;if(l.kind==='observed'||isOiInventory(l))return 1;const count=alternatives.get(l.venue)?.size;if(!count)throw Error('Estimated heatmap scenario catalogue unavailable');return 1/count;});
  const v=heatmapValues(tile),length=tile.values.length,prices=new Map<number,number[]>();
- for(let i=0;i<length;i+=6){if(!factors[v(i+3)])continue;let list=prices.get(v(i+2));if(!list){list=[];prices.set(v(i+2),list);}list.push(i+1,-(i+1));}
+ // Sorting packed rows must not repeatedly decode their timestamps. Encode
+ // relative milliseconds and row identity in exact integer event keys instead.
+ // The maximum admitted tile span and 100,000 rows fit well below 2^53.
+ const stride=length/3+2,origin=tile.header.from;
+ if(!Number.isSafeInteger((tile.header.to-origin+1)*stride))throw Error('Heatmap projection event capacity');
+ for(let i=0;i<length;i+=6){if(!factors[v(i+3)])continue;let list=prices.get(v(i+2));if(!list){list=[];prices.set(v(i+2),list);}
+  list.push((v(i)-origin)*stride+i/3+1,(v(i+1)-origin)*stride+i/3);
+ }
  const output:number[]=[];
- for(const[price,events]of prices){const time=(event:number)=>v(Math.abs(event)-1+(event<0?1:0));events.sort((a,b)=>time(a)-time(b)||a-b);const active=new Map<number,number>();let index=0;
-  while(index<events.length){const at=time(events[index]);while(index<events.length&&time(events[index])===at){const event=events[index++],row=Math.abs(event)-1;if(event<0)active.delete(row);else active.set(row,v(row+(settings.units==='BTC'?4:5))*factors[v(row+3)]);}
+ for(const[price,events]of prices){const time=(event:number)=>origin+Math.floor(event/stride);events.sort((a,b)=>a-b);const active=new Map<number,number>();let index=0;
+  while(index<events.length){const at=time(events[index]);while(index<events.length&&time(events[index])===at){const slot=events[index++]%stride,row=Math.floor(slot/2)*6;if(slot%2===0)active.delete(row);else active.set(row,v(row+(settings.units==='BTC'?4:5))*factors[v(row+3)]);}
    const end=index<events.length?time(events[index]):at;if(end<=at||!active.size)continue;
    let amount=0,correction=0;for(const value of active.values()){const adjusted=value-correction,next=amount+adjusted;correction=(next-amount)-adjusted;amount=next;}
    if(!(amount>0))continue;const last=output.length-4;

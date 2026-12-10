@@ -20,7 +20,7 @@
     "trade-bubbles-batch": 1
   },
   "subscriptions": {
-    "candles": 1,
+    "candles": 2,
     "cvd": 0,
     "netPositioning": 0,
     "rawOpenInterest": 0,

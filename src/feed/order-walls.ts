@@ -1,3 +1,4 @@
+import { plotLineStyle, type PlotLineStyle } from '../chart/line-style';
 import { OrderWallRankIndex } from './order-wall-rank';
 import type { Series } from './protocol';
 
@@ -36,10 +37,11 @@ export interface OrderWallsSettings {
   colorMode: OrderWallColorMode;
   opacity: number;
   thicknessPx: number;
+  linePattern: PlotLineStyle;
 }
 
 /** Renderer-only settings shared by the host and archive acquisition boundary. */
-export const ORDER_WALL_PRESENTATION_KEYS: ReadonlySet<keyof OrderWallsSettings> = new Set(['opacity','colorMode','thicknessPx','strengthThickness','highContrast','visibleRangeOnly','showPriceLines']);
+export const ORDER_WALL_PRESENTATION_KEYS: ReadonlySet<keyof OrderWallsSettings> = new Set(['linePattern','opacity','colorMode','thicknessPx','strengthThickness','highContrast','visibleRangeOnly','showPriceLines']);
 export function orderWallDataSettingsKey(settings: OrderWallsSettings) {
   return JSON.stringify(Object.entries(settings).filter(([key]) => !ORDER_WALL_PRESENTATION_KEYS.has(key as keyof OrderWallsSettings)));
 }
@@ -60,7 +62,7 @@ export const DEFAULT_ORDER_WALLS_SETTINGS: Readonly<OrderWallsSettings> = Object
   aggregation: 'native',
   colorMode: 'heat',
   opacity: 0.85,
-  thicknessPx: 3,
+  thicknessPx: 3, linePattern: 'solid',
 });
 
 const aggregations: readonly OrderWallAggregation[] = ['auto', 'native', 10, 25, 50, 100, 250];
@@ -93,6 +95,7 @@ export function orderWallsSettings(value: unknown): OrderWallsSettings {
     aggregation,
     colorMode: v.colorMode === 'bid-ask' ? 'bid-ask' : 'heat',
     opacity: bounded(v.opacity, 0, 1, DEFAULT_ORDER_WALLS_SETTINGS.opacity),
+    linePattern: plotLineStyle(v.linePattern),
     thicknessPx: bounded(v.thicknessPx, 1, 4, mode === 'threshold' ? 2 : DEFAULT_ORDER_WALLS_SETTINGS.thicknessPx),
   };
 }

@@ -9,7 +9,7 @@ import type { Scheduler, Drawable } from '../chart/scheduler';
 import type { Notifications } from '../notifications';
 import { ConditionsAlerts } from './alerts';
 import { conditionsService, type ConditionsUpdate } from './service';
-import { calculationKey, conditionsSettings, warmupBars, type ConditionsSettings } from './settings';
+import { calculationKey, conditionsReferenceColor, conditionsSettings, warmupBars, type ConditionsSettings } from './settings';
 import type { ConditionsPoint } from './engine';
 const number=(v:number|null|undefined,digits=0)=>v===null||v===undefined?'—':v.toFixed(digits);
 const regColor=(p:ConditionsPoint,s:ConditionsSettings)=>s[`${(p.regime??'NORMAL').toLowerCase()}Color` as 'normalColor'];
@@ -90,7 +90,7 @@ export class ConditionsView implements Drawable {
       for(const release of previousReleases)release();
     }else{this.frames=frames;this.mainFrameId=primaryId;}
     if(JSON.stringify(previous)!==JSON.stringify(this.settings)||keyOf(previousSource)!==keyOf(source)||!this.series.size)this.syncPlots();
-    if(JSON.stringify(previous)!==JSON.stringify(this.settings))for(const [id,update]of this.snapshots)this.dirty.set(id,{...update,reset:true});
+    if(calculationKey(previous)!==calculationKey(this.settings))for(const [id,update]of this.snapshots)this.dirty.set(id,{...update,reset:true});
     this.invalidate();
   }
   private invalidate(){if(!this.disposed)this.scheduler.invalidate(this);}
@@ -108,12 +108,14 @@ export class ConditionsView implements Drawable {
     for(const period of s.hvPeriods)fields[`hv:${period}`]=[detailed&&vol&&s.hvEnabled&&s.plotHv,s.hvColor];
     for(const [key,series]of this.series)if(!(key in fields)){series.remove();this.series.delete(key);}
     for(const [key,[shown,color]]of Object.entries(fields)){
-      let series=this.series.get(key);if(shown&&!series){series=this.chart.addSeries('line',{paneIndex:this.paneIndex(),priceScaleId:key.startsWith('hv:')?'left':'right',style:{color,lineWidth:key==='score'?2:1,lineStyle:key.startsWith('hv:')?'dotted':'solid'}});series.setData([]);this.series.set(key,series);const update=this.snapshots.get(this.mainFrameId);if(update)this.dirty.set(this.mainFrameId,{...update,reset:true});}
-      series?.applyOptions({visible:shown&&this.timeframeVisible,color});if(series&&key.startsWith('hv:')){series.priceScale().setAutoScale(true);series.priceScale().setPriceFormatter(v=>`${v.toFixed(1)}% HV`);}
+      const prefix=key==='atrRank'?'atr':key==='bbwRank'?'bbw':key.startsWith('hv:')?'hv':key as 'score'|'er'|'chop';
+      const lineWidth=s[`${prefix}LineWidth`],lineStyle=s[`${prefix}LineStyle`];
+      let series=this.series.get(key);if(shown&&!series){series=this.chart.addSeries('line',{paneIndex:this.paneIndex(),priceScaleId:key.startsWith('hv:')?'left':'right',style:{color,lineWidth,lineStyle}});series.setData([]);this.series.set(key,series);const update=this.snapshots.get(this.mainFrameId);if(update)this.dirty.set(this.mainFrameId,{...update,reset:true});}
+      series?.applyOptions({visible:shown&&this.timeframeVisible,color,lineWidth,lineStyle});if(series&&key.startsWith('hv:')){series.priceScale().setAutoScale(true);series.priceScale().setPriceFormatter(v=>`${v.toFixed(1)}% HV`);}
     }
     this.anchor.priceScale().setAutoScale(false);this.anchor.priceScale().setPriceRange({min:0,max:100});this.anchor.priceScale().setPriceFormatter(v=>v.toFixed(0));
     for(const ref of this.references)this.chart.removePrimitive(ref);this.references=[];
-    if(detailed)for(const level of s.referenceLines)this.references.push(this.chart.addPriceLine({id:`conditions-ref-${level}`,price:level,color:`${s.normalColor}55`,lineWidth:1,lineStyle:'dotted',label:String(level)},this.paneIndex()));
+    if(detailed)for(const level of s.referenceLines)this.references.push(this.chart.addPriceLine({id:`conditions-ref-${level}`,price:level,color:conditionsReferenceColor(s),lineWidth:s.referenceLineWidth,lineStyle:s.referenceLineStyle,label:String(level)},this.paneIndex()));
   }
   private loading = new PaneLoading();
   draw(){

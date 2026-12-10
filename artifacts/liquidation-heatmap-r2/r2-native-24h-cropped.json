@@ -1,0 +1,484 @@
+{
+  "kind": "real-Pi-fixed-viewport-production-build",
+  "browser": "sandboxed foreground Chromium on Pi",
+  "httpCache": "disabled",
+  "data": "genuine staging; no fixtures; unrecorded intervals remain missing",
+  "days": 1,
+  "interval": "5m",
+  "fixed": {
+    "from": 1796110200000,
+    "to": 1796196600000,
+    "range": {
+      "from": 686,
+      "to": 974
+    },
+    "prices": {
+      "min": 59274.71,
+      "max": 61679.39
+    },
+    "bars": 289
+  },
+  "bareFrames": [
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.59999999999991,
+    16.800000000000182,
+    16.59999999999991,
+    16.59999999999991,
+    33.40000000000009,
+    16.59999999999991,
+    50.09999999999991,
+    33.90000000000009,
+    32.69999999999982,
+    17.300000000000182,
+    32.80000000000018,
+    33.29999999999973,
+    16.59999999999991,
+    33.40000000000009,
+    16.59999999999991,
+    33.40000000000009
+  ],
+  "cold": {
+    "elapsedMs": 8388,
+    "diagnostics": {
+      "draws": 17,
+      "lastMs": 115.09999999403954,
+      "maxMs": 115.09999999403954,
+      "cells": 11769,
+      "tileRendering": {
+        "draws": 2,
+        "cells": 11769,
+        "lastMs": 114.8999999910593,
+        "maxMs": 114.8999999910593,
+        "projections": 5,
+        "geometryBuilds": 5,
+        "rasterBuilds": 5,
+        "projectionBytes": 0,
+        "rasterBytes": 6436352
+      },
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 8018.5,
+        "requests": 1,
+        "bytes": 3635944,
+        "decodeMs": 82.59999997913837
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796110200000,
+        "to": 1796196600000,
+        "through": 1796196600000,
+        "tiles": 5,
+        "generation": 179
+      }
+    },
+    "status": "",
+    "requested": {
+      "from": 1796110200000,
+      "to": 1796196600000,
+      "priceFrom": 59274.71,
+      "priceTo": 61679.39,
+      "width": 1736,
+      "height": 832
+    },
+    "manifest": {
+      "dataset": "binance-btcusdt-oi-73fb5b40d56f232554628300",
+      "generation": 179,
+      "resolution": 300000,
+      "priceWidth": 25,
+      "through": 1796196600000,
+      "coverage": [
+        {
+          "from": 1796102400000,
+          "to": 1796196360000,
+          "state": 0
+        },
+        {
+          "from": 1796196360000,
+          "to": 1796196600000,
+          "state": 1
+        }
+      ],
+      "qualityStates": [
+        {
+          "quality": [
+            "estimated-not-observed",
+            "reconstructed-input-timeline",
+            "not-point-in-time-backtest-data"
+          ],
+          "sources": []
+        },
+        {
+          "quality": [
+            "estimated-not-observed",
+            "reconstructed-input-timeline",
+            "missing-oi",
+            "not-point-in-time-backtest-data"
+          ],
+          "sources": []
+        }
+      ]
+    },
+    "memory": 20703907
+  },
+  "initialRequests": 2,
+  "navigation": {
+    "requests": 0,
+    "frameIntervals": [
+      49.900000000001455,
+      16.799999999999272,
+      16.600000000000364,
+      16.69999999999891,
+      16.600000000000364,
+      16.700000000000728,
+      66.60000000000036,
+      50.69999999999891,
+      50,
+      49.5,
+      49.899999999999636,
+      33.900000000001455,
+      32.69999999999891,
+      16.700000000000728,
+      50,
+      33.79999999999927,
+      16.200000000000728,
+      50,
+      33.29999999999927,
+      50.70000000000073
+    ],
+    "before": {
+      "diagnostics": {
+        "draws": 17,
+        "lastMs": 115.09999999403954,
+        "maxMs": 115.09999999403954,
+        "cells": 11769,
+        "tileRendering": {
+          "draws": 2,
+          "cells": 11769,
+          "lastMs": 114.8999999910593,
+          "maxMs": 114.8999999910593,
+          "projections": 5,
+          "geometryBuilds": 5,
+          "rasterBuilds": 5,
+          "projectionBytes": 0,
+          "rasterBytes": 6436352
+        },
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 8018.5,
+          "requests": 1,
+          "bytes": 3635944,
+          "decodeMs": 82.59999997913837
+        },
+        "prepared": {
+          "complete": true,
+          "from": 1796110200000,
+          "to": 1796196600000,
+          "through": 1796196600000,
+          "tiles": 5,
+          "generation": 179
+        }
+      },
+      "status": "",
+      "requested": {
+        "from": 1796110200000,
+        "to": 1796196600000,
+        "priceFrom": 59274.71,
+        "priceTo": 61679.39,
+        "width": 1736,
+        "height": 832
+      },
+      "manifest": {
+        "dataset": "binance-btcusdt-oi-73fb5b40d56f232554628300",
+        "generation": 179,
+        "resolution": 300000,
+        "priceWidth": 25,
+        "through": 1796196600000,
+        "coverage": [
+          {
+            "from": 1796102400000,
+            "to": 1796196360000,
+            "state": 0
+          },
+          {
+            "from": 1796196360000,
+            "to": 1796196600000,
+            "state": 1
+          }
+        ],
+        "qualityStates": [
+          {
+            "quality": [
+              "estimated-not-observed",
+              "reconstructed-input-timeline",
+              "not-point-in-time-backtest-data"
+            ],
+            "sources": []
+          },
+          {
+            "quality": [
+              "estimated-not-observed",
+              "reconstructed-input-timeline",
+              "missing-oi",
+              "not-point-in-time-backtest-data"
+            ],
+            "sources": []
+          }
+        ]
+      },
+      "memory": 20703907
+    },
+    "after": {
+      "diagnostics": {
+        "draws": 38,
+        "lastMs": 0.5999999940395355,
+        "maxMs": 115.09999999403954,
+        "cells": 11769,
+        "tileRendering": {
+          "draws": 23,
+          "cells": 11769,
+          "lastMs": 0.3999999910593033,
+          "maxMs": 114.8999999910593,
+          "projections": 5,
+          "geometryBuilds": 5,
+          "rasterBuilds": 5,
+          "projectionBytes": 0,
+          "rasterBytes": 6436352
+        },
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 8018.5,
+          "requests": 1,
+          "bytes": 3635944,
+          "decodeMs": 82.59999997913837
+        },
+        "prepared": {
+          "complete": true,
+          "from": 1796111700000,
+          "to": 1796195100000,
+          "through": 1796196600000,
+          "tiles": 5,
+          "generation": 179
+        }
+      },
+      "status": "",
+      "requested": {
+        "from": 1796111700000,
+        "to": 1796195100000,
+        "priceFrom": 59274.71,
+        "priceTo": 61679.39,
+        "width": 1736,
+        "height": 832
+      },
+      "manifest": {
+        "dataset": "binance-btcusdt-oi-73fb5b40d56f232554628300",
+        "generation": 179,
+        "resolution": 300000,
+        "priceWidth": 25,
+        "through": 1796196600000,
+        "coverage": [
+          {
+            "from": 1796102400000,
+            "to": 1796196360000,
+            "state": 0
+          },
+          {
+            "from": 1796196360000,
+            "to": 1796196600000,
+            "state": 1
+          }
+        ],
+        "qualityStates": [
+          {
+            "quality": [
+              "estimated-not-observed",
+              "reconstructed-input-timeline",
+              "not-point-in-time-backtest-data"
+            ],
+            "sources": []
+          },
+          {
+            "quality": [
+              "estimated-not-observed",
+              "reconstructed-input-timeline",
+              "missing-oi",
+              "not-point-in-time-backtest-data"
+            ],
+            "sources": []
+          }
+        ]
+      },
+      "memory": 24436296
+    }
+  },
+  "visual": {
+    "elapsedMs": 378,
+    "requests": 0
+  },
+  "warm": {
+    "elapsedMs": 394,
+    "workspaceReadyMs": 953,
+    "workspaceElapsedMs": 1347,
+    "requests": 0,
+    "diagnostics": {
+      "draws": 4,
+      "lastMs": 53,
+      "maxMs": 53,
+      "cells": 11769,
+      "tileRendering": {
+        "draws": 2,
+        "cells": 11769,
+        "lastMs": 52.900000005960464,
+        "maxMs": 52.900000005960464,
+        "projections": 5,
+        "geometryBuilds": 5,
+        "rasterBuilds": 5,
+        "projectionBytes": 0,
+        "rasterBytes": 6436352
+      },
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1.2000000029802322,
+        "requests": 0,
+        "bytes": 0,
+        "decodeMs": 0
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796110200000,
+        "to": 1796196600000,
+        "through": 1796196600000,
+        "tiles": 5,
+        "generation": 179
+      }
+    },
+    "status": "",
+    "requested": {
+      "from": 1796110200000,
+      "to": 1796196600000,
+      "priceFrom": 59274.71,
+      "priceTo": 61679.39,
+      "width": 1736,
+      "height": 832
+    },
+    "manifest": {
+      "dataset": "binance-btcusdt-oi-73fb5b40d56f232554628300",
+      "generation": 179,
+      "resolution": 300000,
+      "priceWidth": 25,
+      "through": 1796196600000,
+      "coverage": [
+        {
+          "from": 1796102400000,
+          "to": 1796196360000,
+          "state": 0
+        },
+        {
+          "from": 1796196360000,
+          "to": 1796196600000,
+          "state": 1
+        }
+      ],
+      "qualityStates": [
+        {
+          "quality": [
+            "estimated-not-observed",
+            "reconstructed-input-timeline",
+            "not-point-in-time-backtest-data"
+          ],
+          "sources": []
+        },
+        {
+          "quality": [
+            "estimated-not-observed",
+            "reconstructed-input-timeline",
+            "missing-oi",
+            "not-point-in-time-backtest-data"
+          ],
+          "sources": []
+        }
+      ]
+    },
+    "memory": 38813540
+  },
+  "requests": [
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/manifest?from=1796102400000&to=1796198400000&priceFrom=57600&priceTo=64000&resolution=300000&priceWidth=25",
+      "at": 1796204171089
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=3999496697b7eb63d761b59caa6b02ea10d5770277f9c3b2af04699e37fcfc23,49402e637ac3da76098c5abb396400c9d1ab5d7e283dc0eb940f0686aae070d8,b90c6eda5e9c1c6b3e5d27bfb549c54cc6238dad3c693f784f0780694e12c486,c57d5eb2f92c95dab5a1769faa774ec5ece9a6d579edbceaf1ebdb0832ed2658,ba183899301f2d04b71f5f26871e8341aa33055982cae0795cc133d0340ade10&packed=1",
+      "at": 1796204171358
+    }
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/manifest?from=1796102400000&to=1796198400000&priceFrom=57600&priceTo=64000&resolution=300000&priceWidth=25",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 451,
+        "responseBodySize": 2221,
+        "responseHeadersSize": 459
+      },
+      "timing": {
+        "startTime": 1796204171088.6882,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.361,
+        "responseStart": 260.021,
+        "responseEnd": 261.188
+      },
+      "server": "heatmap-manifest;dur=6.09, proxyqueue;dur=0.40, proxyheader;dur=257.97"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=3999496697b7eb63d761b59caa6b02ea10d5770277f9c3b2af04699e37fcfc23,49402e637ac3da76098c5abb396400c9d1ab5d7e283dc0eb940f0686aae070d8,b90c6eda5e9c1c6b3e5d27bfb549c54cc6238dad3c693f784f0780694e12c486,c57d5eb2f92c95dab5a1769faa774ec5ece9a6d579edbceaf1ebdb0832ed2658,ba183899301f2d04b71f5f26871e8341aa33055982cae0795cc133d0340ade10&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 448,
+        "responseBodySize": 1174816,
+        "responseHeadersSize": 496
+      },
+      "timing": {
+        "startTime": 1796204171355.162,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.4,
+        "responseStart": 1128.855,
+        "responseEnd": 7587.4
+      },
+      "server": "heatmap-batch;dur=3.82, proxyqueue;dur=0.42, proxyheader;dur=1126.63"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 450,
+        "responseBodySize": 252203,
+        "responseHeadersSize": 458
+      },
+      "timing": {
+        "startTime": 1796204173091.292,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.593,
+        "responseStart": 6176.104,
+        "responseEnd": 6490.86
+      },
+      "server": "proxyqueue;dur=1.30, proxyheader;dur=6172.05"
+    }
+  ]
+}

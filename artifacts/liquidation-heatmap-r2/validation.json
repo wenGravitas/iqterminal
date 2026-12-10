@@ -1,0 +1,17 @@
+{
+  "runtime": "Node v22.19.0 on ARM64 Raspberry Pi",
+  "unitTests": {
+    "passed": 66,
+    "files": 16
+  },
+  "typecheck": "passed",
+  "productionBuild": "passed",
+  "browser": {
+    "passed": 3,
+    "mode": "headless explicit fixtures",
+    "configuration": "playwright.oi-model.config.ts",
+    "screenshot": "fixture-tooltip.png"
+  },
+  "realDataBrowserPerformance": "not measured",
+  "release": "blocked; not integrated into dev"
+}

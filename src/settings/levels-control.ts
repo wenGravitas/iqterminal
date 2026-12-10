@@ -14,7 +14,7 @@ export function levelsControl(value: unknown, changed: () => void): SettingsCont
     return next;
   });
   const write = (value: unknown) => {
-    element.replaceChildren(); rows = [];
+    for(const row of rows)row.color.dispose?.(); element.replaceChildren(); rows = [];
     for (const [index, level] of ((Array.isArray(value) ? value : []) as FibLevel[]).entries()) {
       const row = document.createElement('div'); row.className = 'chart-level-row';
       const enabled = document.createElement('input'), ratio = document.createElement('input'), label = document.createElement('input'), remove = document.createElement('button');
@@ -31,5 +31,5 @@ export function levelsControl(value: unknown, changed: () => void): SettingsCont
     for (const input of element.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input,select,button')) input.disabled ||= disabled;
   };
   write(value);
-  return { element, read, write, disable: value => { disabled = value; for (const input of element.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input,select,button')) input.disabled = disabled || input.textContent === 'Add level' && rows.length >= 64; } };
+  return { element, read, write, dispose:()=>{for(const row of rows)row.color.dispose?.();}, disable: value => { disabled = value; for (const input of element.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input,select,button')) input.disabled = disabled || input.textContent === 'Add level' && rows.length >= 64; } };
 }

@@ -115,6 +115,10 @@ Dockview's native edge tab strips keep panels along the left, right, top, or bot
 
 The shared catalogue and active-indicator list expose heatmap visibility and settings with compact square controls. Each candle interval owns one fixed heatmap column; forming quantities update in place. In Footprint mode the Footprint settings price level governs both layers, including fixed bucket boundaries and height; one-sided liquidity fills its row. The density palette sits behind candles and footprint marks, with bids and asks kept distinct; optional auto labels show quantity alone, sized to fit the cell with a quiet 12px cap; bid/ask side and BTC units remain explicit on hover. Hover identifies the resting side and quantity, average or peak mode, UTC time span, price range, and whether coverage is incomplete. Defaults use 0.85 opacity and full intensity at 100 BTC per $10 of price. The active toggle uses the theme accent. Settings open in a native, square dialog that stays within the viewport and scrolls at smaller sizes. Heatmap values describe observed resting liquidity, not executed trades.
 
+### Liquidation Map
+
+Settings reuse the compact native, square indicator dialog and its scrollable viewport layout. A labelled model selector separates Conservative, Estimated OI and Observed positions. Estimated OI explicitly follows Binance BTCUSDT USD-M; incompatible source controls are disabled, and switching into it visibly selects the supported leverage tiers, including 75x, and enables the profile extensions. The right-side stock profile can stack restrained leverage colours, with matching compact leverage totals and green/red cumulative long/short curves. A muted dashed POC guide identifies the largest visible-price-range row in the selected exposure unit. Optional current-inventory projection uses a faint fill, a dashed boundary and a default six-chart-bar extent; it represents carried inventory rather than a future observation. Coverage and model qualifications remain explicit in the settings.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -185,3 +189,26 @@ The existing trading ticket owns the account selector, execution instrument, siz
 The interval selector is an Operate control in the existing compact native-DOM header. A short selected-interval button follows restrained inline favourites. Its square, viewport-bounded native dialog groups Seconds, Minutes, Hours, Calendar and Trend reversal, with small adjacent favourite controls. Global presets and instrument overrides use the same native scope selector. A paired-column editor offers period/unit or continuation/reversal with explicit native-tick versus quote-price units and effective price-distance feedback. Management keeps editing, duplication, deletion and within-group ordering explicit. Availability reasons describe unsupported data combinations; disabled presets do not start subscriptions. Focus remains visible, Escape returns to the trigger, arrow keys navigate choices, and narrow chart panes reduce the favourite strip before relying on the existing toolbar overflow.
 
 Visibility settings use the same compact native controls for six time-unit families and an independent Trend reversal checkbox. Each family has numeric period bounds; an empty maximum means Any. The rows span the shared settings body, keep square inputs and use the existing restrained focus treatment. Eligibility changes preserve manual visibility and saved instance identity.
+
+### Semantic chart settings controls
+
+Chart settings retain the terminal's native DOM, 11px monospace, square controls,
+thin dividers and Dark/Ivory tokens. Use compact plot rows with a visibility
+checkbox, authored name, swatch, visual stroke thickness and pattern where the
+renderer supports them. Ordinary colour values stay behind an anchored palette;
+precise HEX/RGB entry belongs inside Custom colour. Percentage opacity sliders,
+bounded font menus and familiar formatting toggles replace generic visual number
+fields. Preserve nonstandard valid saved values as explicit menu choices.
+
+The settings body scrolls independently; tabs and footer remain available. Keep
+long descriptions in About these settings, meaningful analytical parameters in
+Advanced, and internal cache/archive parameters out of ordinary dialogs. Palette
+ramps depict chart data and may use the incumbent renderer's colours beyond the
+chrome palette. The neutral checkerboard denotes alpha. These are intentional
+data/control previews rather than new interface accent colours.
+
+All new settings declare semantic presentation and real plot capabilities in the
+shared schema, retain transactional preview/cancel and template semantics, and
+receive browser checks at desktop and smaller widths in both terminal themes.
+Render-only controls must preserve history, subscriptions and calculations. See
+`docs/chart-settings-r6.md` for concrete registration examples and evidence.

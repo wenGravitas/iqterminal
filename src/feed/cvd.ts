@@ -1,3 +1,4 @@
+import { plotLineStyle, type PlotLineStyle } from '../chart/line-style';
 import { type ConnectionKey } from './protocol';
 import {cvdAdd,cvdDecimal} from './cvd-exact-decimal';
 import {validListing,type Listing} from '../market-identity';
@@ -16,7 +17,7 @@ export interface CvdSettings {
   nativeInstruments?:Listing[];
   sources:CvdSource[]; groups:CvdGroup[]; mode:'venues'|'aggregations'; hidden:string[];
   anchor:CvdAnchor; origin:number; custom:number; units:'btc'|'usdt';
-  colors:Record<string,string>; totalWidth:number; componentWidth:number; paneWeight:number;
+  lineStyle:PlotLineStyle; lineStyles?:Record<string,PlotLineStyle>; lineWidths?:Record<string,number>; colors:Record<string,string>; totalWidth:number; componentWidth:number; paneWeight:number;
 }
 export function cvdIncluded(s:Pick<CvdSettings,'sources'|'nativeInstruments'>):CvdDisplaySource[]{return [...s.sources,...(s.nativeInstruments??[]).map(m=>m.id as CvdDisplaySource)];}
 export function cvdUnit(s:Pick<CvdSettings,'sources'|'nativeInstruments'>,dimension:'btc'|'usdt',ids:readonly string[]=cvdIncluded(s)){
@@ -30,11 +31,13 @@ export function cvdSettings(raw:unknown, now=Date.now()):CvdSettings {
   const v=raw&&typeof raw==='object'?raw as Record<string,any>:{};
   const time=(x:unknown,fallback:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>0&&x<=8640000000000000?x:fallback;
   const origin=time(v.origin,Math.ceil((now-7*86400000)/CVD_STEP)*CVD_STEP);
-  const colors=Object.fromEntries(Object.entries(v.colors&&typeof v.colors==='object'?v.colors:{}).filter(([key,value])=>key.length<100&&typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)).slice(0,32)) as Record<string,string>;
+  const colors=Object.fromEntries(Object.entries(v.colors&&typeof v.colors==='object'?v.colors:{}).filter(([key,value])=>key.length<100&&typeof value==='string'&&/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(value)).slice(0,32)) as Record<string,string>;
   const groups:CvdGroup[]=Array.isArray(v.groups)?v.groups.slice(0,16).filter((g:any)=>g&&typeof g.id==='string'&&/^[\w-]{1,80}$/.test(g.id)&&typeof g.name==='string').map((g:any)=>({id:g.id,name:g.name.slice(0,60),markets:cvdMarketMembers(g.markets),revision:time(g.revision,1)})):[];
   return {...(Object.hasOwn(v,'nativeInstruments')?{nativeInstruments:nativeCvdInstruments(v.nativeInstruments)}:{}),sources:Object.hasOwn(v,'sources')?compatibleCvdSources(v.sources):Object.hasOwn(v,'nativeInstruments')?[]:['binance:spot','binance:perpetual'],groups,mode:v.mode==='aggregations'?'aggregations':'venues',
     hidden:Array.isArray(v.hidden)?[...new Set(v.hidden.filter((s:any)=>typeof s==='string'&&s.length<100))].slice(0,32) as string[]:[],
-    anchor:['weekly','continuous','custom'].includes(v.anchor)?v.anchor:'daily',origin,custom:time(v.custom,origin),units:v.units==='usdt'?'usdt':'btc',colors,
+    anchor:['weekly','continuous','custom'].includes(v.anchor)?v.anchor:'daily',origin,custom:time(v.custom,origin),units:v.units==='usdt'?'usdt':'btc',colors,lineStyle:plotLineStyle(v.lineStyle),
+    ...(v.lineStyles&&typeof v.lineStyles==='object'?{lineStyles:Object.fromEntries(Object.entries(v.lineStyles).filter(([k])=>k.length<100).slice(0,32).map(([k,s])=>[k,plotLineStyle(s)]))}:{}),
+    ...(v.lineWidths&&typeof v.lineWidths==='object'?{lineWidths:Object.fromEntries(Object.entries(v.lineWidths).filter(([k,w])=>k.length<100&&typeof w==='number'&&Number.isFinite(w)&&w>=1&&w<=4).slice(0,32)) as Record<string,number>}:{}),
     totalWidth:typeof v.totalWidth==='number'&&Number.isFinite(v.totalWidth)?Math.max(2,Math.min(4,v.totalWidth)):2,componentWidth:typeof v.componentWidth==='number'&&Number.isFinite(v.componentWidth)?Math.max(1,Math.min(2,v.componentWidth)):1,paneWeight:typeof v.paneWeight==='number'&&Number.isFinite(v.paneWeight)?Math.max(.08,Math.min(3,v.paneWeight)):.28};
 }
 export function cvdAnchorAt(time:number,s:Pick<CvdSettings,'anchor'|'origin'|'custom'>){

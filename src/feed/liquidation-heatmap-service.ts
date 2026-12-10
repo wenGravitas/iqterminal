@@ -3,12 +3,13 @@ import{readHeatmapJson}from'../liquidation-map/tile-json';
 import{validateHeatmapProfile,type HeatmapCurrentProfile}from'../liquidation-map/current-profile';
 import{HeatmapTileClient,selectHeatmapTier,heatmapManifestRange,type HeatmapViewport,type HeatmapViewData}from'../liquidation-map/tile-client';
 import{mapSettings,type MapSettings,type MapBatch}from'../liquidation-map/model';
-interface Consumer {attempts:number;retryAt?:number;view:HeatmapViewport;settings:MapSettings;abort:AbortController;revision:number;pending:boolean;queued?:MapBatch;key:string;data?:HeatmapViewData;loading?:boolean}
+interface Consumer {attempts:number;retryAt?:number;view:HeatmapViewport;settings:MapSettings;abort:AbortController;revision:number;pending:boolean;queued?:MapBatch;key:string;data?:HeatmapViewData;loading?:boolean;profileAsOf?:number;profileError?:string}
 /** Independent prepared-history path. No JSON history paging, replay, viewport
  * compaction, shrinking lookback or per-chart market connections. */
 export class LiquidationHeatmapService {
  private consumers=new Map<string,Consumer>();private closed=false;private timer?:ReturnType<typeof setTimeout>;private polling=false;private profileAbort=new AbortController();private profile?:HeatmapCurrentProfile;
- constructor(private emit:(event:MapBatch)=>void,private tiles=new HeatmapTileClient(),private now=()=>Date.now(),private fetcher:typeof fetch=fetch){}
+ private profileEtag?:string;
+ constructor(private emit:(event:MapBatch)=>void,private tiles=new HeatmapTileClient(),private now=()=>Date.now(),private fetcher:typeof fetch=fetch,private profilePath='/market-data/v1/liquidation-map/profile'){}
  subscribe(id:string,from:number,to:number,value:MapSettings,viewport?:Omit<HeatmapViewport,'from'|'to'>){
   if(this.closed)return;if(!viewport){this.emit({type:'liquidation-map-batch',ids:[id],error:'Heatmap awaits chart price bounds'});return;}
   const view={from:Math.max(0,Math.floor(from)),to:Math.ceil(to),...viewport},settings=mapSettings(value),selection=selectHeatmapTier(view,{resolution:settings.resolution,priceWidth:settings.priceWidth}),key=JSON.stringify(heatmapManifestRange(view,selection));let c=this.consumers.get(id);
@@ -53,10 +54,14 @@ export class LiquidationHeatmapService {
  }
  private async currentProfile(){
   const signal=this.profileAbort.signal;
-  try{const response=await readHeatmapJson(this.fetcher,'/market-data/v1/liquidation-map/profile',signal);if(response.status!==200)throw Error(`Current heatmap profile unavailable (${response.status})`);const profile=validateHeatmapProfile(response.value);
+  try{const response=await readHeatmapJson(this.fetcher,this.profilePath,signal,2*1024*1024,this.profileEtag?{'If-None-Match':this.profileEtag}:undefined);if(response.status!==200&&(response.status!==304||!this.profile))throw Error(`Current heatmap profile unavailable (${response.status})`);const profile=response.status===304?this.profile!:validateHeatmapProfile(response.value);
    signal.throwIfAborted();if(this.closed)return;if(this.profile&&profile.asOf<this.profile.asOf)throw Error('Current heatmap profile time regressed');this.profile=profile;
-   for(const[id,c]of this.consumers)this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],currentProfile:profile,currentError:undefined});
-  }catch(error){if(!signal.aborted&&!this.closed)for(const[id,c]of this.consumers)this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],currentError:(error as Error).message});}
+   if(response.status===200)this.profileEtag=response.etag&&/^"[a-f0-9]{64}"$/.test(response.etag)?response.etag:undefined;
+   const delayed=profile.modelVersion.startsWith('estimated-oi-v1:')&&profile.profile&&this.now()>=profile.profile.at+90000;
+   const currentError=delayed?'Current OI inventory is delayed; retained history remains available':profile.profile?.quality.includes('oi-update-delayed')?'OI update delayed · known inventory continues to retire on native marks':undefined;
+   for(const[id,c]of this.consumers){if(response.status===304&&c.profileAsOf===profile.asOf&&c.profileError===currentError)continue;
+    const changed=response.status!==304||c.profileAsOf!==profile.asOf||c.profileError!==currentError;c.profileAsOf=profile.asOf;c.profileError=currentError;this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],...(changed?{currentProfile:profile}:{}),currentError});}
+  }catch(error){if(!signal.aborted&&!this.closed)for(const[id,c]of this.consumers){c.profileError=(error as Error).message;this.deliver(id,c,{type:'liquidation-map-batch',ids:[id],currentError:c.profileError});}}
  }
  private deliver(id:string,c:Consumer,batch:MapBatch){if(c.pending){c.queued={...c.queued,...batch};if(batch.tileView)c.queued.error=undefined;return;}c.pending=true;this.emit(batch);}
  ack(id:string){const c=this.consumers.get(id);if(!c)return;c.pending=false;if(c.queued){const batch=c.queued;c.queued=undefined;this.deliver(id,c,batch);}}
