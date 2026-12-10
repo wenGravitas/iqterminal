@@ -1,3 +1,4 @@
+import { plotLineStyle, type PlotLineStyle } from '../chart/line-style';
 import { registerIndicator, type Bar, type IndicatorAttachContext, type IndicatorCalcContext, type IndicatorDescriptor, type IndicatorSettings, type IndicatorStore, type IndicatorStudySource, type PriceScaleId } from 'openalgo-charts';
 import { instrumentKey, instrumentOf, type Series } from '../feed/protocol';
 import { managedNumericOutputBindingForToken, type ChartNumericOutput, type ChartNumericOutputRegistry, type NumericChangedRange, type NumericOutputResolution } from './output-registry';
@@ -192,6 +193,7 @@ export function migrateNumericOutputContextId(contextId: string) {
 }
 
 export interface CompositionSmaSettings {
+  lineWidth: number; lineStyle: PlotLineStyle;
   length: number;
   color: string;
 }
@@ -200,7 +202,9 @@ export function compositionSmaSettings(value: unknown): CompositionSmaSettings {
   const raw = isRecord(value) ? value : {};
   return {
     length: clampPeriod(raw.length),
-    color: typeof raw.color === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(raw.color) ? raw.color : '#63c7b2',
+    lineWidth: typeof raw.lineWidth === 'number' && Number.isFinite(raw.lineWidth) ? Math.max(1, Math.min(4, raw.lineWidth)) : 1.5,
+    lineStyle: plotLineStyle(raw.lineStyle),
+    color: typeof raw.color === 'string' && /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(raw.color) ? raw.color : '#63c7b2',
   };
 }
 

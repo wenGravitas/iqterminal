@@ -133,7 +133,7 @@ export class RetainedWallRenderer {
     let min=Infinity,max=0;
     for(const chunk of this.chunks)if(chunk.batch){const extent=chunk.batch.extent(settings.visibleRangeOnly?from:-Infinity,settings.visibleRangeOnly?to:Infinity,settings.visibleRangeOnly?low:-Infinity,settings.visibleRangeOnly?high:Infinity);min=Math.min(min,extent.min);max=Math.max(max,extent.max);}
     const palette=settings.colorMode==='heat'?PALETTES.heat:PALETTES.side;
-    const style:WallRenderStyle={min:Number.isFinite(min)?min:0,max,highContrast:settings.highContrast,strengthThickness:settings.strengthThickness,thickness:settings.thicknessPx,opacity:settings.opacity,...palette};
+    const style:WallRenderStyle={min:Number.isFinite(min)?min:0,max,highContrast:settings.highContrast,strengthThickness:settings.strengthThickness,thickness:settings.thicknessPx,opacity:settings.opacity,linePattern:settings.linePattern,...palette};
     this.stats.referenceMin=style.min;this.stats.referenceMax=max;
     const paint=performance.now();if(!device.begin(Math.round(rc.plotWidth*rc.dpr),Math.round(rc.plotHeight*rc.dpr))){this.stats.failure='render-surface-capacity';return false;}
     let draws=0,visible=0,historical=0,current=0,bytes=0;

@@ -1,3 +1,4 @@
+import type { PlotLineStyle } from '../chart/line-style';
 import { intervals, type Interval } from '../feed/protocol';
 export const MARKET_CONDITIONS_ID = 'native.market-conditions';
 export const REGIMES = ['COMPRESSION','NORMAL','EXPANDING','EXTREME'] as const;
@@ -17,6 +18,7 @@ export const DEFAULT_CONDITIONS = {
   suitabilityLow: 15, suitabilityGood: 35, suitabilityHigh: 90, suitabilityExtreme: 25,
   minVolatility: 15, lowVolatilityCap: 35, minEfficiency: .15, lowEfficiencyCap: 45, warningPercentile: 95,
   plotAtr: false, plotBbw: false, plotEr: false, plotChop: false, plotHv: false, referenceLines: [25,45,65,85], shading: true,
+  scoreLineWidth: 2,scoreLineStyle:'solid' as PlotLineStyle,atrLineWidth:1,atrLineStyle:'solid' as PlotLineStyle,bbwLineWidth:1,bbwLineStyle:'solid' as PlotLineStyle,erLineWidth:1,erLineStyle:'solid' as PlotLineStyle,chopLineWidth:1,chopLineStyle:'solid' as PlotLineStyle,hvLineWidth:1,hvLineStyle:'dotted' as PlotLineStyle,referenceLineWidth:1,referenceLineStyle:'dotted' as PlotLineStyle,referenceOpacity:1/3,
   scoreColor: '#58a65c', atrColor: '#91bfc8', bbwColor: '#bf9ac9', erColor: '#d4b56b', chopColor: '#b1aaa0', hvColor: '#91bfc8',
   compressionColor: '#75b9ce', normalColor: '#858585', expandingColor: '#58a65c', extremeColor: '#cf6a6a',
   deadColor: '#cf6a6a', choppyColor: '#d79461', developingColor: '#d4c577', tradeableColor: '#58a65c', strongColor: '#75c8cf',
@@ -31,12 +33,15 @@ export function conditionsSettings(value: unknown): ConditionsSettings {
     const d = s[key], v = r[key];
     if (typeof d === 'number' && typeof v === 'number' && Number.isFinite(v)) (s as any)[key] = v;
     if (typeof d === 'boolean' && typeof v === 'boolean') (s as any)[key] = v;
-    if (key.endsWith('Color') && typeof v === 'string' && /^#[\da-f]{6}$/i.test(v)) (s as any)[key] = v;
+    if(key.endsWith('LineStyle')&&['solid','dashed','dotted'].includes(String(v)))(s as any)[key]=v;
+    if (key.endsWith('Color') && typeof v === 'string' && /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(v)) (s as any)[key] = v;
   }
   for (const key of ['atrPeriod','bbwPeriod','erPeriod','chopPeriod'] as const) s[key] = Math.round(Math.max(2,Math.min(200,s[key])));
   for (const key of ['atrLookback','bbwLookback'] as const) s[key] = Math.round(Math.max(20,Math.min(750,s[key])));
   for (const key of ['expansionWindow','exitLookback','regimeConfirmation','scoreConfirmation','alertConfirmation'] as const) s[key] = Math.round(Math.max(1,Math.min(20,s[key])));
   for (const key of ['compressionAtr','compressionBbw','extreme','regimeHysteresis','scoreHysteresis','suitabilityLow','suitabilityGood','suitabilityHigh','suitabilityExtreme','minVolatility','lowVolatilityCap','lowEfficiencyCap','warningPercentile','alertAbove','alertBelow','combinedThreshold','alertHysteresis'] as const) s[key] = Math.max(0,Math.min(100,s[key]));
+  for(const key of ['scoreLineWidth','atrLineWidth','bbwLineWidth','erLineWidth','chopLineWidth','hvLineWidth','referenceLineWidth'] as const)s[key]=Math.max(1,Math.min(4,s[key]));
+  s.referenceOpacity=Math.max(0,Math.min(1,s.referenceOpacity));
   s.minEfficiency = Math.max(0,Math.min(1,s.minEfficiency)); s.bbwMultiplier = Math.max(.1,Math.min(10,s.bbwMultiplier));
   for (const key of ['efficiencyWeight','volatilityWeight','choppinessWeight'] as const) s[key] = Math.max(0,Math.min(1000,s[key]));
   if (!s.efficiencyWeight && !s.volatilityWeight && !s.choppinessWeight) { s.efficiencyWeight=40;s.volatilityWeight=35;s.choppinessWeight=25; }
@@ -56,3 +61,6 @@ export function conditionsSettings(value: unknown): ConditionsSettings {
 export const CALC_KEYS = ['atrPeriod','atrLookback','bbwPeriod','bbwMultiplier','bbwLookback','compressionAtr','compressionBbw','extreme','expansionWindow','exitLookback','regimeConfirmation','regimeHysteresis','hvEnabled','hvPeriods','erPeriod','chopPeriod','efficiencyWeight','volatilityWeight','choppinessWeight','bands','scoreConfirmation','scoreHysteresis','suitabilityLow','suitabilityGood','suitabilityHigh','suitabilityExtreme','minVolatility','lowVolatilityCap','minEfficiency','lowEfficiencyCap','warningPercentile'] as const;
 export const calculationKey=(s:ConditionsSettings)=>JSON.stringify(CALC_KEYS.map(k=>s[k]));
 export function warmupBars(s:ConditionsSettings){return Math.max(s.atrPeriod+s.atrLookback,s.bbwPeriod+s.bbwLookback,s.erPeriod+1,s.chopPeriod,s.hvEnabled?Math.max(...s.hvPeriods)+1:0)+Math.max(s.expansionWindow,s.exitLookback)+Math.max(s.regimeConfirmation,s.scoreConfirmation);}
+
+/** Reference opacity composes with a saved colour alpha exactly once. */
+export function conditionsReferenceColor(settings:ConditionsSettings){const raw=settings.normalColor.slice(1),hex=raw.length<5?[...raw].map(c=>c+c).join(''):raw;return '#'+hex.slice(0,6)+Math.round(parseInt(hex.slice(6)||'ff',16)*settings.referenceOpacity).toString(16).padStart(2,'0');}

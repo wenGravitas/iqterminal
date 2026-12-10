@@ -1,0 +1,1605 @@
+[
+  {
+    "id": "native.daily-vwap",
+    "tab": "Inputs",
+    "labels": [
+      "Price source",
+      "Band multiplier (standard deviations)"
+    ]
+  },
+  {
+    "id": "native.daily-vwap",
+    "tab": "Style",
+    "labels": [
+      "VWAP colour",
+      "Colour opacity100%",
+      "VWAP line width",
+      "VWAP pattern",
+      "Band pattern",
+      "Band thickness",
+      "Band colour",
+      "Colour opacity100%",
+      "Show first deviation zone (±1×)",
+      "Show second deviation zone (±2×)",
+      "Show third deviation zone (±3×)",
+      "Band fill opacity",
+      "Show naked previous VWAP gaps"
+    ]
+  },
+  {
+    "id": "native.daily-vwap",
+    "tab": "Text",
+    "labels": [
+      "Show time above/below readout"
+    ]
+  },
+  {
+    "id": "native.daily-vwap",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.tpo",
+    "tab": "Inputs",
+    "labels": [
+      "Profile period",
+      "Bracket duration (minutes)",
+      "Row ticks (auto or integer)",
+      "Price tick size",
+      "Value area (%)",
+      "Opening range minutes",
+      "Initial balance minutes",
+      "Lookback days"
+    ]
+  },
+  {
+    "id": "native.tpo",
+    "tab": "Style",
+    "labels": [
+      "Show daily profile",
+      "Profile opacity (%)",
+      "Profile color",
+      "Colour opacity100%",
+      "Profile width (%)",
+      "Extend POC / VAH / VAL across the day",
+      "Profile level thickness",
+      "Color theme",
+      "Highlight POC",
+      "POC color",
+      "Colour opacity100%",
+      "POC line",
+      "POC line style",
+      "VAH line",
+      "VAH line style",
+      "VAL line",
+      "VAL line style",
+      "Shade value area",
+      "Value area color",
+      "Colour opacity100%",
+      "Show opening range",
+      "Opening range midpoint",
+      "Shade opening range",
+      "Opening range opacity (%)",
+      "Opening range high",
+      "Opening range low",
+      "Extend opening range to day end",
+      "Opening range color",
+      "Colour opacity100%",
+      "Opening range line style",
+      "Opening range thickness",
+      "Show initial balance",
+      "Initial balance high",
+      "Initial balance low",
+      "Initial balance midpoint",
+      "Shade initial balance",
+      "Initial balance opacity (%)",
+      "Only show completed initial balance",
+      "Extend initial balance to day end",
+      "Initial balance color",
+      "Colour opacity100%",
+      "Initial balance line style",
+      "Initial balance thickness",
+      "Project +50% initial balance",
+      "Project +100% initial balance",
+      "Show naked levels",
+      "Naked POC",
+      "POC line color",
+      "Colour opacity100%",
+      "POC line style",
+      "Naked VAH",
+      "VAH line color",
+      "Colour opacity100%",
+      "VAH line style",
+      "Naked VAL",
+      "VAL line color",
+      "Colour opacity100%",
+      "VAL line style",
+      "Naked line thickness",
+      "Active levels only",
+      "Tested levels"
+    ]
+  },
+  {
+    "id": "native.tpo",
+    "tab": "Text",
+    "labels": [
+      "Profile labels",
+      "Level labels"
+    ]
+  },
+  {
+    "id": "native.tpo",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.multi-venue-cvd",
+    "tab": "Inputs",
+    "labels": [
+      "Reset mode",
+      "Custom anchor",
+      "CVD display unit"
+    ]
+  },
+  {
+    "id": "native.multi-venue-cvd",
+    "tab": "Style",
+    "labels": [
+      "Show Total",
+      "Total colour",
+      "Colour opacity100%",
+      "Total thickness",
+      "Total pattern",
+      "Show BN[S] BTCUSDT",
+      "BN[S] BTCUSDT colour",
+      "Colour opacity100%",
+      "BN[S] BTCUSDT thickness",
+      "BN[S] BTCUSDT pattern",
+      "Show BN[P] BTCUSDT",
+      "BN[P] BTCUSDT colour",
+      "Colour opacity100%",
+      "BN[P] BTCUSDT thickness",
+      "BN[P] BTCUSDT pattern"
+    ]
+  },
+  {
+    "id": "native.multi-venue-cvd",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.raw-open-interest",
+    "tab": "Inputs",
+    "labels": [
+      "Source and coverage details",
+      "Verified BTC perpetual venues",
+      "Binance",
+      "Hyperliquid",
+      "Bybit"
+    ]
+  },
+  {
+    "id": "native.raw-open-interest",
+    "tab": "Style",
+    "labels": [
+      "Show Total",
+      "Total colour",
+      "Colour opacity100%",
+      "Total thickness",
+      "Total pattern",
+      "Show Binance",
+      "Binance colour",
+      "Colour opacity100%",
+      "Binance thickness",
+      "Binance pattern",
+      "Show Hyperliquid",
+      "Hyperliquid colour",
+      "Colour opacity100%",
+      "Hyperliquid thickness",
+      "Hyperliquid pattern",
+      "Show Bybit",
+      "Bybit colour",
+      "Colour opacity100%",
+      "Bybit thickness",
+      "Bybit pattern"
+    ]
+  },
+  {
+    "id": "native.raw-open-interest",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.order-walls",
+    "tab": "Inputs",
+    "labels": [
+      "Detection mode",
+      "Top levels per side",
+      "Search range per side (%)",
+      "Minimum notional filter",
+      "Minimum notional (USD)",
+      "Detection",
+      "Relative percentile",
+      "Relative USD floor",
+      "Absolute notional (USD)",
+      "Exit threshold ratio",
+      "Price aggregation",
+      "Minimum wall duration"
+    ]
+  },
+  {
+    "id": "native.order-walls",
+    "tab": "Style",
+    "labels": [
+      "High contrast",
+      "Scale colours to visible walls",
+      "Wall colour",
+      "Thickness by strength",
+      "Line thickness (px)",
+      "Line pattern",
+      "Opacity",
+      "Show historical walls"
+    ]
+  },
+  {
+    "id": "native.order-walls",
+    "tab": "Text",
+    "labels": [
+      "Price lines and size tags (active walls)"
+    ]
+  },
+  {
+    "id": "native.order-walls",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.orderbook-heatmap",
+    "tab": "Inputs",
+    "labels": [
+      "Price row (USDT)",
+      "Quantity units"
+    ]
+  },
+  {
+    "id": "native.orderbook-heatmap",
+    "tab": "Style",
+    "labels": [
+      "Resting quantity",
+      "Liquidity palette",
+      "Opacity",
+      "Full intensity (BTC / $10)",
+      "Minimum quantity (BTC)",
+      "Show bids",
+      "Show asks"
+    ]
+  },
+  {
+    "id": "native.orderbook-heatmap",
+    "tab": "Text",
+    "labels": [
+      "Quantity labels"
+    ]
+  },
+  {
+    "id": "native.orderbook-heatmap",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.liquidation-map",
+    "tab": "Inputs",
+    "labels": [
+      "Source and coverage details",
+      "Venues",
+      "Hyperliquid",
+      "Lighter",
+      "Binance",
+      "Bybit",
+      "Coinbase",
+      "Leverage scenarios",
+      "3× model scenario",
+      "5× model scenario",
+      "10× model scenario",
+      "25× model scenario",
+      "50× model scenario",
+      "100× model scenario",
+      "Long exposure",
+      "Short exposure",
+      "Observed positions",
+      "Model estimates",
+      "Unclassified observed leverage",
+      "Price grouping (native quote)",
+      "Time grouping",
+      "Lookback"
+    ]
+  },
+  {
+    "id": "native.liquidation-map",
+    "tab": "Style",
+    "labels": [
+      "Exposure palette",
+      "Minimum exposure",
+      "Opacity",
+      "Intensity",
+      "Fixed colour maximum (0 = automatic)",
+      "Right-side latest stock profile",
+      "Profile follows crosshair"
+    ]
+  },
+  {
+    "id": "native.liquidation-map",
+    "tab": "Text",
+    "labels": [
+      "Cell labels",
+      "Exposure units"
+    ]
+  },
+  {
+    "id": "native.liquidation-map",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.trade-bubbles",
+    "tab": "Inputs",
+    "labels": [
+      "Data source",
+      "Explicit sources",
+      "Binance Spot",
+      "Binance Perpetual",
+      "Minimum trade size (USDT)",
+      "Aggressor side"
+    ]
+  },
+  {
+    "id": "native.trade-bubbles",
+    "tab": "Style",
+    "labels": [
+      "Bubble colour source",
+      "Buy bubble colour",
+      "Colour opacity100%",
+      "Sell bubble colour",
+      "Colour opacity100%",
+      "Minimum radius",
+      "Maximum radius (px)",
+      "Notional at maximum radius (USDT)",
+      "Bubble opacity",
+      "Maximum visible bubbles",
+      "Trade size tiers",
+      "Name",
+      "Minimum (USDT)",
+      "BuyBuy colourRecentCustom coloursCustom colour…Colour opacity100%Save custom colour",
+      "Colour opacity100%",
+      "SellSell colourRecentCustom coloursCustom colour…Colour opacity100%Save custom colour",
+      "Colour opacity100%",
+      "Name",
+      "Minimum (USDT)",
+      "BuyBuy colourRecentCustom coloursCustom colour…Colour opacity100%Save custom colour",
+      "Colour opacity100%",
+      "SellSell colourRecentCustom coloursCustom colour…Colour opacity100%Save custom colour",
+      "Colour opacity100%",
+      "Name",
+      "Minimum (USDT)",
+      "BuyBuy colourRecentCustom coloursCustom colour…Colour opacity100%Save custom colour",
+      "Colour opacity100%",
+      "SellSell colourRecentCustom coloursCustom colour…Colour opacity100%Save custom colour",
+      "Colour opacity100%"
+    ]
+  },
+  {
+    "id": "native.trade-bubbles",
+    "tab": "Text",
+    "labels": [
+      "Bubble labels"
+    ]
+  },
+  {
+    "id": "native.trade-bubbles",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.footprint",
+    "tab": "Inputs",
+    "labels": [
+      "Price level (USDT)",
+      "Volume units"
+    ]
+  },
+  {
+    "id": "native.footprint",
+    "tab": "Style",
+    "labels": [
+      "Display mode",
+      "Cell style",
+      "Cell opacity",
+      "Show execution candle",
+      "Show POC",
+      "Show value area",
+      "Show diagonal imbalances",
+      "Show stacked imbalances",
+      "Imbalance ratio",
+      "Minimum dominant volume (BTC)"
+    ]
+  },
+  {
+    "id": "native.footprint-totals",
+    "tab": "Inputs",
+    "labels": [
+      "Reference lookback",
+      "Minimum relative strength"
+    ]
+  },
+  {
+    "id": "native.footprint-totals",
+    "tab": "Style",
+    "labels": [
+      "Statistics rows",
+      "Volume",
+      "Bid volume",
+      "Ask volume",
+      "Delta",
+      "Minimum running delta",
+      "Maximum running delta",
+      "Delta percentage",
+      "Cumulative delta",
+      "Trades",
+      "Highlight highest value in each row",
+      "Highlight UTC day high / low",
+      "Show TRev candle duration",
+      "Highlight delta flips",
+      "Delta flip target",
+      "Show live preview"
+    ]
+  },
+  {
+    "id": "native.footprint-totals",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.liquidations",
+    "tab": "Inputs",
+    "labels": [
+      "Liquidation venues",
+      "Binance",
+      "Bybit",
+      "Liquidated position side",
+      "Liquidation display unit",
+      "Mute liquidation alerts",
+      "Burst rolling window",
+      "Burst minimum notional (USDT)",
+      "Burst minimum event count",
+      "Burst alert cooldown",
+      "Enable burst alerts",
+      "Burst sound",
+      "Burst sound volume",
+      "Burst toast"
+    ]
+  },
+  {
+    "id": "native.liquidations",
+    "tab": "Style",
+    "labels": [
+      "Minimum displayed liquidation size",
+      "Show liquidations on price chart",
+      "Minimum marker notional (USDT)",
+      "Maximum visible liquidation markers"
+    ]
+  },
+  {
+    "id": "native.liquidations",
+    "tab": "Text",
+    "labels": [
+      "Show venue legend"
+    ]
+  },
+  {
+    "id": "native.liquidations",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.net-longs-shorts-estimated",
+    "tab": "Inputs",
+    "labels": [
+      "Estimation inputs",
+      "Venues",
+      "Binance",
+      "Hyperliquid",
+      "Bybit",
+      "Cumulative bars"
+    ]
+  },
+  {
+    "id": "native.net-longs-shorts-estimated",
+    "tab": "Style",
+    "labels": [
+      "Display",
+      "Show Longs",
+      "Show Shorts",
+      "Reverse order"
+    ]
+  },
+  {
+    "id": "native.net-longs-shorts-estimated",
+    "tab": "Text",
+    "labels": [
+      "Value labels"
+    ]
+  },
+  {
+    "id": "native.net-longs-shorts-estimated",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.effort-result",
+    "tab": "Inputs",
+    "labels": [
+      "Minimum effort percentile",
+      "Minimum directional dominance",
+      "Outcome horizon (seconds)",
+      "Same-zone cooldown (seconds)",
+      "Maximum unknown-side fraction",
+      "Maximum progress (reference scale)",
+      "Maximum endpoint return (reference scale)",
+      "Maximum range (reference scale)",
+      "Minimum zone concentration",
+      "Required subintervals (of six)",
+      "Minimum zone fraction per subinterval",
+      "Minimum execution-time fraction",
+      "Event retention (days)",
+      "Candidate notifications",
+      "Outcome notifications",
+      "Notification sound"
+    ]
+  },
+  {
+    "id": "native.effort-result",
+    "tab": "Style",
+    "labels": [
+      "Show signed intensity pane"
+    ]
+  },
+  {
+    "id": "native.effort-result",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.market-conditions",
+    "tab": "Inputs",
+    "labels": [
+      "Data source",
+      "Dashboard timeframes",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "4h",
+      "1d",
+      "ATR period",
+      "ATR reference lookback",
+      "Bollinger band period",
+      "Bollinger band deviation multiplier",
+      "Band-width reference lookback",
+      "ATR compression percentile",
+      "Band-width compression percentile",
+      "Extreme volatility percentile",
+      "Expansion window (bars)",
+      "Compression exit lookback (bars)",
+      "Regime confirmation (bars)",
+      "Regime hysteresis (percentile points)",
+      "Historical volatility periods",
+      "Efficiency ratio period",
+      "Choppiness period",
+      "Efficiency weight",
+      "Volatility weight",
+      "Choppiness weight",
+      "Tradeability score boundaries",
+      "Score confirmation (bars)",
+      "Score hysteresis (points)",
+      "Low-volatility score",
+      "Preferred volatility score",
+      "High-volatility score",
+      "Extreme-volatility score",
+      "Minimum volatility percentile",
+      "Low-volatility score cap",
+      "Minimum efficiency ratio",
+      "Low-efficiency score cap",
+      "Volatility warning percentile",
+      "Historical volatility",
+      "Alert events",
+      "Compression exit",
+      "Expansion",
+      "Extreme volatility",
+      "Score crosses above",
+      "Score crosses below",
+      "Classification changes",
+      "Combined condition",
+      "Alert above score",
+      "Alert below score",
+      "Combined alert score",
+      "Alert confirmation (bars)",
+      "Alert hysteresis (points)",
+      "Alert sound"
+    ]
+  },
+  {
+    "id": "native.market-conditions",
+    "tab": "Style",
+    "labels": [
+      "Display mode",
+      "Components",
+      "Detail level",
+      "ATR percentile",
+      "ATR colour",
+      "Colour opacity100%",
+      "ATR percentile thickness",
+      "ATR percentile pattern",
+      "Band-width percentile",
+      "Band-width colour",
+      "Colour opacity100%",
+      "Band-width percentile thickness",
+      "Band-width percentile pattern",
+      "Efficiency ratio",
+      "Efficiency colour",
+      "Colour opacity100%",
+      "Efficiency ratio thickness",
+      "Efficiency ratio pattern",
+      "Choppiness",
+      "Choppiness colour",
+      "Colour opacity100%",
+      "Choppiness thickness",
+      "Choppiness pattern",
+      "Historical volatility",
+      "Historical volatility colour",
+      "Colour opacity100%",
+      "Historical volatility thickness",
+      "Historical volatility pattern",
+      "Reference score levels",
+      "Regime shading",
+      "Tradeability score colour",
+      "Colour opacity100%",
+      "Tradeability score thickness",
+      "Tradeability score pattern",
+      "Compression colour",
+      "Colour opacity100%",
+      "Normal regime colour",
+      "Colour opacity100%",
+      "Expanding regime colour",
+      "Colour opacity100%",
+      "Extreme regime colour",
+      "Colour opacity100%",
+      "Dead market colour",
+      "Colour opacity100%",
+      "Choppy market colour",
+      "Colour opacity100%",
+      "Developing market colour",
+      "Colour opacity100%",
+      "Tradeable market colour",
+      "Colour opacity100%",
+      "Strong market colour",
+      "Colour opacity100%",
+      "Reference levels thickness",
+      "Reference levels pattern",
+      "Reference level opacity"
+    ]
+  },
+  {
+    "id": "native.market-conditions",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "id": "native.chart-journal",
+    "tab": "Style",
+    "labels": [
+      "Marker cluster distance (px)"
+    ]
+  },
+  {
+    "id": "native.chart-journal",
+    "tab": "Text",
+    "labels": [
+      "Show entry previews"
+    ]
+  },
+  {
+    "id": "native.chart-journal",
+    "tab": "Visibility",
+    "labels": [
+      "Timeframe visibility",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "horizontal-line",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "horizontal-line",
+    "tab": "Text",
+    "labels": [
+      "Show price",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic"
+    ]
+  },
+  {
+    "tool": "horizontal-line",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "horizontal-line",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "horizontal-ray",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "horizontal-ray",
+    "tab": "Text",
+    "labels": [
+      "Show price",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic",
+      "Text on ray"
+    ]
+  },
+  {
+    "tool": "horizontal-ray",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "horizontal-ray",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "trend-line",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Extend left",
+      "Extend right",
+      "Show stats",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "trend-line",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "trend-line",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "rectangle",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Extend zone right",
+      "Fill",
+      "Fill color",
+      "Colour opacity100%",
+      "Fill opacity",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "rectangle",
+    "tab": "Text",
+    "labels": [
+      "Text",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic",
+      "Align",
+      "Vertical align",
+      "Wrap",
+      "Label position"
+    ]
+  },
+  {
+    "tool": "rectangle",
+    "tab": "Coordinates",
+    "labels": [
+      "Anchor",
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "rectangle",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "fib-retracement",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Fill",
+      "Fill color",
+      "Colour opacity100%",
+      "Fill opacity",
+      "Extend left",
+      "Extend right",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "fib-retracement",
+    "tab": "Text",
+    "labels": [
+      "Show labels",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic"
+    ]
+  },
+  {
+    "tool": "fib-retracement",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "fib-retracement",
+    "tab": "Levels",
+    "labels": [
+      "Levels",
+      "Colour opacity100%",
+      "Colour opacity100%",
+      "Colour opacity100%",
+      "Colour opacity100%",
+      "Colour opacity100%",
+      "Colour opacity100%",
+      "Colour opacity100%",
+      "Golden zone (61.8–65%)"
+    ]
+  },
+  {
+    "tool": "fib-retracement",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "text",
+    "tab": "Style",
+    "labels": [
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "text",
+    "tab": "Text",
+    "labels": [
+      "Text",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic",
+      "Align",
+      "Vertical align",
+      "Wrap",
+      "Wrap width",
+      "Background",
+      "Background color",
+      "Colour opacity100%",
+      "Background opacity",
+      "Border",
+      "Border color",
+      "Colour opacity100%"
+    ]
+  },
+  {
+    "tool": "text",
+    "tab": "Coordinates",
+    "labels": [
+      "Anchor",
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "text",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "callout",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "callout",
+    "tab": "Text",
+    "labels": [
+      "Text",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic"
+    ]
+  },
+  {
+    "tool": "callout",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "callout",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "arrow",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Show stats",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "arrow",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "arrow",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "path",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "path",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "path",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "brush",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Pen pressure",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "brush",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "brush",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "long-position",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Opacity",
+      "Profit zone",
+      "Colour opacity100%",
+      "Loss zone",
+      "Colour opacity100%",
+      "Account size",
+      "Risk %",
+      "Show direction and ratio",
+      "Show loss and size",
+      "Show target label",
+      "Show stop label",
+      "Show level prices",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "long-position",
+    "tab": "Text",
+    "labels": [
+      "Show labels",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic"
+    ]
+  },
+  {
+    "tool": "long-position",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "long-position",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "short-position",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Opacity",
+      "Profit zone",
+      "Colour opacity100%",
+      "Loss zone",
+      "Colour opacity100%",
+      "Account size",
+      "Risk %",
+      "Show direction and ratio",
+      "Show loss and size",
+      "Show target label",
+      "Show stop label",
+      "Show level prices",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "short-position",
+    "tab": "Text",
+    "labels": [
+      "Show labels",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic"
+    ]
+  },
+  {
+    "tool": "short-position",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "short-position",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "date-range",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Width",
+      "Line style",
+      "Opacity",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "date-range",
+    "tab": "Text",
+    "labels": [
+      "Show labels",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic"
+    ]
+  },
+  {
+    "tool": "date-range",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "date-range",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "price-range",
+    "tab": "Style",
+    "labels": [
+      "Width",
+      "Line style",
+      "Opacity",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "price-range",
+    "tab": "Text",
+    "labels": [
+      "Show labels",
+      "Text color",
+      "Colour opacity100%",
+      "Font size",
+      "Font",
+      "Bold",
+      "Italic"
+    ]
+  },
+  {
+    "tool": "price-range",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "price-range",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  },
+  {
+    "tool": "fixed-range-volume-profile",
+    "tab": "Style",
+    "labels": [
+      "Color",
+      "Colour opacity100%",
+      "Histogram opacity",
+      "Value area (%)",
+      "Range width (%)",
+      "Histogram side",
+      "Point of control",
+      "Value area levels",
+      "Label mode",
+      "Drawing label",
+      "Analysis interval"
+    ]
+  },
+  {
+    "tool": "fixed-range-volume-profile",
+    "tab": "Text",
+    "labels": [
+      "Show labels"
+    ]
+  },
+  {
+    "tool": "fixed-range-volume-profile",
+    "tab": "Coordinates",
+    "labels": [
+      "Price 1",
+      "Anchor time 1",
+      "Price 2",
+      "Anchor time 2"
+    ]
+  },
+  {
+    "tool": "fixed-range-volume-profile",
+    "tab": "Visibility",
+    "labels": [
+      "Show on timeframes",
+      "Seconds",
+      "Minutes",
+      "Hours",
+      "Days",
+      "Weeks",
+      "Months",
+      "Trend reversal"
+    ]
+  }
+]

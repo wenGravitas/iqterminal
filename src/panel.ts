@@ -3020,7 +3020,7 @@ export class CandlePanel implements IContentRenderer {
     const info=this.engine!.drawingSettingsInfo(drawing),adapter = drawingSettingsAdapter(info.drawing, this.engine?.chart.theme(), seriesAggregation(this.selection),info.hints);
     const runtimePatch=(values:SettingsValues,changed:readonly string[])=>this.engine!.projectDrawingSettings(drawing.id,adapter.patch(values,changed),changed,values,info.context);
     const preview = (values: SettingsValues) => { const keys = Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(adapter.values[key])); draw.setLinkedPreview(drawing.id, previewDrawing(drawing, runtimePatch(values, keys))); };
-    dialog.open({ title: `${drawing.tool} settings`, ariaLabel: 'Drawing settings', className: 'drawing-settings-dialog', fields: adapter.fields, values: adapter.values, defaults: adapter.defaults,
+    dialog.open({ title: `${drawingToolName(drawing.tool)} settings`, ariaLabel: 'Drawing settings', className: 'drawing-settings-dialog', fields: adapter.fields, values: adapter.values, defaults: adapter.defaults,
       preview, cancel: () => draw.setLinkedPreview(drawing.id, null),
       commit: (values, _impact, changed) => { draw.setLinkedPreview(drawing.id, null); if (changed.length && !draw.update(drawing.id, runtimePatch(values, changed))) throw Error('This drawing cannot be edited in its current state.'); this.engine?.objects.refresh(); this.syncDrawingActions(); },
       help: 'Preview is temporary. OK records one drawing undo step. Cancel restores the original drawing.',
@@ -3065,16 +3065,21 @@ export class CandlePanel implements IContentRenderer {
     const settings = openInterestSettings(instance.settings), frame = this.openInterestData?.viewFrame(), native = Object.hasOwn(settings, 'instrument');
     const source = settings.instrument;
     const sourceDetails = (await import('./settings/source-details')).openInterestSourceDetails(settings, frame);
-    const values = { ...settings, $timeframes: instance.timeframes ?? allTimeframes() };
-    dialog.open({ title: 'Open Interest', values, defaults: () => ({ ...openInterestSettings(native ? { instrument: source } : undefined), $timeframes: allTimeframes() }), fields: [
+    const {seriesStyleFields,seriesStyleValues,serializeSeriesStyles}=await import('./settings/series-style-schema');
+    const series=['total',...(native?['lighter']:settings.venues)].map(id=>({id,label:id==='total'?'Total':id==='hyperliquid'?'Hyperliquid':id==='lighter'?'Lighter':id==='bybit'?'Bybit':'Binance',width:id==='total'?settings.lineWidth:1.1}));
+    const present=(values:SettingsValues)=>{const next=openInterestSettings(values);return seriesStyleValues({...next,...Object.fromEntries(Object.entries(values).filter(([key])=>/^(color|width|pattern|show):/.test(key)))},series.map(item=>({...item,width:item.id==='total'?next.lineWidth:1.1})));};
+    const serialize=(values:SettingsValues)=>({...openInterestSettings(serializeSeriesStyles(present(values)))});
+    const values = { ...present({...settings}), $timeframes: instance.timeframes ?? allTimeframes() };
+    dialog.open({ title: 'Open Interest', values, defaults: () => ({ ...present({...openInterestSettings(native ? { instrument: source } : undefined)}), $timeframes: allTimeframes() }), fields: [
       sourceDetails,
-      { key: 'venues', label: 'Verified BTC perpetual venues', kind: 'multiselect', tab: 'Inputs', impact: 'data', options: RAW_OPEN_INTEREST_VENUES.map(value => ({ value, label: value })), visible: value => !Object.hasOwn(value, 'instrument'), validate: value => Array.isArray(value) && value.length ? undefined : 'Select at least one verified venue.' },
+      ...seriesStyleFields(series),
+      { key: 'venues', label: 'Verified BTC perpetual venues', kind: 'multiselect', tab: 'Inputs', impact: 'data', options: RAW_OPEN_INTEREST_VENUES.map(value => ({ value, label: value==='binance'?'Binance':value==='bybit'?'Bybit':'Hyperliquid' })), visible: value => !Object.hasOwn(value, 'instrument'), validate: value => Array.isArray(value) && value.length ? undefined : 'Select at least one verified venue.' },
       indicatorVisibilityField(seriesAggregation(this.selection)),
     ], help: native ? `Fixed Lighter source: ${source ? source.base + ' · market ' + source.native : 'unavailable'}. Venue-reported USD notional also changes with mark price. ${frame?.history ?? 'Waiting for observations.'}` : `Total requires fresh verified BTC observations from every selected venue. Missing or stale observations remain gaps. ${frame?.history ?? ''}`,
-      actions: [...await this.presetActions(instance, values => ({ ...openInterestSettings(values) })),
+      actions: [...await this.presetActions(instance, serialize,present),
         ...(this.selection.instrument?.venue === 'lighter' && this.selection.instrument.product === 'perpetual' ? [{ id: 'chart-source', label: 'Use chart Lighter market', run: (draft: SettingsValues) => ({ ...draft, ...openInterestSettings({ ...draft, instrument: this.selection.instrument }) }) }] : []),
         ...(instrumentOf(this.selection).base === 'BTC' ? [{ id: 'btc-sources', label: 'Use verified BTC venues', run: (draft: SettingsValues) => { const { instrument: _instrument, ...rest } = draft; return { ...rest, venues: [...RAW_OPEN_INTEREST_VENUES] }; } }] : []),
-      ], commit: (draft, impact, changed) => { if (changed.length) this.changeIndicator(instance.instanceId, { settings: { ...openInterestSettings(draft) }, timeframes: parseTimeframeVisibility(draft.$timeframes) }, impact); },
+      ], preview:draft=>{this.settingsPreviews.set(instance.instanceId,serialize(draft));this.syncSettingsIndicator(OPEN_INTEREST_ID);},cancel:()=>{this.settingsPreviews.delete(instance.instanceId);this.syncSettingsIndicator(OPEN_INTEREST_ID);}, commit: (draft, impact, changed) => { this.settingsPreviews.delete(instance.instanceId); if (changed.length) this.changeIndicator(instance.instanceId, { settings: serialize(draft), timeframes: parseTimeframeVisibility(draft.$timeframes) }, impact);else this.syncSettingsIndicator(OPEN_INTEREST_ID); },
     });
   }
 
@@ -3406,7 +3411,9 @@ export class CandlePanel implements IContentRenderer {
       this.removeCompositionApi(instance.instanceId);
       api = undefined;
     }
-    const settings = { ...instance.settings, managedOutputToken: binding.token };
+    // Appearance applies directly to the existing plot. Only calculation inputs
+    // enter setSettings, which otherwise detaches/recomputes the native study.
+    const settings = { length: instance.settings.length, managedOutputToken: binding.token };
     const provider = host.views().find(view => view.attachmentId === ref.instanceId);
     const nativeProvider = this.selection.indicators.find(item => item.instanceId === ref.instanceId);
     const providerPlacement = provider?.placement ?? nativeProvider?.placement;
@@ -3438,11 +3445,12 @@ export class CandlePanel implements IContentRenderer {
       api.setVisible(instance.visible);
       this.compositionApis.set(instance.instanceId, api);
     } else {
-      if (JSON.stringify(api.settings()) !== JSON.stringify(settings)) api.setSettings(settings as import('openalgo-charts').IndicatorSettings, { force: true });
+      if (api.settings().length !== settings.length || api.settings().managedOutputToken !== settings.managedOutputToken) api.setSettings(settings as import('openalgo-charts').IndicatorSettings, { force: true });
       if (api.plotPriceScaleId('p0') !== scaleId) api.setPlotPriceScales({ p0: scaleId }, { force: true });
       if (paneIndex >= 0 && api.paneIndex !== paneIndex) chart.moveIndicator(api.id, paneIndex, { force: true });
       if (api.visible() !== instance.visible) api.setVisible(instance.visible);
     }
+    api.series('p0')?.applyOptions({ color: String(instance.settings.color ?? '#63c7b2'), lineWidth: Number(instance.settings.lineWidth ?? 1.5), lineStyle: instance.settings.lineStyle === 'dashed' || instance.settings.lineStyle === 'dotted' ? instance.settings.lineStyle : 'solid' });
     return api;
   }
 
@@ -3492,27 +3500,29 @@ export class CandlePanel implements IContentRenderer {
     const [{ indicatorVisibilityField }, { allTimeframes, parseTimeframeVisibility }, dialog] = await Promise.all([import('./settings/indicator-visibility'), import('./settings/timeframe-visibility'), this.settingsDialogOwner()]);
     if (!dialog || this.dead) return;
     const initialSource = instance ? choices.find(choice => currentRef && JSON.stringify(numericOutputRef(choice.output)) === JSON.stringify(currentRef))?.output.outputId ?? '' : choices[0]?.output.outputId ?? '';
-    let initial = { source: initialSource, length: Number(instance?.settings.length) || 20, color: instance?.settings.color ?? '#63c7b2', changeScale: false, $timeframes: instance?.timeframes ?? allTimeframes() };
-    if (!instance) { const defaults = this.indicatorTemplates().defaultFor(nativeInstance(COMPOSITION_SMA_ID, { length: 20, color: '#63c7b2' })); initial = { ...initial, length: Number(defaults.settings.length), color: String(defaults.settings.color), $timeframes: defaults.timeframes ?? allTimeframes() }; }
-    dialog.open({ actions: instance ? await this.presetActions(instance, values => ({ length: values.length, color: values.color })) : [], title: instance ? 'Moving average' : 'Add moving average', ariaLabel: 'Add moving average', confirmLabel: instance ? 'Apply' : 'Add SMA', values: initial, defaults: () => ({ ...initial, length: 20, color: '#63c7b2', $timeframes: allTimeframes() }), fields: [
+    let initial = { source: initialSource, length: Number(instance?.settings.length) || 20, color: instance?.settings.color ?? '#63c7b2', lineWidth: Number(instance?.settings.lineWidth ?? 1.5), lineStyle: String(instance?.settings.lineStyle ?? 'solid'), changeScale: false, $timeframes: instance?.timeframes ?? allTimeframes() };
+    if (!instance) { const defaults = this.indicatorTemplates().defaultFor(nativeInstance(COMPOSITION_SMA_ID, { length: 20, color: '#63c7b2' })); initial = { ...initial, length: Number(defaults.settings.length), color: String(defaults.settings.color),lineWidth:Number(defaults.settings.lineWidth??1.5),lineStyle:String(defaults.settings.lineStyle??'solid'), $timeframes: defaults.timeframes ?? allTimeframes() }; }
+    dialog.open({ actions: instance ? await this.presetActions(instance, values => ({ length: values.length, color: values.color, lineWidth:values.lineWidth,lineStyle:values.lineStyle })) : [], title: instance ? 'Moving average' : 'Add moving average', ariaLabel: 'Add moving average', confirmLabel: instance ? 'Apply' : 'Add SMA', values: initial, defaults: () => ({ ...initial, length: 20, color: '#63c7b2',lineWidth:1.5,lineStyle:'solid', $timeframes: allTimeframes() }), fields: [
       { key: 'source', label: 'Indicator output', kind: 'select', tab: 'Inputs', impact: 'lifecycle', options: choices.length ? choices.map(choice => ({ value: choice.output.outputId, label: choice.label })) : [{ value: '', label: 'Choose an available output' }], validate: value => value ? undefined : 'Choose an available numeric output.' },
       { key: 'length', label: 'Length', kind: 'number', tab: 'Inputs', impact: 'compute', min: 1, max: 250, integer: true },
-      { key: 'color', label: 'Line colour', kind: 'color', tab: 'Style', impact: 'render' },
+      { key: 'color', label: 'Line colour', kind: 'color', tab: 'Style', impact: 'render',plot:{id:'sma',label:'Moving average'} },
+      {key:'lineWidth',label:'Line thickness',kind:'number',tab:'Style',impact:'render',min:1,max:4,presentation:{type:'width'},plot:{id:'sma',label:'Moving average'}},
+      {key:'lineStyle',label:'Line pattern',kind:'select',tab:'Style',impact:'render',presentation:{type:'pattern'},plot:{id:'sma',label:'Moving average'},options:[{value:'solid',label:'Solid'},{value:'dashed',label:'Dashed'},{value:'dotted',label:'Dotted'}]},
       { key: 'changeScale', label: 'Use the selected output scale', kind: 'boolean', tab: 'Inputs', impact: 'lifecycle', visible: () => Boolean(instance) },
       indicatorVisibilityField(seriesAggregation(this.selection)),
-    ], help: 'Uses the selected numeric output, preserving gaps. A different unit requires an explicit scale change. Existing pane placement is retained.', commit: (values) => {
+    ], preview: instance ? values=>{this.compositionApis.get(instance.instanceId)?.series('p0')?.applyOptions({color:String(values.color),lineWidth:Number(values.lineWidth),lineStyle:values.lineStyle==='dashed'||values.lineStyle==='dotted'?values.lineStyle:'solid'});} : undefined,cancel:instance?()=>{this.syncCompositionSma(instance);}:undefined, help: 'Uses the selected numeric output, preserving gaps. A different unit requires an explicit scale change. Existing pane placement is retained.', commit: (values) => {
       // Revalidate even without field edits: a saved source may have become
       // unavailable while the dialog was open, and Apply must not close on it.
       const choice = choices.find(choice => choice.output.outputId === values.source);
       if (!choice) throw Error('Choose a current numeric output.');
-      const result = this.addCompositionSma(choice.output, { length: Number(values.length), color: String(values.color) }, instance?.instanceId, values.changeScale === true);
+      const result = this.addCompositionSma(choice.output, { length: Number(values.length), color: String(values.color), lineWidth:Number(values.lineWidth), lineStyle:values.lineStyle==='dashed'||values.lineStyle==='dotted'?values.lineStyle:'solid' }, instance?.instanceId, values.changeScale === true);
       if (result !== true) throw Error(typeof result === 'string' ? result : this.activeIndicators.dataset.error ?? 'The selected output is unavailable.');
       const target = instance ?? this.selection.indicators.at(-1);
       if (target) this.changeIndicator(target.instanceId, { timeframes: parseTimeframeVisibility(values.$timeframes ?? allTimeframes()) });
     } });
   }
 
-  private addCompositionSma(output: NumericOutputDescriptor, settings: { length: number; color: string }, instanceId?: string, changeScale = false): boolean | string {
+  private addCompositionSma(output: NumericOutputDescriptor, settings: { length: number; color: string; lineWidth?:number;lineStyle?:'solid'|'dashed'|'dotted' }, instanceId?: string, changeScale = false): boolean | string {
     const source = this.selection.indicators.find(instance => instance.instanceId === output.instanceId);
     const view = this.studyHost?.views().find(study => study.attachmentId === output.instanceId);
     const currentOutput = view?.numericOutputs.find(candidate => candidate.outputId === output.outputId)

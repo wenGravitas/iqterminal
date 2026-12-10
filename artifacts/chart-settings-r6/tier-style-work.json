@@ -1,0 +1,8 @@
+{
+  "kind": "Explicit controlled execution; real Canvas fill; view subscription/update spies, not live network",
+  "updates": 0,
+  "records": 1,
+  "color": "#abcdef",
+  "minimum": 100000,
+  "paint": 3
+}

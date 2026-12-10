@@ -1,3 +1,4 @@
+import { ownPlotValue } from '../chart/line-style';
 import { candleAxisPosition, duration, instrumentOf, seriesAggregation, type Candle, type Series } from '../feed/protocol';
 import { aggregationKey, timeBucket } from '../aggregation/spec';
 import { CVD_STEP, cvdAnchorAt, cvdDefaultColor, cvdSettings, cvdIncluded, cvdUnit, type CvdEvent, type CvdRequest, type CvdSettings } from '../feed/cvd';
@@ -67,7 +68,7 @@ export class CvdDataController {
     if (requestChanged || contextChanged && !canRetainSourceHistory) this.model.clear();
     if(timeframeChanged){this.hostKey='';this.hostAxes=[];}
     if(this.eventMode())this.refreshEventLines();
-    else this.model.derive(this.settings, this.settings.units);
+    else if (requestChanged || contextChanged || intervalChanged || groupsChanged || previousSettings.mode !== nextSettings.mode || previousSettings.units !== nextSettings.units) this.model.derive(this.settings, this.settings.units);
     if(requestChanged||contextChanged||timeframeChanged||groupsChanged)this.publishOutputs(true);
     this.syncSubscription();
   }
@@ -136,7 +137,7 @@ export class CvdDataController {
       const point = this.model.value(line.id, time), current = this.eventMode() || point?.period === period;
       return { id: line.id, name: line.name, value: current ? point?.value ?? null : null,
         partial: current ? point?.partial ?? false : false, hidden: this.settings.hidden.includes(line.id),
-        filtered: line.filtered, unit: cvdUnit(this.settings,unit)??'incompatible units', color: this.settings.colors[line.id] ?? (line.id === 'total' ? '' : cvdDefaultColor(line.id)) };
+        filtered: line.filtered, unit: cvdUnit(this.settings,unit)??'incompatible units', color: ownPlotValue(this.settings.colors,line.id) ?? (line.id === 'total' ? '' : cvdDefaultColor(line.id)) };
     });
   }
 

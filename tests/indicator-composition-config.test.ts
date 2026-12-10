@@ -93,7 +93,7 @@ describe('composition config migration and SMA instances', () => {
 
   it('bounds calculation/display settings and permits multiple SMA instances with distinct refs', () => {
     expect(compositionSmaSettings({ length: 5000, color: 'red', source: { kind: 'indicator', instanceId: 'volume-study', plotKey: 'p0' } }))
-      .toEqual({ length: 250, color: '#63c7b2' });
+      .toEqual({ length: 250, color: '#63c7b2',lineWidth:1.5,lineStyle:'solid' });
     const ref = numericOutputRef(output());
     const first = nativeInstance(COMPOSITION_SMA_ID, { length: 20, color: '#63c7b2', source: { kind: 'indicator', instanceId: ref.instanceId, plotKey: ref.plotKey } }, true,
       { instanceId: 'sma-volume-20', placement: 'pane', paneId: provider.paneId, numericInputs: { source: ref }, plotScaleIds: { p0: output().scaleId } });

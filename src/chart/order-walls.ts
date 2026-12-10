@@ -1,3 +1,4 @@
+import { plotLineDash } from './line-style';
 import {RetainedWallRenderer} from './wall-retained-renderer';
 import {OrderWallRankIndex} from '../feed/order-wall-rank';
 import {yieldHistoryTask,historyTaskYieldMode} from '../feed/history-task-yield';
@@ -254,7 +255,7 @@ export class OrderWallsPrimitive implements IPrimitive {
     this.stats.visibleHistorical=0;this.stats.visibleCurrent=0;
     this.stats.draws++;this.stats.segments=this.segments.size;this.stats.visible=this.drawable.size;
     ctx.save();ctx.beginPath();ctx.rect(0,0,rc.plotWidth*dpr,rc.plotHeight*dpr);ctx.clip();
-    ctx.globalAlpha=this.settings.opacity;ctx.lineWidth=this.settings.thicknessPx*dpr;ctx.lineCap='butt';ctx.setLineDash([]);
+    ctx.globalAlpha=this.settings.opacity;ctx.lineWidth=this.settings.thicknessPx*dpr;ctx.lineCap='butt';ctx.setLineDash(plotLineDash(this.settings.linePattern,dpr));
     const paintKey=key+':'+this.reference.min+':'+this.reference.max;
     const cacheable=this.cachePaintPaths&&typeof Path2D!=='undefined';
     if(budgeted&&(pending||this.paintPaths)){

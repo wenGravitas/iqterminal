@@ -53,7 +53,7 @@ export function validateTiers(value: unknown,instrument?:Listing): Tier<TickerUn
     if (typeof v.name !== 'string' || !v.name.trim() || v.name.length > 60) throw new Error('Give each tier a name (up to 60 characters).');
     if (typeof v.minimum !== 'number' || !Number.isFinite(v.minimum) || v.minimum < 0 || v.minimum > 1e12 || thresholds.has(v.minimum)) throw new Error('Thresholds must be positive or zero, finite and unique.'); thresholds.add(v.minimum);
     if (v.unit !== units.base && v.unit !== units.quote || unit && unit !== v.unit) throw new Error(`One ladder uses one unit: ${units.base} or ${units.quote}.`); unit = v.unit;
-    if (![v.buyColor,v.sellColor].every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c))) throw new Error('Choose valid buy and sell colours.');
+    if (![v.buyColor,v.sellColor].every(c => typeof c === 'string' && /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c))) throw new Error('Choose valid buy and sell colours.');
     if (typeof v.volume !== 'number' || !Number.isFinite(v.volume) || v.volume < 0 || v.volume > 1) throw new Error('Sound volume must be between 0 and 1.');
     if (!SOUNDS.includes(v.sound)) throw new Error('Unknown sound.');
     return { id: v.id, name: v.name.trim(), minimum: v.minimum, unit: v.unit, buyColor: v.buyColor, sellColor: v.sellColor,

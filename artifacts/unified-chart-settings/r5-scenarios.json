@@ -3,7 +3,7 @@
   "samples": [
     {
       "name": "Scalping",
-      "applicationMs": 833,
+      "applicationMs": 176.70000076293945,
       "expected": [
         "native.footprint",
         "native.footprint-totals",
@@ -23,7 +23,7 @@
     },
     {
       "name": "Auction",
-      "applicationMs": 132.5,
+      "applicationMs": 27.600000381469727,
       "expected": [
         "native.tpo",
         "native.daily-vwap"
@@ -37,7 +37,7 @@
     },
     {
       "name": "Liquidity",
-      "applicationMs": 159,
+      "applicationMs": 24.900001525878906,
       "expected": [
         "native.order-walls",
         "native.orderbook-heatmap",
@@ -55,7 +55,7 @@
     },
     {
       "name": "Swing",
-      "applicationMs": 121.40000000596046,
+      "applicationMs": 20.399999618530273,
       "expected": [
         "native.daily-vwap",
         "native.raw-open-interest"

@@ -68,7 +68,7 @@ export function tradeBubbleSettings(value: unknown): TradeBubbleSettings {
   const minRadius = finite(raw.minRadius, TRADE_BUBBLE_DEFAULT_SETTINGS.minRadius, 1, 24);
   const maxRadius = finite(raw.maxRadius, TRADE_BUBBLE_DEFAULT_SETTINGS.maxRadius, 2, 32);
   const selectedTier = typeof raw.tierChoice === 'string' && tiers.some(tier => tier.id === raw.tierChoice) ? raw.tierChoice : 'all';
-  const color = (candidate: unknown, fallback: string) => typeof candidate === 'string' && /^#[\da-f]{6}$/i.test(candidate) ? candidate : fallback;
+  const color = (candidate: unknown, fallback: string) => typeof candidate === 'string' && /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(candidate) ? candidate : fallback;
   return {
     version: TRADE_BUBBLES_SETTINGS_VERSION,
     sourceMode,
@@ -204,3 +204,6 @@ export function bubbleTierSummary(settingsValue: unknown): string {
 export function bubbleTradeSize(execution: NormalizedExecution, unit: 'BTC' | 'USDT'): number {
   return tradeSize(execution, unit);
 }
+
+/** Only classification inputs belong to worker acquisition/update identity. */
+export function tradeBubbleTierKey(tiers:readonly Tier[],choice:string){return JSON.stringify([choice,tiers.map(tier=>[tier.id,tier.minimum,tier.unit])]);}

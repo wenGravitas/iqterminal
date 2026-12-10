@@ -1,0 +1,79 @@
+[
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/home/daz/workarea/iqterminal/src/settings/indicator-schemas.ts",
+    "line": 110,
+    "snippet": "Undocumented color #331c4a is outside DESIGN.md colors",
+    "ignoreValue": "#331c4a"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/home/daz/workarea/iqterminal/src/settings/indicator-schemas.ts",
+    "line": 110,
+    "snippet": "Undocumented color #274b6f is outside DESIGN.md colors",
+    "ignoreValue": "#274b6f"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/home/daz/workarea/iqterminal/src/settings/indicator-schemas.ts",
+    "line": 110,
+    "snippet": "Undocumented color #227a80 is outside DESIGN.md colors",
+    "ignoreValue": "#227a80"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/home/daz/workarea/iqterminal/src/settings/indicator-schemas.ts",
+    "line": 110,
+    "snippet": "Undocumented color #5b9770 is outside DESIGN.md colors",
+    "ignoreValue": "#5b9770"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/home/daz/workarea/iqterminal/src/settings/indicator-schemas.ts",
+    "line": 110,
+    "snippet": "Undocumented color #cdb969 is outside DESIGN.md colors",
+    "ignoreValue": "#cdb969"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/home/daz/workarea/iqterminal/src/settings/settings.css",
+    "line": 72,
+    "snippet": "Undocumented color #ddd is outside DESIGN.md colors",
+    "ignoreValue": "#ddd"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/home/daz/workarea/iqterminal/src/settings/settings.css",
+    "line": 74,
+    "snippet": "Undocumented color #0005 is outside DESIGN.md colors",
+    "ignoreValue": "#0005"
+  }
+]

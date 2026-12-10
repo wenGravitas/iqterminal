@@ -5,7 +5,7 @@ import type { NormalizedExecution } from '../feed/footprint';
 import { compactSize } from '../ticker/presentation';
 import { TradeBubblesPrimitive, type TradeBubbleHit } from '../chart/trade-bubbles';
 import type { TradeBubbleBatch, TradeBubbleRecord, TradeBubbleSettings } from './model';
-import { resolveTradeBubbleSources, tradeBubbleSettings } from './model';
+import { resolveTradeBubbleSources, tradeBubbleSettings, tradeBubbleTierKey } from './model';
 import { type TradeTickerTierSource } from './controls';
 import { TooltipDwell } from '../tooltip-dwell';
 
@@ -23,6 +23,7 @@ export class TradeBubblesView {
   private records = new Map<string, TradeBubbleRecord>();
   private status?: TradeBubbleBatch['status'];
   private subscriptionKey = '';
+  private tierStyles=new Map<string,TradeBubbleSettings['tiers'][number]>();
   private release?: () => void;
   private primitive = new TradeBubblesPrimitive();
   private tooltip = document.createElement('div');
@@ -62,12 +63,12 @@ export class TradeBubblesView {
   configure(value: unknown, series: Series) {
     const previousKey = this.subscriptionKey;
     const previousSeries = this.series;
-    this.settings = tradeBubbleSettings(value); this.series = series;
+    this.settings = tradeBubbleSettings(value); this.series = series;this.tierStyles=new Map(this.settings.tiers.map(tier=>[tier.id,tier]));
     if (previousSeries.venue !== series.venue || previousSeries.market !== series.market || previousSeries.interval !== series.interval) this.cancelTooltip();
     this.resolution = resolveTradeBubbleSources(this.settings, series);
     this.primitive.setSettings(this.settings);
     this.primitive.setEnabled(this.visible && this.hostVisible && this.resolution.state === 'compatible');
-    const nextKey = JSON.stringify([this.resolution.compatible, this.resolution.state, this.settings.minimumNotionalUsdt, this.settings.side, this.settings.tierChoice, this.settings.tiers]);
+    const nextKey = JSON.stringify([this.resolution.compatible, this.resolution.state, this.settings.minimumNotionalUsdt, this.settings.side, tradeBubbleTierKey(this.settings.tiers,this.settings.tierChoice)]);
     if (nextKey !== previousKey) {
       this.records.clear(); this.status = undefined;
       this.subscriptionKey = nextKey;
@@ -95,7 +96,7 @@ export class TradeBubblesView {
     this.renderRecords(); this.renderStatus();
   }
 
-  private renderRecords() { this.primitive.setRecords([...this.records.values()]); }
+  private renderRecords() { this.primitive.setRecords([...this.records.values()].map(record=>{const style=record.tier&&this.tierStyles.get(record.tier.id);return style&&record.tier&&(style.name!==record.tier.name||style.buyColor!==record.tier.buyColor||style.sellColor!==record.tier.sellColor)?{...record,tier:{...record.tier,name:style.name,buyColor:style.buyColor,sellColor:style.sellColor}}:record;})); }
 
   private renderStatus() {
     if (this.dead) return;
