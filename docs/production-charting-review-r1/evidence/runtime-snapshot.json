@@ -1,0 +1,67 @@
+{
+  "observedDate": "2026-12-10",
+  "method": "Bounded read-only Tailscale SSH: hostname, resources, filesystem metadata, Docker list/inspect/stats, existing health endpoints, and system.parts metadata. No chart/history requests, materialization, benchmark, restart, or configuration change.",
+  "source": {
+    "frontendDev": "4e8974ebe5238ad190df8d408f4889beb9d8f6bb",
+    "frontendOriginDev": "4e8974ebe5238ad190df8d408f4889beb9d8f6bb",
+    "backendLocalDev": "03364cf5695e422c537bd876dbf4a05627d9cf96",
+    "backendGithubDev": "8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+    "backendLocalAhead": 1,
+    "backendUnpushedCommitSubject": "Hydrate TRev VWAP from retained candle summaries",
+    "stagingDeploymentCheckout": "491e7f24025ef56e4f909b593d3e9ec06321a7be",
+    "stagingDeploymentCheckoutDirty": true,
+    "stagingRoot": "/opt/iqterminal/staging"
+  },
+  "host": {
+    "name": "sd-fn-01",
+    "architecture": "x86_64",
+    "logicalCpus": 20,
+    "memoryBytes": 67194404864,
+    "availableMemoryBytesAtSample": 48514043904,
+    "swapUsedBytesAtSample": 5194625024,
+    "rootFilesystemBytes": 467645579264,
+    "rootFilesystemUsedBytes": 341112745984,
+    "rootFilesystemAvailableBytes": 102702514176,
+    "rootFilesystemUsePercent": 77,
+    "disks": "Two Samsung MZVL2512HCJQ-00B00 476.9 GiB nonrotating NVMe devices; root is /dev/md3. RAID level was not verified.",
+    "sharedHost": true
+  },
+  "selectedRuntime": [
+    {"service":"history-api","revision":"144971d2567a49ca6aa04d6f5d3eedf29438da80","memoryLimitBytes":536870912,"cpuLimit":1},
+    {"service":"perpetual-footprint-materializer","revision":"25ed532f0401a7f5c889e71e95decb246122563f","memoryLimitBytes":402653184,"cpuLimit":0.5},
+    {"service":"spot-footprint-materializer","revision":"25ed532f0401a7f5c889e71e95decb246122563f","memoryLimitBytes":402653184,"cpuLimit":0.5},
+    {"service":"history-materializers","imageRevision":"18579d938364e5fd5a9c7631bb19681a043f1b66"},
+    {"service":"collectors","imageTag":"iqterminal-personal:8a13e9d"},
+    {"service":"immutable-web-4181","frontendRevision":"b626a48eb98493aa07094a3da8dd74d1a5744e75","backendImageSuffix":"8056d9972ba38de111ebcb50d7dbf0e2280c84cf"},
+    {"service":"clickhouse","image":"clickhouse/clickhouse-server:25.8.16.34","memoryLimitAtStats":"6 GiB"}
+  ],
+  "aggregationHealth": {
+    "perpetual":{"jobs":2,"pending":1,"failed":1,"rangeJobs":1,"rangeOrigins":1,"rangeRetainedBytes":1490166,"cacheBytes":2236984,"pages":109,"records":218000,"kernelMsLifetime":13800.224494000198,"maxKernelMsLifetime":250.08194699999876},
+    "spot":{"jobs":0,"pending":0,"failed":0,"rangeJobs":0,"cacheBytes":0,"pages":0,"records":0},
+    "interpretation":"Lifetime diagnostics at one observation, not current load throughput, cause attribution, cold-cache proof for a specific request, or chart acceptance. Health includes old failed footprint jobs; no retry was requested."
+  },
+  "clickhouseActivePartsMetadata": [
+    {"table":"bybit_executions","rows":55746979,"bytes":3074402513,"parts":53},
+    {"table":"depth_records","rows":923846,"bytes":1925679040,"parts":22},
+    {"table":"executions","rows":51050659,"bytes":1804063872,"parts":44},
+    {"table":"spot_depth_records","rows":920092,"bytes":1726064498,"parts":19},
+    {"table":"history_tiles","rows":1258502,"bytes":989947924,"parts":42},
+    {"table":"spot_executions","rows":20186712,"bytes":778796601,"parts":43},
+    {"table":"order_wall_archive_events","rows":1237434,"bytes":133125736,"parts":30},
+    {"table":"order_wall_archive_anchors","rows":1609,"bytes":58811809,"parts":22},
+    {"table":"positioning_intervals","rows":108138,"bytes":15636567,"parts":19},
+    {"table":"order_wall_current_events","rows":132677,"bytes":12994822,"parts":10},
+    {"table":"order_wall_current_anchors","rows":238,"bytes":9506519,"parts":9},
+    {"table":"liquidation_events","rows":89514,"bytes":8236462,"parts":18},
+    {"table":"history_footprints","rows":4558,"bytes":3345686,"parts":15},
+    {"table":"history_manifest","rows":24738,"bytes":2225930,"parts":14},
+    {"table":"positioning_oi","rows":54918,"bytes":1194801,"parts":17},
+    {"table":"oi","rows":20136,"bytes":449505,"parts":10}
+  ],
+  "limitations": [
+    "system.parts row counts can contain unmerged replacing versions and TTL lag; they are not FINAL canonical execution counts or a verified seven-day time span.",
+    "One Docker stats sample is not a CPU, memory, I/O, latency or capacity benchmark. Block-I/O values are lifetime counters.",
+    "No object-store listing, backup restore, frontend browser inspection or full runtime image-source diff was performed.",
+    "An initial metadata SQL command had a quoting syntax error; the corrected bounded system.parts query succeeded."
+  ]
+}
