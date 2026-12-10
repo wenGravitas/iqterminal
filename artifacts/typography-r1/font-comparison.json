@@ -1,7 +1,7 @@
 {
   "evidence": "Explicit development fixtures; screenshots for visual font inspection, not venue or performance acceptance.",
-  "clientSourceRevision": "6b5b2a3aa16eb56a0e04b169b39ccac145b13867",
-  "clientWorkingTreeDirty": true,
+  "clientSourceRevision": "1f924593",
+  "clientWorkingTreeDirty": false,
   "captures": [
     {
       "font": "default",
