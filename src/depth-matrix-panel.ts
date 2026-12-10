@@ -1,3 +1,4 @@
+import { TYPOGRAPHY_EVENT } from './typography';
 import {ChartMarketPicker} from './chart-market-picker';
 import { workspacePanelVisible, onWorkspaceVisibilityChange } from './workspaces/visibility';
 import {orderBookSettings,serializeOrderBookSettings,ORDER_BOOK_GROUPS,type OrderBookSettings} from './order-book/settings';
@@ -124,6 +125,7 @@ export class OrderBookPanel implements IContentRenderer {
     }), params.api.onDidDimensionsChange(() => { this.markVisibleRows(); this.draw(); }));
     window.addEventListener(CURRENCY_EVENT, () => { this.syncSettingsControls(); this.markVisibleRows(); this.draw(); }, { signal: this.abort.signal });
     window.addEventListener('basis-theme-change', () => { this.markVisibleRows(); this.draw(); }, { signal: this.abort.signal });
+    window.addEventListener(TYPOGRAPHY_EVENT, () => { this.compact.clearTypography(); this.markVisibleRows(); this.draw(); }, { signal: this.abort.signal });
     document.addEventListener('visibilitychange', () => { this.pageVisible = !document.hidden; this.updateVisibility(); }, { signal: this.abort.signal });
     this.updateVisibility();
     this.draw();

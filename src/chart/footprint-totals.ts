@@ -1,3 +1,5 @@
+import { setExplicitCanvasFont } from './canvas-typography';
+import { marketFontFamily } from '../typography';
 import type {AggregationSpec} from '../aggregation/spec';
 import type {FootprintBar} from '../feed/protocol';
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
@@ -294,7 +296,7 @@ export class FootprintTotalsPane implements IPrimitive {
 
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, width, height); ctx.clip();
     ctx.fillStyle = theme.background; ctx.fillRect(0, 0, width, height);
-    ctx.font = `${Math.max(11, this.presentation.font) * dpr}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    setExplicitCanvasFont(ctx, `${Math.max(11, this.presentation.font) * dpr}px ${marketFontFamily()}`);
     ctx.textBaseline = 'middle';
     ctx.fillStyle = theme.background; ctx.fillRect(0, tableTop, width, height - tableTop);
     // Leave any manually expanded pane area as plain chart background.
@@ -351,7 +353,7 @@ export class FootprintTotalsPane implements IPrimitive {
         }
         // Show values only in full visible candle columns.
         const fontSize = Math.max(11, this.presentation.font) * dpr;
-        ctx.font = `${peak || dayExtreme ? '600 ' : ''}${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        setExplicitCanvasFont(ctx, `${peak || dayExtreme ? '600 ' : ''}${fontSize}px ${marketFontFamily()}`);
         if (left >= labelWidth && right <= width && rowHeight >= 9 && ctx.measureText(value).width <= slot - dpr * 3) {
           ctx.fillStyle = textColor;
           ctx.textAlign = 'center';

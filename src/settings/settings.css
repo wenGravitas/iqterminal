@@ -3,14 +3,14 @@
 dialog.indicator-settings.chart-object-settings { width: min(560px, calc(100vw - 24px)); max-width: calc(100vw - 24px); padding: 0; max-height: min(760px, calc(100dvh - 24px)); }
 .chart-settings-form { display: flex; flex-direction: column; max-height: min(756px, calc(100dvh - 28px)); gap: 0; }
 .chart-settings-form > header, .chart-settings-form > footer { display: flex; align-items: center; gap: 6px; padding: 10px 12px; flex: none; }
-.chart-settings-form > header h2 { flex: 1; margin: 0; font-size: 12px; }
+.chart-settings-form > header h2 { flex: 1; margin: 0; font-size: calc(12px + var(--font-size-interface-delta)); }
 .chart-settings-tabs { display: flex; gap: 2px; padding: 0 10px; overflow-x: auto; flex: none; border-bottom: 1px solid var(--divider); }
 .chart-settings-tabs button { flex: none; border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 7px 9px; height: auto; }
 .chart-settings-tabs button[aria-selected=true] { border-bottom-color: currentColor; }
 .chart-settings-body { overflow: auto; min-height: 100px; padding: 10px 12px; }
 .chart-settings-body [hidden], .chart-settings-tabs [hidden], .chart-object-settings [hidden] { display: none !important; }
 .chart-settings-body fieldset { margin: 0 0 12px; padding: 4px 0 0; border: 0; }
-.chart-settings-body legend { padding: 4px 0; font-size: 11px; font-weight: 600; }
+.chart-settings-body legend { padding: 4px 0; font-size: calc(11px + var(--font-size-interface-delta)); font-weight: 600; }
 .chart-setting-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.1fr); align-items: center; gap: 10px; min-height: 30px; margin: 0; }
 .chart-setting-row > label { min-width: 0; }
 .chart-setting-row > input, .chart-setting-row > select, .chart-setting-row > textarea { max-width: 100%; min-width: 0; width: 100%; box-sizing: border-box; }
@@ -18,7 +18,7 @@ dialog.indicator-settings.chart-object-settings { width: min(560px, calc(100vw -
 .chart-setting-color { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .chart-setting-multiselect { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 0; }
 .chart-setting-multiselect label { display: inline-flex; align-items: center; gap: 3px; }
-.chart-settings-help { margin: 0; padding: 0 12px; font-size: 10px; max-height: 64px; overflow: auto; flex-shrink: 0; }
+.chart-settings-help { margin: 0; padding: 0 12px; font-size: calc(10px + var(--font-size-interface-delta)); max-height: 64px; overflow: auto; flex-shrink: 0; }
 .chart-settings-form > .dialog-status { margin: 0; padding: 4px 12px; min-height: 16px; }
 .chart-settings-form > footer { border-top: 1px solid var(--divider); }
 .chart-settings-form > footer select { margin-right: auto; max-width: 65%; }
@@ -48,14 +48,14 @@ dialog.indicator-settings.chart-object-settings { width: min(560px, calc(100vw -
 .indicator-template-manager { padding: 8px; }
 .indicator-template-manager > div { max-height: 55vh; overflow: auto; }
 .indicator-template-manager header, .indicator-template-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.indicator-template-manager header h2 { flex: 1; font-size: 12px; }
+.indicator-template-manager header h2 { flex: 1; font-size: calc(12px + var(--font-size-interface-delta)); }
 .indicator-template-manager > input { width: 100%; margin: 6px 0; }
 .indicator-template-row { padding: 7px 0; border-bottom: 1px solid var(--divider); }
 .indicator-template-row > strong, .indicator-template-row > small { display: block; overflow-wrap: anywhere; margin-bottom: 4px; }
-.indicator-template-actions button { font-size: 11px; padding: 2px 5px; }
+.indicator-template-actions button { font-size: calc(11px + var(--font-size-interface-delta)); padding: 2px 5px; }
 .indicator-template-menu { width: 300px; padding: 8px; }
 .indicator-template-menu > button { display: block; text-align: left; width: 100%; margin: 2px 0; }
-.indicator-template-menu h2, .indicator-template-menu h3 { font-size: 11px; margin: 7px 0 4px; }
+.indicator-template-menu h2, .indicator-template-menu h3 { font-size: calc(11px + var(--font-size-interface-delta)); margin: 7px 0 4px; }
 dialog.indicator-settings.indicator-template-manager { padding: 10px; }
 dialog.indicator-settings.indicator-template-menu { width: min(320px, calc(100vw - 24px)); padding: 10px; }
 .chart-settings-help:not([hidden]) { padding-top: 6px; border-top: 1px solid var(--divider); }
@@ -110,5 +110,5 @@ dialog.indicator-settings.indicator-template-menu { width: min(320px, calc(100vw
 .chart-choice-gradient { background: var(--gradient); }
 :root:is([data-theme=light],[data-theme=ios]) .chart-choice-gradient { background: var(--gradient-light); }
 .chart-tier-editor fieldset { display: grid; grid-template-columns: minmax(70px,1fr) minmax(90px,1fr) 36px 36px 48px; gap: 4px; }
-.chart-tier-editor fieldset > label { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; min-width: 0; font-size: 10px; }
-.chart-tier-editor fieldset > button { align-self: end; min-width: 0; padding: 3px; font-size: 10px; }
+.chart-tier-editor fieldset > label { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; min-width: 0; font-size: calc(10px + var(--font-size-interface-delta)); }
+.chart-tier-editor fieldset > button { align-self: end; min-width: 0; padding: 3px; font-size: calc(10px + var(--font-size-interface-delta)); }

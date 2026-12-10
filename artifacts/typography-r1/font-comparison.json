@@ -1,0 +1,91 @@
+{
+  "evidence": "Explicit development fixtures; screenshots for visual font inspection, not venue or performance acceptance.",
+  "clientSourceRevision": "6b5b2a3aa16eb56a0e04b169b39ccac145b13867",
+  "clientWorkingTreeDirty": true,
+  "captures": [
+    {
+      "font": "default",
+      "label": "Current default",
+      "viewport": "1366x768",
+      "file": "artifacts/typography-r1/default-1366x768.png"
+    },
+    {
+      "font": "iosevka",
+      "label": "Iosevka",
+      "viewport": "1366x768",
+      "file": "artifacts/typography-r1/iosevka-1366x768.png"
+    },
+    {
+      "font": "ibm-plex-mono",
+      "label": "IBM Plex Mono",
+      "viewport": "1366x768",
+      "file": "artifacts/typography-r1/ibm-plex-mono-1366x768.png"
+    },
+    {
+      "font": "terminus",
+      "label": "Terminus",
+      "viewport": "1366x768",
+      "file": "artifacts/typography-r1/terminus-1366x768.png"
+    },
+    {
+      "font": "jetbrains-mono",
+      "label": "JetBrains Mono",
+      "viewport": "1366x768",
+      "file": "artifacts/typography-r1/jetbrains-mono-1366x768.png"
+    },
+    {
+      "font": "ibm-vga",
+      "label": "IBM VGA / PxPlus",
+      "viewport": "1366x768",
+      "file": "artifacts/typography-r1/ibm-vga-1366x768.png"
+    },
+    {
+      "font": "share-tech-mono",
+      "label": "Share Tech Mono",
+      "viewport": "1366x768",
+      "file": "artifacts/typography-r1/share-tech-mono-1366x768.png"
+    },
+    {
+      "font": "default",
+      "label": "Current default",
+      "viewport": "1920x1080",
+      "file": "artifacts/typography-r1/default-1920x1080.png"
+    },
+    {
+      "font": "iosevka",
+      "label": "Iosevka",
+      "viewport": "1920x1080",
+      "file": "artifacts/typography-r1/iosevka-1920x1080.png"
+    },
+    {
+      "font": "ibm-plex-mono",
+      "label": "IBM Plex Mono",
+      "viewport": "1920x1080",
+      "file": "artifacts/typography-r1/ibm-plex-mono-1920x1080.png"
+    },
+    {
+      "font": "terminus",
+      "label": "Terminus",
+      "viewport": "1920x1080",
+      "file": "artifacts/typography-r1/terminus-1920x1080.png"
+    },
+    {
+      "font": "jetbrains-mono",
+      "label": "JetBrains Mono",
+      "viewport": "1920x1080",
+      "file": "artifacts/typography-r1/jetbrains-mono-1920x1080.png"
+    },
+    {
+      "font": "ibm-vga",
+      "label": "IBM VGA / PxPlus",
+      "viewport": "1920x1080",
+      "file": "artifacts/typography-r1/ibm-vga-1920x1080.png"
+    },
+    {
+      "font": "share-tech-mono",
+      "label": "Share Tech Mono",
+      "viewport": "1920x1080",
+      "file": "artifacts/typography-r1/share-tech-mono-1920x1080.png"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 .workspace-border-toggle[hidden] { display: none; }
 .workspace-border-targets { position: fixed; z-index: 9999; pointer-events: none; }
 .workspace-border-targets[hidden] { display: none; }
-.workspace-border-targets > div { position: absolute; display: flex; align-items: center; justify-content: center; background: var(--chrome); border: 1px solid var(--divider); color: var(--text); font-size: 10px; }
+.workspace-border-targets > div { position: absolute; display: flex; align-items: center; justify-content: center; background: var(--chrome); border: 1px solid var(--divider); color: var(--text); font-size: calc(10px + var(--font-size-interface-delta)); }
 .workspace-border-targets > [data-side=left] { left: 0; top: 24px; bottom: 24px; width: 24px; writing-mode: vertical-rl; }
 .workspace-border-targets > [data-side=right] { right: 0; top: 24px; bottom: 24px; width: 24px; writing-mode: vertical-rl; }
 .workspace-border-targets > [data-side=top] { left: 0; right: 0; top: 0; height: 24px; }

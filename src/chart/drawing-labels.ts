@@ -1,3 +1,4 @@
+import { setExplicitCanvasFont } from './canvas-typography';
 import { extendedRectanglePoints } from './everyday-drawings';
 import {compactVenueText,venueLabelIcon,amountCaption,labelCurrency,type LabelVenue,type LabelAmount} from './venue-label';
 import { drawFibRetracement, IQ_FIB_DEFAULT_STYLE } from './drawing-fibonacci';
@@ -196,7 +197,7 @@ function drawIQLabel(context: DrawContext, toolId: typeof rendererTools[number])
 
   ctx.save();
   ctx.setLineDash([]);
-  ctx.font = `${drawing.text?.italic ? 'italic ' : ''}${drawing.text?.bold ? '700 ' : ''}${fontPx}px ${drawing.text?.fontFamily || fontStack}`;
+  setExplicitCanvasFont(ctx, `${drawing.text?.italic ? 'italic ' : ''}${drawing.text?.bold ? '700 ' : ''}${fontPx}px ${drawing.text?.fontFamily || fontStack}`);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const nativeRayText = toolId === 'horizontal-ray' && !customLabel;

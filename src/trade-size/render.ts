@@ -1,3 +1,5 @@
+import { setExplicitCanvasFont } from '../chart/canvas-typography';
+import { marketCanvasFont } from '../typography';
 import type { IPrimitive, PrimitiveHost, PrimitiveRenderContext } from 'openalgo-charts';
 import type { TSizeCell } from './core';
 import {tsizeDisplayAdd,tsizeDisplayAmount} from './amount';
@@ -76,7 +78,7 @@ export class TSizePrimitive implements IPrimitive {
     const background = s.backgroundColor || rc.theme.background, border = s.borderColor || rc.theme.grid;
     ctx.save(); ctx.setTransform(rc.dpr, 0, 0, rc.dpr, 0, 0); ctx.beginPath(); ctx.rect(0, TSIZE_HEADER_HEIGHT, rc.plotWidth, Math.max(0, rc.plotHeight - TSIZE_HEADER_HEIGHT)); ctx.clip();
     ctx.globalAlpha = 1; ctx.fillStyle = background; ctx.fillRect(0, TSIZE_HEADER_HEIGHT, rc.plotWidth, Math.max(0, rc.plotHeight - TSIZE_HEADER_HEIGHT));
-    ctx.font = `${s.fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`; ctx.textBaseline = 'middle';
+    setExplicitCanvasFont(ctx, marketCanvasFont(s.fontSize)); ctx.textBaseline = 'middle';
     this.metrics.paintedCells = 0; this.metrics.labels = 0; this.metrics.suppressedLabels = 0;
     for (const bar of bars) {
       const x = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(bar.time / 1000)), nextX = rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(this.model.endAt(bar.time) / 1000));
