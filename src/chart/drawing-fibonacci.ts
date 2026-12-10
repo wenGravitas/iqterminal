@@ -1,3 +1,4 @@
+import { setExplicitCanvasFont } from './canvas-typography';
 import { DEFAULT_FIB, FIB_RETRACEMENT, levelColor, type DrawContext, type DrawingTool } from 'openalgo-charts/draw';
 
 // Desaturated level colours keep the ladder behind price action in both themes.
@@ -18,7 +19,7 @@ export function drawFibRetracement(context: DrawContext, nativeDraw: DrawingTool
   const showLabels = style.showLabels !== false;
   const gap = 6 * dpr;
   ctx.save();
-  ctx.font = `${drawing.text?.italic ? 'italic ' : ''}${drawing.text?.bold ? '700 ' : ''}${(drawing.text?.fontSize ?? 11) * dpr}px ${drawing.text?.fontFamily ?? 'ui-monospace, monospace'}`;
+  setExplicitCanvasFont(ctx, `${drawing.text?.italic ? 'italic ' : ''}${drawing.text?.bold ? '700 ' : ''}${(drawing.text?.fontSize ?? 11) * dpr}px ${drawing.text?.fontFamily ?? 'ui-monospace, monospace'}`);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   // Extended levels leave a caption gutter inside the plot's clipping boundary.

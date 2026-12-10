@@ -1,5 +1,6 @@
 import { workspacePanelVisible, onWorkspaceVisibilityChange } from '../workspaces/visibility';
 import { currentTheme, isLightTheme, THEME_EVENT } from '../theme';
+import { TYPOGRAPHY_EVENT } from '../typography';
 import type { IContentRenderer, IDockviewPanelProps } from 'dockview-core';
 import type { FeedClient } from '../feed/client';
 import type { Scheduler } from '../chart/scheduler';
@@ -116,6 +117,7 @@ export class LiquidationTickerPanel implements IContentRenderer {
     this.controls = new LiquidationControls(this.element, settings => this.configure(settings), 'ticker');
     const options = { signal: this.abort.signal };
     window.addEventListener(THEME_EVENT, () => this.scheduler.invalidate(this), options);
+    window.addEventListener(TYPOGRAPHY_EVENT, () => this.scheduler.invalidate(this), options);
     window.addEventListener(TIMEZONE_EVENT, event => {
       const detail = (event as CustomEvent<{ zone?: string; preference?: TimezonePreference }>).detail;
       this.displayZone = detail?.zone ?? getDisplayTimezone();

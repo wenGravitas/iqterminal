@@ -10,6 +10,7 @@ export interface CompactPalette {background:string;text:string;muted:string;divi
 /** Canvas presentation only; source normalization, sums and cumulative proofs arrive from the worker. */
 export class CompactOrderBook {
  private text=new TextMeasurements();private ranking=new LiquidityRanking();private hits:HitRow[]=[];
+ clearTypography(){this.text.clear();}
  private scale=0;private cumulativeScale=0;private venueScale=0;private scaleAt=0;private projection?:OrderBookProjection;
  private ranked:string[]=[];private unitsKey='';
  paint(canvas:HTMLCanvasElement,projection:OrderBookProjection|undefined,rows:readonly MatrixRow[],layout:MatrixRowLayout,

@@ -63,7 +63,8 @@ import type { TpoIndicatorSettings } from '../indicators/tpo-settings';
 import { footprintForUnits, type FootprintUnits } from './footprint-units';
 import type { Scheduler } from './scheduler';
 
-import { CHART_THEMES, THEME_EVENT, currentTheme, type ThemeName } from '../theme';
+import { CHART_THEMES, THEME_EVENT, chartTheme, currentTheme, type ThemeName } from '../theme';
+import { TYPOGRAPHY_EVENT } from '../typography';
 import { getDisplayTimezone, TIMEZONE_EVENT } from '../timezone';
 
 function toBar(candle: Candle): Bar {
@@ -270,7 +271,7 @@ export class OpenAlgoCandleChart {
           if (!this.callbacks.size) this.scheduler.remove(this);
         },
       },
-      theme: CHART_THEMES[currentTheme()],
+      theme: chartTheme(currentTheme()),
       renderer,
       movablePrimaryPane: true,
       timezone: getDisplayTimezone(),
@@ -282,7 +283,7 @@ export class OpenAlgoCandleChart {
       priceAxisWidth: 80,
       timeAxisHeight: 20,
       priceFormatter: value => this.instrumentPriceFormatter(value),
-      grid: { vertLines: false, horzLines: false, spacing: 90, vertColor: CHART_THEMES[currentTheme()].grid, horzColor: CHART_THEMES[currentTheme()].grid, lineWidth: 1 },
+      grid: { vertLines: false, horzLines: false, spacing: 90, vertColor: chartTheme(currentTheme()).grid, horzColor: chartTheme(currentTheme()).grid, lineWidth: 1 },
       // A seven-day five-minute overview needs 2,016 native candles. Keep the
       // normal spacing while allowing bounded history to fit compact viewports.
       timeScale: { barSpacing: 7, minBarSpacing: .5, maxBarSpacing: 320, rightOffset: 5 },
@@ -368,6 +369,7 @@ export class OpenAlgoCandleChart {
     this.chart.addPrimitive(this.candleTimer, { anchor: 'primary-pane' });
     this.setTheme(currentTheme());
     window.addEventListener(THEME_EVENT, () => this.setTheme(currentTheme()), { signal: this.inputAbort.signal });
+    window.addEventListener(TYPOGRAPHY_EVENT, () => this.setTheme(currentTheme()), { signal: this.inputAbort.signal });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && this.visible && this.footprintAnalysisNeedsSync) this.scheduler.invalidate(this);
     }, { signal: this.inputAbort.signal });
@@ -437,7 +439,7 @@ export class OpenAlgoCandleChart {
   setGridVisible(visible: boolean) { this.axisGrid.setEnabled(visible); }
 
   private setTheme(name: ThemeName) {
-    const palette = CHART_THEMES[name];
+    const palette = chartTheme(name);
     this.chart.setTheme(palette);
     // Explicit series/grid overrides need the same palette; preserve all data and view state.
     this.chart.setGridOptions({ vertColor: palette.grid, horzColor: palette.grid });
@@ -454,6 +456,7 @@ export class OpenAlgoCandleChart {
       view.primitive.setThemeColors(netPositioningSourceColors(name, 'shorts'), 'shorts');
       this.syncNetPositioningLegend(id, view.primitive.diagnostics().venues);
     }
+    this.chart.invalidate(mask => mask.invalidateGlobal(InvalidationLevel.Full));
   }
 
   setHeatmap(options: HeatmapSettings, intervalMs: number) {

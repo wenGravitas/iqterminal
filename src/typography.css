@@ -1,0 +1,66 @@
+/* Locally hosted terminal fonts. Faces are declared here but browsers fetch a
+ * face only when text actually uses it, so the default experience downloads
+ * none of these files. Licences live in /public/licenses. */
+@font-face {
+  font-family: 'Iosevka Web';
+  src: url('/fonts/iosevka-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Iosevka Web';
+  src: url('/fonts/iosevka-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Basis Duo Mono Web';
+  src: url('/fonts/ibm-plex-mono-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Basis Duo Mono Web';
+  src: url('/fonts/ibm-plex-mono-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Basis Term Mono Web';
+  src: url('/fonts/terminus-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Basis Code Mono Web';
+  src: url('/fonts/jetbrains-mono-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Basis Code Mono Web';
+  src: url('/fonts/jetbrains-mono-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PxPlus IBM VGA8 Web';
+  src: url('/fonts/pxplus-ibm-vga8-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Basis Tech Mono Web';
+  src: url('/fonts/share-tech-mono-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

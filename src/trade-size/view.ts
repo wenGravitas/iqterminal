@@ -1,3 +1,4 @@
+import { TYPOGRAPHY_EVENT } from '../typography';
 import {isEventCandle,candleAxisPosition} from '../feed/protocol';
 import { InvalidationLevel, type Chart, type SeriesApi } from 'openalgo-charts';
 import type { FeedClient } from '../feed/client';
@@ -60,6 +61,7 @@ export class TSizeView implements Drawable {
     for (const event of ['pan', 'zoom', 'resize', 'paneResized', 'paneMoved', 'paneCollapsed', 'paneMaximized'] as const) this.listeners.push(chart.on(event, () => { this.cancelTooltip(); this.viewport(); this.invalidate(); }));
     for (const event of ['pointerdown', 'pointerleave', 'wheel'] as const) this.pane.addEventListener(event, () => this.cancelTooltip(), { capture: true, passive: true, signal: this.abort.signal });
     window.addEventListener('basis-theme-change', () => this.invalidate(), { signal: this.abort.signal });
+    window.addEventListener(TYPOGRAPHY_EVENT, () => this.invalidate(), { signal: this.abort.signal });
     window.addEventListener(TIMEZONE_EVENT, () => this.invalidate(), { signal: this.abort.signal });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.cancelTooltip(); else this.invalidate(); }, { signal: this.abort.signal });
     anchorTimeAxisToPrimary(chart); this.configure(settings, series);

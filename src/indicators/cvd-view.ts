@@ -1,3 +1,4 @@
+import { TYPOGRAPHY_EVENT } from '../typography';
 import { plotLineDash, ownPlotValue } from '../chart/line-style';
 import {paneHeaderSlots,PANE_HEADER_ACTION_SPACE}from '../chart/pane-header';
 import type {Chart,IPrimitive,PrimitiveHost,PrimitiveRenderContext,SeriesApi,PriceScaleId}from 'openalgo-charts';
@@ -130,7 +131,7 @@ export class CvdView implements Drawable {
       if(Math.abs(paneWeight-this.settings.paneWeight)>.001)this.change({...this.settings,paneWeight});
     }),chart.on('paneCollapsed',event=>{if(event.paneIndex===this.paneIndex()&&event.collapsed)this.cancelTooltip();this.invalidate();}),chart.on('paneMaximized',event=>{if(event.paneIndex!==this.paneIndex())this.cancelTooltip();this.invalidate();}),chart.on('paneMoved',()=>{this.cancelTooltip();this.invalidate();}));
     window.addEventListener(CURRENCY_EVENT,()=>{this.lastLegendKey='';this.invalidate();},{signal:this.abort.signal});
-    window.addEventListener('basis-theme-change',()=>{this.lastLegendKey='';this.invalidate();},{signal:this.abort.signal});
+    window.addEventListener('basis-theme-change',()=>{this.lastLegendKey='';this.invalidate();},{signal:this.abort.signal});window.addEventListener(TYPOGRAPHY_EVENT,()=>{this.lastLegendKey='';this.invalidate();},{signal:this.abort.signal});
     document.addEventListener('visibilitychange',()=>{if(document.hidden){this.hoverPoint=undefined;this.cancelTooltip();}},{signal:this.abort.signal});
     anchorTimeAxisToPrimary(chart);
   }

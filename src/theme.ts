@@ -1,4 +1,5 @@
 import { darkTheme, lightTheme, type ChartTheme } from 'openalgo-charts';
+import { withTypography } from './typography';
 
 export type ThemeName = 'light' | 'dark' | 'terminal' | 'ios';
 export const THEME_STORAGE_KEY = 'basis.theme.v1';
@@ -6,6 +7,7 @@ export const THEME_EVENT = 'basis-theme-change';
 export function savedTheme(value: unknown): ThemeName | null { return value === 'light' || value === 'dark' || value === 'terminal' || value === 'ios' ? value : null; }
 export function resolveTheme(saved: unknown, prefersLight = false): ThemeName { return savedTheme(saved) ?? (prefersLight ? 'light' : 'dark'); }
 export function isLightTheme(name: unknown): boolean { return name === 'light' || name === 'ios'; }
+export function chartTheme(name: ThemeName): ChartTheme { return withTypography(CHART_THEMES[name]); }
 export function isLightChartBackground(background: string): boolean { return background === '#f6f4ee' || background === '#ffffff'; }
 export function currentTheme(): ThemeName {
   const value = document.documentElement.dataset.theme;

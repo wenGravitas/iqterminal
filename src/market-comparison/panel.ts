@@ -9,7 +9,8 @@ import {
   comparisonMarket, comparisonMarkets, comparisonStepMs, comparisonWindowMs,
   type ComparisonEvent, type ComparisonMarketId, type ComparisonStatus,
 } from '../feed/comparison';
-import { CHART_THEMES, currentTheme, THEME_EVENT } from '../theme';
+import { currentTheme, THEME_EVENT, chartTheme } from '../theme';
+import { TYPOGRAPHY_EVENT } from '../typography';
 import { getDisplayTimezone, TIMEZONE_EVENT } from '../timezone';
 import { ComparisonEndpointGuides, type ComparisonEndpoint } from './endpoint-guides';
 import { AxisGrid } from '../chart/axis-grid';
@@ -49,10 +50,10 @@ class ScheduledComparisonChart implements Drawable {
         schedule: callback => { const handle = ++this.nextHandle; this.callbacks.set(handle, callback); this.scheduler.invalidate(this); return handle; },
         cancel: handle => { this.callbacks.delete(handle); if (!this.callbacks.size) this.scheduler.remove(this); },
       },
-      renderer: 'canvas2d', theme: CHART_THEMES[currentTheme()], timezone: getDisplayTimezone(),
+      renderer: 'canvas2d', theme: chartTheme(currentTheme()), timezone: getDisplayTimezone(),
       branding: false, watermark: false, timeNavigator: false, shortcuts: false, doubleClick: 'none',
       priceAxisWidth: LABEL_COLUMN_WIDTH, timeAxisHeight: 20,
-      grid: { vertLines: false, horzLines: false, spacing: 90, vertColor: CHART_THEMES[currentTheme()].grid, horzColor: CHART_THEMES[currentTheme()].grid, lineWidth: 1 },
+      grid: { vertLines: false, horzLines: false, spacing: 90, vertColor: chartTheme(currentTheme()).grid, horzColor: chartTheme(currentTheme()).grid, lineWidth: 1 },
       timeScale: { barSpacing: 7, minBarSpacing: 0.08, maxBarSpacing: 320, rightOffset: 2 },
       navigation: { panEnabled: true, zoomEnabled: true, mousePan: 'both', defaultVisibleBars: 120, defaultBarSpacing: 7 },
       zoomAnchor: 'cursor', animZoom: false, animAutoscale: false,
@@ -231,9 +232,10 @@ export class MarketComparisonPanel implements IContentRenderer {
     }, options);
     this.marketDialog.addEventListener('change', event => this.onDialogChange(event), options);
     window.addEventListener(THEME_EVENT, () => {
-      this.chartHost?.chart.applyOptions({ theme: CHART_THEMES[currentTheme()] });
+      this.chartHost?.chart.applyOptions({ theme: chartTheme(currentTheme()) });
       this.chartHost?.invalidate();
     }, options);
+    window.addEventListener(TYPOGRAPHY_EVENT, () => { this.chartHost?.chart.applyOptions({ theme: chartTheme(currentTheme()) }); this.chartHost?.invalidate(); }, options);
     window.addEventListener(TIMEZONE_EVENT, event => {
       const detail = (event as CustomEvent<{ zone?: string }>).detail;
       this.displayZone = detail?.zone ?? getDisplayTimezone();
