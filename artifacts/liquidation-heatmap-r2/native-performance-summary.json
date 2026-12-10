@@ -1,0 +1,47 @@
+{
+  "qualification": "Short paired samples only; not 60fps certification. Nearest-rank percentiles. Dataset generation179.",
+  "results": [
+    {
+      "artifact": "r2-native-24h-cropped",
+      "coldMs": 8388,
+      "cachedMs": 394,
+      "bareFrames": {
+        "samples": 20,
+        "p50Ms": 16.700000000000273,
+        "p95Ms": 33.90000000000009
+      },
+      "heatmapFrames": {
+        "samples": 20,
+        "p50Ms": 33.79999999999927,
+        "p95Ms": 50.70000000000073
+      },
+      "timeResolutionMs": 300000,
+      "nativeCandles": 289,
+      "cachedNavigationRequests": 0,
+      "visualRequests": 0,
+      "rasterBuildsBefore": 5,
+      "rasterBuildsAfter": 5
+    },
+    {
+      "artifact": "r2-native-7d-cropped",
+      "coldMs": 14114,
+      "cachedMs": 619,
+      "bareFrames": {
+        "samples": 20,
+        "p50Ms": 16.699999999999818,
+        "p95Ms": 33.399999999999636
+      },
+      "heatmapFrames": {
+        "samples": 20,
+        "p50Ms": 33.400000000001455,
+        "p95Ms": 50.70000000000073
+      },
+      "timeResolutionMs": 900000,
+      "nativeCandles": 2017,
+      "cachedNavigationRequests": 0,
+      "visualRequests": 0,
+      "rasterBuildsBefore": 22,
+      "rasterBuildsAfter": 22
+    }
+  ]
+}

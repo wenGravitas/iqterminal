@@ -115,6 +115,10 @@ Dockview's native edge tab strips keep panels along the left, right, top, or bot
 
 The shared catalogue and active-indicator list expose heatmap visibility and settings with compact square controls. Each candle interval owns one fixed heatmap column; forming quantities update in place. In Footprint mode the Footprint settings price level governs both layers, including fixed bucket boundaries and height; one-sided liquidity fills its row. The density palette sits behind candles and footprint marks, with bids and asks kept distinct; optional auto labels show quantity alone, sized to fit the cell with a quiet 12px cap; bid/ask side and BTC units remain explicit on hover. Hover identifies the resting side and quantity, average or peak mode, UTC time span, price range, and whether coverage is incomplete. Defaults use 0.85 opacity and full intensity at 100 BTC per $10 of price. The active toggle uses the theme accent. Settings open in a native, square dialog that stays within the viewport and scrolls at smaller sizes. Heatmap values describe observed resting liquidity, not executed trades.
 
+### Liquidation Map
+
+Settings reuse the compact native, square indicator dialog and its scrollable viewport layout. A labelled model selector separates Conservative, Estimated OI and Observed positions. Estimated OI explicitly follows Binance BTCUSDT USD-M; incompatible source controls are disabled, and switching into it visibly selects the supported leverage tiers, including 75x, and enables the profile extensions. The right-side stock profile can stack restrained leverage colours, with matching compact leverage totals and green/red cumulative long/short curves. A muted dashed POC guide identifies the largest visible-price-range row in the selected exposure unit. Optional current-inventory projection uses a faint fill, a dashed boundary and a default six-chart-bar extent; it represents carried inventory rather than a future observation. Coverage and model qualifications remain explicit in the settings.
+
 ## Do's and Don'ts
 
 ### Do:

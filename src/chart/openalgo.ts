@@ -283,7 +283,9 @@ export class OpenAlgoCandleChart {
       timeAxisHeight: 20,
       priceFormatter: value => this.instrumentPriceFormatter(value),
       grid: { vertLines: false, horzLines: false, spacing: 90, vertColor: CHART_THEMES[currentTheme()].grid, horzColor: CHART_THEMES[currentTheme()].grid, lineWidth: 1 },
-      timeScale: { barSpacing: 7, minBarSpacing: 3, maxBarSpacing: 320, rightOffset: 5 },
+      // A seven-day five-minute overview needs 2,016 native candles. Keep the
+      // normal spacing while allowing bounded history to fit compact viewports.
+      timeScale: { barSpacing: 7, minBarSpacing: .5, maxBarSpacing: 320, rightOffset: 5 },
       navigation: {
         panEnabled: true,
         zoomEnabled: true,

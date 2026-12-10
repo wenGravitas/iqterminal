@@ -3,9 +3,25 @@ import{test,expect,vi,afterEach}from'vitest';
 import{LiquidationHeatmapService}from'../src/feed/liquidation-heatmap-service';
 import{HeatmapTileClient,type HeatmapViewData}from'../src/liquidation-map/tile-client';import{mapSettings,type MapBatch}from'../src/liquidation-map/model';
 afterEach(()=>vi.useRealTimers());
+test('unchanged prepared profile avoids body/IPC repeats but still expires and reaches new consumers',async()=>{
+ let now=60000;const{service,fetcher,events}=setup(()=>now),etag='"'+'a'.repeat(64)+'"';
+ fetcher.mockImplementationOnce(async()=>new Response(JSON.stringify({version:1,modelVersion:'estimated-oi-v1:test',asOf:60000,sources:[],profile:{at:60000,availableAt:60000,revision:1,cells:[],quality:[],scenarioCatalog:[]}}),{headers:{ETag:etag}}));
+ fetcher.mockImplementation(async()=>new Response(null,{status:304,headers:{ETag:etag}}));
+ service.subscribe('a',1000,60000,settings,viewport);await flush();service.ack('a');await vi.advanceTimersByTimeAsync(2000);service.ack('a');
+ const profiles=()=>events.filter(e=>e.currentProfile);expect(profiles()).toHaveLength(1);
+ await vi.advanceTimersByTimeAsync(2000);service.ack('a');expect(profiles()).toHaveLength(1);expect((fetcher.mock.calls as any)[1][1].headers).toEqual({'If-None-Match':etag});
+ now=160000;await vi.advanceTimersByTimeAsync(2000);service.ack('a');expect(events.some(e=>e.currentError?.includes('delayed'))).toBe(true);
+ service.subscribe('b',1000,60000,settings,viewport);await flush();service.ack('b');await vi.advanceTimersByTimeAsync(2000);service.ack('b');expect(profiles().some(e=>e.ids.includes('b'))).toBe(true);service.dispose();
+});
 const viewport={priceFrom:0,priceTo:1000,width:1000,height:600},settings=mapSettings({priceWidth:5});
 const data=(generation=1):HeatmapViewData=>({manifest:{version:1,dataset:'test',modelVersion:'v4',generation,sourceHead:generation,through:60000,from:0,to:3840000,resolution:60000,priceWidth:5,timeSemantics:'exact-stock-runs',tiles:[],qualityStates:[],coverage:[],scenarioCatalog:[]},tiles:[],requested:{from:1000,to:60000,...viewport},complete:true,metrics:{elapsedMs:0,requests:0,bytes:0,decodeMs:0}});
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
+test('recent receipt does not hide delayed OI source time or discard prepared history',async()=>{
+ const{service,fetcher,events}=setup(()=>300000);
+ fetcher.mockImplementation(async()=>new Response(JSON.stringify({version:1,modelVersion:'estimated-oi-v1:test',asOf:300000,sources:[],profile:{at:60000,availableAt:300000,revision:1,cells:[],quality:['delayed-observation'],scenarioCatalog:[]}})));
+ service.subscribe('a',1000,60000,settings,viewport);await flush();service.ack('a');await vi.advanceTimersByTimeAsync(2000);
+ expect(events.some(e=>e.tileView?.complete)).toBe(true);expect(events.at(-1)?.currentError).toMatch(/delayed/);expect(events.at(-1)?.currentProfile?.profile?.at).toBe(60000);service.dispose();
+});
 function setup(now=()=>60000){vi.useFakeTimers();const events:MapBatch[]=[],tiles=new HeatmapTileClient(),read=vi.spyOn(tiles,'read').mockResolvedValue(data()),edge=vi.spyOn(tiles,'edge').mockResolvedValue(data(2)),fetcher=vi.fn(async()=>new Response(JSON.stringify({version:1,modelVersion:'v4',asOf:60000,sources:[]}))),service=new LiquidationHeatmapService(e=>events.push(e),tiles,now,fetcher as typeof fetch);return{events,tiles,read,edge,fetcher,service};}
 test('profile and edge share ACK backpressure without losing either update; disposal removes poll timers',async()=>{
  const{service,events,read,edge,fetcher}=setup();service.subscribe('a',1000,60000,settings,viewport);await flush();expect(events).toHaveLength(1);

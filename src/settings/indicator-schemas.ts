@@ -71,7 +71,7 @@ export const tpoFields: readonly ChartSettingField[] = tpoSettingGroups.flatMap(
     return { element: input, write, read: () => input.value === 'auto' ? 'auto' : Number(input.value), disable: (disabled: boolean) => { input.disabled = disabled; } };
   }, validate: (value: unknown) => value === 'auto' || typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 && value <= 1_000_000 ? undefined : 'Enter auto or a whole number from 1 to 1,000,000.' } : {}),
 })));
-const names: Record<string,string> = {'top-levels':'Top levels',threshold:'Threshold walls',relative:'Relative to book',absolute:'Fixed notional',native:'Exchange price levels',auto:'Automatic',heat:'Liquidity strength','bid-ask':'Bid / ask sides','price-oi':'Price and open interest','aggressor-flow-oi':'Trade flow and open interest',binance:'Binance',hyperliquid:'Hyperliquid',bybit:'Bybit',lighter:'Lighter',coinbase:'Coinbase',stacked:'Stacked',grouped:'Grouped',hover:'On hover',off:'Off',average:'Average',peak:'Peak',enhanced:'Enhanced',muted:'Muted','native-quote':'Native quote currency'};
+const names: Record<string,string> = {'conservative':'Conservative conditional model','estimated-oi':'Estimated Liquidations — OI Model','observed':'Observed positions','top-levels':'Top levels',threshold:'Threshold walls',relative:'Relative to book',absolute:'Fixed notional',native:'Exchange price levels',auto:'Automatic',heat:'Liquidity strength','bid-ask':'Bid / ask sides','price-oi':'Price and open interest','aggressor-flow-oi':'Trade flow and open interest',binance:'Binance',hyperliquid:'Hyperliquid',bybit:'Bybit',lighter:'Lighter',coinbase:'Coinbase',stacked:'Stacked',grouped:'Grouped',hover:'On hover',off:'Off',average:'Average',peak:'Peak',enhanced:'Enhanced',muted:'Muted','native-quote':'Native quote currency'};
 const select = (key: string, label: string, tab: ChartSettingField['tab'], impact: ChartSettingField['impact'], choices: readonly (string | number)[], extra: Partial<ChartSettingField> = {}) => field(key, label, 'select', tab, impact, { options: choices.map(value => ({ value, label: names[String(value)] ?? String(value) })), ...extra });
 const number = (key: string, label: string, tab: ChartSettingField['tab'], impact: ChartSettingField['impact'], min: number, max: number, extra: Partial<ChartSettingField> = {}) => field(key, label, 'number', tab, impact, { min, max, ...extra });
 const bool = (key: string, label: string, tab: ChartSettingField['tab'] = 'Style', impact: ChartSettingField['impact'] = 'render', extra: Partial<ChartSettingField> = {}) => field(key, label, 'boolean', tab, impact, extra);
@@ -119,12 +119,18 @@ export const heatmapFields: readonly ChartSettingField[] = [
 ];
 export const liquidationMapFields: readonly ChartSettingField[] = [
   field('palette','Exposure palette','select','Style','render',{presentation:{type:'gradient'},options:([{value:'spectrum',label:'Spectrum'},{value:'amber',label:'Amber'},{value:'blue',label:'Blue'}] as const).map(o=>({...o,preview:exposureGradient(o.value)}))}),
-  field('venues', 'Venues', 'multiselect', 'Inputs', 'data', { options: MAP_VENUES.map(value => ({ value, label: names[value] ?? value })) }),
-  field('leverage', 'Leverage scenarios', 'multiselect', 'Inputs', 'data', { options: [3, 5, 10, 25, 50, 100].map(value => ({ value, label: `${value}× model scenario` })) }),
-  ...(['longs', 'shorts', 'observed', 'estimated', 'includeUnknownLeverage'] as const).map(key => bool(key, ({ longs: 'Long exposure', shorts: 'Short exposure', observed: 'Observed positions', estimated: 'Model estimates', includeUnknownLeverage: 'Unclassified observed leverage' })[key], 'Inputs', 'data')),
+  select('model', 'Model type', 'Inputs', 'data', ['conservative', 'estimated-oi', 'observed']),
+  field('venues', 'Venues', 'multiselect', 'Inputs', 'data', { options: MAP_VENUES.map(value => ({ value, label: names[value] ?? value })), enabled: values => values.model !== 'estimated-oi' }),
+  field('leverage', 'Leverage scenarios', 'multiselect', 'Inputs', 'data', { options: [3, 5, 10, 25, 50, 75, 100].map(value => ({ value, label: `${value}× model scenario` })), enabled: values => values.model !== 'estimated-oi' || values.leverage !== undefined }),
+  ...(['longs', 'shorts', 'observed', 'estimated', 'includeUnknownLeverage'] as const).map(key => bool(key, ({ longs: 'Long exposure', shorts: 'Short exposure', observed: 'Observed positions', estimated: 'Model estimates', includeUnknownLeverage: 'Unclassified observed leverage' })[key], 'Inputs', 'data', { enabled: values => values.model !== 'estimated-oi' })),
+  bool('heatmap', 'Show heatmap', 'Style', 'render'),
+  bool('projected', 'Project current inventory', 'Style', 'render'),
+  number('projectionBars', 'Projection length (chart bars)', 'Style', 'render', 1, 100, { integer: true, visible: values => values.projected === true }),
+  ...(['cumulative', 'poc', 'leverageStrip', 'stackedProfile'] as const).map(key => bool(key, ({ cumulative: 'Cumulative profile curves', poc: 'Liquidation POC', leverageStrip: 'Leverage totals', stackedProfile: 'Stack profile by leverage' })[key], 'Style', 'render')),
+  bool('hover', 'Hover values', 'Style', 'render'),
   number('priceWidth', 'Price grouping (native quote)', 'Inputs', 'data', 1, 10000),
   number('resolution', 'Time grouping', 'Inputs', 'data', 10000, 3600000, { integer: true,advanced:true,presentation:{type:'duration',scale:.001,unit:'s'} }),
-  number('lookback', 'Lookback', 'Inputs', 'data', 60000, 7 * 86400000,{presentation:{type:'duration',scale:1/3600000,unit:'h'}}),
+  number('lookback', 'Lookback', 'Inputs', 'data', 60000, 7 * 86400000,{presentation:{type:'duration',scale:1/3600000,unit:'h'},visible:values=>values.model!=='estimated-oi'}),
   number('minimum', 'Minimum exposure', 'Style', 'render', 0, 1e9,{presentation:{type:'amount'}}),
   number('opacity', 'Opacity', 'Style', 'render', .05, 1, {presentation:opacity()}),
   number('intensity', 'Intensity', 'Style', 'render', .1, 10),

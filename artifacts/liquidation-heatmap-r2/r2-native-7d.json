@@ -1,0 +1,690 @@
+{
+  "kind": "real-Pi-fixed-viewport-production-build",
+  "browser": "sandboxed foreground Chromium on Pi",
+  "httpCache": "disabled",
+  "data": "genuine staging; no fixtures; unrecorded intervals remain missing",
+  "days": 7,
+  "interval": "5m",
+  "fixed": {
+    "from": 1795591800000,
+    "to": 1796196600000,
+    "range": {
+      "from": 0,
+      "to": 2016
+    },
+    "prices": {
+      "min": 56761.46,
+      "max": 62701.94
+    },
+    "bars": 2017
+  },
+  "bareFrames": [
+    16.699999999999818,
+    16.699999999999818,
+    16.600000000000364,
+    16.600000000000364,
+    16.699999999999818,
+    16.699999999999818,
+    16.600000000000364,
+    33.399999999999636,
+    50,
+    34,
+    32.69999999999982,
+    33.30000000000018,
+    33.399999999999636,
+    33.20000000000073,
+    16.699999999999818,
+    50,
+    34,
+    32.69999999999982,
+    33.30000000000018,
+    16.699999999999818
+  ],
+  "cold": {
+    "elapsedMs": 45202,
+    "diagnostics": {
+      "draws": 99,
+      "lastMs": 947.6999999880791,
+      "maxMs": 947.6999999880791,
+      "cells": 192704,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 12270.29999999702,
+        "requests": 4,
+        "bytes": 26735608,
+        "decodeMs": 478.79999999701977
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1795591800000,
+        "to": 1796196600000,
+        "through": 1796196600000,
+        "tiles": 22,
+        "generation": 179
+      }
+    },
+    "status": "",
+    "requested": {
+      "from": 1795591800000,
+      "to": 1796196600000,
+      "priceFrom": 56761.46,
+      "priceTo": 62701.94,
+      "width": 1736,
+      "height": 832
+    },
+    "manifest": {
+      "dataset": "binance-btcusdt-oi-73fb5b40d56f232554628300",
+      "generation": 179,
+      "resolution": 900000,
+      "priceWidth": 25,
+      "through": 1796196600000,
+      "coverage": [
+        {
+          "from": 1795591800000,
+          "to": 1796196360000,
+          "state": 0
+        },
+        {
+          "from": 1796196360000,
+          "to": 1796196600000,
+          "state": 1
+        }
+      ],
+      "qualityStates": [
+        {
+          "quality": [
+            "estimated-not-observed",
+            "reconstructed-input-timeline",
+            "not-point-in-time-backtest-data"
+          ],
+          "sources": []
+        },
+        {
+          "quality": [
+            "estimated-not-observed",
+            "reconstructed-input-timeline",
+            "missing-oi",
+            "not-point-in-time-backtest-data"
+          ],
+          "sources": []
+        }
+      ]
+    },
+    "memory": 71451550
+  },
+  "initialRequests": 15,
+  "navigation": {
+    "requests": 0,
+    "frameIntervals": [
+      33.46799999999348,
+      16.700000000004366,
+      16.599999999998545,
+      16.599999999998545,
+      50.099999999998545,
+      33.60000000000582,
+      83.69999999999709,
+      33.30000000000291,
+      33.39999999999418,
+      49.30000000000291,
+      34,
+      32.69999999999709,
+      33.30000000000291,
+      33.400000000001455,
+      50,
+      33.900000000001455,
+      32.69999999999709,
+      33.400000000001455,
+      33.299999999995634,
+      33.30000000000291
+    ],
+    "before": {
+      "diagnostics": {
+        "draws": 100,
+        "lastMs": 1.1000000089406967,
+        "maxMs": 947.6999999880791,
+        "cells": 192704,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 12270.29999999702,
+          "requests": 4,
+          "bytes": 26735608,
+          "decodeMs": 478.79999999701977
+        },
+        "prepared": {
+          "complete": true,
+          "from": 1795591800000,
+          "to": 1796196600000,
+          "through": 1796196600000,
+          "tiles": 22,
+          "generation": 179
+        }
+      },
+      "status": "",
+      "requested": {
+        "from": 1795591800000,
+        "to": 1796196600000,
+        "priceFrom": 56761.46,
+        "priceTo": 62701.94,
+        "width": 1736,
+        "height": 832
+      },
+      "manifest": {
+        "dataset": "binance-btcusdt-oi-73fb5b40d56f232554628300",
+        "generation": 179,
+        "resolution": 900000,
+        "priceWidth": 25,
+        "through": 1796196600000,
+        "coverage": [
+          {
+            "from": 1795591800000,
+            "to": 1796196360000,
+            "state": 0
+          },
+          {
+            "from": 1796196360000,
+            "to": 1796196600000,
+            "state": 1
+          }
+        ],
+        "qualityStates": [
+          {
+            "quality": [
+              "estimated-not-observed",
+              "reconstructed-input-timeline",
+              "not-point-in-time-backtest-data"
+            ],
+            "sources": []
+          },
+          {
+            "quality": [
+              "estimated-not-observed",
+              "reconstructed-input-timeline",
+              "missing-oi",
+              "not-point-in-time-backtest-data"
+            ],
+            "sources": []
+          }
+        ]
+      },
+      "memory": 71451550
+    },
+    "after": {
+      "diagnostics": {
+        "draws": 121,
+        "lastMs": 1,
+        "maxMs": 947.6999999880791,
+        "cells": 192704,
+        "columns": 0,
+        "acquisition": {
+          "elapsedMs": 12270.29999999702,
+          "requests": 4,
+          "bytes": 26735608,
+          "decodeMs": 478.79999999701977
+        },
+        "prepared": {
+          "complete": true,
+          "from": 1795593300000,
+          "to": 1796195100000,
+          "through": 1796196600000,
+          "tiles": 22,
+          "generation": 179
+        }
+      },
+      "status": "",
+      "requested": {
+        "from": 1795593300000,
+        "to": 1796195100000,
+        "priceFrom": 56761.46,
+        "priceTo": 62701.94,
+        "width": 1736,
+        "height": 832
+      },
+      "manifest": {
+        "dataset": "binance-btcusdt-oi-73fb5b40d56f232554628300",
+        "generation": 179,
+        "resolution": 900000,
+        "priceWidth": 25,
+        "through": 1796196600000,
+        "coverage": [
+          {
+            "from": 1795591800000,
+            "to": 1796196360000,
+            "state": 0
+          },
+          {
+            "from": 1796196360000,
+            "to": 1796196600000,
+            "state": 1
+          }
+        ],
+        "qualityStates": [
+          {
+            "quality": [
+              "estimated-not-observed",
+              "reconstructed-input-timeline",
+              "not-point-in-time-backtest-data"
+            ],
+            "sources": []
+          },
+          {
+            "quality": [
+              "estimated-not-observed",
+              "reconstructed-input-timeline",
+              "missing-oi",
+              "not-point-in-time-backtest-data"
+            ],
+            "sources": []
+          }
+        ]
+      },
+      "memory": 67966743
+    }
+  },
+  "visual": {
+    "elapsedMs": 1324,
+    "requests": 0
+  },
+  "warm": {
+    "elapsedMs": 790,
+    "workspaceReadyMs": 919,
+    "workspaceElapsedMs": 1709,
+    "requests": 0,
+    "diagnostics": {
+      "draws": 4,
+      "lastMs": 806.1999999880791,
+      "maxMs": 806.1999999880791,
+      "cells": 192704,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1.8999999910593033,
+        "requests": 0,
+        "bytes": 0,
+        "decodeMs": 0
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1795591800000,
+        "to": 1796196600000,
+        "through": 1796196600000,
+        "tiles": 22,
+        "generation": 179
+      }
+    },
+    "status": "",
+    "requested": {
+      "from": 1795591800000,
+      "to": 1796196600000,
+      "priceFrom": 56761.46,
+      "priceTo": 62701.94,
+      "width": 1736,
+      "height": 832
+    },
+    "manifest": {
+      "dataset": "binance-btcusdt-oi-73fb5b40d56f232554628300",
+      "generation": 179,
+      "resolution": 900000,
+      "priceWidth": 25,
+      "through": 1796196600000,
+      "coverage": [
+        {
+          "from": 1795591800000,
+          "to": 1796196360000,
+          "state": 0
+        },
+        {
+          "from": 1796196360000,
+          "to": 1796196600000,
+          "state": 1
+        }
+      ],
+      "qualityStates": [
+        {
+          "quality": [
+            "estimated-not-observed",
+            "reconstructed-input-timeline",
+            "not-point-in-time-backtest-data"
+          ],
+          "sources": []
+        },
+        {
+          "quality": [
+            "estimated-not-observed",
+            "reconstructed-input-timeline",
+            "missing-oi",
+            "not-point-in-time-backtest-data"
+          ],
+          "sources": []
+        }
+      ]
+    },
+    "memory": 112854634
+  },
+  "requests": [
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/manifest?from=1795564800000&to=1796198400000&priceFrom=51200&priceTo=64000&resolution=900000&priceWidth=25",
+      "at": 1796203271083
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=896b1cde28ee51c2485bb3087829a5e803887c2347a9a8715d64d8795e2abfe4,3a1470ff1debf551eb83ce44250aa374da6e413a5d3c81e2c4b11f1daf54701d,dab69c9b06d5952355dec21e1a261bebae358ece45d44cd49e653d9b5f53c9ec&packed=1",
+      "at": 1796203271374
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=f0287c4c99476586900832d95c46b1bc5a42344e0f9ec2cced927446f22661dd,e466a30e202f968add2b7b89425e4af608e7f4069851f13e8ba17467606f2b5e,e77ef4aef24cbfabf9df55df0064487f3f799fd64141b2a1f43ba51fb13e61b7&packed=1",
+      "at": 1796203271375
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=8da95265245b7567455cc9833d3247d34e5abe8db2dc4ab68594286cae494145,e5a54187f658caca5a47d4285b258d16011e8da033093ff6902dbdaaf2561937,adf6f10f2ed6f5903711c0814e3d9c0ae3baa8ad9d8f74ef3ee9fe5562d9cfb8,c541deb14b76981357b95ba7a55adfb677b5e0bf377d5b21440e213b0073b922&packed=1",
+      "at": 1796203271378
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=0ab174b7523bd9ea1dd3dc0700d73df223612aa183a8689609018a3493163b2f,acdbcd0f00daed4c2d27ca3bc56d466cda78fbbe715872f52d969ccbc1723dc0,7477bf80bbb782ed83acda19c12d25ed79e7b874fb74eeab7284ff4340f8699b&packed=1",
+      "at": 1796203277460
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=0d8f098c4ca2fd54a4be502874f6ebb2a7c8b53654380475a10146c4f19619bd,3eb6e57c270a337dd7f105d96c05a14a2122bc16da45b63568b94f5ab1108ada,eafdbb7d2ead1517a0511e01853ce967657faa43fa8312fff0856cd7955f6060,2f975efad73b999f91533d15172193b49b366f086f056d287b06afb88c559ba2&packed=1",
+      "at": 1796203280543
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=21a01238ce63a72731287e14cc4dfb19507356aff068048c634bfdbb35413dda,c223ec70dd3ab281ba46afd1d50b47d04d075191c070f8d0e727bd52ac754cd2,699d55c205839a6e5b9c53237d9094b50b59d9612ad67e7d7cfc52cdbb082705,e4df96cd59056d9c7455a5a62b2e5f3d5f2688b931bbfa3fe4b955858a61579c,46c1789e9649a1f972c80eda32f9835af710c51769c93c77066184e6af5cc9c2&packed=1",
+      "at": 1796203281367
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=8da95265245b7567455cc9833d3247d34e5abe8db2dc4ab68594286cae494145,e5a54187f658caca5a47d4285b258d16011e8da033093ff6902dbdaaf2561937,adf6f10f2ed6f5903711c0814e3d9c0ae3baa8ad9d8f74ef3ee9fe5562d9cfb8,c541deb14b76981357b95ba7a55adfb677b5e0bf377d5b21440e213b0073b922&packed=1",
+      "at": 1796203285086
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=0ab174b7523bd9ea1dd3dc0700d73df223612aa183a8689609018a3493163b2f,acdbcd0f00daed4c2d27ca3bc56d466cda78fbbe715872f52d969ccbc1723dc0,7477bf80bbb782ed83acda19c12d25ed79e7b874fb74eeab7284ff4340f8699b&packed=1",
+      "at": 1796203285086
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=0d8f098c4ca2fd54a4be502874f6ebb2a7c8b53654380475a10146c4f19619bd,3eb6e57c270a337dd7f105d96c05a14a2122bc16da45b63568b94f5ab1108ada,eafdbb7d2ead1517a0511e01853ce967657faa43fa8312fff0856cd7955f6060,2f975efad73b999f91533d15172193b49b366f086f056d287b06afb88c559ba2&packed=1",
+      "at": 1796203285086
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=21a01238ce63a72731287e14cc4dfb19507356aff068048c634bfdbb35413dda,c223ec70dd3ab281ba46afd1d50b47d04d075191c070f8d0e727bd52ac754cd2,699d55c205839a6e5b9c53237d9094b50b59d9612ad67e7d7cfc52cdbb082705,e4df96cd59056d9c7455a5a62b2e5f3d5f2688b931bbfa3fe4b955858a61579c,46c1789e9649a1f972c80eda32f9835af710c51769c93c77066184e6af5cc9c2&packed=1",
+      "at": 1796203295087
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=8da95265245b7567455cc9833d3247d34e5abe8db2dc4ab68594286cae494145,e5a54187f658caca5a47d4285b258d16011e8da033093ff6902dbdaaf2561937,adf6f10f2ed6f5903711c0814e3d9c0ae3baa8ad9d8f74ef3ee9fe5562d9cfb8,c541deb14b76981357b95ba7a55adfb677b5e0bf377d5b21440e213b0073b922&packed=1",
+      "at": 1796203303345
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=0ab174b7523bd9ea1dd3dc0700d73df223612aa183a8689609018a3493163b2f,acdbcd0f00daed4c2d27ca3bc56d466cda78fbbe715872f52d969ccbc1723dc0,7477bf80bbb782ed83acda19c12d25ed79e7b874fb74eeab7284ff4340f8699b&packed=1",
+      "at": 1796203303345
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=0d8f098c4ca2fd54a4be502874f6ebb2a7c8b53654380475a10146c4f19619bd,3eb6e57c270a337dd7f105d96c05a14a2122bc16da45b63568b94f5ab1108ada,eafdbb7d2ead1517a0511e01853ce967657faa43fa8312fff0856cd7955f6060,2f975efad73b999f91533d15172193b49b366f086f056d287b06afb88c559ba2&packed=1",
+      "at": 1796203303345
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=21a01238ce63a72731287e14cc4dfb19507356aff068048c634bfdbb35413dda,c223ec70dd3ab281ba46afd1d50b47d04d075191c070f8d0e727bd52ac754cd2,699d55c205839a6e5b9c53237d9094b50b59d9612ad67e7d7cfc52cdbb082705,e4df96cd59056d9c7455a5a62b2e5f3d5f2688b931bbfa3fe4b955858a61579c,46c1789e9649a1f972c80eda32f9835af710c51769c93c77066184e6af5cc9c2&packed=1",
+      "at": 1796203310235
+    }
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/manifest?from=1795564800000&to=1796198400000&priceFrom=51200&priceTo=64000&resolution=900000&priceWidth=25",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 451,
+        "responseBodySize": 1977,
+        "responseHeadersSize": 483
+      },
+      "timing": {
+        "startTime": 1796203271080.2988,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 2.213,
+        "responseStart": 270.598,
+        "responseEnd": 272.995
+      },
+      "server": "heatmap-manifest;dur=6.69, proxyqueue;dur=0.49, proxyheader;dur=266.25"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=896b1cde28ee51c2485bb3087829a5e803887c2347a9a8715d64d8795e2abfe4,3a1470ff1debf551eb83ce44250aa374da6e413a5d3c81e2c4b11f1daf54701d,dab69c9b06d5952355dec21e1a261bebae358ece45d44cd49e653d9b5f53c9ec&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 448,
+        "responseBodySize": 1995642,
+        "responseHeadersSize": 495
+      },
+      "timing": {
+        "startTime": 1796203271361.6018,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 1.595,
+        "responseStart": 384.199,
+        "responseEnd": 5841.718
+      },
+      "server": "heatmap-batch;dur=28.03, proxyqueue;dur=0.81, proxyheader;dur=378.13"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=f0287c4c99476586900832d95c46b1bc5a42344e0f9ec2cced927446f22661dd,e466a30e202f968add2b7b89425e4af608e7f4069851f13e8ba17467606f2b5e,e77ef4aef24cbfabf9df55df0064487f3f799fd64141b2a1f43ba51fb13e61b7&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 448,
+        "responseBodySize": 1831169,
+        "responseHeadersSize": 496
+      },
+      "timing": {
+        "startTime": 1796203271362.5068,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 2.268,
+        "responseStart": 5866.38,
+        "responseEnd": 8984.394
+      },
+      "server": "heatmap-batch;dur=7.10, proxyqueue;dur=1.77, proxyheader;dur=5856.89"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=8da95265245b7567455cc9833d3247d34e5abe8db2dc4ab68594286cae494145,e5a54187f658caca5a47d4285b258d16011e8da033093ff6902dbdaaf2561937,adf6f10f2ed6f5903711c0814e3d9c0ae3baa8ad9d8f74ef3ee9fe5562d9cfb8,c541deb14b76981357b95ba7a55adfb677b5e0bf377d5b21440e213b0073b922&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 448,
+        "responseBodySize": 2199339,
+        "responseHeadersSize": 496
+      },
+      "timing": {
+        "startTime": 1796203271364.085,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 1.199,
+        "responseStart": 9035.724,
+        "responseEnd": 10002.765
+      },
+      "server": "heatmap-batch;dur=7.44, proxyqueue;dur=1.75, proxyheader;dur=9025.32"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=8da95265245b7567455cc9833d3247d34e5abe8db2dc4ab68594286cae494145,e5a54187f658caca5a47d4285b258d16011e8da033093ff6902dbdaaf2561937,adf6f10f2ed6f5903711c0814e3d9c0ae3baa8ad9d8f74ef3ee9fe5562d9cfb8,c541deb14b76981357b95ba7a55adfb677b5e0bf377d5b21440e213b0073b922&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 554,
+        "responseBodySize": 2199339,
+        "responseHeadersSize": 496
+      },
+      "timing": {
+        "startTime": 1796203285079.3381,
+        "domainLookupStart": 0.262,
+        "domainLookupEnd": 0.274,
+        "connectStart": 0.274,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.418,
+        "requestStart": 0.661,
+        "responseStart": 5243.576,
+        "responseEnd": 10004.929
+      },
+      "server": "heatmap-batch;dur=0.21, proxyqueue;dur=0.67, proxyheader;dur=5240.01"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/profile",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 450,
+        "responseBodySize": 252203,
+        "responseHeadersSize": 458
+      },
+      "timing": {
+        "startTime": 1796203297083.977,
+        "domainLookupStart": 0.336,
+        "domainLookupEnd": 0.528,
+        "connectStart": 0.528,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.047,
+        "requestStart": 1.258,
+        "responseStart": 3980.973,
+        "responseEnd": 4182.242
+      },
+      "server": "proxyqueue;dur=1.39, proxyheader;dur=3976.84"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/profile",
+      "status": 304,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 533,
+        "responseBodySize": 0,
+        "responseHeadersSize": 377
+      },
+      "timing": {
+        "startTime": 1796203303321.517,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 1.307,
+        "responseStart": 256.466,
+        "responseEnd": 259.635
+      },
+      "server": "proxyqueue;dur=0.68, proxyheader;dur=251.07"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=0ab174b7523bd9ea1dd3dc0700d73df223612aa183a8689609018a3493163b2f,acdbcd0f00daed4c2d27ca3bc56d466cda78fbbe715872f52d969ccbc1723dc0,7477bf80bbb782ed83acda19c12d25ed79e7b874fb74eeab7284ff4340f8699b&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 448,
+        "responseBodySize": 1912013,
+        "responseHeadersSize": 496
+      },
+      "timing": {
+        "startTime": 1796203303331.1072,
+        "domainLookupStart": 0.25,
+        "domainLookupEnd": 0.411,
+        "connectStart": 0.411,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.333,
+        "requestStart": 2.637,
+        "responseStart": 3105.421,
+        "responseEnd": 6666.271
+      },
+      "server": "heatmap-batch;dur=0.27, proxyqueue;dur=2.05, proxyheader;dur=3099.38"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=8da95265245b7567455cc9833d3247d34e5abe8db2dc4ab68594286cae494145,e5a54187f658caca5a47d4285b258d16011e8da033093ff6902dbdaaf2561937,adf6f10f2ed6f5903711c0814e3d9c0ae3baa8ad9d8f74ef3ee9fe5562d9cfb8,c541deb14b76981357b95ba7a55adfb677b5e0bf377d5b21440e213b0073b922&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 556,
+        "responseBodySize": 2199339,
+        "responseHeadersSize": 498
+      },
+      "timing": {
+        "startTime": 1796203303330.6711,
+        "domainLookupStart": 2.561,
+        "domainLookupEnd": 2.573,
+        "connectStart": 2.573,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.901,
+        "requestStart": 7.506,
+        "responseStart": 752.513,
+        "responseEnd": 9025.234
+      },
+      "server": "heatmap-batch;dur=0.28, proxyqueue;dur=238.12, proxyheader;dur=503.89"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=0d8f098c4ca2fd54a4be502874f6ebb2a7c8b53654380475a10146c4f19619bd,3eb6e57c270a337dd7f105d96c05a14a2122bc16da45b63568b94f5ab1108ada,eafdbb7d2ead1517a0511e01853ce967657faa43fa8312fff0856cd7955f6060,2f975efad73b999f91533d15172193b49b366f086f056d287b06afb88c559ba2&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 448,
+        "responseBodySize": 2196454,
+        "responseHeadersSize": 496
+      },
+      "timing": {
+        "startTime": 1796203303332.308,
+        "domainLookupStart": 0.258,
+        "domainLookupEnd": 0.291,
+        "connectStart": 0.291,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.124,
+        "requestStart": 4.396,
+        "responseStart": 6780.818,
+        "responseEnd": 9112.127
+      },
+      "server": "heatmap-batch;dur=0.22, proxyqueue;dur=1.19, proxyheader;dur=6772.59"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/batch?tiles=21a01238ce63a72731287e14cc4dfb19507356aff068048c634bfdbb35413dda,c223ec70dd3ab281ba46afd1d50b47d04d075191c070f8d0e727bd52ac754cd2,699d55c205839a6e5b9c53237d9094b50b59d9612ad67e7d7cfc52cdbb082705,e4df96cd59056d9c7455a5a62b2e5f3d5f2688b931bbfa3fe4b955858a61579c,46c1789e9649a1f972c80eda32f9835af710c51769c93c77066184e6af5cc9c2&packed=1",
+      "status": 200,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 448,
+        "responseBodySize": 2279283,
+        "responseHeadersSize": 496
+      },
+      "timing": {
+        "startTime": 1796203310228.746,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.598,
+        "responseStart": 2254.314,
+        "responseEnd": 5126.017
+      },
+      "server": "heatmap-batch;dur=5.46, proxyqueue;dur=2.81, proxyheader;dur=2248.70"
+    },
+    {
+      "url": "http://127.0.0.1:4196/market-data/v2/liquidation-map/oi/profile",
+      "status": 304,
+      "sizes": {
+        "requestBodySize": 0,
+        "requestHeadersSize": 533,
+        "responseBodySize": 0,
+        "responseHeadersSize": 377
+      },
+      "timing": {
+        "startTime": 1796203317593.1792,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.442,
+        "responseStart": 483.37,
+        "responseEnd": 488.096
+      },
+      "server": "proxyqueue;dur=0.51, proxyheader;dur=480.26"
+    }
+  ]
+}

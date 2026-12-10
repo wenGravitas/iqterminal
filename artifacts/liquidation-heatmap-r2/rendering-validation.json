@@ -1,0 +1,17 @@
+{
+  "scope": "R2 bounded rendering and native history overview",
+  "unitTests": {
+    "passed": 135,
+    "files": 20,
+    "logTail": "\n RUN  v5.0.3 /home/daz/workarea/iqterminal\n\n\n Test Files  20 passed (20)\n      Tests  135 passed (135)\n   Start at  12:42:03\n   Duration  13.43s (tests 76%, transform 14%, import 8%, worker 1%)\n\n    Isolate  20 workers spawned \u00b7 ~153ms startup each (spawn + environment, per file)\n             at least ~2.91s faster with isolate: false \u2014 reuses workers across files instead of one per file\n\n"
+  },
+  "typecheck": "passed",
+  "productionBuild": "passed; /tmp/iq-r2-cropped-raster-build.log",
+  "legacyBrowser": {
+    "passed": 0,
+    "failed": 6,
+    "cause": "Suite expects saved historical view on initial startup; latestOnStartupLayout removes it. First failure reproduced with previous minBarSpacing3 injected in same production bundle.",
+    "releaseGate": "not counted as passing; suite contract requires separate update"
+  },
+  "realBrowser": "Native24h and7d coverage/cache checks pass; speed gates fail as recorded in native-performance-summary.json"
+}

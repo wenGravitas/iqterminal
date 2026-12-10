@@ -2,8 +2,19 @@ import { exposurePaletteName, type ExposurePalette } from './palettes';
 export const LIQUIDATION_MAP_ID = 'native.liquidation-map';
 export const MAP_VENUES = ['hyperliquid', 'lighter', 'binance', 'bybit', 'coinbase'] as const;
 export type MapVenue = typeof MAP_VENUES[number];
+/** R2 leverage layers are disjoint allocations, unlike conservative scenarios. */
+export function isOiInventory(value:{modelVersion:string}) {return /^estimated-oi-v1:[a-f0-9]{64}$/.test(value.modelVersion);}
 export interface MapSettings {
     palette: ExposurePalette;
+    model: 'conservative' | 'estimated-oi' | 'observed';
+    heatmap:boolean;
+    projected:boolean;
+    projectionBars:number;
+    cumulative:boolean;
+    poc:boolean;
+    hover:boolean;
+    leverageStrip:boolean;
+    stackedProfile:boolean;
     venues: MapVenue[];
     longs: boolean;
     shorts: boolean;
@@ -24,7 +35,7 @@ export interface MapSettings {
     labels: boolean;
 }
 const n = (v: unknown, f: number, min: number, max: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : f;
-export function mapSettings(value: unknown): MapSettings { const r = value && typeof value === 'object' ? value as Partial<MapSettings> : {}; return { palette: exposurePaletteName(r.palette), venues: MAP_VENUES.filter(v => (Array.isArray(r.venues) ? r.venues : ['hyperliquid', 'lighter', 'binance', 'bybit']).includes(v)), longs: r.longs !== false, shorts: r.shorts !== false, observed: r.observed !== false, estimated: r.estimated !== false, leverage: [3, 5, 10, 25, 50, 100].filter(l => (Array.isArray(r.leverage) ? r.leverage : [3, 5, 10, 25, 50, 100]).includes(l)), includeUnknownLeverage: r.includeUnknownLeverage !== false, priceWidth: n(r.priceWidth, 100, 1, 10000), resolution: Math.round(n(r.resolution, 60000, 10000, 3600000)), lookback: n(r.lookback, 4 * 3600000, 60000, 7 * 86400000), minimum: n(r.minimum, .01, 0, 1e9), opacity: n(r.opacity, .6, .05, 1), intensity: n(r.intensity, 1, .1, 10), fixedMaximum: n(r.fixedMaximum, 0, 0, 1e12), profile: r.profile !== false, profileCrosshair: r.profileCrosshair === true, units: r.units === 'native-quote' ? 'native-quote' : 'BTC', labels: r.labels === true }; }
+export function mapSettings(value: unknown): MapSettings { const r = value && typeof value === 'object' ? value as Partial<MapSettings> : {}; const defaultLeverage=r.model==='estimated-oi'?[5,10,25,50,75,100]:[3,5,10,25,50,100]; return { palette: exposurePaletteName(r.palette), heatmap:r.heatmap!==false,projected:r.projected??r.model==='estimated-oi',projectionBars:Math.round(n(r.projectionBars,6,1,100)),cumulative:r.cumulative??r.model==='estimated-oi',poc:r.poc??r.model==='estimated-oi',hover:r.hover!==false,leverageStrip:r.leverageStrip??r.model==='estimated-oi',stackedProfile:r.stackedProfile??r.model==='estimated-oi',model:r.model==='estimated-oi'||r.model==='observed'?r.model:'conservative', venues: MAP_VENUES.filter(v => (Array.isArray(r.venues) ? r.venues : ['hyperliquid', 'lighter', 'binance', 'bybit']).includes(v)), longs: r.longs !== false, shorts: r.shorts !== false, observed: r.observed !== false, estimated: r.estimated !== false, leverage: r.model==='estimated-oi' ? [5, 10, 25, 50, 75, 100] : [3, 5, 10, 25, 50, 75, 100].filter(l => (Array.isArray(r.leverage) ? r.leverage : defaultLeverage).includes(l)), includeUnknownLeverage: r.includeUnknownLeverage !== false, priceWidth: n(r.priceWidth, 100, 1, 10000), resolution: Math.round(n(r.resolution, 60000, 10000, 3600000)), lookback: n(r.lookback, 4 * 3600000, 60000, 7 * 86400000), minimum: n(r.minimum, .01, 0, 1e9), opacity: n(r.opacity, .6, .05, 1), intensity: n(r.intensity, 1, .1, 10), fixedMaximum: n(r.fixedMaximum, 0, 0, 1e12), profile: r.profile !== false, profileCrosshair: r.profileCrosshair === true, units: r.units === 'native-quote' ? 'native-quote' : 'BTC', labels: r.labels === true }; }
 export interface MapCell {
     exposureId?:string;
     freshUntil?:number;
@@ -117,6 +128,7 @@ export type MapCommand = {
     from: number;
     to: number;
     settings: MapSettings;
+    instrument?: string;
     viewport?: Omit<import('./tile-client').HeatmapViewport,'from'|'to'>;
 } | {
     type: 'liquidation-map-unsubscribe' | 'liquidation-map-ack';

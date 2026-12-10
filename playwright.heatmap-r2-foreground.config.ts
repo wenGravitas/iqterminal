@@ -1,0 +1,3 @@
+import{defineConfig}from'@playwright/test';
+import{foregroundClass}from'./scripts/heatmap-foreground';
+export default defineConfig({globalSetup:'./scripts/heatmap-foreground.ts',testDir:'tests/browser',testMatch:/heatmap-r2-acceptance\.spec\.ts/,workers:1,timeout:360000,outputDir:'test-results/heatmap-foreground',use:{baseURL:process.env.IQ_HEATMAP_BASE_URL??'http://127.0.0.1:4196',viewport:{width:1900,height:950},headless:false,launchOptions:{executablePath:'/usr/bin/chromium',chromiumSandbox:true,args:['--ozone-platform=x11','--class='+foregroundClass,'--name='+foregroundClass,'--window-size=1920,1058']}},reporter:'list'});

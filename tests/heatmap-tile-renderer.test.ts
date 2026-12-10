@@ -24,7 +24,21 @@ test.each([7501,50001])('overview rasters reuse bounded work at %i runs per tile
   tiles[1].hash='corrected';renderer.draw(ctx,rc,data,settings,'USD');expect(renderer.metrics.projections).toBe(3);expect(surfaces[1].width).toBe(1);
   zoom=3;pan=50;rc.timeScale.barSpacing=100/128*zoom;renderer.draw(ctx,rc,data,settings,'USD');expect(renderer.metrics.projections).toBe(5);
   renderer.draw(ctx,rc,data,{...settings,longs:false},'USD');expect(renderer.metrics.projections).toBe(7);expect(renderer.metrics.cells).toBe(0);
-  const allocated=surfaces.length;rc.plotHeight=5000;renderer.draw(ctx,rc,data,settings,'USD');expect(surfaces).toHaveLength(allocated);expect(surfaces.every(s=>s.width===1&&s.height===1)).toBe(true);
+  const allocated=surfaces.length;rc.plotHeight=5000;rc.priceScale.priceToY=(p:number)=>(110-p)*250;renderer.draw(ctx,rc,data,settings,'USD');expect(surfaces).toHaveLength(allocated);expect(surfaces.every(s=>s.width===1&&s.height===1)).toBe(true);
   renderer.clear();expect(surfaces.every(s=>s.width===1&&s.height===1)).toBe(true);
+ }finally{vi.unstubAllGlobals();}
+});
+
+
+test('adjacent price tiles share the bounded raster budget without allocating empty price areas',()=>{
+ const context=()=>({save:vi.fn(),restore:vi.fn(),beginPath:vi.fn(),rect:vi.fn(),clip:vi.fn(),translate:vi.fn(),fill:vi.fn(),fillText:vi.fn(),drawImage:vi.fn()});
+ const surfaces:any[]=[];vi.stubGlobal('Path2D',class{rect(){}});vi.stubGlobal('OffscreenCanvas',class{constructor(public width:number,public height:number){surfaces.push(this);}getContext(){return context();}});
+ try{
+  const span=3840000,rc={dpr:1,plotWidth:2000,plotHeight:1000,timeScale:{visibleRange:()=>({from:0,to:64}),barSpacing:2000/64,indexToX:(i:number)=>i*2000/64},dataLayer:{length:65,indexToTimeFloat:(i:number)=>i*60,timeToIndexFloat:(t:number)=>t/60},priceScale:{priceRange:()=>({min:200,max:300}),priceToY:(p:number)=>(300-p)*10}} as any;
+  const tiles=[0,1].map(part=>{const values=new Float64Array(50001*6);for(let i=0;i<50001;i++)values.set([i,i+1,part?260:250,0,1,100],i*6);return{hash:'price-'+part,tile:{header:{from:0,to:span,priceTile:part,priceWidth:1,layers:[{venue:'hyperliquid',kind:'observed',side:'long',leverage:null,quote:'USD',quoteVerified:true,scenario:'reported'}]},values}};});
+  const renderer=new HeatmapTileRenderer(),ctx=context() as any;
+  renderer.draw(ctx,rc,{tiles,manifest:{scenarioCatalog:[]}} as any,mapSettings({includeUnknownLeverage:true}),'USD');
+  expect(surfaces.map(s=>[s.width,s.height])).toEqual([[2000,560],[2000,440]]);
+  expect(ctx.drawImage.mock.calls.map((c:any[])=>c[2])).toEqual([440,0]);expect(renderer.diagnostics().rasterBytes).toBe(8000000);expect(renderer.metrics.rasterBuilds).toBe(2);renderer.clear();
  }finally{vi.unstubAllGlobals();}
 });

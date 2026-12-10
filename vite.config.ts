@@ -6,6 +6,8 @@ import { Agent } from 'node:http';
 import { defineConfig, loadEnv, type UserConfig,type ProxyOptions } from 'vite';
 export default defineConfig(({ mode }) => {
   const staging = mode === 'staging' || process.env.VITE_DATA_MODE === 'staging' || loadEnv(mode, process.cwd()).VITE_DATA_MODE === 'staging';
+  const heatmapTarget=process.env.VITE_LIQUIDATION_HEATMAP_API_URL;
+  if(heatmapTarget){const target=new URL(heatmapTarget);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname)||target.username||target.password||target.search||target.hash||target.pathname!=='/')throw Error('Heatmap development target must be an unauthenticated loopback HTTP origin');}
   const liquidationTarget=process.env.VITE_LIQUIDATION_API_URL;
   if(liquidationTarget){const target=new URL(liquidationTarget);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname))throw Error('Liquidation development target must be loopback HTTP');}
   const tradeSizeTarget=process.env.VITE_TSIZE_API_URL;
@@ -37,7 +39,7 @@ export default defineConfig(({ mode }) => {
     alerts:alertsTarget??'http://127.0.0.1:18920',
     publicMarkets:process.env.VITE_PUBLIC_MARKETS_API_URL??historyTarget??'http://127.0.0.1:18780',
     liquidationMap:'http://127.0.0.1:18894',
-    liquidationHeatmap:'http://127.0.0.1:18895',
+    liquidationHeatmap:heatmapTarget??'http://127.0.0.1:18895',
     current:currentTarget,
     history:historyTarget??'http://127.0.0.1:18780',
     candleAggregation:historyTarget??'http://127.0.0.1:18780',

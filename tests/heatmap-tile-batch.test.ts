@@ -16,7 +16,7 @@ test('corrupt batch is not admitted; bounded retry uses a fresh attempt',async()
 });
 test('body deadline cancels underlying batch stream and releases scheduler admission',async()=>{
  const item=await fixture(0),cancel=vi.fn(),scheduler=new HistoryScheduler(1),fetcher=vi.fn(async()=>new Response(new ReadableStream({cancel}),{headers:{'Content-Type':'application/vnd.iq.heatmap-batch-v1'}})),cache=new HeatmapTileCache(scheduler,fetcher as typeof fetch);vi.useFakeTimers();
- try{const pending=cache.prime([item.ref],'fixture',new AbortController().signal).catch(e=>e.name);await vi.advanceTimersByTimeAsync(10001);expect(await pending).toBe('TimeoutError');expect(cancel).toHaveBeenCalledOnce();await vi.advanceTimersByTimeAsync(0);expect(scheduler.diagnostics().active).toBe(0);expect(vi.getTimerCount()).toBe(0);}finally{cache.close();vi.useRealTimers();}
+ try{const pending=cache.prime([item.ref],'fixture',new AbortController().signal).catch(e=>e.name);await vi.advanceTimersByTimeAsync(30001);expect(await pending).toBe('TimeoutError');expect(cancel).toHaveBeenCalledOnce();await vi.advanceTimersByTimeAsync(0);expect(scheduler.diagnostics().active).toBe(0);expect(vi.getTimerCount()).toBe(0);}finally{cache.close();vi.useRealTimers();}
 });
 test('final disposal cancels stalled headers; transport rejects duplicate and mismatched members',async()=>{
  const item=await fixture(0);let shared:AbortSignal|undefined;const fetcher=vi.fn((_u:any,o:any)=>new Promise<Response>((_r,reject)=>{shared=o.signal;o.signal.addEventListener('abort',()=>reject(o.signal.reason),{once:true});})),cache=new HeatmapTileCache(new HistoryScheduler(1),fetcher as typeof fetch);
@@ -30,4 +30,12 @@ test('opt-in packed batch restores canonical bytes before hash admission',async(
  const fetcher=vi.fn(async(_url:any,_options:any)=>bundle([item],false,true)),cache=new HeatmapTileCache(new HistoryScheduler(1),fetcher as typeof fetch),signal=new AbortController().signal;
  await cache.prime([item.ref],'fixture',signal,true);expect(fetcher.mock.calls[0][0]).toContain('&packed=1');
  expect((await cache.read(item.ref,'fixture',signal)).buffer).toEqual(plain.get(item.ref.hash));cache.close();
+});
+
+
+test('a slow bounded batch completes once instead of timing out and retransferring its members',async()=>{
+ const item=await fixture(0);vi.useFakeTimers();
+ const fetcher=vi.fn((_url:any,o:any)=>new Promise<Response>((resolve,reject)=>{const timer=setTimeout(()=>resolve(bundle([item])),13000);o.signal.addEventListener('abort',()=>{clearTimeout(timer);reject(o.signal.reason);},{once:true});}));
+ const cache=new HeatmapTileCache(new HistoryScheduler(1),fetcher as typeof fetch);
+ try{const pending=cache.prime([item.ref],'fixture',new AbortController().signal);await vi.advanceTimersByTimeAsync(13000);await pending;expect(fetcher).toHaveBeenCalledOnce();expect(cache.diagnostics().entries).toBe(1);expect(cache.diagnostics().scheduler.active).toBe(0);}finally{cache.close();vi.useRealTimers();}
 });

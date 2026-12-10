@@ -1,0 +1,167 @@
+{
+  "kind": "genuine public Binance REST follower; headless Pi; not foreground performance",
+  "before": {
+    "at": 1796199660000,
+    "availableAt": 1796199687927,
+    "revision": 42270,
+    "quality": [
+      "estimated-not-observed",
+      "historically-warmed-estimate",
+      "live-observation",
+      "minute-mark-order-unknown",
+      "oi-update-delayed"
+    ],
+    "rows": 11490,
+    "quantity": 43655.03483968614,
+    "leverage": [
+      5,
+      10,
+      25,
+      50,
+      75,
+      100
+    ],
+    "settings": {
+      "heatmap": true,
+      "projected": true,
+      "projectionBars": 6,
+      "cumulative": true,
+      "poc": true,
+      "hover": true,
+      "leverageStrip": true,
+      "stackedProfile": true,
+      "model": "estimated-oi",
+      "venues": [
+        "binance"
+      ],
+      "longs": true,
+      "shorts": true,
+      "observed": false,
+      "estimated": true,
+      "leverage": [
+        5,
+        10,
+        25,
+        50,
+        75,
+        100
+      ],
+      "includeUnknownLeverage": false,
+      "priceWidth": 25,
+      "resolution": 60000,
+      "lookback": 14400000,
+      "minimum": 0.01,
+      "opacity": 0.6,
+      "intensity": 1,
+      "fixedMaximum": 0,
+      "profile": true,
+      "profileCrosshair": false,
+      "units": "BTC",
+      "labels": false
+    },
+    "diagnostics": {
+      "draws": 18,
+      "lastMs": 51.29999999701977,
+      "maxMs": 51.29999999701977,
+      "cells": 417,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1447.199999988079,
+        "requests": 1,
+        "bytes": 161600,
+        "decodeMs": 15.699999988079071
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796129142857,
+        "to": 1796199769151,
+        "through": 1796199687927,
+        "tiles": 2,
+        "generation": 90
+      }
+    },
+    "historyDataset": "binance-btcusdt-oi-204587d3fa10ac8f51fa195f"
+  },
+  "after": {
+    "at": 1796199720000,
+    "availableAt": 1796199731981,
+    "revision": 42271,
+    "quality": [
+      "estimated-not-observed",
+      "historically-warmed-estimate",
+      "live-observation",
+      "minute-mark-order-unknown",
+      "oi-update-delayed"
+    ],
+    "rows": 11490,
+    "quantity": 43655.03483968614,
+    "leverage": [
+      5,
+      10,
+      25,
+      50,
+      75,
+      100
+    ],
+    "settings": {
+      "heatmap": true,
+      "projected": true,
+      "projectionBars": 6,
+      "cumulative": true,
+      "poc": true,
+      "hover": true,
+      "leverageStrip": true,
+      "stackedProfile": true,
+      "model": "estimated-oi",
+      "venues": [
+        "binance"
+      ],
+      "longs": true,
+      "shorts": true,
+      "observed": false,
+      "estimated": true,
+      "leverage": [
+        5,
+        10,
+        25,
+        50,
+        75,
+        100
+      ],
+      "includeUnknownLeverage": false,
+      "priceWidth": 25,
+      "resolution": 60000,
+      "lookback": 14400000,
+      "minimum": 0.01,
+      "opacity": 0.6,
+      "intensity": 1,
+      "fixedMaximum": 0,
+      "profile": true,
+      "profileCrosshair": false,
+      "units": "BTC",
+      "labels": false
+    },
+    "diagnostics": {
+      "draws": 163,
+      "lastMs": 29.400000005960464,
+      "maxMs": 51.29999999701977,
+      "cells": 417,
+      "columns": 0,
+      "acquisition": {
+        "elapsedMs": 1447.199999988079,
+        "requests": 1,
+        "bytes": 161600,
+        "decodeMs": 15.699999988079071
+      },
+      "prepared": {
+        "complete": true,
+        "from": 1796129142857,
+        "to": 1796199795204,
+        "through": 1796199731981,
+        "tiles": 3,
+        "generation": 91
+      }
+    },
+    "historyDataset": "binance-btcusdt-oi-204587d3fa10ac8f51fa195f"
+  }
+}
