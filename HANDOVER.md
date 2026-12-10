@@ -21,11 +21,12 @@ The companion backend design and evidence are in
 
 ## Checkout state at handover
 
-- Raspberry Pi frontend `/home/daz/workarea/iqterminal`: on
-  `feature/candle-aggregation-r1-complete`, clean and tracking
-  `origin/feature/candle-aggregation-r1-complete`. The branch tip includes the
-  Open Interest and Multi-Venue CVD TRev increments and their refreshed
-  receipts. Shared `dev` remains at `7ba1cdf`.
+- Raspberry Pi frontend `/home/daz/workarea/iqterminal`: `dev` is at
+  `8b75c2e4` and tracking `origin/dev`; it contains the R1 TRev increments plus
+  the chart settings UX R6 and liquidation heatmap R2 integrations. The
+  `feature/candle-aggregation-r1-complete` branch remains at `aec91a41`.
+  `luna-dev` was deliberately not merged (isolated Luna runner / UTC Key Levels
+  experiment) pending a separate decision.
 - Staging frontend `/home/daz/workarea/iqterminal` (staging host): pulled to the
   same feature branch. Attach the pre-created tmux session `iqterminal-dev`,
   then run `~/.opencode/bin/opencode`.
@@ -44,6 +45,32 @@ The companion backend design and evidence are in
   the deploy/state root, not the Pi's adjacent backend checkout. It does not
   currently contain `ops/sync-aggregation-contract.mjs`; fetch the matching
   backend branch before treating it as the contract source.
+
+## Dev integration and local staging build — 2026-12-10
+
+- `dev` fast-forwarded to the R1 branch, then integrated
+  `feature/chart-settings-ux-r6` and `feature/liquidation-heatmap-r2` through a
+  temporary integration branch. The R6 merge keeps the shared semantic settings
+  controls while retaining the event-chart visibility fields and drawing
+  coordinate hints. The R2 merge keeps the shared settings dialog (the legacy
+  map controls stay deleted) and adds the OI model, router, projected/stacked
+  profile and palette-aware rendering.
+- The merged `dev` tip is `8b75c2e4`. `luna-dev` is not merged.
+- Local staging diagnostics build:
+  `VITE_LIQUIDATION_HEATMAP_TILES=1 pnpm build:staging:diagnostics`, served by
+  Vite preview on `http://127.0.0.1:4185/`. This host's current candle/stream
+  service is on 18784, not the proxy default 18781 (which is the watch server),
+  so the preview is started with
+  `VITE_CURRENT_API_URL=http://127.0.0.1:18784` and
+  `VITE_WATCH_API_URL=http://127.0.0.1:18781`.
+- Live smoke on 2026-12-10: 1,000 native candles, `state: live`, no page errors
+  (one favicon 404). This is a local staging build check, not venue or
+  performance acceptance.
+- Known baseline after integration: the two full-suite failures (`indicators`
+  Footprint Totals reload, `recorded-minute-history` HTTP cancellation); three
+  liquidation-map legacy fixture status/history cases fail identically on the
+  R2 source branch; `drawing-tools` object-tree and the unified-settings
+  order-wall viewport case fail on pre-merge `dev` too.
 
 ## Staging environment after the 2026-12-09 migration
 
