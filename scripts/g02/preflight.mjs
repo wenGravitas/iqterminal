@@ -19,6 +19,7 @@ export function preflight(manifest,snapshot){
  if(snapshot.trace?.contracts?.trace!==pins.traceContract||snapshot.trace?.contracts?.aggregation!==pins.aggregationContract)errors.push('Observed shared-contract pins are missing or differ');
  if(['resident-warm','reopened-client'].includes(manifest.cacheClass))errors.push('Server inventory cannot prove client cache class; separate client evidence is required');
  if(inventory?.sourceEpoch!==pins.sourceEpoch)return {eligible:false,classification:'corrected-generation',errors:[...errors,'Source epoch changed']};
+ let preparedOrigin;
  const source=inventory.liveSource,product=inventory.products?.find(p=>p.productId===target.productId);
  const retainedFrom=positiveInteger(source?.retentionStart)&&positiveInteger(source?.coverageStart)?Math.max(source.retentionStart,source.coverageStart):null;
  const expired=retainedFrom!==null&&target.from<retainedFrom;
@@ -39,15 +40,17 @@ export function preflight(manifest,snapshot){
  if(product){
   let productKey;try{productKey=aggregationKey(product.spec);}catch{errors.push('Invalid product aggregation specification');}
   if(!productKey||productKey!==targetKey||product.geometry?.tickSize!==target.geometry?.tickSize||product.geometry?.rowPrice!==target.geometry?.rowPrice)errors.push('Product spec/geometry mismatch');
-  if(!positiveInteger(product.requested?.from)||!positiveInteger(product.requested?.to)||product.requested.from>target.from||product.requested.to<target.to)errors.push('Range exceeds product descriptor');
-  if(!product.canonical?.complete&&!product.rangeCatalogue?.origins?.length)errors.push('Product has no prepared serving range');
+  if(!positiveInteger(product.requested?.from)||!positiveInteger(product.requested?.to))errors.push('Product descriptor range unavailable');
+  const canonicalPrepared=product.canonical?.complete===true&&product.requested?.from<=target.from&&product.requested?.to>=target.to&&positiveInteger(product.sourceCut)&&product.sourceCut>=pins.sourceCut;
+  preparedOrigin=product.rangeCatalogue?.origins?.find(o=>positiveInteger(o.from)&&positiveInteger(o.observedThrough)&&o.from<=target.from&&o.observedThrough>=target.to&&(!target.originId||target.originId===o.id)&&positiveInteger(Number(o.throughExecution?.split(':').at(-1)))&&Number(o.throughExecution.split(':').at(-1))>=pins.sourceCut);
+  if(!canonicalPrepared&&!preparedOrigin)errors.push('Exact admitted range and source cut are not prepared');
   if(product.descriptorPresence!=='present-metadata'||product.rangeCatalogue&&product.rangeCataloguePresence!=='present-metadata'||!Array.isArray(product.objects)||product.objects.some(o=>o.presence!=='present-size-matched'))errors.push('Exact derivative object missing, mismatched or unobserved');
-  if(!positiveInteger(product.sourceCut)||product.sourceCut<pins.sourceCut)errors.push('Prepared product has not reached pinned cut');
+
  }
  if(['expired-source','corrected-generation'].includes(manifest.cacheClass))errors.push('This cache class is observational, not eligible for a chart baseline');
  if(classification!==manifest.cacheClass)errors.push(`Requested cache class differs: ${classification}`);
  if(!manifest.platform?.browser||!manifest.platform?.display||!manifest.route||!imageDigest(manifest.images?.web)||!imageDigest(manifest.images?.backend))errors.push('Missing platform/route/image pins');
- return {version:1,eligible:errors.length===0,classification,errors,sourceEpoch:inventory.sourceEpoch,sourceCut:pins.sourceCut,retainedFrom,presenceSemantics:inventory.presenceSemantics,materializingCalls:0,payloadReads:0};
+ return {version:1,eligible:errors.length===0,classification,errors,sourceEpoch:inventory.sourceEpoch,sourceCut:pins.sourceCut,retainedFrom,preparedOrigin:preparedOrigin?{id:preparedOrigin.id,from:preparedOrigin.from,through:preparedOrigin.observedThrough,sourceCut:Number(preparedOrigin.throughExecution.split(':').at(-1))}:null,presenceSemantics:inventory.presenceSemantics,materializingCalls:0,payloadReads:0};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const [manifestPath,inventoryPath]=process.argv.slice(2);if(!manifestPath||!inventoryPath)throw Error('Usage: preflight.mjs MANIFEST.json READONLY-SNAPSHOT.json');const result=preflight(JSON.parse(await readFile(manifestPath)),JSON.parse(await readFile(inventoryPath)));console.log(JSON.stringify(result,null,2));if(!result.eligible)process.exitCode=2;}
 
