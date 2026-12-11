@@ -30,9 +30,9 @@ function historyOrigin(catalogue:AggregationRangeCatalogue|null|undefined,before
  if(previous)return previous.id;
  return catalogue.historyBefore==='pending'?catalogue.origins[0]?.id??CANONICAL_HISTORY_ORIGIN:CANONICAL_HISTORY_ORIGIN;
 }
-interface Group {presentation:Map<string,OrderedRetentionWindow>;pages:Map<string,OrderedRetentionWindow>;capacityLimited:boolean;ranges?:ExecutionRanges;wireVersion:4|5|6;key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;tickSize:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;earliestOrdinal?:number;earliestExecution?:string;live:Window;views:Map<string,Window>;historyDemands:Map<string,Extract<Command,{type:'candle-viewport'|'footprint-viewport'|'trade-size-viewport'|'session-vwap-viewport'}>>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
+interface Group {presentation:Map<string,OrderedRetentionWindow>;pages:Map<string,OrderedRetentionWindow>;capacityLimited:boolean;ranges?:ExecutionRanges;wireVersion:4|5|6;key:string;series:Series;spec:AggregationSpec;source:string;detail:AggregationDetail;rowPrice:string;tickSize:string;ids:Set<string>;data:Reconciler;footprints?:ExecutionFootprints;sizes?:ExecutionSizes;vwap?:ExecutionVwap;sizeBoundaries?:string[];signatures:Map<number|string,string>;revision:number;identity?:string;earliestOrdinal?:number;earliestExecution?:string;live:Window;views:Map<string,Window>;historyDemands:Map<string,Extract<Command,{type:'candle-viewport'|'footprint-viewport'|'trade-size-viewport'|'session-vwap-viewport'}>>;active?:Window;abort?:AbortController;timer?:ReturnType<typeof setTimeout>;busy:boolean;failures:number;hard:boolean;vwapUnsupported?:boolean;retry:boolean;status:Status;idleAt?:number;turn:number}
 type Subscription=Extract<Command,{type:'subscribe'|'footprint-subscribe'|'trade-size-subscribe'|'session-vwap-subscribe'}>;
-export interface ExecutionAggregationPort {emit:(event:Event)=>void;enabled:(series:Series)=>boolean;rangesEnabled?:(series:Series)=>boolean;certifiedEnabled?:(series:Series)=>boolean;tickSize?:(series:Series)=>string|undefined;request?:typeof fetch;scheduler?:HistoryScheduler;now?:()=>number}
+export interface ExecutionAggregationPort {emit:(event:Event)=>void;enabled:(series:Series)=>boolean;rangesEnabled?:(series:Series)=>boolean;certifiedEnabled?:(series:Series)=>boolean;sessionVwapEnabled?:(series:Series)=>boolean;tickSize?:(series:Series)=>string|undefined;request?:typeof fetch;scheduler?:HistoryScheduler;now?:()=>number}
 /** One worker-owned subscription per canonical aggregation. Uses the incumbent
  * history scheduler and aggregate API; owns no exchange or raw trade pipeline.
  */
@@ -75,6 +75,7 @@ export class ExecutionAggregationService {
    const key=detail==='session-vwap'?JSON.stringify(['session-vwap',keyOf(series)]):detail==='trade-size'?JSON.stringify(['trade-size',keyOf(series),sizeBoundaries]):detail==='footprint'?footprintKeyOf(series,rowPrice):keyOf(series);
    const supported=series.venue==='binance'&&instrumentKey(series)===`binance:${market}`&&info.native==='BTCUSDT'&&info.base==='BTC'&&info.quote==='USDT'&&(!series.instrument||series.instrument.status==='active'&&series.instrument.quantityUnit!=='contracts')&&this.port.enabled(series);
    if(!supported){this.refuse(command,series,'Ordered execution history is not available for this source');return true;}
+   if(detail==='session-vwap'&&spec.kind==='trend-reversal'&&this.port.certifiedEnabled?.(series)===true&&this.port.sessionVwapEnabled?.(series)!==true){this.refuse(command,series,'Session VWAP requires a server with certified session-VWAP support');return true;}
    let group=this.groups.get(key);
    if(!group){this.evictIdle();if(this.groups.size>=8){this.refuse(command,series,'Execution chart capacity reached; close an unused chart and retry');return true;}
     const now=this.now(),width=fixedTimeDuration(spec),span=Math.min(width===null?900000:width*400,6*86400000),from=spec.kind==='time'?Math.max(1,timeBucket(spec,Math.max(1,detail==='session-vwap'?Math.floor(now/86400000)*86400000-86400000:now-span)).from):Math.max(1,Math.floor(now-span));
@@ -136,19 +137,26 @@ export class ExecutionAggregationService {
   for(const group of this.groups.values()){
    if(group.source!==source||group.spec.kind!=='trend-reversal')continue;
    const next=this.port.certifiedEnabled?.(group.series)===true?(this.port.rangesEnabled?.(group.series)===true?6:5):4;
-   if(next===group.wireVersion||this.hasData(group)&&group.detail!=='session-vwap')continue;
+   if(group.detail==='session-vwap'){
+    const vwapSupported=next===4||this.port.sessionVwapEnabled?.(group.series)===true;
+    if(!vwapSupported){group.abort?.abort();if(group.timer)clearTimeout(group.timer);group.timer=undefined;group.hard=true;group.vwapUnsupported=true;group.failures=0;group.retry=false;this.status(group,{state:'failed',message:'Session VWAP requires a server with certified session-VWAP support',lastUpdate:0});continue;}
+    if(group.vwapUnsupported){group.vwapUnsupported=false;group.hard=false;group.failures=0;group.retry=false;this.status(group,{state:'loading',message:'Loading execution candles',lastUpdate:0});this.schedule(group,0);}
+    if(next===group.wireVersion)continue;
+   }else if(next===group.wireVersion||this.hasData(group))continue;
    group.abort?.abort();if(group.timer)clearTimeout(group.timer);group.timer=undefined;
    group.wireVersion=next;group.ranges=next===6?new ExecutionRanges():undefined;
    group.data.clear();group.signatures.clear();group.identity=undefined;group.earliestOrdinal=undefined;group.earliestExecution=undefined;
    group.pages.clear();group.views.clear();group.historyDemands.clear();group.active=undefined;
    group.live.after=undefined;group.live.done=false;group.live.retryAt=undefined;group.live.revision++;
-   group.failures=0;group.hard=false;group.retry=false;
+   group.failures=0;group.hard=false;group.vwapUnsupported=false;group.retry=false;
    group.status={state:'loading',message:'Loading execution candles',lastUpdate:0};
    if(group.footprints)group.footprints=this.createFootprints(group);
    if(group.sizes)group.sizes=this.createSizes(group);
    if(group.vwap)group.vwap=new ExecutionVwap(()=>[...group.ids],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch);
    this.status(group,group.status);this.schedule(group,0);
   }
+  // Re-admit refused session-VWAP subscriptions once the server advertises the detail.
+  for(const [id,command] of [...this.failed])if(command.type==='session-vwap-subscribe'&&this.port.sessionVwapEnabled?.(command.series)===true){this.failed.delete(id);this.command(command);}
  }
  private refuse(command:Subscription,series:Series,message:string){const id=command.id;this.failed.delete(id);this.failed.set(id,command.type==='trade-size-subscribe'?{...command,request:{...command.request,series}}:{...command,series});while(this.failed.size>32)this.failed.delete(this.failed.keys().next().value!);this.metrics.refused++;const status:Status={state:'failed',message,lastUpdate:0};if(command.type==='session-vwap-subscribe'){new ExecutionVwap(()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else if(command.type==='trade-size-subscribe'){let boundaries:string[];try{boundaries=aggregationSizeBoundaries(command.request.boundaries);}catch{boundaries=[...TSIZE_DEFAULT_BOUNDARIES];}new ExecutionSizes(series,boundaries,seriesAggregation(series),()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else if(command.type==='footprint-subscribe'){new ExecutionFootprints(footprintKeyOf(series,Number.isFinite(command.rowPrice)?command.rowPrice:0),()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else this.port.emit({type:'status',key:keyOf(series),ids:[id],status});}
  private schedule(group:Group,delay:number){if(this.dead||!this.online||!group.ids.size||group.hard||group.busy)return;if(group.timer)clearTimeout(group.timer);group.timer=setTimeout(()=>{group.timer=undefined;void this.read(group);},delay);}

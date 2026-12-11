@@ -12,7 +12,7 @@ it('validates metadata identity, finite bounds, versions and explicit disabled s
 });
 it('shares demanded metadata, polls only while subscribed and disposes the final timer',async()=>{
  const events:CapabilityEvent[]=[],request=vi.fn(async(_input:RequestInfo|URL)=>Response.json(capability)),owner=new AggregationCapabilities({emit:e=>events.push(e as CapabilityEvent),enabled:()=>true,request,scheduler:new HistoryScheduler()});
- owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});owner.command({type:'aggregation-capabilities-subscribe',id:'b',series:{...series,interval:'5m'}});await vi.advanceTimersByTimeAsync(1);expect(request).toHaveBeenCalledTimes(1);expect(request.mock.calls[0]?.[0]).toBe('/market-data/v2/history/aggregation/capabilities?market=perpetual');expect(events.at(-1)).toMatchObject({state:'ready',ids:['a','b']});
+ owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});owner.command({type:'aggregation-capabilities-subscribe',id:'b',series:{...series,interval:'5m'}});await vi.advanceTimersByTimeAsync(1);expect(request).toHaveBeenCalledTimes(1);expect(request.mock.calls[0]?.[0]).toBe('/market-data/v2/history/aggregation/capabilities?market=perpetual&capabilityVersion=2');expect(events.at(-1)).toMatchObject({state:'ready',ids:['a','b']});
  owner.command({type:'aggregation-capabilities-unsubscribe',id:'a'});await vi.advanceTimersByTimeAsync(30000);expect(request).toHaveBeenCalledTimes(2);expect(events.at(-1)?.ids).toEqual(['b']);owner.dispose();await vi.advanceTimersByTimeAsync(60000);expect(request).toHaveBeenCalledTimes(2);
 });
 it('clears disabled capability and refreshes a selected fixture explicitly',async()=>{
@@ -32,4 +32,30 @@ it('permits real-source seconds and TRev without changing display type or invent
 it('aborts an active metadata request when its final consumer leaves',async()=>{
  let signal:AbortSignal|undefined;const events:CapabilityEvent[]=[],owner=new AggregationCapabilities({emit:e=>events.push(e as CapabilityEvent),enabled:()=>true,scheduler:new HistoryScheduler(),request:async(_input,init)=>{signal=init!.signal as AbortSignal;return new Promise<Response>((_resolve,reject)=>signal!.addEventListener('abort',()=>reject(signal!.reason),{once:true}));}});
  owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(signal?.aborted).toBe(false);owner.command({type:'aggregation-capabilities-unsubscribe',id:'a'});await vi.advanceTimersByTimeAsync(1);expect(signal?.aborted).toBe(true);expect(events.filter(e=>e.state==='ready')).toHaveLength(0);owner.dispose();
+});
+
+it('decodes the explicitly requested v2 capability with negotiated details and leaves v1 bytes unchanged',()=>{
+ const v2={...capability,version:2,details:['candles','footprint','trade-size','session-vwap'],wireVersions:[4,5,6]};
+ expect(decodeAggregationCapability(v2,source)).toEqual(v2);
+ expect(decodeAggregationCapability({...capability,version:2,details:['candles','footprint','trade-size']},source)).toMatchObject({version:2,details:['candles','footprint','trade-size']});
+ expect(()=>decodeAggregationCapability({...v2,details:['candles','candles']},source)).toThrow(/detail/);
+ expect(()=>decodeAggregationCapability({...v2,details:[]},source)).toThrow(/detail/);
+ expect(()=>decodeAggregationCapability({...v2,details:['unknown']},source)).toThrow(/detail/);
+ expect(decodeAggregationCapability(capability,source)).toEqual(capability);
+ // A version-1 object carrying the new field is rejected, proving the default shape is unchanged.
+ expect(()=>decodeAggregationCapability({...capability,details:['session-vwap']},source)).toThrow();
+});
+it('falls back once to v1 when an old server rejects the capabilityVersion query',async()=>{
+ const events:CapabilityEvent[]=[],request=vi.fn(async(input:RequestInfo|URL)=>{const url=String(input);if(url.includes('capabilityVersion=2'))return new Response(JSON.stringify({error:'Invalid aggregation capability market'}),{status:400,headers:{'content-type':'application/json'}});return Response.json(capability);});
+ const owner=new AggregationCapabilities({emit:e=>events.push(e as CapabilityEvent),enabled:()=>true,request,scheduler:new HistoryScheduler()});
+ owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);
+ expect(request).toHaveBeenCalledTimes(2);expect(String(request.mock.calls[0]?.[0])).toContain('capabilityVersion=2');expect(String(request.mock.calls[1]?.[0])).not.toContain('capabilityVersion');expect(owner.forSeries(series)).toEqual(capability);expect(events.at(-1)?.state).toBe('ready');owner.dispose();
+});
+it('does not mask malformed v2 or network failure as a v1 fallback',async()=>{
+ const malformed=vi.fn(async()=>new Response('not-json',{status:200,headers:{'content-type':'application/json'}}));
+ let owner=new AggregationCapabilities({emit:()=>{},enabled:()=>true,request:malformed,scheduler:new HistoryScheduler()});
+ owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(malformed).toHaveBeenCalledTimes(1);expect(owner.forSeries(series)).toBeNull();owner.dispose();
+ const network=vi.fn(async()=>{throw new TypeError('fetch failed');});
+ owner=new AggregationCapabilities({emit:()=>{},enabled:()=>true,request:network,scheduler:new HistoryScheduler()});
+ owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(network).toHaveBeenCalledTimes(1);expect(owner.forSeries(series)).toBeNull();owner.dispose();
 });

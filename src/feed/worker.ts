@@ -58,6 +58,7 @@ const heatmapTileSender=new HeatmapTileSender();
 const liquidationMap=new LiquidationMapRouter(materializedHeatmapEnabled,(event:import('../liquidation-map/model').MapBatch)=>{if(event.tileView){const tileWire=heatmapTileSender.pack(event.ids,event.tileView);scope.postMessage({...event,tileView:undefined,tileWire},tileWire.tiles.map(t=>t.buffer));}else if(event.payload){const wire=packMap(event.payload);scope.postMessage({...event,payload:{...event.payload,columns:[],profile:undefined},wire},[wire.values.buffer]);}else scope.postMessage(event);});
 let fixture=false;
 let fixtureExecutionResponse:unknown;
+const fixtureSessionVwapEnabled=()=>{const value=fixtureExecutionResponse as {version?:number;sessionVwap?:unknown;frame?:{sessionVwap?:unknown}}|undefined;if(!value)return false;const frame=value.version===6?value.frame:value;return !!frame&&'sessionVwap' in frame;};
 let alignFixtureToNow=false;
 const fixtureOptions = () => ({
   history: async (series: Series) => {
@@ -103,7 +104,7 @@ const createCandleAggregations=()=>new AggregationMarketService({
  },
 });
 candleAggregations=createCandleAggregations();
-let executionAggregations=new ExecutionAggregationService({rangesEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version===6:aggregationCapabilities.forSeries(series)?.wireVersions?.some(version=>version===6)===true,certifiedEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version!==undefined&&[5,6].includes((fixtureExecutionResponse as {version:number}).version):aggregationCapabilities.forSeries(series)?.wireVersions?.includes(5)===true,tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
+let executionAggregations=new ExecutionAggregationService({rangesEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version===6:aggregationCapabilities.forSeries(series)?.wireVersions?.some(version=>version===6)===true,certifiedEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version!==undefined&&[5,6].includes((fixtureExecutionResponse as {version:number}).version):aggregationCapabilities.forSeries(series)?.wireVersions?.includes(5)===true,sessionVwapEnabled:series=>fixture?fixtureSessionVwapEnabled():aggregationCapabilities.forSeries(series)?.details?.includes('session-vwap')===true,tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixture?fixtureExecutionResponse!==undefined:stagingMode,request:async(input,init)=>{
  if(fixture){if(fixtureExecutionResponse===undefined)return new Response(null,{status:404});const {executionAggregationFixture}=await import('./execution-aggregation-fixture');return executionAggregationFixture(fixtureExecutionResponse,input);}
  return fetch(input,init);
 }});
@@ -239,7 +240,7 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
     service.dispose();
     service=new MarketService(marketEvent,fixtureOptions());
     candleAggregations=createCandleAggregations();
-    executionAggregations=new ExecutionAggregationService({rangesEnabled:()=>fixture&&(fixtureExecutionResponse as {version?:number}|undefined)?.version===6,certifiedEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version!==undefined&&[5,6].includes((fixtureExecutionResponse as {version:number}).version):aggregationCapabilities.forSeries(series)?.wireVersions?.includes(5)===true,tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixtureExecutionResponse!==undefined,request:async input=>{
+    executionAggregations=new ExecutionAggregationService({rangesEnabled:()=>fixture&&(fixtureExecutionResponse as {version?:number}|undefined)?.version===6,certifiedEnabled:series=>fixture?(fixtureExecutionResponse as {version?:number}|undefined)?.version!==undefined&&[5,6].includes((fixtureExecutionResponse as {version:number}).version):aggregationCapabilities.forSeries(series)?.wireVersions?.includes(5)===true,sessionVwapEnabled:series=>fixture?fixtureSessionVwapEnabled():aggregationCapabilities.forSeries(series)?.details?.includes('session-vwap')===true,tickSize:series=>aggregationCapabilities.forSeries(series)?.tickSize,emit:e=>scope.postMessage(e),enabled:()=>fixtureExecutionResponse!==undefined,request:async input=>{
       if(fixtureExecutionResponse===undefined)return new Response(null,{status:404});const {executionAggregationFixture}=await import('./execution-aggregation-fixture');return executionAggregationFixture(fixtureExecutionResponse,input);
     }});
     tpoService=createTpoService(new Map());

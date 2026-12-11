@@ -217,3 +217,20 @@ it('polls pending certification without acknowledging a fabricated cursor or cle
 it('explicit retry requests a fresh reconciliation snapshot while preserving established closed candles',async()=>{
  let bad=false;const f=fixture(async input=>Response.json(bad?{version:99}:executionFixtureForUrl(input)));try{f.service.command({type:'subscribe',id:'retry-snapshot',series});await vi.advanceTimersByTimeAsync(1);expect(priceEvents(f.events).at(-1)!.candles).toHaveLength(2);bad=true;await vi.advanceTimersByTimeAsync(500);expect(f.service.diagnostics().bars).toBe(2);bad=false;f.service.command({type:'retry',id:'retry-snapshot'});await vi.advanceTimersByTimeAsync(1);const url=new URL(String(f.fetcher.mock.calls.at(-1)![0]),'http://local');expect(url.searchParams.get('retry')).toBe('1');expect(url.searchParams.has('afterCursor')).toBe(false);expect(priceEvents(f.events).at(-1)!.candles).toHaveLength(2);}finally{f.service.dispose();}
 });
+
+it('refuses certified session VWAP when the server advertises v5 without the session-VWAP detail',async()=>{
+ const request=vi.fn(),events:Event[]=[],service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,sessionVwapEnabled:()=>false,request,scheduler:new HistoryScheduler()});
+ try{service.command({type:'session-vwap-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(service.diagnostics().failedSubscriptions).toBe(1);expect(request).not.toHaveBeenCalled();expect(events.some(e=>e.type==='session-vwap-batch'&&(e as any).status?.state==='failed')).toBe(true);}finally{service.dispose();}
+});
+it('does not refuse canonical time session VWAP on a server advertising v5 without the certified detail',async()=>{
+ const request=vi.fn(async input=>new Response(JSON.stringify(executionFixtureForUrl(input)))),events:Event[]=[],service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,sessionVwapEnabled:()=>false,request,scheduler:new HistoryScheduler()});
+ const timeSeries={...series,aggregation:{version:1,kind:'time',period:7,unit:'second'} as const};
+ try{service.command({type:'session-vwap-subscribe',id:'a',series:timeSeries});await vi.advanceTimersByTimeAsync(1);expect(service.diagnostics().failedSubscriptions).toBe(0);expect(request).toHaveBeenCalled();}finally{service.dispose();}
+});
+it('re-admits a refused session VWAP subscription when the server later advertises the detail',async()=>{
+ let vwapEnabled=false;const request=vi.fn(async input=>new Response(JSON.stringify(executionFixtureForUrl(input)))),events:Event[]=[],service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,sessionVwapEnabled:()=>vwapEnabled,request,scheduler:new HistoryScheduler()});
+ try{
+  service.command({type:'session-vwap-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(service.diagnostics().failedSubscriptions).toBe(1);expect(request).not.toHaveBeenCalled();
+  vwapEnabled=true;service.capabilitiesChanged('binance:perpetual:BTCUSDT','ready');await vi.advanceTimersByTimeAsync(1);expect(service.diagnostics().failedSubscriptions).toBe(0);expect(request).toHaveBeenCalled();
+ }finally{service.dispose();}
+});

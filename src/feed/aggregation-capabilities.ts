@@ -1,7 +1,7 @@
 import {aggregationCapabilitySource,decodeAggregationCapability,type AggregationCapability,type CapabilityEvent} from './aggregation-capability';
 import {marketOf,type Series,type Command,type Event} from './protocol';
 import {historyScheduler,type HistoryScheduler} from './history-scheduler';
-import {readBoundedHistoryJson} from './history-json';
+import {readBoundedHistoryJson,HistoryResponseFailure} from './history-json';
 interface Group {source:string;series:Series;ids:Set<string>;capability:AggregationCapability|null;state:CapabilityEvent['state'];abort?:AbortController;timer?:ReturnType<typeof setTimeout>}
 /** Two BTC source identities, demand-owned polling, shared admission and bounded
  * metadata. No public venue connection or candle history is opened here. */
@@ -24,11 +24,22 @@ export class AggregationCapabilities {
  private load(group:Group){
   if(this.dead||!this.online)return;
   const controller=new AbortController();group.abort=controller;
+  const readCapability=async(signal:AbortSignal,version:1|2)=>{
+   const url=`/market-data/v2/history/aggregation/capabilities?market=${marketOf(group.series)}${version===2?'&capabilityVersion=2':''}`;
+   const bounded=AbortSignal.any([signal,AbortSignal.timeout(5000)]),response=await (this.port.request??fetch)(url,{signal:bounded,redirect:'error'});return readBoundedHistoryJson(response,bounded,4096,v=>decodeAggregationCapability(v,group.source));
+  };
+  // A v2 request is rejected by an old server (unknown `capabilityVersion` query)
+  // or by a server that does not support the requested version. Only that explicit
+  // non-retryable client rejection falls back once to the unchanged v1 shape;
+  // malformed v2 bodies and network/5xx failures surface as unavailable.
+  const versionRejection=(error:unknown)=>error instanceof HistoryResponseFailure&&error.reason==='network'&&!error.retryable;
   void (async()=>{try{
    if(!this.port.enabled())throw Error('Execution source not selected');
-   const result=await (this.port.scheduler??historyScheduler).read(`aggregation-capabilities:${group.source}`,'candles',controller.signal,async signal=>{
-    const bounded=AbortSignal.any([signal,AbortSignal.timeout(5000)]),response=await (this.port.request??fetch)(`/market-data/v2/history/aggregation/capabilities?market=${marketOf(group.series)}`,{signal:bounded,redirect:'error'});return readBoundedHistoryJson(response,bounded,4096,v=>decodeAggregationCapability(v,group.source));
-   });if(controller.signal.aborted||this.groups.get(group.source)!==group)return;group.capability=result.payload;group.state=result.payload&&result.payload.coverage.through!==null?'ready':'unavailable';
+   const scheduler=this.port.scheduler??historyScheduler,key=`aggregation-capabilities:${group.source}`;
+   let result:AggregationCapability|null;
+   try{result=(await scheduler.read(key,'candles',controller.signal,signal=>readCapability(signal,2))).payload;}
+   catch(error){if(controller.signal.aborted||this.groups.get(group.source)!==group)return;if(!versionRejection(error))throw error;result=(await scheduler.read(`${key}:v1`,'candles',controller.signal,signal=>readCapability(signal,1))).payload;}
+   if(controller.signal.aborted||this.groups.get(group.source)!==group)return;group.capability=result;group.state=result&&result.coverage.through!==null?'ready':'unavailable';
   }catch{if(controller.signal.aborted||this.groups.get(group.source)!==group)return;group.capability=null;group.state='unavailable';}
   finally{if(group.abort===controller){group.abort=undefined;this.emit(group);if(this.groups.get(group.source)===group&&!this.dead&&this.online)group.timer=setTimeout(()=>{group.timer=undefined;this.load(group);},30000);}}
   })();
