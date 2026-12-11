@@ -4,7 +4,7 @@
 
 Give native candles, execution products and specialist histories a common demand/coverage/revision boundary without replacing their financial algorithms. Replace recurring full-window CVD refresh with persisted signed minute increments. Address F07 (seven-day `FINAL` refresh every 60 s) and F08 (different clocks, precision and coverage). Require G03's shared demand/admission owner and G05's immutable storage/read contracts; G06 can proceed in parallel. G01 source compatibility and G02 traces remain prerequisites.
 
-Execute using the requested DeepSeek/OpenCode workflow. Read current AGENTS; branch from current `dev` in each repository into a dedicated `feature/<name>`, preserve unrelated work, no development worktrees. FE is `/home/daz/workarea/iqterminal`; BE is `/home/daz/workarea/iqterminal-server`. No deployment, producer enablement, materialization or retention change follows from this handoff alone. Complete local changes before seeking any required operational approval. Trading and billing are excluded; fixtures require explicit development selection.
+The model reading this goal is responsible for implementing it. Read current AGENTS; branch from current `dev` in each repository into a dedicated `feature/<name>`, preserve unrelated work, no development worktrees. FE is `/home/daz/workarea/iqterminal`; BE is `/home/daz/workarea/iqterminal-server`. No deployment, producer enablement, materialization or retention change follows from this handoff alone. Complete local changes before seeking any required operational approval. Trading and billing are excluded; fixtures require explicit development selection.
 
 ## Entry points and proposed contract
 

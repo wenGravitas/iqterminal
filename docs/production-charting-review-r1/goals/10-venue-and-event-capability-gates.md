@@ -4,7 +4,7 @@
 
 Expose only source/indicator combinations whose ordering, retained coverage, units and event semantics are independently qualified. Address F08's heterogeneous history semantics and F12's narrow execution-history coverage. Require G04 exact formation, G06 live/history handoff and G07 envelopes/adapters. Preserve the existing Binance BTCUSDT spot/USD-M perpetual TRev restriction until a new source passes every gate; a public trade socket alone is not durable ordered history.
 
-Execute with requested DeepSeek/OpenCode. Read current AGENTS, create dedicated feature branches from current `dev` in FE `/home/daz/workarea/iqterminal` and BE `/home/daz/workarea/iqterminal-server`, preserve unrelated changes and use no development worktrees. New collectors, source retention, real-venue recording/replay or deployment require explicit approval after a concrete bounded plan is ready. No order placement, signing, mainnet trading, billing or fixture connectivity fallback.
+The model reading this goal is responsible for implementing it. Read current AGENTS, create dedicated feature branches from current `dev` in FE `/home/daz/workarea/iqterminal` and BE `/home/daz/workarea/iqterminal-server`, preserve unrelated changes and use no development worktrees. New collectors, source retention, real-venue recording/replay or deployment require explicit approval after a concrete bounded plan is ready. No order placement, signing, mainnet trading, billing or fixture connectivity fallback.
 
 ## Exact entry points and capability schema
 

@@ -4,7 +4,7 @@
 
 Instrument the existing chart/history path so optimization can be attributed to queueing, SQL, decode, formation, validation, persistence, transport, worker or rendering. Address F03, F09, F13 and F16. Require G01's compatible source/release manifest and baseline classification. Keep algorithms and source authority unchanged.
 
-Execute with the requested DeepSeek/OpenCode workflow. Reinspect AGENTS and current branches; use dedicated feature branches from `dev`, preserve unrelated work, no development worktrees. No deployments, profiling load, restart, cache eviction, archive mutation or public exposure without the corresponding authorization. Do not use fixtures as connectivity fallback.
+The model reading this goal is responsible for implementing it. Reinspect AGENTS and current branches; use dedicated feature branches from `dev`, preserve unrelated work, no development worktrees. No deployments, profiling load, restart, cache eviction, archive mutation or public exposure without the corresponding authorization. Do not use fixtures as connectivity fallback.
 
 Repository roots: FE `/home/daz/workarea/iqterminal`; BE `/home/daz/workarea/iqterminal-server`. Source paths below are relative to the named repository.
 

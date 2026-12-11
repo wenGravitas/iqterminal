@@ -4,7 +4,7 @@
 
 Extract a projection-independent formation kernel and identity while preserving every current time/TRev execution assignment. Address F04, F08 and F12. Require G01's compatible source pair and G02 instrumentation; coordinate the shared product envelope with G03. This goal does not enable a new source, replace persistence or alter candle semantics.
 
-Use requested DeepSeek/OpenCode, current AGENTS and dedicated feature branches from `dev`; preserve unrelated work and no development worktrees. No deploy, merge, push, source replay, cache deletion or trading enablement without applicable authorization. Fixtures are explicit.
+The model reading this goal is responsible for implementing it. Read current AGENTS and use dedicated feature branches from `dev`; preserve unrelated work and no development worktrees. No deploy, merge, push, source replay, cache deletion or trading enablement without applicable authorization. Fixtures are explicit.
 
 Repository roots: FE `/home/daz/workarea/iqterminal`; BE `/home/daz/workarea/iqterminal-server`. Source paths below are relative to the named repository.
 

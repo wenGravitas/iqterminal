@@ -4,7 +4,7 @@
 
 Replace disposable request-owned formation work with durable common formation products and immutable indexed reads. Address F03, F05 and F09. Require G03 demand/admission and G04 exact formation contracts, with G01/G02 pins/tracing. Preserve existing source authority and financial proof checks; do not redesign the collector journal.
 
-Use requested DeepSeek/OpenCode and current AGENTS; dedicated feature branches from `dev`, no development worktrees, preserve unrelated edits. New producer enablement, storage namespace, staging deployment, restart/fault tests and retention changes need explicit operational authorization. No source deletion or automatic cache eviction to fabricate cold tests.
+The model reading this goal is responsible for implementing it. Read current AGENTS; use dedicated feature branches from `dev`, no development worktrees, preserve unrelated edits. New producer enablement, storage namespace, staging deployment, restart/fault tests and retention changes need explicit operational authorization. No source deletion or automatic cache eviction to fabricate cold tests.
 
 Repository roots: FE `/home/daz/workarea/iqterminal`; BE `/home/daz/workarea/iqterminal-server`. Source paths below are relative to the named repository.
 

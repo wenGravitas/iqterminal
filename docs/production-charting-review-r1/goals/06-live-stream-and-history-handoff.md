@@ -4,7 +4,7 @@
 
 Remove TRev's 500 ms polling/history dependency and provide a cursor/revision-scoped live stream from the existing durable source boundary. Address F02/F03. Require G03 admission/leases and G05 maintained products, with G01 compatible contracts and G02 traces. Do not change source authority to uncommitted speculative trades.
 
-Execute with requested DeepSeek/OpenCode, current AGENTS, dedicated feature branches from `dev`, no worktrees and preserved unrelated work. Deployment, intake cadence experiments, network faults and restarts require explicit authorization. Trading remains excluded.
+The model reading this goal is responsible for implementing it. Read current AGENTS; use dedicated feature branches from `dev`, no worktrees and preserved unrelated work. Deployment, intake cadence experiments, network faults and restarts require explicit authorization. Trading remains excluded.
 
 Repository roots: FE `/home/daz/workarea/iqterminal`; BE `/home/daz/workarea/iqterminal-server`. Source paths below are relative to the named repository.
 

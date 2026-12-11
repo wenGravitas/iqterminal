@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-The architecture decision is fixed in [05](05-target-architecture.md): retain terminal/renderers and financial kernels, separate formation/projection ownership, maintain common products, isolate live delivery and unify demand/coverage/cost contracts. The goals below are bounded engineering handoffs for DeepSeek/OpenCode. They are plans, not authorization to implement or operate services during this review.
+The architecture decision is fixed in [05](05-target-architecture.md): retain terminal/renderers and financial kernels, separate formation/projection ownership, maintain common products, isolate live delivery and unify demand/coverage/cost contracts. The goals below are bounded engineering goals for the model reading them. They are plans, not authorization to implement or operate services during this review.
 
 ## Sequence, dependencies and gates
 
@@ -35,7 +35,7 @@ Read-only staging metadata is distinct from chart requests that can create deriv
 
 ## Common implementation constraints
 
-Each goal repeats its necessary constraints so it can be executed alone. In all cases: inspect current AGENTS and checkout first; create a dedicated `feature/<name>` branch from current `dev`; preserve unrelated changes; do not create development worktrees; use the user's selected executor/model without silent substitution; keep trading/signing gated; never use fixtures as a live fallback. Commits/pushes/merges follow explicit authorization and repository policy. No task can mark itself complete solely because another report or health endpoint says it is.
+Each goal repeats its necessary constraints so it can be executed alone. In all cases: inspect current AGENTS and checkout first; create a dedicated `feature/<name>` branch from current `dev`; preserve unrelated changes; do not create development worktrees; implement the goal in the model/session reading it, without a required handoff to another model or named execution tool; keep trading/signing gated; never use fixtures as a live fallback. Commits/pushes/merges follow explicit authorization and repository policy. No task can mark itself complete solely because another report or health endpoint says it is.
 
 Changes must preserve exact financial authority, source granularity, explicit gaps, immutable candle IDs, event/UTC separation, manual/timeframe visibility, hidden producers, shared settings/templates and native-DOM controls. Preserve Float64 CPU coordinates and relative GPU geometry. Do not exceed the eight-context ceiling or replace the custom Dockview theme. Disposal/cancellation are acceptance criteria, not optional cleanup.
 

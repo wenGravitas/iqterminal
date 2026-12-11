@@ -4,7 +4,7 @@
 
 Make durable chart products recoverable and bounded across source expiry, cache eviction, restart, corruption and disk pressure. Address F05 (request cache is not durable history), F09 (object/write amplification), F14 (mixed lifecycle/recovery ownership) and F16 (aggregate resource limits). Require G05 immutable formation products and G07 history adapters; G02 instrumentation supplies measurements. This goal establishes measured capacity and recovery evidence, not a promise of unlimited history.
 
-Execute with requested DeepSeek/OpenCode, current AGENTS and dedicated feature branches from current `dev` in FE `/home/daz/workarea/iqterminal` and BE `/home/daz/workarea/iqterminal-server`. Preserve unrelated changes; no development worktrees. Storage writes to external services, retention changes, retirement/deletion, restart/restore and disk faults require explicit operational authorization. Build and validate the concrete local plan first. No production fault injection, source TTL extension or deletion is authorized by this handoff. Trading remains excluded.
+The model reading this goal is responsible for implementing it. Read current AGENTS and use dedicated feature branches from current `dev` in FE `/home/daz/workarea/iqterminal` and BE `/home/daz/workarea/iqterminal-server`. Preserve unrelated changes; no development worktrees. Storage writes to external services, retention changes, retirement/deletion, restart/restore and disk faults require explicit operational authorization. Build and validate the concrete local plan first. No production fault injection, source TTL extension or deletion is authorized by this handoff. Trading remains excluded.
 
 ## Existing entry points and new contracts
 

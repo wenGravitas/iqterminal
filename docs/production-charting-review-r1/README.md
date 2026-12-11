@@ -60,7 +60,7 @@ flowchart LR
   G11 --> G12[12 Charting launch qualification]
 ```
 
-G03 and G04 may proceed in parallel after their shared contracts are fixed. G08 is independent after G02. G07 and G06 can use separate adapters after G05; coordinate shared protocol edits. Every goal is self-contained for DeepSeek/OpenCode and includes its scope, source anchors, fixed decisions, invariants, validation, rollback and definition of done.
+G03 and G04 may proceed in parallel after their shared contracts are fixed. G08 is independent after G02. G07 and G06 can use separate adapters after G05; coordinate shared protocol edits. The model reading each goal is responsible for implementing it. Every goal is self-contained and includes its scope, source anchors, fixed decisions, invariants, validation, rollback and definition of done.
 
 The [per-goal staging and operational approval matrix](07-implementation-roadmap.md#sequence-dependencies-and-gates) is authoritative for dependencies, safe parallel work and the specific later deployment/materialization/load/recovery gates. Each goal repeats its own required boundary. A local implementation result can be review-ready while an unapproved or unmeasured staging gate remains open.
 

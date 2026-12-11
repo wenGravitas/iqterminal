@@ -4,7 +4,7 @@
 
 Remove full-prefix scans and allocation-heavy cache hits from routine chart updates, and enforce an aggregate browser resident budget. Address F10 (VWAP and event CVD reprocessing), F11 (profile cache signatures and synchronous draws) and F16 (fragmented memory accounting). Require G02 stage/budget instrumentation; adopt G03 demand identity when available. This goal can proceed alongside backend work. Preserve the native-DOM terminal, custom Dockview theme, OpenAlgo Canvas2D and shared wall WebGL design.
 
-Use requested DeepSeek/OpenCode. Read current AGENTS, work in `/home/daz/workarea/iqterminal` on a dedicated `feature/<name>` from current `dev`, preserve unrelated changes, no development worktrees. No backend deployment, restart, cache eviction, trading changes or source changes are implied. Browser profiling is bounded and uses the verified feature checkout; real staging requests need their own scope if they can materialize data. Fixtures remain explicitly selected.
+The model reading this goal is responsible for implementing it. Read current AGENTS, work in `/home/daz/workarea/iqterminal` on a dedicated `feature/<name>` from current `dev`, preserve unrelated changes, no development worktrees. No backend deployment, restart, cache eviction, trading changes or source changes are implied. Browser profiling is bounded and uses the verified feature checkout; real staging requests need their own scope if they can materialize data. Fixtures remain explicitly selected.
 
 ## Entry points and minimum interfaces
 

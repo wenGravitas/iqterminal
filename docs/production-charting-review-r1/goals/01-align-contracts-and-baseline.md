@@ -6,7 +6,7 @@ Make one source-pinned frontend/backend pair reproduce the intended charting con
 
 Baseline reviewed: FE `/home/daz/workarea/iqterminal` `dev` `4e8974ebe5238ad190df8d408f4889beb9d8f6bb`; BE `/home/daz/workarea/iqterminal-server` local `dev` `03364cf5695e422c537bd876dbf4a05627d9cf96`, one commit ahead of GitHub `dev` `8056d9972ba38de111ebcb50d7dbf0e2280c84cf`. Staging aggregation workers report `25ed532`; history API reports `144971d`; deployment checkout is dirty `491e7f2`. Reinspect these facts; they can change.
 
-Use DeepSeek/OpenCode as requested for execution. Read current AGENTS, preserve dirty/unrelated work and create dedicated feature branches from current `dev`; no development worktrees. No merge to `dev`/`main`, push, deployment or public exposure without the applicable user authorization. Fixtures remain explicit and separate from genuine-source tests.
+The model reading this goal is responsible for implementing it. Read current AGENTS, preserve dirty/unrelated work and create dedicated feature branches from current `dev`; no development worktrees. No merge to `dev`/`main`, push, deployment or public exposure without the applicable user authorization. Fixtures remain explicit and separate from genuine-source tests.
 
 ## Exact scope and source anchors
 

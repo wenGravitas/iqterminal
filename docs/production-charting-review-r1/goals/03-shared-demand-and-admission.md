@@ -4,7 +4,7 @@
 
 Provide a common cost-aware demand coordinator while retaining specialist financial engines. Address F02, F06, F15 and F16. Require G01 compatible contracts and G02 trace/budget ledger. Common requests share immutable segment/product work; live delivery has reserved ownership; one consumer's cancellation cannot cancel another's work.
 
-Use the requested DeepSeek/OpenCode executor. Read current AGENTS, branch from current `dev` into dedicated feature branches, preserve unrelated changes and no development worktrees. Operational deployment/load/public changes require separate authorization. Trading and payment implementation remain excluded.
+The model reading this goal is responsible for implementing it. Read current AGENTS, branch from current `dev` into dedicated feature branches, preserve unrelated changes and no development worktrees. Operational deployment/load/public changes require separate authorization. Trading and payment implementation remain excluded.
 
 Repository roots: FE `/home/daz/workarea/iqterminal`; BE `/home/daz/workarea/iqterminal-server`. Source paths below are relative to the named repository.
 

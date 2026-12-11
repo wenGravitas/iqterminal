@@ -84,9 +84,9 @@ Final replay medians per 940 executions: G01 13.230 ms, disabled 13.124 ms, enab
 
 Read the receipt for absolute median overhead per execution and observed min/median/mean/max. Negative disabled-versus-baseline estimates are timing noise, not a speedup claim. No p95, whole-path HTTP overhead, platform throughput or FPS claim is made from this small x64 replay. Enabled transport/snapshot/compositor overhead still needs the approved staging cases.
 
-## Operational plan awaiting authorization
+## Operational plan — deployment and profiling authorized
 
-The goal explicitly requires separate approval: “No deployments, profiling load, restart, cache eviction, archive mutation or public exposure without the corresponding authorization.” The roadmap separately names G02's “Instrumented deployment and bounded profiling run” gate. This is the reason implementation stops before staging operations.
+The goal explicitly requires separate approval: “No deployments, profiling load, restart, cache eviction, archive mutation or public exposure without the corresponding authorization.” The roadmap separately names G02's “Instrumented deployment and bounded profiling run” gate. The user subsequently authorized deployment and profiling on 2026-12-11 ("you also have approval for deployment and profiling"). The approved private deployment and bounded three-case plan below may now proceed; foreground Pi access/display remains to be verified.
 
 The concrete proposed scope is:
 
@@ -104,8 +104,8 @@ The plan does not authorize or include collector/SQL-proxy restarts, forced evic
 | Mandatory gate | State |
 | --- | --- |
 | Local schema/instrumentation, financial regression checks and reproducible harness | Implemented and locally validated |
-| Instrumented immutable source/image pair deployed privately | **Pending operational authorization and deployment** |
-| Genuine native prepared/warm TRev/cold eligible disposable receipts with exact source/cache pins | **Not run; pending fresh read-only preflight and authorized profiling** |
+| Instrumented immutable source/image pair deployed privately | **Authorized; deployment pending** |
+| Genuine native prepared/warm TRev/cold eligible disposable receipts with exact source/cache pins | **Authorized; fresh read-only preflight and bounded profiling pending** |
 | Staging byte/row/cost reconciliation and whole-path on/off overhead limitations | **Outstanding** |
 | Foreground Pi long-task/input/presentation trace with actual platform/display | **Outstanding; isolated Pi access/display needed** |
 | Final staging/platform acceptance and G02 completion | **Not accepted; G02 remains incomplete** |
@@ -116,3 +116,8 @@ The plan does not authorize or include collector/SQL-proxy restarts, forced evic
 The requirement-by-requirement [acceptance audit](g02-evidence/acceptance-audit.json) reverified application source/build/lock/contract pins and every original log hash. It treats local fixtures and component integration separately from genuine deployment/platform proof. Mandatory runtime and Pi gates remain incomplete.
 
 The audit found and repaired preflight conditions that could admit a missing source head or accept declared contract hashes without comparing them with the diagnostic snapshot. The current gate rejects absent/malformed source cuts, unknown cold retention, missing continuity/product metadata, contract/release mismatch and unqualified image tags. It uses the incumbent aggregation identity validator rather than JSON property order. Server inventory alone no longer qualifies resident/reopened client labels; native resident uses its separate pinned client receipt. The latest pure preflight suite passes **11 tests**; see [preflight-audit-tests.log](g02-evidence/preflight-audit-tests.log). Financial/frontend/backend application code, compiled artifacts, locks and existing historical data are unchanged by this follow-up. No staging operation or profiling was performed.
+
+
+## Executor-policy amendment and operational authorization
+
+On 2026-12-11 the user instructed that whichever model reads a goal is responsible for implementing it and authorized deployment and profiling. All twelve goal documents, the review README and roadmap now use model-neutral implementation ownership; historical executor evidence is retained unchanged. Authorization applies to the documented G02 private deployment and bounded profiling plan, including its release prerequisites. It does not expand the plan to other goals, collector/SQL-proxy restarts, forced eviction, retention changes or public exposure. The earlier approval blocker is resolved.
