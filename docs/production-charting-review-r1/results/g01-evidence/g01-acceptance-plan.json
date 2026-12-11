@@ -1,0 +1,12 @@
+{
+  "source": "genuine retained Binance perpetual BTCUSDT",
+  "preset": "TR 12–8 ticks",
+  "windowMs": 900000,
+  "browserDeadlineMs": 120000,
+  "maxMaterializerRecords": 250000,
+  "maxRawOracleRecords": 3000,
+  "maxOracleCandles": 3,
+  "fixtures": false,
+  "diagnostics": false,
+  "note": "At most one TRev owner; incumbent 15s idle-work lease bounds work after browser closure. No cold historical paging or benchmark."
+}

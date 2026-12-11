@@ -1,0 +1,76 @@
+{
+  "observedAt": "2026-12-11T04:55:35.760805+00:00",
+  "nativeRouteChecks": [
+    {
+      "port": 4181,
+      "status": 200,
+      "keys": [
+        "source",
+        "market",
+        "instrument",
+        "candles"
+      ],
+      "candles": 1000
+    },
+    {
+      "port": 4185,
+      "status": 200,
+      "keys": [
+        "source",
+        "market",
+        "instrument",
+        "candles"
+      ],
+      "candles": 1000
+    }
+  ],
+  "materializerAggregation": {
+    "18788": {
+      "candidateHistoryBars": 0,
+      "candidateHistoryBytes": 0,
+      "rangeJobs": 2,
+      "rangeOrigins": 2,
+      "rangeRetainedBytes": 4692603,
+      "rangeFailures": 0,
+      "historyFailures": 0,
+      "refreshCandidates": 0,
+      "residentBridges": 0,
+      "enabled": true,
+      "jobs": 4,
+      "pending": 1,
+      "failed": 0,
+      "cacheBytes": 3065594,
+      "pages": 78,
+      "records": 152362,
+      "cacheHits": 30,
+      "evictions": 0,
+      "failures": 0,
+      "kernelMs": 8369.969420000241,
+      "maxKernelMs": 302.58809699999983
+    },
+    "18789": {
+      "candidateHistoryBars": 0,
+      "candidateHistoryBytes": 0,
+      "rangeJobs": 0,
+      "rangeOrigins": 0,
+      "rangeRetainedBytes": 0,
+      "rangeFailures": 0,
+      "historyFailures": 0,
+      "refreshCandidates": 0,
+      "residentBridges": 0,
+      "enabled": true,
+      "jobs": 0,
+      "pending": 0,
+      "failed": 0,
+      "cacheBytes": 0,
+      "pages": 0,
+      "records": 0,
+      "cacheHits": 0,
+      "evictions": 0,
+      "failures": 0,
+      "kernelMs": 0,
+      "maxKernelMs": 0
+    }
+  },
+  "note": "Browser screenshot retained a transient generic history retry toast. Proxy logged one native-candle socket hang-up during interval switch; these bounded old/new native route checks verify current behavior. No unrelated cancellation/UX repair performed."
+}

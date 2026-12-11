@@ -1,0 +1,84 @@
+{
+  "auditedAt": "2026-12-11T05:03:17.787732+00:00",
+  "sourcePair": {
+    "frontendRelease": "2488f8958dbf11203ad7a363cf8b880c0050105f",
+    "backend": "f95cafa16577733c2bebdb79c93699e9896f563d"
+  },
+  "requirements": [
+    {
+      "requirement": "State/instructions/source recheck",
+      "evidence": "source-revisions.json and operational-preflight.json",
+      "status": "passed"
+    },
+    {
+      "requirement": "Exact deployed serving source located and ported",
+      "evidence": "25ed532 tree equals063b4f7; f95cafa includes preserved03364cf hydration",
+      "status": "passed"
+    },
+    {
+      "requirement": "v4/v5/v6 detail matrix and refusals",
+      "evidence": "g01-final-be-aggregation.log and g01-staging-matrix.json",
+      "status": "passed"
+    },
+    {
+      "requirement": "Explicit backward-compatible capability negotiation",
+      "evidence": "g01-final-focused-fe-tests.log and actual pre-G01 decoder in genuine matrix",
+      "status": "passed"
+    },
+    {
+      "requirement": "Source/runtime release manifest and R2 exclusion",
+      "evidence": "g01-release-manifest.json and g01-deployed-release.json",
+      "status": "passed"
+    },
+    {
+      "requirement": "Independent baseline failures separated",
+      "evidence": "g01-be-baseline-tests.log, g01-be-baseline-contract.log and g01-final-known-fe-failures.log",
+      "status": "passed"
+    },
+    {
+      "requirement": "Both typechecks/builds and focused suites",
+      "evidence": "g01-final-* logs, g01-be-full-build.log, g01-immutable-build.log",
+      "status": "passed"
+    },
+    {
+      "requirement": "Explicit fixture browser settings/event/history cases",
+      "evidence": "g01-final-browser.log six passes",
+      "status": "passed"
+    },
+    {
+      "requirement": "Approved immutable deployment and actual proxy route",
+      "evidence": "operational authorization, g01-web-deploy.log, g01-deployment-state.json and proxy log",
+      "status": "passed"
+    },
+    {
+      "requirement": "Immutable genuine browser asset revision",
+      "evidence": "g01-staging-browser.json.gz:72 served asset hashes and diagnostics/fixtures off",
+      "status": "passed"
+    },
+    {
+      "requirement": "Independent bounded genuine financial comparison",
+      "evidence": "g01-independent-oracle.json:3candles47executions and 3mode moment recurrences",
+      "status": "passed"
+    },
+    {
+      "requirement": "Rollback/data/source authority invariants",
+      "evidence": "stopped original containers; environment/host config equality; namespace preservation; no source epoch/TTL/collector changes",
+      "status": "passed"
+    },
+    {
+      "requirement": "G02 scope exclusion",
+      "evidence": "no architecture/performance optimization or qualification in this goal",
+      "status": "passed"
+    }
+  ],
+  "stagingScope": "bounded Binance perpetual BTCUSDT; spot metadata only; partial canonical/session history remains explicit",
+  "openMandatoryG01Gates": [],
+  "knownNonG01Issues": [
+    "Two documented preexisting FE unit failures remain.",
+    "One transient native-history socket hang-up/retry toast during interval switch; old/new native routes independently returned1000candles HTTP200 afterward. No unrelated cancellation repair.",
+    "Canonical historical replay remains pending/idle; chart and VWAP explicitly report partial prefix. No complete history or canonical CVD fabricated.",
+    "Initial live matrix comparison failed because the new Trade Size owner was behind the candle owner; a pinned-source-cut retry passed without weakening overlap assertion. Initial receipt retained.",
+    "Genuine market qualification in G01 is bounded Binance perpetual; spot capability metadata checked, broader venue/platform/performance qualification remains later roadmap scope."
+  ],
+  "complete": true
+}

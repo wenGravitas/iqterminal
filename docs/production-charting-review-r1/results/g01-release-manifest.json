@@ -1,14 +1,16 @@
 {
   "manifestVersion": 1,
   "goal": "G01 \u2014 Align charting contracts and establish a reproducible baseline",
-  "generatedAt": "2026-12-11T04:39:20.725570+00:00",
-  "note": "Locally authorized implementation record only. No push, merge, deployment, public exposure, service mutation, or staging materialization was performed. This manifest pins a locally review-ready compatible source pair; the staging gate remains open.",
+  "generatedAt": "2026-12-11T04:57:24.787999+00:00",
+  "note": "Source-pinned baseline with authorized staging promotion/deployment and bounded genuine acceptance. Historical predeployment observations remain under runtimeObserved.",
   "frontend": {
     "repository": "/home/daz/workarea/iqterminal",
     "featureBranch": "feature/g01-align-contracts-baseline",
     "featureCommit": "a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460",
     "baseDev": "592733b432f53f53db20d7d7cc30fa493db1bf25",
-    "changeSummary": "Negotiate certified session-VWAP detail via explicit capabilityVersion=2 (default v1 byte-shape unchanged); refuse certified session-VWAP subscriptions when the server advertises v5/v6 without the session-vwap detail; bounded v1 fallback only on explicit query/version rejection."
+    "changeSummary": "Negotiate certified session-VWAP detail via explicit capabilityVersion=2 (default v1 byte-shape unchanged); refuse certified session-VWAP subscriptions when the server advertises v5/v6 without the session-vwap detail; bounded v1 fallback only on explicit query/version rejection.",
+    "releaseCommit": "2488f8958dbf11203ad7a363cf8b880c0050105f",
+    "applicationCommit": "a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460"
   },
   "backend": {
     "repository": "/home/daz/workarea/iqterminal-server",
@@ -17,7 +19,8 @@
     "baseDev": "03364cf5695e422c537bd876dbf4a05627d9cf96",
     "cherryPicked": "063b4f7 (deployed source 25ed532f0401a7f5c889e71e95decb246122563f \"Serve session VWAP from certified TRev ranges\")",
     "preservedHydration": "AggregationJobs.materializeSessionVwap retained (canonical retained-candle hydration), not replaced by the certified-origin path.",
-    "changeSummary": "Port the deployed certified session-VWAP serving path (admission, jobs, certified owner/response, shared wire) and advertise certified details only via an explicitly requested capabilityVersion=2; default v1 capability bytes unchanged."
+    "changeSummary": "Port the deployed certified session-VWAP serving path (admission, jobs, certified owner/response, shared wire) and advertise certified details only via an explicitly requested capabilityVersion=2; default v1 capability bytes unchanged.",
+    "releaseCommit": "f95cafa16577733c2bebdb79c93699e9896f563d"
   },
   "sharedContract": {
     "authority": "FE src/aggregation/* synced to BE src/shared/aggregation/* by ops/sync-aggregation-contract.mjs (import-extension rewrite only)",
@@ -260,6 +263,18 @@
       "preset": "server",
       "upstreamOrigin": "http://127.0.0.1:18911",
       "candidateRequiredRoute": "explicit candleAggregation -> 127.0.0.1:18780 -> materializers 18788/18789; approval pending"
+    },
+    "deployed": {
+      "explicitAggregationRoute": true,
+      "upstream": "candleAggregation",
+      "origin": "http://127.0.0.1:18780",
+      "materializers": {
+        "perpetual": 18788,
+        "spot": 18789
+      },
+      "routeManifestSha256": "e3b2b31c2cb7555eccbbd7db17ddfdd802caed678cda96b97d531a0469f79ebe",
+      "hashAlgorithm": "SHA-256 of JSON.stringify(parsed route array)",
+      "proxyLog": "g01-evidence/g01-web-proxy.log"
     }
   },
   "requiredFlags": {
@@ -272,7 +287,7 @@
       "VITE_DIAGNOSTICS": "0",
       "VITE_WALL_NEWEST_FIRST": "1",
       "VITE_LIQUIDATION_HEATMAP_TILES": "0 (R2 excluded)",
-      "VITE_BUILD_COMMIT": "a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460"
+      "VITE_BUILD_COMMIT": "2488f8958dbf11203ad7a363cf8b880c0050105f"
     }
   },
   "r2Backend": {
@@ -288,14 +303,29 @@
     },
     "note": "Isolated R2 has not been merged or enabled by G01; existing historical data and runtime services remain untouched."
   },
-  "status": "locally review-ready; G01 incomplete pending approved immutable staging acceptance",
+  "status": "G01 complete: local and bounded immutable staging acceptance passed",
   "candidateDeployment": {
-    "state": "not built as a promoted immutable release; not deployed",
-    "frontendImageDigest": null,
-    "backendImageDigest": null,
-    "assetRevisionVerifiedInStaging": false,
-    "proxyVerifiedInStaging": false,
-    "reason": "Operational approval and existing integration/release-builder prerequisites outstanding"
+    "state": "deployed; bounded G01 acceptance passed",
+    "releaseId": "2488f8958dbf11203ad7a363cf8b880c0050105f-f95cafa16577733c2bebdb79c93699e9896f563d",
+    "frontendCommit": "2488f8958dbf11203ad7a363cf8b880c0050105f",
+    "backendCommit": "f95cafa16577733c2bebdb79c93699e9896f563d",
+    "frontendImageDigest": "sha256:d07173e5e40de1890440a581f536e1c72a1e8ff9db447d848dfcc0244960d6ea",
+    "backendImageDigest": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512",
+    "frontendRepoDigests": [
+      "iqterminal-staging-web@sha256:d07173e5e40de1890440a581f536e1c72a1e8ff9db447d848dfcc0244960d6ea"
+    ],
+    "backendRepoDigests": [
+      "iqterminal-g01-materializers@sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512"
+    ],
+    "assetRevisionVerifiedInStaging": true,
+    "servedAssetHashesVerified": 72,
+    "proxyVerifiedInStaging": true,
+    "loopbackUrl": "http://127.0.0.1:4185/",
+    "tailnetUrl": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+    "receipt": "g01-evidence/g01-deployment-state.json",
+    "releaseManifest": "g01-evidence/g01-deployed-release.json",
+    "scope": "genuine Binance perpetual TRev and bounded canonical-time detail matrix; spot metadata only; not complete historical prefix or performance qualification",
+    "privateHttpsReleaseVerified": true
   },
   "models": {
     "reducerVersion": 4,
@@ -325,13 +355,9 @@
       "frontend branch dev/main; clean worktree; HEAD equals pushed origin/dev and origin/main",
       "backend supplied SHA equals local main and github/main"
     ],
-    "approvalRequired": [
-      "push feature branches",
-      "promote reviewed feature pair to dev/main under repository policy and push",
-      "build immutable release using the approved integrated pair, then deploy staging only",
-      "bounded genuine compatibility browser run and independent candle/UTC moment comparison"
-    ],
-    "noGuardBypass": true
+    "approvalRequired": [],
+    "noGuardBypass": true,
+    "authorization": "User explicitly approved promotion and pushes to dev/main, staging deployment and bounded genuine acceptance; executed without release guard bypass."
   },
   "toolchain": {
     "node": "v22.23.4 (final independent checks); v22.22.1 (initial DeepSeek checks)",
@@ -386,7 +412,46 @@
       "otherPasses": 25,
       "assertionsChanged": false
     },
-    "genuineStagingAcceptance": "NOT RUN; approval required",
-    "performanceQualification": "not in G01"
-  }
+    "genuineStagingAcceptance": {
+      "status": "passed",
+      "browser": "g01-evidence/g01-staging-browser.json.gz",
+      "matrix": "g01-evidence/g01-staging-matrix.json",
+      "oldClientNewServer": "actual pre-G01 decoder accepted unchanged v1 server schema",
+      "v5ClosedIdOverlap": 317,
+      "v6ClosedIdOverlap": 499,
+      "v4": "15 canonical 1-second candles, four detail views, identical IDs",
+      "refusals": [
+        "unknown detail v4/v5/v6",
+        "canonical VWAP history",
+        "unretained historical origin"
+      ],
+      "independentOracle": "g01-evidence/g01-independent-oracle.json",
+      "oracleCandles": 3,
+      "oracleRawExecutions": 47,
+      "oracleScope": "exact candle/UTC summary totals and three price-source incremental moment recurrences from adjacent genuine endpoints; not an independent unobserved historical prefix"
+    },
+    "performanceQualification": "not in G01",
+    "readScope": {
+      "canonicalAppliedRecords": 152362,
+      "publishedProofScans": 20000,
+      "certifiedTailIdUpperBound": 6826,
+      "logicalMaterializerUpperBound": 179188,
+      "directOracleAndProbeRecords": 72,
+      "physicalSqlRowsMeasured": false,
+      "receipt": "g01-evidence/g01-read-scope.json"
+    },
+    "acceptanceVerifier": "python3 docs/production-charting-review-r1/results/g01-audit-acceptance.py --live"
+  },
+  "rollback": {
+    "backend": "Original materializer containers retained stopped under names in deployment-state receipt, with identical state mounts; private configuration snapshots preserved. Stop candidate before restoring original name/start. Never run both writers.",
+    "frontend": "Previous immutable release b626a48e\u2026 remains available at4181; retained previous routing/image receipt and existing rollback helper.",
+    "rawHistoryRollback": false
+  },
+  "knownLimitations": [
+    "Two documented preexisting FE unit failures remain.",
+    "One transient native-history socket hang-up/retry toast during interval switch; old/new native routes independently returned1000candles HTTP200 afterward. No unrelated cancellation repair.",
+    "Canonical historical replay remains pending/idle; chart and VWAP explicitly report partial prefix. No complete history or canonical CVD fabricated.",
+    "Initial live matrix comparison failed because the new Trade Size owner was behind the candle owner; a pinned-source-cut retry passed without weakening overlap assertion. Initial receipt retained.",
+    "Genuine market qualification in G01 is bounded Binance perpetual; spot capability metadata checked, broader venue/platform/performance qualification remains later roadmap scope."
+  ]
 }

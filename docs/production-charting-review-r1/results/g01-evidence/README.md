@@ -15,3 +15,10 @@ Source pins: FE application `a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460`, BE `f95c
 - `candidate-assets.json`: content hashes and local retained build-output path; not a promoted image or deployed immutable release. Backend build source c70b57a has identical application/dependency files at f95cafa (test-only follow-up).
 
 Test log times follow the host's local clock; runtime/ref JSON timestamps are UTC. Browser durations are test-run durations, not performance qualification. Genuine staging compatibility, immutable-candidate asset revision/proxy validation and independent genuine UTC-moment comparison remain unperformed and require approval.
+
+
+## Authorized staging acceptance receipts
+
+The `g01-staging-*` scripts/receipts, `g01-independent-oracle.*`, `g01-materializer-receipts.json`, `g01-deployed-release.json` and `g01-deployment-state.json` supersede the earlier local-only gate status. The browser full wire snapshot is gzip-compressed (`g01-staging-browser.json.gz`); it contains actual public market data, not fixtures. `g01-staging-matrix-initial.*` preserves the failed unsynchronized classification attempt; the later pinned-source-cut run passed the same overlap assertion. The standalone scripts include the exact URLs, revision pins, ceilings and comparison logic used. Their `/tmp` paths are execution-receipt paths, not application dependencies. Private full container configurations remain outside Git. `g01-operational-health.json` records final native-route checks and the bounded idle/pending aggregation state.
+
+`g01-completion-audit.json` maps every mandatory G01 gate to evidence. Run `python3 docs/production-charting-review-r1/results/g01-audit-acceptance.py --live` for a read-only recheck of source pins, recorded passing scopes, currently served immutable hashes, container images/health and capability metadata. `g01-read-scope.json` separates canonical counts, certification scans, tail bounds and direct raw samples; it is not physical I/O instrumentation.

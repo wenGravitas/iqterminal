@@ -1,0 +1,6 @@
+frontend: a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460
+backend: f95cafa16577733c2bebdb79c93699e9896f563d
+Contract matches: fb356659acdd2e3e230633d8fbc07b24225ad29d894a894f9b950624e77698d7
+Source verification only; staging acceptance remains separate.
+G01 source pair and acceptance evidence verified; live immutable assets/runtime/capabilities verified
+Scope: bounded charting contract baseline, not complete history or performance qualification.

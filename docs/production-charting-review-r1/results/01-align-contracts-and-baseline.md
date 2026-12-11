@@ -1,6 +1,6 @@
 # G01 — Contracts and reproducible baseline: implementation result
 
-**Status: local implementation and validation completed; G01 remains INCOMPLETE pending approved immutable staging deployment and genuine compatibility acceptance.** No G02 work was started. This result is an implementation record, not release approval or performance qualification.
+**Status: G01 COMPLETE. Local validation and the separately authorized immutable staging deployment and bounded genuine compatibility acceptance have passed.** No G02 work was started. This result is an implementation record, not release approval or performance qualification.
 
 ## Source state and instructions rechecked
 
@@ -9,14 +9,14 @@
 | Frontend | Clean `dev` / `origin/dev` at `592733b432f53f53db20d7d7cc30fa493db1bf25`; audit pin `4e8974e` superseded | Application commit `a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460` on `feature/g01-align-contracts-baseline` |
 | Backend | Expected adjacent checkout was absent. Restored an ordinary clone from the existing GitHub repository. `origin/dev` is `8056d9972ba38de111ebcb50d7dbf0e2280c84cf`; `main` / `origin/main` is `03364cf5695e422c537bd876dbf4a05627d9cf96` | `f95cafa16577733c2bebdb79c93699e9896f563d` on `feature/g01-align-contracts-baseline`, based on the audited local-dev commit `03364cf` |
 | Deployment checkout | `/opt/iqterminal/staging`, `codex/order-walls-r2-release`, `491e7f24025ef56e4f909b593d3e9ec06321a7be`; dirty compose / ClickHouse configuration and existing untracked deployment/state directories | Untouched; not used as development source |
-| Aggregation workers | Both image revision labels still identify `25ed532f0401a7f5c889e71e95decb246122563f` | Candidate not deployed |
+| Aggregation workers | Both image revision labels still identify `25ed532f0401a7f5c889e71e95decb246122563f` | Deployed `f95cafa`; see operational receipt |
 | History API | Image revision `144971d2567a49ca6aa04d6f5d3eedf29438da80` | Existing gateway ownership recorded; no restart |
 
 The hydration commit previously described as unpushed in the audit is now reachable from GitHub `main`; that current observation does not authorize changing branch alignment. Backend development started from the preserved audited local-dev revision, not the older GitHub `dev` tip. No existing refs were normalized. No development worktrees were created.
 
 Read the authoritative goal and all requested supporting review documents in full. Followed frontend `AGENTS.md` and checked parent/nested instructions. The referenced `/home/daz/.codex/AGENTS.md` is absent; no replacement routing policy was invented. Initial implementation used DeepSeek/OpenCode. Following the user's explicit instruction, stopped its executors and completed the remaining matrix tests, review corrections, validation and evidence directly. No Codex subagents were used.
 
-No push, merge to shared branches, deployment, public exposure, collector enablement, source query/materialization against staging, cache deletion, TTL/epoch change, restart or persisted-data migration was performed.
+Before operational authorization, no push, shared-branch merge, deployment, staging materialization or restart was performed. The authorized promotion, two materializer replacements and frontend deployment are recorded below. No public exposure, collector enablement/replacement, source TTL/epoch change, manual cache deletion or historical-data migration occurred.
 
 ## Decisions and provenance
 
@@ -110,28 +110,77 @@ Current metadata was refreshed read-only, including image inspection and copies 
 
 R2 isolated backend source is `origin/feature/liquidation-heatmap-r2` at `07b1b81f52674bfb34c3e37276a400446ebcfd85`, verified not an ancestor of the candidate. R2 is explicitly excluded, with `VITE_LIQUIDATION_HEATMAP_TILES=0` in the candidate build. The observed heatmap runtime uses separately bind-mounted R1 bundles under release `0b20154…`; image-base labels do not establish an integrated R2 source pair. Neither its runtime nor historical datasets were changed.
 
-## Outstanding acceptance and approval boundary
+## Operational gates at the local-only checkpoint
 
 Completed locally: compatible source reconciliation; preserved financial paths; contract and compatibility matrix; baseline failures separated; focused suites/typechecks/builds; explicit fixture browser checks; source-pair manifest and current runtime evidence.
 
-**Mandatory open gates:**
+**These mandatory gates were open before authorization; the receipts in the completed operational phase below now close them:**
 
 1. Promotion/build of an approved immutable release under existing repository/release policy. `scripts/build-staging-release.mjs` remains unchanged: it requires a clean shared frontend revision equal to pushed `origin/dev` and `origin/main`, and backend SHA equal to local `main` / `github/main`. Current feature branches do not meet these promotion guards. No guard was bypassed, shared branch moved, backend remote alias normalized or push performed.
 2. Approved staging-only deployment of the pinned compatible pair, preserving previous images, route files and both artifact namespaces. Capture resulting image digests and verify served immutable asset revision, route-manifest hash and actual aggregation upstream.
-3. Bounded genuine compatibility browser run, v4/v5/v6/detail checks and independent candle/UTC summary moments. Select one retained BTC source/window and existing proven origin; compare identical candle execution bounds/IDs, exact volume and UTC-clipped summary contributions independently using the incumbent source semantics, including partial-prefix refusal. Record the source cut, bounds and raw-read ceiling before execution; do not broaden into benchmarks or cold replay. No such staging/chart requests were made in this task.
+3. Bounded genuine compatibility browser run, v4/v5/v6/detail checks and independent candle/UTC summary moments. Select one retained BTC source/window and existing proven origin; compare identical candle execution bounds/IDs, exact volume and UTC-clipped summary contributions independently using the incumbent source semantics, including partial-prefix refusal. Record the source cut, bounds and raw-read ceiling before execution; do not broaden into benchmarks or cold replay. No such staging/chart requests had been made at the local-only checkpoint; the later authorized run is recorded below.
 
-The next operational phase requires explicit authorization for feature pushes, promotion into `dev`/`main` and their pushes as required by the builder, then staging deployment and the bounded compatibility run. Production exposure/promotion, retention changes and G02 remain outside that request. Recheck all tips/runtime state immediately before any authorized promotion.
+The user subsequently supplied the required explicit authorization for feature pushes, promotion into `dev`/`main` and their pushes, staging deployment and the bounded compatibility run. Production exposure/promotion, retention changes and G02 remain outside that request. Recheck all tips/runtime state immediately before any authorized promotion.
 
 Rollback preparation: preserve the captured predeployment image digests/routes/flags and both old/new artifact namespaces, switch the frontend/backend serving pair together to the prior approved pair, and remove the candidate capability advertisement with that serving rollback. Current observed runtime is a rollback inventory, not newly qualified compatibility evidence. Do not roll back raw input, delete cache/history namespaces, reset epochs or reinterpret persisted IDs. No rollback was executed.
 
-Unresolved issues: the two reproduced frontend baseline failures, absent referenced global AGENTS file, unpromoted immutable candidate and outstanding genuine staging acceptance. **G01 must not be marked complete until all mandatory staging gates pass.**
+The earlier local-only checkpoint retained the two frontend baseline failures, absent referenced global AGENTS file, and unpromoted candidate/staging gates. All mandatory G01 gates are now backed by the operational evidence below; the two baseline test failures and the missing referenced instruction file remain separately documented limitations.
 
 ## Acceptance re-audit
 
-A subsequent requirement-by-requirement audit rechecked the actual Git state, committed source pair, all 186 retained frontend/backend build files, validation receipts and current staging image identities. Both repositories were clean before recording the audit, with application and validation files matching the pinned commits. No additional local implementation gap was found. See [`acceptance-audit.json`](g01-evidence/acceptance-audit.json), which separates container revision labels from inherited image labels. The existing staging images remain in use; the three operational gates above remain outstanding. Continuation of goal work does not supply their required authorization. G01 remains incomplete pending that decision.
+A subsequent requirement-by-requirement audit rechecked the actual Git state, committed source pair, all 186 retained frontend/backend build files, validation receipts and current staging image identities. Both repositories were clean before recording the audit, with application and validation files matching the pinned commits. No additional local implementation gap was found. See [`acceptance-audit.json`](g01-evidence/acceptance-audit.json), which separates container revision labels from inherited image labels. At that checkpoint the existing staging images remained in use and all three operational gates remained outstanding. This was a historical audit, before the user explicitly authorized proceeding.
 
-Operational status: **blocked pending explicit authorization**. The same promotion/deployment approval boundary has remained outstanding across three consecutive goal turns. Rechecking the clean feature branches and acceptance record reveals no further locally authorized implementation work. This status does not mark G01 complete or authorize any gated operation.
+Historical operational status before authorization: **blocked pending explicit authorization**. The same promotion/deployment approval boundary has remained outstanding across three consecutive goal turns. Rechecking the clean feature branches and acceptance record reveals no further locally authorized implementation work. This status does not mark G01 complete or authorize any gated operation.
 
 ## Authorized operational phase
 
-The user explicitly authorized feature pushes, promotion into `dev`/`main` and their pushes, staging deployment and bounded genuine acceptance ("yes please proceed"). The earlier approval blocker is resolved. Rechecked clean feature branches and remote tips before promotion. No push-triggered workflows exist in either repository. Deployment/acceptance is now in progress; G01 remains incomplete until evidence passes. DeepSeek remains stopped. Private original-container configurations and sanitized preflight evidence were captured before any service change; see `g01-evidence/operational-preflight.json`.
+The user explicitly authorized feature pushes, promotion into `dev`/`main` and their pushes, staging deployment and bounded genuine acceptance ("yes please proceed"). The earlier approval blocker is resolved. Rechecked clean feature branches and remote tips before promotion. No push-triggered workflows exist in either repository. Deployment and bounded acceptance subsequently passed, as recorded below. DeepSeek remains stopped. Private original-container configurations and sanitized preflight evidence were captured before any service change; see `g01-evidence/operational-preflight.json`.
+
+
+## Completed operational phase and staging acceptance
+
+The approved promotions were fast-forwards, preserving every existing ancestor:
+
+| Item | Exact deployed/released identity |
+|---|---|
+| Frontend immutable release source | `2488f8958dbf11203ad7a363cf8b880c0050105f` |
+| Backend materializer source | `f95cafa16577733c2bebdb79c93699e9896f563d` |
+| Frontend image digest | `sha256:d07173e5e40de1890440a581f536e1c72a1e8ff9db447d848dfcc0244960d6ea` |
+| Both materializer image digests | `sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512` |
+| Materializer bundle SHA-256 | `c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50` |
+| Active immutable frontend | `iqterminal-web-2488f8958dbf-4185`, loopback `127.0.0.1:4185` |
+| Existing private staging URL | <https://sd-fn-01.tailc14e8b.ts.net:8443/> (tailnet only) |
+
+Both reviewed feature branches were pushed, and remote `dev`/`main` were promoted to the approved source pair. The backend `github` remote alias was added to the same GitHub repository for the existing builder's `github/main` check, without rewriting unrelated refs. The frontend release was built on clean shared `dev`, equal to pushed `origin/dev` and `origin/main`, using `--backend-sha f95cafa…` and `VITE_LIQUIDATION_HEATMAP_TILES=0`. No release guard was bypassed. The promoted frontend differs from validated application `a389ee0f` only in result/evidence documentation. Subsequent result commits likewise do not alter the deployed application files.
+
+The local machine is the staging host; its obsolete SSH alias `staging` did not resolve. The same checked-in remote-deployment helper was therefore invoked locally under sudo after installing and checksum-verifying the immutable release directory. It switched only the existing private 8443 Serve target. Other private applications/Serve ports were retained. No public Funnel or production route was enabled.
+
+The old materializer deploy helper also references pre-migration compose/worktree paths. Rather than alter the dirty staging checkout or copy mutable source over development, the recorded deployment procedure created the source-pinned materializer image from the existing runtime base and the built bundle, then recreated each of the two containers with its exact incumbent environment (except `IQ_BUILD_COMMIT`), host configuration, command and state mounts. These equalities were checked after deployment. Original containers remain stopped under the recorded `-g01-rollback-…` names; private full configuration snapshots and previous jobs files remain available. No raw-data directory was copied over, reset or deleted. Collectors and the history API were not replaced.
+
+### Genuine immutable browser and route evidence
+
+`g01-staging-browser.json.gz`, the screenshot and executable acceptance script record a genuine, **production-mode, diagnostics-off, fixture-free** browser run against the Docker-served release. It verified the immutable release ID and all **72 HTTP-served asset hashes**, confirmed the diagnostics global was absent, selected `TR 12–8`, added Daily VWAP through ordinary UI controls, and observed successful v6 candles and VWAP responses. The screenshot visibly renders candles and VWAP and truthfully labels the session as partial, with earlier observations missing. There were no page exceptions. Private HTTPS release metadata independently matched the same release ID.
+
+The deployed route manifest is verified by release hash `e3b2b31c2cb7555eccbbd7db17ddfdd802caed678cda96b97d531a0469f79ebe`. Container proxy logs identify `/market-data/v2/history/aggregation` and `/capabilities` as `candleAggregation`, routed by the deployed static server to `127.0.0.1:18780`; the incumbent history gateway forwards to the candidate materializers at 18788/18789. Both markets return explicit v2 detail metadata. This is the actual immutable route, not a mutable Vite client.
+
+### Genuine protocol/detail matrix and independent financial check
+
+The bounded matrix passed:
+
+- The **actual pre-G01 frontend v1 decoder** accepted the candidate server's unchanged default v1 response. Existing local new-client/old-server negotiation and refusal tests remain passing; no old-server capability was inferred from transport versions alone.
+- v5 certified and v6 ranged returned candles, Footprint, Trade Size and session-VWAP from the genuine retained BTC source. Same-domain overlapping closed candle IDs agreed across detail views: **317 shared v5 candles, 499 shared v6 candles**. Prefix ordinal/CVD/VWAP metadata stayed pending where proof was absent.
+- v4 returned **15 ready canonical one-second candles** with identical IDs across all four detail views, using a fixed 15-second range. The full v4/v5/v6 TRev identity matrix also remains covered deterministically in the backend suite.
+- Unknown details on v4/v5/v6 returned HTTP 400. Canonical historical VWAP and an unretained historical origin were explicitly refused. No substitute prefix or false continuity was introduced.
+- A separate oracle read only **47 actual retained executions** for **three closed candles** at their pinned execution boundaries. Without importing the incumbent reducer, it checked OHLC, exact base/quote volume, signed deltas, complete per-candle UTC summary fields/first-touch identities, and the hlc3/hl2/close weighted mean and M2 updates. Financial totals matched exactly; moment errors were within the declared 80-digit finite-precision tolerance. Its seed is the previous adjacent genuine endpoint: this proves the selected incremental moment updates, not an independently reconstructed unobserved historical session prefix. The genuine samples are within one UTC day; midnight clipping is covered separately by deterministic/fixture tests.
+
+Initial live matrix comparison failed because the newly requested Trade Size owner was behind the candle owner. That failed receipt is retained. The corrected harness first waited for the classified owner to reach a **pinned genuine source cursor**, then compared a fixed window; the required shared-ID assertion was kept and passed. No backend algorithm or threshold was changed to obtain this result.
+
+All operational work stayed inside the recorded ceiling of **250,000 canonical materializer-applied records** and **3,000 oracle raw records**. The materializer counter excludes certified scans/tails: separately inspecting the two published 10,000-record proofs and their tail ID bounds gives a conservative **179,188 logical materializer execution reads** in total. The independent oracle used 47 executions; an earlier inspection probe reread 25, for **72 direct raw executions** overall. These are logical record bounds, not measured physical SQL rows or I/O; see `g01-read-scope.json`. After all requests stopped, the existing 15-second idle-work lease stopped further aggregation progress: health readings stabilized at **152,362 records / 78 pages**, with **zero aggregation failures, zero range/history failures and zero evictions**. One canonical replay remains pending and idle; this is not complete historical acceptance. No latency, FPS or throughput budget was claimed or G02 instrumentation introduced.
+
+### Limitations and final acceptance decision
+
+The existing two frontend unit failures remain separated from G01 regressions. The genuine browser screenshot also retained a transient generic history-retry toast: the proxy recorded one native-candle socket hang-up during interval switching. Subsequent bounded checks against both the previous immutable frontend (4181) and the candidate (4185) returned **1,000 native candles, HTTP 200**. No unrelated native cancellation/notification repair was included or broad all-app readiness claimed.
+
+Genuine financial qualification here is bounded Binance perpetual BTCUSDT. Spot capability negotiation and candidate health were checked; wider market/platform/load/retention qualification remains in its roadmap goals. R2 remains excluded. Previous images, namespaces and stopped rollback containers are preserved. The new, source-pinned, qualified G01 pair is the reproducible baseline for subsequent goals.
+
+**Final decision: every mandatory G01 local and staging gate has passed within the stated scope. G01 is complete. G02 has not been started.** The machine-readable manifest, deployed release metadata, runtime snapshot, acceptance scripts, initial and passing matrix receipts, independent oracle and logs under `g01-evidence/` provide the acceptance record.

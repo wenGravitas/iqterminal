@@ -1,0 +1,75 @@
+
+> terminal-t0@0.1.0 build:staging:production /home/daz/workarea/iqterminal
+> node scripts/build-staging-release.mjs --backend-sha f95cafa16577733c2bebdb79c93699e9896f563d
+
+vite v8.3.4 building client environment for staging...
+transforming...
+✓ 332 modules transformed.
+
+(!) outDir /tmp/iqterminal-staging-build-IQ3HcU/dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/index.html                                         13.06 kB │ gzip:   3.89 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/worker-Dp9iwHsw.js                          70.62 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/worker-BKSmN_Bs.js                         319.80 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/worker-BRcl-Hxu.js                         364.31 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/worker-6LVXlJSl.js                       1,002.13 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/dialog-Cabihg6R.css                          9.41 kB │ gzip:   2.25 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/main-D8VV9W61.css                          337.26 kB │ gzip:  44.19 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/templates-CSv73RjW.js                        0.15 kB │ gzip:   0.12 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/rolldown-runtime-DK3Fl9T5.js                 0.15 kB │ gzip:   0.15 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/presentation-B7lPSMA5.js                     0.30 kB │ gzip:   0.20 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/indicator-visibility-pp1lf3oV.js             0.33 kB │ gzip:   0.24 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/capabilities-DJhS98B4.js                     0.33 kB │ gzip:   0.23 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/registered-indicator-schema-BTGPDygz.js      0.79 kB │ gzip:   0.46 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/script-schema-DkYAJwEE.js                    1.00 kB │ gzip:   0.52 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/series-style-schema-BlIwpOwQ.js              1.49 kB │ gzip:   0.71 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/footprint-schema-BPfqglRM.js                 1.65 kB │ gzip:   0.70 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/schema-DR5BdWHv.js                           1.81 kB │ gzip:   0.92 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/timeframe-control-eWT2whR3.js                1.91 kB │ gzip:   0.83 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/source-details-CIKChNr9.js                   2.27 kB │ gzip:   1.04 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/timeframe-visibility-BAWXdfGX.js             4.77 kB │ gzip:   1.84 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/template-controls-DzLmCf2X.js                6.24 kB │ gzip:   2.23 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/dialog-1oxF3Tfm.js                           6.94 kB │ gzip:   2.49 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/drawing-adapter-CuD7xQ8S.js                  8.14 kB │ gzip:   3.20 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/line-style-BzGlXuEQ.js                       8.25 kB │ gzip:   3.31 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/raw-open-interest-BZfBMbX9.js                9.37 kB │ gzip:   3.01 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/protocol-Dx-6Bb58.js                         9.82 kB │ gzip:   3.48 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/dialog-BQTjTrMr.js                           9.96 kB │ gzip:   3.01 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/controls-B7-sVoWd.js                        13.07 kB │ gzip:   4.38 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/editor-kajQwM6k.js                          17.23 kB │ gzip:   5.01 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/model-DKFeyicr.js                           18.17 kB │ gzip:   6.73 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/advanced-indicator-schemas-zXEuADEn.js      21.09 kB │ gzip:   7.56 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/indicator-schemas-Sx7J2Hro.js               23.55 kB │ gzip:   7.09 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/open-interest-data-C9se93YL.js              53.77 kB │ gzip:  15.93 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/index-pAId7vcZ.js                           72.28 kB │ gzip:  21.33 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/model-DQjXB-8s.js                           98.36 kB │ gzip:  29.14 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/openalgo-charts-BY5eLaHW.js                419.20 kB │ gzip: 113.62 kB
+../../../../tmp/iqterminal-staging-build-IQ3HcU/dist/assets/main-BRi5aGCp.js                         2,343.26 kB │ gzip: 647.16 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/indicators/templates.ts is dynamically imported by src/panel.ts but also statically imported by src/panel.ts, src/settings/template-controls.ts, dynamic import will not move module into another chunk.
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 668ms
+{
+  "releaseDir": "/home/daz/.local/share/iqterminal-staging/releases/2488f8958dbf11203ad7a363cf8b880c0050105f-f95cafa16577733c2bebdb79c93699e9896f563d",
+  "releaseId": "2488f8958dbf11203ad7a363cf8b880c0050105f-f95cafa16577733c2bebdb79c93699e9896f563d",
+  "frontendSha": "2488f8958dbf11203ad7a363cf8b880c0050105f",
+  "backendSha": "f95cafa16577733c2bebdb79c93699e9896f563d",
+  "diagnostics": false,
+  "build": {
+    "viteMode": "staging",
+    "viteProduction": true,
+    "node": "v22.23.4",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "assets": 72,
+  "precompressed": 55
+}

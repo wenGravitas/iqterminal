@@ -1,0 +1,170 @@
+{
+  "startedAt": "2026-12-11T04:52:21.276Z",
+  "kind": "bounded genuine source compatibility; not a benchmark",
+  "calls": [
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation/capabilities?market=perpetual",
+      "status": 200,
+      "sha256": "48eb84f2fe450dc3a46cb9677f871f9d87e8e7f6a9de7b77af70abdc142d2811"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation/capabilities?market=perpetual&capabilityVersion=2",
+      "status": 200,
+      "sha256": "1b679da028a473fb4b92055e4185fb37b0328daebddaacf6e2573a4dce380b52"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation/capabilities?market=perpetual&capabilityVersion=2",
+      "status": 200,
+      "sha256": "1b679da028a473fb4b92055e4185fb37b0328daebddaacf6e2573a4dce380b52"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation/capabilities?market=spot&capabilityVersion=2",
+      "status": 200,
+      "sha256": "e27aba94c090bf0b73d614b0deffc3d3ea3dd543f5e045afa91e6a1aa6a3a723"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation?market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&from=1796963708989&to=1796964742369&wireVersion=5&detail=candles",
+      "status": 200,
+      "state": "building",
+      "sha256": "cf6d7e90f5931b90ba15c5a4b47ff2e105d868810040f7af600fc4552d51fc33"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation?market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&from=1796963708989&to=1796964742497&wireVersion=5&detail=footprint",
+      "status": 200,
+      "state": "building",
+      "sha256": "4a71a58ebfbb94e378ccdc0438a1d42c76da8f3c1659380e37f67f287ef1f566"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation?market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&from=1796963708989&to=1796964743496&wireVersion=5&detail=trade-size&tradeSizeBoundaries=10%2C100%2C1000%2C10000%2C100000%2C1000000",
+      "status": 200,
+      "state": "building",
+      "sha256": "43b2e946b82b42f2c6a9b9a73c8ed07da6eacb10b835a57db8bfacbcaf0eacc7"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation?market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&from=1796963708989&to=1796964743496&wireVersion=5&detail=trade-size&tradeSizeBoundaries=10%2C100%2C1000%2C10000%2C100000%2C1000000",
+      "status": 200,
+      "state": "building",
+      "sha256": "85e7a2f1ca3d3258d187a6a560b87a1a13de1e62c269b793ca1e0795bee99d40"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation?market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&from=1796963708989&to=1796964743496&wireVersion=5&detail=trade-size&tradeSizeBoundaries=10%2C100%2C1000%2C10000%2C100000%2C1000000",
+      "status": 200,
+      "state": "building",
+      "sha256": "8529ac76581c4617ca79181b22cce384c831b65a6dc805b1907a0dfe2a1f31af"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation?market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&from=1796963708989&to=1796964743496&wireVersion=5&detail=trade-size&tradeSizeBoundaries=10%2C100%2C1000%2C10000%2C100000%2C1000000",
+      "status": 200,
+      "state": "building",
+      "sha256": "1cbbf1655fd330eca7640f655cfa5b294dbf19af6f29eb3e9f9a592dcd76354b"
+    },
+    {
+      "url": "http://127.0.0.1:4185/market-data/v2/history/aggregation?market=perpetual&spec=%7B%22version%22%3A1%2C%22kind%22%3A%22trend-reversal%22%2C%22continuation%22%3A%2212%22%2C%22reversal%22%3A%228%22%2C%22distanceUnit%22%3A%22ticks%22%7D&rowPrice=0.1&from=1796963708989&to=1796964745027&wireVersion=5&detail=session-vwap",
+      "status": 200,
+      "state": "building",
+      "sha256": "c9a776a57fe5a0a04db8473b7ae90fd70c283e39feeb518a61dc9cfec04f4988"
+    }
+  ],
+  "cases": [
+    {
+      "market": "perpetual",
+      "capabilityVersion": 2,
+      "details": [
+        "candles",
+        "footprint",
+        "trade-size",
+        "session-vwap"
+      ]
+    },
+    {
+      "market": "spot",
+      "capabilityVersion": 2,
+      "details": [
+        "candles",
+        "footprint",
+        "trade-size",
+        "session-vwap"
+      ]
+    },
+    {
+      "version": 5,
+      "detail": "candles",
+      "status": 200,
+      "state": "building",
+      "source": "binance:perpetual:BTCUSDT",
+      "identity": "[\"execution-aggregation:4\",\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"binance:perpetual:BTCUSDT\",\"agg:1:trev:ticks:12:8\",\"0.1\",1796359792807]",
+      "candles": 500,
+      "closedIds": [
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619964613\\\"]\"]",
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619964621\\\"]\"]",
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619964629\\\"]\"]"
+      ],
+      "prefix": {
+        "ordinal": "pending",
+        "cvd": "pending",
+        "vwap": "pending"
+      }
+    },
+    {
+      "version": 5,
+      "detail": "footprint",
+      "status": 200,
+      "state": "building",
+      "source": "binance:perpetual:BTCUSDT",
+      "identity": "[\"execution-aggregation:4\",\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"binance:perpetual:BTCUSDT\",\"agg:1:trev:ticks:12:8\",\"0.1\",1796359792807]",
+      "candles": 500,
+      "closedIds": [
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619966990\\\"]\"]",
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619966997\\\"]\"]",
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619967006\\\"]\"]"
+      ],
+      "prefix": {
+        "ordinal": "pending",
+        "cvd": "pending",
+        "vwap": "pending"
+      }
+    },
+    {
+      "version": 5,
+      "detail": "trade-size",
+      "status": 200,
+      "state": "building",
+      "source": "binance:perpetual:BTCUSDT",
+      "identity": "[\"execution-aggregation:4\",\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"binance:perpetual:BTCUSDT\",\"agg:1:trev:ticks:12:8\",\"0.1\",1796359792807]",
+      "candles": 141,
+      "closedIds": [
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619959552\\\"]\"]",
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619959564\\\"]\"]",
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619959581\\\"]\"]"
+      ],
+      "prefix": {
+        "ordinal": "pending",
+        "cvd": "pending",
+        "vwap": "pending"
+      }
+    },
+    {
+      "version": 5,
+      "detail": "session-vwap",
+      "status": 200,
+      "state": "building",
+      "source": "binance:perpetual:BTCUSDT",
+      "identity": "[\"execution-aggregation:4\",\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"binance:perpetual:BTCUSDT\",\"agg:1:trev:ticks:12:8\",\"0.1\",1796359792807]",
+      "candles": 500,
+      "closedIds": [
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619967067\\\"]\"]",
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619967077\\\"]\"]",
+        "[\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",1796359792807,\"[\\\"binance:perpetual:BTCUSDT\\\",\\\"agg:1:trev:ticks:12:8\\\",\\\"binance:perpetual:BTCUSDT:agg:3619967087\\\"]\"]"
+      ],
+      "prefix": {
+        "ordinal": "pending",
+        "cvd": "pending",
+        "vwap": "pending"
+      }
+    }
+  ],
+  "status": "failed",
+  "oldClientNewServer": "actual pre-G01 decoder accepts default v1 response from candidate",
+  "failure": "AssertionError [ERR_ASSERTION]: v5 cross-detail overlap required\n    at /tmp/g01-staging-matrix.cjs:20:120\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+  "finishedAt": "2026-12-11T04:52:24.523Z"
+}

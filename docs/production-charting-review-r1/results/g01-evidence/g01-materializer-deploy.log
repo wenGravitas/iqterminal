@@ -1,0 +1,48 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 142B done
+#1 DONE 0.3s
+
+#2 [internal] load metadata for docker.io/library/iqterminal-g01-runtime:25ed532
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B done
+#3 DONE 0.2s
+
+#4 [1/2] FROM docker.io/library/iqterminal-g01-runtime:25ed532@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99
+#4 resolve docker.io/library/iqterminal-g01-runtime:25ed532@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99
+#4 resolve docker.io/library/iqterminal-g01-runtime:25ed532@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99 0.5s done
+#4 ...
+
+#5 [internal] load build context
+#5 transferring context: 1.07MB 0.0s done
+#5 DONE 0.6s
+
+#4 [1/2] FROM docker.io/library/iqterminal-g01-runtime:25ed532@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99
+#4 DONE 1.6s
+
+#6 [2/2] COPY footprint-materializer.mjs /app/dist/footprint-materializer.mjs
+#6 DONE 0.3s
+
+#7 exporting to image
+#7 exporting layers
+#7 exporting layers 1.0s done
+#7 exporting manifest sha256:ae2ca54231e185f148b04d2df23fee94ec41f158d608b9f89c8dacfde8ddf266 0.1s done
+#7 exporting config sha256:bca5e20af70405a393dcba1f06a08c98fa42fe3d50a9f5af54a8459783f9508a
+#7 exporting config sha256:bca5e20af70405a393dcba1f06a08c98fa42fe3d50a9f5af54a8459783f9508a 0.2s done
+#7 exporting attestation manifest sha256:5bbd27e485dd2825fa9ad795854c73cb5198f74a87f36e520ca42463a8e9e252
+#7 exporting attestation manifest sha256:5bbd27e485dd2825fa9ad795854c73cb5198f74a87f36e520ca42463a8e9e252 0.3s done
+#7 exporting manifest list sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512
+#7 exporting manifest list sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512 0.1s done
+#7 naming to docker.io/library/iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50
+#7 naming to docker.io/library/iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50 0.0s done
+#7 unpacking to docker.io/library/iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50
+#7 unpacking to docker.io/library/iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50 0.3s done
+#7 DONE 2.1s
+{"container": "iqterminal-footprint-materializer", "imageId": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512", "sourceRevision": "f95cafa16577733c2bebdb79c93699e9896f563d", "health": "healthy", "previousContainer": "iqterminal-footprint-materializer-g01-rollback-a1fae41e4a1b"}
+{"container": "iqterminal-spot-footprint-materializer", "imageId": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512", "sourceRevision": "f95cafa16577733c2bebdb79c93699e9896f563d", "health": "healthy", "previousContainer": "iqterminal-spot-footprint-materializer-g01-rollback-580cb9e36fe8"}
+Deployment receipt: /home/daz/.local/share/iqterminal-g01/materializers-f95cafa16577733c2bebdb79c93699e9896f563d/deployment.json

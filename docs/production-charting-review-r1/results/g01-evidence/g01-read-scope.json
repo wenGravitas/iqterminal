@@ -1,0 +1,32 @@
+{
+  "observedAt": "2026-12-11T05:01:01.053313+00:00",
+  "canonicalAppliedRecords": 152362,
+  "canonicalPages": 78,
+  "certifiedProofs": [
+    {
+      "origin": "2762ef1978e98a65a444f9f23cc5aff1f044cf42f367f49b267b8e9c96a6bda9",
+      "proofHash": "5da4f2cd0355d4dec68edb895ab5c1e9da0b8d679586f9b45fb30b909e234f97",
+      "scanRows": 10000,
+      "sourceWatermark": 3619967103,
+      "scanFirst": "binance:perpetual:BTCUSDT:agg:3619957104",
+      "scanThrough": "binance:perpetual:BTCUSDT:agg:3619967103",
+      "publishedThroughExecution": "binance:perpetual:BTCUSDT:agg:3619969273",
+      "additionalTailIdUpperBound": 2170
+    },
+    {
+      "origin": "27b416316a218d72a7e20d35869025ed107a7fcb0cac944552dec1fe7f14cfec",
+      "proofHash": "be41bcf459671df9ba51a2636df8e0375500ba149766f21e4b1cd8eca4be7784",
+      "scanRows": 10000,
+      "sourceWatermark": 3619964639,
+      "scanFirst": "binance:perpetual:BTCUSDT:agg:3619954640",
+      "scanThrough": "binance:perpetual:BTCUSDT:agg:3619964639",
+      "publishedThroughExecution": "binance:perpetual:BTCUSDT:agg:3619969295",
+      "additionalTailIdUpperBound": 4656
+    }
+  ],
+  "materializerLogicalExecutionReadUpperBound": 179188,
+  "independentOracleRecords": 47,
+  "exploratoryOracleProbeRecords": 25,
+  "directRawReadTotal": 72,
+  "note": "Canonical metrics exclude certification/tail reads. Published proof scan counts plus source-ID tail spans give a conservative logical execution-read bound. No claim about physical ClickHouse rows, IO bytes or performance."
+}

@@ -1,0 +1,177 @@
+{
+  "observedAt": "2026-12-11T04:57:24.787999+00:00",
+  "releaseId": "2488f8958dbf11203ad7a363cf8b880c0050105f-f95cafa16577733c2bebdb79c93699e9896f563d",
+  "tailnetUrl": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+  "loopbackUrl": "http://127.0.0.1:4185/",
+  "containers": [
+    {
+      "name": "iqterminal-web-2488f8958dbf-4185",
+      "containerId": "e71fc4cf82d8a86389053933f975656e470779b8e2a47b5ea8a76858b6fb5614",
+      "imageId": "sha256:d07173e5e40de1890440a581f536e1c72a1e8ff9db447d848dfcc0244960d6ea",
+      "repoDigests": [
+        "iqterminal-staging-web@sha256:d07173e5e40de1890440a581f536e1c72a1e8ff9db447d848dfcc0244960d6ea"
+      ],
+      "imageReference": "iqterminal-staging-web:2488f8958dbf11203ad7a363cf8b880c0050105f-f95cafa16577733c2bebdb79c93699e9896f563d",
+      "imageRevision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+      "containerRevision": "2488f8958dbf11203ad7a363cf8b880c0050105f",
+      "startedAt": "2026-12-11T04:48:00.824812573Z",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "iqterminal-footprint-materializer",
+      "containerId": "8041bd4baddb4cd982005bc1781ef84c8f63b8efb3373b53dfc7dc1a3e1664f3",
+      "imageId": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512",
+      "repoDigests": [
+        "iqterminal-g01-materializers@sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512"
+      ],
+      "imageReference": "iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50",
+      "imageRevision": "f95cafa16577733c2bebdb79c93699e9896f563d",
+      "containerRevision": "f95cafa16577733c2bebdb79c93699e9896f563d",
+      "startedAt": "2026-12-11T04:47:57.082880731Z",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "iqterminal-spot-footprint-materializer",
+      "containerId": "0964a688a3ef57ddb27f84b9e4e506eab294526c18bd1aaf1cf28629d6c1737b",
+      "imageId": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512",
+      "repoDigests": [
+        "iqterminal-g01-materializers@sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512"
+      ],
+      "imageReference": "iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50",
+      "imageRevision": "f95cafa16577733c2bebdb79c93699e9896f563d",
+      "containerRevision": "f95cafa16577733c2bebdb79c93699e9896f563d",
+      "startedAt": "2026-12-11T04:48:14.233845037Z",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "iqterminal-footprint-materializer-g01-rollback-a1fae41e4a1b",
+      "containerId": "a1fae41e4a1bc1f6afcc70c6d216433ac65ad894d33f6b9d07d3414511ad136b",
+      "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+      "repoDigests": [
+        "iqterminal-footprint-precision@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+        "iqterminal-g01-runtime@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99"
+      ],
+      "imageReference": "iqterminal-footprint-precision:25ed532f0401a7f5c889e71e95decb246122563f-2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608",
+      "imageRevision": "25ed532f0401a7f5c889e71e95decb246122563f",
+      "containerRevision": "25ed532f0401a7f5c889e71e95decb246122563f",
+      "startedAt": "2026-12-09T14:26:30.988411083Z",
+      "state": "exited",
+      "health": "unhealthy"
+    },
+    {
+      "name": "iqterminal-spot-footprint-materializer-g01-rollback-580cb9e36fe8",
+      "containerId": "580cb9e36fe8f00cea7799c20beb0379e9b7e2fb7ce3c67c138526fe2b9d21fc",
+      "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+      "repoDigests": [
+        "iqterminal-footprint-precision@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+        "iqterminal-g01-runtime@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99"
+      ],
+      "imageReference": "iqterminal-footprint-precision:25ed532f0401a7f5c889e71e95decb246122563f-2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608",
+      "imageRevision": "25ed532f0401a7f5c889e71e95decb246122563f",
+      "containerRevision": "25ed532f0401a7f5c889e71e95decb246122563f",
+      "startedAt": "2026-12-09T14:26:31.909867501Z",
+      "state": "exited",
+      "health": "unhealthy"
+    },
+    {
+      "name": "iqterminal-history-api",
+      "containerId": "25b5c4aa6d15c535f3d2454e88765c4fb89f12629467bf0cfdf1a46a5ac1c6af",
+      "imageId": "sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8",
+      "repoDigests": [
+        "iqterminal-candle-aggregation@sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8"
+      ],
+      "imageReference": "iqterminal-candle-aggregation:144971d",
+      "imageRevision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+      "containerRevision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+      "startedAt": "2026-12-06T09:11:29.452261695Z",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "iqterminal-server",
+      "containerId": "838bcd660602c0bffdadf55b4bf7d5877522658b06f816c0423173cd3a32d098",
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+      "repoDigests": [
+        "iqterminal-map-runtime@sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+        "iqterminal-personal@sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f"
+      ],
+      "imageReference": "iqterminal-personal:8a13e9d",
+      "imageRevision": null,
+      "containerRevision": null,
+      "startedAt": "2026-11-29T12:38:06.524507594Z",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "iqterminal-spot-server",
+      "containerId": "9e087a4b08033e307acc68b411a21a8d8127aa43bd941ce395f7ef0d9a0a8c5e",
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+      "repoDigests": [
+        "iqterminal-map-runtime@sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+        "iqterminal-personal@sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f"
+      ],
+      "imageReference": "iqterminal-personal:8a13e9d",
+      "imageRevision": null,
+      "containerRevision": null,
+      "startedAt": "2026-11-29T12:37:58.596389525Z",
+      "state": "running",
+      "health": "healthy"
+    }
+  ],
+  "materializerEnvironmentExceptBuildCommitUnchanged": true,
+  "materializerHostConfigurationUnchanged": true,
+  "previousActive": "b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf\t4181\tiqterminal-web-b626a48eb984-4181\tiqterminal-staging-web:b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf\tsha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb\t8443",
+  "active": "2488f8958dbf11203ad7a363cf8b880c0050105f-f95cafa16577733c2bebdb79c93699e9896f563d\t4185\tiqterminal-web-2488f8958dbf-4185\tiqterminal-staging-web:2488f8958dbf11203ad7a363cf8b880c0050105f-f95cafa16577733c2bebdb79c93699e9896f563d\tsha256:d07173e5e40de1890440a581f536e1c72a1e8ff9db447d848dfcc0244960d6ea\t8443",
+  "aggregationHealth": {
+    "18788": {
+      "candidateHistoryBars": 0,
+      "candidateHistoryBytes": 0,
+      "rangeJobs": 2,
+      "rangeOrigins": 2,
+      "rangeRetainedBytes": 4692603,
+      "rangeFailures": 0,
+      "historyFailures": 0,
+      "refreshCandidates": 0,
+      "residentBridges": 0,
+      "enabled": true,
+      "jobs": 4,
+      "pending": 1,
+      "failed": 0,
+      "cacheBytes": 3065594,
+      "pages": 78,
+      "records": 152362,
+      "cacheHits": 30,
+      "evictions": 0,
+      "failures": 0,
+      "kernelMs": 8369.969420000241,
+      "maxKernelMs": 302.58809699999983
+    },
+    "18789": {
+      "candidateHistoryBars": 0,
+      "candidateHistoryBytes": 0,
+      "rangeJobs": 0,
+      "rangeOrigins": 0,
+      "rangeRetainedBytes": 0,
+      "rangeFailures": 0,
+      "historyFailures": 0,
+      "refreshCandidates": 0,
+      "residentBridges": 0,
+      "enabled": true,
+      "jobs": 0,
+      "pending": 0,
+      "failed": 0,
+      "cacheBytes": 0,
+      "pages": 0,
+      "records": 0,
+      "cacheHits": 0,
+      "evictions": 0,
+      "failures": 0,
+      "kernelMs": 0,
+      "maxKernelMs": 0
+    }
+  },
+  "scope": "staging only, tailnet-only existing8443; no collector/history API replacement or public exposure"
+}

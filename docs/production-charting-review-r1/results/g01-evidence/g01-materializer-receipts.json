@@ -1,0 +1,142 @@
+[
+  {
+    "container": "iqterminal-footprint-materializer",
+    "containerId": "8041bd4baddb4cd982005bc1781ef84c8f63b8efb3373b53dfc7dc1a3e1664f3",
+    "image": "iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50",
+    "imageId": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512",
+    "sourceRevision": "f95cafa16577733c2bebdb79c93699e9896f563d",
+    "bundleSha256": "c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50",
+    "previousContainer": "iqterminal-footprint-materializer-g01-rollback-a1fae41e4a1b",
+    "previousContainerId": "a1fae41e4a1bc1f6afcc70c6d216433ac65ad894d33f6b9d07d3414511ad136b",
+    "previousImageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+    "market": "perpetual",
+    "port": 18788,
+    "health": "healthy",
+    "capability": {
+      "version": 2,
+      "reducerVersion": 4,
+      "enabled": true,
+      "wireVersions": [
+        4,
+        5,
+        6
+      ],
+      "source": "binance:perpetual:BTCUSDT",
+      "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+      "tickSize": "0.1",
+      "kinds": [
+        "time",
+        "trend-reversal"
+      ],
+      "coverage": {
+        "from": 1796359672816,
+        "through": 1796964492178,
+        "gaps": 0
+      },
+      "limits": {
+        "requestWindowMs": 604800000,
+        "candles": 500
+      },
+      "details": [
+        "candles",
+        "footprint",
+        "trade-size",
+        "session-vwap"
+      ]
+    },
+    "aggregation": {
+      "candidateHistoryBars": 0,
+      "candidateHistoryBytes": 0,
+      "rangeJobs": 0,
+      "rangeOrigins": 0,
+      "rangeRetainedBytes": 0,
+      "rangeFailures": 0,
+      "historyFailures": 0,
+      "refreshCandidates": 0,
+      "residentBridges": 0,
+      "enabled": true,
+      "jobs": 0,
+      "pending": 0,
+      "failed": 0,
+      "cacheBytes": 0,
+      "pages": 0,
+      "records": 0,
+      "cacheHits": 0,
+      "evictions": 0,
+      "failures": 0,
+      "kernelMs": 0,
+      "maxKernelMs": 0
+    },
+    "deployedAt": "2026-12-11T04:48:13.428300+00:00"
+  },
+  {
+    "container": "iqterminal-spot-footprint-materializer",
+    "containerId": "0964a688a3ef57ddb27f84b9e4e506eab294526c18bd1aaf1cf28629d6c1737b",
+    "image": "iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50",
+    "imageId": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512",
+    "sourceRevision": "f95cafa16577733c2bebdb79c93699e9896f563d",
+    "bundleSha256": "c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50",
+    "previousContainer": "iqterminal-spot-footprint-materializer-g01-rollback-580cb9e36fe8",
+    "previousContainerId": "580cb9e36fe8f00cea7799c20beb0379e9b7e2fb7ce3c67c138526fe2b9d21fc",
+    "previousImageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+    "market": "spot",
+    "port": 18789,
+    "health": "healthy",
+    "capability": {
+      "version": 2,
+      "reducerVersion": 4,
+      "enabled": true,
+      "wireVersions": [
+        4,
+        5,
+        6
+      ],
+      "source": "binance:spot:BTCUSDT",
+      "epoch": "01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381",
+      "tickSize": "0.01",
+      "kinds": [
+        "time",
+        "trend-reversal"
+      ],
+      "coverage": {
+        "from": 1796359699981,
+        "through": 1796964509993,
+        "gaps": 0
+      },
+      "limits": {
+        "requestWindowMs": 604800000,
+        "candles": 500
+      },
+      "details": [
+        "candles",
+        "footprint",
+        "trade-size",
+        "session-vwap"
+      ]
+    },
+    "aggregation": {
+      "candidateHistoryBars": 0,
+      "candidateHistoryBytes": 0,
+      "rangeJobs": 0,
+      "rangeOrigins": 0,
+      "rangeRetainedBytes": 0,
+      "rangeFailures": 0,
+      "historyFailures": 0,
+      "refreshCandidates": 0,
+      "residentBridges": 0,
+      "enabled": true,
+      "jobs": 0,
+      "pending": 0,
+      "failed": 0,
+      "cacheBytes": 0,
+      "pages": 0,
+      "records": 0,
+      "cacheHits": 0,
+      "evictions": 0,
+      "failures": 0,
+      "kernelMs": 0,
+      "maxKernelMs": 0
+    },
+    "deployedAt": "2026-12-11T04:48:30.518076+00:00"
+  }
+]
