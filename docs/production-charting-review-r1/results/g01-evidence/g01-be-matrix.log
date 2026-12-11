@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: range jobs use the incumbent reader and recover their active origin without duplicate replay
+ok 1 - range jobs use the incumbent reader and recover their active origin without duplicate replay
+  ---
+  duration_ms: 369.074808
+  type: 'test'
+  ...
+# Subtest: history requests schedule the bounded retained-prefix scan on the shared owner
+ok 2 - history requests schedule the bounded retained-prefix scan on the shared owner
+  ---
+  duration_ms: 407.952266
+  type: 'test'
+  ...
+# Subtest: idle refresh publishes recent data before bridging the fixed historical gap
+ok 3 - idle refresh publishes recent data before bridging the fixed historical gap
+  ---
+  duration_ms: 899.802482
+  type: 'test'
+  ...
+# Subtest: range capability and admission remain behind both explicit deployment gates
+ok 4 - range capability and admission remain behind both explicit deployment gates
+  ---
+  duration_ms: 41.347008
+  type: 'test'
+  ...
+# Subtest: historical retry leaves the active range task and live error authority unchanged
+ok 5 - historical retry leaves the active range task and live error authority unchanged
+  ---
+  duration_ms: 280.92787
+  type: 'test'
+  ...
+# Subtest: refresh candidates share one scheduler lease across multiple jobs
+ok 6 - refresh candidates share one scheduler lease across multiple jobs
+  ---
+  duration_ms: 2793.312604
+  type: 'test'
+  ...
+# Subtest: active certified range advances while its refresh candidate is scanning
+ok 7 - active certified range advances while its refresh candidate is scanning
+  ---
+  duration_ms: 785.017171
+  type: 'test'
+  ...
+# Subtest: TTL eviction prunes only managed range payloads and leaves operator files
+ok 8 - TTL eviction prunes only managed range payloads and leaves operator files
+  ---
+  duration_ms: 258.236383
+  type: 'test'
+  ...
+# Subtest: initial financial replay publishes evicted closed candles with its first range checkpoint
+ok 9 - initial financial replay publishes evicted closed candles with its first range checkpoint
+  ---
+  duration_ms: 768.555617
+  type: 'test'
+  ...
+# Subtest: canonical range history uses retained segments before the first certified origin without raw replay or horizon extension
+ok 10 - canonical range history uses retained segments before the first certified origin without raw replay or horizon extension
+  ---
+  duration_ms: 11159.495842
+  type: 'test'
+  ...
+# Subtest: coarser certified profiles reuse a healthy live owner when its canonical prefix has expired
+ok 11 - coarser certified profiles reuse a healthy live owner when its canonical prefix has expired
+  ---
+  duration_ms: 221.563901
+  type: 'test'
+  ...
+# Subtest: new trade-size classifications certify retained trades after canonical replay expires and preserve the TRev domain
+ok 12 - new trade-size classifications certify retained trades after canonical replay expires and preserve the TRev domain
+  ---
+  duration_ms: 1099.660009
+  type: 'test'
+  ...
+# Subtest: certified TRev ranges serve session VWAP from their own candle identities
+ok 13 - certified TRev ranges serve session VWAP from their own candle identities
+  ---
+  duration_ms: 214.070298
+  type: 'test'
+  ...
+# Subtest: v4/v5/v6 detail matrix preserves candle identity and refuses unsupported VWAP history
+ok 14 - v4/v5/v6 detail matrix preserves candle identity and refuses unsupported VWAP history
+  ---
+  duration_ms: 277.873087
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19986.727691

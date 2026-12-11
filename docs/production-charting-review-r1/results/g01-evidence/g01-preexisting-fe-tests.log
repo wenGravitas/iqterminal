@@ -1,0 +1,51 @@
+
+ RUN  v5.0.3 /home/daz/workarea/iqterminal
+
+ ❯ tests/recorded-minute-history.test.ts (13 tests | 1 failed) 32ms
+   ❯ shared bounded historical JSON transport (5)
+     × waits for HTTP-error response cancellation too 1ms
+ ❯ tests/indicators.test.ts (14 tests | 1 failed) 30ms
+   ❯ unified indicator configuration (8)
+     × registers Footprint Totals as an independent pane and preserves selected rows through reload 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/indicators.test.ts > unified indicator configuration > registers Footprint Totals as an independent pane and preserves selected rows through reload
+AssertionError: expected { rows: [ 'volume', …(3) ], …(8) } to deeply equal { rows: [ 'volume', …(3) ], …(7) }
+
+- Expected
++ Received
+
+@@ -9,7 +9,8 @@
+      "volume",
+      "bidVolume",
+      "askVolume",
+      "delta",
+    ],
++   "showCandleDuration": true,
+    "showDeltaFlipLivePreview": true,
+  }
+
+ ❯ tests/indicators.test.ts:10:41
+      8| describe('unified indicator configuration', () => {
+      9|   it('registers Footprint Totals as an independent pane and preserves …
+     10|     expect(footprintTotalsSettings({})).toEqual({ rows: ['volume', 'bi…
+       |                                         ^
+     11|       highlightDeltaFlips: false, deltaFlipTarget: 'delta-cell', delta…
+     12|     const totals = nativeInstance(FOOTPRINT_TOTALS_ID, { rows: ['volum…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/recorded-minute-history.test.ts > shared bounded historical JSON transport > waits for HTTP-error response cancellation too
+AssertionError: expected "vi.fn()" to be called once, but got 0 times
+ ❯ tests/recorded-minute-history.test.ts:50:291
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 25 passed (27)
+   Start at  04:53:17
+   Duration  1.67s (transform 83%, import 13%, tests 3%)
+

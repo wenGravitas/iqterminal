@@ -1,0 +1,13 @@
+
+ RUN  v5.0.3 /home/daz/workarea/iqterminal
+
+
+ Test Files  23 passed (23)
+      Tests  180 passed (180)
+   Start at  04:53:48
+   Duration  3.64s (transform 49%, tests 34%, import 15%, worker 1%)
+
+  Transform  transforming modules took 2.44s · 49% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

@@ -1,0 +1,8 @@
+file:///tmp/g01-be-baseline-f_2atii0/iqterminal-server/ops/sync-aggregation-contract.mjs:9
+ if(process.argv.includes('--check')){if(text!==await readFile(target,'utf8'))throw Error(`Aggregation contract differs: ${name}`);}else await writeFile(target,text);
+                                                                                    ^
+
+Error: Aggregation contract differs: certified-wire.ts
+    at file:///tmp/g01-be-baseline-f_2atii0/iqterminal-server/ops/sync-aggregation-contract.mjs:9:85
+
+Node.js v22.23.4

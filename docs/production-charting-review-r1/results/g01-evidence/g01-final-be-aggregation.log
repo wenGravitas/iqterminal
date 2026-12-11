@@ -1,0 +1,1053 @@
+
+> iqterminal-server@0.1.0 test:aggregation
+> node ops/sync-aggregation-contract.mjs --check && NODE_ENV=test tsx --test tests/aggregation*.test.ts
+
+Aggregation contract matches frontend
+TAP version 13
+# Subtest: certified admission parses execution continuations without requiring an ordinal
+ok 1 - certified admission parses execution continuations without requiring an ordinal
+  ---
+  duration_ms: 3.121802
+  type: 'test'
+  ...
+# Subtest: exclusive execution pages require their exact domain and forbid forward continuations
+ok 2 - exclusive execution pages require their exact domain and forbid forward continuations
+  ---
+  duration_ms: 1.153863
+  type: 'test'
+  ...
+# Subtest: certified parsing rejects ambiguous, mixed and unsupported transport fields
+ok 3 - certified parsing rejects ambiguous, mixed and unsupported transport fields
+  ---
+  duration_ms: 7.756788
+  type: 'test'
+  ...
+# Subtest: disabled certified admission makes no job call and ordinary requests retain the v4 path
+ok 4 - disabled certified admission makes no job call and ordinary requests retain the v4 path
+  ---
+  duration_ms: 1.028974
+  type: 'test'
+  ...
+# Subtest: exact page reader preserves incumbent FINAL, scope, ID order and query bounds
+ok 5 - exact page reader preserves incumbent FINAL, scope, ID order and query bounds
+  ---
+  duration_ms: 1.003261
+  type: 'test'
+  ...
+# Subtest: paged TRev replay matches the shared reducer with stable identities and bounded retained bars
+ok 6 - paged TRev replay matches the shared reducer with stable identities and bounded retained bars
+  ---
+  duration_ms: 164.955152
+  type: 'test'
+  ...
+# Subtest: a malformed page is atomic, including a valid prefix before a bad decimal, time or watermark
+ok 7 - a malformed page is atomic, including a valid prefix before a bad decimal, time or watermark
+  ---
+  duration_ms: 1.297509
+  type: 'test'
+  ...
+# Subtest: retained reconnect duplicates are verified exactly once and conflicts refuse the page
+ok 8 - retained reconnect duplicates are verified exactly once and conflicts refuse the page
+  ---
+  duration_ms: 94.570582
+  type: 'test'
+  ...
+# Subtest: time candles reconcile exact execution/footprint totals and close through confirmed history without synthetic trades
+ok 9 - time candles reconcile exact execution/footprint totals and close through confirmed history without synthetic trades
+  ---
+  duration_ms: 0.633802
+  type: 'test'
+  ...
+# Subtest: warm starts retain the original trend anchor after processed raw history leaves retention
+ok 10 - warm starts retain the original trend anchor after processed raw history leaves retention
+  ---
+  duration_ms: 0.592934
+  type: 'test'
+  ...
+# Subtest: source gaps, unconfirmed horizons, wrong markets and unaligned time anchors are explicitly unavailable
+ok 11 - source gaps, unconfirmed horizons, wrong markets and unaligned time anchors are explicitly unavailable
+  ---
+  duration_ms: 0.25488
+  type: 'test'
+  ...
+# Subtest: observed-prefix CVD survives bounded candle eviction and warm starts after processed raw TTL expiry
+ok 12 - observed-prefix CVD survives bounded candle eviction and warm starts after processed raw TTL expiry
+  ---
+  duration_ms: 148.676339
+  type: 'test'
+  ...
+# Subtest: aggregation continuation uses the execution ID index while retaining both original time bounds
+ok 13 - aggregation continuation uses the execution ID index while retaining both original time bounds
+  ---
+  duration_ms: 0.460933
+  type: 'test'
+  ...
+# Subtest: evicted closed candles are captured once after valid whole-page reduction
+ok 14 - evicted closed candles are captured once after valid whole-page reduction
+  ---
+  duration_ms: 90.912451
+  type: 'test'
+  ...
+# Subtest: evicted historical slices retain financial validation independently of the tail
+ok 15 - evicted historical slices retain financial validation independently of the tail
+  ---
+  duration_ms: 46.314046
+  type: 'test'
+  ...
+# Subtest: bridge stops at its immutable opening despite a newer source and live range
+ok 16 - bridge stops at its immutable opening despite a newer source and live range
+  ---
+  duration_ms: 18.887267
+  type: 'test'
+  ...
+# Subtest: retention, a missing target or malformed late tuple cannot publish bridge progress
+ok 17 - retention, a missing target or malformed late tuple cannot publish bridge progress
+  ---
+  duration_ms: 14.058747
+  type: 'test'
+  ...
+# Subtest: large gaps paginate in bounded quanta and do not skip after a full query page
+ok 18 - large gaps paginate in bounded quanta and do not skip after a full query page
+  ---
+  duration_ms: 238.186906
+  type: 'test'
+  ...
+# Subtest: certified suffix keeps exact candles and accepts live executions while prefix metadata is pending
+ok 19 - certified suffix keeps exact candles and accepts live executions while prefix metadata is pending
+  ---
+  duration_ms: 17.74121
+  type: 'test'
+  ...
+# Subtest: bad late tuples, source changes and capacity failures cannot mutate a committed suffix
+ok 20 - bad late tuples, source changes and capacity failures cannot mutate a committed suffix
+  ---
+  duration_ms: 2.232186
+  type: 'test'
+  ...
+# Subtest: certified cache reopens independently from canonical state and rejects corrupt financial history
+ok 21 - certified cache reopens independently from canonical state and rejects corrupt financial history
+  ---
+  duration_ms: 14.692645
+  type: 'test'
+  ...
+# Subtest: version-one certified caches reopen with their original convergence boundaries
+ok 22 - version-one certified caches reopen with their original convergence boundaries
+  ---
+  duration_ms: 5.081567
+  type: 'test'
+  ...
+# Subtest: canonical overlap supplies stable offsets and refuses financial disagreement
+ok 23 - canonical overlap supplies stable offsets and refuses financial disagreement
+  ---
+  duration_ms: 3.417791
+  type: 'test'
+  ...
+# Subtest: certified response validates exact suffix data and exclusive execution pagination
+ok 24 - certified response validates exact suffix data and exclusive execution pagination
+  ---
+  duration_ms: 7.698352
+  type: 'test'
+  ...
+# Subtest: catalogue retains stable origins and explicitly separates an unjoined recent component
+ok 25 - catalogue retains stable origins and explicitly separates an unjoined recent component
+  ---
+  duration_ms: 4.614212
+  type: 'test'
+  ...
+# Subtest: origin metadata shares one global storage budget
+ok 26 - origin metadata shares one global storage budget
+  ---
+  duration_ms: 1.187733
+  type: 'test'
+  ...
+# Subtest: immutable payloads publish before the catalogue, reopen, and reject stale publication
+ok 27 - immutable payloads publish before the catalogue, reopen, and reject stale publication
+  ---
+  duration_ms: 383.347777
+  type: 'test'
+  ...
+# Subtest: failed manifest publication confers no orphan coverage and pruning preserves referenced/operator files
+ok 28 - failed manifest publication confers no orphan coverage and pruning preserves referenced/operator files
+  ---
+  duration_ms: 344.838699
+  type: 'test'
+  ...
+# Subtest: existing immutable candle segments keep their execution index across publication
+ok 29 - existing immutable candle segments keep their execution index across publication
+  ---
+  duration_ms: 225.099376
+  type: 'test'
+  ...
+# Subtest: origin proofs/opening targets and verified joins cannot silently change on a later revision
+ok 30 - origin proofs/opening targets and verified joins cannot silently change on a later revision
+  ---
+  duration_ms: 426.546393
+  type: 'test'
+  ...
+# Subtest: a migrated single origin may lack an evicted opening tuple, but cannot be a pending bridge target
+ok 31 - a migrated single origin may lack an evicted opening tuple, but cannot be a pending bridge target
+  ---
+  duration_ms: 0.414603
+  type: 'test'
+  ...
+# Subtest: sidecar migration preserves the financial checkpoint and existing files without querying trades
+ok 32 - sidecar migration preserves the financial checkpoint and existing files without querying trades
+  ---
+  duration_ms: 175.531337
+  type: 'test'
+  ...
+# Subtest: failed catalogue publication leaves the v1 financial sidecar untouched
+ok 33 - failed catalogue publication leaves the v1 financial sidecar untouched
+  ---
+  duration_ms: 144.417303
+  type: 'test'
+  ...
+# Subtest: a retained single opening execution migrates its genuine one-trade target
+ok 34 - a retained single opening execution migrates its genuine one-trade target
+  ---
+  duration_ms: 203.754018
+  type: 'test'
+  ...
+# Subtest: one real certified opening pins a fixed join below the genuine source watermark
+ok 35 - one real certified opening pins a fixed join below the genuine source watermark
+  ---
+  duration_ms: 19.443189
+  type: 'test'
+  ...
+# Subtest: opening pins and joins reject extra trades, false proof, direction, profile and financial state
+ok 36 - opening pins and joins reject extra trades, false proof, direction, profile and financial state
+  ---
+  duration_ms: 14.016974
+  type: 'test'
+  ...
+# Subtest: historical pages exclude unfinished replay candles without changing the live developing candle
+ok 37 - historical pages exclude unfinished replay candles without changing the live developing candle
+  ---
+  duration_ms: 211.738084
+  type: 'test'
+  ...
+# Subtest: owner publishes a disjoint fresh origin and joins its fixed opening without rolling back live data
+ok 38 - owner publishes a disjoint fresh origin and joins its fixed opening without rolling back live data
+  ---
+  duration_ms: 570.202087
+  type: 'test'
+  ...
+# Subtest: post-publication cleanup failure preserves the committed active origin
+ok 39 - post-publication cleanup failure preserves the committed active origin
+  ---
+  duration_ms: 360.715391
+  type: 'test'
+  ...
+# Subtest: expired bridge marks only history unavailable and leaves active financial data intact
+ok 40 - expired bridge marks only history unavailable and leaves active financial data intact
+  ---
+  duration_ms: 331.167865
+  type: 'test'
+  ...
+# Subtest: repeated fresh ranges evict only the oldest origin and preserve bounded recovery
+ok 41 - repeated fresh ranges evict only the oldest origin and preserve bounded recovery
+  ---
+  duration_ms: 1083.006097
+  type: 'test'
+  ...
+# Subtest: failed manifest publication leaves the previous active state recoverable
+ok 42 - failed manifest publication leaves the previous active state recoverable
+  ---
+  duration_ms: 298.924998
+  type: 'test'
+  ...
+# Subtest: live page archives evicted closed candles before publishing and recovers the financial tail
+ok 43 - live page archives evicted closed candles before publishing and recovers the financial tail
+  ---
+  duration_ms: 763.301225
+  type: 'test'
+  ...
+# Subtest: a bounded fresh candidate promotes without first replaying the idle gap
+ok 44 - a bounded fresh candidate promotes without first replaying the idle gap
+  ---
+  duration_ms: 277.36655
+  type: 'test'
+  ...
+# Subtest: range snapshots scope old forming removal and reject acknowledgements from a different origin
+ok 45 - range snapshots scope old forming removal and reject acknowledgements from a different origin
+  ---
+  duration_ms: 292.676171
+  type: 'test'
+  ...
+# Subtest: range history reads immutable archived candles using an exclusive execution cursor
+ok 46 - range history reads immutable archived candles using an exclusive execution cursor
+  ---
+  duration_ms: 628.18739
+  type: 'test'
+  ...
+# Subtest: a volatile fresh candidate publishes its evicted prefix before promotion
+ok 47 - a volatile fresh candidate publishes its evicted prefix before promotion
+  ---
+  duration_ms: 2450.994463
+  type: 'test'
+  ...
+# Subtest: releasing a speculative candidate drops its history buffer without changing the active range
+ok 48 - releasing a speculative candidate drops its history buffer without changing the active range
+  ---
+  duration_ms: 227.379112
+  type: 'test'
+  ...
+# Subtest: an obsolete speculative candidate is released after the active range passes its pin
+ok 49 - an obsolete speculative candidate is released after the active range passes its pin
+  ---
+  duration_ms: 147.043042
+  type: 'test'
+  ...
+# Subtest: requested earlier history prepends a retained certified origin through the fixed opening
+ok 50 - requested earlier history prepends a retained certified origin through the fixed opening
+  ---
+  duration_ms: 423.455742
+  type: 'test'
+  ...
+# Subtest: source-bound certificates bind exact thresholds, scan, source pins and inherited starts
+ok 51 - source-bound certificates bind exact thresholds, scan, source pins and inherited starts
+  ---
+  duration_ms: 9.687552
+  type: 'test'
+  ...
+# Subtest: incomplete, conflicting or discontinuous scans never create certificates
+ok 52 - incomplete, conflicting or discontinuous scans never create certificates
+  ---
+  duration_ms: 0.991585
+  type: 'test'
+  ...
+# Subtest: canonical build creation cannot adopt certified local-prefix options
+ok 53 - canonical build creation cannot adopt certified local-prefix options
+  ---
+  duration_ms: 0.275779
+  type: 'test'
+  ...
+# Subtest: cached witnesses reprove boundaries and reject changed paths or seed direction
+ok 54 - cached witnesses reprove boundaries and reject changed paths or seed direction
+  ---
+  duration_ms: 2.72428
+  type: 'test'
+  ...
+# Subtest: keeps the earliest certified boundary so initial display retains useful recent history
+ok 55 - keeps the earliest certified boundary so initial display retains useful recent history
+  ---
+  duration_ms: 0.923765
+  type: 'test'
+  ...
+# Subtest: large certified scan keeps an independently replayable compressed price witness and reads legacy proofs
+ok 56 - large certified scan keeps an independently replayable compressed price witness and reads legacy proofs
+  ---
+  duration_ms: 1107.013307
+  type: 'test'
+  ...
+# Subtest: version-one witnesses retain their original closed-boundary semantics
+ok 57 - version-one witnesses retain their original closed-boundary semantics
+  ---
+  duration_ms: 31.980226
+  type: 'test'
+  ...
+# Subtest: independent certified origins join only at an identical financial endpoint
+ok 58 - independent certified origins join only at an identical financial endpoint
+  ---
+  duration_ms: 20.353312
+  type: 'test'
+  ...
+# Subtest: endpoint, profile, source, financial and counter disagreement cannot certify a joined range
+ok 59 - endpoint, profile, source, financial and counter disagreement cannot certify a joined range
+  ---
+  duration_ms: 9.087264
+  type: 'test'
+  ...
+# Subtest: a common developing candle must agree before a fixed-endpoint join can succeed
+ok 60 - a common developing candle must agree before a fixed-endpoint join can succeed
+  ---
+  duration_ms: 18.136795
+  type: 'test'
+  ...
+# Subtest: bounded certification and replay reconcile suffix financial fields against canonical input
+ok 61 - bounded certification and replay reconcile suffix financial fields against canonical input
+  ---
+  duration_ms: 16.539948
+  type: 'test'
+  ...
+# Subtest: nonconvergence, missing source pins and malformed late rows publish no certified data
+ok 62 - nonconvergence, missing source pins and malformed late rows publish no certified data
+  ---
+  duration_ms: 1.611685
+  type: 'test'
+  ...
+# Subtest: recent TRev scans and financial replay use separate bounded quanta
+ok 63 - recent TRev scans and financial replay use separate bounded quanta
+  ---
+  duration_ms: 577.614377
+  type: 'test'
+  ...
+# Subtest: source retention changes and cancellation cannot publish a financial replay
+ok 64 - source retention changes and cancellation cannot publish a financial replay
+  ---
+  duration_ms: 0.972396
+  type: 'test'
+  ...
+# Subtest: full query pages advance only observed IDs and never replay more than one bounded page
+ok 65 - full query pages advance only observed IDs and never replay more than one bounded page
+  ---
+  duration_ms: 39.066017
+  type: 'test'
+  ...
+# Subtest: large-preset certification widens its recent scan before falling back to canonical replay
+ok 66 - large-preset certification widens its recent scan before falling back to canonical replay
+  ---
+  duration_ms: 541.155353
+  type: 'test'
+  ...
+# Subtest: bounded TRev lookback expands past the previous in-memory scan cap without retaining uncompressed pages
+ok 67 - bounded TRev lookback expands past the previous in-memory scan cap without retaining uncompressed pages
+  ---
+  duration_ms: 1872.934257
+  type: 'test'
+  ...
+# Subtest: a newer source head extends the same certified origin without rereading old trades
+ok 68 - a newer source head extends the same certified origin without rereading old trades
+  ---
+  duration_ms: 2.032906
+  type: 'test'
+  ...
+# Subtest: cache checksums and proof bindings reject mutation, while partial live progress resumes at its actual cursor
+ok 69 - cache checksums and proof bindings reject mutation, while partial live progress resumes at its actual cursor
+  ---
+  duration_ms: 254.569995
+  type: 'test'
+  ...
+# Subtest: retention can move before the first recent page if every observed trade remains covered
+ok 70 - retention can move before the first recent page if every observed trade remains covered
+  ---
+  duration_ms: 1.366454
+  type: 'test'
+  ...
+# Subtest: pinned historical scans stop at their immutable target and require the bounded start row
+ok 71 - pinned historical scans stop at their immutable target and require the bounded start row
+  ---
+  duration_ms: 1.285593
+  type: 'test'
+  ...
+# Subtest: exact ID bounds retain both immutable time predicates and canonical source scope
+ok 72 - exact ID bounds retain both immutable time predicates and canonical source scope
+  ---
+  duration_ms: 3.368029
+  type: 'test'
+  ...
+# Subtest: historical prefix bounds are explicitly capped and validate the pinned target
+ok 73 - historical prefix bounds are explicitly capped and validate the pinned target
+  ---
+  duration_ms: 0.671898
+  type: 'test'
+  ...
+# Subtest: ID-only windows are bounded, indexed and preserve deferred timestamps for observation
+ok 74 - ID-only windows are bounded, indexed and preserve deferred timestamps for observation
+  ---
+  duration_ms: 0.693954
+  type: 'test'
+  ...
+# Subtest: speculative certification uses one larger bounded page while keeping default pages small
+ok 75 - speculative certification uses one larger bounded page while keeping default pages small
+  ---
+  duration_ms: 6.755683
+  type: 'test'
+  ...
+# Subtest: query failures and capacity violations never establish window exhaustion
+ok 76 - query failures and capacity violations never establish window exhaustion
+  ---
+  duration_ms: 5.199935
+  type: 'test'
+  ...
+# Subtest: on-demand pages share a durable warm cache, including distinct same-timestamp candle identities
+ok 77 - on-demand pages share a durable warm cache, including distinct same-timestamp candle identities
+  ---
+  duration_ms: 117.650051
+  type: 'test'
+  ...
+# Subtest: warm extension preserves the trend anchor and only reads newer IDs after raw TTL moves
+ok 78 - warm extension preserves the trend anchor and only reads newer IDs after raw TTL moves
+  ---
+  duration_ms: 195.73248
+  type: 'test'
+  ...
+# Subtest: bounded job eviction and idle expiry remove only disposable derivative files
+ok 79 - bounded job eviction and idle expiry remove only disposable derivative files
+  ---
+  duration_ms: 392.18004
+  type: 'test'
+  ...
+# Subtest: cache checksums refuse corrupted warm state and a different source epoch never adopts it
+ok 80 - cache checksums refuse corrupted warm state and a different source epoch never adopts it
+  ---
+  duration_ms: 88.713346
+  type: 'test'
+  ...
+# Subtest: malformed pages do not advance persisted state and require an explicit retry
+ok 81 - malformed pages do not advance persisted state and require an explicit retry
+  ---
+  duration_ms: 87.493619
+  type: 'test'
+  ...
+# Subtest: lost unread retention and newly reported past gaps never appear as ready coverage
+ok 82 - lost unread retention and newly reported past gaps never appear as ready coverage
+  ---
+  duration_ms: 90.625676
+  type: 'test'
+  ...
+# Subtest: full pages before the pinned last execution remain pending and jobs get fair scheduling quanta
+ok 83 - full pages before the pinned last execution remain pending and jobs get fair scheduling quanta
+  ---
+  duration_ms: 297.992344
+  type: 'test'
+  ...
+# Subtest: request parsing rejects ambiguous fields, cross-market requests and malformed windows/specifications
+ok 84 - request parsing rejects ambiguous fields, cross-market requests and malformed windows/specifications
+  ---
+  duration_ms: 0.948861
+  type: 'test'
+  ...
+# Subtest: a live viewport builds only the observed source prefix and explicitly reports its missing future tail
+ok 85 - a live viewport builds only the observed source prefix and explicitly reports its missing future tail
+  ---
+  duration_ms: 64.33752
+  type: 'test'
+  ...
+# Subtest: incremental responses reconcile to the full result without retransmitting prior closed candles
+ok 86 - incremental responses reconcile to the full result without retransmitting prior closed candles
+  ---
+  duration_ms: 135.930306
+  type: 'test'
+  ...
+# Subtest: coarser profile views and candle-only views share the source anchor, candle IDs and exact totals after raw expiry
+ok 87 - coarser profile views and candle-only views share the source anchor, candle IDs and exact totals after raw expiry
+  ---
+  duration_ms: 73.893482
+  type: 'test'
+  ...
+# Subtest: a time candle can close in an empty tail page without adding volume or losing its incremental update
+ok 88 - a time candle can close in an empty tail page without adding volume or losing its incremental update
+  ---
+  duration_ms: 143.066829
+  type: 'test'
+  ...
+# Subtest: an incremental consumer falling behind the retained candle prefix receives an explicit snapshot
+ok 89 - an incremental consumer falling behind the retained candle prefix receives an explicit snapshot
+  ---
+  duration_ms: 487.53878
+  type: 'test'
+  ...
+# Subtest: unfinished derivatives pause after demand stops and resume from their checkpoint when requested again
+ok 90 - unfinished derivatives pause after demand stops and resume from their checkpoint when requested again
+  ---
+  duration_ms: 83.909395
+  type: 'test'
+  ...
+# Subtest: continuation parameters are all-or-none and never silently round cursors
+ok 91 - continuation parameters are all-or-none and never silently round cursors
+  ---
+  duration_ms: 0.707241
+  type: 'test'
+  ...
+# Subtest: unchanged continuation transfers metadata rather than a retained closed-candle history
+ok 92 - unchanged continuation transfers metadata rather than a retained closed-candle history
+  ---
+  duration_ms: 605.516957
+  type: 'test'
+  ...
+# Subtest: candle-only responses do not traverse or clone cached footprint cell arrays
+ok 93 - candle-only responses do not traverse or clone cached footprint cell arrays
+  ---
+  duration_ms: 73.22504
+  type: 'test'
+  ...
+# Subtest: health byte accounting survives warm reload and does not serialize cached profiles
+ok 94 - health byte accounting survives warm reload and does not serialize cached profiles
+  ---
+  duration_ms: 68.018113
+  type: 'test'
+  ...
+# Subtest: obsolete derivative generations rebuild from the canonical source without inventing extrema
+ok 95 - obsolete derivative generations rebuild from the canonical source without inventing extrema
+  ---
+  duration_ms: 141.859253
+  type: 'test'
+  ...
+# Subtest: checksummed closed candle caches still reject impossible extrema and mismatched financial totals
+ok 96 - checksummed closed candle caches still reject impossible extrema and mismatched financial totals
+  ---
+  duration_ms: 77.141804
+  type: 'test'
+  ...
+# Subtest: generation-two derivatives missing source-prefix and UTC data are disposable, not statistical warm seeds
+ok 97 - generation-two derivatives missing source-prefix and UTC data are disposable, not statistical warm seeds
+  ---
+  duration_ms: 129.479984
+  type: 'test'
+  ...
+# Subtest: valid checksums cannot hide corrupted UTC parts or source cumulative endpoints in closed caches
+ok 98 - valid checksums cannot hide corrupted UTC parts or source cumulative endpoints in closed caches
+  ---
+  duration_ms: 78.914576
+  type: 'test'
+  ...
+# Subtest: trade-size derivatives are bounded, classification-keyed and retain candle identity through warm reload
+ok 99 - trade-size derivatives are bounded, classification-keyed and retain candle identity through warm reload
+  ---
+  duration_ms: 130.606686
+  type: 'test'
+  ...
+# Subtest: size requests require an explicit valid classification and do not attach raw profiles to thin output
+ok 100 - size requests require an explicit valid classification and do not attach raw profiles to thin output
+  ---
+  duration_ms: 0.594541
+  type: 'test'
+  ...
+# Subtest: checksummed size caches reject corrupted groups and preserve incremental classification
+ok 101 - checksummed size caches reject corrupted groups and preserve incremental classification
+  ---
+  duration_ms: 134.05829
+  type: 'test'
+  ...
+# Subtest: session VWAP retains all price sources, source prefix and current:null warm starts without transferring footprint rows
+ok 102 - session VWAP retains all price sources, source prefix and current:null warm starts without transferring footprint rows
+  ---
+  duration_ms: 165.898704
+  type: 'test'
+  ...
+# Subtest: generation-three caches lacking authoritative day OHLCV are rebuilt instead of promoted to session prefixes
+ok 103 - generation-three caches lacking authoritative day OHLCV are rebuilt instead of promoted to session prefixes
+  ---
+  duration_ms: 140.309096
+  type: 'test'
+  ...
+# Subtest: valid cache checksums cannot hide impossible VWAP means, deviations or erased committed session volume
+ok 104 - valid cache checksums cannot hide impossible VWAP means, deviations or erased committed session volume
+  ---
+  duration_ms: 73.596837
+  type: 'test'
+  ...
+# Subtest: a proven midnight cut finalizes naked session levels even when the last TRev candle is already closed
+ok 105 - a proven midnight cut finalizes naked session levels even when the last TRev candle is already closed
+  ---
+  duration_ms: 68.686429
+  type: 'test'
+  ...
+# Subtest: session VWAP prefix survives bounded candle eviction and warm reload
+ok 106 - session VWAP prefix survives bounded candle eviction and warm reload
+  ---
+  duration_ms: 916.503822
+  type: 'test'
+  ...
+# Subtest: session VWAP hydrates from retained canonical TRev pages after the raw prefix expires
+ok 107 - session VWAP hydrates from retained canonical TRev pages after the raw prefix expires
+  ---
+  duration_ms: 1543.493935
+  type: 'test'
+  ...
+# Subtest: verified empty time tails replace provisional VWAP duration without adding volume
+ok 108 - verified empty time tails replace provisional VWAP duration without adding volume
+  ---
+  duration_ms: 140.299489
+  type: 'test'
+  ...
+# Subtest: capabilities expose authoritative source geometry and a tick change cannot reuse a prior trend derivative
+ok 109 - capabilities expose authoritative source geometry and a tick change cannot reuse a prior trend derivative
+  ---
+  duration_ms: 135.153108
+  type: 'test'
+  ...
+# Subtest: capability version negotiation keeps v1 bytes unchanged and exposes certified details only on v2
+ok 110 - capability version negotiation keeps v1 bytes unchanged and exposes certified details only on v2
+  ---
+  duration_ms: 0.881893
+  type: 'test'
+  ...
+# Subtest: version-six tick-less keys migrate in place without dropping candle identities
+ok 111 - version-six tick-less keys migrate in place without dropping candle identities
+  ---
+  duration_ms: 103.995238
+  type: 'test'
+  ...
+# Subtest: later IDs with prior timestamps are observed and rejected atomically instead of hidden by an advancing time predicate
+ok 112 - later IDs with prior timestamps are observed and rejected atomically instead of hidden by an advancing time predicate
+  ---
+  duration_ms: 142.797502
+  type: 'test'
+  ...
+# Subtest: bounded scans persist empty intermediate ID progress without advancing applied statistics
+ok 113 - bounded scans persist empty intermediate ID progress without advancing applied statistics
+  ---
+  duration_ms: 158.744688
+  type: 'test'
+  ...
+# Subtest: warm time extension includes the previous exclusive-cutoff execution
+ok 114 - warm time extension includes the previous exclusive-cutoff execution
+  ---
+  duration_ms: 132.539036
+  type: 'test'
+  ...
+# Subtest: ID-only scans expose deferred future executions before a later eligible record
+ok 115 - ID-only scans expose deferred future executions before a later eligible record
+  ---
+  duration_ms: 35.894853
+  type: 'test'
+  ...
+# Subtest: version-four derivatives cannot be adopted as version-five scan checkpoints
+ok 116 - version-four derivatives cannot be adopted as version-five scan checkpoints
+  ---
+  duration_ms: 141.311296
+  type: 'test'
+  ...
+# Subtest: evicted closed candles publish with their owner checkpoint and remain readable after reopen
+ok 117 - evicted closed candles publish with their owner checkpoint and remain readable after reopen
+  ---
+  duration_ms: 672.850975
+  type: 'test'
+  ...
+# Subtest: ordinal pages recover every equal-timestamp candle after reopen without raw replay
+ok 118 - ordinal pages recover every equal-timestamp candle after reopen without raw replay
+  ---
+  duration_ms: 671.581003
+  type: 'test'
+  ...
+# Subtest: ordinal page parsing rejects mixed forward continuations and malformed boundaries
+ok 119 - ordinal page parsing rejects mixed forward continuations and malformed boundaries
+  ---
+  duration_ms: 0.358449
+  type: 'test'
+  ...
+# Subtest: expired job eviction removes managed segment files
+ok 120 - expired job eviction removes managed segment files
+  ---
+  duration_ms: 504.412529
+  type: 'test'
+  ...
+# Subtest: an uncertain write after atomic rename reopens the complete state and published segments
+ok 121 - an uncertain write after atomic rename reopens the complete state and published segments
+  ---
+  duration_ms: 455.811388
+  type: 'test'
+  ...
+# Subtest: ordinal history refuses an evicted domain instead of silently initializing a new one
+ok 122 - ordinal history refuses an evicted domain instead of silently initializing a new one
+  ---
+  duration_ms: 0.693115
+  type: 'test'
+  ...
+# Subtest: failed publication before rename retains the old checkpoint and unreferenced segments confer no history
+ok 123 - failed publication before rename retains the old checkpoint and unreferenced segments confer no history
+  ---
+  duration_ms: 469.539458
+  type: 'test'
+  ...
+# Subtest: ordinal history does not extend or replay a cached domain across a wider clock request
+ok 124 - ordinal history does not extend or replay a cached domain across a wider clock request
+  ---
+  duration_ms: 551.64733
+  type: 'test'
+  ...
+# Subtest: cancelled ordinal requests do not read or initialize a derivative
+ok 125 - cancelled ordinal requests do not read or initialize a derivative
+  ---
+  duration_ms: 0.72315
+  type: 'test'
+  ...
+# Subtest: execution cursors recover timestamp ties after reopen without raw replay or horizon extension
+ok 126 - execution cursors recover timestamp ties after reopen without raw replay or horizon extension
+  ---
+  duration_ms: 650.260085
+  type: 'test'
+  ...
+# Subtest: execution page parser enforces source, domain and exclusive request modes
+ok 127 - execution page parser enforces source, domain and exclusive request modes
+  ---
+  duration_ms: 0.670047
+  type: 'test'
+  ...
+# Subtest: execution history cannot initialize a missing domain and respects cancellation
+ok 128 - execution history cannot initialize a missing domain and respects cancellation
+  ---
+  duration_ms: 0.90315
+  type: 'test'
+  ...
+# Subtest: certified transport shares the job reader and alternates recent work with canonical replay
+ok 129 - certified transport shares the job reader and alternates recent work with canonical replay
+  ---
+  duration_ms: 115.711365
+  type: 'test'
+  ...
+# Subtest: ordinary version-four jobs do not start certified work
+ok 130 - ordinary version-four jobs do not start certified work
+  ---
+  duration_ms: 63.78236
+  type: 'test'
+  ...
+# Subtest: failed certification leaves canonical replay schedulable and invalid continuations create no job
+ok 131 - failed certification leaves canonical replay schedulable and invalid continuations create no job
+  ---
+  duration_ms: 70.181758
+  type: 'test'
+  ...
+# Subtest: certified financial state reopens without raw queries and its sidecar follows job eviction
+ok 132 - certified financial state reopens without raw queries and its sidecar follows job eviction
+  ---
+  duration_ms: 125.435633
+  type: 'test'
+  ...
+# Subtest: certified sidecar publication failure preserves canonical availability
+ok 133 - certified sidecar publication failure preserves canonical availability
+  ---
+  duration_ms: 9.986637
+  type: 'test'
+  ...
+# Subtest: larger recent certification keeps replay bounded while canonical history advances
+ok 134 - larger recent certification keeps replay bounded while canonical history advances
+  ---
+  duration_ms: 1027.315735
+  type: 'test'
+  ...
+# Subtest: collector tick metadata is identity-bound, shared and expires without a stale fallback
+ok 135 - collector tick metadata is identity-bound, shared and expires without a stale fallback
+  ---
+  duration_ms: 37.531126
+  type: 'test'
+  ...
+# Subtest: metadata rejects oversized bodies, failed transports, missing ticks and unexpected instrument identities
+ok 136 - metadata rejects oversized bodies, failed transports, missing ticks and unexpected instrument identities
+  ---
+  duration_ms: 6.617555
+  type: 'test'
+  ...
+# Subtest: spot metadata explicitly selects the incumbent collector market
+ok 137 - spot metadata explicitly selects the incumbent collector market
+  ---
+  duration_ms: 0.687774
+  type: 'test'
+  ...
+# Subtest: range jobs use the incumbent reader and recover their active origin without duplicate replay
+ok 138 - range jobs use the incumbent reader and recover their active origin without duplicate replay
+  ---
+  duration_ms: 384.69087
+  type: 'test'
+  ...
+# Subtest: history requests schedule the bounded retained-prefix scan on the shared owner
+ok 139 - history requests schedule the bounded retained-prefix scan on the shared owner
+  ---
+  duration_ms: 329.455502
+  type: 'test'
+  ...
+# Subtest: idle refresh publishes recent data before bridging the fixed historical gap
+ok 140 - idle refresh publishes recent data before bridging the fixed historical gap
+  ---
+  duration_ms: 723.108281
+  type: 'test'
+  ...
+# Subtest: range capability and admission remain behind both explicit deployment gates
+ok 141 - range capability and admission remain behind both explicit deployment gates
+  ---
+  duration_ms: 34.738879
+  type: 'test'
+  ...
+# Subtest: historical retry leaves the active range task and live error authority unchanged
+ok 142 - historical retry leaves the active range task and live error authority unchanged
+  ---
+  duration_ms: 220.976952
+  type: 'test'
+  ...
+# Subtest: refresh candidates share one scheduler lease across multiple jobs
+ok 143 - refresh candidates share one scheduler lease across multiple jobs
+  ---
+  duration_ms: 2272.670234
+  type: 'test'
+  ...
+# Subtest: active certified range advances while its refresh candidate is scanning
+ok 144 - active certified range advances while its refresh candidate is scanning
+  ---
+  duration_ms: 682.703779
+  type: 'test'
+  ...
+# Subtest: TTL eviction prunes only managed range payloads and leaves operator files
+ok 145 - TTL eviction prunes only managed range payloads and leaves operator files
+  ---
+  duration_ms: 217.350785
+  type: 'test'
+  ...
+# Subtest: initial financial replay publishes evicted closed candles with its first range checkpoint
+ok 146 - initial financial replay publishes evicted closed candles with its first range checkpoint
+  ---
+  duration_ms: 687.360269
+  type: 'test'
+  ...
+# Subtest: canonical range history uses retained segments before the first certified origin without raw replay or horizon extension
+ok 147 - canonical range history uses retained segments before the first certified origin without raw replay or horizon extension
+  ---
+  duration_ms: 11424.974552
+  type: 'test'
+  ...
+# Subtest: coarser certified profiles reuse a healthy live owner when its canonical prefix has expired
+ok 148 - coarser certified profiles reuse a healthy live owner when its canonical prefix has expired
+  ---
+  duration_ms: 223.016766
+  type: 'test'
+  ...
+# Subtest: new trade-size classifications certify retained trades after canonical replay expires and preserve the TRev domain
+ok 149 - new trade-size classifications certify retained trades after canonical replay expires and preserve the TRev domain
+  ---
+  duration_ms: 1120.835185
+  type: 'test'
+  ...
+# Subtest: certified TRev ranges serve session VWAP from their own candle identities
+ok 150 - certified TRev ranges serve session VWAP from their own candle identities
+  ---
+  duration_ms: 206.605304
+  type: 'test'
+  ...
+# Subtest: v4/v5/v6 detail matrix preserves candle identity and refuses unsupported VWAP history
+ok 151 - v4/v5/v6 detail matrix preserves candle identity and refuses unsupported VWAP history
+  ---
+  duration_ms: 305.372603
+  type: 'test'
+  ...
+# Subtest: range frame validates an independently bound financial origin
+ok 152 - range frame validates an independently bound financial origin
+  ---
+  duration_ms: 14.739202
+  type: 'test'
+  ...
+# Subtest: range catalogue rejects unknown fields, duplicated origins, mismatched scopes and financial frontiers
+ok 153 - range catalogue rejects unknown fields, duplicated origins, mismatched scopes and financial frontiers
+  ---
+  duration_ms: 43.374996
+  type: 'test'
+  ...
+# Subtest: range acknowledgements cannot cross an origin or regress catalogue revision
+ok 154 - range acknowledgements cannot cross an origin or regress catalogue revision
+  ---
+  duration_ms: 3.767287
+  type: 'test'
+  ...
+# Subtest: pending certification carries no range acknowledgement or catalogue
+ok 155 - pending certification carries no range acknowledgement or catalogue
+  ---
+  duration_ms: 1.427155
+  type: 'test'
+  ...
+# Subtest: empty intermediate ID windows do not fabricate completion or applied progress
+ok 156 - empty intermediate ID windows do not fabricate completion or applied progress
+  ---
+  duration_ms: 11.231089
+  type: 'test'
+  ...
+# Subtest: time-cutoff extension reseeds from applied execution and includes the formerly excluded trade
+ok 157 - time-cutoff extension reseeds from applied execution and includes the formerly excluded trade
+  ---
+  duration_ms: 2.203861
+  type: 'test'
+  ...
+# Subtest: deferred future executions and missing boundary pins refuse atomic advancement
+ok 158 - deferred future executions and missing boundary pins refuse atomic advancement
+  ---
+  duration_ms: 1.177887
+  type: 'test'
+  ...
+# Subtest: checksummed scan restoration rejects impossible observation progress
+ok 159 - checksummed scan restoration rejects impossible observation progress
+  ---
+  duration_ms: 9.972132
+  type: 'test'
+  ...
+# Subtest: evicted financial history prepares immutable segments without publishing or mutating its predecessor
+ok 160 - evicted financial history prepares immutable segments without publishing or mutating its predecessor
+  ---
+  duration_ms: 675.942258
+  type: 'test'
+  ...
+# Subtest: immutable closed segments roundtrip equal timestamps and require semantic verification
+ok 161 - immutable closed segments roundtrip equal timestamps and require semantic verification
+  ---
+  duration_ms: 59.809569
+  type: 'test'
+  ...
+# Subtest: segment payload corruption and index substitution fail closed
+ok 162 - segment payload corruption and index substitution fail closed
+  ---
+  duration_ms: 56.134054
+  type: 'test'
+  ...
+# Subtest: forming, nonconsecutive and oversized segments are refused before publication
+ok 163 - forming, nonconsecutive and oversized segments are refused before publication
+  ---
+  duration_ms: 33.794539
+  type: 'test'
+  ...
+# Subtest: manifest append preserves a contiguous domain and refuses substituted metadata
+ok 164 - manifest append preserves a contiguous domain and refuses substituted metadata
+  ---
+  duration_ms: 1.883736
+  type: 'test'
+  ...
+# Subtest: manifest eviction exposes removed prefix references and preserves bounded continuity
+ok 165 - manifest eviction exposes removed prefix references and preserves bounded continuity
+  ---
+  duration_ms: 51.090421
+  type: 'test'
+  ...
+# Subtest: invalid references cannot hide in a prefix discarded by byte eviction
+ok 166 - invalid references cannot hide in a prefix discarded by byte eviction
+  ---
+  duration_ms: 1.274821
+  type: 'test'
+  ...
+# Subtest: cleanup retains published payloads and preserves unknown operator files
+ok 167 - cleanup retains published payloads and preserves unknown operator files
+  ---
+  duration_ms: 121.434059
+  type: 'test'
+  ...
+# Subtest: certificates agree with every independently simulated initial state over exhaustive short paths
+ok 168 - certificates agree with every independently simulated initial state over exhaustive short paths
+  ---
+  duration_ms: 656.733603
+  type: 'test'
+  ...
+# Subtest: flat suffix cannot certify an unknown earlier candle
+ok 169 - flat suffix cannot certify an unknown earlier candle
+  ---
+  duration_ms: 0.864833
+  type: 'test'
+  ...
+# Subtest: exact decimals and gap overshoots do not synthesize a new boundary trade
+ok 170 - exact decimals and gap overshoots do not synthesize a new boundary trade
+  ---
+  duration_ms: 0.191444
+  type: 'test'
+  ...
+# Subtest: rejects invalid, duplicate and regressed inputs, and bounds work
+ok 171 - rejects invalid, duplicate and regressed inputs, and bounds work
+  ---
+  duration_ms: 0.404799
+  type: 'test'
+  ...
+# Subtest: certificates match actual reducer checkpoints after independent historical prefixes
+ok 172 - certificates match actual reducer checkpoints after independent historical prefixes
+  ---
+  duration_ms: 233.221128
+  type: 'test'
+  ...
+# Subtest: equal-price origins retain identity uncertainty without accumulating equivalent threshold states
+ok 173 - equal-price origins retain identity uncertainty without accumulating equivalent threshold states
+  ---
+  duration_ms: 6.415424
+  type: 'test'
+  ...
+1..173
+# tests 173
+# suites 0
+# pass 173
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19819.11052

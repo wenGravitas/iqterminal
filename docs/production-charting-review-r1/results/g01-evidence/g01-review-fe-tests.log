@@ -1,0 +1,9 @@
+
+ RUN  v5.0.3 /home/daz/workarea/iqterminal
+
+
+ Test Files  2 passed (2)
+      Tests  42 passed (42)
+   Start at  05:29:58
+   Duration  454ms (transform 48%, tests 42%, import 10%, worker 1%)
+

@@ -1,0 +1,13 @@
+
+Running 6 tests using 1 worker
+
+(node:894841) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/aggregation-capabilities.spec.ts:3:1 › source capabilities activate real interval controls for seconds and TRev independently of chart display (2.4s)
+  ✓  2 tests/browser/certified-aggregation.spec.ts:3:1 › certified worker candles and footprints retain keys while canonical prefix metadata arrives (1.1s)
+  ✓  3 tests/browser/certified-aggregation.spec.ts:20:1 › canonical fallback metadata keeps certified footprint positions and drawing anchors (1.1s)
+  ✓  4 tests/browser/execution-aggregation-vwap.spec.ts:4:1 › execution Daily VWAP clips UTC sessions inside event candles and preserves sources without resubscribing (1.4s)
+  ✓  5 tests/browser/execution-aggregation-worker.spec.ts:3:1 › server-shaped execution candles cross the dedicated worker and real panel without timestamp collapse or native fallback (1.7s)
+  ✓  6 tests/browser/execution-history-controls.spec.ts:4:1 › history controls navigate cached ranges, pin an earlier view and retry only its historical request (2.0s)
+
+  6 passed (10.4s)

@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+(node:849727) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/certified-aggregation.spec.ts:3:1 › certified worker candles and footprints retain keys while canonical prefix metadata arrives (2.4s)
+  ✓  2 tests/browser/certified-aggregation.spec.ts:20:1 › canonical fallback metadata keeps certified footprint positions and drawing anchors (1.2s)
+  ✓  3 tests/browser/execution-aggregation-vwap.spec.ts:4:1 › execution Daily VWAP clips UTC sessions inside event candles and preserves sources without resubscribing (1.5s)
+  ✓  4 tests/browser/execution-aggregation-worker.spec.ts:3:1 › server-shaped execution candles cross the dedicated worker and real panel without timestamp collapse or native fallback (1.9s)
+
+  4 passed (7.9s)
