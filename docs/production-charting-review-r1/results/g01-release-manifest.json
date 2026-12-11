@@ -1,0 +1,68 @@
+{
+  "manifestVersion": 1,
+  "goal": "G01 — Align charting contracts and establish a reproducible baseline",
+  "generatedAt": "2026-12-11T05:20:00Z",
+  "note": "Locally authorized implementation record only. No push, merge, deployment, public exposure, service mutation, or staging materialization was performed. This manifest pins a locally review-ready compatible source pair; the staging gate remains open.",
+  "frontend": {
+    "repository": "/home/daz/workarea/iqterminal",
+    "featureBranch": "feature/g01-align-contracts-baseline",
+    "featureCommit": "610f421565d2afac9ee6425358dc5872b2aada0e",
+    "baseDev": "592733b432f53f53db20d7d7cc30fa493db1bf25",
+    "changeSummary": "Negotiate certified session-VWAP detail via explicit capabilityVersion=2 (default v1 byte-shape unchanged); refuse certified session-VWAP subscriptions when the server advertises v5/v6 without the session-vwap detail; bounded v1 fallback only on explicit query/version rejection."
+  },
+  "backend": {
+    "repository": "/home/daz/workarea/iqterminal-server",
+    "featureBranch": "feature/g01-align-contracts-baseline",
+    "featureCommit": "c70b57adc14cf57fbc35942938b7f1946749933f",
+    "baseDev": "03364cf5695e422c537bd876dbf4a05627d9cf96",
+    "cherryPicked": "063b4f7 (deployed source 25ed532f0401a7f5c889e71e95decb246122563f \"Serve session VWAP from certified TRev ranges\")",
+    "preservedHydration": "AggregationJobs.materializeSessionVwap retained (canonical retained-candle hydration), not replaced by the certified-origin path.",
+    "changeSummary": "Port the deployed certified session-VWAP serving path (admission, jobs, certified owner/response, shared wire) and advertise certified details only via an explicitly requested capabilityVersion=2; default v1 capability bytes unchanged."
+  },
+  "sharedContract": {
+    "authority": "FE src/aggregation/* synced to BE src/shared/aggregation/* by ops/sync-aggregation-contract.mjs (import-extension rewrite only)",
+    "syncCheck": "pass (node ops/sync-aggregation-contract.mjs --check)",
+    "canonicalFiles": ["spec.ts", "delta-extrema.ts", "session-statistics.ts", "size-statistics.ts", "session-vwap.ts", "engine.ts", "checkpoint.ts", "wire.ts", "wire-validation.ts", "certified-wire.ts", "certified-wire-validation.ts", "range-wire.ts", "range-wire-validation.ts"],
+    "sha256": "fb356659acdd2e3e230633d8fbc07b24225ad29d894a894f9b950624e77698d7"
+  },
+  "capabilities": {
+    "protocols": ["v4 canonical", "v5 certified", "v6 ranged"],
+    "details": ["candles", "footprint", "trade-size", "session-vwap"],
+    "sessionVwapDetailTransport": {
+      "v4Canonical": "materializeSessionVwap (retained-candle hydration)",
+      "v5Certified": "certifiedVwap (certified-origin projection)",
+      "v6Ranged": "certifiedVwap via certified range owner"
+    },
+    "negotiation": {
+      "version1Default": "unchanged byte-shape; no details field; older clients keep working",
+      "version2Explicit": "capabilityVersion=2 adds details:['candles','footprint','trade-size','session-vwap'] (session-vwap present only when certified enabled)",
+      "clientFallback": "new FE requests capabilityVersion=2; falls back once to v1 only on explicit non-retryable query/version rejection (old server or unsupported version); malformed v2 and network/5xx surface as unavailable",
+      "unsupportedCertifiedVwap": "new client refuses certified session-VWAP subscription with a clear status when certified transport is advertised without the session-vwap detail"
+    },
+    "reducerVersion": 4
+  },
+  "runtimeObserved": {
+    "source": "docs/production-charting-review-r1/evidence/runtime-snapshot.json (read-only, dated 2026-12-10)",
+    "historyApi": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+    "footprintMaterializer": "25ed532f0401a7f5c889e71e95decb246122563f",
+    "historyMaterializers": "18579d938364e5fd5a9c7631bb19681a043f1b66",
+    "collectors": "iqterminal-personal:8a13e9d",
+    "immutableWeb4181Frontend": "b626a48eb98493aa07094a3da8dd74d1a5744e75",
+    "immutableWeb4181BackendSuffix": "8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+    "clickhouse": "clickhouse/clickhouse-server:25.8.16.34",
+    "deployed25ed532BundleSha256": "2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608"
+  },
+  "routeOwnership": {
+    "capabilityEndpoint": "FE /market-data/v2/history/aggregation/capabilities -> history-gateway /v2/history/aggregation/capabilities -> footprint-materializer /aggregation/capabilities (spot or perpetual footprint port)",
+    "aggregationEndpoint": "history-gateway /v2/history/aggregation -> footprint-materializer /aggregation"
+  },
+  "requiredFlags": {
+    "CANDLE_AGGREGATION_ENABLED": "1",
+    "CANDLE_AGGREGATION_CERTIFIED_ENABLED": "1 (advertises wireVersions v5/v6 and, on capabilityVersion=2, the session-vwap detail)",
+    "CANDLE_AGGREGATION_RANGES_ENABLED": "1 (advertises wireVersions [4,5,6])"
+  },
+  "r2Backend": {
+    "status": "explicitly excluded from this source pair",
+    "note": "The liquidation-heatmap R2 backend is an isolated source that is not presumed merged into BE dev. Its isolated source must be identified separately; it is not part of this contract reconciliation."
+  }
+}
