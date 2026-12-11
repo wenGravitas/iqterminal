@@ -2,6 +2,7 @@ import {CANONICAL_HISTORY_ORIGIN} from '../aggregation/range-wire';
 import {executionPosition} from '../aggregation/execution-key';
 import {retainExecutionWindows,retainOrderedWindows,validExecutionRetentionWindow,type OrderedRetentionWindow} from '../aggregation/execution-retention';
 import {ExecutionRanges,executionInRange,executionRangeResponse,type ExecutionRangeContext} from './execution-ranges';
+import {aggregationCapabilitySource} from './aggregation-capability';
 import {decodeRangeAggregation} from '../aggregation/range-wire-validation';
 import type {AggregationRangeCatalogue,RangeAggregationAfter} from '../aggregation/range-wire';
 import {decodeCertifiedResult} from '../aggregation/certified-wire-validation';
@@ -93,7 +94,7 @@ export class ExecutionAggregationService {
   if(command.type==='retry'||command.type==='footprint-retry'||command.type==='trade-size-retry'||command.type==='session-vwap-retry'){
    if(!command.id)return false;
    const failed=this.failed.get(command.id);if(failed)return this.command(failed);
-   const group=this.clients.get(command.id);if(!group)return false;group.retry=true;group.hard=false;group.failures=0;group.live.after=undefined;for(const view of group.views.values()){view.done=false;view.after=undefined;view.failures=0;view.retryAt=undefined;}this.schedule(group,0);return true;
+   const group=this.clients.get(command.id);if(!group)return false;if(group.vwapUnsupported){this.status(group,{state:'failed',message:'Session VWAP requires a server with certified session-VWAP support',lastUpdate:0});return true;}group.retry=true;group.hard=false;group.failures=0;group.live.after=undefined;for(const view of group.views.values()){view.done=false;view.after=undefined;view.failures=0;view.retryAt=undefined;}this.schedule(group,0);return true;
   }
   if(command.type==='candle-viewport'||command.type==='footprint-viewport'||command.type==='trade-size-viewport'||command.type==='session-vwap-viewport'){
    const group=this.clients.get(command.id);if(!group)return false;if(group.spec.kind!=='time'){
@@ -155,8 +156,9 @@ export class ExecutionAggregationService {
    if(group.vwap)group.vwap=new ExecutionVwap(()=>[...group.ids],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch);
    this.status(group,group.status);this.schedule(group,0);
   }
-  // Re-admit refused session-VWAP subscriptions once the server advertises the detail.
-  for(const [id,command] of [...this.failed])if(command.type==='session-vwap-subscribe'&&this.port.sessionVwapEnabled?.(command.series)===true){this.failed.delete(id);this.command(command);}
+  // Re-admit refused session-VWAP subscriptions only when their own source
+  // advertises the detail; never re-admit an unrelated source's refusal.
+  for(const [id,command] of [...this.failed])if(command.type==='session-vwap-subscribe'&&aggregationCapabilitySource(command.series)===source&&this.port.sessionVwapEnabled?.(command.series)===true){this.failed.delete(id);this.command(command);}
  }
  private refuse(command:Subscription,series:Series,message:string){const id=command.id;this.failed.delete(id);this.failed.set(id,command.type==='trade-size-subscribe'?{...command,request:{...command.request,series}}:{...command,series});while(this.failed.size>32)this.failed.delete(this.failed.keys().next().value!);this.metrics.refused++;const status:Status={state:'failed',message,lastUpdate:0};if(command.type==='session-vwap-subscribe'){new ExecutionVwap(()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else if(command.type==='trade-size-subscribe'){let boundaries:string[];try{boundaries=aggregationSizeBoundaries(command.request.boundaries);}catch{boundaries=[...TSIZE_DEFAULT_BOUNDARIES];}new ExecutionSizes(series,boundaries,seriesAggregation(series),()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else if(command.type==='footprint-subscribe'){new ExecutionFootprints(footprintKeyOf(series,Number.isFinite(command.rowPrice)?command.rowPrice:0),()=>[id],e=>this.port.emit(e),()=>++this.generation,()=>++this.batch).status(status);}else this.port.emit({type:'status',key:keyOf(series),ids:[id],status});}
  private schedule(group:Group,delay:number){if(this.dead||!this.online||!group.ids.size||group.hard||group.busy)return;if(group.timer)clearTimeout(group.timer);group.timer=setTimeout(()=>{group.timer=undefined;void this.read(group);},delay);}

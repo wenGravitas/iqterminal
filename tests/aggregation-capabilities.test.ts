@@ -59,3 +59,17 @@ it('does not mask malformed v2 or network failure as a v1 fallback',async()=>{
  owner=new AggregationCapabilities({emit:()=>{},enabled:()=>true,request:network,scheduler:new HistoryScheduler()});
  owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(network).toHaveBeenCalledTimes(1);expect(owner.forSeries(series)).toBeNull();owner.dispose();
 });
+it('does not downgrade the negotiated contract for unrelated client errors (401/403/other 4xx)',async()=>{
+ for(const [status,message] of [[401,'Unauthorized'],[403,'Unauthorized'],[400,'Invalid aggregation request'],[401,'Unsupported aggregation capability version'],[403,'Invalid aggregation capability market']] as const){
+  const events:CapabilityEvent[]=[],request=vi.fn(async(_input:RequestInfo|URL)=>new Response(JSON.stringify({error:message}),{status,headers:{'content-type':'application/json'}}));
+  const owner=new AggregationCapabilities({emit:e=>events.push(e as CapabilityEvent),enabled:()=>true,request,scheduler:new HistoryScheduler()});
+  owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);
+  expect(request).toHaveBeenCalledTimes(1);expect(owner.forSeries(series)).toBeNull();expect(events.at(-1)?.state).toBe('unavailable');owner.dispose();
+ }
+});
+it('falls back once to v1 on an explicit unsupported-version refusal',async()=>{
+ const events:CapabilityEvent[]=[],request=vi.fn(async(input:RequestInfo|URL)=>{const url=String(input);if(url.includes('capabilityVersion=2'))return new Response(JSON.stringify({error:'Unsupported aggregation capability version'}),{status:400,headers:{'content-type':'application/json'}});return Response.json(capability);});
+ const owner=new AggregationCapabilities({emit:e=>events.push(e as CapabilityEvent),enabled:()=>true,request,scheduler:new HistoryScheduler()});
+ owner.command({type:'aggregation-capabilities-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);
+ expect(request).toHaveBeenCalledTimes(2);expect(String(request.mock.calls[0]?.[0])).toContain('capabilityVersion=2');expect(String(request.mock.calls[1]?.[0])).not.toContain('capabilityVersion');expect(owner.forSeries(series)).toEqual(capability);expect(events.at(-1)?.state).toBe('ready');owner.dispose();
+});

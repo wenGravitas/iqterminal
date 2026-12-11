@@ -2,6 +2,11 @@ import {aggregationCapabilitySource,decodeAggregationCapability,type Aggregation
 import {marketOf,type Series,type Command,type Event} from './protocol';
 import {historyScheduler,type HistoryScheduler} from './history-scheduler';
 import {readBoundedHistoryJson,HistoryResponseFailure} from './history-json';
+/** Exact bounded server refusals that justify a one-time v1 fallback. The
+ * transport already bounds (≤4 KiB) and validates the upstream message against
+ * the public-message grammar, so only these two authored strings downgrade. */
+const VERSION_REFUSAL_MESSAGES=new Set(['Invalid aggregation capability market','Unsupported aggregation capability version']);
+class CapabilityVersionRefusal extends Error {}
 interface Group {source:string;series:Series;ids:Set<string>;capability:AggregationCapability|null;state:CapabilityEvent['state'];abort?:AbortController;timer?:ReturnType<typeof setTimeout>}
 /** Two BTC source identities, demand-owned polling, shared admission and bounded
  * metadata. No public venue connection or candle history is opened here. */
@@ -26,13 +31,16 @@ export class AggregationCapabilities {
   const controller=new AbortController();group.abort=controller;
   const readCapability=async(signal:AbortSignal,version:1|2)=>{
    const url=`/market-data/v2/history/aggregation/capabilities?market=${marketOf(group.series)}${version===2?'&capabilityVersion=2':''}`;
-   const bounded=AbortSignal.any([signal,AbortSignal.timeout(5000)]),response=await (this.port.request??fetch)(url,{signal:bounded,redirect:'error'});return readBoundedHistoryJson(response,bounded,4096,v=>decodeAggregationCapability(v,group.source));
+   const bounded=AbortSignal.any([signal,AbortSignal.timeout(5000)]),response=await (this.port.request??fetch)(url,{signal:bounded,redirect:'error'});
+   try{return await readBoundedHistoryJson(response,bounded,4096,v=>decodeAggregationCapability(v,group.source));}
+   catch(error){if(version===2&&response.status===400&&error instanceof HistoryResponseFailure&&error.upstreamMessage!==undefined&&VERSION_REFUSAL_MESSAGES.has(error.upstreamMessage))throw new CapabilityVersionRefusal();throw error;}
   };
   // A v2 request is rejected by an old server (unknown `capabilityVersion` query)
-  // or by a server that does not support the requested version. Only that explicit
-  // non-retryable client rejection falls back once to the unchanged v1 shape;
-  // malformed v2 bodies and network/5xx failures surface as unavailable.
-  const versionRejection=(error:unknown)=>error instanceof HistoryResponseFailure&&error.reason==='network'&&!error.retryable;
+  // or by a server that does not support the requested version. Only that exact
+  // bounded, validated refusal falls back once to the unchanged v1 shape; any
+  // other client error (401/403/other 4xx) and network/5xx failures surface as
+  // unavailable rather than silently downgrading the negotiated contract.
+  const versionRejection=(error:unknown)=>error instanceof CapabilityVersionRefusal;
   void (async()=>{try{
    if(!this.port.enabled())throw Error('Execution source not selected');
    const scheduler=this.port.scheduler??historyScheduler,key=`aggregation-capabilities:${group.source}`;

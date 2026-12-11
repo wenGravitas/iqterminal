@@ -234,3 +234,34 @@ it('re-admits a refused session VWAP subscription when the server later advertis
   vwapEnabled=true;service.capabilitiesChanged('binance:perpetual:BTCUSDT','ready');await vi.advanceTimersByTimeAsync(1);expect(service.diagnostics().failedSubscriptions).toBe(0);expect(request).toHaveBeenCalled();
  }finally{service.dispose();}
 });
+it('does not let retry bypass an unsupported certified session-VWAP detail',async()=>{
+  let advertised=false;const events:Event[]=[],request=vi.fn(async input=>new Response(JSON.stringify(executionFixtureForUrl(input))));
+  const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>advertised,sessionVwapEnabled:()=>false,request,scheduler:new HistoryScheduler()});
+  try{
+   // Subscribes before capability metadata resolves: a v4 canonical request is made.
+   service.command({type:'session-vwap-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(request).toHaveBeenCalledTimes(1);
+   // Consume initial batches as the real worker client does before inspecting
+   // a subsequent status change; the owner permits only one unacknowledged batch.
+   for(let i=0;i<events.length;i++){const event=events[i]!;if(event.type==='session-vwap-batch')service.command({type:'session-vwap-ack',id:'a',generation:event.generation,batchId:event.batchId});}
+   // The source later advertises certified (v5) without the session-VWAP detail.
+   advertised=true;service.capabilitiesChanged('binance:perpetual:BTCUSDT','ready');
+   expect(events.some(e=>e.type==='session-vwap-batch'&&(e as any).status?.state==='failed')).toBe(true);
+   // A retry must not re-issue a request the capability just refused.
+   const before=request.mock.calls.length;service.command({type:'session-vwap-retry',id:'a'});await vi.advanceTimersByTimeAsync(1);
+   expect(request.mock.calls.length).toBe(before);expect(events.some(e=>e.type==='session-vwap-batch'&&(e as any).status?.state==='failed')).toBe(true);
+  }finally{service.dispose();}
+});
+it('re-admits a refused session-VWAP subscription only when its own source advertises the detail',async()=>{
+  let vwapAdvertised=false;const events:Event[]=[],request=vi.fn(async input=>new Response(JSON.stringify(executionFixtureForUrl(input))));
+  const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,sessionVwapEnabled:s=>s.market==='perpetual'?vwapAdvertised:false,request,scheduler:new HistoryScheduler()});
+  try{
+   service.command({type:'session-vwap-subscribe',id:'a',series});await vi.advanceTimersByTimeAsync(1);expect(service.diagnostics().failedSubscriptions).toBe(1);expect(request).not.toHaveBeenCalled();
+   vwapAdvertised=true;
+   // An unrelated source becoming ready must not re-admit the perpetual refusal.
+   service.capabilitiesChanged('binance:spot:BTCUSDT','ready');await vi.advanceTimersByTimeAsync(1);
+   expect(service.diagnostics().failedSubscriptions).toBe(1);expect(request).not.toHaveBeenCalled();
+   // Only the matching source re-admits it.
+   service.capabilitiesChanged('binance:perpetual:BTCUSDT','ready');await vi.advanceTimersByTimeAsync(1);
+   expect(service.diagnostics().failedSubscriptions).toBe(0);expect(request).toHaveBeenCalled();
+  }finally{service.dispose();}
+});
