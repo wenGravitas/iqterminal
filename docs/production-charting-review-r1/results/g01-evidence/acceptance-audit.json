@@ -1,0 +1,61 @@
+{
+  "auditedAt": "2026-12-11T04:43:08.784689+00:00",
+  "documentationHeadAtAudit": "07509319222414430c2a174ffaea52ee25a1a4bb",
+  "frontendApplication": "a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460",
+  "backend": "f95cafa16577733c2bebdb79c93699e9896f563d",
+  "worktreesCleanBeforeAuditRecord": true,
+  "applicationAndValidationFilesMatchPinnedCommits": true,
+  "verifiedRetainedBuildFiles": {
+    "frontend": 72,
+    "backend": 114
+  },
+  "stagingContainers": [
+    {
+      "name": "iqterminal-footprint-materializer",
+      "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+      "containerRevision": "25ed532f0401a7f5c889e71e95decb246122563f",
+      "imageRevision": "25ed532f0401a7f5c889e71e95decb246122563f",
+      "repoDigests": [
+        "iqterminal-footprint-precision@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99"
+      ]
+    },
+    {
+      "name": "iqterminal-spot-footprint-materializer",
+      "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+      "containerRevision": "25ed532f0401a7f5c889e71e95decb246122563f",
+      "imageRevision": "25ed532f0401a7f5c889e71e95decb246122563f",
+      "repoDigests": [
+        "iqterminal-footprint-precision@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99"
+      ]
+    },
+    {
+      "name": "iqterminal-history-api",
+      "imageId": "sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8",
+      "containerRevision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+      "imageRevision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+      "repoDigests": [
+        "iqterminal-candle-aggregation@sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8"
+      ]
+    },
+    {
+      "name": "iqterminal-web-b626a48eb984-4181",
+      "imageId": "sha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb",
+      "containerRevision": "b626a48eb98493aa07094a3da8dd74d1a5744e75",
+      "imageRevision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+      "repoDigests": [
+        "iqterminal-staging-web@sha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb"
+      ]
+    }
+  ],
+  "acceptance": {
+    "implementationSequence1To6": "locally proven by result/source/manifest and committed receipts",
+    "unitAndIntegration": "190 frontend / 173 backend passed; baseline 180 frontend / 170 backend and two known frontend failures separately recorded",
+    "fixtureBrowser": "six passed; explicit fixtures only",
+    "invariants": "source authority/reducers/retained hydration preserved; no G02 implementation",
+    "promotedImmutableRelease": "outstanding; requires explicit promotion/push and deployment authorization",
+    "genuineStagingCompatibility": "outstanding; candidate not deployed",
+    "independentGenuineCandleUtcMomentComparison": "outstanding; requires approved compatible staging pair",
+    "goalComplete": false
+  },
+  "operationsPerformed": "read-only Git/object/file-hash and Docker metadata verification; no push, shared-branch merge, deployment, chart request or restart"
+}
