@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "materializingCalls": 0,
+  "payloadReads": 0,
+  "results": [
+    {
+      "productId": "22447f2d94bc2ca4a78bd74daa146282406a65c882fd9d409b6bfdbc3cff4af8",
+      "gate": {
+        "version": 1,
+        "eligible": false,
+        "classification": "empty-client-prepared-server",
+        "errors": [
+          "Prepared range is outside the initial live fifteen-minute request; do not qualify an unrelated old catalogue as warm"
+        ],
+        "sourceEpoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+        "sourceCut": 3621311253,
+        "retainedFrom": 1796404103328,
+        "preparedOrigin": {
+          "id": "08e907b602666a00eb309f9aa74d42135467296452f76e6de2b8c7281a73acce",
+          "from": 1797004500760,
+          "through": 1797005238033,
+          "sourceCut": 3621311253
+        },
+        "presenceSemantics": "metadata-only-not-integrity-or-future-availability",
+        "materializingCalls": 0,
+        "payloadReads": 0
+      }
+    },
+    {
+      "productId": "14a988d896d00767dfcb2452903bdbb37c1cbaf568f07bb2aff4bfa51e8815cc",
+      "gate": {
+        "version": 1,
+        "eligible": false,
+        "classification": "empty-client-prepared-server",
+        "errors": [
+          "Prepared range is outside the initial live fifteen-minute request; do not qualify an unrelated old catalogue as warm",
+          "Exact admitted range and source cut are not prepared"
+        ],
+        "sourceEpoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+        "sourceCut": 3621452788,
+        "retainedFrom": 1796404103328,
+        "preparedOrigin": null,
+        "presenceSemantics": "metadata-only-not-integrity-or-future-availability",
+        "materializingCalls": 0,
+        "payloadReads": 0
+      }
+    }
+  ]
+}

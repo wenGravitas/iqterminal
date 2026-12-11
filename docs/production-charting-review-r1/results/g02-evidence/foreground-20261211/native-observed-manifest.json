@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "case": "native-prepared-foreground",
+  "runId": "g02-replacement-20261211",
+  "action": "native-resident",
+  "route": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+  "browserCdp": "http://127.0.0.1:9332",
+  "panelId": "chart-g02-baseline",
+  "storageStatePath": "/tmp/iqterminal-g02-recorder-20261211/native-storage.json",
+  "storageStateSha256": "aa078560a8b73848048ea759e3ab049ba040e0acd8b248494b158819c3e05ff0",
+  "market": "perpetual",
+  "cacheClass": "resident-warm",
+  "disposable": false,
+  "pins": {
+    "frontend": "8114db8f981329c13c99ad40a77d65cb4f0e43ca",
+    "backend": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+    "aggregationContract": "b58039a57f822696ff854f0a7f396e4f7db5ccd7f42c6526518de58f5ba8f960",
+    "traceContract": "8b5c108e165dfb900b259b94cbb6f590a4cf376779fd2fc73e0dbe523073f812",
+    "granularity": "aggregate-trade"
+  },
+  "images": {
+    "web": "sha256:d960dbb48425ecc2182f86f82b1646a79d05a9092c65027983ea5c0eaa43d292",
+    "backend": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b"
+  },
+  "target": {
+    "from": 1796999280000,
+    "to": 1797001080000,
+    "nativeGeneration": 1,
+    "nativeSource": {
+      "venue": "binance",
+      "market": "perpetual",
+      "instrument": "BTCUSDT",
+      "interval": "1m"
+    },
+    "nativeObjectsSha256": "e1240cb7b799a08061d28e06df108171d44d50fc4e0ad293646f4a87e274307a"
+  },
+  "selection": {
+    "venue": "binance",
+    "market": "perpetual",
+    "interval": "1m",
+    "type": "candle",
+    "aggregation": {
+      "version": 1,
+      "kind": "time",
+      "period": 1,
+      "unit": "minute"
+    },
+    "studies": [],
+    "indicators": []
+  },
+  "platform": {
+    "cpu": "Raspberry Pi 5 Model B Rev 1.0",
+    "architecture": "aarch64",
+    "browser": "Chromium 156.0.8078.129 Debian 12",
+    "display": "HDMI-1 1920x1080 60Hz; i3 authorized workspace 9; viewport1366x768; foreground independently checked",
+    "gpu": "ANGLE SwiftShader Vulkan software renderer on real Pi5; no hardware GPU throughput claim"
+  },
+  "limits": {
+    "durationMs": 20000,
+    "maxHistoryRequests": 64,
+    "maxNewProducts": 0
+  },
+  "viewport": {
+    "width": 1918,
+    "height": 969
+  },
+  "foregroundPi": true,
+  "input": "canvas-click",
+  "gatewayDiagnosticsRoute": "http://127.0.0.1:18880/v2/history/trace-diagnostics",
+  "recorder": {
+    "host": "pi",
+    "architecture": "arm64",
+    "node": "v22.24.0",
+    "transport": "Pi-local loopback CDP; staging gateway diagnostics via loopback-only reverse SSH forward"
+  },
+  "plannedViewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "geometryEvidence": {
+    "basis": "PNG IHDR and independent post-capture window read; raw planned geometry preserved separately",
+    "plannedOverrideSurvivedCdpReconnect": false,
+    "rawReceiptSha256": "a72cbca0ad9381f3eaff40b5595b26471523088b2b61d7349f497b6e6d244f66"
+  }
+}

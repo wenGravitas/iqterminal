@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: prepared object/retention gate is pure and makes no materializing calls
+ok 1 - prepared object/retention gate is pure and makes no materializing calls
+  ---
+  duration_ms: 1.098084
+  type: 'test'
+  ...
+# Subtest: missing object, expired source, corrected generation and absent derivative cannot masquerade as warm
+ok 2 - missing object, expired source, corrected generation and absent derivative cannot masquerade as warm
+  ---
+  duration_ms: 0.329142
+  type: 'test'
+  ...
+# Subtest: cold baseline permits only one absent disposable eligible identity and never evicts
+ok 3 - cold baseline permits only one absent disposable eligible identity and never evicts
+  ---
+  duration_ms: 0.895195
+  type: 'test'
+  ...
+# Subtest: cold creation stops when it would evict any existing derivative
+ok 4 - cold creation stops when it would evict any existing derivative
+  ---
+  duration_ms: 0.207695
+  type: 'test'
+  ...
+# Subtest: native resident preflight reads only pinned accepted objects and rejects fixture/partial/generation drift
+ok 5 - native resident preflight reads only pinned accepted objects and rejects fixture/partial/generation drift
+  ---
+  duration_ms: 0.353257
+  type: 'test'
+  ...
+# Subtest: missing or malformed source heads and continuity cannot qualify an absent derivative
+ok 6 - missing or malformed source heads and continuity cannot qualify an absent derivative
+  ---
+  duration_ms: 0.272717
+  type: 'test'
+  ...
+# Subtest: unknown retention is not silently treated as retention from zero
+ok 7 - unknown retention is not silently treated as retention from zero
+  ---
+  duration_ms: 0.192466
+  type: 'test'
+  ...
+# Subtest: manifest hashes are checked against observed diagnostic contract pins
+ok 8 - manifest hashes are checked against observed diagnostic contract pins
+  ---
+  duration_ms: 0.217061
+  type: 'test'
+  ...
+# Subtest: missing prepared-product metadata fails closed
+ok 9 - missing prepared-product metadata fails closed
+  ---
+  duration_ms: 0.350027
+  type: 'test'
+  ...
+# Subtest: server product presence cannot establish resident or reopened client cache state
+ok 10 - server product presence cannot establish resident or reopened client cache state
+  ---
+  duration_ms: 0.252528
+  type: 'test'
+  ...
+# Subtest: aggregation identity uses the incumbent validator rather than JSON property order
+ok 11 - aggregation identity uses the incumbent validator rather than JSON property order
+  ---
+  duration_ms: 0.174584
+  type: 'test'
+  ...
+# Subtest: prepared certified coverage is checked independently of an incomplete canonical descriptor
+ok 12 - prepared certified coverage is checked independently of an incomplete canonical descriptor
+  ---
+  duration_ms: 0.169683
+  type: 'test'
+  ...
+# Subtest: a catalogue elsewhere in the product cannot make an uncovered range warm
+ok 13 - a catalogue elsewhere in the product cannot make an uncovered range warm
+  ---
+  duration_ms: 0.087749
+  type: 'test'
+  ...
+# Subtest: current-view navigation rejects an unrelated old prepared range
+ok 14 - current-view navigation rejects an unrelated old prepared range
+  ---
+  duration_ms: 0.094999
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.455446

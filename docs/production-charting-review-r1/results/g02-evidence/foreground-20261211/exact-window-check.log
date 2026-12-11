@@ -1,0 +1,13 @@
+{
+  phase: 'blank-window-safety-check-no-chart',
+  foreground: {
+    workspace: 9,
+    ownedWindows: [ [Object] ],
+    foreground: true,
+    isolated: true,
+    targetWindow: 73400322
+  },
+  page: { visibility: 'visible', hasFocus: true },
+  marketDataRequests: 0,
+  expectedWindowRejected: true
+}

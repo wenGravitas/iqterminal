@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "observedAt": "2026-12-11T16:11:33Z",
+  "observedAt": "2026-12-11T17:18:28Z",
   "status": "deployed-private-not-accepted",
   "web": {
     "releaseId": "8114db8f981329c13c99ad40a77d65cb4f0e43ca-149069dbfff3b92226f31842cfba8a4a7cd9be18-diag",
@@ -19,31 +19,31 @@
   "roles": [
     {
       "container": "iqterminal-history-api",
-      "containerId": "307b97134c5ac12c5a6bcee7e516314b3fc21a7f63adf1b883ea65b1b16709e3",
+      "containerId": "6f5e2dd8dba874860edc8390f31a5ce3b3f6b8fc86d1dfbcec5c87dfbb0c1918",
       "image": "iqterminal-g02-gateway:f16599588af3317c419bf6c80e70817096c1cc4b-a5c97c43e371826a565014f42b5b40ff2e7e5b63d93bd7aee370060360f8db7f",
       "imageId": "sha256:bde7f28269820def85f221f9de2f764cc577c5ccf856791c4a7497ececaa9a6c",
       "sourceRevision": "f16599588af3317c419bf6c80e70817096c1cc4b",
-      "startedAt": "2026-12-11T16:09:43.903276702Z",
+      "startedAt": "2026-12-11T17:16:01.863319293Z",
       "health": "healthy",
       "traceEnabled": "0"
     },
     {
       "container": "iqterminal-footprint-materializer",
-      "containerId": "678d00fd893cb6b86f0675ed3f616837d074f2a629b82e6799454cf14b3e48aa",
+      "containerId": "b55d8fa48abf307bd59399a96875ca3bd04b7f08ae0e019625378883a99a522a",
       "image": "iqterminal-g02-materializers:149069dbfff3b92226f31842cfba8a4a7cd9be18-11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
       "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
       "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
-      "startedAt": "2026-12-11T16:10:01.079636354Z",
+      "startedAt": "2026-12-11T17:16:19.276323587Z",
       "health": "healthy",
       "traceEnabled": "0"
     },
     {
       "container": "iqterminal-spot-footprint-materializer",
-      "containerId": "6cf055ce93eaed1dacfa93d2202f45fc14c6fe2a6b223030be204d42fa082040",
+      "containerId": "4334cadeac0067b7f53fb8e1b48470970c57f9e3c698fc99e8418209c068b14c",
       "image": "iqterminal-g02-materializers:149069dbfff3b92226f31842cfba8a4a7cd9be18-11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
       "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
       "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
-      "startedAt": "2026-12-11T16:10:18.152520318Z",
+      "startedAt": "2026-12-11T17:16:36.400666838Z",
       "health": "healthy",
       "traceEnabled": "0"
     },
@@ -105,10 +105,10 @@
   "acceptance": {
     "deploymentAuthorized": true,
     "privateDeployment": true,
-    "nativePrepared": false,
+    "nativePrepared": true,
     "warmTrev": false,
     "coldDisposable": false,
-    "foregroundPi": false,
+    "foregroundPi": true,
     "G02Complete": false,
     "byteRowWorkerReconciliation": true,
     "wholePathCostReconciliation": false
@@ -178,5 +178,78 @@
   "collectionState": "All three backend trace flags disabled after bounded attempts; diagnostic endpoints return 404; images/source/state retained",
   "runtimeNode": "v22.22.0 (retained existing runtime base)",
   "localValidationNode": "v22.23.4",
-  "latestHarnessRevisionNotLiveMeasured": "dbb9d09c4bb127730063972d0570fad7f6a1889b"
+  "latestHarnessRevisionNotLiveMeasured": "92e3f4a7ba448fd52533f9f3deb150a1cadb078a",
+  "priorRuntimeObservations": [
+    {
+      "observedAt": "2026-12-11T16:11:33Z",
+      "roles": [
+        {
+          "container": "iqterminal-history-api",
+          "containerId": "307b97134c5ac12c5a6bcee7e516314b3fc21a7f63adf1b883ea65b1b16709e3",
+          "image": "iqterminal-g02-gateway:f16599588af3317c419bf6c80e70817096c1cc4b-a5c97c43e371826a565014f42b5b40ff2e7e5b63d93bd7aee370060360f8db7f",
+          "imageId": "sha256:bde7f28269820def85f221f9de2f764cc577c5ccf856791c4a7497ececaa9a6c",
+          "sourceRevision": "f16599588af3317c419bf6c80e70817096c1cc4b",
+          "startedAt": "2026-12-11T16:09:43.903276702Z",
+          "health": "healthy",
+          "traceEnabled": "0"
+        },
+        {
+          "container": "iqterminal-footprint-materializer",
+          "containerId": "678d00fd893cb6b86f0675ed3f616837d074f2a629b82e6799454cf14b3e48aa",
+          "image": "iqterminal-g02-materializers:149069dbfff3b92226f31842cfba8a4a7cd9be18-11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
+          "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+          "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+          "startedAt": "2026-12-11T16:10:01.079636354Z",
+          "health": "healthy",
+          "traceEnabled": "0"
+        },
+        {
+          "container": "iqterminal-spot-footprint-materializer",
+          "containerId": "6cf055ce93eaed1dacfa93d2202f45fc14c6fe2a6b223030be204d42fa082040",
+          "image": "iqterminal-g02-materializers:149069dbfff3b92226f31842cfba8a4a7cd9be18-11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
+          "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+          "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+          "startedAt": "2026-12-11T16:10:18.152520318Z",
+          "health": "healthy",
+          "traceEnabled": "0"
+        },
+        {
+          "container": "iqterminal-server",
+          "containerId": "838bcd660602c0bffdadf55b4bf7d5877522658b06f816c0423173cd3a32d098",
+          "image": "iqterminal-personal:8a13e9d",
+          "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+          "sourceRevision": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+          "startedAt": "2026-11-29T12:38:06.524507594Z",
+          "health": "healthy",
+          "traceEnabled": null
+        },
+        {
+          "container": "iqterminal-spot-server",
+          "containerId": "9e087a4b08033e307acc68b411a21a8d8127aa43bd941ce395f7ef0d9a0a8c5e",
+          "image": "iqterminal-personal:8a13e9d",
+          "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+          "sourceRevision": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+          "startedAt": "2026-11-29T12:37:58.596389525Z",
+          "health": "healthy",
+          "traceEnabled": null
+        },
+        {
+          "container": "iqterminal-sql-admission",
+          "containerId": "61a15a032c6a29368697c5afbc0a648dec866042dd847b7d805a54b411e38c13",
+          "image": "iqterminal-trade-size-r1:2efafd0897f3f22eda82c5116245101d9dde1858-b0b37f79d0edd6bcd2d73dbc202c569e6be69bb5b69e97283d803ada23adc0c9",
+          "imageId": "sha256:cbf8f9ca0092f40cdc15112453dacf50e0b5e27c1ba1cf9a75d2c0946b689b5d",
+          "sourceRevision": "2efafd0897f3f22eda82c5116245101d9dde1858",
+          "startedAt": "2026-12-09T14:26:11.734307182Z",
+          "health": "healthy",
+          "traceEnabled": null
+        }
+      ]
+    }
+  ],
+  "foregroundLimitations": [
+    "Actual Pi arm64, Chromium156, HDMI1920x1080@60Hz; SwiftShader software path, no hardware-GPU or physical-scanout/FPS claim",
+    "Native observed viewport1918x969 differs from planned1366x768; corrected observed manifest retains both",
+    "CDP-generated trusted input, not human physical-device latency; buffered long tasks include preparation",
+    "Native screenshot-backed closed viewport only; cold/warm acceptance remains open"
+  ]
 }

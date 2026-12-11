@@ -1,6 +1,6 @@
 # G02 — Attributable tracing and resource-budget evidence
 
-**Status: implemented, locally validated and deployed privately under the user’s authorization; mandatory baseline and foreground Pi acceptance remain outstanding. G02 is not complete.** No G03 work has started. Reviewed release prerequisites were promoted through `dev`/`main` and immutable-release guards. Later harness/evidence revisions are distinguished from deployed application pins.
+**Status: implemented, locally validated and deployed privately under the user’s authorization; native prepared and foreground Pi evidence is retained; mandatory cold/warm baseline acceptance remains outstanding. G02 is not complete.** No G03 work has started. Reviewed release prerequisites were promoted through `dev`/`main` and immutable-release guards. Later harness/evidence revisions are distinguished from deployed application pins.
 
 Authoritative scope: [G02 goal](../goals/02-trace-and-budget-ledger.md), [R1 context](../README.md), [target architecture](../05-target-architecture.md), [roadmap gates](../07-implementation-roadmap.md), [measurement requirements](../06-performance-and-acceptance.md). G01's accepted source/release manifest remains the rollback baseline; the actual G02 deployment is pinned below. Implementation was performed directly, without DeepSeek or delegated agents, following the user's executor preference.
 
@@ -38,7 +38,7 @@ Frontend changes:
 - `src/chart/openalgo.ts`, `scheduler.ts`, `src/panel.ts`, `src/main.ts`: main model/draw boundaries, valid visible IDs/revisions, honest coverage/current/stale flags, explicit compositor receipt, native resident read-only preflight and lifecycle cleanup.
 - `src/liquidation-map/tile-client.ts`, `tile-cache.ts`, `tile-renderer.ts`: discovery/renderer envelopes and measured packed/model buffer bytes, estimated raster bytes, unknown geometry/native/IDB bytes. No renderer or cache policy replacement.
 - New tests: `tests/history-budget-trace.test.ts`, `tests/browser/history-budget-trace.spec.ts`. The existing `tests/history-trace.test.ts` is retained unchanged.
-- New harnesses: `scripts/g02/{preflight.mjs,preflight.test.mjs,capture.mjs,replay-overhead.mjs,source-manifest.mjs}`.
+- New harnesses: `scripts/g02/{preflight.mjs,preflight.test.mjs,capture.mjs,prepare-native.mjs,pi-foreground.mjs,replay-overhead.mjs,source-manifest.mjs}`.
 
 Backend changes:
 
@@ -60,8 +60,8 @@ Logs and replay evidence are retained under [g02-evidence](g02-evidence/). Exact
 | Shared aggregation contract and exact trace schema checks | Passed |
 | Frontend focused suites, including JSON/native history/tiles/scheduler/execution aggregation | 14 files, **133 passed** |
 | Backend aggregation/trace/SQL/compression/catalogue suites | **237 passed** after committed-catalogue regression |
-| Pure aggregate/native/cold-capacity preflight gates | **13 passed** after follow-up fail-closed and certified-range scope audits; earlier receipts retained |
-| Browser fixture + existing execution worker regression | **3 passed**, headless Chromium on x64 |
+| Pure aggregate/native/cold-capacity preflight gates | **14 passed** after fail-closed, certified-range and current-view scope audits; earlier receipts retained |
+| Browser fixture + existing execution worker regression | **4 passed**, headless Chromium on x64; includes the added early TRev workspace restore regression |
 | Frontend and backend typecheck | Passed |
 | Frontend ordinary and diagnostic builds; full backend build | Passed; existing frontend dynamic-import/chunk-size warnings retained |
 | Existing G01 baseline pair recheck | **25 passed, 2 unchanged failures**; not weakened or fixed in G02 |
@@ -105,9 +105,9 @@ The plan does not authorize or include collector/SQL-proxy restarts, forced evic
 | --- | --- |
 | Local schema/instrumentation, financial regression checks and reproducible harness | Implemented and locally validated |
 | Instrumented immutable source/image pair deployed privately | **Deployed privately; exact role/source/image pins recorded** |
-| Genuine native prepared/warm TRev/cold eligible disposable receipts with exact source/cache pins | **Incomplete: bounded actual Pi headless attempts retained; native/foreground and qualified cold gate remain open** |
+| Genuine native prepared/warm TRev/cold eligible disposable receipts with exact source/cache pins | **Native prepared and foreground evidence retained; qualified cold/warm cases remain open** |
 | Staging byte/row/cost reconciliation and whole-path on/off overhead limitations | **Worker byte/row totals reconcile; whole-path costs remain unqualified** |
-| Foreground Pi long-task/input/presentation trace with actual platform/display | **Outstanding; Pi SSH verified, isolated foreground display/CDP still needed** |
+| Foreground Pi long-task/input/presentation trace with actual platform/display | **Recorded on explicitly authorized i3 workspace 9; software-rendering and observed viewport limitations retained** |
 | Final staging/platform acceptance and G02 completion | **Not accepted; G02 remains incomplete** |
 
 
@@ -167,3 +167,38 @@ Owned headless CDP/browser and tunnel have stopped. The diagnostic web release r
 The documented one-new-product budget is consumed by the failed cold attempt. To obtain another absent cold sample requires authorization for **one additional disposable TRev identity**, with fresh nonmaterializing retention/continuity/object/capacity preflight, no eviction, and the same ≤60-second/64-request cap. The native case additionally needs an isolated already-prepared real native view (or separately authorized bounded preparation). Foreground Pi acceptance needs an independently verified isolated display/profile/CDP session; the repository headed-browser guard currently refuses unverified windows. No desktop isolation guard was bypassed. These are the remaining operational/input boundaries; general deployment/profiling authorization is already granted and is not being requested again.
 
 **Final acceptance: incomplete.** Local instrumentation, contract alignment, deployment and partial live accounting are evidenced. A qualified cold sample, native prepared sample, complete foreground Pi/input/presentation evidence and final whole-path qualification remain open. No G03 implementation or G02 completion claim follows from these partial receipts. The [final audit](g02-evidence/staging-20261211/final-audit.json) verifies artifact hashes, private release identity, disabled diagnostic endpoints, unchanged source epoch, retention of all four original product IDs, exactly one added product and a final queued backlog of zero. [critical-stages.json](g02-evidence/staging-20261211/critical-stages.json) records observed stages and explicit unavailable attribution; it is not a fabricated whole-path total.
+
+
+## Additional authorization and foreground Pi follow-up — 2026-12-11
+
+The user authorized bounded native preparation and one replacement cold product, then explicitly designated **i3 workspace 9** for the foreground session. This resolves the previous access/display boundary. Dedicated temporary Chromium profiles were used; no personal browser CDP endpoint, tabs, credentials or profile contents were accessed. Read-only i3 metadata confirmed workspace 9 and its owned window on HDMI-1, 1920×1080 at 60 Hz. A foreground window was launched only after this explicit instruction, without changing the general headed-browser guard.
+
+The backend image/source pair remains unchanged. The three diagnostic flags were temporarily enabled under owner run `g02-replacement-20261211`, then disabled again after the bounded attempts. The source-pinned release and existing financial/query/cache/persistence policies are retained. The updated [deployed manifest](g02-deployed-release-manifest.json) contains current container IDs and prior observations. Both source repositories are clean and published on their feature branches; no application-source rollout was required for these harness fixes.
+
+### Native prepared view and foreground evidence
+
+[Foreground evidence and acceptance index](g02-evidence/foreground-20261211/acceptance-and-artifacts.json) retains the source preflight, separate preparation receipt, exact native object hash, bounded trace, input events and screenshot. On the actual arm64 Pi (hostname `pi`, Node v22.24.0, 8,342,212,608 bytes RAM), preparation took **21.121 seconds and six market-data requests**. It obtained 1,000 accepted real native candles with ready coverage; the subsequent read-only resident preflight pinned thirty contiguous closed one-minute objects and their unchanged generation/source/hash. Preparation is explicitly separated from measured performance.
+
+The Pi-local measured case exited **0**, observed for **3,239.656 ms**, and used **three market-data/metadata requests**. It retained complete, non-stale first-history and viewport-complete marks at approximately **3,201.5/3,201.7 ms**, tied to screenshot SHA-256 `fb04e8a554c59fc8df988d3f9ddae8b8a4804709dde7e959ee5a06d50c11f4ca`. The compositor trace is **701,161 bytes**, parseable and without its data-loss/truncation flag. The same sole owned window was verified foreground on workspace 9 before and after the case; the page reported `visibility: visible`. The screenshot was visually inspected and depicts the pinned closed native candles. This establishes the minimum foreground/input/presentation evidence; it does not prove physical scanout or FPS.
+
+The native observer retained trusted **CDP-generated** pointer/click events and Event Timing durations (including 80 ms pointerdown and 72 ms click entries). These are not human physical-device latency measurements or independent samples for percentiles. Buffered long-task entries include preparation; do not sum them as measurement-only CPU time. First-current is correctly absent for this closed historical viewport, and indicator readiness remains unavailable because none was selected.
+
+The observed GPU path was **ANGLE SwiftShader Vulkan software rendering**, with hardware GPU compositing disabled. No hardware-Pi GPU throughput qualification or 60fps claim follows. A planned 1366×768 viewport override did not survive the recorder’s CDP reconnect: the actual screenshot IHDR and independent window read establish **1918×969**. The [observed native manifest](g02-evidence/foreground-20261211/native-observed-manifest.json) records the actual geometry and raw-receipt hash while preserving the original planned viewport separately. Raw receipts are not rewritten. Future native preparation now pins the real physical viewport and capture rejects a reconnect mismatch.
+
+The first remote-driver native attempt is retained as unqualified: its 22.903-second observation recorded complete candidate coverage and foreground input but no stable screenshot generation. Tailnet round trips allowed ongoing live model generations to advance between checks. Moving the recorder to the Pi’s local loopback CDP produced the successful native case above. No financial model or rendering algorithm was changed to force stable IDs. Recorder dependencies were the existing locked Playwright 1.64.0 packages, copied to a private temporary directory; no dependency or lockfile change was introduced.
+
+### Replacement cold failure, window isolation correction and remaining gate
+
+The replacement preflight proved absence of candle-only TRev **14/10 ticks**, product `14a988d896d00767dfcb2452903bdbb37c1cbaf568f07bb2aff4bfa51e8815cc`, retained source continuity, unchanged epoch and free capacity. A separate planning metadata request was reserved by reducing the recorder cap to 63, retaining an aggregate maximum of 64. The attempt created that single authorized product, then failed at the **15-second diagnostic-hook startup wait**. Its failure receipt records five page requests and one recorder metadata request (plus the separate planning read), no request-cap breach, unknown final measured duration and `measurementQualified:false`. No final painted-ID, worker or complete compositor receipt survived. It is not accepted as a successful cold baseline.
+
+Investigation identified a foreground recorder defect: creating another Playwright browser context/window could let the class-only i3 check focus the original window rather than prove the actual chart target was foreground. The old check did not establish exact target ownership; this is a confirmed control defect, while the sole cause of the cold startup timeout is not proven. The recorder now **reuses the one blank page in a fresh dedicated default profile**, imports only its pinned one-panel storage values, creates no additional foreground window/context, requires exactly one owned window, and checks that same X11 window ID after measurement. It focuses only this verified window on authorized workspace 9. Native resident mode uses its already prepared sole window.
+
+A separate real-Pi blank-page safety check confirmed the exact owned window was visible, focused and isolated on workspace 9, rejected an incorrect target window ID, and issued **zero market-data requests**. Early trace selection with a saved TRev workspace was also tested as an explicit deterministic fixture: application startup succeeds. All **four** readiness/early-selection/execution-worker browser checks pass; all **fourteen** pure preflight checks pass; frontend typecheck and harness syntax checks pass. These are local/safety validation, not a substitute cold sample. Bounded bootstrap-error evidence is now retained when startup cannot initialize.
+
+Fresh read-only evidence shows the 14/10 product has an incomplete canonical state and no committed certified range. The earlier 13/9 prepared catalogue is outside the current live fifteen-minute request window. Both are explicitly rejected for a new warm current-view case; no chart was opened to manufacture their own warm preflight. Preflight now rejects such unrelated old prepared ranges during current-view navigation. A subsequent warm case can use a successfully created current cold product naturally, without another new identity or eviction.
+
+All six present products remain preserved, including the four original G01 IDs and the two identities authorized across the two rounds. Source epoch is unchanged. The final snapshot has queued backlog zero. Collectors and SQL proxy still have their **original** IDs, images and start times. All three G02 services are healthy with trace flags disabled and diagnostic endpoints returning 404. Owned browser processes, local fixture server and loopback CDP/gateway tunnels were stopped; private evidence/profile directories were retained.
+
+The replacement product’s absence budget is consumed. A concrete pending request asks authorization for **one further disposable 15/11-tick product**, then one warm case using that same identity, each within 60 seconds/64 requests and with fresh nonmaterializing continuity/retention/presence/capacity checks. No such product has been created. This is a new product-budget boundary from the recorded operational plan, not a request to repeat general deployment/profiling approval or workspace-9 authorization.
+
+**Current acceptance: G02 remains incomplete.** Native prepared and minimum foreground Pi evidence are now recorded with exact platform/geometry/observer limitations. Qualified cold/warm cases and final whole-path acceptance remain outstanding. G03 has not started. The complete evidence, failures, decisions and release pins are retained for review; no failed attempt or unknown byte/cost is silently converted to a pass or zero.
