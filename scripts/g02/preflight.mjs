@@ -37,6 +37,7 @@ export function preflight(manifest,snapshot){
   if(!manifest.disposable||!manifest.limits?.maxNewProducts||manifest.limits.maxNewProducts!==1)errors.push('Cold product requires one explicitly disposable identity');
   if(expired)errors.push('Source prefix expired; no cold materialization');
  }else if(!product)errors.push('Exact prepared product absent');
+ if(product&&manifest.cacheClass==='empty-client-prepared-server'&&manifest.action==='navigate'&&positiveInteger(source?.last?.timeMs)&&target.to<=source.last.timeMs-900000)errors.push('Prepared range is outside the initial live fifteen-minute request; do not qualify an unrelated old catalogue as warm');
  if(product){
   let productKey;try{productKey=aggregationKey(product.spec);}catch{errors.push('Invalid product aggregation specification');}
   if(!productKey||productKey!==targetKey||product.geometry?.tickSize!==target.geometry?.tickSize||product.geometry?.rowPrice!==target.geometry?.rowPrice)errors.push('Product spec/geometry mismatch');
