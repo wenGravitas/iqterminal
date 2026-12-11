@@ -1,19 +1,19 @@
 {
   "manifestVersion": 1,
-  "goal": "G01 — Align charting contracts and establish a reproducible baseline",
-  "generatedAt": "2026-12-11T05:20:00Z",
+  "goal": "G01 \u2014 Align charting contracts and establish a reproducible baseline",
+  "generatedAt": "2026-12-11T04:39:20.725570+00:00",
   "note": "Locally authorized implementation record only. No push, merge, deployment, public exposure, service mutation, or staging materialization was performed. This manifest pins a locally review-ready compatible source pair; the staging gate remains open.",
   "frontend": {
     "repository": "/home/daz/workarea/iqterminal",
     "featureBranch": "feature/g01-align-contracts-baseline",
-    "featureCommit": "610f421565d2afac9ee6425358dc5872b2aada0e",
+    "featureCommit": "a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460",
     "baseDev": "592733b432f53f53db20d7d7cc30fa493db1bf25",
     "changeSummary": "Negotiate certified session-VWAP detail via explicit capabilityVersion=2 (default v1 byte-shape unchanged); refuse certified session-VWAP subscriptions when the server advertises v5/v6 without the session-vwap detail; bounded v1 fallback only on explicit query/version rejection."
   },
   "backend": {
     "repository": "/home/daz/workarea/iqterminal-server",
     "featureBranch": "feature/g01-align-contracts-baseline",
-    "featureCommit": "c70b57adc14cf57fbc35942938b7f1946749933f",
+    "featureCommit": "f95cafa16577733c2bebdb79c93699e9896f563d",
     "baseDev": "03364cf5695e422c537bd876dbf4a05627d9cf96",
     "cherryPicked": "063b4f7 (deployed source 25ed532f0401a7f5c889e71e95decb246122563f \"Serve session VWAP from certified TRev ranges\")",
     "preservedHydration": "AggregationJobs.materializeSessionVwap retained (canonical retained-candle hydration), not replaced by the certified-origin path.",
@@ -22,12 +22,52 @@
   "sharedContract": {
     "authority": "FE src/aggregation/* synced to BE src/shared/aggregation/* by ops/sync-aggregation-contract.mjs (import-extension rewrite only)",
     "syncCheck": "pass (node ops/sync-aggregation-contract.mjs --check)",
-    "canonicalFiles": ["spec.ts", "delta-extrema.ts", "session-statistics.ts", "size-statistics.ts", "session-vwap.ts", "engine.ts", "checkpoint.ts", "wire.ts", "wire-validation.ts", "certified-wire.ts", "certified-wire-validation.ts", "range-wire.ts", "range-wire-validation.ts"],
-    "sha256": "fb356659acdd2e3e230633d8fbc07b24225ad29d894a894f9b950624e77698d7"
+    "canonicalFiles": [
+      "spec.ts",
+      "delta-extrema.ts",
+      "session-statistics.ts",
+      "size-statistics.ts",
+      "session-vwap.ts",
+      "engine.ts",
+      "checkpoint.ts",
+      "wire.ts",
+      "wire-validation.ts",
+      "certified-wire.ts",
+      "certified-wire-validation.ts",
+      "range-wire.ts",
+      "range-wire-validation.ts"
+    ],
+    "sha256": "fb356659acdd2e3e230633d8fbc07b24225ad29d894a894f9b950624e77698d7",
+    "hashAlgorithm": "SHA-256 of each UTF-8 filename + NUL byte + exact FE source bytes in canonicalFiles order",
+    "verificationCommand": "python3 docs/production-charting-review-r1/results/g01-verify-manifest.py",
+    "fileSha256": {
+      "spec.ts": "dbcd10c65f3c8e95019300ddde4cf8bb08bb9f2b97d1a13c6edb7e9fcf84dd7a",
+      "delta-extrema.ts": "94361808a89d7e29b605c647f3773fdbb7846772676ff9a74edb3e0cd242c97f",
+      "session-statistics.ts": "37f628b2b85a6ab4ee50aaa52042dc5766afd7c39e493c8f6ab7c566d5fa8fcd",
+      "size-statistics.ts": "a4540dc3e56d64356714c63fa064cd67d1b730b37925a675d47d6890d825a984",
+      "session-vwap.ts": "dd27688b2e3ede728c9e0fb17e2a581a89f557e21217d61a5037a0f8fbd0a0b5",
+      "engine.ts": "58f8bd975a94a87ab140b163d54a23aa3ff92e14183ab1207306c54fba28448d",
+      "checkpoint.ts": "494c18c3e9c7b02a397dd08f88683868188fb559b44c32a0b2e57e2915390ce1",
+      "wire.ts": "ff9c68d5ea5de44b14e42ad6c593051d03682418d5e7858059e85dd2ed3f8de1",
+      "wire-validation.ts": "f42643e25e4f8cdd44b5129707dff1b3179824fa94da66875ea67603585e52b1",
+      "certified-wire.ts": "de6cebdb96d5dc75fe11eadc27d02cbc17fdb0900ed6376f50bd31cdf7c7e3c9",
+      "certified-wire-validation.ts": "9b84b900ef2dc441bad5a539a10c4b81536553ef545547e96bf9517eee3c1384",
+      "range-wire.ts": "40373a3c42b9d5f9472804ce2d65151bc7f4e8538218b6a08beab3b39f4c9a24",
+      "range-wire-validation.ts": "e2eadf9a0c49bd83ebf96452370d5c92b3efb25be199ee9a69ca2c0039080256"
+    }
   },
   "capabilities": {
-    "protocols": ["v4 canonical", "v5 certified", "v6 ranged"],
-    "details": ["candles", "footprint", "trade-size", "session-vwap"],
+    "protocols": [
+      "v4 canonical",
+      "v5 certified",
+      "v6 ranged"
+    ],
+    "details": [
+      "candles",
+      "footprint",
+      "trade-size",
+      "session-vwap"
+    ],
     "sessionVwapDetailTransport": {
       "v4Canonical": "materializeSessionVwap (retained-candle hydration)",
       "v5Certified": "certifiedVwap (certified-origin projection)",
@@ -42,27 +82,311 @@
     "reducerVersion": 4
   },
   "runtimeObserved": {
-    "source": "docs/production-charting-review-r1/evidence/runtime-snapshot.json (read-only, dated 2026-12-10)",
-    "historyApi": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
-    "footprintMaterializer": "25ed532f0401a7f5c889e71e95decb246122563f",
-    "historyMaterializers": "18579d938364e5fd5a9c7631bb19681a043f1b66",
-    "collectors": "iqterminal-personal:8a13e9d",
-    "immutableWeb4181Frontend": "b626a48eb98493aa07094a3da8dd74d1a5744e75",
-    "immutableWeb4181BackendSuffix": "8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
-    "clickhouse": "clickhouse/clickhouse-server:25.8.16.34",
-    "deployed25ed532BundleSha256": "2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608"
+    "observedAt": "2026-12-11T04:20:19.178524+00:00",
+    "kind": "read-only Docker metadata; no chart requests",
+    "containers": [
+      {
+        "container": "iqterminal-footprint-materializer",
+        "imageReference": "iqterminal-footprint-precision:25ed532f0401a7f5c889e71e95decb246122563f-2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608",
+        "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+        "repoDigests": [
+          "iqterminal-footprint-precision@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99"
+        ],
+        "labels": {
+          "org.opencontainers.image.revision": "25ed532f0401a7f5c889e71e95decb246122563f"
+        },
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/iqterminal/staging/features/perf-history/state",
+            "destination": "/state",
+            "readWrite": true
+          }
+        ]
+      },
+      {
+        "container": "iqterminal-spot-footprint-materializer",
+        "imageReference": "iqterminal-footprint-precision:25ed532f0401a7f5c889e71e95decb246122563f-2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608",
+        "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+        "repoDigests": [
+          "iqterminal-footprint-precision@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99"
+        ],
+        "labels": {
+          "org.opencontainers.image.revision": "25ed532f0401a7f5c889e71e95decb246122563f"
+        },
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/iqterminal/staging/features/perf-history/state",
+            "destination": "/state",
+            "readWrite": true
+          }
+        ]
+      },
+      {
+        "container": "iqterminal-history-api",
+        "imageReference": "iqterminal-candle-aggregation:144971d",
+        "imageId": "sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8",
+        "repoDigests": [
+          "iqterminal-candle-aggregation@sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8"
+        ],
+        "labels": {
+          "iqterminal.source.archive": "52809ffa75f8180a951c0f12ea19dfe8f0094193ba219f0682cb5b71f564433e",
+          "org.opencontainers.image.revision": "144971d2567a49ca6aa04d6f5d3eedf29438da80"
+        },
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/iqterminal/state",
+            "destination": "/state",
+            "readWrite": false
+          }
+        ]
+      },
+      {
+        "container": "iqterminal-web-b626a48eb984-4181",
+        "imageReference": "iqterminal-staging-web:b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+        "imageId": "sha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb",
+        "repoDigests": [
+          "iqterminal-staging-web@sha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb"
+        ],
+        "labels": {
+          "iqterminal.source.archive": "52809ffa75f8180a951c0f12ea19dfe8f0094193ba219f0682cb5b71f564433e",
+          "org.opencontainers.image.revision": "144971d2567a49ca6aa04d6f5d3eedf29438da80"
+        },
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/iqterminal-frontend/releases/b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+            "destination": "/srv/release",
+            "readWrite": false
+          }
+        ]
+      },
+      {
+        "container": "iqterminal-liquidation-heatmap-api",
+        "imageReference": "sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660",
+        "imageId": "sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660",
+        "repoDigests": [
+          "iqterminal-liquidation-map@sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660"
+        ],
+        "labels": {
+          "org.opencontainers.image.revision": "9cd620d8b6f2778904ce820e4bf440835d4e495e"
+        },
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/iqterminal/staging/features/liquidation-heatmap-r1/ece41e2",
+            "destination": "/derived",
+            "readWrite": false
+          },
+          {
+            "source": "/opt/iqterminal/staging/features/liquidation-heatmap-r1/releases/0b20154",
+            "destination": "/release",
+            "readWrite": false
+          }
+        ]
+      },
+      {
+        "container": "iq-oi-r2-integrated-api",
+        "imageReference": "sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660",
+        "imageId": "sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660",
+        "repoDigests": [
+          "iqterminal-liquidation-map@sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660"
+        ],
+        "labels": {
+          "org.opencontainers.image.revision": "9cd620d8b6f2778904ce820e4bf440835d4e495e"
+        },
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/iqterminal/staging/compose/oi-r2/iq-oi-r2-api-integrated.mjs",
+            "destination": "/app/oi-api.mjs",
+            "readWrite": false
+          },
+          {
+            "source": "/opt/iqterminal/staging/data/oi-r2/derived-integrated",
+            "destination": "/derived",
+            "readWrite": false
+          }
+        ]
+      }
+    ],
+    "immutableWebRelease": {
+      "path": "/opt/iqterminal-frontend/releases/b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf/release.json",
+      "sha256": "b37c1cc92341545c6dd251e7941173e9097a7208834809c2da9db00d90bcaca0",
+      "releaseId": "b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+      "frontend": {
+        "repository": "wenGravitas/iqterminal",
+        "commit": "b626a48eb98493aa07094a3da8dd74d1a5744e75"
+      },
+      "backend": {
+        "repository": "wenGravitas/iqterminal-server",
+        "commit": "8056d9972ba38de111ebcb50d7dbf0e2280c84cf"
+      },
+      "configuration": {
+        "dataMode": "staging",
+        "historyTiles": true,
+        "diagnostics": false,
+        "minify": true,
+        "apiRouteCount": 23,
+        "apiRoutesSha256": "f8407eb321c200cdfd3dda35719f1b5d56ed68c2983857d2012fd451a333b41f"
+      }
+    },
+    "actualProxy": {
+      "observedWeb": "iqterminal-web-b626a48eb984-4181",
+      "routesSha256": "f8407eb321c200cdfd3dda35719f1b5d56ed68c2983857d2012fd451a333b41f",
+      "explicitAggregationRoute": false,
+      "matchedRoute": "/market-data",
+      "upstream": "history",
+      "preset": "server",
+      "upstreamOrigin": "http://127.0.0.1:18911",
+      "candidateRequiredRoute": "explicit candleAggregation -> 127.0.0.1:18780 -> materializers 18788/18789; approval pending"
+    }
   },
   "routeOwnership": {
-    "capabilityEndpoint": "FE /market-data/v2/history/aggregation/capabilities -> history-gateway /v2/history/aggregation/capabilities -> footprint-materializer /aggregation/capabilities (spot or perpetual footprint port)",
-    "aggregationEndpoint": "history-gateway /v2/history/aggregation -> footprint-materializer /aggregation"
+    "candidate": {
+      "routeManifest": "scripts/staging-proxy-routes.json",
+      "routeManifestSha256": "c44cb63865cbe415c835ef5532bdcc1667baed53b59484c75863aca728b7aa9d",
+      "capabilities": "/market-data/v2/history/aggregation/capabilities -> candleAggregation 127.0.0.1:18780 -> /aggregation/capabilities on perpetual18788 or spot18789",
+      "data": "/market-data/v2/history/aggregation -> candleAggregation 127.0.0.1:18780 -> /aggregation on perpetual18788 or spot18789"
+    },
+    "currentlyObserved": {
+      "observedWeb": "iqterminal-web-b626a48eb984-4181",
+      "routesSha256": "f8407eb321c200cdfd3dda35719f1b5d56ed68c2983857d2012fd451a333b41f",
+      "explicitAggregationRoute": false,
+      "matchedRoute": "/market-data",
+      "upstream": "history",
+      "preset": "server",
+      "upstreamOrigin": "http://127.0.0.1:18911",
+      "candidateRequiredRoute": "explicit candleAggregation -> 127.0.0.1:18780 -> materializers 18788/18789; approval pending"
+    }
   },
   "requiredFlags": {
     "CANDLE_AGGREGATION_ENABLED": "1",
     "CANDLE_AGGREGATION_CERTIFIED_ENABLED": "1 (advertises wireVersions v5/v6 and, on capabilityVersion=2, the session-vwap detail)",
-    "CANDLE_AGGREGATION_RANGES_ENABLED": "1 (advertises wireVersions [4,5,6])"
+    "CANDLE_AGGREGATION_RANGES_ENABLED": "1 (advertises wireVersions [4,5,6])",
+    "frontend": {
+      "VITE_DATA_MODE": "staging",
+      "VITE_HISTORY_TILES": "1",
+      "VITE_DIAGNOSTICS": "0",
+      "VITE_WALL_NEWEST_FIRST": "1",
+      "VITE_LIQUIDATION_HEATMAP_TILES": "0 (R2 excluded)",
+      "VITE_BUILD_COMMIT": "a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460"
+    }
   },
   "r2Backend": {
     "status": "explicitly excluded from this source pair",
-    "note": "The liquidation-heatmap R2 backend is an isolated source that is not presumed merged into BE dev. Its isolated source must be identified separately; it is not part of this contract reconciliation."
+    "repository": "wenGravitas/iqterminal-server",
+    "isolatedBranch": "feature/liquidation-heatmap-r2",
+    "commit": "07b1b81f52674bfb34c3e37276a400446ebcfd85",
+    "ancestorOfCandidate": false,
+    "deployedHeatmapArtifact": {
+      "sourceCommit": "0b2015408cdf49833bf9638dc84387204eafa12d",
+      "path": "/opt/iqterminal/staging/features/liquidation-heatmap-r1/releases/0b20154",
+      "authority": "read-only bind-mounted bundle; image base revision is not sufficient to pin the bundle"
+    },
+    "note": "Isolated R2 has not been merged or enabled by G01; existing historical data and runtime services remain untouched."
+  },
+  "status": "locally review-ready; G01 incomplete pending approved immutable staging acceptance",
+  "candidateDeployment": {
+    "state": "not built as a promoted immutable release; not deployed",
+    "frontendImageDigest": null,
+    "backendImageDigest": null,
+    "assetRevisionVerifiedInStaging": false,
+    "proxyVerifiedInStaging": false,
+    "reason": "Operational approval and existing integration/release-builder prerequisites outstanding"
+  },
+  "models": {
+    "reducerVersion": 4,
+    "formation": [
+      "time",
+      "trend-reversal"
+    ],
+    "source": [
+      "binance:perpetual:BTCUSDT",
+      "binance:spot:BTCUSDT"
+    ],
+    "sessionVwap": {
+      "session": "UTC day",
+      "priceSources": [
+        "hlc3",
+        "hl2",
+        "close"
+      ],
+      "authority": "incumbent exact candle UTC summaries; partial certified prefix stays partial"
+    },
+    "otherModelQualification": "unchanged; no new collectors, venue enablement or algorithm"
+  },
+  "releaseBuilder": {
+    "path": "scripts/build-staging-release.mjs",
+    "unchanged": true,
+    "constraints": [
+      "frontend branch dev/main; clean worktree; HEAD equals pushed origin/dev and origin/main",
+      "backend supplied SHA equals local main and github/main"
+    ],
+    "approvalRequired": [
+      "push feature branches",
+      "promote reviewed feature pair to dev/main under repository policy and push",
+      "build immutable release using the approved integrated pair, then deploy staging only",
+      "bounded genuine compatibility browser run and independent candle/UTC moment comparison"
+    ],
+    "noGuardBypass": true
+  },
+  "toolchain": {
+    "node": "v22.23.4 (final independent checks); v22.22.1 (initial DeepSeek checks)",
+    "npm": "10.9.9",
+    "frontendPackageManager": "pnpm@10.18.1",
+    "frontendLockSha256": "4c754ae127f72e45cf711d62a134938eeab9621fc48694bf67d6d014d355b150",
+    "backendLockSha256": "4af6e4ecb88450f7e4e21adcb3cb7c1b8975b36e3443c77d41609eba272bc770"
+  },
+  "implementationExecutor": "DeepSeek/OpenCode for initial implementation; user requested direct Codex execution for remaining work on 2026-12-11. No further DeepSeek execution after that instruction.",
+  "preservedHydration": {
+    "method": "AggregationJobs.materializeSessionVwap",
+    "unchangedFrom": "03364cf5695e422c537bd876dbf4a05627d9cf96",
+    "methodSha256": "76efdd43cf7acb71b2edc3a3750b7630792939a7bb3e628177601b1a400ce22e",
+    "cherryPickTreeMatchesDeployedSource": true
+  },
+  "localBuildArtifacts": {
+    "path": "/home/daz/.local/share/iqterminal-g01/a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460-f95cafa16577733c2bebdb79c93699e9896f563d",
+    "manifest": "g01-evidence/candidate-assets.json",
+    "manifestSha256": "88c68180efd9d152e2baa5d0b24f42602a27cf6712cde40731a70d53e4e906f0",
+    "notPromoted": true
+  },
+  "validation": {
+    "frontendFocused": {
+      "files": 23,
+      "pass": 190,
+      "fail": 0,
+      "receipt": "g01-evidence/g01-final-focused-fe-tests.log"
+    },
+    "backendBaseline": {
+      "source": "03364cf5695e422c537bd876dbf4a05627d9cf96",
+      "pass": 170,
+      "fail": 0,
+      "contract": "expected failure at certified-wire.ts",
+      "method": "unmodified Git archive test snapshot; no development worktree"
+    },
+    "backendCandidate": {
+      "pass": 173,
+      "fail": 0,
+      "contract": "pass",
+      "receipt": "g01-evidence/g01-final-be-aggregation.log"
+    },
+    "browserFixtures": {
+      "pass": 6,
+      "fail": 0,
+      "receipt": "g01-evidence/g01-final-browser.log",
+      "source": "a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460"
+    },
+    "typechecks": "both pass",
+    "builds": "both pass",
+    "knownFrontendFailures": {
+      "preexisting": 2,
+      "otherPasses": 25,
+      "assertionsChanged": false
+    },
+    "genuineStagingAcceptance": "NOT RUN; approval required",
+    "performanceQualification": "not in G01"
   }
 }

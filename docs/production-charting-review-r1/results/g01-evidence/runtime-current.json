@@ -1,0 +1,163 @@
+{
+  "observedAt": "2026-12-11T04:20:19.178524+00:00",
+  "kind": "read-only Docker metadata; no chart requests",
+  "containers": [
+    {
+      "container": "iqterminal-footprint-materializer",
+      "imageReference": "iqterminal-footprint-precision:25ed532f0401a7f5c889e71e95decb246122563f-2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608",
+      "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+      "repoDigests": [
+        "iqterminal-footprint-precision@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "25ed532f0401a7f5c889e71e95decb246122563f"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "source": "/opt/iqterminal/staging/features/perf-history/state",
+          "destination": "/state",
+          "readWrite": true
+        }
+      ]
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "imageReference": "iqterminal-footprint-precision:25ed532f0401a7f5c889e71e95decb246122563f-2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608",
+      "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+      "repoDigests": [
+        "iqterminal-footprint-precision@sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "25ed532f0401a7f5c889e71e95decb246122563f"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "source": "/opt/iqterminal/staging/features/perf-history/state",
+          "destination": "/state",
+          "readWrite": true
+        }
+      ]
+    },
+    {
+      "container": "iqterminal-history-api",
+      "imageReference": "iqterminal-candle-aggregation:144971d",
+      "imageId": "sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8",
+      "repoDigests": [
+        "iqterminal-candle-aggregation@sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8"
+      ],
+      "labels": {
+        "iqterminal.source.archive": "52809ffa75f8180a951c0f12ea19dfe8f0094193ba219f0682cb5b71f564433e",
+        "org.opencontainers.image.revision": "144971d2567a49ca6aa04d6f5d3eedf29438da80"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "source": "/opt/iqterminal/state",
+          "destination": "/state",
+          "readWrite": false
+        }
+      ]
+    },
+    {
+      "container": "iqterminal-web-b626a48eb984-4181",
+      "imageReference": "iqterminal-staging-web:b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+      "imageId": "sha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb",
+      "repoDigests": [
+        "iqterminal-staging-web@sha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb"
+      ],
+      "labels": {
+        "iqterminal.source.archive": "52809ffa75f8180a951c0f12ea19dfe8f0094193ba219f0682cb5b71f564433e",
+        "org.opencontainers.image.revision": "144971d2567a49ca6aa04d6f5d3eedf29438da80"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "source": "/opt/iqterminal-frontend/releases/b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+          "destination": "/srv/release",
+          "readWrite": false
+        }
+      ]
+    },
+    {
+      "container": "iqterminal-liquidation-heatmap-api",
+      "imageReference": "sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660",
+      "imageId": "sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660",
+      "repoDigests": [
+        "iqterminal-liquidation-map@sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "9cd620d8b6f2778904ce820e4bf440835d4e495e"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "source": "/opt/iqterminal/staging/features/liquidation-heatmap-r1/ece41e2",
+          "destination": "/derived",
+          "readWrite": false
+        },
+        {
+          "source": "/opt/iqterminal/staging/features/liquidation-heatmap-r1/releases/0b20154",
+          "destination": "/release",
+          "readWrite": false
+        }
+      ]
+    },
+    {
+      "container": "iq-oi-r2-integrated-api",
+      "imageReference": "sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660",
+      "imageId": "sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660",
+      "repoDigests": [
+        "iqterminal-liquidation-map@sha256:c84b696a4ca42d567fa1cb3bfb1f864f3daf2b6ca9af415d404c612bf7faa660"
+      ],
+      "labels": {
+        "org.opencontainers.image.revision": "9cd620d8b6f2778904ce820e4bf440835d4e495e"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "source": "/opt/iqterminal/staging/compose/oi-r2/iq-oi-r2-api-integrated.mjs",
+          "destination": "/app/oi-api.mjs",
+          "readWrite": false
+        },
+        {
+          "source": "/opt/iqterminal/staging/data/oi-r2/derived-integrated",
+          "destination": "/derived",
+          "readWrite": false
+        }
+      ]
+    }
+  ],
+  "immutableWebRelease": {
+    "path": "/opt/iqterminal-frontend/releases/b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf/release.json",
+    "sha256": "b37c1cc92341545c6dd251e7941173e9097a7208834809c2da9db00d90bcaca0",
+    "releaseId": "b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf",
+    "frontend": {
+      "repository": "wenGravitas/iqterminal",
+      "commit": "b626a48eb98493aa07094a3da8dd74d1a5744e75"
+    },
+    "backend": {
+      "repository": "wenGravitas/iqterminal-server",
+      "commit": "8056d9972ba38de111ebcb50d7dbf0e2280c84cf"
+    },
+    "configuration": {
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": false,
+      "minify": true,
+      "apiRouteCount": 23,
+      "apiRoutesSha256": "f8407eb321c200cdfd3dda35719f1b5d56ed68c2983857d2012fd451a333b41f"
+    }
+  },
+  "actualProxy": {
+    "observedWeb": "iqterminal-web-b626a48eb984-4181",
+    "routesSha256": "f8407eb321c200cdfd3dda35719f1b5d56ed68c2983857d2012fd451a333b41f",
+    "explicitAggregationRoute": false,
+    "matchedRoute": "/market-data",
+    "upstream": "history",
+    "preset": "server",
+    "upstreamOrigin": "http://127.0.0.1:18911",
+    "candidateRequiredRoute": "explicit candleAggregation -> 127.0.0.1:18780 -> materializers 18788/18789; approval pending"
+  }
+}

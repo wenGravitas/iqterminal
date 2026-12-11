@@ -1,0 +1,34 @@
+{
+  "observedAt": "2026-12-11T04:40:12.921745+00:00",
+  "note": "Read-only ref checks before final documentation commit; no push or ref normalization",
+  "repositories": {
+    "frontend": {
+      "repository": "/home/daz/workarea/iqterminal",
+      "localRefs": [
+        "refs/heads/dev 592733b432f53f53db20d7d7cc30fa493db1bf25 refs/remotes/origin/dev",
+        "refs/heads/feature/g01-align-contracts-baseline a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460 ",
+        "refs/remotes/origin/dev 592733b432f53f53db20d7d7cc30fa493db1bf25 ",
+        "refs/remotes/origin/main 26fb7f309ec7d250fb178e3deed009951c8c3316"
+      ],
+      "remoteRefs": [
+        "592733b432f53f53db20d7d7cc30fa493db1bf25\trefs/heads/dev",
+        "26fb7f309ec7d250fb178e3deed009951c8c3316\trefs/heads/main"
+      ],
+      "sourceCommit": "a389ee0f6e6fd211ba6cab1ee9b3d82b13a49460"
+    },
+    "backend": {
+      "repository": "/home/daz/workarea/iqterminal-server",
+      "localRefs": [
+        "refs/heads/feature/g01-align-contracts-baseline f95cafa16577733c2bebdb79c93699e9896f563d ",
+        "refs/heads/main 03364cf5695e422c537bd876dbf4a05627d9cf96 refs/remotes/origin/main",
+        "refs/remotes/origin/dev 8056d9972ba38de111ebcb50d7dbf0e2280c84cf ",
+        "refs/remotes/origin/main 03364cf5695e422c537bd876dbf4a05627d9cf96"
+      ],
+      "remoteRefs": [
+        "8056d9972ba38de111ebcb50d7dbf0e2280c84cf\trefs/heads/dev",
+        "03364cf5695e422c537bd876dbf4a05627d9cf96\trefs/heads/main"
+      ],
+      "sourceCommit": "f95cafa16577733c2bebdb79c93699e9896f563d"
+    }
+  }
+}
