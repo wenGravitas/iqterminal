@@ -1,5 +1,5 @@
 /** Run only after operational approval. One pinned view; isolated context; no eviction. */
-import {chromium} from 'playwright';
+import {chromium} from '@playwright/test';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
