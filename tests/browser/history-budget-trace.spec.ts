@@ -1,5 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
+test('explicit fixture TRev workspace restores with tracing selected before application startup',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(()=>{Object.assign(window,{__IQ_HISTORY_TRACE_SELECTION:{runId:'early-trev-fixture',sampleEvery:1}});const id='chart-g02-baseline';localStorage.setItem('basis.layout.v1',JSON.stringify({version:5,layout:{grid:{root:{type:'branch',data:[{type:'leaf',data:{views:[id],activeView:id,id:'1'},size:1366}],size:700},width:1366,height:700,orientation:'HORIZONTAL'},panels:{[id]:{id,contentComponent:'candle',tabComponent:'compact-chart',title:'Explicit TRev fixture',params:{venue:'binance',market:'perpetual',interval:'1m',type:'candle',aggregation:{version:1,kind:'trend-reversal',continuation:'14',reversal:'10',distanceUnit:'ticks'},studies:[],indicators:[]},minimumHeight:140,minimumWidth:220}},activeGroup:'1'}}));});
+ await page.goto('/?fixture=1&fixtureTime=now');await page.waitForFunction(()=>Boolean((window as any).__terminal?.historyTrace));
+ expect(errors).toEqual([]);expect(await page.evaluate(()=>(window as any).__terminal.historyTrace.snapshot().trace.runId)).toBe('early-trev-fixture');
+});
 test('fixture rendering needs compositor evidence, distinguishes partial/stale completion and disposes traces',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/?fixture=1&fixtureTime=now');
  await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.selection.venue==='binance'&&p.candles.length>100));
