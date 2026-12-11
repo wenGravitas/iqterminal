@@ -1,6 +1,9 @@
+import {hostname} from 'node:os';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 const run=promisify(execFile);
+const local=process.env.IQ_G02_PI_LOCAL==='1';if(local&&(process.arch!=='arm64'||hostname()!=='pi'))throw Error('Local Pi recorder requires verified arm64 pi host');
+const execute=command=>local?run('bash',['-c',command],{timeout:15000,maxBuffer:16384}):run('tailscale',['ssh','daz@pi5',command],{timeout:15000,maxBuffer:16384});
 /** Read only owned window metadata. Never inspect other window titles or tabs. */
 export async function verifyPiForeground(requireForeground=true){
  const code=`import sys,json
@@ -15,8 +18,8 @@ def visit(n,w=None):
 visit(t)
 print(json.dumps({'workspace':9,'ownedWindows':owned,'foreground':bool(focused) and any(x['focused']for x in owned),'isolated':bool(owned) and all(x['workspace']==9 for x in owned)}))`;
  const quoted="'"+code.replaceAll("'","'\\''")+"'";
- const {stdout}=await run('tailscale',['ssh','daz@pi5','DISPLAY=:0 i3-msg -t get_tree | python3 -c '+quoted],{timeout:15000,maxBuffer:16384});
+ const {stdout}=await execute('DISPLAY=:0 i3-msg -t get_tree | python3 -c '+quoted);
  const receipt=JSON.parse(stdout);if(!receipt.isolated||requireForeground&&!receipt.foreground)throw Error('Owned Pi browser is not foreground on authorized i3 workspace 9');return receipt;
 }
 
-export async function focusPiOwnedWindow(){await verifyPiForeground(false);await run('tailscale',['ssh','daz@pi5',`DISPLAY=:0 i3-msg '[class="^IQTerminalG02$"] focus'`],{timeout:15000,maxBuffer:16384});return verifyPiForeground();}
+export async function focusPiOwnedWindow(){await verifyPiForeground(false);await execute(`DISPLAY=:0 i3-msg '[class="^IQTerminalG02$"] focus'`);return verifyPiForeground();}
