@@ -19,4 +19,4 @@ print(json.dumps({'workspace':9,'ownedWindows':owned,'foreground':bool(focused) 
  const receipt=JSON.parse(stdout);if(!receipt.isolated||requireForeground&&!receipt.foreground)throw Error('Owned Pi browser is not foreground on authorized i3 workspace 9');return receipt;
 }
 
-export async function focusPiOwnedWindow(){await verifyPiForeground(false);await run('tailscale',['ssh','daz@pi5','DISPLAY=:0 i3-msg '[class="^IQTerminalG02$"] focus''],{timeout:15000,maxBuffer:16384});return verifyPiForeground();}
+export async function focusPiOwnedWindow(){await verifyPiForeground(false);await run('tailscale',['ssh','daz@pi5',`DISPLAY=:0 i3-msg '[class="^IQTerminalG02$"] focus'`],{timeout:15000,maxBuffer:16384});return verifyPiForeground();}
