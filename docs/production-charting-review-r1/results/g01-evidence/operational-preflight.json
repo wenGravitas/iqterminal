@@ -1,0 +1,36 @@
+{
+  "authorizedAtRecorded": "2026-12-11T04:45:36.738902+00:00",
+  "authorization": "User: yes please proceed, approving feature pushes, dev/main promotion and pushes, compatible staging deployment and bounded genuine acceptance; no production exposure or G02.",
+  "privateRollbackDirectory": "/home/daz/.local/share/iqterminal-g01/operational-rollback-20261211",
+  "materializers": [
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "a1fae41e4a1bc1f6afcc70c6d216433ac65ad894d33f6b9d07d3414511ad136b",
+      "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+      "imageReference": "iqterminal-footprint-precision:25ed532f0401a7f5c889e71e95decb246122563f-2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608",
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "networkMode": "host",
+      "state": "running",
+      "health": "healthy",
+      "configBackup": "/home/daz/.local/share/iqterminal-g01/operational-rollback-20261211/iqterminal-footprint-materializer.inspect.json"
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "580cb9e36fe8f00cea7799c20beb0379e9b7e2fb7ce3c67c138526fe2b9d21fc",
+      "imageId": "sha256:8386ba4833267fb2bc7120f675b031b7afc82d4900b188f8d64960ca10351c99",
+      "imageReference": "iqterminal-footprint-precision:25ed532f0401a7f5c889e71e95decb246122563f-2c9fda4834f4b337042a05471ef8b401eb5cfbb82425de5bbcbd9bc1b9970608",
+      "restartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "networkMode": "host",
+      "state": "running",
+      "health": "healthy",
+      "configBackup": "/home/daz/.local/share/iqterminal-g01/operational-rollback-20261211/iqterminal-spot-footprint-materializer.inspect.json"
+    }
+  ],
+  "frontendPreviousActive": "b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf\t4181\tiqterminal-web-b626a48eb984-4181\tiqterminal-staging-web:b626a48eb98493aa07094a3da8dd74d1a5744e75-8056d9972ba38de111ebcb50d7dbf0e2280c84cf\tsha256:561c52a7285b3737bdf0e94dbbd1ff85274c55f7b501bb90c8ad32b3fc6aefdb\t8443"
+}
