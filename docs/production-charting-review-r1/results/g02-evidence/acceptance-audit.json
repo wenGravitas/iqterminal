@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-11T10:05:52.196621+00:00",
+  "goal": "G02",
+  "completionProven": false,
+  "previousGoalTurn": "progress",
+  "thisTurn": "progress: repaired fail-open preflight conditions and added negative regression coverage",
+  "harnessRevision": "47b65f55199c5d64bc307ac1e1f9c68786cb214e",
+  "applicationRevisions": {
+    "frontend": "f54c15a497e2afda47b8b957b2a7ee1376c2911b",
+    "backend": "f16599588af3317c419bf6c80e70817096c1cc4b"
+  },
+  "applicationSourceBuildLockContractPinsReverified": true,
+  "existingEvidenceHashesReverified": true,
+  "latestPreflightTests": {
+    "passed": 11,
+    "failed": 0,
+    "log": "preflight-audit-tests.log",
+    "sha256": "b5dd6f0d518bcac4aa5ba9e92fbe595dc3f618074a5a4430909e99e0b0a2f167"
+  },
+  "harnessFiles": {
+    "scripts/g02/preflight.mjs": "b454432127d8a3979db6c96ce309d2377d91b9740c49776c18fec3bcbd643370",
+    "scripts/g02/preflight.test.mjs": "b949d1d3a8741cf831b5ebf38efc3b8634ca5d003a875e28802abdad89e9b07c",
+    "scripts/g02/capture.mjs": "f035246b7f9cf668b9a4294d22dc5bb3a00140193b73241ef4b9f4efd26f6f41"
+  },
+  "requirements": [
+    {
+      "requirement": "G01 prerequisite and branch/source alignment",
+      "status": "local-source-pins-verified-runtime-acceptance-pending",
+      "evidence": [
+        "g02-release-manifest.json",
+        "01-align-contracts-and-baseline.md"
+      ],
+      "limits": "The accepted G01 receipt supplies the prerequisite; current instrumented runtime compatibility is not yet demonstrated."
+    },
+    {
+      "requirement": "Shared bounded schema, byte/row counts, cache tiers and resident budget",
+      "status": "locally-verified",
+      "evidence": [
+        "g02-trace-schema.md",
+        "g02-evidence/fe-tests.log",
+        "g02-evidence/be-tests.log"
+      ],
+      "limits": "Unknown native/object allocations remain null; this is not whole-process memory closure."
+    },
+    {
+      "requirement": "Sequence 1: correlation and critical stage attribution",
+      "status": "local-evidence-runtime-pending",
+      "evidence": [
+        "g02-evidence/be-tests.log",
+        "g02-evidence/fe-tests.log",
+        "g02-trace-schema.md"
+      ],
+      "limits": "Local HTTP-wrapper/SQL/producer and worker-service cache-hit tests support instrumentation. They do not prove the deployed gateway path or every storage/renderer stage. Unobserved internals are explicitly unavailable."
+    },
+    {
+      "requirement": "Sequence 2: monotonic timing and distinct source clocks",
+      "status": "locally-verified",
+      "evidence": [
+        "g02-trace-schema.md",
+        "g02-evidence/fe-tests.log"
+      ],
+      "limits": "Clock domains are per realm/process; nullable wall-clock uncertainty is separate from elapsed timing."
+    },
+    {
+      "requirement": "Sequence 3: bounded sampling, privacy, disabled path and no per-trade trace objects",
+      "status": "locally-verified-with-measurement-limits",
+      "evidence": [
+        "g02-evidence/fe-tests.log",
+        "g02-evidence/replay-overhead.json"
+      ],
+      "limits": "Disabled tests verify no span/record or clock activity; replay measures formation overhead only, not the full HTTP/render path."
+    },
+    {
+      "requirement": "Sequence 4: first-current/history, viewport and indicator readiness",
+      "status": "fixture-evidence-runtime-pending",
+      "evidence": [
+        "g02-evidence/browser.log",
+        "g02-trace-schema.md"
+      ],
+      "limits": "Base-candle marks require external evidence and honest coverage; indicator readiness and other unverified main modes remain unavailable, never inferred from request/draw completion."
+    },
+    {
+      "requirement": "Sequence 5: private nonmaterializing diagnostics",
+      "status": "local-evidence-runtime-pending",
+      "evidence": [
+        "g02-evidence/be-tests.log",
+        "g02-evidence/preflight-audit-tests.log"
+      ],
+      "limits": "Local source/page/metrics/file invariance is tested. Live object presence and privacy of the instrumented deployment remain operational gates."
+    },
+    {
+      "requirement": "Sequence 6: exact manifest, cache-state preflight and reproducible harness",
+      "status": "local-harness-verified-runtime-manifest-incomplete",
+      "evidence": [
+        "g02-benchmark-plan.json",
+        "g02-evidence/preflight-audit-tests.log",
+        "g02-release-manifest.json"
+      ],
+      "limits": "Missing source heads, continuity, cold retention, contract mismatches and invalid metadata fail closed. Server inventory cannot prove resident/reopened client state. Native resident has its own client receipt. Runtime images/products/platform pins remain unfilled."
+    },
+    {
+      "requirement": "Financial/query/cadence/priority invariants and historical data",
+      "status": "local-regression-verified",
+      "evidence": [
+        "g02-evidence/be-tests.log",
+        "g02-evidence/fe-tests.log",
+        "g02-evidence/replay-overhead.json"
+      ],
+      "limits": "Application sources/builds/locks/contracts still match the saved candidate. This follow-up changes only benchmark preflight and evidence, not financial or runtime code."
+    },
+    {
+      "requirement": "Local focused tests, builds, typechecks and browser fixture",
+      "status": "locally-verified-with-existing-baseline-failures",
+      "evidence": [
+        "g02-evidence/local-checks.json",
+        "g02-evidence/preflight-audit-tests.log",
+        "g02-evidence/known-baseline-tests.log"
+      ],
+      "limits": "133 frontend, 236 backend and 3 browser checks are retained source-pinned evidence; latest preflight suite has 11 passes. Two G01 failures remain unchanged."
+    },
+    {
+      "requirement": "Captured deterministic on/off overhead",
+      "status": "locally-verified-limited-scope",
+      "evidence": [
+        "g02-evidence/replay-overhead.json"
+      ],
+      "limits": "47 captured genuine executions, alternating 24 samples; no p95, whole-path or Pi claim."
+    },
+    {
+      "requirement": "Approved native prepared, warm TRev and eligible disposable cold baseline",
+      "status": "requires-operational-authorization",
+      "evidence": [
+        "02-trace-and-budget-ledger.md",
+        "g02-benchmark-plan.json"
+      ],
+      "limits": "No genuine G02 profiling receipt exists; authorization is still outstanding."
+    },
+    {
+      "requirement": "Foreground Pi long tasks, input and presentation",
+      "status": "requires-platform-access-and-approved-run",
+      "evidence": [
+        "g02-benchmark-plan.json"
+      ],
+      "limits": "No Pi connection/display or foreground Pi receipt has been supplied. Headless x64 fixture output cannot satisfy this requirement."
+    },
+    {
+      "requirement": "Benchmark acceptance: stage/overhead/counter reconciliation and preflight",
+      "status": "incomplete",
+      "evidence": [
+        "02-trace-and-budget-ledger.md"
+      ],
+      "limits": "Local proofs support preparation; actual three-case and Pi receipts, runtime counters and whole-path limitations still need review."
+    },
+    {
+      "requirement": "Rollback and optional/default-off compatibility",
+      "status": "prepared-not-executed",
+      "evidence": [
+        "g02-trace-schema.md",
+        "02-trace-and-budget-ledger.md"
+      ],
+      "limits": "Disable flags/restore retained G01 runtime without removing data; no restart/rollback test was authorized or performed."
+    },
+    {
+      "requirement": "Done definition and subsequent-goal boundary",
+      "status": "not-complete",
+      "evidence": [
+        "02-trace-and-budget-ledger.md"
+      ],
+      "limits": "The required small approved baseline and platform evidence are missing. G03 has not started."
+    }
+  ],
+  "operationalApprovalReceived": false,
+  "foregroundPiAccessSupplied": false
+}

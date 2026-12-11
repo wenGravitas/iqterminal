@@ -60,7 +60,7 @@ Logs and replay evidence are retained under [g02-evidence](g02-evidence/). Exact
 | Shared aggregation contract and exact trace schema checks | Passed |
 | Frontend focused suites, including JSON/native history/tiles/scheduler/execution aggregation | 14 files, **133 passed** |
 | Backend aggregation/trace/SQL/compression/catalogue suites | **236 passed** |
-| Pure aggregate/native/cold-capacity preflight gates | **5 passed** |
+| Pure aggregate/native/cold-capacity preflight gates | **11 passed** after follow-up fail-closed audit; original five-check receipt retained |
 | Browser fixture + existing execution worker regression | **3 passed**, headless Chromium on x64 |
 | Frontend and backend typecheck | Passed |
 | Frontend ordinary and diagnostic builds; full backend build | Passed; existing frontend dynamic-import/chunk-size warnings retained |
@@ -109,3 +109,10 @@ The plan does not authorize or include collector/SQL-proxy restarts, forced evic
 | Staging byte/row/cost reconciliation and whole-path on/off overhead limitations | **Outstanding** |
 | Foreground Pi long-task/input/presentation trace with actual platform/display | **Outstanding; isolated Pi access/display needed** |
 | Final staging/platform acceptance and G02 completion | **Not accepted; G02 remains incomplete** |
+
+
+## Follow-up completion audit
+
+The requirement-by-requirement [acceptance audit](g02-evidence/acceptance-audit.json) reverified application source/build/lock/contract pins and every original log hash. It treats local fixtures and component integration separately from genuine deployment/platform proof. Mandatory runtime and Pi gates remain incomplete.
+
+The audit found and repaired preflight conditions that could admit a missing source head or accept declared contract hashes without comparing them with the diagnostic snapshot. The current gate rejects absent/malformed source cuts, unknown cold retention, missing continuity/product metadata, contract/release mismatch and unqualified image tags. It uses the incumbent aggregation identity validator rather than JSON property order. Server inventory alone no longer qualifies resident/reopened client labels; native resident uses its separate pinned client receipt. The latest pure preflight suite passes **11 tests**; see [preflight-audit-tests.log](g02-evidence/preflight-audit-tests.log). Financial/frontend/backend application code, compiled artifacts, locks and existing historical data are unchanged by this follow-up. No staging operation or profiling was performed.

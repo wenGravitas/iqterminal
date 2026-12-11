@@ -12,3 +12,6 @@ These receipts qualify local instrumentation only. G02 is not complete; no G02 i
 - `known-baseline-tests.log`: 25 passing and the same two G01 baseline failures, with original assertions retained.
 
 The immutable release/source/build manifest and pending bounded staging plan are one directory above. No null runtime/platform/product field should be interpreted as measured acceptance.
+
+- `acceptance-audit.json`: requirement-by-requirement completion audit, source/build/evidence revalidation and the follow-up harness revision. Completion remains false.
+- `preflight-audit-tests.log`: 11 passing checks including missing-source/retention/contract and client-class negative cases; the original five-check log remains historical evidence.
