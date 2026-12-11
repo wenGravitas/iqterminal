@@ -1,6 +1,6 @@
 # G02 — Attributable tracing and resource-budget evidence
 
-**Status: local implementation and validation prepared; mandatory staging and foreground Pi acceptance remain outstanding. G02 is not complete.** No G03 work has started. The feature branches are the review candidates; shared branches remain at the G01 baseline.
+**Status: local implementation and validation prepared; mandatory staging and foreground Pi acceptance remain outstanding. G02 is not complete.** No G03 work has started. Both review candidates are committed and published on `feature/g02-trace-budget-ledger`; shared branches remain at the G01 baseline. Documentation/evidence commits after the pinned frontend application revision do not change its source tree.
 
 Authoritative scope: [G02 goal](../goals/02-trace-and-budget-ledger.md), [R1 context](../README.md), [target architecture](../05-target-architecture.md), [roadmap gates](../07-implementation-roadmap.md), [measurement requirements](../06-performance-and-acceptance.md). G01's accepted source/release manifest remains the runtime baseline. Implementation was performed directly, without DeepSeek or delegated agents, following the user's executor preference.
 
@@ -66,7 +66,7 @@ Logs and replay evidence are retained under [g02-evidence](g02-evidence/). Exact
 | Frontend ordinary and diagnostic builds; full backend build | Passed; existing frontend dynamic-import/chunk-size warnings retained |
 | Existing G01 baseline pair recheck | **25 passed, 2 unchanged failures**; not weakened or fixed in G02 |
 | Captured deterministic replay, G01/off/on | Identical financial checkpoint SHA-256; bounded local overhead receipt |
-| Working diff whitespace check | Passed |
+| Application source diff whitespace check | Passed; verbatim tool logs retain upstream whitespace |
 
 The two unchanged G01 failures are `tests/indicators.test.ts` (Footprint Totals saved settings include `showCandleDuration:true`) and `tests/recorded-minute-history.test.ts` (HTTP-error cancellation expects one cancel after one microtask; receives zero). Their original assertions remain. The focused JSON cancellation/validation changes do not silently reclassify this baseline as green.
 
