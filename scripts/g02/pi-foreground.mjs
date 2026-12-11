@@ -1,0 +1,20 @@
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+const run=promisify(execFile);
+/** Read only owned window metadata. Never inspect other window titles or tabs. */
+export async function verifyPiForeground(){
+ const code=`import sys,json
+t=json.load(sys.stdin);owned=[];focused=[]
+def visit(n,w=None):
+ if n.get('type')=='workspace':w=n.get('num')
+ if n.get('type')=='workspace' and n.get('num')==9:
+  def has_focus(x):return x.get('focused',False) or any(has_focus(c) for c in x.get('nodes',[])+x.get('floating_nodes',[]))
+  if has_focus(n):focused.append(9)
+ if (n.get('window_properties')or{}).get('class')=='IQTerminalG02':owned.append({'workspace':w,'window':n.get('window'),'focused':n.get('focused'),'rect':n.get('rect')})
+ for c in n.get('nodes',[])+n.get('floating_nodes',[]):visit(c,w)
+visit(t)
+print(json.dumps({'workspace':9,'ownedWindows':owned,'foreground':bool(focused) and any(x['focused']for x in owned),'isolated':bool(owned) and all(x['workspace']==9 for x in owned)}))`;
+ const quoted="'"+code.replaceAll("'","'\\''")+"'";
+ const {stdout}=await run('tailscale',['ssh','daz@pi5','DISPLAY=:0 i3-msg -t get_tree | python3 -c '+quoted],{timeout:15000,maxBuffer:16384});
+ const receipt=JSON.parse(stdout);if(!receipt.isolated||!receipt.foreground)throw Error('Owned Pi browser is not foreground on authorized i3 workspace 9');return receipt;
+}
