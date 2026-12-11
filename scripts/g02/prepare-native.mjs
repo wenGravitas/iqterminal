@@ -8,7 +8,7 @@ if(process.argv[2]!=='--authorized-preparation')throw Error('Explicit native pre
 const manifest=JSON.parse(await readFile(process.argv[3])),out=process.argv[4];await mkdir(out,{recursive:true});
 const storage=await readFile(manifest.storageStatePath);if(createHash('sha256').update(storage).digest('hex')!==manifest.storageStateSha256)throw Error('Preparation workspace changed');
 const browser=await chromium.connectOverCDP(manifest.browserCdp),context=browser.contexts()[0],pages=context.pages();if(pages.length!==1||pages[0].url()!=='about:blank')throw Error('Owned empty browser required');
-const page=pages[0];await page.setViewportSize(manifest.viewport);await page.evaluate(()=>document.title='IQTerminal-G02-Recorder');await page.bringToFront();const foreground=await focusPiOwnedWindow();let count=0,stopped=false,snapshot;const requests=[];
+const page=pages[0];manifest.viewport=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));await page.evaluate(()=>document.title='IQTerminal-G02-Recorder');await page.bringToFront();const foreground=await focusPiOwnedWindow();let count=0,stopped=false,snapshot;const requests=[];
 await page.route('**/market-data/**',async route=>{if(stopped||++count>64){await route.abort();return;}requests.push(new URL(route.request().url()).pathname);await route.continue();});
 await page.addInitScript(({origins})=>{for(const origin of origins)if(location.origin===origin.origin)for(const item of origin.localStorage)localStorage.setItem(item.name,item.value);},JSON.parse(storage));
 const start=performance.now();try{
