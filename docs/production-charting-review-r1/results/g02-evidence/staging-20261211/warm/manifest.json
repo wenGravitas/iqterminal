@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "case": "warm-trev-after-cold-attempt",
+  "runId": "g02-baseline-20261211",
+  "action": "navigate",
+  "route": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+  "browserCdp": "http://127.0.0.1:9332",
+  "panelId": "chart-g02-baseline",
+  "storageStatePath": "/home/daz/.local/share/iqterminal-g02/profiling/cold-storage.json",
+  "storageStateSha256": "566b4a21306f75bc30c564a2e0dcb4351f03413c866a004fbf039405112f5e68",
+  "market": "perpetual",
+  "cacheClass": "empty-client-prepared-server",
+  "disposable": false,
+  "pins": {
+    "frontend": "8114db8f981329c13c99ad40a77d65cb4f0e43ca",
+    "backend": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+    "aggregationContract": "b58039a57f822696ff854f0a7f396e4f7db5ccd7f42c6526518de58f5ba8f960",
+    "traceContract": "8b5c108e165dfb900b259b94cbb6f590a4cf376779fd2fc73e0dbe523073f812",
+    "sourceEpoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+    "sourceCut": 3621281787,
+    "granularity": "aggregate-trade"
+  },
+  "images": {
+    "web": "sha256:d960dbb48425ecc2182f86f82b1646a79d05a9092c65027983ea5c0eaa43d292",
+    "backend": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b"
+  },
+  "target": {
+    "productId": "22447f2d94bc2ca4a78bd74daa146282406a65c882fd9d409b6bfdbc3cff4af8",
+    "identityKey": "[4,\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"perpetual\",\"agg:1:trev:ticks:13:9\",\"0.1\",null,\"tick\",\"0.1\"]",
+    "spec": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "13",
+      "reversal": "9",
+      "distanceUnit": "ticks"
+    },
+    "geometry": {
+      "tickSize": "0.1",
+      "rowPrice": "0.1"
+    },
+    "from": 1797004500760,
+    "to": 1797004671776,
+    "originId": "08e907b602666a00eb309f9aa74d42135467296452f76e6de2b8c7281a73acce"
+  },
+  "selection": {
+    "venue": "binance",
+    "market": "perpetual",
+    "interval": "1m",
+    "type": "candle",
+    "aggregation": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "continuation": "13",
+      "reversal": "9",
+      "distanceUnit": "ticks"
+    },
+    "studies": [],
+    "indicators": []
+  },
+  "platform": {
+    "cpu": "Raspberry Pi 5 Model B Rev 1.0",
+    "architecture": "aarch64",
+    "browser": "Chromium 156.0.8078.129 Debian 12",
+    "display": "headless 1366x768; foreground not qualified"
+  },
+  "limits": {
+    "durationMs": 45000,
+    "maxHistoryRequests": 64,
+    "maxNewProducts": 0
+  },
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "gatewayDiagnosticsRoute": "http://127.0.0.1:18780/v2/history/trace-diagnostics",
+  "scopeLimitations": [
+    "Prepared admitted certified origin only; live fifteen-minute request and future tail exceed this prepared range",
+    "Headless Pi using SwiftShader; no foreground or physical presentation acceptance"
+  ]
+}

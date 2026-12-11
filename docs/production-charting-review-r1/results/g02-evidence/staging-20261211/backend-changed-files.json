@@ -1,0 +1,28 @@
+{
+  "base": "f95cafa16577733c2bebdb79c93699e9896f563d",
+  "head": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+  "files": [
+    "ops/sync-aggregation-contract.mjs",
+    "ops/sync-history-trace-contract.mjs",
+    "src/aggregation-build.ts",
+    "src/aggregation-certified-build.ts",
+    "src/aggregation-certified-store.ts",
+    "src/aggregation-certified-task.ts",
+    "src/aggregation-jobs.ts",
+    "src/db.ts",
+    "src/footprint-materializer.ts",
+    "src/history-gateway.ts",
+    "src/history-state.ts",
+    "src/history-trace.ts",
+    "src/http-compression.ts",
+    "src/shared/aggregation/engine.ts",
+    "src/shared/aggregation/trace-kernel.ts",
+    "src/shared/history/trace-contract.ts",
+    "src/sql-admission.ts",
+    "src/sql-proxy.ts",
+    "src/storage/catalogue-index-client.ts",
+    "src/storage/files.ts",
+    "src/storage/model.ts",
+    "tests/history-trace.test.ts"
+  ]
+}

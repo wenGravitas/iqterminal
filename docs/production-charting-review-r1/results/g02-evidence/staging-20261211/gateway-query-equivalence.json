@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "baseline": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+  "candidate": "f16599588af3317c419bf6c80e70817096c1cc4b",
+  "defaultServingSqlCases": 32,
+  "allByteIdentical": true,
+  "sqlSetSha256": "ef4f221e3c30b1d7b3fb1db48a30057cc50fba32b22f6b4ee77187cfcd58bfa1",
+  "queriesExecuted": 0,
+  "interpretation": "G01 helper defaults preserve gateway serving query text; larger certification pages are an existing G01 materializer feature, not a G02 policy change."
+}

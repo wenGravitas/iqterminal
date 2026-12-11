@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "qualification": {
+    "cold": "failed recorder; product created; no qualified timing or screenshot",
+    "warm": "partial first-history screenshot and diagnostic counters only; compositor data loss; exit 2",
+    "native": "not run; no isolated prepared real native client",
+    "foregroundPi": "not run; no independently verified isolated display/CDP",
+    "G02Complete": false
+  },
+  "coldHarnessRevision": "eda88edc56700b64490f24fca1051aa8202d2c3d",
+  "warmHarnessRevision": "b85989ba7f8ee1148f36cfb5e15687f99196de6a",
+  "laterClockFixNotMeasured": "dbb9d09c4bb127730063972d0570fad7f6a1889b",
+  "artifacts": [
+    {
+      "file": "cold/preflight.json.gz",
+      "sourceBytes": 247020,
+      "sourceSha256": "35b529df5b8ba3cd2950952ae4786b3db7aab867034d058083c6b44def75cca2",
+      "storedBytes": 26865,
+      "storedSha256": "6a22f8626e995f6eebc780c5738b96560405f1540793e709a178c4f09bce660d",
+      "gzip": true
+    },
+    {
+      "file": "cold/postflight.json.gz",
+      "sourceBytes": 521045,
+      "sourceSha256": "15180240240a4374227e0b1871007e30c7702d8d0fb02972fc94af850df296a7",
+      "storedBytes": 40801,
+      "storedSha256": "f9d7a2db4f4d8497ec103a83c3690a5ead17e6c54038d592e1d7e8e69aba1f74",
+      "gzip": true
+    },
+    {
+      "file": "cold/compositor-trace.json.gz",
+      "sourceBytes": 8388608,
+      "sourceSha256": "ae70ec29ed3af7bb7f2ed1b32ff48ebd9cb98a1365b8a39c77af3027a42b8cb1",
+      "storedBytes": 960370,
+      "storedSha256": "bbf78d1be4401d39f111b1eecb39c1a20d771da6e24e07c9821c84e82b0c5347",
+      "gzip": true
+    },
+    {
+      "file": "cold/manifest.json",
+      "sourceBytes": 2418,
+      "sourceSha256": "4b7099da5987451a87f17c7f3fb1900d82d058ecce7d0b874a4e828e33a05e4d",
+      "storedBytes": 2418,
+      "storedSha256": "4b7099da5987451a87f17c7f3fb1900d82d058ecce7d0b874a4e828e33a05e4d",
+      "gzip": false
+    },
+    {
+      "file": "warm/preflight.json.gz",
+      "sourceBytes": 476668,
+      "sourceSha256": "91ee49cb2291d444a1db44da8e69ee7db760284afc5548de00ffdcd2b5269e94",
+      "storedBytes": 43484,
+      "storedSha256": "c7a1098987dd10d40708f7a96b60a5ead9187590613af23c26bb06fda666a0d7",
+      "gzip": true
+    },
+    {
+      "file": "warm/postflight.json.gz",
+      "sourceBytes": 560936,
+      "sourceSha256": "ca5eae94c32e355eaebc8f23bdfe83688db5660fb740aa472fec38b2f3fd78d9",
+      "storedBytes": 46734,
+      "storedSha256": "0df1117d2169099c4846866131b60f9a3167637083ae6d13246107bffcaa73ce",
+      "gzip": true
+    },
+    {
+      "file": "warm/gateway-trace.json.gz",
+      "sourceBytes": 231365,
+      "sourceSha256": "61d25317264f18cb13555352e1d27c86f8d58f54de9316eb5a0c0088fe3fd99c",
+      "storedBytes": 23948,
+      "storedSha256": "f6e1eca73284b5ab9c32ae9847d79ca20ee67a4b4672de603bbbcc868c954e02",
+      "gzip": true
+    },
+    {
+      "file": "warm/receipt.json.gz",
+      "sourceBytes": 227914,
+      "sourceSha256": "b7d1208572df928d08ff2609899289cd4038337632262c4ae106d8b1fda16396",
+      "storedBytes": 13764,
+      "storedSha256": "94b6b166b24ea6ea7d6c792b56bc0c0ca6e116c01c52fbfdb698d33bdd6c1c60",
+      "gzip": true
+    },
+    {
+      "file": "warm/compositor-trace.json.gz",
+      "sourceBytes": 8168607,
+      "sourceSha256": "2d9fa1cef6a1dc5d4a73dfe3484b043b28d39f65a9a47d5afc71180fe658fcfc",
+      "storedBytes": 617436,
+      "storedSha256": "7a6ac78f9b8203e302a77fbfc7bffef3aa2d03c2871c7a26f72a6e69a35031db",
+      "gzip": true
+    },
+    {
+      "file": "warm/presented-ac50f55a48f06bab1a01e233ea586ed0001da4f82305d5d78a9c2a570aec8095.png",
+      "sourceBytes": 44564,
+      "sourceSha256": "ac50f55a48f06bab1a01e233ea586ed0001da4f82305d5d78a9c2a570aec8095",
+      "storedBytes": 44564,
+      "storedSha256": "ac50f55a48f06bab1a01e233ea586ed0001da4f82305d5d78a9c2a570aec8095",
+      "gzip": false
+    },
+    {
+      "file": "warm/manifest.json",
+      "sourceBytes": 2832,
+      "sourceSha256": "6faca7a151c8fad3735ba8bce7f6c9e54fb76ac26545b7a4805418fe35113026",
+      "storedBytes": 2832,
+      "storedSha256": "6faca7a151c8fad3735ba8bce7f6c9e54fb76ac26545b7a4805418fe35113026",
+      "gzip": false
+    },
+    {
+      "file": "preflight-13-tests.log",
+      "sourceBytes": 3064,
+      "sourceSha256": "1828358d707501d3726d136e95290280b90bf94ba6bf06301ff70d42e65cc757",
+      "storedBytes": 3064,
+      "storedSha256": "1828358d707501d3726d136e95290280b90bf94ba6bf06301ff70d42e65cc757",
+      "gzip": false
+    },
+    {
+      "file": "trace-disable-first-attempt.log",
+      "sourceBytes": 1212,
+      "sourceSha256": "ea18cd89f79c496cf0a0935558f8328891b68da57ed3724603536d553ca1d923",
+      "storedBytes": 1212,
+      "storedSha256": "ea18cd89f79c496cf0a0935558f8328891b68da57ed3724603536d553ca1d923",
+      "gzip": false
+    },
+    {
+      "file": "trace-disable.log",
+      "sourceBytes": 1456,
+      "sourceSha256": "6208e8d2144b0a95b6ea73dfc1e9aa822643f21e0ae4065ae708e827565e252e",
+      "storedBytes": 1456,
+      "storedSha256": "6208e8d2144b0a95b6ea73dfc1e9aa822643f21e0ae4065ae708e827565e252e",
+      "gzip": false
+    },
+    {
+      "file": "trace-disabled.json",
+      "sourceBytes": 1502,
+      "sourceSha256": "c98be7fb0933cc3c0df0ce44802a3cdef9f9ba3b95951e82bd58e9b49ce5bf9a",
+      "storedBytes": 1502,
+      "storedSha256": "c98be7fb0933cc3c0df0ce44802a3cdef9f9ba3b95951e82bd58e9b49ce5bf9a",
+      "gzip": false
+    },
+    {
+      "file": "final/iqterminal-history-api.json.gz",
+      "sourceBytes": 45356,
+      "sourceSha256": "675445c3a726bdb3dea56ec657bbe8df225c1a970f9af564fc9e6538066f059d",
+      "storedBytes": 5540,
+      "storedSha256": "791fa9fd7ad30245be5c3b805ba6163cb31fbe4bb4656ed75cba069e7c8de2af",
+      "gzip": true
+    },
+    {
+      "file": "final/iqterminal-footprint-materializer.json.gz",
+      "sourceBytes": 518784,
+      "sourceSha256": "502c999fb9f57f17828fdb62bdc45875e701bb4236eea0abe3f80b8fc3ba6239",
+      "storedBytes": 46577,
+      "storedSha256": "42dff2ddc17c814109a370765ee7fb857f8daa211b09c280a4752446d88046d9",
+      "gzip": true
+    },
+    {
+      "file": "final/iqterminal-spot-footprint-materializer.json.gz",
+      "sourceBytes": 158905,
+      "sourceSha256": "5dba8d969e6035f244a4c5629086a2403d82027a370ab23ae92bef84918dfe59",
+      "storedBytes": 14930,
+      "storedSha256": "1892e966cc32f340faf381d5db11ff1828b852844e549e31dd091df7a064606c",
+      "gzip": true
+    },
+    {
+      "file": "web-release-probe.json",
+      "sourceBytes": 10305,
+      "sourceSha256": "16343e606f1804c01e4fe867a24365963b841f4354f40349949d84e056a2adff",
+      "storedBytes": 10305,
+      "storedSha256": "16343e606f1804c01e4fe867a24365963b841f4354f40349949d84e056a2adff",
+      "gzip": false
+    }
+  ],
+  "privacy": "Metadata/IDs, strict trace schema and argument-filtered isolated-browser trace only. No raw configs, environment, credentials, execution payloads or workspace storage state published."
+}

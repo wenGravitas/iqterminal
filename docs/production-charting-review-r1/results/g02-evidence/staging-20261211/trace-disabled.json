@@ -1,0 +1,32 @@
+[
+  {
+    "container": "iqterminal-history-api",
+    "containerId": "307b97134c5ac12c5a6bcee7e516314b3fc21a7f63adf1b883ea65b1b16709e3",
+    "imageId": "sha256:bde7f28269820def85f221f9de2f764cc577c5ccf856791c4a7497ececaa9a6c",
+    "traceEnabled": false,
+    "health": "healthy",
+    "sourceRevision": "f16599588af3317c419bf6c80e70817096c1cc4b",
+    "retainedProfiledContainer": "iqterminal-history-api-g02-profiled-ea236ec07dd4",
+    "startedAt": "2026-12-11T16:09:43.903276702Z"
+  },
+  {
+    "container": "iqterminal-footprint-materializer",
+    "containerId": "678d00fd893cb6b86f0675ed3f616837d074f2a629b82e6799454cf14b3e48aa",
+    "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+    "traceEnabled": false,
+    "health": "healthy",
+    "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+    "retainedProfiledContainer": "iqterminal-footprint-materializer-g02-profiled-4b87ac3e6bb7",
+    "startedAt": "2026-12-11T16:10:01.079636354Z"
+  },
+  {
+    "container": "iqterminal-spot-footprint-materializer",
+    "containerId": "6cf055ce93eaed1dacfa93d2202f45fc14c6fe2a6b223030be204d42fa082040",
+    "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+    "traceEnabled": false,
+    "health": "healthy",
+    "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+    "retainedProfiledContainer": "iqterminal-spot-footprint-materializer-g02-profiled-cbfe257624e2",
+    "startedAt": "2026-12-11T16:10:18.152520318Z"
+  }
+]

@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-11T16:11:33Z",
+  "status": "deployed-private-not-accepted",
+  "web": {
+    "releaseId": "8114db8f981329c13c99ad40a77d65cb4f0e43ca-149069dbfff3b92226f31842cfba8a4a7cd9be18-diag",
+    "frontendImage": "iqterminal-staging-web:8114db8f981329c13c99ad40a77d65cb4f0e43ca-149069dbfff3b92226f31842cfba8a4a7cd9be18-diag",
+    "frontendImageId": "sha256:d960dbb48425ecc2182f86f82b1646a79d05a9092c65027983ea5c0eaa43d292",
+    "backendRuntimeBase": "iqterminal-g02-gateway:f16599588af3317c419bf6c80e70817096c1cc4b-a5c97c43e371826a565014f42b5b40ff2e7e5b63d93bd7aee370060360f8db7f",
+    "backendRuntimeBaseImageId": "sha256:bde7f28269820def85f221f9de2f764cc577c5ccf856791c4a7497ececaa9a6c",
+    "backendMainSource": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+    "container": "iqterminal-web-8114db8f9813-4181",
+    "loopbackPort": 4181,
+    "httpsPort": 8443,
+    "url": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+    "health": "passed",
+    "deployedAt": "2026-12-11T16:46:55+01:00"
+  },
+  "roles": [
+    {
+      "container": "iqterminal-history-api",
+      "containerId": "307b97134c5ac12c5a6bcee7e516314b3fc21a7f63adf1b883ea65b1b16709e3",
+      "image": "iqterminal-g02-gateway:f16599588af3317c419bf6c80e70817096c1cc4b-a5c97c43e371826a565014f42b5b40ff2e7e5b63d93bd7aee370060360f8db7f",
+      "imageId": "sha256:bde7f28269820def85f221f9de2f764cc577c5ccf856791c4a7497ececaa9a6c",
+      "sourceRevision": "f16599588af3317c419bf6c80e70817096c1cc4b",
+      "startedAt": "2026-12-11T16:09:43.903276702Z",
+      "health": "healthy",
+      "traceEnabled": "0"
+    },
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "678d00fd893cb6b86f0675ed3f616837d074f2a629b82e6799454cf14b3e48aa",
+      "image": "iqterminal-g02-materializers:149069dbfff3b92226f31842cfba8a4a7cd9be18-11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
+      "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+      "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+      "startedAt": "2026-12-11T16:10:01.079636354Z",
+      "health": "healthy",
+      "traceEnabled": "0"
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "6cf055ce93eaed1dacfa93d2202f45fc14c6fe2a6b223030be204d42fa082040",
+      "image": "iqterminal-g02-materializers:149069dbfff3b92226f31842cfba8a4a7cd9be18-11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
+      "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+      "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+      "startedAt": "2026-12-11T16:10:18.152520318Z",
+      "health": "healthy",
+      "traceEnabled": "0"
+    },
+    {
+      "container": "iqterminal-server",
+      "containerId": "838bcd660602c0bffdadf55b4bf7d5877522658b06f816c0423173cd3a32d098",
+      "image": "iqterminal-personal:8a13e9d",
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+      "sourceRevision": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+      "startedAt": "2026-11-29T12:38:06.524507594Z",
+      "health": "healthy",
+      "traceEnabled": null
+    },
+    {
+      "container": "iqterminal-spot-server",
+      "containerId": "9e087a4b08033e307acc68b411a21a8d8127aa43bd941ce395f7ef0d9a0a8c5e",
+      "image": "iqterminal-personal:8a13e9d",
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+      "sourceRevision": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+      "startedAt": "2026-11-29T12:37:58.596389525Z",
+      "health": "healthy",
+      "traceEnabled": null
+    },
+    {
+      "container": "iqterminal-sql-admission",
+      "containerId": "61a15a032c6a29368697c5afbc0a648dec866042dd847b7d805a54b411e38c13",
+      "image": "iqterminal-trade-size-r1:2efafd0897f3f22eda82c5116245101d9dde1858-b0b37f79d0edd6bcd2d73dbc202c569e6be69bb5b69e97283d803ada23adc0c9",
+      "imageId": "sha256:cbf8f9ca0092f40cdc15112453dacf50e0b5e27c1ba1cf9a75d2c0946b689b5d",
+      "sourceRevision": "2efafd0897f3f22eda82c5116245101d9dde1858",
+      "startedAt": "2026-12-09T14:26:11.734307182Z",
+      "health": "healthy",
+      "traceEnabled": null
+    }
+  ],
+  "gatewayBundleSha256": "a5c97c43e371826a565014f42b5b40ff2e7e5b63d93bd7aee370060360f8db7f",
+  "materializerBundleSha256": "11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
+  "contracts": {
+    "aggregationSha256": "b58039a57f822696ff854f0a7f396e4f7db5ccd7f42c6526518de58f5ba8f960",
+    "aggregationFiles": {
+      "spec.ts": "dbcd10c65f3c8e95019300ddde4cf8bb08bb9f2b97d1a13c6edb7e9fcf84dd7a",
+      "delta-extrema.ts": "94361808a89d7e29b605c647f3773fdbb7846772676ff9a74edb3e0cd242c97f",
+      "session-statistics.ts": "37f628b2b85a6ab4ee50aaa52042dc5766afd7c39e493c8f6ab7c566d5fa8fcd",
+      "size-statistics.ts": "a4540dc3e56d64356714c63fa064cd67d1b730b37925a675d47d6890d825a984",
+      "session-vwap.ts": "dd27688b2e3ede728c9e0fb17e2a581a89f557e21217d61a5037a0f8fbd0a0b5",
+      "engine.ts": "b6e9f3f55a39a951e702a7285dbb682c2c839c4c0182cead4d18caec7b81aff0",
+      "trace-kernel.ts": "6f9e6e06a0801ea571938d0d246e9bdd59ef914b98c8e3e91ad0ce0042f989c9",
+      "checkpoint.ts": "494c18c3e9c7b02a397dd08f88683868188fb559b44c32a0b2e57e2915390ce1",
+      "wire.ts": "ff9c68d5ea5de44b14e42ad6c593051d03682418d5e7858059e85dd2ed3f8de1",
+      "wire-validation.ts": "f42643e25e4f8cdd44b5129707dff1b3179824fa94da66875ea67603585e52b1",
+      "certified-wire.ts": "de6cebdb96d5dc75fe11eadc27d02cbc17fdb0900ed6376f50bd31cdf7c7e3c9",
+      "certified-wire-validation.ts": "9b84b900ef2dc441bad5a539a10c4b81536553ef545547e96bf9517eee3c1384",
+      "range-wire.ts": "40373a3c42b9d5f9472804ce2d65151bc7f4e8538218b6a08beab3b39f4c9a24",
+      "range-wire-validation.ts": "e2eadf9a0c49bd83ebf96452370d5c92b3efb25be199ee9a69ca2c0039080256"
+    },
+    "traceSha256": "8b5c108e165dfb900b259b94cbb6f590a4cf376779fd2fc73e0dbe523073f812"
+  },
+  "captureHarnessRevision": "b85989ba7f8ee1148f36cfb5e15687f99196de6a",
+  "rolePinNote": "Gateway source f165 is retained: rebuilding its bundle at 149069 produced identical bytes. Materializers use 149069. Harness-only changes do not alter the deployed web application source.",
+  "acceptance": {
+    "deploymentAuthorized": true,
+    "privateDeployment": true,
+    "nativePrepared": false,
+    "warmTrev": false,
+    "coldDisposable": false,
+    "foregroundPi": false,
+    "G02Complete": false,
+    "byteRowWorkerReconciliation": true,
+    "wholePathCostReconciliation": false
+  },
+  "profiledRoles": [
+    {
+      "container": "iqterminal-history-api",
+      "containerId": "ea236ec07dd489a7fbd0adf7cf6a2e4c12347ef9d616ba32034113b7922e7174",
+      "image": "iqterminal-g02-gateway:f16599588af3317c419bf6c80e70817096c1cc4b-a5c97c43e371826a565014f42b5b40ff2e7e5b63d93bd7aee370060360f8db7f",
+      "imageId": "sha256:bde7f28269820def85f221f9de2f764cc577c5ccf856791c4a7497ececaa9a6c",
+      "sourceRevision": "f16599588af3317c419bf6c80e70817096c1cc4b",
+      "startedAt": "2026-12-11T15:35:36.458933392Z",
+      "health": "healthy",
+      "traceEnabled": "1"
+    },
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "4b87ac3e6bb749ef5258c29eb329bea5957ae45b0b084af6e236358fe66d0217",
+      "image": "iqterminal-g02-materializers:149069dbfff3b92226f31842cfba8a4a7cd9be18-11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
+      "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+      "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+      "startedAt": "2026-12-11T15:44:55.403625372Z",
+      "health": "healthy",
+      "traceEnabled": "1"
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "cbfe257624e274c5157053d2b5925746433589f1c2377e7d3cd417d14404ebde",
+      "image": "iqterminal-g02-materializers:149069dbfff3b92226f31842cfba8a4a7cd9be18-11d7e31e5a3b63e88ca02bb0db7c667e1d7f56b674c55dd205d2279c24240c08",
+      "imageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+      "sourceRevision": "149069dbfff3b92226f31842cfba8a4a7cd9be18",
+      "startedAt": "2026-12-11T15:45:12.765341393Z",
+      "health": "healthy",
+      "traceEnabled": "1"
+    },
+    {
+      "container": "iqterminal-server",
+      "containerId": "838bcd660602c0bffdadf55b4bf7d5877522658b06f816c0423173cd3a32d098",
+      "image": "iqterminal-personal:8a13e9d",
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+      "sourceRevision": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+      "startedAt": "2026-11-29T12:38:06.524507594Z",
+      "health": "healthy",
+      "traceEnabled": null
+    },
+    {
+      "container": "iqterminal-spot-server",
+      "containerId": "9e087a4b08033e307acc68b411a21a8d8127aa43bd941ce395f7ef0d9a0a8c5e",
+      "image": "iqterminal-personal:8a13e9d",
+      "imageId": "sha256:5b4fa97c9acf579cc881a05007de3ad902d83ceb568ad55cf51d976ffe9e767f",
+      "sourceRevision": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+      "startedAt": "2026-11-29T12:37:58.596389525Z",
+      "health": "healthy",
+      "traceEnabled": null
+    },
+    {
+      "container": "iqterminal-sql-admission",
+      "containerId": "61a15a032c6a29368697c5afbc0a648dec866042dd847b7d805a54b411e38c13",
+      "image": "iqterminal-trade-size-r1:2efafd0897f3f22eda82c5116245101d9dde1858-b0b37f79d0edd6bcd2d73dbc202c569e6be69bb5b69e97283d803ada23adc0c9",
+      "imageId": "sha256:cbf8f9ca0092f40cdc15112453dacf50e0b5e27c1ba1cf9a75d2c0946b689b5d",
+      "sourceRevision": "2efafd0897f3f22eda82c5116245101d9dde1858",
+      "startedAt": "2026-12-09T14:26:11.734307182Z",
+      "health": "healthy",
+      "traceEnabled": null
+    }
+  ],
+  "collectionState": "All three backend trace flags disabled after bounded attempts; diagnostic endpoints return 404; images/source/state retained",
+  "runtimeNode": "v22.22.0 (retained existing runtime base)",
+  "localValidationNode": "v22.23.4",
+  "latestHarnessRevisionNotLiveMeasured": "dbb9d09c4bb127730063972d0570fad7f6a1889b"
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "scope": "Retained warm worker request records; repeated candle updates are not unique resident bars",
+  "completedAggregationRequestRecords": 16,
+  "allIssuedAggregationRequests": 17,
+  "cancelled": 1,
+  "decodedAggregationBytes": 1755275,
+  "legacyAggregationBytes": 1755275,
+  "receivedCandleUpdates": 2151,
+  "legacyCandleUpdates": 2151,
+  "residentUniqueBars": 2141,
+  "cells": 0,
+  "allTransportDecodedBytes": 1756105,
+  "allJsonDecodeBytes": 1756105,
+  "httpEncodedLengthMatches": 16,
+  "transportRecords": 18,
+  "encodedLengthMismatches": 0,
+  "unmatchedTransportRecords": 2,
+  "wholePathCostsReconciled": false,
+  "limitations": [
+    "Aggregation bytes exclude two capabilities responses; total transport/decode bytes include them",
+    "Seventeen issued aggregation requests include one cancelled request; sixteen completed records carry row/byte totals",
+    "Only sixteen transport IDs match retained browser response headers; two remain uncorroborated",
+    "Backend and gateway rings cover the longer shared owner run and have evictions; their totals are not warm-case costs",
+    "Unknown native/geometry/model allocations and absent indicator readiness remain unavailable",
+    "Compositor trace is parseable but data-loss/truncation flag is true; no complete timeline, foreground or FPS acceptance"
+  ]
+}

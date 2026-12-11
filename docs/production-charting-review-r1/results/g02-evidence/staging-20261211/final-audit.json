@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-11T16:13:43Z",
+  "artifacts": [
+    {
+      "file": "cold/preflight.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "cold/postflight.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "cold/compositor-trace.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "cold/manifest.json",
+      "hashesVerified": true
+    },
+    {
+      "file": "warm/preflight.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "warm/postflight.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "warm/gateway-trace.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "warm/receipt.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "warm/compositor-trace.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "warm/presented-ac50f55a48f06bab1a01e233ea586ed0001da4f82305d5d78a9c2a570aec8095.png",
+      "hashesVerified": true
+    },
+    {
+      "file": "warm/manifest.json",
+      "hashesVerified": true
+    },
+    {
+      "file": "preflight-13-tests.log",
+      "hashesVerified": true
+    },
+    {
+      "file": "trace-disable-first-attempt.log",
+      "hashesVerified": true
+    },
+    {
+      "file": "trace-disable.log",
+      "hashesVerified": true
+    },
+    {
+      "file": "trace-disabled.json",
+      "hashesVerified": true
+    },
+    {
+      "file": "final/iqterminal-history-api.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "final/iqterminal-footprint-materializer.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "final/iqterminal-spot-footprint-materializer.json.gz",
+      "hashesVerified": true
+    },
+    {
+      "file": "web-release-probe.json",
+      "hashesVerified": true
+    }
+  ],
+  "privateWebReleaseProbeMatches": true,
+  "traceEndpointsDisabled": true,
+  "allOriginalProductIdsRetained": true,
+  "addedProducts": [
+    "22447f2d94bc2ca4a78bd74daa146282406a65c882fd9d409b6bfdbc3cff4af8"
+  ],
+  "sourceEpochUnchanged": true,
+  "backlogAtFinalSnapshot": {
+    "queued": 0,
+    "oldestMs": 0
+  },
+  "mandatoryGates": {
+    "localChecks": true,
+    "privateDeployment": true,
+    "workerByteRowReconciliation": true,
+    "qualifiedNativePrepared": false,
+    "qualifiedColdDisposable": false,
+    "qualifiedWarmComplete": false,
+    "wholePathCosts": false,
+    "foregroundPiInputPresentation": false
+  },
+  "G02Complete": false
+}

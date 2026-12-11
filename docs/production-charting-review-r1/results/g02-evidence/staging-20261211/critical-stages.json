@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "scope": "Stage presence by process, not cross-process elapsed latency. Backend/gateway histograms include the longer shared run.",
+  "stages": [
+    {
+      "stage": "checkpoint-restore",
+      "observedIn": [],
+      "caseCostAttribution": "unavailable"
+    },
+    {
+      "stage": "client-queue",
+      "observedIn": [
+        "worker"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "decimal-normalization",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "decompression",
+      "observedIn": [],
+      "caseCostAttribution": "unavailable"
+    },
+    {
+      "stage": "discovery",
+      "observedIn": [],
+      "caseCostAttribution": "unavailable"
+    },
+    {
+      "stage": "draw-submission",
+      "observedIn": [
+        "main"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "file-write",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "financial-validation",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "fsync",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "gateway",
+      "observedIn": [
+        "gateway"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "hash",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "json-decode",
+      "observedIn": [
+        "worker"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "main-model",
+      "observedIn": [
+        "main"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "manifest",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "object-read",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "producer",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "producer-queue",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "proxy",
+      "observedIn": [
+        "gateway"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "prune",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "reducer",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "request",
+      "observedIn": [
+        "worker",
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "serialization",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "sql",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "sql-decode",
+      "observedIn": [
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "sql-queue",
+      "observedIn": [],
+      "caseCostAttribution": "unavailable"
+    },
+    {
+      "stage": "tile-projection",
+      "observedIn": [],
+      "caseCostAttribution": "unavailable"
+    },
+    {
+      "stage": "tile-raster",
+      "observedIn": [],
+      "caseCostAttribution": "unavailable"
+    },
+    {
+      "stage": "transport",
+      "observedIn": [
+        "worker",
+        "materializer"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "worker-merge",
+      "observedIn": [
+        "worker"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    },
+    {
+      "stage": "worker-validation",
+      "observedIn": [
+        "worker"
+      ],
+      "caseCostAttribution": "retained local durations only; no global total"
+    }
+  ],
+  "clockRule": "Never subtract independent client/server monotonic origins or wall clocks; do not sum overlapping/nested elapsed spans."
+}

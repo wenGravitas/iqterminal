@@ -1,0 +1,3 @@
+# Authorized G02 private deployment and bounded attempts
+
+These receipts supersede the earlier local-only runtime/approval observations. G02 remains incomplete. Read the parent results document for acceptance limits and source-role pins. `artifact-index.json` maps stored gzip artifacts to original hashes; use `gzip -dc FILE.json.gz` to inspect. Cold evidence is a failed recording after creating the single disposable product. Warm evidence is partial presentation/accounting with compositor data loss, never foreground or complete-viewport acceptance. Raw private configs, environment and workspace storage were deliberately excluded.
