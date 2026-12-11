@@ -15,9 +15,10 @@ if(!manifest.panelId)throw Error('Pin a single panel');
 if(!native){if(!manifest.storageStatePath||!manifest.storageStateSha256)throw Error('Pin a one-panel workspace/storage-state hash');storage=await readFile(manifest.storageStatePath);if(createHash('sha256').update(storage).digest('hex')!==manifest.storageStateSha256)throw Error('Workspace snapshot hash changed');}
 const browser=await chromium.connectOverCDP(manifest.browserCdp),existing=browser.contexts().flatMap(c=>c.pages()).filter(p=>p.url()!=='about:blank');
 if(native?existing.length!==1||new URL(existing[0].url()).origin!==route.origin:existing.length>0)throw Error('Use an isolated browser profile; native resident mode requires exactly one prepared private app tab');
-const context=native?existing[0].context():await browser.newContext({storageState:JSON.parse(storage),viewport:manifest.viewport??{width:1366,height:768}});
+const context=native?existing[0].context():manifest.foregroundPi?browser.contexts()[0]:await browser.newContext({storageState:JSON.parse(storage),viewport:manifest.viewport??{width:1366,height:768}});
 let foregroundBefore=null,foregroundAfter=null;let page,requestCount=0,metadataRequests=0,measurementStopped=false,teardownAborts=0,phase='preflight',measurementElapsedMs=null,overBudget=false,cdp,tracing=false,traceTruncated=false,profileStartedAt;const responses=[],pageErrors=[];
 await mkdir(output,{recursive:true});
+if(manifest.foregroundPi&&!native){const pages=context.pages();if(pages.length!==1||pages[0].url()!=='about:blank')throw Error('Fresh owned foreground profile with one blank page required');page=pages[0];await page.setViewportSize(manifest.viewport);const state=JSON.parse(storage);if(state.cookies.length)throw Error('Empty diagnostic profile must not carry cookies');await page.addInitScript(({origins})=>{for(const origin of origins)if(location.origin===origin.origin)for(const item of origin.localStorage)localStorage.setItem(item.name,item.value);},state);}
 try{
  // APIRequestContext does not open a chart or populate worker/browser payload caches.
  let snapshot,gate;

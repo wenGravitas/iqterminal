@@ -23,6 +23,6 @@ print(json.dumps({'workspace':9,'ownedWindows':owned,'foreground':bool(focused) 
 }
 
 export async function focusPiOwnedWindow(){
- const before=await verifyPiForeground(false),targets=before.ownedWindows.filter(w=>w.recorderTarget);if(targets.length!==1)throw Error('Exactly one owned recorder target window required');
- await execute(`DISPLAY=:0 i3-msg '[class="^IQTerminalG02$" title="^IQTerminal-G02-Recorder"] focus'`);return verifyPiForeground(true,targets[0].window);
+ const before=await verifyPiForeground(false),targets=before.ownedWindows;if(targets.length!==1)throw Error('Exactly one owned browser window required; foreground runs must reuse a fresh default profile');
+ await execute(`DISPLAY=:0 i3-msg '[class="^IQTerminalG02$"] focus'`);return verifyPiForeground(true,targets[0].window);
 }
