@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "status": "plan-not-an-accepted-runtime-manifest",
+  "authorization": "pending",
+  "sourceManifest": "g02-release-manifest.json",
+  "runtimePinsRequiredBeforeEachCase": ["frontend revision", "backend revision", "web/backend image digests", "aggregation/trace contract hashes", "source epoch/cut and aggregate-trade granularity", "product/spec/tick/row geometry", "requested and admitted ranges", "private route", "actual CPU/GPU/browser/display", "cache class and isolated browser profile/storage-state hash", "exact read-only object/client presence receipt"],
+  "cases": [
+    {"name": "native-prepared", "samples": 1, "cacheClass": "resident-warm", "maximumRequestedNativeBars": 1000, "preflight": "Pin window.__terminal.historyTrace.nativePresence(panelId) from exactly one prepared private tab, real native one-minute closed objects, client generation and object digest; preflightNative rejects partial/unknown/fixture/missing state. action=native-resident never opens a chart to test preparation. Stop if unavailable.", "sourceEpoch": null, "sourceCut": null, "product": null},
+    {"name": "warm-trev", "samples": 1, "cacheClass": "empty-client-prepared-server", "maximumRequestedWindowMs": 900000, "maximumNewProducts": 0, "preflight": "Exact existing committed product, source pins, immutable object presence and complete admitted range; do not assume G01 products still survive", "sourceEpoch": null, "sourceCut": null, "product": null},
+    {"name": "cold-eligible-disposable-trev", "samples": 1, "cacheClass": "absent-derivative", "maximumRequestedWindowMs": 900000, "maximumNewProducts": 1, "detail": "candles", "preflight": "Absent exact incumbent candle-only TRev key, retained source/gap-free window, free existing job slot; stop rather than evict or replay expired source", "sourceEpoch": null, "sourceCut": null, "product": null}
+  ],
+  "limitsPerCase": {"durationMs": 60000, "maxHistoryRequests": 64, "ringRecords": 512, "browserEventEntriesPerKind": 256, "screenshotPollMs": 100},
+  "requestedAdmittedRanges": "The incumbent TRev initial live read spans 15 minutes and requests a near-future live tail. Preflight pins the retained admitted prefix/cut; the runner retains every actual request range and worker spans retain admitted coverage/cursor. Never claim the future tail as historical completion.",
+  "coldProducerLimit": "One incumbent job only, no concurrency/checkpoint/page/query changes. Stop on source expiry, capacity, financial validation/publication failure or inability to prove disposable ownership.",
+  "foregroundPi": {"required": true, "device": "Raspberry Pi 5 8 GB", "cdpEndpoint": null, "display": null, "evidence": ["actual platform/browser/display pins", "visible foreground tab", "bounded long tasks", "input event timing", "CDP/compositor trace and retained screenshot hashes", "first observed valid IDs and honest coverage"], "fpsClaim": false},
+  "operationsExcluded": ["collectors restarted or reconfigured", "SQL proxy restarted", "manual cache eviction", "archive mutation", "retention extension", "source epoch change", "public route exposure", "load/soak benchmark", "G03 implementation"],
+  "rollback": "Disable diagnostic flags and restore the retained G01 web route/gateway/materializer containers and images; preserve state mounts and every existing data product. No rollback has been executed."
+}

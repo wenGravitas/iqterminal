@@ -1,3 +1,5 @@
+import {historyReadiness} from './history/readiness';
+import {historyTrace} from './history/trace';
 import { AlertsController } from './alerts/controller';
 import { AlertsWidget } from './alerts/widget';
 import { seriesForAlert } from './alerts/view-model';
@@ -404,12 +406,14 @@ if (diagnosticsEnabled) {
     dock, scheduler, dispose, addChart, addMarketComparison, addTicker, addLiquidationTicker, addSoundLab, addHyperliquidTrading, openWatches, tickers, notifications, openEditor, feed, panels, marketComparisons, library, fixture, trading, audioEngine, soundRules, soundPresetStore,
     marketPulse, connectionStatus, journal, alerts, openAlerts, workspaces: workspaceManager, widgetRegistry: registry,
     stats: () => ({ panels: [...panels.values()].map(panel => panel.diagnostics()), marketComparisons: [...marketComparisons.values()].map(panel => panel.diagnostics()), feed: feed.diagnostics, feedProtocol: feed.protocolDiagnostics(), frameIntervals: scheduler.intervals, longTasks, domPanels: document.querySelectorAll('.candle-panel').length, marketPulse: marketPulse.diagnostics() }),
+    historyTrace: {configure:(runId:string|null,sampleEvery=1)=>{historyReadiness.dispose();historyTrace.configure(runId,sampleEvery);feed.send({type:'history-trace-configure',runId,sampleEvery});},nativePresence:(panelId:string)=>({fixture,frontendRevision:import.meta.env.VITE_BUILD_COMMIT??null,inventory:panels.get(panelId)?.historyTraceNativePresence()??null}),snapshot:()=>({trace:historyTrace.snapshot(),readiness:historyReadiness.snapshot()}),begin:(owner:string,startedAt?:number)=>historyReadiness.begin(owner,startedAt),capture:(owner:string,panelId:string)=>{if(owner!==panelId)return null;const candidate=panels.get(panelId)?.historyTraceCandidate();return candidate&&historyReadiness.candidate(owner,candidate)?candidate:null;},presented:(owner:string,generation:number,ids:string[],evidenceSha256:string)=>historyReadiness.presented(owner,generation,ids,evidenceSha256),dispose:(owner:string)=>historyReadiness.dispose(owner)},
     resetMetrics: () => { scheduler.intervals.length = 0; longTasks.length = 0; feed.resetProtocolDiagnostics(); for (const panel of panels.values()) panel.resetCompositionDiagnostics(); },
   };
   Object.assign(window, { __terminal: debug });
 }
 
 function dispose() {
+  historyReadiness.dispose();historyTrace.configure(null);
   if (disposed) return;
   alerts.dispose(); journal.dispose();
   // HMR also tears down the app, without necessarily firing pagehide first.

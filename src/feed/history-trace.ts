@@ -1,3 +1,4 @@
+import {historyTrace} from '../history/trace';
 export interface HistoryRequestTrace {
  id:string;url:string;eligibleAt:number;wireAt:number;headersAt?:number;receivedAt?:number;decodedAt?:number;
  queueMs:number;headerMs?:number;transferMs?:number;decodeMs?:number;encodedBytes?:number;decodedBytes?:number;
@@ -14,6 +15,7 @@ export function historyRequestTraces(){return traces.map(trace=>({...trace}));}
 export function recordHistoryTrace(trace:HistoryRequestTrace){traces.push(trace);if(traces.length>256)traces.shift();}
 /** All phase durations use this worker's monotonic clock. Server durations are separate. */
 export async function tracedHistoryJson(request:typeof fetch,url:string,signal:AbortSignal,id:string,eligibleAt:number,options:{maxDecodedBytes?:number}={}){
+ const span=historyTrace.begin('request',historyTrace.context(id));
  const wireAt=performance.now(),trace:HistoryRequestTrace={id,url,eligibleAt,wireAt,queueMs:wireAt-eligibleAt};
  traces.push(trace);if(traces.length>256)traces.shift();
  try{
@@ -34,6 +36,7 @@ export async function tracedHistoryJson(request:typeof fetch,url:string,signal:A
   if(result.source==='binance-native-kline'&&Array.isArray(result.candles)){trace.receivedBars=result.candles.length;trace.receivedFrom=result.candles[0]?.t;trace.receivedLast=result.candles.at(-1)?.t;}
   if(Array.isArray(result.jobs))trace.jobs=result.jobs.slice(0,32).map((job:any)=>({id:job.id,lastQueryId:job.lastQueryId,queuePosition:job.queuePosition,pages:job.pages,records:job.records,category:job.category,retryable:job.retryable}));
   if(!response.ok)throw Error(result.error??`History HTTP ${response.status}`);
+  if(span&&trace.requestId&&/^[a-zA-Z0-9_:.-]{1,120}$/.test(trace.requestId))span.context.requestId=trace.requestId;historyTrace.end(span,'ok',{encodedBytes:trace.encodedBytes,decodedBytes:trace.decodedBytes,rows:trace.receivedBars});
   return result;
- }catch(error){trace.error=error instanceof Error?error.message:String(error);throw error;}
+ }catch(error){trace.error=error instanceof Error?error.message:String(error);historyTrace.end(span,signal.aborted?'cancelled':'failed',undefined,signal.aborted?'aborted':'validation');throw error;}
 }

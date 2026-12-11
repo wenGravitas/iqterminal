@@ -1,4 +1,5 @@
-export interface Drawable { visible: boolean; draw(): void }
+import {historyTrace,newTraceContext,withTraceSpan} from '../history/trace';
+export interface Drawable { visible: boolean; draw(): void;traceContext?():import('../history/trace-contract').TraceContext|undefined }
 
 const FRAME_WORK_BUDGET_MS=8;
 /** Coalesces visible invalidations into one RAF, yielding between expensive
@@ -44,7 +45,9 @@ export class Scheduler {
 
   private drawChart(chart: Drawable) {
     this.drawing.add(chart);
-    try { chart.draw(); }
+    const span=historyTrace.begin('draw-submission',chart.traceContext?.()??newTraceContext());
+    try { withTraceSpan(span,()=>chart.draw());historyTrace.end(span); }
+    catch(error){historyTrace.end(span,'failed');throw error;}
     finally { this.drawing.delete(chart); }
   }
 

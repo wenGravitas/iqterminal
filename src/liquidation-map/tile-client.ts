@@ -1,3 +1,4 @@
+import {traceAsync} from '../history/trace';
 import{heatmapValues}from'./tile-resident';
 import{heatmapHttpError}from'./tile-batch';
 import{readHeatmapJson}from'./tile-json';
@@ -23,7 +24,7 @@ export class HeatmapTileClient {
  private scheduler=new HistoryScheduler(3);readonly cache:HeatmapTileCache;
  private manifests=new Map<string,HeatmapManifestView>();private closed=false;private abort=new AbortController();
  constructor(private fetcher:typeof fetch=fetch){this.cache=new HeatmapTileCache(this.scheduler,fetcher);}
- private async manifest(range:ReturnType<typeof heatmapManifestRange>,signal:AbortSignal,refresh=false){
+ private async manifest(range:ReturnType<typeof heatmapManifestRange>,signal:AbortSignal,refresh=false){return traceAsync('discovery',async ()=>{
   const query=new URLSearchParams(Object.entries(range).map(([key,value])=>[key,String(value)])),key=query.toString(),cached=this.manifests.get(key);
   if(cached&&!refresh){this.manifests.delete(key);this.manifests.set(key,cached);return cached;}
   if(!refresh){
@@ -56,8 +57,9 @@ export class HeatmapTileClient {
     combined.throwIfAborted();this.manifests.set(key,m);while(this.manifests.size>8)this.manifests.delete(this.manifests.keys().next().value!);return m;
    }finally{clearTimeout(timer);}
   },-1);
- }
- async read(view:HeatmapViewport,preferred:HeatmapSelection,signal:AbortSignal,progress?:(view:HeatmapViewData)=>void,refresh=false):Promise<HeatmapViewData>{
+
+ });}
+ async read(view:HeatmapViewport,preferred:HeatmapSelection,signal:AbortSignal,progress?:(view:HeatmapViewData)=>void,refresh=false):Promise<HeatmapViewData>{return traceAsync('request',async ()=>{
   if(this.closed)throw Error('Heatmap tile client closed');const begin=performance.now(),before={...this.cache.metrics},cancel=new AbortController(),interest=AbortSignal.any([signal,this.abort.signal,cancel.signal]);
   let selection=selectHeatmapTier(view,preferred),manifest:HeatmapManifestView;
   const visible=(m:HeatmapManifestView)=>m.tiles.filter(t=>(t.validFrom??t.from)<view.to&&(t.validTo??t.to)>view.from&&t.priceTile*256*t.priceWidth<view.priceTo&&(t.priceTile+1)*256*t.priceWidth>view.priceFrom);
@@ -74,7 +76,8 @@ export class HeatmapTileClient {
    await Promise.all(Array.from({length:Math.min(3,selected.length)},async()=>{while(cursor<selected.length){interest.throwIfAborted();const tile=selected[cursor++],value=await this.cache.read(tile,manifest.dataset,interest);tiles.push(value);if(progress&&performance.now()-last>=100){last=performance.now();progress(result(false));}}}));
    interest.throwIfAborted();return result(true);
   }catch(error){cancel.abort();if(error instanceof HeatmapRevisionExpired&&!refresh&&!signal.aborted)return this.read(view,preferred,signal,progress,true);throw error;}
- }
+
+ });}
  async edge(data:HeatmapViewData,view:HeatmapViewport,signal:AbortSignal):Promise<HeatmapViewData>{
   if(this.closed)throw Error('Heatmap tile client closed');
   const m=data.manifest,range=heatmapManifestRange(view,m),interest=AbortSignal.any([signal,this.abort.signal]);

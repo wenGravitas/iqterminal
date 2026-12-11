@@ -1,3 +1,5 @@
+import {historyTrace,newTraceContext} from '../history/trace';
+import type {TraceSpan} from '../history/trace-contract';
 /** Bounded decoded-body transport shared by optional historical readers. */
 export const HISTORY_JSON_MAX_BYTES=4*1024**2;
 export class HistoryResponseFailure extends Error {
@@ -19,17 +21,23 @@ export async function readHistoryJson<T>(response:Response,signal:AbortSignal,ma
  return readBoundedHistoryJson(response,signal,maxBytes,validate);
 }
 /** Larger derived aggregates opt in explicitly; incumbent readers retain 4 MiB. */
-export async function readBoundedHistoryJson<T>(response:Response,signal:AbortSignal,maxBytes:number,validate:(value:unknown)=>T){
+export async function readBoundedHistoryJson<T>(response:Response,signal:AbortSignal,maxBytes:number,validate:(value:unknown)=>T,parent?:TraceSpan){
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>8*1024**2){await response.body?.cancel();throw new HistoryResponseFailure('invalid',false);}
  if(!response.ok){const upstreamMessage=await safeErrorMessage(response,signal);throw new HistoryResponseFailure(response.status===404?'disabled':'network',[429,500,502,503,504].includes(response.status),upstreamMessage);}
  if(Number(response.headers.get('content-length')??0)>maxBytes){await response.body?.cancel();throw new HistoryResponseFailure('invalid',false);}
  if(!response.body)throw new HistoryResponseFailure('invalid',false);
+ const context=parent?.context??newTraceContext(),transfer=historyTrace.begin('transport',context,parent),owner=transfer?`body-${transfer.id}`:undefined;
  const reader=response.body.getReader(),chunks:Uint8Array[]=[];let size=0,done=false;
  let cancelling:Promise<void>|undefined;const cancel=()=>cancelling??=reader.cancel().catch(()=>{}),abort=()=>{void cancel();};
  signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
  try{
-  for(;;){signal.throwIfAborted();const part=await reader.read();signal.throwIfAborted();if(part.done){done=true;break;}size+=part.value.byteLength;if(size>maxBytes)throw new HistoryResponseFailure('invalid',false);chunks.push(part.value);}
+  for(;;){signal.throwIfAborted();const part=await reader.read();signal.throwIfAborted();if(part.done){done=true;break;}size+=part.value.byteLength;if(size>maxBytes)throw new HistoryResponseFailure('invalid',false);chunks.push(part.value);if(owner)historyTrace.budget(owner,'transfer-buffers',size);}
+  historyTrace.end(transfer,'ok',{decodedBytes:size,...(response.headers.has('content-length')?{encodedBytes:Number(response.headers.get('content-length'))}:{})});
   const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.byteLength;}
-  try{return {payload:validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))),bytes:size};}catch{throw new HistoryResponseFailure('invalid',false);}
- }finally{signal.removeEventListener('abort',abort);try{if(cancelling)await cancelling;else if(!done)await cancel();}finally{reader.releaseLock();}}
+  if(owner)historyTrace.budget(owner,'transfer-buffers',size*2);
+  const decode=historyTrace.begin('json-decode',context,parent);let raw:unknown;
+  try{raw=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));historyTrace.end(decode,'ok',{decodedBytes:size});}catch{historyTrace.end(decode,'failed',undefined,'validation');throw new HistoryResponseFailure('invalid',false);}
+  const validation=historyTrace.begin('worker-validation',context,parent);
+  try{const payload=validate(raw);historyTrace.end(validation);return {payload,bytes:size};}catch{historyTrace.end(validation,'failed',undefined,'validation');throw new HistoryResponseFailure('invalid',false);}
+ }catch(error){historyTrace.end(transfer,signal.aborted?'cancelled':'failed',undefined,signal.aborted?'aborted':'validation');throw error;}finally{if(owner)historyTrace.release(owner);signal.removeEventListener('abort',abort);try{if(cancelling)await cancelling;else if(!done)await cancel();}finally{reader.releaseLock();}}
 }

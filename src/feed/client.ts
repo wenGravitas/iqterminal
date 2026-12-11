@@ -1,3 +1,4 @@
+import {withTraceContext,historyTrace} from '../history/trace';
 import {aggregationLabel} from '../aggregation/spec';
 import{HeatmapTileReceiver}from'../liquidation-map/tile-wire';
 
@@ -122,9 +123,10 @@ export class FeedClient {
     this.fixtureMode=fixture;
     // Explicit diagnostic build mode only, never automatic fallback.
     this.worker=new Worker(new URL('./worker.ts',import.meta.url),{type:'module'});
+    if(historyTrace.enabled){const selected=historyTrace.snapshot();this.worker.postMessage({type:'history-trace-configure',runId:selected.runId,sampleEvery:selected.sampleEvery});}
     // Vite worker URL query isn't preserved consistently; fixture selected by command initialization below.
     if(fixture)this.worker.postMessage({type:'initFixture',alignToNow:alignFixtureToNow});
-    this.worker.onmessage=(message:MessageEvent<Event>)=>{
+    this.worker.onmessage=(message:MessageEvent<Event>)=>withTraceContext(message.data.historyTrace,()=>{
       const wm=message.data as unknown as WatchMessage;
       if(wm.type==='watch-result'){const request=this.watchRequests.get(wm.id);if(request){clearTimeout(request.timer);this.watchRequests.delete(wm.id);if(wm.error)request.reject(new Error(wm.error));else request.resolve(wm.value);}return;}
       if(wm.type==='watch-state'){if(wm.snapshot)this.watchSnapshot=wm.snapshot;this.watchError=wm.error;try{for(const listener of this.watchListeners){try{listener(this.watchSnapshot,this.watchError);}catch(error){console.error('Watch subscriber failed',error);}}}finally{if(wm.snapshot&&wm.delivery)this.worker.postMessage({type:'watch-ack',...wm.delivery});}return;}
@@ -198,7 +200,7 @@ export class FeedClient {
         if(e.type==='heatmap-batch')this.send({type:'heatmap-ack',key:e.key,generation:e.generation,batchId:e.batchId});
         if(isFootprintBatch(e)) this.send({type:'footprint-ack',key:e.key,generation:e.generation,batchId:e.batchId});
       }
-    };
+    });
   }
   private chartStatusActions=new Map<string,Map<string,()=>void>>();
   reportChartStatus(id:string,source:string,message:string,state:string,lastUpdate:number,actions:Array<{label:string;run:()=>void}>=[],label='Chart history & indicators'){

@@ -1,3 +1,6 @@
+import {historyTrace,traceProductId,currentTraceContext} from '../history/trace';
+import type {RenderCandidate} from '../history/readiness';
+import {traceSync} from '../history/trace';
 import {ExecutionDailyVwapModel} from '../indicators/execution-daily-vwap';
 import type {SessionVwapBatch} from '../feed/execution-vwap';
 import {DrawingLifecycle} from './drawing-lifecycle';
@@ -109,6 +112,9 @@ function isArchiveOrderWall(segment:OrderWallSegment){return segment.presentatio
 /** Owns the chart engine while routing its frames through the shared visible-panel scheduler. */
 export class OpenAlgoCandleChart {
   visible = false;
+  private lastHistoryTrace?:import('../history/trace-contract').TraceContext;
+  traceContext(){return this.lastHistoryTrace;}
+  private traceGeneration=0;private traceSubmittedGeneration=-1;
   private heatmap: OrderBookHeatmap | null = null;
   private orderWalls: OrderWallsPrimitive | null = null;
   private tpoProfile: TpoProfilePrimitive | null = null;
@@ -1070,12 +1076,12 @@ export class OpenAlgoCandleChart {
     }
   }
 
-  setSnapshot(candles: Candle[], preserveView = true) {
+  setSnapshot(candles: Candle[], preserveView = true) {return traceSync('main-model',()=>{
     if (this.disposed) return;
     if(this.executionComponentKeys)candles=candles.filter(c=>this.executionComponentKeys!.has(c.aggregationOrderKey??NaN));
     const view = this.pendingView ?? (preserveView ? this.captureView() : null);
     this.pendingView = null;
-    this.candleDomain.setSnapshot(candles.slice(-MAX_BARS));
+    this.candleDomain.setSnapshot(candles.slice(-MAX_BARS));if(historyTrace.enabled){this.traceGeneration++;this.lastHistoryTrace=currentTraceContext();}
     const bars = candles.slice(-MAX_BARS).map(candle=>({...toBar(candle),time:this.candleDomain.coordinate(candle)}));
     if (bars.length) {
       this.series.setData(bars, {
@@ -1096,7 +1102,8 @@ export class OpenAlgoCandleChart {
     this.drawingLifecycle.refresh(true);
     this.refreshAggregationClock();
     this.restoreView(view);
-  }
+
+ });}
 
   /** Session executions never replace authoritative native candle OHLC or time slots. */
   setFootprintNativeCandles(enabled: boolean) {
@@ -1240,11 +1247,11 @@ export class OpenAlgoCandleChart {
     this.enqueueFootprintRefresh();
   }
 
-  applyPatch(candles: Candle[], preserveTimeView=false) {
+  applyPatch(candles: Candle[], preserveTimeView=false) {return traceSync('main-model',()=>{
     if (this.disposed || !candles.length) return;
     if(this.executionComponentKeys)candles=candles.filter(c=>this.executionComponentKeys!.has(c.aggregationOrderKey??NaN));if(!candles.length)return;
     const forcedView=this.pendingView!==null,footprintView=this.pendingView??(this.mode==='footprint'||preserveTimeView?this.captureView():null);this.pendingView=null;
-    this.candleDomain.patch(candles);
+    this.candleDomain.patch(candles);if(historyTrace.enabled){this.traceGeneration++;this.lastHistoryTrace=currentTraceContext();}
     let axisChanged=false,introduced=false,trim = false;
     for (const candle of candles) {
       const bar = {...toBar(candle),time:this.candleDomain.coordinate(candle)};
@@ -1283,7 +1290,8 @@ export class OpenAlgoCandleChart {
     this.refreshAggregationClock();
     if(footprintView&&(forcedView||axisChanged||trim))this.restoreView(footprintView);
     if(this.dailyVwapExecution)this.refreshDailyVwap();else this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? this.series.getData() : [], this.dailyVwapInterval);
-  }
+
+ });}
 
   resetView() {
     if (this.mode === 'footprint'||this.candleDomain.kind==='event') {
@@ -1631,7 +1639,18 @@ export class OpenAlgoCandleChart {
     const maximized = this.chart.maximizedPane();
     const flipAnimation = [...this.footprintTotalsPanes.values()].some(view => view.primitive.needsAnimationFrame
       && !this.chart.paneCollapsed(view.paneIndex) && (maximized === null || maximized === view.paneIndex));
+    if(historyTrace.enabled)this.traceSubmittedGeneration=this.traceGeneration;
     if (this.footprintActivity.needsFrame || flipAnimation) this.chart.invalidate(mask => mask.invalidateGlobal(InvalidationLevel.Cursor));
+  }
+
+  historyTraceCandidate(status:import('../feed/protocol').Status):RenderCandidate|null {
+    if(!historyTrace.enabled||this.mode!=='candle'||this.disposed||!this.visible||document.hidden||this.traceSubmittedGeneration!==this.traceGeneration)return null;
+    const range=this.chart.getVisibleLogicalRange();if(!range)return null;
+    const lo=this.chart.dataLayer.indexToTimeFloat(range.from),hi=this.chart.dataLayer.indexToTimeFloat(range.to),candles=this.candleDomain.snapshot().filter(c=>{const x=this.candleDomain.coordinate(c);return x>=lo&&x<=hi;});if(!candles.length)return null;
+    const viewport=status.nativeHistory?.viewport;
+    // Bar closure alone cannot prove full viewport/source coverage.
+    const coverage=viewport?viewport.state==='ready'&&!viewport.capacityLimited&&!viewport.unloaded.length&&!viewport.unloadedTruncated?'complete':'partial':candles.some(c=>c.executionCoverage||c.aggregationCoverage)?'partial':'unknown';
+    return {generation:this.traceGeneration,ids:candles.map(c=>String(c.aggregationId??c.t)+':revision:'+c.revision),coverage,stale:status.state==='stale'||status.state==='reconnecting'||status.state==='failed',current:status.state==='live'&&this.candleDomain.last?.closed===false&&candles.some(c=>String(c.aggregationId??c.t)===String(this.candleDomain.last!.aggregationId??this.candleDomain.last!.t)),history:candles.some(c=>c.closed),indicatorReady:null};
   }
 
   dispose() {

@@ -1,3 +1,4 @@
+import {kernelTiming,kernelStart,kernelEnd} from './trace-kernel';
 import {Decimal} from 'decimal.js';
 import {aggregationKey,aggregationSpec,timeBucket,type AggregationSpec} from './spec';
 import {validateAggregationCheckpoint} from './checkpoint';
@@ -57,7 +58,9 @@ export class CandleAggregator {
  }
  push(trade:AggregationTrade):{closed:AggregatedCandle|null;duplicate:boolean}{
   if(!trade||typeof trade.id!=='string'||!trade.id.length||trade.id.length>256||!/^\d{1,40}$/.test(trade.sequence)||!Number.isSafeInteger(trade.timeMs)||trade.timeMs<0||!['buy','sell'].includes(trade.side))throw Error('Invalid execution');
+  const normalizationStarted=kernelTiming?kernelStart():undefined;
   const price=positive(trade.price),qty=positive(trade.quantity),quote=positive(trade.quoteNotional,true),sequence=BigInt(trade.sequence);
+  if(kernelTiming)kernelEnd(normalizationStarted);
   const fingerprint=JSON.stringify([sequence.toString(),trade.timeMs,price.toString(),qty.toString(),quote.toString(),trade.side]);
   if(this.sequence===null&&this.certifiedStart&&(trade.id!==this.certifiedStart.firstExecution||!price.eq(this.certifiedStart.open)))throw Error('Execution does not match certified boundary');
   const seen=this.dedup.get(trade.id);

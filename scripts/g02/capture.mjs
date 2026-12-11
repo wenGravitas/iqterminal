@@ -1,0 +1,48 @@
+/** Run only after operational approval. One pinned view; isolated context; no eviction. */
+import {chromium} from 'playwright';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {resolve,join} from 'node:path';
+import {preflight,preflightNative} from './preflight.mjs';
+if(process.argv[2]!=='--authorized-profile')throw Error('Operational approval is required before profiling staging');
+const manifest=JSON.parse(await readFile(process.argv[3])),output=resolve(process.argv[4]??'artifacts/g02');
+const route=new URL(manifest.route);if(route.protocol!=='https:'&&route.protocol!=='http:'||!['127.0.0.1','localhost'].includes(route.hostname)&&!route.hostname.endsWith('.ts.net'))throw Error('Private route required');
+if(!manifest.browserCdp?.startsWith('http://127.0.0.1:'))throw Error('Use an explicitly isolated, loopback CDP browser; headed launches obey workspace isolation policy');
+if(!Number.isInteger(manifest.limits?.durationMs)||manifest.limits.durationMs<1||manifest.limits.durationMs>60000||manifest.limits.maxHistoryRequests>64||manifest.limits.maxHistoryRequests<1)throw Error('Bounded run limits required');
+const native=manifest.action==='native-resident';let storage;
+if(!manifest.panelId)throw Error('Pin a single panel');
+if(!native){if(!manifest.storageStatePath||!manifest.storageStateSha256)throw Error('Pin a one-panel workspace/storage-state hash');storage=await readFile(manifest.storageStatePath);if(createHash('sha256').update(storage).digest('hex')!==manifest.storageStateSha256)throw Error('Workspace snapshot hash changed');}
+const browser=await chromium.connectOverCDP(manifest.browserCdp),existing=browser.contexts().flatMap(c=>c.pages()).filter(p=>p.url()!=='about:blank');
+if(native?existing.length!==1||new URL(existing[0].url()).origin!==route.origin:existing.length>0)throw Error('Use an isolated browser profile; native resident mode requires exactly one prepared private app tab');
+const context=native?existing[0].context():await browser.newContext({storageState:JSON.parse(storage),viewport:manifest.viewport??{width:1366,height:768}});
+let page,requestCount=0,overBudget=false,cdp,tracing=false,traceTruncated=false,profileStartedAt;const responses=[];
+await mkdir(output,{recursive:true});
+try{
+ // APIRequestContext does not open a chart or populate worker/browser payload caches.
+ let snapshot,gate;
+ if(native){page=existing[0];snapshot=await page.evaluate(id=>window.__terminal.historyTrace.nativePresence(id),manifest.panelId);gate=preflightNative(manifest,snapshot);}
+ else{const diagnostics=new URL('/market-data/v2/history/aggregation/diagnostics',route);if(manifest.market==='spot')diagnostics.searchParams.set('market','spot');const response=await context.request.get(diagnostics.href,{timeout:10000});if(!response.ok())throw Error('Read-only inventory unavailable; do not fall back to a chart/capability request');snapshot=await response.json();gate=preflight(manifest,snapshot);}
+ await writeFile(join(output,'preflight.json'),JSON.stringify({manifest,gate,snapshot},null,2));if(!gate.eligible)throw Error(gate.errors.join('; '));
+ page??=await context.newPage();profileStartedAt=Date.now();cdp=await context.newCDPSession(page);cdp.on('Tracing.bufferUsage',event=>{if((event.percentFull??event.value??0)>=0.99)traceTruncated=true;});await cdp.send('Tracing.start',{transferMode:'ReturnAsStream',bufferUsageReportingInterval:1000,traceConfig:{recordMode:'recordContinuously',traceBufferSizeInKb:4096,enableArgumentFilter:true,includedCategories:['devtools.timeline','disabled-by-default-devtools.timeline.frame','blink.user_timing','latencyInfo','cc','viz']}});tracing=true;
+ await page.route('**/market-data/**',async request=>{if(++requestCount>manifest.limits.maxHistoryRequests){overBudget=true;await request.abort();return;}await request.continue();});
+ page.on('response',response=>{if(response.url().includes('/market-data/')&&responses.length<64){const url=new URL(response.url()),number=key=>url.searchParams.has(key)&&Number.isSafeInteger(Number(url.searchParams.get(key)))?Number(url.searchParams.get(key)):null,entry={path:url.pathname,status:response.status(),requestedFrom:number('from'),requestedTo:number('to'),beforeOrdinal:number('beforeOrdinal'),requestId:null,encodedBytes:null};responses.push(entry);void Promise.all([response.headerValue('x-iq-request-id'),response.headerValue('content-length')]).then(([id,bytes])=>{entry.requestId=id;entry.encodedBytes=bytes===null?null:Number(bytes);});}});
+ if(manifest.action==='navigate')await page.addInitScript(({runId})=>{window.__IQ_HISTORY_TRACE_SELECTION={runId,sampleEvery:1};},{runId:manifest.runId});
+ const observerSetup=()=>{const receipt={longTasks:[],inputs:[]};Object.assign(window,{__g02Platform:receipt});for(const type of ['longtask','event'])try{new PerformanceObserver(list=>{for(const entry of list.getEntries()){const rows=type==='longtask'?receipt.longTasks:receipt.inputs;if(rows.length===256)rows.shift();rows.push({startMs:entry.startTime,durationMs:entry.duration,name:entry.entryType==='event'?entry.name:undefined});}}).observe(type==='event'?{type:'event',buffered:true,durationThreshold:16}:{type:'longtask',buffered:true});}catch{}};if(native)await page.evaluate(observerSetup);else await page.addInitScript(observerSetup);
+ if(!native)await page.goto(route.href,{waitUntil:'domcontentloaded',timeout:15000});await page.waitForFunction(()=>window.__terminal?.historyTrace,undefined,{timeout:15000});
+ // The timer begins immediately before the explicit chart selection, retaining retries.
+ if(['empty-client-prepared-server','absent-derivative'].includes(manifest.cacheClass)&&manifest.action!=='navigate')throw Error('Empty-client timing must begin at navigation with the exact target in the pinned workspace');
+ await page.evaluate(({manifest})=>{const t=window.__terminal,p=t.panels.get(manifest.panelId);if(!p||t.panels.size!==1)throw Error('Pinned single panel absent');if(manifest.action==='navigate'){if(t.historyTrace.snapshot().trace.runId!==manifest.runId||JSON.stringify(p.selection.aggregation)!==JSON.stringify(manifest.target.spec))throw Error('Initial trace selection/workspace target mismatch');t.historyTrace.begin(manifest.panelId,0);}else{t.historyTrace.configure(manifest.runId);t.historyTrace.begin(manifest.panelId);if(manifest.action==='native-resident'){const layer=p.engine.chart.dataLayer,from=layer.timeToIndex(manifest.target.from/1000),to=layer.timeToIndex((manifest.target.to-60000)/1000);if(from===undefined||to===undefined)throw Error('Pinned native objects disappeared');p.engine.setRange({from,to});}else p.select(manifest.selection);}},{manifest});
+ const deadline=profileStartedAt+manifest.limits.durationMs;let presented=false;
+ while(Date.now()<deadline&&!overBudget){
+  const candidate=await page.evaluate(id=>window.__terminal.historyTrace.capture(id,id),manifest.panelId);if(candidate){
+   const pixels=await page.screenshot(),hash=createHash('sha256').update(pixels).digest('hex'),after=await page.evaluate(id=>window.__terminal.historyTrace.capture(id,id),manifest.panelId);
+   if(JSON.stringify(candidate)===JSON.stringify(after)){await writeFile(join(output,'presented.png'),pixels);presented=await page.evaluate(({id,candidate,hash})=>window.__terminal.historyTrace.presented(id,candidate.generation,candidate.ids,hash),{id:manifest.panelId,candidate,hash});
+    if(presented&&candidate.coverage==='complete'&&!candidate.stale)break;}
+  }
+  await page.waitForTimeout(100);
+ }
+ const finished=new Promise(resolve=>cdp.once('Tracing.tracingComplete',resolve));await cdp.send('Tracing.end');tracing=false;let drainTimer;const completed=await Promise.race([finished,new Promise((_,reject)=>{drainTimer=setTimeout(()=>reject(Error('Compositor trace drain deadline')),10000);})]).finally(()=>clearTimeout(drainTimer));if(completed.dataLossOccurred)traceTruncated=true;let bytes=0;const chunks=[];for(;;){const part=await cdp.send('IO.read',{handle:completed.stream,size:65536}),chunk=Buffer.from(part.data,part.base64Encoded?'base64':'utf8');bytes+=chunk.length;if(bytes>8*1024**2){traceTruncated=true;break;}chunks.push(chunk);if(part.eof)break;}await cdp.send('IO.close',{handle:completed.stream});await writeFile(join(output,'compositor-trace.json'),Buffer.concat(chunks));
+ const evidence=await page.evaluate(()=>({diagnostics:window.__terminal.historyTrace.snapshot(),platform:window.__g02Platform,userAgent:navigator.userAgent,display:{screenWidth:screen.width,screenHeight:screen.height,dpr:devicePixelRatio},visibility:document.visibilityState}));
+ await writeFile(join(output,'receipt.json'),JSON.stringify({version:1,manifest,presented,overBudget,requestCount,responses,evidence,compositorTrace:{bytes,traceTruncated,argumentFilter:true,platformAccepted:false},presentation:'CDP screenshot with unchanged visible IDs/generation/coverage',limitations:['Submission durations and RAF intervals are not presented FPS','Foreground Pi acceptance requires independently verified Pi/browser/display and visible foreground tab','Partial or stale coverage is retained; it never becomes a viewport-complete pass','Navigation cases start at navigation timing origin 0; selection cases start immediately before p.select','First marks are first externally observed presentation upper bounds, sampled at 100ms plus screenshot cost']},null,2));
+ const viewportComplete=evidence.diagnostics.readiness.some(view=>view.marks['viewport-complete']);if(overBudget||!presented||!viewportComplete||traceTruncated)process.exitCode=2;
+}finally{if(tracing)await cdp.send('Tracing.end').catch(()=>{});await context.close();await browser.close();}

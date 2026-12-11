@@ -1,3 +1,5 @@
+import {historyTrace} from '../history/trace';
+let cacheSequence=0;
 import{packResidentHeatmapTile,canonicalHeatmapBytes,heatmapValues,type NumericalHeatmapTile}from'./tile-resident';
 import{fetchHeatmapBatch,HeatmapRevisionExpired,heatmapHttpError}from'./tile-batch';
 export{HeatmapRevisionExpired}from'./tile-batch';
@@ -11,6 +13,7 @@ const hashBytes=async(bytes:ArrayBuffer)=>Array.from(new Uint8Array(await crypto
  * Cancellation releases only the caller's interest, and the final cancellation
  * drains the fetch/body deadline before that concurrency slot is reused. */
 export class HeatmapTileCache {
+ private readonly traceOwner=`tile-cache-${++cacheSequence}`;
  private batches=new Map<string,{key:string;refs:TileReference[];users:number}>();private nextBatch=0;
  private bounds=new WeakMap<NumericalHeatmapTile,{from:number;to:number}>();
  private cache=new Map<string,CachedTile>();private bytes=0;private closed=false;
@@ -21,7 +24,7 @@ export class HeatmapTileCache {
   if(value.buffer.byteLength>this.capacity)throw Error('Heatmap tile exceeds cache capacity');
   const existing=this.cache.get(value.hash);if(existing)return existing;
   while(this.bytes+value.buffer.byteLength>this.capacity&&this.cache.size){const oldest=this.cache.keys().next().value!;this.bytes-=this.cache.get(oldest)!.buffer.byteLength;this.cache.delete(oldest);}
-  this.cache.set(value.hash,value);this.bytes+=value.buffer.byteLength;return value;
+  this.cache.set(value.hash,value);this.bytes+=value.buffer.byteLength;if(historyTrace.enabled){historyTrace.budget(this.traceOwner,'model-arrays',this.bytes);historyTrace.budget(this.traceOwner,'decoded-rows',null);historyTrace.budget(this.traceOwner,'encoded-cache',null);historyTrace.budget(this.traceOwner,'untracked-native',null);}return value;
  }
  private identity(reference:TileReference,dataset:string,tile:NumericalHeatmapTile){
   const h=tile.header,canonicalBytes=canonicalHeatmapBytes(tile);if(reference.bytes!==canonicalBytes||reference.residentBytes!==undefined&&reference.residentBytes!==canonicalBytes-tile.values.length/6*21)throw Error('Heatmap retained size mismatch');if(h.dataset!==dataset||h.from!==reference.from||h.to!==reference.to||h.resolution!==reference.resolution||h.priceWidth!==reference.priceWidth||h.priceTile!==reference.priceTile||h.sourceHead!==reference.sourceHead)throw Error('Heatmap tile source/revision/dataset mismatch');
@@ -85,5 +88,5 @@ export class HeatmapTileCache {
   },priority).then(value=>{this.identity(reference,dataset,value.tile);return value;});
  }
  diagnostics(){return{...this.metrics,residentBytes:this.bytes,entries:this.cache.size,scheduler:this.scheduler.diagnostics()};}
- close(){this.closed=true;this.abort.abort();this.cache.clear();this.bytes=0;this.persistence?.close();}
+ close(){historyTrace.release(this.traceOwner);this.closed=true;this.abort.abort();this.cache.clear();this.bytes=0;this.persistence?.close();}
 }

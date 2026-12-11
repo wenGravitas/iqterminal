@@ -1,3 +1,6 @@
+import {traceSync} from '../history/trace';
+import {historyTrace,newTraceContext,currentTraceSpan,withTraceSpan} from '../history/trace';
+let rendererSequence=0;
 import { exposurePalette } from './palettes';
 import type{PrimitiveRenderContext}from'openalgo-charts';
 import type{MapSettings}from'./model';import type{HeatmapViewData}from'./tile-client';import{projectHeatmapTile}from'./tile-projection';
@@ -7,18 +10,21 @@ interface Raster {key:string;canvas:OffscreenCanvas;bytes:number;anchor:number;o
  * projection and geometry are reused until data/filter/scale changes. Palette
  * normalization has a stable reference, independent of arriving neighbour tiles. */
 export class HeatmapTileRenderer {
+ private readonly traceOwner=`tile-renderer-${++rendererSequence}`;
  private prepared=new Map<string,Prepared>();private bytes=0;
  private rasters=new Map<string,Raster>();private rasterBytes=0;
  readonly metrics={draws:0,cells:0,lastMs:0,maxMs:0,projections:0,geometryBuilds:0,rasterBuilds:0};
  draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
+  const parent=currentTraceSpan(),span=historyTrace.begin('draw-submission',parent?.context??newTraceContext(),parent);return withTraceSpan(span,()=>{try{
   // Dense overview paths otherwise evict each other's numerical projections on
   // every frame. Cache their raster once; financial inspection still uses the
   // original exact numerical runs. Labels/detail retain the path renderer.
   if(typeof OffscreenCanvas!=='undefined'&&!settings.labels&&data.tiles.reduce((n,t)=>n+t.tile.values.length/6,0)>10000&&this.drawRasters(ctx,rc,data,settings,quote))return this.metrics;
   this.clearRasters();
   return this.drawPaths(ctx,rc,data,settings,quote);
+ }catch(error){historyTrace.end(span,'failed');throw error;}finally{if(span){historyTrace.budget(this.traceOwner,'model-arrays',this.bytes);historyTrace.budget(this.traceOwner,'raster-estimate',this.rasterBytes);historyTrace.budget(this.traceOwner,'geometry-estimate',null);historyTrace.budget(this.traceOwner,'untracked-native',null);historyTrace.end(span);}}});
  }
- private drawRasters(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
+ private drawRasters(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){return traceSync('tile-raster',()=>{
   const started=performance.now(),range=rc.timeScale.visibleRange(),from=rc.dataLayer.indexToTimeFloat(range.from)*1000,to=rc.dataLayer.indexToTimeFloat(range.to)*1000,d=rc.dpr,prices=rc.priceScale.priceRange();
   const visible=data.tiles.filter(t=>{const h=t.tile.header;return(h.validFrom??h.from)<to&&(h.validTo??h.to)>from&&h.priceTile*256*h.priceWidth<prices.max&&(h.priceTile+1)*256*h.priceWidth>prices.min;});
   const layout=visible.map(t=>{const h=t.tile.header,anchor=h.validFrom??h.from,end=h.validTo??h.to,x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor/1000))*d,right=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end/1000))*d,left=Math.floor(x),width=Math.ceil(right)-left;
@@ -57,8 +63,9 @@ export class HeatmapTileRenderer {
   ctx.imageSmoothingEnabled=false;
   for(const l of layout){const raster=this.rasters.get(l.t.hash)!,ratio=l.span/raster.span;ctx.drawImage(raster.canvas,l.x+raster.offset*ratio,l.top,raster.canvas.width*ratio,raster.canvas.height);}
   ctx.restore();this.metrics.draws=draws+1;this.metrics.cells=cells;this.metrics.lastMs=performance.now()-started;this.metrics.maxMs=Math.max(this.metrics.maxMs,this.metrics.lastMs);return true;
- }
- private drawPaths(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){
+
+ });}
+ private drawPaths(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext,data:HeatmapViewData,settings:MapSettings,quote:string){return traceSync('tile-projection',()=>{
   const started=performance.now(),range=rc.timeScale.visibleRange(),from=rc.dataLayer.indexToTimeFloat(range.from)*1000,to=rc.dataLayer.indexToTimeFloat(range.to)*1000,prices=rc.priceScale.priceRange(),d=rc.dpr;
   const filter=JSON.stringify([settings.venues,settings.longs,settings.shorts,settings.observed,settings.estimated,settings.leverage,settings.includeUnknownLeverage,settings.units,quote,data.manifest.scenarioCatalog]);
   // Fixed reference with logarithmic scaling: loading adjacent history cannot
@@ -85,8 +92,9 @@ export class HeatmapTileRenderer {
    ctx.save();ctx.translate(x*d,0);for(const[index,path]of p.geometry.paths){ctx.fillStyle=exposurePalette(settings.palette)[index];ctx.fill(path);}ctx.restore();if(settings.labels&&labelCount<512){ctx.font=`${9*d}px monospace`;ctx.textAlign='left';for(const label of p.geometry.labels){const left=Math.max(0,label.left+x*d),right=Math.min(rc.plotWidth*d,label.right+x*d);if(right-left<=48*d)continue;ctx.fillStyle=label.colour;ctx.fillText(label.text,left+2*d,label.y);if(++labelCount>=512)break;}}cells+=p.geometry.cells;
   }
   ctx.restore();this.metrics.draws++;this.metrics.cells=cells;this.metrics.lastMs=performance.now()-started;this.metrics.maxMs=Math.max(this.metrics.maxMs,this.metrics.lastMs);return this.metrics;
- }
+
+ });}
  private clearRasters(){for(const r of this.rasters.values()){r.canvas.width=1;r.canvas.height=1;}this.rasters.clear();this.rasterBytes=0;}
  diagnostics(){return{...this.metrics,projectionBytes:this.bytes,rasterBytes:this.rasterBytes};}
- clear(){this.prepared.clear();this.bytes=0;this.clearRasters();}
+ clear(){historyTrace.release(this.traceOwner);this.prepared.clear();this.bytes=0;this.clearRasters();}
 }

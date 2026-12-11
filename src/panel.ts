@@ -1,3 +1,4 @@
+import {historyReadiness} from './history/readiness';
 import {ExecutionHistoryControls} from './chart/execution-history-controls';
 import {retainExecutionWindows,type ExecutionRetentionWindow} from './aggregation/execution-retention';
 import {executionComponents,ExecutionComponentSelection,type ExecutionComponent} from './aggregation/execution-components';
@@ -6398,6 +6399,15 @@ export class CandlePanel implements IContentRenderer {
     }, restored);
   }
 
+  historyTraceNativePresence(){
+    const spec=seriesAggregation(this.selection),native=supportsDepth(this.selection)&&aggregationKey(spec)===aggregationKey(legacyAggregation(this.selection.interval));
+    if(this.dead||!native||this.nativeCandleDataEpoch!==this.selectionEpoch)return null;
+    const viewport=this.status.nativeHistory?.viewport,coverage=viewport?{from:viewport.from,to:viewport.to,requestedSlots:viewport.requestedSlots,loadedSlots:viewport.loadedSlots,state:viewport.state,capacityLimited:viewport.capacityLimited,unloaded:viewport.unloaded.map(g=>({from:g.from,to:g.to,reason:g.reason})),unloadedTruncated:viewport.unloadedTruncated}:null;
+    return {version:1,kind:'native-client-resident',generation:this.selectionEpoch,source:{venue:this.selection.venue,market:marketOf(this.selection),instrument:instrumentOf(this.selection).native,interval:this.selection.interval},objects:this.candles.map(c=>({id:c.t,revision:c.revision,closed:c.closed})),coverage,state:this.status.state,sourceTimestamp:this.status.lastUpdate,sourceClockUncertaintyMs:null,nativeVersionEntries:this.nativeCandleVersions.size(),residentNativeBytes:null};
+  }
+
+  historyTraceCandidate(){return this.engine?.historyTraceCandidate(this.status)??null;}
+
   diagnostics() {
     const range = this.engine?.visibleRange();
     const bar = this.engine?.latestCandle();
@@ -6468,6 +6478,7 @@ export class CandlePanel implements IContentRenderer {
   }
 
   dispose() {
+    historyReadiness.dispose(this.params.api.id);
     this.cancelIndicatorTooltip();
     this.cancelWatchPick?.();
     for (const release of this.indicatorHintRootReleases.values()) release(); this.indicatorHintRootReleases.clear();
