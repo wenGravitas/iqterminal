@@ -1,0 +1,51 @@
+{
+  "observedAt": "2026-12-11T09:49:05.820579+00:00",
+  "kind": "readonly-g02-preflight-no-runtime-changes",
+  "containers": [
+    {
+      "name": "iqterminal-web-2488f8958dbf-4185",
+      "id": "e71fc4cf82d8a86389053933f975656e470779b8e2a47b5ea8a76858b6fb5614",
+      "imageId": "sha256:d07173e5e40de1890440a581f536e1c72a1e8ff9db447d848dfcc0244960d6ea",
+      "imageReference": "iqterminal-staging-web:2488f8958dbf11203ad7a363cf8b880c0050105f-f95cafa16577733c2bebdb79c93699e9896f563d",
+      "revision": "2488f8958dbf11203ad7a363cf8b880c0050105f",
+      "status": "running",
+      "startedAt": "2026-12-11T04:48:00.824812573Z"
+    },
+    {
+      "name": "iqterminal-history-api",
+      "id": "25b5c4aa6d15c535f3d2454e88765c4fb89f12629467bf0cfdf1a46a5ac1c6af",
+      "imageId": "sha256:87cd1c578e417eced5c78655a575241664e98a01de9fc2545fda45a5f84892c8",
+      "imageReference": "iqterminal-candle-aggregation:144971d",
+      "revision": "144971d2567a49ca6aa04d6f5d3eedf29438da80",
+      "status": "running",
+      "startedAt": "2026-12-06T09:11:29.452261695Z"
+    },
+    {
+      "name": "iqterminal-footprint-materializer",
+      "id": "8041bd4baddb4cd982005bc1781ef84c8f63b8efb3373b53dfc7dc1a3e1664f3",
+      "imageId": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512",
+      "imageReference": "iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50",
+      "revision": "f95cafa16577733c2bebdb79c93699e9896f563d",
+      "status": "running",
+      "startedAt": "2026-12-11T04:47:57.082880731Z"
+    },
+    {
+      "name": "iqterminal-spot-footprint-materializer",
+      "id": "0964a688a3ef57ddb27f84b9e4e506eab294526c18bd1aaf1cf28629d6c1737b",
+      "imageId": "sha256:7574da09714321ea620026e771f4bdb6f144975729572534cd315745fc224512",
+      "imageReference": "iqterminal-g01-materializers:f95cafa16577733c2bebdb79c93699e9896f563d-c24935a7cd65994cadfd5649f1b62f65b99e04ba320674e056b6e22198a2db50",
+      "revision": "f95cafa16577733c2bebdb79c93699e9896f563d",
+      "status": "running",
+      "startedAt": "2026-12-11T04:48:14.233845037Z"
+    },
+    {
+      "name": "iqterminal-sql-admission",
+      "id": "61a15a032c6a29368697c5afbc0a648dec866042dd847b7d805a54b411e38c13",
+      "imageId": "sha256:cbf8f9ca0092f40cdc15112453dacf50e0b5e27c1ba1cf9a75d2c0946b689b5d",
+      "imageReference": "iqterminal-trade-size-r1:2efafd0897f3f22eda82c5116245101d9dde1858-b0b37f79d0edd6bcd2d73dbc202c569e6be69bb5b69e97283d803ada23adc0c9",
+      "revision": "2efafd0897f3f22eda82c5116245101d9dde1858",
+      "status": "running",
+      "startedAt": "2026-12-09T14:26:11.734307182Z"
+    }
+  ]
+}

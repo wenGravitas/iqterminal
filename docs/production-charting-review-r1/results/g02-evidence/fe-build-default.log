@@ -1,0 +1,55 @@
+
+> terminal-t0@0.1.0 build /home/daz/workarea/iqterminal
+> tsc --noEmit && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 335 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         13.06 kB │ gzip:   3.89 kB
+dist/assets/worker-Dp9iwHsw.js                          70.62 kB
+dist/assets/worker-BKSmN_Bs.js                         319.80 kB
+dist/assets/worker-BRcl-Hxu.js                         364.31 kB
+dist/assets/worker-CRC4nlPF.js                         845.73 kB
+dist/assets/dialog-Cabihg6R.css                          9.41 kB │ gzip:   2.25 kB
+dist/assets/main-D8VV9W61.css                          337.26 kB │ gzip:  44.19 kB
+dist/assets/templates-DABXtwef.js                        0.15 kB │ gzip:   0.12 kB
+dist/assets/rolldown-runtime-DK3Fl9T5.js                 0.15 kB │ gzip:   0.15 kB
+dist/assets/presentation-B7lPSMA5.js                     0.30 kB │ gzip:   0.20 kB
+dist/assets/indicator-visibility-pp1lf3oV.js             0.33 kB │ gzip:   0.24 kB
+dist/assets/capabilities-DJhS98B4.js                     0.33 kB │ gzip:   0.23 kB
+dist/assets/registered-indicator-schema-BTGPDygz.js      0.79 kB │ gzip:   0.46 kB
+dist/assets/script-schema-DkYAJwEE.js                    1.00 kB │ gzip:   0.52 kB
+dist/assets/series-style-schema-BlIwpOwQ.js              1.49 kB │ gzip:   0.71 kB
+dist/assets/footprint-schema-BPfqglRM.js                 1.65 kB │ gzip:   0.70 kB
+dist/assets/schema-DR5BdWHv.js                           1.81 kB │ gzip:   0.92 kB
+dist/assets/timeframe-control-eWT2whR3.js                1.91 kB │ gzip:   0.83 kB
+dist/assets/source-details-CIKChNr9.js                   2.27 kB │ gzip:   1.04 kB
+dist/assets/timeframe-visibility-BAWXdfGX.js             4.77 kB │ gzip:   1.84 kB
+dist/assets/template-controls-BZDfKacK.js                6.24 kB │ gzip:   2.23 kB
+dist/assets/dialog-BlLEVSgN.js                           6.94 kB │ gzip:   2.49 kB
+dist/assets/drawing-adapter-D9NDnu6w.js                  8.14 kB │ gzip:   3.20 kB
+dist/assets/line-style-BzGlXuEQ.js                       8.25 kB │ gzip:   3.31 kB
+dist/assets/raw-open-interest-BZfBMbX9.js                9.37 kB │ gzip:   3.01 kB
+dist/assets/protocol-Dx-6Bb58.js                         9.82 kB │ gzip:   3.48 kB
+dist/assets/dialog-BQTjTrMr.js                           9.96 kB │ gzip:   3.01 kB
+dist/assets/controls-B7-sVoWd.js                        13.07 kB │ gzip:   4.38 kB
+dist/assets/editor-kajQwM6k.js                          17.23 kB │ gzip:   5.01 kB
+dist/assets/model-DKFeyicr.js                           18.17 kB │ gzip:   6.73 kB
+dist/assets/advanced-indicator-schemas-zXEuADEn.js      21.09 kB │ gzip:   7.56 kB
+dist/assets/indicator-schemas-B3mzgfpK.js               23.55 kB │ gzip:   7.08 kB
+dist/assets/open-interest-data-C9se93YL.js              53.77 kB │ gzip:  15.93 kB
+dist/assets/index-C9ns0oVE.js                           74.36 kB │ gzip:  22.38 kB
+dist/assets/model-Dpx5Vgl1.js                           98.36 kB │ gzip:  29.13 kB
+dist/assets/openalgo-charts-BY5eLaHW.js                419.20 kB │ gzip: 113.62 kB
+dist/assets/main-DuDtIB50.js                         2,347.49 kB │ gzip: 648.57 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/indicators/templates.ts is dynamically imported by src/panel.ts but also statically imported by src/panel.ts, src/settings/template-controls.ts, dynamic import will not move module into another chunk.
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 690ms

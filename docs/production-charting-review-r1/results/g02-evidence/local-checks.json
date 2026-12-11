@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "frontendApplication": "f54c15a497e2afda47b8b957b2a7ee1376c2911b",
+  "backendApplication": "f16599588af3317c419bf6c80e70817096c1cc4b",
+  "results": {
+    "frontend": {
+      "passed": 133,
+      "files": 14
+    },
+    "backend": {
+      "passed": 236
+    },
+    "browser": {
+      "passed": 3,
+      "fixture": true,
+      "foregroundPiAccepted": false
+    },
+    "preflight": {
+      "passed": 5,
+      "materializingCalls": 0
+    },
+    "typechecks": {
+      "frontend": "passed",
+      "backend": "passed"
+    },
+    "builds": {
+      "frontendDefault": "passed",
+      "frontendDiagnostics": "passed",
+      "backend": "passed"
+    },
+    "knownG01Baseline": {
+      "passed": 25,
+      "unchangedFailures": 2
+    }
+  },
+  "logs": {
+    "be-build.log": {
+      "sha256": "f7a3b0f840a14a522b7a0f1fa17017fe6dfe3578b919f3a42c7ad8183b00e002",
+      "bytes": 23434
+    },
+    "be-tests.log": {
+      "sha256": "78b0f97b62c25ee1893d11b86b6a970aee3a6072a910bae705091afc3b2f40e8",
+      "bytes": 59811
+    },
+    "be-typecheck.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "browser.log": {
+      "sha256": "cf995d6d92d6de19690a22abf69eb49b276ef98ab0ad8183ed57d3b4148dd6a7",
+      "bytes": 748
+    },
+    "contract-check.log": {
+      "sha256": "976c4d595f636307b4b20c9b9107b4e1b92e5e069ceb3acd5c28167b3576dcb4",
+      "bytes": 78
+    },
+    "fe-build-default.log": {
+      "sha256": "be271578634b419b8b0fb71094a0262beafefea380db147865675aec8268573c",
+      "bytes": 3922
+    },
+    "fe-build.log": {
+      "sha256": "d7601a97b702d72fd46619afea8e232147a95e01c15b3ee42d74c3fdd4778877",
+      "bytes": 4063
+    },
+    "fe-tests.log": {
+      "sha256": "6cca69f6983705a4f77b11b2898ebbae882c3cf312aac88166ba4a3298ce3cf8",
+      "bytes": 394
+    },
+    "fe-typecheck.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "known-baseline-tests.log": {
+      "sha256": "6d1abd30e0501ea3355a08e85ee361b230834dc682ff3083c5604d1beb9cdf98",
+      "bytes": 2269
+    },
+    "preflight-tests.log": {
+      "sha256": "b13b090420af2cb0c8203a69c580cc12270754214b05637a44626c82290a554c",
+      "bytes": 1316
+    }
+  },
+  "applicationChangedFiles": {
+    "frontend": [
+      "docs/production-charting-review-r1/results/g02-benchmark-plan.json",
+      "docs/production-charting-review-r1/results/g02-trace-schema.md",
+      "scripts/g02/capture.mjs",
+      "scripts/g02/preflight.mjs",
+      "scripts/g02/preflight.test.mjs",
+      "scripts/g02/replay-overhead.mjs",
+      "scripts/g02/source-manifest.mjs",
+      "src/aggregation/engine.ts",
+      "src/aggregation/trace-kernel.ts",
+      "src/chart/openalgo.ts",
+      "src/chart/scheduler.ts",
+      "src/feed/client.ts",
+      "src/feed/execution-aggregation-service.ts",
+      "src/feed/history-json.ts",
+      "src/feed/history-scheduler.ts",
+      "src/feed/history-trace.ts",
+      "src/feed/protocol.ts",
+      "src/feed/worker.ts",
+      "src/history/readiness.ts",
+      "src/history/trace-contract.ts",
+      "src/history/trace.ts",
+      "src/liquidation-map/tile-cache.ts",
+      "src/liquidation-map/tile-client.ts",
+      "src/liquidation-map/tile-renderer.ts",
+      "src/main.ts",
+      "src/panel.ts",
+      "tests/browser/history-budget-trace.spec.ts",
+      "tests/history-budget-trace.test.ts"
+    ],
+    "backend": [
+      "ops/sync-aggregation-contract.mjs",
+      "ops/sync-history-trace-contract.mjs",
+      "src/aggregation-build.ts",
+      "src/aggregation-certified-build.ts",
+      "src/aggregation-certified-store.ts",
+      "src/aggregation-certified-task.ts",
+      "src/aggregation-jobs.ts",
+      "src/db.ts",
+      "src/footprint-materializer.ts",
+      "src/history-gateway.ts",
+      "src/history-state.ts",
+      "src/history-trace.ts",
+      "src/http-compression.ts",
+      "src/shared/aggregation/engine.ts",
+      "src/shared/aggregation/trace-kernel.ts",
+      "src/shared/history/trace-contract.ts",
+      "src/sql-admission.ts",
+      "src/sql-proxy.ts",
+      "src/storage/catalogue-index-client.ts",
+      "src/storage/files.ts",
+      "src/storage/model.ts",
+      "tests/history-trace.test.ts"
+    ]
+  }
+}

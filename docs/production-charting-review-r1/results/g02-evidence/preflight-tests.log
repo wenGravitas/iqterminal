@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: prepared object/retention gate is pure and makes no materializing calls
+ok 1 - prepared object/retention gate is pure and makes no materializing calls
+  ---
+  duration_ms: 0.654519
+  type: 'test'
+  ...
+# Subtest: missing object, expired source, corrected generation and absent derivative cannot masquerade as warm
+ok 2 - missing object, expired source, corrected generation and absent derivative cannot masquerade as warm
+  ---
+  duration_ms: 0.258464
+  type: 'test'
+  ...
+# Subtest: cold baseline permits only one absent disposable eligible identity and never evicts
+ok 3 - cold baseline permits only one absent disposable eligible identity and never evicts
+  ---
+  duration_ms: 0.258138
+  type: 'test'
+  ...
+# Subtest: cold creation stops when it would evict any existing derivative
+ok 4 - cold creation stops when it would evict any existing derivative
+  ---
+  duration_ms: 0.193106
+  type: 'test'
+  ...
+# Subtest: native resident preflight reads only pinned accepted objects and rejects fixture/partial/generation drift
+ok 5 - native resident preflight reads only pinned accepted objects and rejects fixture/partial/generation drift
+  ---
+  duration_ms: 0.39365
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38.997018
