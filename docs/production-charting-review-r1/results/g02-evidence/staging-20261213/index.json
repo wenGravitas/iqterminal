@@ -1,0 +1,29 @@
+{
+  "recorder": "ad3732292176c01dcbd17198211f05bfb53aaad0",
+  "cancellationFixTestedSeparately": "d94284873b2ea8e4c142b91b8258fe43e1db6288",
+  "artifacts": {
+    "cold-presented-a5c873137b23e12eca6db95722d3251ee3bc5c87f3f80e83ee447ec7636ae2f1.png": "a5c873137b23e12eca6db95722d3251ee3bc5c87f3f80e83ee447ec7636ae2f1",
+    "cold-preflight.json.gz": "6bd1eadd4285476cbfc27341313626647b403a3f42f1ce930b7f4c5186f6c339",
+    "cold-compositor-trace.json.gz": "baa9c294861e2a6ece25b0ec4298ad7be516a95349f8d8190ca077967b873da7",
+    "cold-gateway-trace.json.gz": "a9d53f3c19c612683b191cd327d3bf281dfcf14658cb4b7a2a9eae101461ade7",
+    "cold-postflight.json.gz": "bfa6c11a738fb19cca306dd806dfaba3fa398cc9a81e72ab74306b65e0706741",
+    "cold-receipt.json.gz": "ed16c740c946ad6a88d491dbbf86ffdd2157131119cc584f45d82c38b567855b",
+    "cold-presented-1eadaea9ce992c2d7f5efdd9520e2c18fd33563e53c3955871b216f984092575.png": "1eadaea9ce992c2d7f5efdd9520e2c18fd33563e53c3955871b216f984092575",
+    "cold-planning.json.gz": "9b4349064048625c4dd46b767cda3258db255dfc4d717bafe3ea0483b0429624",
+    "warm-preflight.json.gz": "971e2be84157fc5ff4ce164b4f9ddf165fa8a7d1557fc284890725a067b928c3",
+    "warm-compositor-trace.json.gz": "973a19576142ca7f2b5b2c1a4f0bb1dbc1f12929489f91901b3f0a241f583e6f",
+    "warm-gateway-trace.json.gz": "8c1199a2728bf435d57e93bee0c6cd268f0dd1e878890c2380ca01a1ec0fb9c7",
+    "warm-postflight.json.gz": "5cc16d8e8babfacdc3e1459de5cc888bc6b0219109e2d7a48176437d04015a65",
+    "warm-receipt.json.gz": "bac7299e520f119fd4b0391e189095144fafb5301e3954b83098f00e6b6d74b2",
+    "warm-presented-f37e98b05275d7bca07c029500a0804988e23a5a9f7aa8df06228448cedc9fca.png": "f37e98b05275d7bca07c029500a0804988e23a5a9f7aa8df06228448cedc9fca",
+    "warm-planning.json.gz": "9914f25577bfbed14de8908bdf2b5bd7150f1b75fbbbc07ac31f88bc950855f2",
+    "trace-enabled.json.gz": "e2f6bfac0c2d2dd976ac2b93fd18f5eb5c6ed2c7e751296c2750a80d38ff9cfd",
+    "trace-disabled.json.gz": "4693e867d993ebab1aa18aba1f941f257e9a0aa580f61bb7015b7095d24fe939",
+    "iqterminal-footprint-materializer.final-trace.json.gz": "fe77de5dde4992e86083f68f93319b66f61edc93ca147cd4c02b0d0f9d8abdd1",
+    "iqterminal-history-api.final-trace.json.gz": "778dae3b13fbee0f6908503011b690ddfa9a831c1a0b5b4c6206da5df8f07346",
+    "dec13-fe.txt": "491523e731667223da242ea3064546d45657436363b79abffcbb5b1e101ec5c8",
+    "dec13-build.txt": "dd081f0c64e761f3a026eb9dd2c67d2c6f0b324156619aaa68cb6e33e987f69c",
+    "dec13-type.txt": "1ded47afbb9b38e04bdc456f6e1a0d1d0cccf5bec6a5feb1fdbe1e101ae24eb9",
+    "dec13-be.txt": "71d41bed72094f836b0ea161c2c92afed34457f5ccdf185c06f0fe1fc2a463d7"
+  }
+}

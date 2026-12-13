@@ -1,6 +1,6 @@
 # G02 — Attributable tracing and resource-budget evidence
 
-**Status: implemented, locally validated and deployed privately under the user’s authorization; native prepared and foreground Pi evidence is retained; mandatory cold/warm baseline acceptance remains outstanding. G02 is not complete.** No G03 work has started. Reviewed release prerequisites were promoted through `dev`/`main` and immutable-release guards. Later harness/evidence revisions are distinguished from deployed application pins.
+**G02 complete for the bounded instrumentation baseline on 2026-12-13.** See the [final assessment](#december-13-acceptance) and [deployed manifest](g02-deployed-release-manifest.json). Both TRev observations reached live candles with partial historical coverage. Neither established viewport completion. Earlier pending decisions below describe their respective runs. No G03 work was performed.
 
 Authoritative scope: [G02 goal](../goals/02-trace-and-budget-ledger.md), [R1 context](../README.md), [target architecture](../05-target-architecture.md), [roadmap gates](../07-implementation-roadmap.md), [measurement requirements](../06-performance-and-acceptance.md). G01's accepted source/release manifest remains the rollback baseline; the actual G02 deployment is pinned below. Implementation was performed directly, without DeepSeek or delegated agents, following the user's executor preference.
 
@@ -99,7 +99,7 @@ The concrete proposed scope is:
 
 The plan does not authorize or include collector/SQL-proxy restarts, forced eviction, archive mutation, retention changes, a long benchmark, public routes or G03. Runtime source cuts, product identities and Pi/browser/display values remain null until real read-only evidence is collected; the plan is not a fabricated benchmark manifest.
 
-## Outstanding gates
+## December 11 interim gates
 
 | Mandatory gate | State |
 | --- | --- |
@@ -201,4 +201,31 @@ All six present products remain preserved, including the four original G01 IDs a
 
 The replacement product’s absence budget is consumed. A concrete pending request asks authorization for **one further disposable 15/11-tick product**, then one warm case using that same identity, each within 60 seconds/64 requests and with fresh nonmaterializing continuity/retention/presence/capacity checks. No such product has been created. This is a new product-budget boundary from the recorded operational plan, not a request to repeat general deployment/profiling approval or workspace-9 authorization.
 
-**Current acceptance: G02 remains incomplete.** Native prepared and minimum foreground Pi evidence are now recorded with exact platform/geometry/observer limitations. Qualified cold/warm cases and final whole-path acceptance remain outstanding. G03 has not started. The complete evidence, failures, decisions and release pins are retained for review; no failed attempt or unknown byte/cost is silently converted to a pass or zero.
+**December 11 assessment before the December 13 runs.** Native prepared and minimum foreground Pi evidence are now recorded with exact platform/geometry/observer limitations. Qualified cold/warm cases and final whole-path acceptance remain outstanding. G03 has not started. The complete evidence, failures, decisions and release pins are retained for review; no failed attempt or unknown byte/cost is silently converted to a pass or zero.
+
+
+## December 13 acceptance
+
+The user directed continuation without mandatory Pi acceptance. The G02 goal, plan and schema now make that platform gate optional. I interpreted the instruction to continue as covering the proposed single 15/11-tick disposable product and a warm observation of that same identity. These cases used separate empty Chromium profiles on the private staging host. The December 11 native prepared case remains the genuine native baseline. Its foreground Pi evidence is supplementary.
+
+The purpose of G02 is to attribute work and identify the coverage actually observed. Both TRev runs returned recorder exit 2 because the stricter complete-viewport condition was unmet. Neither lost its compositor trace, exceeded the operational cap or lacked stable painted IDs. The chart reported a pending history gap or earlier candles unloaded. The incumbent execution coverage classifier in `src/chart/openalgo.ts` conservatively reports partial for these bars. No readiness predicate was weakened. These are valid bounded observations of partial coverage. Complete-history latency, indicator readiness, total end-to-end costs, physical presentation rate, percentiles and speedups remain unestablished.
+
+| Case | Source cut at preflight | Requests including planning | Elapsed | First history | First current | Viewport |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Native prepared, Dec 11 | 30 closed native objects pinned by digest | 3 plus 6 preparation | 3.240 s | 3.202 s | Outside selected range | Complete |
+| Absent 15/11 | 3623696362 | 46 | 26.092 s | 5.512 s, stale | 7.231 s | Partial |
+| Empty client, prepared 15/11 | 3623697571 | 47 | 26.113 s | 0.832 s | 0.832 s | Partial |
+
+Times are externally observed upper bounds from one case each. The 26-second polling target permits an in-progress observer round trip, inside the 60-second/64-request operational ceiling. The runner reserved two requests outside its 62-request allowance. Counts include one extra planning inventory per case. A separate service inventory check preceded the pair. Browser and server clocks were never subtracted.
+
+The [evidence index](g02-evidence/staging-20261213/index.json) pins the harness, compressed raw receipts and screenshots. The hardware was an Intel Core i5-13500, Chrome 149.0.7827.55, headless SwiftShader at 1366×768. The pinned release remained on private 8443. Only the gateway and perpetual materializer had trace collection enabled for these cases. Their measured source revisions were f1659958 and 149069db respectively. The immutable web source remained 8114db8f. The frontend application tree matches the measured revision.
+
+Both preflight observations used the same unchanged source epoch and exact product `80097d6b6058d93de89e859f307ba387bddf45fa4f3b763ed3f3a22488be9b1b`. The current inventory showed zero jobs before the cold chart, compared with six on December 11. The incumbent owner checks 24-hour expiry on tick and reopen. The precise expiry time and trigger are unknown. No manual eviction, historical source deletion, retention extension or archive edit was performed. The warm preflight identified the committed origin from 1797160659742 through 1797161444233 ms, with 62 references observed at cold postflight. The warm worker returned that certified cut. Live-tail refresh work and the larger requested window remain included. Both postflights reported only the single new product. The final queued backlog was zero.
+
+Run `node scripts/g02/verify-staging.mjs` with Node 22.23.4 from the frontend checkout to verify hashes, parse the traces, rerun both nonmaterializing preflights and reproduce [the accounting](g02-evidence/staging-20261213/reconciliation.json). The raw manifests refer to private isolated storage paths. Repeating an absent run requires a fresh eligible identity and a matching hashed single-panel workspace. Never reuse the stored absence decision. The replay and earlier frontend verification log hashes were also rechecked.
+
+All 33 cold and 35 warm aggregation transports matched HTTP content lengths by request ID. Each case had one additional 415-byte decoded capability response whose encoded length matched by path and size only. Decoded aggregation bytes were 575,673 and 520,411, with 641 and 564 candle updates respectively. Three cold transfers without row counts contributed 2,249 bytes. Two cold and one warm cancellations are retained. The worker rings had zero drops and evictions. Shared backend histograms span both runs and unrelated diagnostic work. The stage lists indicate process observations only. SQL queue detail, discovery, decompression, checkpoint restore and tile projection/raster were unavailable in these captures. Unknown native bytes remain unknown. The captured financial replay above establishes the bounded kernel overhead. No separate whole-path overhead estimate was derived.
+
+One retained cancelled HTTP request also had a producer failure labelled validation. The deployed close handler aborts with an ordinary Error. The trace wrapper previously recognized only AbortError. The raw artifacts preserve the ambiguity. No financial-validation, manifest, file-write or fsync failure was recorded. Backend d942848 changes only `src/aggregation-jobs.ts`, `src/history-trace.ts` and `tests/history-trace.test.ts` to recognize the exact signal reason and retain unrelated failures. That correction passed 176 aggregation/trace tests, typecheck and build locally and was pushed to the feature branch. It was not deployed or backdated into the evidence. Both shared-contract checks passed. Frontend ad373229 shares the navigation deadline with diagnostic startup, records elapsed time and response metadata on failure, hashes diagnostic stacks and closes owned pages. Fourteen preflight tests passed. Earlier browser and application results, including the two unchanged G01 failures, still apply.
+
+The final service check verified the private release, unchanged role images and protected container identities, healthy gateway and materializer, and disabled tracing. No Pi session was opened in this round. The two measured services retain their original image revisions with tracing off. No G02 instrumentation gate remains open under the revised scope.
