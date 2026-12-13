@@ -1,3 +1,4 @@
+import {browserOwner,mapBudget,sharedDemand,productFor,productId,windowFor,readLimits} from '../history/budget';
 import {historyTrace,newTraceContext} from '../history/trace';
 import type {TraceContext,TraceSpan} from '../history/trace-contract';
 export type HistoryLayer = 'candles' | 'footprint' | 'heatmap' | 'cvd' | 'liquidations' | 'comparison' | 'order-walls' | 'trade-size' | 'session-vwap';
@@ -5,7 +6,7 @@ type Consumer<T> = {resolve:(value:T)=>void;reject:(reason:unknown)=>void;signal
 type Work<T> = {key:string;layer:HistoryLayer;priority:number;queued:number;abort:AbortController;run:(signal:AbortSignal)=>Promise<T>;consumers:Set<Consumer<T>>;started?:number;trace?:TraceSpan;context?:TraceContext};
 /** Shared admission for history reads. Equal-priority layers alternate; cancelling
  * a panel releases only that panel's reference to a coalesced request. */
-export class HistoryScheduler {
+class IncumbentScheduler {
  private work=new Map<string,Work<any>>();private active=0;private last?:HistoryLayer;
  readonly metrics={submitted:0,coalesced:0,cancelled:0,completed:0,failed:0,peakActive:0,queueMs:0,runMs:0};
  constructor(readonly concurrency=2,private clock=()=>performance.now()){if(concurrency<1||concurrency>4)throw Error('History concurrency must be bounded');}
@@ -24,4 +25,28 @@ export class HistoryScheduler {
  }}
  diagnostics(){return {...this.metrics,active:this.active,queued:[...this.work.values()].filter(w=>w.started===undefined).length};}
 }
-export const historyScheduler=new HistoryScheduler();
+
+
+export class HistoryScheduler extends IncumbentScheduler {
+ constructor(concurrency=2,clock=()=>performance.now(),private coordinated=false,private scope=''){
+  super(concurrency,clock);
+ }
+ override read<T>(key:string,layer:HistoryLayer,signal:AbortSignal,run:(s:AbortSignal)=>Promise<T>,priority=0,context?:TraceContext,product?:string):Promise<T>{
+  if(!this.coordinated)return super.read(key,layer,signal,run,priority,context);
+  context??=newTraceContext();
+  const queue=historyTrace.begin('client-queue',context),request=historyTrace.begin('request',context);
+  let started=false;
+  try{
+   const {result}=browserOwner.acquire({
+    product:productId(this.scope,product??productFor(layer,key)),principal:'local',consumer:context?.requestId??layer,generation:context?.consumerGeneration??0,
+    window:windowFor(key),limits:readLimits,priority:priority<0?'live':priority===0?'visible':priority===1?'prefetch':'build'
+   },JSON.stringify([key,context?.sourceEpoch,context?.sourceRevision]),layer,signal,s=>{
+    started=true;historyTrace.end(queue,'ok',{queuePriority:Math.max(0,priority)});return run(s);
+   });
+   return result.finally(()=>{if(!started)historyTrace.end(queue);})
+    .then(value=>{historyTrace.end(request);return value;},error=>{historyTrace.end(request,signal.aborted?'cancelled':'failed');throw error;});
+  }catch(error){historyTrace.end(queue,'failed');historyTrace.end(request,'failed');return Promise.reject(error);}
+ }
+ override diagnostics(){return this.coordinated?{...browserOwner.diagnostics(),...mapBudget.diagnostics()}:super.diagnostics();}
+}
+export const historyScheduler=new HistoryScheduler(2,undefined,sharedDemand);

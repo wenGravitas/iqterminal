@@ -1,3 +1,5 @@
+import {historyScheduler} from './history-scheduler';
+import {sharedDemand} from '../history/budget';
 import {coarsenMapCells,compactMapColumns} from '../liquidation-map/lod';
 import { mapSettings, type MapSettings, type MapPayload, type MapBatch } from '../liquidation-map/model';
 class MapCapacity extends Error { constructor(message:string,readonly exhausted=false){super(message);} }
@@ -195,22 +197,40 @@ export class LiquidationMapService {
                     const params = new URLSearchParams({from:String(segment.from),to:String(segment.to),resolution:String(resolution),priceWidth:String(activeWidth),after:String(after)});
                     if (head !== undefined) params.set('head',String(head));
                     const requestStarted=performance.now();
-                    const response = await fetch('/market-data/v1/liquidation-map/tiles?'+params,{signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])});
-                    if(generation!==this.generation){await response.body?.cancel();throw Error('Liquidation Map source reset; retrying');}
-                    const serverTiming=response.headers.get('server-timing');if(serverTiming)timings.serverTimings.push(serverTiming);
-                    timings.requests++;timings.headersMs+=performance.now()-requestStarted;
+                    const url='/market-data/v1/liquidation-map/tiles?'+params;
+                    const load=async(shared:AbortSignal)=>{
+                        const response=await fetch(url,{signal:AbortSignal.any([shared,AbortSignal.timeout(25000)])});
+                        const serverTiming=response.headers.get('server-timing'),headersMs=performance.now()-requestStarted;
+                        if(!response.ok){await response.body?.cancel();return {status:response.status,serverTiming,headersMs};}
+                        const bodyStarted=performance.now(),reader=response.body?.getReader();
+                        if(!reader)throw Error('Missing Liquidation Map body');
+                        const chunks:Uint8Array[]=[];let size=0;
+                        try{
+                            for(;;){
+                                const chunk=await reader.read();if(chunk.done)break;
+                                size+=chunk.value.byteLength;
+                                if(size>MAX_PAYLOAD_BYTES){await reader.cancel();throw new MapCapacity('Liquidation Map response body capacity');}
+                                chunks.push(chunk.value);
+                            }
+                        }finally{reader.releaseLock();}
+                        const decodeStarted=performance.now();
+                        const body=new Uint8Array(size);let offset=0;
+                        for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.byteLength;}
+                        const page:MapPayload=JSON.parse(new TextDecoder().decode(body));
+                        return {page,status:response.status,serverTiming,headersMs,size,bodyMs:decodeStarted-bodyStarted,decodeMs:performance.now()-decodeStarted};
+                    };
+                    const response=sharedDemand?await historyScheduler.read(url+'#generation='+generation,'heatmap',signal,load,0,undefined,'legacy-map:'+resolution+':'+activeWidth):await load(signal);
+                    if(generation!==this.generation)throw Error('Liquidation Map source reset; retrying');
+                    if(response.serverTiming)timings.serverTimings.push(response.serverTiming);
+                    timings.requests++;timings.headersMs+=response.headersMs;
                     if (response.status===409 && !reset) {
                         columns.clear();sizesByColumn.clear();strings.clear();metadata.clear();cellPool.clear();cellBytes=0;stringBytes=0;retainedBytes=0;cellCount=0; head=undefined;reset=true;
                         generation=++this.generation;this.cache.clear();this.sizes.clear();this.cacheBytes=0;
                         segments=boundedSegments([{from,to,after:0}],resolution);segmentIndex=-1;break;
                     }
-                    if (!response.ok) throw Error(`Liquidation Map HTTP ${response.status}`);
-                    const bodyStarted=performance.now(), body=await response.arrayBuffer();
-                    timings.bodyMs+=performance.now()-bodyStarted;timings.bytes+=body.byteLength;
-                    if(body.byteLength>MAX_PAYLOAD_BYTES)throw new MapCapacity('Liquidation Map response body capacity');
-                    const decodeStarted=performance.now(),page:MapPayload=JSON.parse(new TextDecoder().decode(body));
-                    timings.decodeMs+=performance.now()-decodeStarted;
-                    if(generation!==this.generation)throw Error('Liquidation Map source reset; retrying');
+                    if (!response.page) throw Error(`Liquidation Map HTTP ${response.status}`);
+                    timings.bodyMs+=response.bodyMs;timings.bytes+=response.size;timings.decodeMs+=response.decodeMs;
+                    const page=response.page;
                     if(page.version!==1||page.semantics!=='conditional-exposure'||!Array.isArray(page.columns)||page.columns.length>256||!Array.isArray(page.sources)||!Number.isSafeInteger(page.head)||page.next!==null&&(!Number.isSafeInteger(page.next)||page.next<=after)) throw Error('Invalid Liquidation Map response');
                     if(page.historyVersion===2)this.boundaryHistory=true;
                     payload=page;head=page.head;append(page.columns);

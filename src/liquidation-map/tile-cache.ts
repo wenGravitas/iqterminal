@@ -1,3 +1,5 @@
+import {mapBudget,sharedDemand} from '../history/budget';
+import {segmentKey} from '../history/demand-owner';
 import {historyTrace} from '../history/trace';
 let cacheSequence=0;
 import{packResidentHeatmapTile,canonicalHeatmapBytes,heatmapValues,type NumericalHeatmapTile}from'./tile-resident';
@@ -14,7 +16,7 @@ const hashBytes=async(bytes:ArrayBuffer)=>Array.from(new Uint8Array(await crypto
  * drains the fetch/body deadline before that concurrency slot is reused. */
 export class HeatmapTileCache {
  private readonly traceOwner=`tile-cache-${++cacheSequence}`;
- private batches=new Map<string,{key:string;refs:TileReference[];users:number}>();private nextBatch=0;
+ private batches=new Map<string,{refs:TileReference[];users:number}>();
  private bounds=new WeakMap<NumericalHeatmapTile,{from:number;to:number}>();
  private cache=new Map<string,CachedTile>();private bytes=0;private closed=false;
  private abort=new AbortController();
@@ -24,6 +26,10 @@ export class HeatmapTileCache {
   if(value.buffer.byteLength>this.capacity)throw Error('Heatmap tile exceeds cache capacity');
   const existing=this.cache.get(value.hash);if(existing)return existing;
   while(this.bytes+value.buffer.byteLength>this.capacity&&this.cache.size){const oldest=this.cache.keys().next().value!;this.bytes-=this.cache.get(oldest)!.buffer.byteLength;this.cache.delete(oldest);}
+  if(sharedDemand){
+   mapBudget.replace(this.traceOwner,this.bytes);
+   mapBudget.replace(this.traceOwner,this.bytes+value.buffer.byteLength);
+  }
   this.cache.set(value.hash,value);this.bytes+=value.buffer.byteLength;if(historyTrace.enabled){historyTrace.budget(this.traceOwner,'model-arrays',this.bytes);historyTrace.budget(this.traceOwner,'decoded-rows',null);historyTrace.budget(this.traceOwner,'encoded-cache',null);historyTrace.budget(this.traceOwner,'untracked-native',null);}return value;
  }
  private identity(reference:TileReference,dataset:string,tile:NumericalHeatmapTile){
@@ -40,26 +46,27 @@ export class HeatmapTileCache {
  async prime(refs:TileReference[],dataset:string,signal:AbortSignal,packed=false):Promise<void>{
   if(this.closed||signal.aborted)throw new DOMException('Aborted','AbortError');
   if(refs.length>512)throw Error('Heatmap batch queue capacity');
-  const key=(hash:string)=>dataset+':'+hash,groups=new Set<{key:string;refs:TileReference[];users:number}>(),missing:TileReference[]=[];
-  for(const ref of refs){const hit=this.cache.get(ref.hash);if(hit){this.identity(ref,dataset,hit.tile);continue;}const existing=this.batches.get(key(ref.hash));if(existing)groups.add(existing);else if(!missing.some(r=>r.hash===ref.hash))missing.push(ref);}
+  const key=(ref:TileReference)=>segmentKey(dataset,ref.hash,ref.sourceHead),groups=new Set<{refs:TileReference[];users:number}>(),missing:TileReference[]=[];
+  for(const ref of refs){const hit=this.cache.get(ref.hash);if(hit){this.identity(ref,dataset,hit.tile);continue;}const existing=this.batches.get(key(ref));if(existing)groups.add(existing);else if(!missing.some(r=>key(r)===key(ref)))missing.push(ref);}
   if(this.batches.size+missing.length>512)throw Error('Heatmap batch queue capacity');
-  let group:{key:string;refs:TileReference[];users:number}|undefined,total=0;
+  let group:{refs:TileReference[];users:number}|undefined,total=0;
   for(const ref of missing){
-   if(!group||group.refs.length>=16||total+ref.bytes>7*1024*1024){group={key:'heatmap-batch:'+ ++this.nextBatch,refs:[],users:0};groups.add(group);total=0;}
-   group.refs.push(ref);total+=ref.bytes;this.batches.set(key(ref.hash),group);
+   if(!group||group.refs.length>=16||total+ref.bytes>7*1024*1024){group={refs:[],users:0};groups.add(group);total=0;}
+   group.refs.push(ref);total+=ref.bytes;this.batches.set(key(ref),group);
   }
   const cancel=new AbortController(),interest=AbortSignal.any([signal,this.abort.signal,cancel.signal]);
   try{await Promise.all([...groups].map(batch=>{
    batch.users++;
-   return this.scheduler.read(batch.key,'heatmap',interest,async shared=>{
+   return this.scheduler.read(JSON.stringify(['heatmap-batch',dataset,packed,batch.refs.map(key)]),'heatmap',interest,async shared=>{
     const deadline=new AbortController(),timer=setTimeout(()=>deadline.abort(new DOMException('Heatmap batch deadline','TimeoutError')),30000),requestSignal=AbortSignal.any([shared,deadline.signal]);
     try{
      this.metrics.requests++;const bodies=await fetchHeatmapBatch(this.fetcher,batch.refs,requestSignal,packed),values:CachedTile[]=[];
      // Validate the entire batch before admitting any member.
      for(const ref of batch.refs){requestSignal.throwIfAborted();values.push(await this.validate(ref,dataset,bodies.get(ref.hash)!));}
-     requestSignal.throwIfAborted();for(const value of values){this.metrics.bytes+=bodies.get(value.hash)!.byteLength;this.admit(value);void this.persistence?.write(value.hash,bodies.get(value.hash)!).catch(()=>{});}
+     requestSignal.throwIfAborted();for(const value of values){this.metrics.bytes+=bodies.get(value.hash)!.byteLength;void this.persistence?.write(value.hash,bodies.get(value.hash)!).catch(()=>{});}
+    return values;
     }finally{clearTimeout(timer);}
-   }).finally(()=>{if(--batch.users===0)for(const ref of batch.refs)if(this.batches.get(key(ref.hash))===batch)this.batches.delete(key(ref.hash));});
+   }).then(values=>{interest.throwIfAborted();for(const value of values)this.admit(value);}).finally(()=>{if(--batch.users===0)for(const ref of batch.refs)if(this.batches.get(key(ref))===batch)this.batches.delete(key(ref));});
   }));}catch(error){cancel.abort();throw error;}
  }
  read(reference:TileReference,dataset:string,signal:AbortSignal,priority=0):Promise<CachedTile>{
@@ -67,11 +74,11 @@ export class HeatmapTileCache {
   if(!/^[a-f0-9]{64}$/.test(reference.hash)||!Number.isSafeInteger(reference.bytes)||reference.bytes<24||reference.bytes>HEATMAP_MAX_BYTES)return Promise.reject(Error('Invalid heatmap tile reference'));
   const hit=this.cache.get(reference.hash);if(hit){try{this.identity(reference,dataset,hit.tile);}catch(error){return Promise.reject(error);}this.metrics.hits++;this.cache.delete(reference.hash);this.cache.set(reference.hash,hit);return Promise.resolve(hit);}
   const interest=AbortSignal.any([signal,this.abort.signal]);
-  return this.scheduler.read(`liquidation-heatmap:${dataset}:${reference.hash}`,'heatmap',interest,async shared=>{
+  return this.scheduler.read(segmentKey(dataset,reference.hash,reference.sourceHead),'heatmap',interest,async shared=>{
    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(new DOMException('Heatmap tile deadline','TimeoutError')),10000),requestSignal=AbortSignal.any([shared,abort.signal]);
    try{
     const saved=await this.persistence?.read(reference.hash,requestSignal).catch(()=>undefined);requestSignal.throwIfAborted();
-    if(saved){try{const value=await this.validate(reference,dataset,saved);requestSignal.throwIfAborted();this.metrics.persistentHits++;return this.admit(value);}catch(error){if(requestSignal.aborted)throw error;}}
+    if(saved){try{const value=await this.validate(reference,dataset,saved);requestSignal.throwIfAborted();this.metrics.persistentHits++;return value;}catch(error){if(requestSignal.aborted)throw error;}}
     this.metrics.requests++;const response=await this.fetcher.call(globalThis,`/market-data/v2/liquidation-map/tiles/${reference.hash}`,{signal:requestSignal});
     if(response.status===404)throw new HeatmapRevisionExpired('Prepared tile revision expired');
     if(!response.ok)throw heatmapHttpError(`Prepared heatmap tile unavailable (${response.status})`,response.status);
@@ -82,11 +89,11 @@ export class HeatmapTileCache {
     try{for(;;){requestSignal.throwIfAborted();const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>reference.bytes||size>HEATMAP_MAX_BYTES){await reader.cancel();throw Error('Heatmap body capacity');}chunks.push(part.value);}}
     finally{requestSignal.removeEventListener('abort',cancel);reader.releaseLock();}
     requestSignal.throwIfAborted();const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
-    const value=await this.validate(reference,dataset,bytes.buffer);requestSignal.throwIfAborted();this.metrics.bytes+=size;this.admit(value);
+    const value=await this.validate(reference,dataset,bytes.buffer);requestSignal.throwIfAborted();this.metrics.bytes+=size;
     void this.persistence?.write(reference.hash,bytes.buffer).catch(()=>{});return value;
    }finally{clearTimeout(timer);}
-  },priority).then(value=>{this.identity(reference,dataset,value.tile);return value;});
+  },priority).then(value=>{interest.throwIfAborted();this.identity(reference,dataset,value.tile);return this.admit(value);});
  }
  diagnostics(){return{...this.metrics,residentBytes:this.bytes,entries:this.cache.size,scheduler:this.scheduler.diagnostics()};}
- close(){historyTrace.release(this.traceOwner);this.closed=true;this.abort.abort();this.cache.clear();this.bytes=0;this.persistence?.close();}
+ close(){if(sharedDemand)mapBudget.replace(this.traceOwner,0);historyTrace.release(this.traceOwner);this.closed=true;this.abort.abort();this.cache.clear();this.bytes=0;this.persistence?.close();}
 }

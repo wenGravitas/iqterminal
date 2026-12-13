@@ -14,7 +14,7 @@ export class LiquidationMapRouter {
  constructor(prepared:boolean,private emit:(batch:MapBatch)=>void,fetcher:typeof fetch=fetch){
   this.incumbent=prepared?new LiquidationHeatmapService(emit,new HeatmapTileClient(fetcher),Date.now,fetcher):new LiquidationMapService(emit);
   const scoped:typeof fetch=(input,init)=>fetcher(String(input).replace('/market-data/v2/liquidation-map/','/market-data/v2/liquidation-map/oi/'),init);
-  this.oi=new LiquidationHeatmapService(emit,new HeatmapTileClient(scoped),Date.now,scoped,'/market-data/v2/liquidation-map/profile');
+  this.oi=new LiquidationHeatmapService(emit,new HeatmapTileClient(scoped,'oi'),Date.now,scoped,'/market-data/v2/liquidation-map/profile');
  }
  subscribe(id:string,from:number,to:number,settings:MapSettings,viewport?:Omit<HeatmapViewport,'from'|'to'>,instrument?:string){
   const next=settings.model==='estimated-oi'?this.oi:this.incumbent,old=this.owners.get(id);

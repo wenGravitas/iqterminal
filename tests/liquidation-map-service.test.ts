@@ -33,7 +33,11 @@ test('rapid viewport updates keep one pending request and its original grid meta
  for(let n=0;n<50;n++)service.subscribe('one',at+n*100,at+60000+n*100,mapSettings({resolution:10000,lookback:60000,priceWidth:250}));
  expect(fetcher).toHaveBeenCalledTimes(1);
  service.dispose();resolve(new Response(JSON.stringify({version:1,semantics:'conditional-exposure',from:at,to:at+60000,resolution:10000,priceWidth:100,columns:[],sources:[],head:1,next:null,asOf:Date.now()})));
- expect((await task).priceWidth).toBe(100);expect((service as any).cache.size).toBe(0);
+ if(import.meta.env.VITE_SHARED_DEMAND==='1'){
+  expect(new URL(String(vi.mocked(fetch).mock.calls[0][0]),'http://local').searchParams.get('priceWidth')).toBe('100');
+  await expect(task).rejects.toMatchObject({name:'AbortError'});
+ }else expect((await task).priceWidth).toBe(100);
+ expect((service as any).cache.size).toBe(0);
 });
 
 test('dense real-shaped history switches to bounded as-of time LOD and reuses it on warm reopen',async()=>{

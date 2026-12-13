@@ -1,3 +1,6 @@
+import {sharedDemand} from '../history/budget';
+import {retryDelay} from '../history/demand-owner';
+const retryWait=(failures:number)=>sharedDemand?retryDelay(failures-1):Math.min(15000,500*2**Math.min(failures,5));
 import {historyTrace,newTraceContext,traceSync,traceProductId,traceRequestHeaders,withTraceContext} from '../history/trace';
 import {CANONICAL_HISTORY_ORIGIN} from '../aggregation/range-wire';
 import {executionPosition} from '../aggregation/execution-key';
@@ -196,7 +199,7 @@ export class ExecutionAggregationService {
    if(view.retry&&group.wireVersion===6||group.retry&&view===group.live)params.set('retry','1');const url='/market-data/v2/history/aggregation?'+params;
    const result=await this.scheduler.read(url,group.detail==='session-vwap'?'session-vwap':group.detail==='trade-size'?'trade-size':group.detail==='footprint'?'footprint':'candles',signal,async shared=>{this.metrics.requests++;const response=await this.request(url,{signal:shared,headers:traceRequestHeaders(context)});const serverId=response.headers.get('x-iq-request-id');if(readSpan&&serverId&&/^[a-zA-Z0-9_:.-]{1,120}$/.test(serverId))readSpan.context.requestId=serverId;return readBoundedHistoryJson(response,shared,EXECUTION_AGGREGATION_LIMITS.responseBytes,value=>{
     const started=performance.now();try{const expected={source:group.source,spec:group.spec,detail:group.detail,rowPrice:group.rowPrice,tradeSizeBoundaries:group.sizeBoundaries,tickSize:requestedTick,from,to,beforeFirstExecution:view.beforeFirstExecution,historyDomain:view.historyDomain};return group.wireVersion===6?decodeRangeAggregation(value,{...expected,originId:view.originId,after:isRangeAfter(after)?after:undefined}):group.wireVersion===5?decodeCertifiedResult(value,{...expected,after}):decodeExecutionAggregation(value,{...expected,after:after&&'ordinal' in after?after:undefined,beforeOrdinal:view.beforeOrdinal});}finally{const elapsed=performance.now()-started;this.metrics.validationMs+=elapsed;this.metrics.maxValidationMs=Math.max(this.metrics.maxValidationMs,elapsed);}
-   },readSpan);},view===group.live?0:1,context);
+   },readSpan);},view===group.live?-1:0,context,group.key);
    if(this.dead||controller.signal.aborted||this.groups.get(group.key)!==group||view.revision!==revision||view!==group.live&&![...group.views.values()].includes(view)){historyTrace.end(readSpan,'cancelled',undefined,'superseded');return;}
    if(readSpan){readSpan.counts.decodedBytes=result.bytes;}
    this.metrics.bytes+=result.bytes;
@@ -235,11 +238,11 @@ export class ExecutionAggregationService {
   }catch(error){
    historyTrace.end(readSpan,controller.signal.aborted?'cancelled':'failed',undefined,controller.signal.aborted?'aborted':'validation');
    if(controller.signal.aborted||this.dead){this.metrics.cancelled++;return;}
-   const hard=error instanceof HistoryResponseFailure&&!error.retryable,upstreamMessage=error instanceof HistoryResponseFailure?error.upstreamMessage:undefined;if(view===group.live){group.failures++;group.hard=hard;this.status(group,{state:this.hasData(group)?'stale':'failed',message:upstreamMessage??(hard?'Execution candle history is unavailable or invalid; use Retry after checking the source':'Execution candle connection interrupted; reconciling the source cursor'),lastUpdate:group.status.lastUpdate});}else{view.failures=(view.failures??0)+1;view.retryAt=this.now()+Math.min(15000,500*2**Math.min(view.failures,5));if(hard)view.done=true;this.historyStatus(group,view,'unavailable',0,!hard);}
+   const hard=error instanceof HistoryResponseFailure&&!error.retryable,upstreamMessage=error instanceof HistoryResponseFailure?error.upstreamMessage:undefined;if(view===group.live){group.failures++;group.hard=hard;this.status(group,{state:this.hasData(group)?'stale':'failed',message:upstreamMessage??(hard?'Execution candle history is unavailable or invalid; use Retry after checking the source':'Execution candle connection interrupted; reconciling the source cursor'),lastUpdate:group.status.lastUpdate});}else{view.failures=(view.failures??0)+1;view.retryAt=this.now()+retryWait(view.failures);if(hard)view.done=true;this.historyStatus(group,view,'unavailable',0,!hard);}
   }finally{
    historyTrace.end(readSpan);
    if(group.abort===controller)group.abort=undefined;if(group.active===view)group.active=undefined;group.busy=false;
-   this.schedule(group,group.failures?Math.min(15000,500*2**Math.min(group.failures,5)):500);
+   this.schedule(group,group.failures?retryWait(group.failures):500);
   }
  }
  private apply(group:Group,response:ExecutionAggregationResponse|CertifiedAggregationResponse,live:boolean,range?:ExecutionRangeContext){

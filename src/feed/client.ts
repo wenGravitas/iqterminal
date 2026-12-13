@@ -245,7 +245,7 @@ export class FeedClient {
     const source=connectionKey(s), instrument=instrumentOf(s);
     const meta:FeedStatusMeta={key:`candles:${token}`,kind:'candles',source,label:`${instrument.native} · ${aggregationLabel(seriesAggregation(s))} candles`,mode:this.feedMode('candles',source)};
     this.current.set(id,token);this.listeners.set(token,{key:keyOf(s),callback,status:meta});this.startObservedFeed(meta);this.send({type:'subscribe',id:token,series:s});
-    return ()=>{this.listeners.delete(token);if(this.current.get(id)===token)this.current.delete(id);this.removeObservedFeed(meta.key);this.send({type:'unsubscribe',id:token});};
+    return ()=>{if(this.current.get(id)!==token)return;this.listeners.delete(token);this.current.delete(id);this.removeObservedFeed(meta.key);this.send({type:'unsubscribe',id:token});};
   }
   subscribeDepth(id:string,bandPercent:number,callback:(e:Event)=>void) {
     if(!validDepthBand(bandPercent))throw new RangeError('Depth band must be from 0.01% through 0.25% in 0.01% steps');

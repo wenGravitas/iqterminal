@@ -1,3 +1,6 @@
+import {SegmentBatches,sharedDemand} from '../history/budget';
+import {retryDelay} from '../history/demand-owner';
+type PreparedMember={key:string;m:any;block:number};
 import {decodeHistory} from './history-wire';
 import {historyScheduler,type HistoryScheduler} from './history-scheduler';
 import {HistoryTileCache,tileKey,type TileCache} from './history-tile-cache';
@@ -5,12 +8,18 @@ export interface HistoryBounds {from:number;to:number;low:number;high:number;row
 export const preparedDepthFeed=(market:import('./protocol').Market='perpetual')=>market==='spot'?'binance:spot:BTCUSDT:spot-diff-depth':'binance:perpetual:BTCUSDT:usd-m-standard-diff-depth-rpi-excluded';
 /** The legacy v1 Perp response source remains stable; Spot has its own feed identity. */
 export const depthSource=(market:import('./protocol').Market='perpetual')=>market==='spot'?'binance:spot:BTCUSDT:spot-diff-depth':'usd-m-standard-diff-depth-rpi-excluded';
+const owners=new WeakMap<HistoryScheduler,SegmentBatches<PreparedMember>>();
 export class PreparedHistory {
+ private get segments(){
+  let owner=owners.get(this.scheduler);
+  if(!owner){owner=new SegmentBatches<PreparedMember>();owners.set(this.scheduler,owner);}
+  return owner;
+ }
  readonly metrics={cacheReadMs:0,cacheWriteMs:0,cacheHits:0,tileReads:0,manifestReads:0,retries:0,headerMs:0,transferMs:0,decodeMs:0,mergeMs:0,bytes:0};
  constructor(private request:typeof fetch=(...a)=>fetch(...a),private cache:TileCache=new HistoryTileCache(),private scheduler:HistoryScheduler=historyScheduler){}
  private async cached(keys:string[]){const begin=performance.now();try{return await this.cache.getMany(keys);}finally{this.metrics.cacheReadMs+=performance.now()-begin;}}
  private async saveTiles(entries:{key:string;value:any}[]){const begin=performance.now();try{return await this.cache.putMany(entries);}finally{this.metrics.cacheWriteMs+=performance.now()-begin;}}
- private async json(url:string,signal:AbortSignal){return this.scheduler.read(url,'heatmap',signal,async shared=>{for(let attempt=0;;attempt++){const requestStart=performance.now(),response=await this.request(url,{signal:AbortSignal.any([shared,AbortSignal.timeout(30000)]),headers:{Accept:'application/vnd.iqterminal.history, application/json'}});this.metrics.headerMs+=performance.now()-requestStart;const begin=performance.now(),binary=response.headers.get('content-type')?.includes('application/vnd.iqterminal.history'),payload=binary?await response.arrayBuffer():await response.text();this.metrics.transferMs+=performance.now()-begin;this.metrics.bytes+=typeof payload==='string'?payload.length:payload.byteLength;const decodeStart=performance.now(),data=binary?decodeHistory(payload as ArrayBuffer):JSON.parse(payload as string);this.metrics.decodeMs+=performance.now()-decodeStart;if(response.ok)return data;if(response.status===409)throw Error('Historical revision changed');if(response.status===503&&attempt<5){this.metrics.retries++;await delay(shared,Math.min(4000,500*2**attempt));continue;}throw Error(data.error??`History HTTP ${response.status}`);}});}
+ private async json(url:string,signal:AbortSignal){return this.scheduler.read(url,'heatmap',signal,async shared=>{for(let attempt=0;;attempt++){const requestStart=performance.now(),response=await this.request(url,{signal:AbortSignal.any([shared,AbortSignal.timeout(30000)]),headers:{Accept:'application/vnd.iqterminal.history, application/json'}});this.metrics.headerMs+=performance.now()-requestStart;const begin=performance.now(),binary=response.headers.get('content-type')?.includes('application/vnd.iqterminal.history'),payload=binary?await response.arrayBuffer():await response.text();this.metrics.transferMs+=performance.now()-begin;this.metrics.bytes+=typeof payload==='string'?payload.length:payload.byteLength;const decodeStart=performance.now(),data=binary?decodeHistory(payload as ArrayBuffer):JSON.parse(payload as string);this.metrics.decodeMs+=performance.now()-decodeStart;if(response.ok)return data;if(response.status===409)throw Error('Historical revision changed');if(response.status===503&&attempt<5){this.metrics.retries++;await delay(shared,sharedDemand?retryDelay(attempt):Math.min(4000,500*2**attempt));continue;}throw Error(data.error??`History HTTP ${response.status}`);}},sharedDemand&&url.includes("/history/current?")?-1:0);}
  private async manifest(bounds:HistoryBounds,signal:AbortSignal,includeTiles=false){const requests:Promise<any>[]=[];const span=Math.floor(14400000/bounds.timeMs)*bounds.timeMs;
  for(let from=bounds.from;from<bounds.to;from+=span){const p=historyParams({...bounds,from,to:Math.min(bounds.to,from+span)});if(includeTiles)p.set('include','tiles');requests.push(this.json('/market-data/v2/history/manifest?'+p,signal));}
  const parts=await Promise.all(requests);return {...parts[0],current:parts.find(p=>p.current)?.current,from:bounds.from,to:bounds.to,head:parts.reduce((a,p)=>p.head.cursor>a.cursor?p.head:a,parts[0].head),buckets:parts.flatMap(p=>p.buckets),tiles:parts.flatMap(p=>p.tiles??[])};
@@ -40,9 +49,20 @@ export class PreparedHistory {
   const market=bounds.market??'perpetual',expectedFeed=manifest.feed;
   const has=(x:typeof wanted[number])=>{const t=cached.get(x.key);if(!tileIdentityMatches(t,market,expectedFeed))return false;const from=Math.max(Math.floor(bounds.low/bounds.rowPrice),x.block*64),to=Math.min(Math.ceil(bounds.high/bounds.rowPrice),(x.block+1)*64);const required=mask(from-x.block*64,to-from);return (tileMask(t)&required)===required;};
   this.metrics.cacheHits+=wanted.filter(has).length;const inline=[];for(const t of manifest.tiles??[]){if(!tileIdentityMatches(t,market,expectedFeed))throw Error('Invalid prepared tile response');const key=tileKey(t,t.block),value=mergeTile(cached.get(key),t);cached.set(key,value);inline.push({key,value});}if(inline.length){this.metrics.tileReads+=inline.length;await this.saveTiles(inline);}const tiles=wanted.flatMap(x=>has(x)?[cached.get(x.key)]:[]);
-  const missing=wanted.filter(x=>!has(x));if(fetchMissing){if(tiles.length&&(missing.length||manifest.buckets.some((b:any)=>b.state==='forming')&&!manifest.current))progress?.(tiles);const batches=[];for(let i=0;i<missing.length;i+=64)batches.push(missing.slice(i,i+64));await Promise.all(batches.map(async batch=>{if(signal.aborted)return;const keys=batch.map(x=>`${x.m.from}:${x.m.revision}:${x.block}`).join(',');const p=historyParams({timeMs:manifest.resolution.baseTimeMs,rowPrice:bounds.rowPrice,keys},bounds.market);const data=await this.json('/market-data/v2/history/tiles?'+p,signal);if(data.version!==1||!tileEnvelopeMatches(data,market,expectedFeed)||!Array.isArray(data.tiles)||data.tiles.length!==batch.length||data.tiles.some((t:any,i:number)=>!tileIdentityMatches(t,market,expectedFeed)||t.from!==batch[i]!.m.from||t.revision!==batch[i]!.m.revision||t.block!==batch[i]!.block||!Array.isArray(t.cells)||t.cells.length>64))throw Error('Invalid prepared tile response');this.metrics.tileReads+=data.tiles.length;
+  const missing=wanted.filter(x=>!has(x));if(fetchMissing){if(tiles.length&&(missing.length||manifest.buckets.some((b:any)=>b.state==='forming')&&!manifest.current))progress?.(tiles);
+   const wantedKeys=new Set(missing.map(x=>x.key));
+   const segment=(x:PreparedMember)=>JSON.stringify([market,expectedFeed,manifest.resolution.baseTimeMs,bounds.rowPrice,x.key]);
+   const reservations=sharedDemand?this.segments:new SegmentBatches<PreparedMember>();
+   const batches=reservations.reserve(missing,segment,64);
+   await Promise.all(batches.map(async batch=>{
+    try{
+     if(signal.aborted)return;
+     const keys=batch.map(x=>`${x.m.from}:${x.m.revision}:${x.block}`).join(',');const p=historyParams({timeMs:manifest.resolution.baseTimeMs,rowPrice:bounds.rowPrice,keys},bounds.market);const data=await this.json('/market-data/v2/history/tiles?'+p,signal);if(data.version!==1||!tileEnvelopeMatches(data,market,expectedFeed)||!Array.isArray(data.tiles)||data.tiles.length!==batch.length||data.tiles.some((t:any,i:number)=>!tileIdentityMatches(t,market,expectedFeed)||t.from!==batch[i]!.m.from||t.revision!==batch[i]!.m.revision||t.block!==batch[i]!.block||!Array.isArray(t.cells)||t.cells.length>64))throw Error('Invalid prepared tile response');this.metrics.tileReads+=data.tiles.length;
    // Completed immutable revisions remain useful if the originating panel pans.
-   await this.saveTiles(data.tiles.map((value:any,i:number)=>({key:batch[i]!.key,value})));tiles.push(...data.tiles);if(!signal.aborted)progress?.([...tiles]);}));}
+   await this.saveTiles(data.tiles.map((value:any,i:number)=>({key:batch[i]!.key,value})));tiles.push(...data.tiles.filter((_:unknown,i:number)=>wantedKeys.has(batch[i].key)));
+     if(!signal.aborted)progress?.([...tiles]);
+    }finally{reservations.release(batch,segment);}
+   }));}
   return {tiles,pending:manifest.buckets.some((b:any)=>b.state==='building')||fetchMissing&&tiles.length<wanted.length};
  }
  dispose(){this.cache.dispose?.();}

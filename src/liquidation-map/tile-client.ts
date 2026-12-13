@@ -1,3 +1,4 @@
+import {sharedDemand} from '../history/budget';
 import {traceAsync} from '../history/trace';
 import{heatmapValues}from'./tile-resident';
 import{heatmapHttpError}from'./tile-batch';
@@ -21,9 +22,9 @@ export function heatmapManifestRange(view:HeatmapViewport,selection:HeatmapSelec
 /** Prepared manifest windows and content-addressed bodies are independent of
  * visual filters. Navigation inside the same tile grid performs no new work. */
 export class HeatmapTileClient {
- private scheduler=new HistoryScheduler(3);readonly cache:HeatmapTileCache;
+ private scheduler:HistoryScheduler;readonly cache:HeatmapTileCache;
  private manifests=new Map<string,HeatmapManifestView>();private closed=false;private abort=new AbortController();
- constructor(private fetcher:typeof fetch=fetch){this.cache=new HeatmapTileCache(this.scheduler,fetcher);}
+ constructor(private fetcher:typeof fetch=fetch,model="incumbent"){this.scheduler=new HistoryScheduler(3,undefined,sharedDemand,model+":");this.cache=new HeatmapTileCache(this.scheduler,fetcher);}
  private async manifest(range:ReturnType<typeof heatmapManifestRange>,signal:AbortSignal,refresh=false){return traceAsync('discovery',async ()=>{
   const query=new URLSearchParams(Object.entries(range).map(([key,value])=>[key,String(value)])),key=query.toString(),cached=this.manifests.get(key);
   if(cached&&!refresh){this.manifests.delete(key);this.manifests.set(key,cached);return cached;}
@@ -54,9 +55,9 @@ export class HeatmapTileClient {
     for(const spans of intervals.values()){spans.sort((a,b)=>a.from-b.from);for(let i=1;i<spans.length;i++)if(spans[i].from<spans[i-1].to)throw Error('Prepared heatmap stock intervals overlap');}
 
     if(cached&&cached.dataset===m.dataset&&m.generation<cached.generation)throw Error('Prepared heatmap generation regressed');
-    combined.throwIfAborted();this.manifests.set(key,m);while(this.manifests.size>8)this.manifests.delete(this.manifests.keys().next().value!);return m;
+    combined.throwIfAborted();return m;
    }finally{clearTimeout(timer);}
-  },-1);
+  },sharedDemand?0:-1).then(m=>{signal.throwIfAborted();this.manifests.set(key,m);while(this.manifests.size>8)this.manifests.delete(this.manifests.keys().next().value!);return m;});
 
  });}
  async read(view:HeatmapViewport,preferred:HeatmapSelection,signal:AbortSignal,progress?:(view:HeatmapViewData)=>void,refresh=false):Promise<HeatmapViewData>{return traceAsync('request',async ()=>{
