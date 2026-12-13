@@ -1,0 +1,382 @@
+{
+  "status": "deployed-private-acceptance-stopped",
+  "web": {
+    "releaseId": "fe591944565740a686e9f5335ddddcfa751653d6-e37bc1a88d5cdc1e1967486c48b979b40d099d38-diag",
+    "frontendImage": "iqterminal-staging-web:fe591944565740a686e9f5335ddddcfa751653d6-e37bc1a88d5cdc1e1967486c48b979b40d099d38-diag",
+    "frontendImageId": "sha256:83dc9ea274bbaf2b4ed02a45663530fd116c5e09b3ceb9c29241d7aae92dae36",
+    "backendRuntimeBase": "iqterminal-g03-gateway:e37bc1a88d5cdc1e1967486c48b979b40d099d38-4165973b5289d962ed1e011c16b9d20637e802e5c175d5094dde477da66bb68f",
+    "backendRuntimeBaseImageId": "sha256:f06a70760afc1e80586ad64c71a549585b423cda62f12ee9561a308b58bf48ee",
+    "backendMainSource": "e37bc1a88d5cdc1e1967486c48b979b40d099d38",
+    "container": "iqterminal-web-fe5919445657-4185",
+    "loopbackPort": 4185,
+    "httpsPort": 8443,
+    "url": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+    "health": "passed",
+    "deployedAt": "2026-12-13T16:54:52+01:00"
+  },
+  "previousWeb": "8114db8f981329c13c99ad40a77d65cb4f0e43ca-149069dbfff3b92226f31842cfba8a4a7cd9be18-diag",
+  "roles": [
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "7d595fd4712491d40def30138d4469c15f272b4aaf422e7939e390cd6ddc1e17",
+      "image": "iqterminal-g03-materializers:e37bc1a88d5cdc1e1967486c48b979b40d099d38-a4d9bf84ab56f99579a05b156f09eec2aed775c0371848fd676e10bdfd1b23f9",
+      "imageId": "sha256:dd27b7ea2527124a1582d2a6ce65d5e42fd89d7a9f5b22d6df30452a4f90dec3",
+      "bundleSha256": "a4d9bf84ab56f99579a05b156f09eec2aed775c0371848fd676e10bdfd1b23f9",
+      "baseImageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+      "sourceRevision": "e37bc1a88d5cdc1e1967486c48b979b40d099d38",
+      "previousContainer": "iqterminal-footprint-materializer-g03-rollback-67b1d2cb6caa",
+      "previousContainerId": "67b1d2cb6caac69bae36f7c4f7c39bc749da2abe6b18d71d32a3372235d6c3fa",
+      "previousImageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+      "port": 18788,
+      "health": "healthy",
+      "traceRun": "g03-private-20261213",
+      "deployedAt": "2026-12-13T15:53:58.331150+00:00",
+      "profileContainerId": "eaed897d88ef4b282bf9a93d23ac59a90e243004758d0a7f2560bf90a0998a2b",
+      "startedAt": "2026-12-13T15:56:10.477621206Z",
+      "flags": {
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "e37bc1a88d5cdc1e1967486c48b979b40d099d38",
+        "IQ_HISTORY_TRACE_ENABLED": "0"
+      }
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "1575fbbae9c6678c659ba30715d101e821634e66551b133a0f1bcfdded854d47",
+      "image": "iqterminal-g03-materializers:e37bc1a88d5cdc1e1967486c48b979b40d099d38-a4d9bf84ab56f99579a05b156f09eec2aed775c0371848fd676e10bdfd1b23f9",
+      "imageId": "sha256:dd27b7ea2527124a1582d2a6ce65d5e42fd89d7a9f5b22d6df30452a4f90dec3",
+      "bundleSha256": "a4d9bf84ab56f99579a05b156f09eec2aed775c0371848fd676e10bdfd1b23f9",
+      "baseImageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+      "sourceRevision": "e37bc1a88d5cdc1e1967486c48b979b40d099d38",
+      "previousContainer": "iqterminal-spot-footprint-materializer-g03-rollback-4334cadeac00",
+      "previousContainerId": "4334cadeac0067b7f53fb8e1b48470970c57f9e3c698fc99e8418209c068b14c",
+      "previousImageId": "sha256:01c2563ea79c40097575d02d3d0f8576bec2d21b51b28fe74c152e5c19f1283b",
+      "port": 18789,
+      "health": "healthy",
+      "traceRun": "g03-private-20261213",
+      "deployedAt": "2026-12-13T15:54:15.309037+00:00",
+      "profileContainerId": "0ce7dbfa5cbe824da7147ba2c07fccbb8ea500e56c2c99258fe345d02c9ba5e7",
+      "startedAt": "2026-12-13T15:56:27.636033067Z",
+      "flags": {
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "e37bc1a88d5cdc1e1967486c48b979b40d099d38",
+        "IQ_HISTORY_TRACE_ENABLED": "0"
+      }
+    },
+    {
+      "container": "iqterminal-history-api",
+      "containerId": "5610dca2c8767537a66fd7841efd5001fbb3cb7164a5ae03fb1efad74ff32fda",
+      "image": "iqterminal-g03-gateway:e37bc1a88d5cdc1e1967486c48b979b40d099d38-4165973b5289d962ed1e011c16b9d20637e802e5c175d5094dde477da66bb68f",
+      "imageId": "sha256:f06a70760afc1e80586ad64c71a549585b423cda62f12ee9561a308b58bf48ee",
+      "bundleSha256": "4165973b5289d962ed1e011c16b9d20637e802e5c175d5094dde477da66bb68f",
+      "baseImageId": "sha256:bde7f28269820def85f221f9de2f764cc577c5ccf856791c4a7497ececaa9a6c",
+      "sourceRevision": "e37bc1a88d5cdc1e1967486c48b979b40d099d38",
+      "previousContainer": "iqterminal-history-api-g03-rollback-447a9590c2d5",
+      "previousContainerId": "447a9590c2d598f0c0f965fd6acdd43ddba7591a29992598da45f986825d46c9",
+      "previousImageId": "sha256:bde7f28269820def85f221f9de2f764cc577c5ccf856791c4a7497ececaa9a6c",
+      "port": 18780,
+      "health": "healthy",
+      "traceRun": "g03-private-20261213",
+      "deployedAt": "2026-12-13T15:54:32.556805+00:00",
+      "profileContainerId": "db90da20d57d6c9649f2106557b03efaea3d17743b84a0b694a73eb6d50944e1",
+      "startedAt": "2026-12-13T15:56:44.852368526Z",
+      "flags": {
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "e37bc1a88d5cdc1e1967486c48b979b40d099d38",
+        "IQ_HISTORY_TRACE_ENABLED": "0"
+      }
+    }
+  ],
+  "webFlags": {
+    "VITE_SHARED_DEMAND": "1",
+    "VITE_LIQUIDATION_HEATMAP_TILES": "0",
+    "VITE_DIAGNOSTICS": "1"
+  },
+  "protectedCollectorsAndSqlUnchanged": true,
+  "oneClient": {
+    "query": {
+      "market": "perpetual",
+      "wireVersion": "6",
+      "rowPrice": "0.1",
+      "detail": "candles",
+      "spec": "{\"version\":1,\"kind\":\"trend-reversal\",\"continuation\":\"15\",\"reversal\":\"11\",\"distanceUnit\":\"ticks\"}",
+      "from": 1797160659742,
+      "to": 1797160696091,
+      "beforeFirstExecution": "binance:perpetual:BTCUSDT:agg:3623687446",
+      "originId": "af889ca0a99c73108e8e01284cafb28a38f2e4874b2d34092424781b68f2417f",
+      "historyDomain": "[\"execution-aggregation:4\",\"54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730\",\"binance:perpetual:BTCUSDT\",\"agg:1:trev:ticks:15:11\",\"0.1\",1796556595310]"
+    },
+    "segment": {
+      "hash": "aa5aff75f465f8f2b5d3e5063144d59f8111a7179a72a53ae9bb2e8caca3bdfe",
+      "bytes": 73299,
+      "first": 0,
+      "last": 31,
+      "from": 1797160659742,
+      "to": 1797160696091,
+      "count": 32
+    },
+    "rows": [
+      {
+        "status": 200,
+        "ms": 1922.6,
+        "count": 32,
+        "state": "ready",
+        "hash": "8158bb378def8eddb6c52f72b21b53a53d03333ae9649380f8ac3fa55b39a586",
+        "bytes": 27500,
+        "revision": 43
+      }
+    ],
+    "before": {
+      "utc": "2026-12-13T15:55:14.356575+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 101236084736,
+          "available": true,
+          "paused": false,
+          "lag": 736,
+          "queue": 3,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 101230067712,
+          "available": true,
+          "paused": false,
+          "lag": 1438,
+          "queue": 1,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 102813696,
+          "jobs": 1,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 93130752,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    },
+    "after": {
+      "utc": "2026-12-13T15:55:16.305929+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 101236084736,
+          "available": true,
+          "paused": false,
+          "lag": 779,
+          "queue": 30,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 101230067712,
+          "available": true,
+          "paused": false,
+          "lag": 772,
+          "queue": 1,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 123580416,
+          "jobs": 1,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 93130752,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    },
+    "initial": {
+      "submitted": 0,
+      "coalesced": 0,
+      "cancelled": 0,
+      "rejected": 0,
+      "completed": 0,
+      "failed": 0,
+      "peakActive": 0,
+      "queueMs": 0,
+      "runMs": 0,
+      "active": 0,
+      "queued": 0,
+      "activeByClass": {
+        "live": 0,
+        "visible": 0,
+        "prefetch": 0,
+        "build": 0
+      },
+      "queuedByClass": {
+        "live": 0,
+        "visible": 0,
+        "prefetch": 0,
+        "build": 0
+      },
+      "oldestWaitMs": 0,
+      "products": 0,
+      "encodedBytes": 0,
+      "decodedBytes": 0,
+      "policy": {
+        "anonymous": {
+          "builds": 0,
+          "visible": 1,
+          "bootstrapMs": 3600000
+        },
+        "owner": {
+          "builds": 1,
+          "visible": 2,
+          "bootstrapMs": 604800000
+        }
+      }
+    },
+    "final": {
+      "submitted": 1,
+      "coalesced": 0,
+      "cancelled": 0,
+      "rejected": 0,
+      "completed": 1,
+      "failed": 0,
+      "peakActive": 1,
+      "queueMs": 0.30083900000317954,
+      "runMs": 1915.9666209999996,
+      "active": 0,
+      "queued": 0,
+      "activeByClass": {
+        "live": 0,
+        "visible": 0,
+        "prefetch": 0,
+        "build": 0
+      },
+      "queuedByClass": {
+        "live": 0,
+        "visible": 0,
+        "prefetch": 0,
+        "build": 0
+      },
+      "oldestWaitMs": 0,
+      "products": 0,
+      "encodedBytes": 0,
+      "decodedBytes": 0,
+      "policy": {
+        "anonymous": {
+          "builds": 0,
+          "visible": 1,
+          "bootstrapMs": 3600000
+        },
+        "owner": {
+          "builds": 1,
+          "visible": 2,
+          "bootstrapMs": 604800000
+        }
+      }
+    },
+    "products": [
+      "80097d6b6058d93de89e859f307ba387bddf45fa4f3b763ed3f3a22488be9b1b"
+    ]
+  },
+  "preDisableHealth": {
+    "candidateHistoryBars": 0,
+    "candidateHistoryBytes": 0,
+    "rangeJobs": 1,
+    "rangeOrigins": 2,
+    "rangeRetainedBytes": 10792127,
+    "rangeFailures": 0,
+    "historyFailures": 0,
+    "refreshCandidates": 0,
+    "residentBridges": 1,
+    "enabled": true,
+    "jobs": 1,
+    "pending": 1,
+    "failed": 1,
+    "cacheBytes": 1263475,
+    "pages": 0,
+    "records": 0,
+    "cacheHits": 1,
+    "evictions": 0,
+    "failures": 1,
+    "kernelMs": 0,
+    "maxKernelMs": 0
+  },
+  "preDisableSource": {
+    "coverageStart": 1791788760000,
+    "retentionStart": 1796572555407,
+    "last": {
+      "id": 3623984678,
+      "timeMs": 1797177368177
+    },
+    "gaps": [],
+    "observedAtMonotonicMs": 147225.246831
+  },
+  "checkpointReadFrom": 1796559576464,
+  "segmentStillPresent": true,
+  "tenClients": "withheld after producer failure",
+  "finalHealthAfterTraceShutdown": {
+    "utc": "2026-12-13T15:57:04.911482+00:00",
+    "collectors": [
+      {
+        "market": "perpetual",
+        "live": true,
+        "free": 101148303360,
+        "available": true,
+        "paused": false,
+        "lag": 1079,
+        "queue": 2,
+        "overflows": 83
+      },
+      {
+        "market": "spot",
+        "live": true,
+        "free": 101151842304,
+        "available": true,
+        "paused": false,
+        "lag": 1405,
+        "queue": 3,
+        "overflows": 1
+      }
+    ],
+    "materializers": [
+      {
+        "port": 18788,
+        "paused": false,
+        "error": false,
+        "rss": 101859328,
+        "jobs": 1,
+        "failures": 0
+      },
+      {
+        "port": 18789,
+        "paused": false,
+        "error": false,
+        "rss": 88367104,
+        "jobs": 0,
+        "failures": 0
+      }
+    ]
+  }
+}
