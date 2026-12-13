@@ -1,17 +1,44 @@
 # G03 shared demand and admission
 
-**Open, 13 December 2026.** [Goal](../goals/03-shared-demand-and-admission.md) · [G02 evidence](02-trace-and-budget-ledger.md). Local feature builds and deterministic checks passed. The user authorized promotion, private staging deployment and bounded profiling. G03 is deployed. Acceptance stopped after one client because a background producer failed. See the [deployed manifest](g03-deployed-release-manifest.json).
+**Accepted for bounded private staging, 13 December 2026.** [Goal](../goals/03-shared-demand-and-admission.md) · [G02 evidence](02-trace-and-budget-ledger.md) · [Accepted release, queries, samples and counters](g03-accepted-release-manifest.json) · [Original stopped run](g03-deployed-release-manifest.json).
 
-## Private staging deployment and first acceptance run
+## Accepted release and corrections
+
+The private HTTPS staging release on 8443 uses loopback 4181 and the verified main builds of IQTerminal `58cf20130326bdbfeda4904363cc0ffc3783b2da` and IQTerminal Server `4d49c82df84cf81e88ca26afe9c5dcb5c865878d`. Both code revisions were pushed to dev and main. The intermediate comparison used the same frontend and server `372c14f25a83df4116d1a740fefdf68550dc63d5` on 4180. Deployment and profiling were authorized for private staging only. Pi acceptance was waived.
+
+- Server `src/aggregation-jobs.ts` separates retention timestamps from process-local live demand and explicit prefix misses. A retained read cannot renew the canonical producer, restart an expired replay or clear a producer error. Reopened producers require renewed demand in shared mode. The original source interval remains unavailable. No continuity check was relaxed and no history was reset.
+- Server `src/aggregation-certified-owner.ts` reuses the active task verified during open. The final change also retains one verified archived checkpoint per materializer, limited to 2 MiB serialized, keyed by job, incarnation, revision, origin and checkpoint hash. Each hit checks the stored packet again and gives projection a private copy. Segments retain their financial validation. Tests in `tests/aggregation-{jobs,range-jobs,certified-owner}.test.ts` cover renewal, restart, scope and corruption.
+- Frontend `scripts/build-staging-release.mjs` records the flag. In `scripts/staging-static-server.mjs` matching v6 historical GETs join before the two-socket pool using the URL and forwarded headers except request and view IDs. Limits are 16 groups, 64 leases and 8 MiB per body. Only the last disconnect cancels upstream. Completed pages are discarded.
+- Node 22.23.4 typecheck and build passed in both repositories. The focused frontend run passed 269 with one opt-in skip, plus 13 static server checks via `node --test scripts/staging-static-server.test.mjs`. Browser code was unchanged since the 24 checks below. The full focused server selection below passed 256 with both IQ_SHARED_DEMAND and IQ_PRIVATE_DEMAND_OWNER set to 1, and 255 with one flag-specific skip at defaults. Both shared owner files still match.
+
+## Repeated staging measurements
+
+Each release started with a fresh process, one eligible existing page, then an idle check, ten simultaneous independent HTTP clients for that page, and two mixed bursts of ten. Timings cover loopback web proxy through body receipt. Both comparisons used perpetual BTCUSDT revision 50 with two certified origins. The earlier failed run at revision 43 is excluded from timing comparisons.
+
+| Observation | Before archived checkpoint reuse | Accepted |
+|---|---:|---:|
+| Cold page, one sample | 3,926.3 ms | 3,102.2 ms |
+| Ten simultaneous reads, median | 343.85 ms | 81.5 ms |
+| Ten reads, range | 342.1–345.3 ms | 80.3–84.5 ms |
+| Mixed historical completions | 376.0–936.6 ms | 28.0–152.9 ms |
+| Concurrent current health probes | 4.4 / 3.6 ms | 4.1 / 3.6 ms |
+
+Each ten-client burst had one leader, nine joins and one upstream operation. In each mixed burst nine clients requested two adjacent windows. One disconnected after 12 ms, alternating the cancelled window. Four survivors per window completed. A tenth client checked current collector health after 15 ms. The web tier absorbed the joins and disconnects, so materializer coalescing and cancellation counters remained zero. Both windows progressed. Cross-product and principal rotation are covered by deterministic tests. Only one eligible staging product was exercised. The spot role was health checked.
+
+The production v6 decoder accepted all 27 completed pages per release. The 32-candle hash matched the original stopped run. The adjacent page had 13 candles including the identical edge candle closing at the requested start. Both page hashes matched across releases. The initial comparison was corrected to allow metadata moving from committed file to resident and to include that exact boundary candle. After 16 seconds idle, product inventories matched, including catalogue references. All six upstream submissions completed without failures, retries or rejections. Peak active was two. Queues and byte reservations drained after each burst. The final checkpoint recorded six hits at 1,270,885 encoded bytes. One previously pending job remained dormant with no new replay pages, failures or product evictions.
+
+The largest financial validation span was 2,916 ms. The bounded trace ring evicted 363 records, so the manifest includes aggregate histograms. Cold verification remains the largest measured delay. These small samples establish bounded sharing and cancellation. They do not measure browser paint, sustained multi-product load, a long-run memory plateau or general sub-100 ms performance. No higher tier was run.
+
+Collectors and SQL admission retained their container identities, images and start times. No SQL capacity changes, product deletions or source repairs occurred. Profiling was disabled after drain on all three updated backend roles. The previous backend containers were profiling builds. On rollback restore the matching images with tracing disabled. For full feature rollback select the incumbent flags and matching frontend after drain.
+
+## Original stopped run (superseded)
 
 On 13 December 2026 both dev and main were fast-forwarded and verified on origin at frontend `fe591944565740a686e9f5335ddddcfa751653d6` (includes the initial report) and server `e37bc1a88d5cdc1e1967486c48b979b40d099d38`. The release used the clean main build, immutable bundle checks and existing staging deployment script. Offline syntax and hash checks caught an unreadable bundle permission before activation. Both image builds were corrected to install their Node entry point mode 0644 and checked under their runtime user.
 
-- Private tailnet HTTPS 8443 now serves the G03 release on loopback 4185. The previous web release is retained on 4181. The gateway and both materializers use the new bundles with shared demand enabled. The isolated materializers use private owner policy. Existing storage mounts and resource limits were retained. No SQL proxy or collector restart occurred. Their image IDs, container IDs and start times match preflight. Existing map selection remains unchanged.
+- Private tailnet HTTPS 8443 served the G03 release on loopback 4185. The preceding web release was retained on 4181. The gateway and both materializers use the new bundles with shared demand enabled. The isolated materializers use private owner policy. Existing storage mounts and resource limits were retained. No SQL proxy or collector restart occurred. Their image IDs, container IDs and start times match preflight. Existing map selection remains unchanged.
 - The one-client run used the web proxy and a v6 candles-only historical page from an existing perpetual 15/11-tick certified origin. The test selected its first committed segment and the next segment's first execution as the exclusive boundary. The source covered that segment, there were no reported gaps, and all inventoried object sizes matched. The response returned HTTP 200, revision 43, 32 ready candles and 27,500 bytes in 1,922.6 ms. The frontend range decoder accepted the response. One operation was submitted and completed. Active, queued and reserved bytes returned to zero. This single observation cannot establish sharing or a latency distribution.
 - The next guard sample found a failed canonical producer. Its persisted unread position was 1796559576464 ms and the observed source retention floor was 1796572525413 ms. This violates the existing continuity check in AggregationJobs.tick. The source no longer covers that earlier unread interval. The certified page remained available. The retained product advanced from one certified origin to two through ordinary background refresh. The selected segment remained referenced, with zero evictions, zero range failures and zero history failures. No new preset, manual repair, data purge, replay reset or validation override was attempted.
 - **Stopped before ten clients.** Both collectors remained live. The guard used 5 s collector lag, queue above 1,000, 50 GiB free disk, 320 MiB materializer RSS, or a pause, error or failed job as stop conditions. After idle drain, trace collection was disabled on all three roles using the same G03 images. The final clean process counters reflect restart and do not establish recovery of the expired prefix. The pre-restart failure is preserved in the manifest. HTTPS release and health probes passed. Rollback containers and the prior web slot remain available.
-
-Before resuming, establish an eligible retained replay cursor or isolate historical-only reads from expired canonical work while preserving source validation. Repeat one client under the guards before ten. Staging cancellation, cross-client sharing, sustained fairness, byte plateaus and end-to-end live latency remain unaccepted.
 
 ## Source and release candidates
 
@@ -22,7 +49,7 @@ Both dev and main were fast-forwarded and verified on origin before creating fea
 | IQTerminal | afe85c693f32e15b3fe8112bf72cae2ea5e9c36e | 264dc5f29a753a5f3fc9098000eec587ae33d5c2 |
 | IQTerminal Server | d94284873b2ea8e4c142b91b8258fe43e1db6288 | e37bc1a88d5cdc1e1967486c48b979b40d099d38 |
 
-Use Node 22.23.4. The two copies of `src/history/demand-owner.ts` matched byte for byte with SHA-256 `5e0e010892ab1e85a2ceffc569285dbe75450dd46fff377dfe0094afdcd6d91f`. Compare again before release. The table describes the pre-promotion source pair. The deployed manifest above pins the running images and flags.
+Use Node 22.23.4. The two copies of `src/history/demand-owner.ts` matched byte for byte with SHA-256 `5e0e010892ab1e85a2ceffc569285dbe75450dd46fff377dfe0094afdcd6d91f`. Rechecked on the accepted pair. The table describes the pre-promotion source pair. The accepted manifest pins the running images and flags.
 
 ## Implementation and changed files
 
@@ -60,5 +87,5 @@ The browser harness used two panel identities with the actual tile client and a 
 
 1. Private staging approval was granted. Verify deployed pins, collector health, source coverage, disk and memory headroom before changing services. Capture the incumbent manifest and G02 counters. Enable VITE_SHARED_DEMAND=1 in the candidate build and IQ_SHARED_DEMAND=1 in participating backend services. Select IQ_PRIVATE_DEMAND_OWNER=1 only on isolated private materializers. IQ_MAINTAINED_PRODUCTS is a comma-separated allowlist of reviewed product hashes.
 2. Start with one client. Verify financial rows, cuts, coverage and current delivery against incumbent evidence. Check rapid market, timeframe, model and workspace switches and hidden producers against real data. Only then run ten clients. Stop on collector lag, resource guard breach, stale publication, incorrect output or retry amplification. Record queue age by class, cancellations, rejections, actual byte plateaus, shared reads and decodes per revision, cold and resident latency distributions and disjoint product progress. No higher tier.
-3. Prove behavior across both market processes and the gateway. Sharing is process-local. Independent materializers do not share an owner counter. The serial financial producer still owns each mutation. End-to-end live latency under a slow remote read and sustained fairness remain unmeasured. Staging performance acceptance remains outstanding.
+3. Prove behavior across both market processes and the gateway. Sharing is process-local. Independent materializers do not share an owner counter. The serial financial producer still owns each mutation. End-to-end live latency under a slow remote read and sustained fairness remain unmeasured. For the bounded G03 scope see the measurements above.
 4. Roll back by restoring the prior frontend build and backend flags after draining compatible leases. Preserve committed products, source epochs and historical data. No cleanup or source reset is required.
