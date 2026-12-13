@@ -1,7 +1,7 @@
 {
   "version": 1,
   "status": "plan-not-an-accepted-runtime-manifest",
-  "authorization": "pending",
+  "authorization": "Private deployment and bounded profiling approved. Foreground Pi acceptance optional for G02 as of 2026-12-13.",
   "sourceManifest": "g02-release-manifest.json",
   "runtimePinsRequiredBeforeEachCase": ["frontend revision", "backend revision", "web/backend image digests", "aggregation/trace contract hashes", "source epoch/cut and aggregate-trade granularity", "product/spec/tick/row geometry", "requested and admitted ranges", "private route", "actual CPU/GPU/browser/display", "cache class and isolated browser profile/storage-state hash", "exact read-only object/client presence receipt"],
   "cases": [
@@ -12,7 +12,7 @@
   "limitsPerCase": {"durationMs": 60000, "maxHistoryRequests": 64, "ringRecords": 512, "browserEventEntriesPerKind": 256, "screenshotPollMs": 100},
   "requestedAdmittedRanges": "The incumbent TRev initial live read spans 15 minutes and requests a near-future live tail. Preflight pins the retained admitted prefix/cut; the runner retains every actual request range and worker spans retain admitted coverage/cursor. Never claim the future tail as historical completion.",
   "coldProducerLimit": "One incumbent job only, no concurrency/checkpoint/page/query changes. Stop on source expiry, capacity, financial validation/publication failure or inability to prove disposable ownership.",
-  "foregroundPi": {"required": true, "device": "Raspberry Pi 5 8 GB", "cdpEndpoint": null, "display": null, "evidence": ["actual platform/browser/display pins", "visible foreground tab", "bounded long tasks", "input event timing", "CDP/compositor trace and retained screenshot hashes", "first observed valid IDs and honest coverage"], "fpsClaim": false},
+  "foregroundPi": {"required": false, "device": "Raspberry Pi 5 8 GB", "cdpEndpoint": null, "display": null, "evidence": ["actual platform/browser/display pins", "visible foreground tab", "bounded long tasks", "input event timing", "CDP/compositor trace and retained screenshot hashes", "first observed valid IDs and honest coverage"], "fpsClaim": false},
   "operationsExcluded": ["collectors restarted or reconfigured", "SQL proxy restarted", "manual cache eviction", "archive mutation", "retention extension", "source epoch change", "public route exposure", "load/soak benchmark", "G03 implementation"],
   "rollback": "Disable diagnostic flags and restore the retained G01 web route/gateway/materializer containers and images; preserve state mounts and every existing data product. No rollback has been executed."
 }
