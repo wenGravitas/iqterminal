@@ -122,6 +122,76 @@ export function createStagingStaticServer({ staticRoot, releaseFile, routes, ups
     return route;
   });
 
+  // Join identical certified history pages before the two-socket agent queues
+  // them. No response survives completion or crosses a credential boundary.
+  const pages = new Map();
+  let leases = 0;
+  function sharedPage(request, response, route, proxyPath, incoming, agent) {
+    request.resume();
+    const headers = Object.entries(incoming)
+      .filter(([name]) => !['x-iq-request-id', 'x-iq-view-id'].includes(name))
+      .sort(([a],[b]) => a.localeCompare(b));
+    const key = createHash('sha256').update(JSON.stringify([proxyPath.href, headers])).digest('hex');
+    let page = pages.get(key);
+    if (leases >= 64 || (!page && pages.size >= 16)) {
+      response.setHeader('Retry-After', '1');
+      return sendJson(response, 429, {error:'History capacity',code:'history_capacity',retryAfterMs:1000});
+    }
+    const joined = !!page;
+    if (!page) {
+      page = {clients:new Set(), started:performance.now()};
+      pages.set(key,page);
+    }
+    page.clients.add(response);
+    leases++;
+    const forget = () => { if (pages.get(key) === page) pages.delete(key); };
+    response.once('close', () => {
+      leases--;
+      page.clients.delete(response);
+      if (!page.clients.size) {
+        forget();
+        if (!page.done) page.upstream.destroy();
+      }
+    });
+    response.setHeader('X-IQ-Shared-Page',joined?'joined':'leader');
+    if (incoming['x-iq-view-id']) response.setHeader('X-IQ-View-Id',incoming['x-iq-view-id']);
+    if (joined) return;
+
+    const finish = (status, headers, body) => {
+      if (page.done) return;
+      page.done = true;
+      clearTimeout(timer);
+      forget();
+      delete headers['x-iq-view-id'];
+      headers['cache-control'] = 'no-store';
+      headers['server-timing'] = [headers['server-timing'], 'upstream;dur='+(performance.now()-page.started).toFixed(1)].filter(Boolean).join(', ');
+      for (const client of page.clients) {
+        if (client.destroyed) continue;
+        client.writeHead(status,headers);
+        client.end(body);
+      }
+      logProxy({route:route.path,upstream:route.upstream,method:'GET',status,consumers:page.clients.size,
+        elapsedMs:Math.round(performance.now()-page.started),responseBytes:body.length,complete:true});
+    };
+    const fail = status => finish(status,{'content-type':'application/json'},Buffer.from('{"error":"Market-data upstream unavailable","retryable":true}'));
+    const timer = setTimeout(() => { fail(504);page.upstream.destroy(); },route.timeoutMs);
+    page.upstream = http.request(proxyPath,{method:'GET',headers:incoming,agent}, upstream => {
+      const chunks = [];
+      let bytes = 0;
+      upstream.on('data',chunk=>{
+        bytes+=chunk.length;
+        if (bytes>8*1024**2) { fail(502);upstream.destroy();return; }
+        chunks.push(chunk);
+      });
+      upstream.once('error',()=>fail(502));
+      upstream.once('aborted',()=>fail(502));
+      upstream.once('end',()=>finish(upstream.statusCode??502,safeHeaders(upstream.headers),Buffer.concat(chunks,bytes)));
+    });
+    page.upstream.once('error',()=>fail(502));
+    page.upstream.once('close',()=>{if(!page.done&&!page.clients.size)clearTimeout(timer);});
+    page.upstream.end();
+  }
+
   function handleApi(request, response, route, url) {
     if (!sameOriginRequest(request)) return sendJson(response, 403, { error: 'Same-origin request required' });
     if (!route) return sendJson(response, 404, { error: 'Unknown market-data route' });
@@ -136,6 +206,12 @@ export function createStagingStaticServer({ staticRoot, releaseFile, routes, ups
     const origin = request.headers.origin;
     incoming['x-forwarded-proto'] = request.headers['x-forwarded-proto'] ?? (origin?.startsWith('https://') ? 'https' : 'http');
     const agent = route.pool === 'none' ? false : agents[route.pool];
+    if (release.configuration?.sharedDemand && request.method==='GET' && declaredLength===0 &&
+        !request.headers['transfer-encoding'] && url.pathname==='/market-data/v2/history/aggregation' &&
+        url.searchParams.get('wireVersion')==='6' && url.searchParams.has('beforeFirstExecution') &&
+        url.searchParams.has('originId') && !url.searchParams.has('retry')) {
+      return sharedPage(request,response,route,proxyPath,incoming,agent);
+    }
     const upstreamRequest = http.request(proxyPath, { method: request.method, headers: incoming, agent }, upstreamResponse => {
       const responseHeaders = safeHeaders(upstreamResponse.headers);
       const existingServerTiming = responseHeaders['server-timing'];

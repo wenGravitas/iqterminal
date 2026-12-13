@@ -31,14 +31,14 @@ async function close(server) {
   server.close(); await once(server, 'close');
 }
 
-async function fixture(maxProxyBodyBytes,localAccountHandler) {
+async function fixture(maxProxyBodyBytes,localAccountHandler,sharedDemand=false) {
   const root = mkdtempSync(join(tmpdir(), 'iqterminal-static-server-'));
   const dist = join(root, 'dist'); mkdirSync(join(dist, 'assets'), { recursive: true });
   writeFileSync(join(dist, 'index.html'), '<!doctype html><title>IQTerminal</title>');
   const asset = Buffer.from('export const release = true;');
   writeFileSync(join(dist, 'assets/app-AbCdEf0123.js'), asset);
   writeFileSync(join(dist, 'assets/app-AbCdEf0123.js.br'), brotliCompressSync(asset));
-  const releaseFile = join(root, 'release.json'); writeFileSync(releaseFile, JSON.stringify({ releaseId: 'front-back' }));
+  const releaseFile = join(root, 'release.json'); writeFileSync(releaseFile, JSON.stringify({ releaseId: 'front-back',...(sharedDemand?{configuration:{sharedDemand}}:{}) }));
 
   const upgrades = [], upgradedSockets = [], origins = []; let liveRequests = 0;
   const live = createHttpServer((request, response) => {
@@ -60,7 +60,11 @@ async function fixture(maxProxyBodyBytes,localAccountHandler) {
     socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   });
   const heatmapSockets=new Set();let heatmapActive=0,heatmapPeak=0;
+  const pendingPages=[];
   const wall = createHttpServer((request, response) => {
+    if(sharedDemand&&request.url.startsWith('/v2/history/aggregation?')){
+      pendingPages.push({request,response});return;
+    }
     const url = new URL(request.url ?? '/', 'http://upstream');
     if (url.pathname === '/v2/history/aggregation/capabilities' || url.pathname === '/v2/history/aggregation') {
       response.writeHead(200, { 'content-type': 'application/json' });
@@ -80,7 +84,7 @@ async function fixture(maxProxyBodyBytes,localAccountHandler) {
       candleAggregation: `http://127.0.0.1:${wallAddress.port}`, wallHistory: `http://127.0.0.1:${wallAddress.port}`,
       liquidationStream: `http://127.0.0.1:${liveAddress.port}` }, port: 0, maxProxyBodyBytes,localAccountHandler });
   const address = await listening(server);
-  return { heatmapSockets,get heatmapPeak(){return heatmapPeak;},root, dist, server, live, wall, upgrades, upgradedSockets, origins, get liveRequests() { return liveRequests; }, base: `http://127.0.0.1:${address.port}` };
+  return { pendingPages,heatmapSockets,get heatmapPeak(){return heatmapPeak;},root, dist, server, live, wall, upgrades, upgradedSockets, origins, get liveRequests() { return liveRequests; }, base: `http://127.0.0.1:${address.port}` };
 }
 
 test('static output serves SPA routes, immutable compressed assets, revalidation, and release metadata', async t => {
@@ -232,4 +236,33 @@ test('prepared heatmap proxy reuses sockets and caps independent upstream concur
  const f=await fixture();t.after(async()=>{await close(f.server);await close(f.live);await close(f.wall);rmSync(f.root,{recursive:true,force:true});});
  for(let i=0;i<3;i++)assert.equal(await(await fetch(f.base+'/market-data/v2/liquidation-map/test')).text(),'prepared');assert.equal(f.heatmapSockets.size,1);
  await Promise.all(Array.from({length:10},async()=>assert.equal(await(await fetch(f.base+'/market-data/v2/liquidation-map/test')).text(),'prepared')));assert.equal(f.heatmapPeak,3);assert.equal(f.heatmapSockets.size,3);
+});
+
+test('ten historical clients share before socket admission and only the last release cancels',async t=>{
+  const f=await fixture(undefined,undefined,true);
+  t.after(async()=>{f.server.closeAllConnections();f.wall.closeAllConnections();await close(f.server);await close(f.live);await close(f.wall);rmSync(f.root,{recursive:true,force:true});});
+  const url=f.base+'/market-data/v2/history/aggregation?wireVersion=6&beforeFirstExecution=a&originId=one';
+  const until=async predicate=>{
+    for(let i=0;i<200&&!predicate();i++)await new Promise(r=>setTimeout(r,5));
+    assert.ok(predicate());
+  };
+  let arrivals=0;f.server.on('request',()=>arrivals++);
+  const a=new AbortController();
+  const first=fetch(url,{signal:a.signal}).catch(e=>e.name);
+  const clients=Array.from({length:9},()=>fetch(url));
+  await until(()=>arrivals===10&&f.pendingPages.length===1);
+  a.abort();assert.equal(await first,'AbortError');
+  assert.equal(f.pendingPages[0].response.destroyed,false);
+  f.pendingPages[0].response.end('history');
+  const results=await Promise.all(clients);
+  for(const response of results)assert.equal(await response.text(),'history');
+  assert.equal(f.pendingPages.length,1);
+  const b=new AbortController();
+  const last=fetch(url,{signal:b.signal}).catch(e=>e.name);
+  const separate=fetch(url+'&afterRevision=2');
+  await until(()=>f.pendingPages.length===3);
+  b.abort();assert.equal(await last,'AbortError');
+  await until(()=>f.pendingPages.find(p=>p.request.url.endsWith('one')&&p!==f.pendingPages[0])?.response.destroyed);
+  f.pendingPages.find(p=>p.request.url.endsWith('=2')).response.end('different');
+  assert.equal(await (await separate).text(),'different');
 });

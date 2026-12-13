@@ -49,7 +49,7 @@ if (!existsSync(join(backendRepo, '.git'))) throw new Error(`Backend checkout no
 git(['cat-file', '-e', `${backendSha}^{commit}`], backendRepo);
 if (git(['rev-parse', 'main'], backendRepo) !== backendSha || git(['rev-parse', 'github/main'], backendRepo) !== backendSha) throw new Error('Backend SHA must be the current local and GitHub backend main commit');
 
-const config = { dataMode: 'staging', historyTiles: true, diagnostics, minify: true };
+const config = { sharedDemand: process.env.VITE_SHARED_DEMAND === '1', dataMode: 'staging', historyTiles: true, diagnostics, minify: true };
 const releaseId = `${frontendSha}-${backendSha}${diagnostics ? '-diag' : ''}`;
 const outputRoot = resolve(process.env.IQ_RELEASE_OUTPUT ?? defaultOutputRoot);
 const releaseDir = join(outputRoot, releaseId);
