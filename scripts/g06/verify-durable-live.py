@@ -23,7 +23,7 @@ def distribution(values):
     return [round(xs[ceil(q * len(xs)) - 1], 2) for q in (0.5, 0.95, 0.99, 1)]
 
 
-def check_inputs(raw, data, seed=0, count=664):
+def check_inputs(raw, data, seed=0, count=664, live=False):
     rows, points = data["inputs"], data["points"]
     first, start = raw[0]["a"], rows[0]["timeMs"]
     assert len(raw) == len(rows) == len(points) == count
@@ -35,12 +35,17 @@ def check_inputs(raw, data, seed=0, count=664):
         due = start + trade["T"] - raw[0]["T"]
         if seed and i >= seed:
             due = data["start"] + trade["T"] - raw[seed]["T"]
+        event = time = due
+        if live:
+            assert trade["s"] == "BTCUSDT" and trade["e"] == "aggTrade" and type(trade["m"]) is bool
+            time, event, due = trade["T"], trade["E"], trade["received"]
+            assert 0 < time <= event and (not i or due >= raw[i - 1]["received"])
         key = first + i
         assert trade["a"] == key
         assert row == dict(
             id=key,
-            timeMs=due,
-            eventTimeMs=due,
+            timeMs=time,
+            eventTimeMs=event,
             receivedAtMs=due,
             price=f"{price:.8f}",
             quantity=f"{qty:.8f}",

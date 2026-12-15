@@ -145,15 +145,69 @@ def burst_stats(d, callback):
     )
 
 
+def live_stats(raw, d, callback):
+    start = d["start"]
+    points = d["points"]
+    # Preserve the entire sample and separately report the bootstrap backlog.
+    warm = [
+        lag for row, lag in zip(raw[d["seed"] :], callback, strict=True) if row["received"] >= start
+    ]
+    assert warm
+    calls = list(zip(points[-len(warm) :], warm, strict=True))
+    wait = []
+    append = []
+    prev = raw[0]["a"] - 1
+    for cut, admit, begin in d["admissions"]:
+        assert prev < cut <= raw[-1]["a"]
+        for i in range(prev + 1 - raw[0]["a"], cut + 1 - raw[0]["a"]):
+            _, due, durable, _ = points[i]
+            assert due <= admit <= begin <= durable
+            if due >= start:
+                wait.append(admit - due)
+                append.append(durable - begin)
+        prev = cut
+    assert prev == raw[-1]["a"] and len(wait) == len(warm)
+    return dict(
+        steadyAdmission=distribution(wait),
+        steadyAppend=distribution(append),
+        steadyLateAtCommit=sum(p[2] - p[1] >= 100 for p, _ in calls),
+        steadyDelayedAfterCommit=sum(p[2] - p[1] < 100 <= n for p, n in calls),
+        bootstrapBacklog=len(callback) - len(warm),
+        peakLagUpperBound=max(
+            key - max([points[d["seed"] - 1][0]] + [c for c, t in d["acks"] if t < at])
+            for key, _, at, _ in points[d["seed"] :]
+        ),
+        sqlWrites=len(d["acks"]),
+        firstId=raw[0]["a"],
+        lastId=raw[-1]["a"],
+        firstReceipt=raw[0]["received"],
+        durationMs=raw[-1]["received"] - raw[0]["received"],
+        steadyRows=len(warm),
+        steadyCallback=distribution(warm),
+        steadyUnder100=sum(t < 100 for t in warm),
+        eventToHost=distribution(row["received"] - row["E"] for row in raw),
+        hostToDurable=distribution(p[2] - p[1] for p in points if p[1] >= start),
+        totals=d["wire"][-1][2]["origin"]["totals"],
+    )
+
+
 def verify(raw, d, control=False):
     seed = d["seed"]
-    assert seed == 58
+    live = d.get("live", False)
+    if live:
+        assert not control and "speeds" not in d and 1 <= seed <= 1000 and seed < len(raw) <= 6000
+    else:
+        assert seed == 58
     burst = "speeds" in d
     epoch = base["fixture"]
     if burst:
         raw = burst_rows(raw, d["speeds"])
         epoch = sha256(("burst-v1:" + epoch).encode()).hexdigest()
-    oracle, domain, cuts = base["check_inputs"](raw, d, seed, len(raw))
+    if live:
+        first_hash = sha256(json.dumps(raw[0], separators=(",", ":")).encode()).hexdigest()
+        epoch = sha256(("shadow-v1:" + first_hash).encode()).hexdigest()
+        assert epoch == d["epoch"]
+    oracle, domain, cuts = base["check_inputs"](raw, d, seed, len(raw), live)
     first, anchor = domain["firstId"], domain["anchorFrom"]
     last = first + len(raw) - 1
     # Retain only the changing member per execution. Previous closed bars
@@ -209,10 +263,12 @@ def verify(raw, d, control=False):
         assert sql < cut <= last and at >= d["points"][cut - first][2]
         sql = cut
     assert sql == last
+    assert len(bars(first + seed - 1)) >= 4
+    page_boundary = int(final[3]["firstExecution"].split(":")[-1])
     pages = []
     for h in d["history"]:
         boundary = int(h["before"].split(":")[-1])
-        assert boundary in (first, first + 45) and h["pin"] >= first + seed - 1
+        assert boundary in (first, page_boundary) and h["pin"] >= first + seed - 1
         verify_frame(h["frame"], bars(h["pin"])[:3] if boundary > first else [])
         if boundary > first and not h["cancelled"]:
             pages.append(h)
@@ -249,8 +305,9 @@ def verify(raw, d, control=False):
         previous = cut
     assert previous == last and len(callback) == len(raw) - seed and held
     assert control or joined is not None
-    assert disconnected or burst
+    assert disconnected or burst or live
     return dict(
+        **(live_stats(raw, d, callback) if live else {}),
         seedRows=seed,
         liveRows=len(callback),
         frames=len(d["frames"]),
@@ -279,12 +336,16 @@ def verify(raw, d, control=False):
 if __name__ == "__main__":
     root = Path(sys.argv[1])
     payload = (root / "input.json").read_bytes()
-    assert sha256(payload).hexdigest() == base["fixture"]
+    live = sys.argv[2:] == ["--live"]
+    if not live:
+        assert sha256(payload).hexdigest() == base["fixture"]
     data = (root / "chart.json").read_bytes()
+    assert json.loads(data).get("live", False) == live
     print(
         json.dumps(
             dict(
                 sha256=sha256(data).hexdigest(),
+                **({"inputSha256": sha256(payload).hexdigest()} if live else {}),
                 **verify(json.loads(payload), json.loads(data), sys.argv[2:] == ["--control"]),
             )
         )
