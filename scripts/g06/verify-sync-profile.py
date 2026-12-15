@@ -174,6 +174,70 @@ def disk_stats(d, capture, calls):
     )
 
 
+def merge_stats(d, capture):
+    load = d["merge"]
+    assert d["writer"] and load["mode"] in ("buffered", "paced", "background")
+    assert load["threshold"] == (1048576 if load["mode"] == "paced" else 0)
+    hints = capture.get("hints", [])
+    if load["mode"] == "background":
+        assert len(hints) == 105
+        assert sum(900000 <= n < 1200000 for _, _, n in hints) == 70
+        assert sum(1900000 <= n < 2200000 for _, _, n in hints) == 35
+        last = d["start"] * 1000000
+        for a, b, _ in hints:
+            assert last <= a <= b <= (d["start"] + 71000) * 1000000
+            last = b
+    else:
+        assert not hints
+    parts = load["parts"]
+    assert int(parts["n"]) == 35 and int(parts["r"]) == 35 * 262144
+    assert int(parts["level"]) >= 1 and int(parts["bytes"]) >= 70 * 2**20
+    batches = load["batches"]
+    assert len(batches) == 35
+    for k, (begin, before, end) in enumerate(batches):
+        due = d["start"] + 1000 + k * 2000
+        assert due - 2 <= begin < due + 500 and begin <= before <= end < begin + 1500
+    activity = capture["activity"]
+    times = [row[2] / 1e6 for row in activity]
+    assert times[0] <= d["start"] and times[-1] >= d["start"] + 111000
+    # Non-overlapping quarter-second windows, selected by nearest completed
+    # cgroup read at or before each boundary. Also retain rolling peaks.
+    indices = [bisect_right(times, d["start"] + 250 * k) - 1 for k in range(445)]
+
+    def stats(key):
+        col = capture["groups"].index(key)
+
+        def delta(i, j):
+            return (activity[j][1][col] - activity[i][1][col]) / 1024
+
+        windows = [delta(i, j) for i, j in zip(indices, indices[1:])]
+        rolling = [
+            delta(i, bisect_right(times, times[i] + 250) - 1)
+            for i in range(indices[0], indices[-1])
+            if times[i] + 250 <= times[indices[-1]]
+        ]
+        return dict(
+            totalKiB=sum(windows),
+            quarterKiB=distribution(windows),
+            rollingPeakKiB=max(rolling),
+            quartersAbove4MiB=sum(x > 4096 for x in windows),
+        )
+
+    return dict(
+        mode=load["mode"],
+        hints=len(hints),
+        hintMs=distribution((b - a) / 1e6 for a, b, _ in hints) if hints else [],
+        user=stats("user"),
+        threshold=load["threshold"],
+        parts=parts,
+        insertPairMs=distribution(b - a for a, b, _ in batches),
+        mergeMs=distribution(c - b for _, b, c in batches),
+        quarterMs=distribution(times[j] - times[i] for i, j in zip(indices, indices[1:])),
+        trialSql=stats("trialSql"),
+        sharedSql=stats("sharedSql"),
+    )
+
+
 def profile(d, log, capture=None):
     assert (capture is not None) == d.get("writer", False)
     # Exclude first-open and last-close work from the hot path.
@@ -218,6 +282,7 @@ def profile(d, log, capture=None):
         )
     return dict(
         **({"disk": disk_stats(d, capture, syncs)} if capture is not None else {}),
+        **({"merge": merge_stats(d, capture)} if d.get("merge") else {}),
         pages=d["pages"],
         transactions=len(intervals),
         transactionMs=round(txnMs, 2),
