@@ -61,3 +61,7 @@ for label in burst1 writer1 burst2 writer2; do
   python3 -B "$FE/scripts/g06/verify-chart-trial.py" "$trial/$label"
 done
 ```
+
+## Follow-up
+
+[Writer sync and device activity](06b-disk-profile.md) compares journal stalls with host queues and shared ClickHouse writes.
