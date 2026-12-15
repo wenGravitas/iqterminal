@@ -1,0 +1,53 @@
+"""Small deterministic controls for the G06b device counter verifier."""
+
+from copy import deepcopy
+from pathlib import Path
+import runpy
+
+stats = runpy.run_path(str(Path(__file__).with_name("verify-sync-profile.py")))["disk_stats"]
+chart = dict(
+    writer=True,
+    pages=1000,
+    handoff=False,
+    points=[[1, 90, 201, 202], [2, 390, 415, 416]],
+    frames=[[1, 210, 220], [2, 420, 430]],
+    seed=0,
+    start=90,
+)
+calls = [(100, 200, "-wal"), (400, 415, "-wal")]
+groups = ["system", "user", "trialSql", "sharedSql", "spotHistory", "perpHistory"]
+samples, activity = [], []
+for ms in range(0, 705, 5):
+    counters = [0] * 17
+    counters[8] = 18 if ms == 85 else 1
+    ns = ms * 1000000
+    samples.append([ns, ns, counters, counters, counters])
+    if ms % 20 == 0:
+        written = 64 * 1024**2 if ms >= 120 else 0
+        activity.append([ns, [written, 0, 0, written, 0, 0], ns])
+capture = dict(devices=["md", "a", "b"], samples=samples, groups=groups, activity=activity)
+result = stats(chart, capture, calls)
+assert result["slowPrior"]["busy"] == 1
+assert result["slowPrior"]["priorKiB"]["sharedSql"] == [0] * 4
+assert result["slowPrior"]["sharedAbove100MiBps"] == 1
+assert result["ordinaryPrior"]["sharedAbove100MiBps"] == 0
+assert result["missesOverlappingSlowSyncBeforeAck"] == result["missedCallbacks"] == 1
+
+
+def reject(change):
+    altered = deepcopy(capture)
+    change(altered)
+    try:
+        stats(chart, altered, calls)
+    except AssertionError:
+        return
+    raise AssertionError("Invalid trace accepted")
+
+
+reject(lambda d: d["samples"].pop())
+reject(lambda d: d["devices"].append("extra"))
+reject(lambda d: d["samples"][4][2].pop())
+reject(lambda d: d["samples"].reverse())
+reject(lambda d: d["activity"][7][1].__setitem__(3, 0))
+reject(lambda d: d["groups"].reverse())
+print("G06b disk profile controls passed")
