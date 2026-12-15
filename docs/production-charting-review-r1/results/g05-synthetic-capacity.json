@@ -1,0 +1,22 @@
+{
+  "server": "86ad947f7df7dd1e535bad127641a4a391e1b01c",
+  "synthetic": true,
+  "node": "22.23.4",
+  "projections": false,
+  "publicationPages": 4,
+  "recordsPerClosedCandle": 10,
+  "observations": {
+    "count": 17575411,
+    "reads": 8788,
+    "commits": 2197,
+    "closed": 1757541,
+    "files": 11019,
+    "allocated": 1621733376,
+    "maxGenerations": 16384,
+    "maxSegments": 65536,
+    "buildMs": 621225.9798,
+    "tailMs": 4.1327920000767335,
+    "reopenMs": 33547.417619999964,
+    "peakRssKiB": 184200
+  }
+}
