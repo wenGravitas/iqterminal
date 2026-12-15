@@ -23,8 +23,8 @@ def distribution(values):
     return [round(xs[ceil(q * len(xs)) - 1], 2) for q in (0.5, 0.95, 0.99, 1)]
 
 
-def verify(raw, data, mode):
-    rows, points, frames = (data[key] for key in ("inputs", "points", "frames"))
+def check_inputs(raw, data, seed=0):
+    rows, points = data["inputs"], data["points"]
     first, start = raw[0]["a"], rows[0]["timeMs"]
     assert len(raw) == len(rows) == len(points) == 664
     domain = dict(source=source, tickSize="0.1", firstId=first, anchorFrom=start)
@@ -33,6 +33,8 @@ def verify(raw, data, mode):
     for i, (trade, row, point) in enumerate(zip(raw, rows, points)):
         price, qty = Decimal(trade["p"]), Decimal(trade["q"])
         due = start + trade["T"] - raw[0]["T"]
+        if seed and i >= seed:
+            due = data["start"] + trade["T"] - raw[seed]["T"]
         key = first + i
         assert trade["a"] == key
         assert row == dict(
@@ -59,6 +61,13 @@ def verify(raw, data, mode):
             assert points[i - 1][3] <= point[3]
         cuts[tuple(point[2:])] = key
     assert len(cuts) == len(data["commits"])
+    return oracle, domain, cuts
+
+
+def verify(raw, data, mode):
+    rows, points, frames = (data[key] for key in ("inputs", "points", "frames"))
+    oracle, domain, cuts = check_inputs(raw, data)
+    first, start = domain["firstId"], domain["anchorFrom"]
     previous = first - 1
     last_draw = last_following = start
     draw, callback = [], []

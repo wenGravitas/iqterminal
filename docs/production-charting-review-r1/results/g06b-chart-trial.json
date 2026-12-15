@@ -1,0 +1,141 @@
+{
+  "inputSha256": "a0365ade7b1f579249aabf32bafd941cbae4c89d87ddefd42c1bdc8b9569461e",
+  "quantilesMs": [
+    "p50",
+    "p95",
+    "p99",
+    "max"
+  ],
+  "before": {
+    "sha256": "58c1016c768586fd20a40a236e44358b1dd355397ab76d3725651020e9e62e4e",
+    "seedRows": 58,
+    "liveRows": 606,
+    "frames": 217,
+    "wireFrames": 219,
+    "firstCallbackMs": 37,
+    "durable": [
+      21,
+      51,
+      55,
+      81
+    ],
+    "draw": [
+      27,
+      57,
+      64,
+      207
+    ],
+    "callback": [
+      39,
+      72,
+      80,
+      215
+    ],
+    "under100": 605,
+    "callbacksDuringDelay": 97,
+    "duringDelay": [
+      45,
+      72,
+      72,
+      72
+    ],
+    "duringDisconnectMs": [
+      215,
+      54
+    ],
+    "reconnectMs": 252,
+    "delayedPages": 4,
+    "firstPageMs": 5509,
+    "firstAdvanceWithHistoryMs": null,
+    "finalBars": 47,
+    "expectedBars": 50
+  },
+  "after": {
+    "sha256": "a78c4b7064734d9672a6cf6d566edb5e922d1f1d39067a92c27bd26d1110b6ab",
+    "seedRows": 58,
+    "liveRows": 606,
+    "frames": 214,
+    "wireFrames": 216,
+    "firstCallbackMs": 51,
+    "durable": [
+      23,
+      45,
+      54,
+      73
+    ],
+    "draw": [
+      29,
+      52,
+      61,
+      200
+    ],
+    "callback": [
+      41,
+      66,
+      70,
+      212
+    ],
+    "under100": 605,
+    "callbacksDuringDelay": 97,
+    "duringDelay": [
+      36,
+      59,
+      66,
+      66
+    ],
+    "duringDisconnectMs": [
+      212,
+      51
+    ],
+    "reconnectMs": 252,
+    "delayedPages": 1,
+    "firstPageMs": 5516,
+    "firstAdvanceWithHistoryMs": 119,
+    "finalBars": 50,
+    "expectedBars": 50
+  },
+  "repeat": {
+    "sha256": "ea26ac0070ff4e808fb45d4cf500f6a37ad62b5c285bcb963eae7cb34116e731",
+    "seedRows": 58,
+    "liveRows": 606,
+    "frames": 215,
+    "wireFrames": 217,
+    "firstCallbackMs": 48,
+    "durable": [
+      23,
+      55,
+      75,
+      154
+    ],
+    "draw": [
+      31,
+      57,
+      79,
+      231
+    ],
+    "callback": [
+      41,
+      67,
+      85,
+      246
+    ],
+    "under100": 602,
+    "callbacksDuringDelay": 97,
+    "duringDelay": [
+      39,
+      79,
+      84,
+      84
+    ],
+    "duringDisconnectMs": [
+      246,
+      85
+    ],
+    "reconnectMs": 281,
+    "delayedPages": 1,
+    "firstPageMs": 5543,
+    "firstAdvanceWithHistoryMs": 87,
+    "finalBars": 50,
+    "expectedBars": 50
+  }
+}

@@ -67,3 +67,48 @@ done
 Validation passed for the shared aggregation contract check, server typecheck and build, explicit NodeNext typecheck of both experiment TypeScript files and Ruff on all three Python scripts. The aggregation, stream, formation-store, execution-commit-journal and G06b tests passed 226 with three disabled by default. All three passed separately with IQ_SHARED_DEMAND=1. The two Python control suites passed 5/5 each. Both matched browser runs passed all financial and SQL checks.
 
 **Release and rollback.** No deployable change. Private staging remains on slot 4181, release `452acfac3061b4259d158d6d26c4d432022636d5-8aad3373ab5303602ae3decb3dc919ad20a2a67d-diag`. Pre/post guards verified the same collectors and SQL admission service, live intake and healthy materializers. No changes to cadence, history, shared routes or retention. Disposable containers were removed. To discontinue the experiment, stop running the launcher. No production migration or rollback is required.
+
+## Headed IQTerminal integration trial · 15 December 2026
+
+**The isolated chart trial passed financial reconciliation and history handoff. G06 remains open.** The current frontend repeatedly invalidated a requested page while its live origin advanced. The corrected worker merged all three delayed closed bars without rolling back live data. Both variants used the experimental durable journal. This comparison tests history correctness under sustained updates. The earlier inline versus journal comparison measures the persistence change.
+
+[Trial distributions and private trace hashes](g06b-chart-trial.json). All timings below are milliseconds. The first 58 executions seeded the chart and its historical prefix. After bootstrap the other 606 ran at their original relative trade-time spacing. The table charges each execution to the first chart draw covering its ID, then the following animation callback, including reconnect time.
+
+| Frontend | Final bars | First callback from selection | Draw p95 | Next callback p50 / p95 / p99 / max | Below 100 ms | Callback p95 during history delay |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| Unchanged control | 47/50 | 37 | 57 | 39 / 72 / 80 / 215 | 605/606 | 72 |
+| Candidate | 50/50 | 51 | 52 | 41 / 66 / 70 / 212 | 605/606 | 59 |
+| Repeat with final cursor guard | 50/50 | 48 | 57 | 41 / 67 / 85 / 246 | 602/606 | 79 |
+
+The real chart requested earlier history. Each run covered 97 new executions while the response was held for at least 5.5 seconds. The control had four completed delayed responses and still lacked the first three bars at trial end. Each candidate had one completed delayed response. The next advancing draw with those bars arrived 119 / 87 ms after the response was released. This sampling does not timestamp a history-only redraw. Counts exclude cancelled requests and empty end-of-history pages.
+
+The harness interrupted the WebSocket once at 14.5 seconds. A second connection opened after 252 / 281 ms in the candidate runs. The stream resumed with patches. One execution during each disconnection reached 212 / 246 ms. In the repeat, three other executions reached local commit after 103, 154 and 105 ms respectively, then the callback after 116, 163 and 128 ms. Investigate admission and sync stalls separately from reconnect. The small repeated trace cannot establish a production tail bound.
+
+### Scope and safeguards
+
+- Used the real server liveStream, v6 grant, snapshot and delta protocol, browser feed worker, scheduler and IQTerminal candle engine. The private adapter generated the v6 catalogue and pages from the formation kernel over committed local rows. It verified the SQL prefix before releasing history. This bypasses the production collector, job scheduler, storage gateway and deployment network. All other market routes were unavailable by design.
+- Used a headed Chromium session under authenticated Xvfb because no desktop display was attached. Every measured advancing draw ran chart callbacks with a focused, visible document and the latest chart index in the viewport. The probe captured the chart engine's candle domain. Physical presentation and live exchange receipt remain unmeasured.
+- During setup the normal live-follow action cancelled an automatic request. Explicitly invoking the panel's load-earlier action reproduced the separate catalogue problem. The default earlier view also moved the latest candle offscreen for 35 advancing frames in each preliminary comparison. Those runs were excluded from latency results. Both measured variants kept a wider visible range and invoked return-to-present after seven seconds.
+- The worker keeps a closed candle page eligible only when the active origin extends past the requested boundary with otherwise identical catalogue metadata. A stale page requires a validated page manifest, matching identity, incarnation and prefix, a ready closed snapshot strictly before the boundary and a cursor within the live frontier. The existing catalogue and live cursor stay authoritative. Changes to gaps, joins, retention, suspended bars or origin invalidate that exception.
+- The independent Decimal check compared all financial fields of every supplied wire candle, plus timestamps, OHLCV, closed state and execution IDs in all 429 candidate chart draws. Both candidates ended with the expected 50 bars. All 664 SQL rows matched and journal replay reproduced the kernel checkpoint. Six negative controls rejected a hidden document, offscreen tail, altered wire volume, duplicate historical rows, missing merged history and missing final SQL acknowledgement.
+
+### Revisions, validation and reproduction
+
+Server base `9204790436b7ded11dd7be755f9366daa53660b2`, trial `f39a77baf8516b7cab0e60485abb72b1ed0cb0f6`. The launcher adds chart mode in `ops/g06b/run.py`, shares `reducer.ts` with `replay.ts` and runs `chart.ts`. Frontend control `fdd9b30b3c41e5484c6c2e7298923a4d10ddb734`, final worker `029e8a1f3fe25f77f1fd4dfe3fd01f52cd2dc822`. The first candidate preceded the explicit live-cursor ceiling. The repeat used the final guard. Changes cover execution-aggregation-service.ts, execution-ranges.ts, its tests, both G06 Python verifiers and this evidence.
+
+Both builds and type checks passed, including explicit server ops type checking, shared contract check, 202 frontend tests in 23 files, 45 server tests and Python lint. Both earlier matched replay reports reproduced byte-for-byte from their original traces. The frontend build retained its chunk-size warning.
+
+Use the same pinned private input and launcher prerequisites above plus Xvfb. Build the desired frontend revision in a fresh private directory and use the final verifier for both variants. The control alone requires the verifier flag `--control` to report its missing bars.
+
+```bash
+set -eu
+umask 077
+trial=$(mktemp -d "$HOME/iq-chart-XXXXXXXX")
+mkdir "$trial/capture"
+cp "$INPUT" "$trial/capture/input.json"
+(cd "$FE" && VITE_DIAGNOSTICS=1 VITE_DATA_MODE=staging VITE_HISTORY_TILES=1 pnpm exec vite build --outDir "$trial/ui")
+python3 ops/g06b/run.py "$trial/capture" "$FE" chart
+python3 -B "$FE/scripts/g06/verify-chart-trial.py" "$trial/capture"
+```
+
+**Release scope.** No staging activation. The private slot and existing collector persistence contract remain unchanged. The health guard verified service identities, live collectors, stable overflow counters and healthy materializers. Disposable containers were removed. The worker change can be reverted independently of the lab. Before any journal cutover, test a longer burst-heavy shadow workload, bounded disk recovery and the full maintained-product path.
