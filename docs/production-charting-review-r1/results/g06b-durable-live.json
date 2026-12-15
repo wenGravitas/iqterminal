@@ -1,0 +1,282 @@
+{
+  "forward": {
+    "inputSha256": "a0365ade7b1f579249aabf32bafd941cbae4c89d87ddefd42c1bdc8b9569461e",
+    "cadenceMs": 10,
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "mirror": {
+      "sha256": "b7688e1aafdb829ba0645578e44cb21078cf3cef68cc8692fb7bacff68dc898e",
+      "rows": 664,
+      "batches": 237,
+      "frames": 237,
+      "bars": 50,
+      "batchCommit": [
+        14.03,
+        19.92,
+        24.43,
+        54.02
+      ],
+      "durable": [
+        20,
+        45,
+        53,
+        62
+      ],
+      "sent": [
+        21,
+        45,
+        53,
+        62
+      ],
+      "draw": [
+        22,
+        47,
+        62,
+        75
+      ],
+      "callback": [
+        35,
+        63,
+        79,
+        92
+      ],
+      "callbackUnder100": 664,
+      "history": [
+        471,
+        646,
+        1871,
+        1874
+      ],
+      "mirrorWrites": 97,
+      "mirrorBatch": [
+        315.34,
+        370.09,
+        484.02,
+        484.02
+      ],
+      "callbackBeforeFirstAck": 21,
+      "peakLagRowsUpperBound": 68,
+      "drainAfterLastSend": 397
+    },
+    "journal": {
+      "sha256": "bf3603382a3bfe06e74b9fd3ecdd7a6bce5ff54743b5442257d345f7db81d185",
+      "rows": 664,
+      "batches": 240,
+      "frames": 240,
+      "bars": 50,
+      "batchCommit": [
+        13.2,
+        19.8,
+        65.8,
+        142.8
+      ],
+      "durable": [
+        20,
+        40,
+        50,
+        149
+      ],
+      "sent": [
+        20,
+        40,
+        51,
+        150
+      ],
+      "draw": [
+        22,
+        45,
+        51,
+        150
+      ],
+      "callback": [
+        33,
+        60,
+        66,
+        151
+      ],
+      "callbackUnder100": 662
+    },
+    "inline": {
+      "sha256": "9954a718345bbbc81026f51c00e5c8537f0cb4bcbf3a3fb2c4ae1b9be5795b74",
+      "rows": 664,
+      "batches": 99,
+      "frames": 99,
+      "bars": 50,
+      "batchCommit": [
+        311.94,
+        349.35,
+        477.61,
+        477.61
+      ],
+      "durable": [
+        478,
+        650,
+        749,
+        819
+      ],
+      "sent": [
+        478,
+        652,
+        749,
+        820
+      ],
+      "draw": [
+        480,
+        652,
+        750,
+        820
+      ],
+      "callback": [
+        491,
+        667,
+        766,
+        822
+      ],
+      "callbackUnder100": 0
+    }
+  },
+  "reverse": {
+    "inputSha256": "a0365ade7b1f579249aabf32bafd941cbae4c89d87ddefd42c1bdc8b9569461e",
+    "cadenceMs": 10,
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "mirror": {
+      "sha256": "47265c403d1f17766b0eb148ff7f9d6e3c2087a112c4218140b1ef5b05079220",
+      "rows": 664,
+      "batches": 234,
+      "frames": 234,
+      "bars": 50,
+      "batchCommit": [
+        13.17,
+        19.93,
+        53.09,
+        59.64
+      ],
+      "durable": [
+        19,
+        39,
+        56,
+        81
+      ],
+      "sent": [
+        20,
+        40,
+        56,
+        81
+      ],
+      "draw": [
+        21,
+        46,
+        61,
+        84
+      ],
+      "callback": [
+        34,
+        63,
+        69,
+        101
+      ],
+      "callbackUnder100": 663,
+      "history": [
+        468,
+        655,
+        1879,
+        1882
+      ],
+      "mirrorWrites": 99,
+      "mirrorBatch": [
+        311.44,
+        343.27,
+        471.48,
+        471.48
+      ],
+      "callbackBeforeFirstAck": 21,
+      "peakLagRowsUpperBound": 77,
+      "drainAfterLastSend": 379
+    },
+    "journal": {
+      "sha256": "6c86293ce60cdc500b2b972be99779931cba75cbf60e180ecb48b10a411b1762",
+      "rows": 664,
+      "batches": 237,
+      "frames": 237,
+      "bars": 50,
+      "batchCommit": [
+        13.45,
+        20.03,
+        28.57,
+        130.4
+      ],
+      "durable": [
+        20,
+        38,
+        44,
+        139
+      ],
+      "sent": [
+        21,
+        39,
+        44,
+        140
+      ],
+      "draw": [
+        23,
+        42,
+        50,
+        140
+      ],
+      "callback": [
+        34,
+        57,
+        66,
+        151
+      ],
+      "callbackUnder100": 663
+    },
+    "inline": {
+      "sha256": "0808a8447d552d205a339db9b3ffad8e1179627cad1a2f9fed46077e5b059292",
+      "rows": 664,
+      "batches": 98,
+      "frames": 98,
+      "bars": 50,
+      "batchCommit": [
+        314.37,
+        374.76,
+        504.99,
+        504.99
+      ],
+      "durable": [
+        431,
+        655,
+        662,
+        716
+      ],
+      "sent": [
+        431,
+        656,
+        663,
+        718
+      ],
+      "draw": [
+        432,
+        657,
+        664,
+        719
+      ],
+      "callback": [
+        445,
+        663,
+        670,
+        724
+      ],
+      "callbackUnder100": 0
+    }
+  }
+}

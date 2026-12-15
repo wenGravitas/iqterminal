@@ -231,3 +231,7 @@ Per-execution scheduled receipt to durable update measured 621.9 / 843.0 ms at 2
 Separately, `node --import tsx ops/profile-producer.ts` measured real file and directory sync operations in the synthetic eviction-heavy run. The profiler measures the union of pending sync intervals, including scheduling time, without skipping any flush. Across 24 turns there were 168 sync calls. Median / p95 tick duration was 100.9 / 112.3 ms. Time with a sync outstanding was 72.5 / 83.9 ms, with 26.4 / 39.0 ms outside those intervals. The run reached the same cursor 2240 and 2,236 certified records. This workload excludes collector and SQL time. Do not add its median to the intake experiment.
 
 **Limit.** In both isolated conditions the database acknowledgement alone exceeded the entire 100 ms target at the median. A viable next experiment needs a faster durable commit path with the same failure and replay guarantees. Neither deferring the acknowledgement nor treating an uncommitted execution as final qualifies. The measured gate remains open.
+
+## Focused follow-up
+
+[The G06b durable publication trial](06b-durable-live-execution-and-publication.md) measured 63 ms p95 to a headless browser callback in both matched mirror runs. The full foreground presentation gate remains open.
