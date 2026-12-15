@@ -73,3 +73,7 @@ Both checkouts began aligned on dev and main. The frontend control was `b8ed7275
 Frontend and server builds, both type checks, the explicit ops type check, aggregation contract check and Ruff passed. All 205 selected frontend and 49 selected backend tests passed. Coverage includes repeated loss, cancellation, overload, resume failure, lost SQL acknowledgement, the eight-write cap and process death between confirmation and next submission. The frontend build retained its chunk-size warning.
 
 No shared deployment or migration occurred. The collector and SQL admission identities stayed unchanged, both collectors remained live at the guard checks and materializer checks passed. The disposable containers were removed. The frontend retry can be rolled back independently by restoring the prior product-stream.ts and its tests. The journal experiment is inactive unless explicitly selected.
+
+## Live follow-up
+
+[Journal sync profile and private live shadow](06b-sync-profile-and-live-shadow.md) reports the checkpoint comparison and genuine public-feed timing. G06 remains open.
