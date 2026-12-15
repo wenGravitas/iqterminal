@@ -26,3 +26,31 @@ it('retained range starts remain explicit when older cached candles outlive cata
  const value=fresh(),catalogue=value.catalogue!;catalogue.origins.shift();catalogue.gaps=[];expect([...executionRangeBoundaries(catalogue,[1,3,100,103])]).toEqual([1,100]);
  const ranges=new ExecutionRanges();ranges.accept(fixture(),true);const recovery=fixture();recovery.catalogue!.incarnation='d'.repeat(64);recovery.scope={kind:'origin',incarnation:'d'.repeat(64),originId:first,revision:0};expect(ranges.accept(recovery,false)).toBeNull();expect(ranges.catalogue!.incarnation).toBe(incarnation);
 });
+
+it('merges a verified closed page across a pure tail extension without adopting its cursor',()=>{
+ const ranges=new ExecutionRanges(),page=fixture(1),latest=fixture(2);
+ if('kind' in page.frame||'kind' in latest.frame)throw Error('Missing fixture');
+ page.frame.detail=latest.frame.detail='candles';
+ const boundary={before:source+':agg:'+page.frame.progress.cursor,prefixRevision:page.frame.prefixRevision};
+ page.frame.candles=page.frame.candles.slice(0,1);
+ const bar=page.frame.candles[0]!;
+ expect(bar.closed).toBe(true);
+ latest.frame.progress.cursor++;
+ latest.catalogue!.origins[0]!.throughExecution=source+':agg:'+latest.frame.progress.cursor;
+ ranges.accept(latest,true);
+ expect(ranges.accept(page,false)).toBeNull();
+ expect(ranges.accept(page,false,{...boundary,prefixRevision:'changed'})).toBeNull();
+ expect(ranges.accept(page,false,{...boundary,before:bar.firstExecution})).toBeNull();
+ expect(ranges.accept(page,false,boundary)).toEqual({changed:false,reset:false});
+ expect(ranges.catalogue).toEqual(latest.catalogue);
+ expect(ranges.accept(page,true)).toBeNull();
+ bar.closed=false;
+ expect(ranges.accept(page,false,boundary)).toBeNull();
+ bar.closed=true;
+ page.catalogue!.historyBefore='unavailable';
+ expect(ranges.accept(page,false,boundary)).toBeNull();
+ page.catalogue!.historyBefore='pending';
+ page.catalogue!.origins[0]!.retainedFirstExecution=source+':agg:2';
+ expect(ranges.accept(page,false,boundary)).toBeNull();
+ expect(ranges.catalogue).toEqual(latest.catalogue);
+});

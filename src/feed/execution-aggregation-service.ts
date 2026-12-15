@@ -10,7 +10,7 @@ import {historyTrace,newTraceContext,traceSync,traceProductId,traceRequestHeader
 import {CANONICAL_HISTORY_ORIGIN} from '../aggregation/range-wire';
 import {executionPosition} from '../aggregation/execution-key';
 import {retainExecutionWindows,retainOrderedWindows,validExecutionRetentionWindow,type OrderedRetentionWindow} from '../aggregation/execution-retention';
-import {ExecutionRanges,executionInRange,executionRangeResponse,type ExecutionRangeContext} from './execution-ranges';
+import {ExecutionRanges,extendsPastPage,executionInRange,executionRangeResponse,type ExecutionRangeContext} from './execution-ranges';
 import {aggregationCapabilitySource} from './aggregation-capability';
 import {decodeRangeAggregation} from '../aggregation/range-wire-validation';
 import type {AggregationRangeCatalogue,RangeAggregationAfter} from '../aggregation/range-wire';
@@ -221,7 +221,7 @@ export class ExecutionAggregationService {
      const manifestHash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
      if(header!==JSON.stringify({...page,manifestHash}))throw new HistoryResponseFailure('invalid',false);
     }
-    return {grant,...decoded};
+    return {grant,verifiedPage:!!header&&!!view.beforeFirstExecution&&decoded.payload.version===6,...decoded};
    },view===group.live?-1:0,context,group.key);
    if(this.dead||controller.signal.aborted||this.groups.get(group.key)!==group||view.revision!==revision||view!==group.live&&![...group.views.values()].includes(view)){historyTrace.end(readSpan,'cancelled',undefined,'superseded');return;}
    if(readSpan){readSpan.counts.decodedBytes=result.bytes;}
@@ -272,11 +272,14 @@ export class ExecutionAggregationService {
   }
  }
  private detach(group:Group){group.stream?.();group.stream=undefined;}
- private accept(group:Group,view:Window,result:{payload:ExecutionAggregationResponse|CertifiedAggregationResponse|CertifiedAggregationPending|RangeAggregationResponse},readSpan?:TraceSpan){
+ private accept(group:Group,view:Window,result:{verifiedPage?:boolean;payload:ExecutionAggregationResponse|CertifiedAggregationResponse|CertifiedAggregationPending|RangeAggregationResponse},readSpan?:TraceSpan){
    const payload=result.payload.version===6?result.payload.frame:result.payload;if(readSpan&&'candles' in payload){readSpan.context.sourceEpoch=payload.epoch;readSpan.counts.admittedFromMs=payload.coverage.from;readSpan.counts.admittedToMs=payload.coverage.observedThrough;readSpan.counts.sourceCut=payload.progress.cursor;group.traceContext={...readSpan.context};}let range:ExecutionRangeContext|undefined;
    let redirectHistory=false;
    if(result.payload.version===6){
-    const previous=group.ranges!.catalogue,transition=group.ranges!.accept(result.payload,view===group.live);
+    const liveAfter=group.live.after;
+    const page=result.verifiedPage&&view.beforeFirstExecution&&isRangeAfter(liveAfter)&&liveAfter.prefixRevision
+      ?{before:view.beforeFirstExecution,prefixRevision:liveAfter.prefixRevision}:undefined;
+    const previous=group.ranges!.catalogue,transition=group.ranges!.accept(result.payload,view===group.live,page);
     if(!transition)return;
     range=group.ranges!.context(result.payload.scope);
     if(transition.changed){
@@ -286,7 +289,10 @@ export class ExecutionAggregationService {
       if(historical.originId!==nextOrigin){historical.originId=nextOrigin;historical.after=undefined;historical.done=false;historical.retryAt=undefined;historical.revision++;if(historical===view)redirectHistory=true;continue;}
       if(historical!==view&&historical.originId&&historical.originId!==CANONICAL_HISTORY_ORIGIN){
        const before=previous?.origins.find(o=>o.id===historical.originId),now=current?.origins.find(o=>o.id===historical.originId);
-       if(!now)historical.done=true;else if(before?.throughExecution!==now.throughExecution){historical.done=false;historical.revision++;}
+       if(!now)historical.done=true;else if(before?.throughExecution!==now.throughExecution){
+        if(group.detail==='candles'&&previous&&current&&extendsPastPage(previous,current,historical.originId,historical.beforeFirstExecution))continue;
+        historical.done=false;historical.revision++;
+       }
       }
      }
     }

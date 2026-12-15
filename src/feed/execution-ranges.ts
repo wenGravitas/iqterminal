@@ -25,13 +25,25 @@ export function executionRangeBoundaries(catalogue:AggregationRangeCatalogue,pos
  for(const gap of catalogue.gaps){const index=catalogue.origins.findIndex(o=>o.id===gap.right),origin=catalogue.origins[index],next=catalogue.origins[index+1];if(!origin)continue;const first=ordered.find(key=>key>=sequence(origin.firstExecution)&&(!next||key<sequence(next.firstExecution)));if(first!==undefined)boundaries.add(first);}
  return boundaries;
 }
+/** Only a forward extension of the active tail can leave an earlier closed
+ * page unchanged. Retention, joins, gaps and suspended IDs remain binding. */
+export function extendsPastPage(earlier:AggregationRangeCatalogue,later:AggregationRangeCatalogue,originId:string,before:string){
+ const tail=earlier.origins.at(-1),latest=later.origins.at(-1);
+ if(!tail||!latest||tail.id!==originId||earlier.activeOrigin!==originId||later.revision<=earlier.revision||
+    sequence(before)>sequence(tail.throughExecution)||sequence(latest.throughExecution)<=sequence(tail.throughExecution))return false;
+ const extended=structuredClone(earlier);
+ extended.revision=later.revision;
+ extended.origins.at(-1)!.throughExecution=latest.throughExecution;
+ return JSON.stringify(extended)===JSON.stringify(later);
+}
+
 /** Metadata never grants financial authority. A decoded origin frame remains the
  * authority for its candles; this guard prevents stale metadata changing scope. */
 export class ExecutionRanges {
  private identity?:string;private current:AggregationRangeCatalogue|null=null;private retired=new Set<string>();private liveCursor=0;
  get catalogue(){return this.current?structuredClone(this.current):null;}
  context(scope:AggregationRangeScope|null):ExecutionRangeContext|undefined{return scope&&this.current?{catalogue:structuredClone(this.current),originId:scope.kind==='origin'?scope.originId:null}:undefined;}
- accept(response:RangeAggregationResponse,live:boolean):{changed:boolean;reset:boolean}|null {
+ accept(response:RangeAggregationResponse,live:boolean,page?:{before:string;prefixRevision:string}):{changed:boolean;reset:boolean}|null {
   const frame=response.frame;if('kind' in frame)return {changed:false,reset:false};
   const reset=this.identity!==undefined&&this.identity!==frame.identity,previous=reset?null:this.current,retired=reset?new Set<string>():this.retired,priorCursor=reset?0:this.liveCursor,next=response.catalogue;
   if(reset&&!live)return null;if(live&&frame.progress.cursor<priorCursor)return null;
@@ -39,7 +51,14 @@ export class ExecutionRanges {
   if(next){
    if(retired.has(next.incarnation))return null;
    if(previous?.incarnation===next.incarnation){
-    if(next.revision<previous.revision)return null;
+    if(next.revision<previous.revision){
+     // Merge only the decoded closed candles. Never adopt the older catalogue or cursor.
+     if(!live&&page&&frame.progress.cursor<=priorCursor&&response.scope?.kind==='origin'&&frame.detail==='candles'&&frame.mode==='snapshot'&&
+        frame.state==='ready'&&frame.prefixRevision===page.prefixRevision&&frame.candles.length&&
+        frame.candles.every(c=>c.closed&&sequence(c.lastExecution)<sequence(page.before))&&
+        extendsPastPage(next,previous,response.scope.originId,page.before))return {changed:false,reset:false};
+     return null;
+    }
     if(next.revision===previous.revision&&JSON.stringify(next)!==JSON.stringify(previous))throw Error('Conflicting range catalogue revision');
     const oldOrigins=new Map(previous.origins.map(o=>[o.id,o]));
     if(sequence(next.origins.at(-1)!.firstExecution)<sequence(previous.origins.at(-1)!.firstExecution))throw Error('Active range regressed');
