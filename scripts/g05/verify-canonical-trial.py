@@ -11,17 +11,25 @@ if not __debug__:
 getcontext().prec = 80
 root = Path(sys.argv[1])
 results = Path(__file__).resolve().parents[2] / "docs/production-charting-review-r1/results"
-wide = sys.argv[2:] == ["--wide"]
+canary = sys.argv[2:] == ["--canary"]
+wide = canary or sys.argv[2:] == ["--wide"]
 if sys.argv[2:] and not wide:
-    raise SystemExit("Expected TRIAL_ROOT [--wide]")
+    raise SystemExit("Expected TRIAL_ROOT [--wide | --canary]")
 name = "g05-wide-trial.json" if wide else "g05-canonical-trial.json"
+if canary:
+    name = "g05-private-canary.json"
 receipt = json.loads((results / name).read_bytes())
 a, b = receipt["create"], receipt["reopen"]
 for key in ("domain", "product", "incarnation", "revision", "cursor", "head",
             "manifest", "hash", "sourceHash", "closed", "forming"):
     assert a[key] == b[key], key
 assert a["process"] != b["process"] and not b["sqlMs"]
-if wide:
+if canary:
+    seed = json.loads((results / "g05-wide-trial.json").read_bytes())["create"]
+    assert a["cursor"] == seed["cursor"] + 78000 and a["domain"] == seed["domain"]
+    assert len(a["sqlMs"]) == 39 and receipt["records"] == 598000
+    assert list(map(int, (root / "queries").read_text().split())) == [261, *range(261, 300)]
+elif wide:
     assert len(a["sqlMs"]) == 261 and receipt["records"] == 520000
 else:
     assert len(a["sqlMs"]) == 2 and receipt["records"] == 2000
@@ -47,8 +55,10 @@ for revision in range(1, a["revision"] + 1):
     assert version["previous"] == previous and version["revision"] == revision
     assert version["product"] == a["product"] and version["incarnation"] == a["incarnation"]
     if wide:
-        assert version["cursor"] == a["domain"]["firstId"] + 8000 * revision - 1
+        assert version["cursor"] == a["domain"]["firstId"] + min(receipt["records"], 8000 * revision) - 1
         assert load(version["checkpoint"])["sequence"] == str(version["cursor"])
+    if canary and revision == 65:
+        assert commit["hash"] == seed["manifest"]
     previous = commit["hash"]
 assert commit["hash"] == a["manifest"]
 manifest = load(commit)
@@ -78,8 +88,8 @@ assert bool(checkpoint["current"]) == a["forming"]
 if checkpoint["current"]:
     stored.append(checkpoint["current"])
 if wide:
-    assert a["revision"] == 65 and len(manifest["blocks"]) == 1
-    assert len(manifest["segments"]) == 3
+    assert a["revision"] == (75 if canary else 65) and len(manifest["blocks"]) == 1
+    assert len(manifest["segments"]) == (receipt["storage"]["inline"] if canary else 3)
     assert a["firstTime"] == stored[0]["openTimeMs"]
     assert a["lastTime"] == stored[-1]["closeTimeMs"]
     digest = hashlib.sha256()
@@ -104,8 +114,9 @@ def executions():
         yield from verified(root / "raw.json", a["sourceHash"])
         return
     digest = hashlib.sha256()
-    for n in range(1, 261):
-        raw = gzip.decompress((root / f"r{n}.gz").read_bytes())
+    for n in range(1, count // 2000 + 1):
+        directory = root.parent / "wide" if canary and n <= 260 else root
+        raw = gzip.decompress((directory / f"r{n}.gz").read_bytes())
         digest.update(raw)
         rows = json.loads(raw)
         assert len(rows) == 2000

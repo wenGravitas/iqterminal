@@ -36,5 +36,22 @@ test('maintained server pages keep candle and Footprint IDs through earlier hist
  expect(footprint).toEqual(ids.slice(-footprint.length));
  await page.evaluate(()=>{const p=(window as any).__maintained;p.select({...p.selection,type:'candle',indicators:[]});});
  await page.waitForFunction(id=>(window as any).__maintained.candles.at(-1)?.aggregationId===id,ids.at(-1));
+ const saved=await page.evaluate(()=>{
+  const t=(window as any).__terminal;
+  const panel=[...t.panels.entries()].find(([,p])=>p===(window as any).__maintained)[0];
+  const workspace=t.workspaces.active.id;
+  t.workspaces.create('Maintained history check',false);
+  return {panel,workspace};
+ });
+ await page.waitForFunction(id=>(window as any).__terminal.workspaces.active.id!==id,saved.workspace);
+ await page.evaluate(id=>(window as any).__terminal.workspaces.switchTo(id),saved.workspace);
+ // No second fixture publication. The restored panel must reuse the same product.
+ await page.waitForFunction(({panel,last})=>{
+  const p=(window as any).__terminal.panels.get(panel);
+  return p && p!==(window as any).__maintained && p.candles.at(-1)?.aggregationId===last;
+ },{panel:saved.panel,last:ids.at(-1)},{timeout:15000});
+ const restored=await page.evaluate(id=>(window as any).__terminal.panels.get(id).candles.map((c:any)=>c.aggregationId),saved.panel);
+ expect(restored.length).toBeGreaterThanOrEqual(500);
+ expect(restored).toEqual(ids.slice(-restored.length));
  expect(errors).toEqual([]);
 });

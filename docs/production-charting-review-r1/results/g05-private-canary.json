@@ -1,0 +1,518 @@
+{
+  "revision": "cc2fc99c36f9750a1db1b93ea61711c234e7b05d",
+  "scope": "process-only 12/8 canary, isolated archive lookup",
+  "records": 598000,
+  "attemptedReads": 40,
+  "interruptedReads": 1,
+  "create": {
+    "process": 3003080,
+    "mode": "create",
+    "sqlMs": [
+      165.069,
+      352.083,
+      58.661,
+      16.913,
+      340.427,
+      346.351,
+      47.316,
+      27.084,
+      525.975,
+      279.845,
+      31.437,
+      15.515,
+      211.556,
+      45.761,
+      13.719,
+      232.669,
+      29.529,
+      24.905,
+      15.085,
+      270.645,
+      485.823,
+      429.834,
+      89.97,
+      33.254,
+      169.879,
+      211.158,
+      16.869,
+      170.587,
+      96.537,
+      246.597,
+      108.223,
+      16.631,
+      127.112,
+      52.776,
+      16.022,
+      13.429,
+      137.387,
+      251.638,
+      12.229
+    ],
+    "openMs": 1346.320015,
+    "syncMs": [
+      0.671,
+      14.485,
+      22.366,
+      22.145,
+      27.934,
+      22.301,
+      21.998,
+      22.049,
+      21.91,
+      21.978,
+      19.948,
+      18.35,
+      21.421,
+      21.834,
+      21.565,
+      22.019,
+      21.532,
+      24.263,
+      24.211,
+      21.816,
+      19.655,
+      17.208,
+      18.586,
+      20.553,
+      19.582,
+      21.777,
+      21.934,
+      22.003,
+      19.886,
+      21.425,
+      19.085,
+      12.144,
+      15.807,
+      16.859,
+      15.678,
+      16.537,
+      17.092,
+      17.238,
+      17.283,
+      17.224,
+      17.028,
+      9.316,
+      19.025,
+      17.844,
+      18.25,
+      16.716,
+      15.49,
+      18.012,
+      15.717,
+      16.671,
+      15.332,
+      15.761,
+      15.36,
+      20.908,
+      15.066,
+      16.265,
+      17.84,
+      16.587,
+      15.367,
+      16.413,
+      16.693,
+      8.78,
+      16.574,
+      16.299,
+      17.879,
+      16.313,
+      16.961,
+      20.499,
+      18.333,
+      17.789,
+      14.99,
+      15.674,
+      19.432,
+      16.502,
+      15.946,
+      16.834,
+      17.022,
+      16.681,
+      15.335,
+      18.274,
+      15.484,
+      119.362,
+      106.31,
+      27.78,
+      16.748,
+      16.399,
+      17.647,
+      19.276,
+      15.228,
+      16.414,
+      14.842,
+      11.014,
+      15.69,
+      15.959,
+      15.281,
+      16.166,
+      15.31,
+      16.473,
+      15.16,
+      12.011,
+      16.332
+    ],
+    "reads": [
+      8.65,
+      8.842,
+      8.14,
+      12.444,
+      9.969,
+      11.798,
+      16.813,
+      14.296,
+      18.84,
+      17.634
+    ],
+    "ticks": [
+      {
+        "ms": 1027.1339529999998,
+        "cpu": {
+          "user": 388266,
+          "system": 23808
+        },
+        "cursor": 3610789644,
+        "revision": 66,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 1159.4508999999998,
+        "cpu": {
+          "user": 306645,
+          "system": 565
+        },
+        "cursor": 3610797644,
+        "revision": 67,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 1236.515762,
+        "cpu": {
+          "user": 230387,
+          "system": 16689
+        },
+        "cursor": 3610805644,
+        "revision": 68,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 853.3283330000004,
+        "cpu": {
+          "user": 249006,
+          "system": 7852
+        },
+        "cursor": 3610813644,
+        "revision": 69,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 682.9022509999995,
+        "cpu": {
+          "user": 233164,
+          "system": 16281
+        },
+        "cursor": 3610821644,
+        "revision": 70,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 1386.723038,
+        "cpu": {
+          "user": 251633,
+          "system": 8248
+        },
+        "cursor": 3610829644,
+        "revision": 71,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 913.0682429999997,
+        "cpu": {
+          "user": 246895,
+          "system": 8896
+        },
+        "cursor": 3610837644,
+        "revision": 72,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 828.0738569999994,
+        "cpu": {
+          "user": 245655,
+          "system": 12431
+        },
+        "cursor": 3610845644,
+        "revision": 73,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 761.3735649999999,
+        "cpu": {
+          "user": 238942,
+          "system": 4152
+        },
+        "cursor": 3610853644,
+        "revision": 74,
+        "failed": false,
+        "busy": false,
+        "limitReached": false,
+        "views": []
+      },
+      {
+        "ms": 701.0347409999995,
+        "cpu": {
+          "user": 237521,
+          "system": 402
+        },
+        "cursor": 3610859644,
+        "revision": 75,
+        "failed": false,
+        "busy": false,
+        "limitReached": true,
+        "views": []
+      }
+    ],
+    "tailMs": 14.161002000000735,
+    "peakRssKiB": 345620,
+    "elapsedMs": 29030.413813,
+    "domain": {
+      "source": "binance:perpetual:BTCUSDT",
+      "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "distanceUnit": "ticks",
+        "continuation": "12",
+        "reversal": "8"
+      },
+      "tickSize": "0.1",
+      "anchorFrom": 1796721207164,
+      "firstId": 3610261645
+    },
+    "product": "04f558d458671d4f9790ee3445d6f09d83e6ac51c916d35cfb21af82ab699be2",
+    "incarnation": "c5dfab4c3caec940266be9a5ee7b0444",
+    "revision": 75,
+    "cursor": 3610859644,
+    "head": 3627930824,
+    "manifest": "8fd6b789087adbf0dd45a4e3119fa82bcedfb6334ecccb8bf0b7461fd453bc1d",
+    "firstTime": 1796721207207,
+    "lastTime": 1796740445269,
+    "closed": 57610,
+    "forming": true,
+    "hash": "fbd39be5872238f54ffacb2af45f588733857848129a81e6ad3a4deb753f56ae",
+    "sourceHash": "612e7773d300ba30a83bdcd5b3667b1a13a144a80ac5294df5fa41ad7b268f57"
+  },
+  "reopen": {
+    "process": 3005380,
+    "mode": "reopen",
+    "sqlMs": [],
+    "openMs": 1557.205891,
+    "syncMs": [
+      2.986
+    ],
+    "reads": [],
+    "ticks": [],
+    "tailMs": 8.046974999999975,
+    "peakRssKiB": 331140,
+    "elapsedMs": 19089.795329,
+    "domain": {
+      "source": "binance:perpetual:BTCUSDT",
+      "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "distanceUnit": "ticks",
+        "continuation": "12",
+        "reversal": "8"
+      },
+      "tickSize": "0.1",
+      "anchorFrom": 1796721207164,
+      "firstId": 3610261645
+    },
+    "product": "04f558d458671d4f9790ee3445d6f09d83e6ac51c916d35cfb21af82ab699be2",
+    "incarnation": "c5dfab4c3caec940266be9a5ee7b0444",
+    "revision": 75,
+    "cursor": 3610859644,
+    "head": 3627930824,
+    "manifest": "8fd6b789087adbf0dd45a4e3119fa82bcedfb6334ecccb8bf0b7461fd453bc1d",
+    "firstTime": 1796721207207,
+    "lastTime": 1796740445269,
+    "closed": 57610,
+    "forming": true,
+    "hash": "fbd39be5872238f54ffacb2af45f588733857848129a81e6ad3a4deb753f56ae",
+    "sourceHash": "612e7773d300ba30a83bdcd5b3667b1a13a144a80ac5294df5fa41ad7b268f57"
+  },
+  "storage": {
+    "files": 377,
+    "logicalBytes": 57740842,
+    "allocatedFileBytes": 58564608,
+    "trialAllocatedBytes": 63528960,
+    "blocks": 1,
+    "inline": 23
+  },
+  "sourceTotals": {
+    "volume": "64526.93",
+    "quoteVolume": "3075850891.6717",
+    "delta": "-1489.352",
+    "quoteDelta": "-70264928.0551",
+    "trades": 598000
+  },
+  "timing": {
+    "sql": {
+      "samples": 39,
+      "medianMs": 96.537,
+      "maxMs": 525.975,
+      "totalMs": 5736.501
+    },
+    "ticks": {
+      "samples": 10,
+      "medianMs": 853.328,
+      "maxMs": 1386.723,
+      "totalMs": 9549.605
+    },
+    "sync": {
+      "samples": 101,
+      "medianMs": 17.028,
+      "maxMs": 119.362,
+      "totalMs": 1979.012
+    },
+    "reads": {
+      "samples": 10,
+      "medianMs": 11.798,
+      "maxMs": 18.84,
+      "totalMs": 127.427
+    },
+    "pages": {
+      "samples": 116,
+      "medianMs": 25.745,
+      "maxMs": 49.899,
+      "totalMs": 3363.123
+    },
+    "reopenPages": {
+      "samples": 116,
+      "medianMs": 25.593,
+      "maxMs": 52.572,
+      "totalMs": 3308.924
+    },
+    "userCpuUs": 2628114,
+    "systemCpuUs": 99324
+  },
+  "health": {
+    "checks": 31,
+    "start": "2026-12-15T09:45:10.131480+00:00",
+    "end": "2026-12-15T09:46:43.368277+00:00",
+    "collectors": [
+      {
+        "market": "perpetual",
+        "maxLagMs": 1522,
+        "maxQueue": 98,
+        "minFree": 98470674432,
+        "overflowsUnchanged": 83
+      },
+      {
+        "market": "spot",
+        "maxLagMs": 2057,
+        "maxQueue": 49,
+        "minFree": 98472108032,
+        "overflowsUnchanged": 1
+      }
+    ],
+    "protectedIdentitiesAndStartTimesUnchanged": true
+  },
+  "recovery": [
+    {
+      "case": "data-before",
+      "reopened": 64,
+      "final": 65,
+      "replayed": 8000,
+      "allocatedBytes": 50327552
+    },
+    {
+      "case": "data-partial",
+      "reopened": 64,
+      "final": 65,
+      "replayed": 8000,
+      "allocatedBytes": 100777984
+    },
+    {
+      "case": "data-written",
+      "reopened": 64,
+      "final": 65,
+      "replayed": 8000,
+      "allocatedBytes": 151347200
+    },
+    {
+      "case": "data-synced",
+      "reopened": 64,
+      "final": 65,
+      "replayed": 8000,
+      "allocatedBytes": 201916416
+    },
+    {
+      "case": "manifest-linked",
+      "reopened": 64,
+      "final": 65,
+      "replayed": 8000,
+      "allocatedBytes": 252235776
+    },
+    {
+      "case": "manifest-durable",
+      "reopened": 64,
+      "final": 65,
+      "replayed": 8000,
+      "allocatedBytes": 302559232
+    },
+    {
+      "case": "commit-partial",
+      "reopened": 64,
+      "final": 65,
+      "replayed": 8000,
+      "allocatedBytes": 352882688
+    },
+    {
+      "case": "commit-synced",
+      "reopened": 64,
+      "final": 65,
+      "replayed": 8000,
+      "allocatedBytes": 403206144
+    },
+    {
+      "case": "commit-linked",
+      "reopened": 65,
+      "final": 65,
+      "replayed": 0,
+      "allocatedBytes": 453529600
+    },
+    {
+      "case": "commit-durable",
+      "reopened": 65,
+      "final": 65,
+      "replayed": 0,
+      "allocatedBytes": 503853056
+    }
+  ]
+}
