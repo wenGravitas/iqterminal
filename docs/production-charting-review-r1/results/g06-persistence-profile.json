@@ -1,0 +1,245 @@
+{
+  "runtime": "8aad3373ab5303602ae3decb3dc919ad20a2a67d",
+  "profiler": "27044629fd5933873c6f0b6ad072a75ceb3b12fb",
+  "isolated": true,
+  "liveCadenceChanged": false,
+  "clickhouse": "25.8.16.34",
+  "sha256": {
+    "input.json": "a0365ade7b1f579249aabf32bafd941cbae4c89d87ddefd42c1bdc8b9569461e",
+    "lab.py": "01c93088afb1c22de094eb48873466a14a65a553030ad1cd7f3ee277369998bb",
+    "run.mjs": "744414460bacdde11712fea3f5d3115bb0f07dfd455afcd719aa48d4cee6384c"
+  },
+  "peakApparentBytes": 1298355,
+  "insertColumns": [
+    "nearest-rank p50",
+    "nearest-rank p95",
+    "max"
+  ],
+  "insertTimingsMs": [
+    {
+      "cadence": 250,
+      "peak": 66,
+      "events": {
+        "FileOpen": [
+          16,
+          16,
+          16
+        ],
+        "WriteBufferFromFileDescriptorWriteBytes": [
+          4118,
+          6119,
+          6635
+        ],
+        "FileSync": [
+          15,
+          15,
+          15
+        ],
+        "DirectorySync": [
+          2,
+          2,
+          2
+        ],
+        "FileSyncElapsedMicroseconds": [
+          248022,
+          265497,
+          279817
+        ],
+        "DirectorySyncElapsedMicroseconds": [
+          28015,
+          33895,
+          90358
+        ],
+        "DiskWriteElapsedMicroseconds": [
+          53,
+          181,
+          222
+        ]
+      },
+      "server": [
+        279,
+        305,
+        343
+      ],
+      "checkpoint": [
+        33.59,
+        47.45,
+        136.38
+      ],
+      "batches": 58,
+      "count": 664,
+      "delay": [
+        297.22,
+        543.4,
+        572.36
+      ],
+      "ack": [
+        280.34,
+        307.08,
+        344.62
+      ],
+      "durable": [
+        621.9,
+        842.98,
+        919.45
+      ],
+      "parts": [
+        {
+          "n": 3,
+          "bytes": 32270
+        }
+      ]
+    },
+    {
+      "cadence": 25,
+      "peak": 64,
+      "events": {
+        "FileOpen": [
+          16,
+          16,
+          16
+        ],
+        "WriteBufferFromFileDescriptorWriteBytes": [
+          4057,
+          5355,
+          6549
+        ],
+        "FileSync": [
+          15,
+          15,
+          15
+        ],
+        "DirectorySync": [
+          2,
+          2,
+          2
+        ],
+        "FileSyncElapsedMicroseconds": [
+          247025,
+          332568,
+          362054
+        ],
+        "DirectorySyncElapsedMicroseconds": [
+          29447,
+          38099,
+          64436
+        ],
+        "DiskWriteElapsedMicroseconds": [
+          66,
+          169,
+          207
+        ]
+      },
+      "server": [
+        278,
+        382,
+        404
+      ],
+      "checkpoint": [
+        33.05,
+        43.16,
+        65.77
+      ],
+      "batches": 94,
+      "count": 664,
+      "delay": [
+        187.87,
+        323.4,
+        381.62
+      ],
+      "ack": [
+        279.66,
+        383.76,
+        405.82
+      ],
+      "durable": [
+        490.84,
+        651.52,
+        792.42
+      ],
+      "parts": [
+        {
+          "n": 4,
+          "bytes": 34210
+        }
+      ]
+    }
+  ],
+  "derivedColumns": [
+    "count",
+    "upper median ms",
+    "nearest-rank p95 ms"
+  ],
+  "derivedTimings": {
+    "request": [
+      24,
+      0.9094170000000759,
+      2.430577000000085
+    ],
+    "sync": [
+      168,
+      15.353762000000188,
+      19.340255999999954
+    ],
+    "put": [
+      24,
+      32.998359000000164,
+      39.85365300000012
+    ],
+    "stage": [
+      24,
+      37.301156999999876,
+      44.025519999999915
+    ],
+    "read": [
+      72,
+      0.22994800000014948,
+      3.8963440000002265
+    ],
+    "verify": [
+      24,
+      1.5211400000000594,
+      2.4583630000001904
+    ],
+    "publish": [
+      24,
+      32.624009,
+      44.062396000000035
+    ],
+    "pruneCommittedObjects": [
+      24,
+      15.71606799999995,
+      19.67615999999998
+    ],
+    "pruneCommittedSegments": [
+      24,
+      1.0699859999999717,
+      1.4235470000000987
+    ],
+    "commit": [
+      24,
+      49.53019600000016,
+      62.55847700000004
+    ],
+    "advanceActive": [
+      24,
+      100.66734599999995,
+      112.12848299999996
+    ],
+    "tick": [
+      24,
+      100.88910399999986,
+      112.334159
+    ],
+    "syncWall": [
+      24,
+      72.49509200000011,
+      83.8564650000003
+    ],
+    "outsideSync": [
+      24,
+      26.427541999999903,
+      38.96926499999972
+    ]
+  }
+}

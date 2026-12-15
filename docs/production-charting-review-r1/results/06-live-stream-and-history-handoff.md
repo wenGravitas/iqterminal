@@ -189,7 +189,7 @@ The first attempt stopped on a transpiler helper missing in the browser evaluati
 
 ### Financial verification
 
-The independent Python Decimal reducer moved unchanged in substance from `scripts/g05/verify-canonical-trial.py` to `scripts/g05/trev_oracle.py`. The 2,000-, 520,000- and 598,000-execution G05 captures all passed again. Run `python3 -B scripts/g06/verify-maintained-live.py PRIVATE_CAPTURE_DIRECTORY` against the successful trial capture. It verifies all 42 manifest links, checkpoint bindings, segment hashes and the independent 23-field financial replay at revisions 6 and 42. The first 12,000 executions produced 1,073 closed candles and one forming candle. The last 12,880 executions produced 1,148 closed candles and one forming candle. Volumes, signed totals, membership and both saved 500-row tails agreed. The v6 sample also matched the G05 canonical fields after validating the epoch and anchor wrapper. A separate public Binance comparison with `scripts/g06/verify-stream-sample.py` passed 50 closed candles and 677 contiguous executions, IDs 3628525083–3628525759. No private captures or credentials are committed.
+The independent Python Decimal reducer moved unchanged in substance from `scripts/g05/verify-canonical-trial.py` to `scripts/g05/trev_oracle.py`. The 2,000-, 520,000- and 598,000-execution G05 captures all passed again. Run `python3 -B scripts/g06/verify-maintained-live.py PRIVATE_CAPTURE_DIRECTORY` against the successful trial capture. It verifies all 42 manifest links, checkpoint bindings, segment hashes and the independent 23-field financial replay at revisions 6 and 42. The first 12,000 executions produced 1,073 closed candles and one forming candle. All 12,880 executions produced 1,148 closed candles and one forming candle. Volumes, signed totals, membership and both saved 500-row tails agreed. The v6 sample also matched the G05 canonical fields after validating the epoch and anchor wrapper. A separate public Binance comparison with `scripts/g06/verify-stream-sample.py` passed 50 closed candles and 677 contiguous executions, IDs 3628525083–3628525759. No private captures or credentials are committed.
 
 ### Shared staging regression and outstanding gate
 
@@ -208,4 +208,26 @@ On-demand first live display took 5,756 ms. The cursor advanced from 3628531864 
 
 These p95s are sample maxima. The separate rename analysis matched all 93 source updates in its window, including those covered by a later cursor, at 796 ms median and 1,750 ms p95 to catalogue publication. Exact matches and covering cursors answer different questions.
 
-**G06 remains open.** The one-second subscription target passed in the bounded maintained trial. The local receipt-to-presentation budget of 100 ms failed. The previous isolated 25 ms cadence experiment measured 286 ms median persistence ACK and increased insert count. The current isolated producer also spent 109 ms median on range publication alone. A cadence change by itself cannot close the measured gap. The next investigation should separate the database persistence costs and derived file sync costs under identical load while keeping the existing durable acknowledgement and recovery invariants. No live cadence, SQL policy, retention or financial authority change was made.
+**G06 remains open.** The one-second subscription target passed in the bounded maintained trial. The local receipt-to-presentation budget of 100 ms failed. The previous isolated 25 ms cadence experiment measured 286 ms median persistence ACK and increased insert count. The current isolated producer also spent 109 ms median on range publication alone. A cadence change by itself cannot close the measured gap. The follow-up below measures the two persistence paths separately. No live cadence, SQL policy, retention or financial authority change was made.
+
+## Persistence timing follow-up
+
+[Isolated timing counters](g06-persistence-profile.json) explain why reducing the collector sleep alone will miss the live latency gate. Server `27044629fd5933873c6f0b6ad072a75ceb3b12fb` changes only the standalone producer profiler. The deployed runtime is unchanged.
+
+Repeated the earlier 664-execution replay at 250 ms and 25 ms in a disposable, network-isolated ClickHouse 25.8.16.34 instance. Same input SHA-256, spacing, table schema, index, wait flags, file and directory syncs, database resource limits and checkpoint procedure. Enabled query logging and profile events only in the disposable instance. After each condition, flush the log and take the latest matching completed executions INSERTs, one entry per acknowledged batch. The JSON arrays for ClickHouse events use native counter units. Other timing arrays use milliseconds. Both conditions reconciled all 664 rows and exact fixed-point values. Peak sampled apparent database size was 1,298,355 bytes. The container and database were removed.
+
+| Per-batch median | 250 ms | 25 ms |
+| --- | ---: | ---: |
+| Batches in run | 58 | 94 |
+| File / directory sync counts | 15 / 2 | 15 / 2 |
+| File sync elapsed ms | 248.0 | 247.0 |
+| Directory sync elapsed ms | 28.0 | 29.4 |
+| Server query duration ms | 279 | 278 |
+| Persistence acknowledgement ms | 280.3 | 279.7 |
+| Subsequent checkpoint ms | 33.6 | 33.1 |
+
+Per-execution scheduled receipt to durable update measured 621.9 / 843.0 ms at 250 ms sleep and 490.8 / 651.5 ms at 25 ms sleep (nearest-rank p50 / p95). Counters and wall time can overlap. Medians are independent. The live collector still uses the original setting.
+
+Separately, `node --import tsx ops/profile-producer.ts` measured real file and directory sync operations in the synthetic eviction-heavy run. The profiler measures the union of pending sync intervals, including scheduling time, without skipping any flush. Across 24 turns there were 168 sync calls. Median / p95 tick duration was 100.9 / 112.3 ms. Time with a sync outstanding was 72.5 / 83.9 ms, with 26.4 / 39.0 ms outside those intervals. The run reached the same cursor 2240 and 2,236 certified records. This workload excludes collector and SQL time. Do not add its median to the intake experiment.
+
+**Limit.** In both isolated conditions the database acknowledgement alone exceeded the entire 100 ms target at the median. A viable next experiment needs a faster durable commit path with the same failure and replay guarantees. Neither deferring the acknowledgement nor treating an uncommitted execution as final qualifies. The measured gate remains open.
