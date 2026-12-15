@@ -26,7 +26,7 @@ export function sizeUnion(profile:AggregationSizeProfile,requested:readonly stri
 
 /** An adapter consumes assignments only. It never evaluates a price threshold.
  * A failed adapter invalidates its scratch page, including its cursor. */
-class Projection {
+export class Projection {
  readonly key:string;
  readonly legacy:CandleAggregator;
  private readonly width:Decimal;
