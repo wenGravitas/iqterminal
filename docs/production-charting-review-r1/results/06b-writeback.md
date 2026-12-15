@@ -65,3 +65,7 @@ for mode in buffered paced background; do
   python3 -B "$FE/scripts/g06/verify-sync-profile.py" "$trial/$mode"
 done
 ```
+
+## Follow-up
+
+[Private staging execution clone](06b-clone-io.md) compares Docker device write limits with an uncapped control and measures SQL confirmation delays.
