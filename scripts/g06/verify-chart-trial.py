@@ -123,7 +123,46 @@ def burst_stats(d, callback):
                 under100=sum(n < 100 for n in callback[lo:hi]),
             )
         )
+    diagnostics = {}
+    if "writer" in d:
+        assert type(d["writer"]) is bool and not (d["writer"] and d["handoff"])
+        gaps = []
+        previous = 0
+        for a, b in d["loop"]:
+            assert previous <= a and b - a >= 9.999
+            gaps.append(b - a)
+            previous = b
+        # Per batch, excluding the bootstrap. Queue time includes IPC,
+        # validation and waiting behind another FULL transaction.
+        batches = list(zip(admissions[1:], appends[1:], strict=True))
+        # The first stream frame covering each execution can be skipped
+        # on reconnect. This measures frame availability, not socket receipt.
+        index = 0
+        ready, remaining = [], []
+        for delay, (key, due, durable, _) in zip(callback, points[start:], strict=True):
+            while d["wire"][index][0] < key:
+                index += 1
+            at = d["wire"][index][1]
+            ready.append(at - durable)
+            remaining.append(due + delay - at)
+        diagnostics = dict(
+            acknowledgementToFrame=distribution(ready),
+            frameToCallback=distribution(remaining),
+            writer=d["writer"],
+            timerGapsAtLeast10=len(gaps),
+            maxTimerGapMs=round(max(gaps, default=0), 2),
+            beforeTransaction=distribution(a - begin for (_, _, begin), (a, _) in batches),
+            transaction=distribution(b - a for _, (a, b) in batches),
+            acknowledgement=distribution(
+                points[cut - first][2] - b for (cut, _, _), (_, b) in batches
+            ),
+            afterAcknowledgement=distribution(
+                delay - (durable - due)
+                for delay, (_, due, durable, _) in zip(callback, points[start:], strict=True)
+            ),
+        )
     return dict(
+        **diagnostics,
         elapsedMs=points[-1][1] - points[start][1],
         batches=len(appends) - 1,
         admissionWait=distribution(wait),
