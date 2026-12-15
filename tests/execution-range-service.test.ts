@@ -1,3 +1,4 @@
+import {streamCoverage} from '../src/aggregation/stream-coverage';
 import {beforeEach,afterEach,expect,it,vi} from 'vitest';
 import {ExecutionAggregationService} from '../src/feed/execution-aggregation-service';
 import {HistoryScheduler} from '../src/feed/history-scheduler';
@@ -50,4 +51,48 @@ it('requests pending earlier history from the earliest certified origin and foll
   expect(pageOrigins[0]).toBe(second);expect(pageOrigins.at(-1)).toBe(first);expect(new Set(pageOrigins)).toEqual(new Set([second,first]));
   expect(history().at(-1)).toMatchObject({state:'ready',loadedCandles:2});expect(prices(events).at(-1)!.candles.map(c=>c.aggregationOrderKey)).toEqual([1,3,101,103]);
  }finally{service.dispose();}
+});
+
+it('accepts a live revision while history is blocked, ACKs duplicates and rejects a missing revision',async()=>{
+ const events:Event[]=[],sent:any[]=[],product='e'.repeat(64),ticket='a'.repeat(36);
+ let socket:any,url!:URL,release!:()=>void;
+ const blocked=new Promise<void>(r=>{release=r;});
+ class Socket {
+  readyState=1;
+  constructor(){socket=this;}
+  send(text:string){sent.push(JSON.parse(text));}
+  close(){this.readyState=3;}
+ }
+ vi.stubGlobal('WebSocket',Socket);
+ vi.stubGlobal('location',{protocol:'https:',host:'local'});
+ const response=(count:number):RangeAggregationResponse=>({
+  version:6,scope:{kind:'origin',incarnation,originId:first,revision:count},
+  catalogue:{incarnation,revision:count,activeOrigin:first,historyBefore:'pending',
+   origins:[{id:first,firstExecution:source+':agg:1',retainedFirstExecution:source+':agg:1',throughExecution:source+':agg:'+count}],
+   gaps:[],joins:[],suspendedFormingIds:[]},frame:frame(url,0,count)
+ });
+ const request=vi.fn(async(input:RequestInfo|URL)=>{
+  const u=new URL(String(input),'http://local');
+  if(u.searchParams.has('beforeFirstExecution')){await blocked;return new Response(null,{status:503});}
+  url=u;
+  return Response.json(response(3),{headers:{'X-IQ-Derived-V1':product+'.'+ticket}});
+ });
+ const service=new ExecutionAggregationService({emit:e=>events.push(e),enabled:()=>true,certifiedEnabled:()=>true,rangesEnabled:()=>true,request,scheduler:new HistoryScheduler()});
+ try{
+  service.command({type:'subscribe',id:'live',series});await vi.advanceTimersByTimeAsync(1200);
+  expect(request).toHaveBeenCalledTimes(1);expect(sent[0].type).toBe('subscribe');
+  const push=(revision:number,count:number)=>{
+   const value=response(count),{candles,...header}=value.frame as ReturnType<typeof frame>;
+   const body=revision===1?{type:'snapshot',rows:candles}:{type:'delta',fromRevision:revision-1,toRevision:revision,sourceAfter:'3',sourceThrough:String(count),upserts:candles,removedIds:[]};
+   socket.onmessage({data:JSON.stringify({generation:sent[0].generation,product,incarnation:ticket,revision,sourceCursor:String(count),sourceCut:String(count),
+    ...body,coverage:streamCoverage(value),to:Number(url.searchParams.get('to')),payload:{...value,frame:{...header,mode:revision===1?'snapshot':'patch'}}})});
+  };
+  push(1,3);expect(sent.at(-1).type).toBe('ack');
+  service.command({type:'candle-viewport',id:'live',from:NOW-900000,to:NOW,known:[],beforeFirstExecution:source+':agg:3'});
+  await vi.advanceTimersByTimeAsync(10);expect(request).toHaveBeenCalledTimes(2);
+  push(2,4);expect(sent.at(-1)).toMatchObject({type:'ack',revision:2,sourceCursor:'4'});
+  const length=prices(events).length;
+  push(2,4);expect(prices(events)).toHaveLength(length);expect(sent.at(-1).type).toBe('ack');
+  push(4,4);expect(sent.at(-1).type).toBe('unsubscribe');
+ }finally{release();service.dispose();vi.unstubAllGlobals();}
 });

@@ -266,3 +266,13 @@ test('ten historical clients share before socket admission and only the last rel
   f.pendingPages.find(p=>p.request.url.endsWith('=2')).response.end('different');
   assert.equal(await (await separate).text(),'different');
 });
+
+test('derived upgrades use the aggregation gateway while raw streams keep their current route',()=>{
+ const path='/market-data/v2/history/aggregation/stream';
+ const route=matchStagingRoute(path,stagingProxyRoutes);
+ assert.equal(route.path,path);
+ assert.equal(route.upstream,'candleAggregation');
+ assert.equal(route.websocket,true);
+ assert.equal(route.pool,'none');
+ assert.equal(matchStagingRoute('/market-data/v1/stream',stagingProxyRoutes).upstream,'current');
+});

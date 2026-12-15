@@ -13,6 +13,7 @@
   { "path": "/market-data/v2/history/walls", "upstream": "wallHistory", "pool": "history", "timeoutMs": 60000 },
   { "path": "/market-data/v2/history/footprint-current", "upstream": "current", "pool": "current", "timeoutMs": 12000 },
   { "path": "/market-data/v2/history/current", "upstream": "current", "pool": "current", "timeoutMs": 12000 },
+  { "path": "/market-data/v2/history/aggregation/stream", "upstream": "candleAggregation", "pool": "none", "timeoutMs": 12000, "websocket": true },
   { "path": "/market-data/v2/history/aggregation/capabilities", "upstream": "candleAggregation", "pool": "current", "timeoutMs": 12000 },
   { "path": "/market-data/v2/history/aggregation", "upstream": "candleAggregation", "pool": "history", "timeoutMs": 60000 },
   { "path": "/market-data/v2/history/health", "upstream": "current", "pool": "current", "timeoutMs": 12000 },
