@@ -69,3 +69,14 @@ it('binds execution history replies to exclusive source keys and semantic domain
  for(const fields of [{historyDomain:'stale'},{historyDomain:undefined},{beforeOrdinal:2},{after:{epoch:data.epoch,anchorFrom:data.anchorFrom,cursor:0,ordinal:-1}}])expect(()=>decodeExecutionAggregation(data,{...want,...fields})).toThrow();
  expect(()=>decodeExecutionAggregation({...data,mode:'patch'},want)).toThrow();
 });
+it('checks field bounds on reused decimals and keeps geometry outside canonical amount parsing',()=>{
+ const negative=response(),bar=negative.candles[0]!;
+ expect(bar.quoteDelta.startsWith('-')).toBe(true);
+ bar.cells![0]!.buy=bar.quoteDelta;
+ expect(()=>decodeExecutionAggregation(negative,expected)).toThrow('Invalid aggregation response decimal');
+ const spelling=response();
+ spelling.geometry.rowPrice='0.10';
+ expect(()=>decodeExecutionAggregation(spelling,expected)).not.toThrow();
+ spelling.candles[0]!.cells![0]!.buy='0.10';
+ expect(()=>decodeExecutionAggregation(spelling,expected)).toThrow('Invalid aggregation response decimal');
+});
