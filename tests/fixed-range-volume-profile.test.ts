@@ -26,3 +26,17 @@ test('forming candle and historical corrections replace the volume estimate', ()
   expect(fixedProfile([{ ...bars[0]!, volume: 60 }, bars[1]!], 10, 20, 1).total).toBe(80);
   expect(fixedProfile(bars, 10, 20, 0).rows).toEqual([]);
 });
+test('a managed drawing reads no bars on cache hits and catches an interior repair',async()=>{
+ const {cachedProfile,invalidateProfiles}=await import('../src/chart/fixed-range-volume-profile');
+ const layer={} as import('openalgo-charts').DataLayer;
+ const rows=Array.from({length:5000},(_,i)=>({...bars[0]!,time:i}));
+ let reads=0;
+ const draw=()=>cachedProfile(layer,'range',()=>{reads++;return rows;},100,4500,1,70);
+ invalidateProfiles(layer);
+ const first=draw();
+ for(let i=0;i<100;i++)expect(draw()).toBe(first);
+ invalidateProfiles(layer,4999);expect(draw()).toBe(first);expect(reads).toBe(1);
+ rows[3000]!.volume+=10;
+ invalidateProfiles(layer,3000);expect(draw().total).toBe(first.total+10);expect(reads).toBe(2);
+ invalidateProfiles(layer);draw();expect(reads).toBe(3);
+});

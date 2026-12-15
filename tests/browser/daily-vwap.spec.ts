@@ -74,9 +74,9 @@ test('Daily VWAP renders blue/green daily segments, updates correctly and persis
   await dialog.getByLabel('Show second deviation zone (±2×)',{exact:true}).check();
   await dialog.getByLabel('Show third deviation zone (±3×)',{exact:true}).check();
   await dialog.getByRole('tab',{name:'Inputs',exact:true}).click();await dialog.getByLabel('Band multiplier (standard deviations)',{exact:true}).fill('2');await dialog.getByRole('tab',{name:'Style',exact:true}).click();
-  await dialog.getByLabel('Band fill opacity',{exact:true}).fill('.08');
+  await dialog.getByLabel('Band fill opacity',{exact:true}).fill('8');
   await dialog.getByRole('button',{name:'OK',exact:true}).click();
-  await expect.poll(async()=>(await diagnostics()).settings).toMatchObject({multiplier:2,secondDeviation:true,thirdDeviation:true,readout:true});
+  await expect.poll(async()=>(await diagnostics()).settings).toMatchObject({multiplier:2,fillOpacity:.08,secondDeviation:true,thirdDeviation:true,readout:true});
   await panel.getByRole('button',{name:'Hide Daily VWAP',exact:true}).click();
   await expect.poll(async()=>(await diagnostics()).mounted).toBe(false);
   await panel.getByRole('button',{name:'Show Daily VWAP',exact:true}).click();
@@ -85,10 +85,10 @@ test('Daily VWAP renders blue/green daily segments, updates correctly and persis
   await expect.poll(()=>page.evaluate(()=>{
     const saved=JSON.parse(((window as any).__terminal?.workspaces ? JSON.stringify({version:8,layout:(window as any).__terminal.workspaces.active.layout}) : localStorage.getItem('basis.layout.v1'))!);
     return (Object.values(saved.layout.panels)as any[]).find(p=>p.contentComponent==='candle').params.indicators.find((i:any)=>i.definitionId==='native.daily-vwap')?.settings;
-  })).toMatchObject({multiplier:2,secondDeviation:true,thirdDeviation:true,readout:true});
+  })).toMatchObject({multiplier:2,fillOpacity:.08,secondDeviation:true,thirdDeviation:true,readout:true});
   await page.reload();
   await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.engine?.dailyVwapDiagnostics().mounted));
-  await expect.poll(async()=>(await diagnostics()).settings).toMatchObject({multiplier:2,secondDeviation:true,thirdDeviation:true,readout:true});
+  await expect.poll(async()=>(await diagnostics()).settings).toMatchObject({multiplier:2,fillOpacity:.08,secondDeviation:true,thirdDeviation:true,readout:true});
   // Explicit fixture-only deterministic engine inputs exercise forming replacements and day reset.
   const controlled=await page.evaluate(()=>{
     const p=[...(window as any).__terminal.panels.values()][0];p.release?.();p.release=undefined;

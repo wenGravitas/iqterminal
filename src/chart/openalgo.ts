@@ -12,7 +12,7 @@ import { instrumentKey, instrumentOf,seriesAggregation,footprintAxisPosition,foo
 import {aggregationLabel,aggregationKey,legacyAggregation,timeBucket,type AggregationSpec} from '../aggregation/spec';
 import {timeAtOffset,timeOffsetAt} from '../aggregation/time-domain';
 import {CandleDomain,type EventPositionKind} from '../aggregation/candle-domain';
-import { registerFixedRangeProfile, setFixedProfileStep } from './fixed-range-volume-profile';
+import { invalidateProfiles, registerFixedRangeProfile, setFixedProfileStep } from './fixed-range-volume-profile';
 import { workspacePanelStorage } from '../workspaces/panel-storage';
 import { RectangleDragPreview } from './rectangle-drag-preview';
 import {setVenueLabelIcon,venueLabelIcon,venueIconPath,setLabelCurrencySource,type LabelVenue} from './venue-label';
@@ -1077,6 +1077,7 @@ export class OpenAlgoCandleChart {
   }
 
   setSnapshot(candles: Candle[], preserveView = true) {return traceSync('main-model',()=>{
+    if (!this.disposed && import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer);
     if (this.disposed) return;
     if(this.executionComponentKeys)candles=candles.filter(c=>this.executionComponentKeys!.has(c.aggregationOrderKey??NaN));
     const view = this.pendingView ?? (preserveView ? this.captureView() : null);
@@ -1107,6 +1108,7 @@ export class OpenAlgoCandleChart {
 
   /** Session executions never replace authoritative native candle OHLC or time slots. */
   setFootprintNativeCandles(enabled: boolean) {
+    if (!this.disposed && import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer);
     if (this.nativeFootprintCandles === enabled) return;
     this.nativeFootprintCandles = enabled;
     this.syncNativeCandleVisibility();
@@ -1114,6 +1116,7 @@ export class OpenAlgoCandleChart {
   }
 
   private syncNativeFootprintIndex() {
+    if (!this.disposed && import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer);
     const bars = this.series.getData();
     this.footprintIndexSeries?.setData(bars, { confirmation: 'forming' });
     this.footprintTimes = this.candleTimes.slice(); this.times = this.footprintTimes;
@@ -1131,6 +1134,7 @@ export class OpenAlgoCandleChart {
   setBasePriceVisible(visible: boolean) { this.basePriceVisible = visible; if (this.mode === 'candle') this.series.applyOptions({ visible, priceLineVisible: visible, lastValueVisible: visible }); }
 
   setDisplayMode(mode: 'candle' | 'footprint', preserveView = false) {
+    if (!this.disposed && import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer);
     if (this.disposed || this.mode === mode) return;
     this.pendingView = preserveView ? this.captureView() : null;
     this.mode = mode;
@@ -1160,6 +1164,7 @@ export class OpenAlgoCandleChart {
   }
 
   setFootprintBars(bars: FootprintBar[], preserveView = true) {
+    if (!this.disposed && import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer);
     const indexSeries = this.footprintIndexSeries;
     if (this.disposed || !this.footprint || (this.mode !== 'footprint' && !this.footprintTotalsPanes.size)) return;
     if (!bars.length && !this.executionComponentKeys && this.pendingView && this.mode === 'footprint' && !this.footprintTotalsPanes.size) return;
@@ -1189,6 +1194,7 @@ export class OpenAlgoCandleChart {
   }
 
   applyFootprintPatch(patches: FootprintBar[], retentionStart?: number | null,retentionOrdinal?:number,retentionOrderKey?:number,removedIds:readonly (number|string)[]=[]) {
+    if (!this.disposed && import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer);
     const indexSeries = this.footprintIndexSeries;
     if (this.disposed || !patches.length&&!removedIds.length || (this.mode !== 'footprint' && !this.footprintTotalsPanes.size)) return;
     const introduced=this.candleDomain.kind==='event'&&patches.some(b=>(!this.executionComponentKeys||this.executionComponentKeys.has(b.aggregationOrderKey??NaN))&&(!this.candleDomain.forIdentity(footprintIdentity(b))||this.chart.dataLayer.timeToIndex(footprintAxisPosition(b))===undefined));
@@ -1253,12 +1259,15 @@ export class OpenAlgoCandleChart {
     const forcedView=this.pendingView!==null,footprintView=this.pendingView??(this.mode==='footprint'||preserveTimeView?this.captureView():null);this.pendingView=null;
     this.candleDomain.patch(candles);if(historyTrace.enabled){this.traceGeneration++;this.lastHistoryTrace=currentTraceContext();}
     let axisChanged=false,introduced=false,trim = false;
+    let lastPatch: Bar | undefined;
     for (const candle of candles) {
       const bar = {...toBar(candle),time:this.candleDomain.coordinate(candle)};
       if(this.chart.dataLayer.timeToIndex(bar.time)===undefined)axisChanged=true;
       const at = lowerBound(this.candleTimes, bar.time);
       const isKnown = this.candleTimes[at] === bar.time;
+      if (candles.length === 1 && at === this.candleTimes.length - Number(isKnown)) lastPatch = bar;
       const source = bar.time < (this.candleTimes.at(-1) ?? -Infinity) ? 'history' : 'live';
+      if (import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer, isKnown ? bar.time : undefined);
       this.series.update(bar, {
         source,
         confirmation: candle.closed ? 'confirmed' : 'forming',
@@ -1289,7 +1298,13 @@ export class OpenAlgoCandleChart {
     this.drawingLifecycle.refresh(introduced||trim);
     this.refreshAggregationClock();
     if(footprintView&&(forcedView||axisChanged||trim))this.restoreView(footprintView);
-    if(this.dailyVwapExecution)this.refreshDailyVwap();else this.dailyVwap?.setData(this.dailyVwapInterval < 86400 ? this.series.getData() : [], this.dailyVwapInterval);
+    if (this.dailyVwapExecution) this.refreshDailyVwap();
+    else if (this.dailyVwap) {
+      const intraday = this.dailyVwapInterval < 86400;
+      const patched = import.meta.env.VITE_INCREMENTAL_CHARTS === '1' && intraday && !trim && lastPatch &&
+        this.dailyVwap.patchLast(lastPatch, this.candleTimes.length, this.dailyVwapInterval);
+      if (!patched) this.dailyVwap.setData(intraday ? this.series.getData() : [], this.dailyVwapInterval);
+    }
 
  });}
 

@@ -35,18 +35,29 @@ export function fixedProfile(bars: readonly Bar[], from: number, to: number, ste
 }
 
 type ProfileResult = ReturnType<typeof fixedProfile>;
-const caches = new WeakMap<DataLayer, Map<string, { signature: string; result: ProfileResult }>>();
-function cachedProfile(layer: DataLayer, id: string, bars: readonly Bar[], from: number, to: number, step: number, area: number) {
-  // Compare every source value used by the estimator, including historical repairs.
-  // Keep at most four profiles per chart; data-space results survive pan/zoom.
-  const signature = JSON.stringify([from, to, step, area, bars[0]?.time, bars.at(-1)?.time,
-    bars.filter(b => b.time >= Math.min(from, to) && b.time <= Math.max(from, to)).map(b => [b.time, b.low, b.high, b.volume])]);
+const caches = new WeakMap<DataLayer, Map<string, { signature: string; result: ProfileResult; low:number; high:number }>>();
+const managed = new WeakSet<DataLayer>();
+/** The chart owner calls this on every write. At most four ranges are
+ * registered, so an interior repair needs no scan of historical candles. */
+export function invalidateProfiles(layer: DataLayer, time?: number) {
+  managed.add(layer);
+  const cache = caches.get(layer);
+  if (!cache) return;
+  if (time === undefined) { cache.clear(); return; }
+  for (const [id,entry] of cache) if (time >= entry.low && time <= entry.high) cache.delete(id);
+}
+export function cachedProfile(layer: DataLayer, id: string, read: () => readonly Bar[], from: number, to: number, step: number, area: number) {
+  const low=Math.min(from,to),high=Math.max(from,to);
+  // Unmanaged layers cannot promise invalidations. Keep the legacy comparison.
+  const bars = managed.has(layer) ? undefined : read();
+  const signature = JSON.stringify([from,to,step,area,bars?.[0]?.time,bars?.at(-1)?.time,
+    bars?.filter(b=>b.time>=low&&b.time<=high).map(b=>[b.time,b.low,b.high,b.volume])]);
   let cache = caches.get(layer);
   if (!cache) { cache = new Map(); caches.set(layer, cache); }
   const previous = cache.get(id);
   if (previous?.signature === signature) return previous.result;
-  const result = fixedProfile(bars, from, to, step, area);
-  cache.delete(id); cache.set(id, { signature, result });
+  const result = fixedProfile(bars ?? read(), from, to, step, area);
+  cache.delete(id); cache.set(id, { signature, result, low, high });
   while (cache.size > 4) cache.delete(cache.keys().next().value!);
   return result;
 }
@@ -56,8 +67,7 @@ function drawProfile({ ctx, rc, pts, drawing, style, formatPrice }: DrawContext)
   const step = steps.get(rc.dataLayer);
   const d = rc.dpr, left = Math.min(pts[0]!.x, pts[1]!.x), right = Math.max(pts[0]!.x, pts[1]!.x);
   if (right < 0 || left > rc.plotWidth * d) return;
-  const bars = rc.bars?.() ?? [];
-  const result = step ? cachedProfile(rc.dataLayer, drawing.id, bars, drawing.points[0]!.time, drawing.points[1]!.time, step, Number(drawing.props?.valueArea ?? 70)) : null;
+  const result = step ? cachedProfile(rc.dataLayer, drawing.id, () => rc.bars?.() ?? [], drawing.points[0]!.time, drawing.points[1]!.time, step, Number(drawing.props?.valueArea ?? 70)) : null;
   ctx.save();
   try {
     const accent = style.color === '#92b9c0' && rc.theme.background === '#f6f4ee' ? '#386e79' : style.color, muted = rc.theme.axisText;

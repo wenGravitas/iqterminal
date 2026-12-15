@@ -40,6 +40,14 @@ export class DailyVwapPrimitive implements IPrimitive {
   setExecutionData(data:ProjectedSessionVwap){if(!this.external)this.calculation.update([],this.settings.source,0);this.external=data;const ids=new Set(data.nakedGaps.map(level=>level.id));for(const key of this.gapLines.keys())if(!ids.has(String(key)))this.gapLines.delete(key);this.host?.requestUpdate();}
   setData(bars: readonly Bar[], intervalSeconds: number) {
     this.external=undefined;this.calculation.update(bars, this.settings.source, intervalSeconds);
+    this.refreshLevels();
+  }
+  patchLast(bar: Bar, count: number, intervalSeconds: number) {
+    if (this.external || !this.calculation.patchLast(bar, count, this.settings.source, intervalSeconds)) return false;
+    this.refreshLevels();
+    return true;
+  }
+  private refreshLevels() {
     const times = new Set(this.nakedGaps.map(gap => gap.time));
     for (const time of this.gapLines.keys()) if (typeof time!=='number'||!times.has(time)) this.gapLines.delete(time);
     this.host?.requestUpdate();

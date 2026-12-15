@@ -169,3 +169,28 @@ describe('daily UTC candle VWAP',()=>{
     expect(validateInstances(JSON.parse(JSON.stringify([instance])))).toEqual([instance]);
   });
 });
+it('patches one tail without prefix scans and reverses tentative midnight touches',()=>{
+ const rows=Array.from({length:4320},(_,i)=>bar(day+i*60,100+10*Math.floor(i/1440),1));
+ const calc=new DailyVwapCalculation();calc.update(rows,'hlc3',60);
+ const check=()=>{
+  const full=new DailyVwapCalculation();full.update(rows,'hlc3',60);
+  expect(calc.points).toEqual(full.points);expect(calc.nakedGaps).toEqual(full.nakedGaps);
+  const now=rows.at(-1)!.time+15;
+  expect(calc.developingTimeSplit(now)).toEqual(full.developingTimeSplit(now));
+ };
+ for(const price of [120,100,130,110,130]){
+  const candle=bar(day+4320*60,price,3);
+  rows[4320]=candle;
+  const before={...calc.work};
+  expect(calc.patchLast(candle,rows.length,'hlc3',60)).toBe(true);
+  expect(calc.work.visited).toBe(before.visited);
+  expect(calc.work.replayed-before.replayed).toBeLessThanOrEqual(2);
+  expect(calc.work.gapBars-before.gapBars).toBeLessThanOrEqual(2);
+  check();
+ }
+ expect(calc.patchLast(rows[0]!,rows.length,'hlc3',60)).toBe(false);
+ expect(calc.patchLast(rows.at(-1)!,rows.length,'close',60)).toBe(false);
+ rows[2100]=bar(rows[2100]!.time,77,2);calc.update(rows,'hlc3',60);check();
+ rows.pop();calc.update(rows,'hlc3',60);check();
+ rows.shift();calc.update(rows,'hlc3',60);check();
+});
