@@ -1,0 +1,293 @@
+{
+  "server": "8aad3373ab5303602ae3decb3dc919ad20a2a67d",
+  "frontend": "00e33d55dafd68a540ca626e3259c9c9ac4a6642",
+  "profile": "isolated-live-perpetual",
+  "sharedMaintenance": false,
+  "domain": {
+    "source": "binance:perpetual:BTCUSDT",
+    "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+    "spec": {
+      "version": 1,
+      "kind": "trend-reversal",
+      "distanceUnit": "ticks",
+      "continuation": "12",
+      "reversal": "8"
+    },
+    "tickSize": "0.1",
+    "anchorFrom": 1797342894249,
+    "firstId": 3628513762
+  },
+  "product": "bdae4c32834cef08b2dcfa0afcf01ccfc104ac55c3023d1f118c4bb1dad6c8ab",
+  "incarnation": "37ff626423434833e0eb71bcb764e051",
+  "job": "ec122e391e41cc40560b8db068dfc2ce411d3b87788eebca5b322b14a4b67030",
+  "withoutViewers": [
+    3628525761,
+    3628525960
+  ],
+  "firstSelectionMs": 519,
+  "initialTarget": 3628526041,
+  "cached": {
+    "n": 20,
+    "medianMs": 18.65,
+    "p95Ms": 25.2,
+    "maxMs": 28.9
+  },
+  "current": {
+    "n": 20,
+    "medianMs": 341.4,
+    "p95Ms": 538.9,
+    "maxMs": 631.9
+  },
+  "returns": [
+    {
+      "cached": 25.2,
+      "ms": 344.2,
+      "cursor": 3628526056,
+      "target": 3628526056,
+      "grants": 2,
+      "ws": 2
+    },
+    {
+      "cached": 22,
+      "ms": 524.5,
+      "cursor": 3628526065,
+      "target": 3628526065,
+      "grants": 3,
+      "ws": 3
+    },
+    {
+      "cached": 21.7,
+      "ms": 326.1,
+      "cursor": 3628526110,
+      "target": 3628526110,
+      "grants": 4,
+      "ws": 4
+    },
+    {
+      "cached": 19.7,
+      "ms": 178.7,
+      "cursor": 3628526151,
+      "target": 3628526151,
+      "grants": 5,
+      "ws": 5
+    },
+    {
+      "cached": 16.9,
+      "ms": 631.9,
+      "cursor": 3628526172,
+      "target": 3628526172,
+      "grants": 6,
+      "ws": 6
+    },
+    {
+      "cached": 22.5,
+      "ms": 364.3,
+      "cursor": 3628526197,
+      "target": 3628526197,
+      "grants": 7,
+      "ws": 7
+    },
+    {
+      "cached": 15.5,
+      "ms": 126.4,
+      "cursor": 3628526210,
+      "target": 3628526210,
+      "grants": 8,
+      "ws": 8
+    },
+    {
+      "cached": 17.1,
+      "ms": 491.7,
+      "cursor": 3628526281,
+      "target": 3628526281,
+      "grants": 9,
+      "ws": 9
+    },
+    {
+      "cached": 21,
+      "ms": 56.7,
+      "cursor": 3628526313,
+      "target": 3628526313,
+      "grants": 10,
+      "ws": 10
+    },
+    {
+      "cached": 20.7,
+      "ms": 527.2,
+      "cursor": 3628526349,
+      "target": 3628526349,
+      "grants": 11,
+      "ws": 11
+    },
+    {
+      "cached": 14.2,
+      "ms": 105.5,
+      "cursor": 3628526357,
+      "target": 3628526357,
+      "grants": 12,
+      "ws": 12
+    },
+    {
+      "cached": 28.9,
+      "ms": 459.9,
+      "cursor": 3628526403,
+      "target": 3628526403,
+      "grants": 13,
+      "ws": 13
+    },
+    {
+      "cached": 17.6,
+      "ms": 116.2,
+      "cursor": 3628526405,
+      "target": 3628526405,
+      "grants": 14,
+      "ws": 14
+    },
+    {
+      "cached": 17.3,
+      "ms": 338.6,
+      "cursor": 3628526414,
+      "target": 3628526414,
+      "grants": 15,
+      "ws": 15
+    },
+    {
+      "cached": 15,
+      "ms": 127.6,
+      "cursor": 3628526416,
+      "target": 3628526416,
+      "grants": 16,
+      "ws": 16
+    },
+    {
+      "cached": 24.8,
+      "ms": 125.1,
+      "cursor": 3628526494,
+      "target": 3628526494,
+      "grants": 17,
+      "ws": 17
+    },
+    {
+      "cached": 14.8,
+      "ms": 530.2,
+      "cursor": 3628526548,
+      "target": 3628526548,
+      "grants": 18,
+      "ws": 18
+    },
+    {
+      "cached": 21.8,
+      "ms": 360.5,
+      "cursor": 3628526573,
+      "target": 3628526573,
+      "grants": 19,
+      "ws": 19
+    },
+    {
+      "cached": 14.4,
+      "ms": 112.9,
+      "cursor": 3628526586,
+      "target": 3628526586,
+      "grants": 20,
+      "ws": 20
+    },
+    {
+      "cached": 14.6,
+      "ms": 538.9,
+      "cursor": 3628526629,
+      "target": 3628526629,
+      "grants": 21,
+      "ws": 21
+    }
+  ],
+  "sourceReads": [
+    {
+      "queries": 11,
+      "returnedRows": 14084,
+      "maxRows": 2000
+    },
+    {
+      "queries": 43,
+      "returnedRows": 14880,
+      "maxRows": 2000
+    }
+  ],
+  "guard": {
+    "count": 23,
+    "started": "2026-12-15T14:02:04.681601+00:00",
+    "ended": "2026-12-15T14:02:47.641207+00:00",
+    "peakRss": 145620992,
+    "minFree": 97854693376,
+    "peakLagMs": 1423,
+    "maxQueue": 52
+  },
+  "financial": {
+    "formation": {
+      "cursor": 3628525761,
+      "revision": 6,
+      "manifest": "4b73f8e8aac7393b3e31b62f447cf9f143332276ec70bac54f6c54cc7dfb2972",
+      "closed": 1073,
+      "checked": 501,
+      "trades": 12000,
+      "delta": "-245.623",
+      "quoteDelta": "-11243380.4413"
+    },
+    "last": {
+      "cursor": 3628526641,
+      "revision": 42,
+      "manifest": "f2c8ed6d128b9d2defc67da330de33e844ed599c61b5f12f220b7285b7571e0a",
+      "closed": 1148,
+      "checked": 501,
+      "trades": 12880,
+      "delta": "-251.865",
+      "quoteDelta": "-11528895.4263"
+    },
+    "sha256": {
+      "rows": "9cf6fc15806ba6fc85d22e644f248e1310418919c7b05f6f5f653851e60db2c2",
+      "formation": "693dcd1748fa563f8545546ac2d2e35e934743b1606991b076b7364ab287fc45",
+      "last": "ee731b791452ca86fd12cd4c9577f49b3b24d5e14011bc72a8321036b85dfcff",
+      "warm": "c807e4b8c08165551d2c4c6d96d539dbdadbb4d72e62efe52eb53de2d154e886"
+    }
+  },
+  "independent": {
+    "candles": 50,
+    "executions": 677,
+    "first": 3628525083,
+    "last": 3628525759,
+    "sha256": [
+      "c807e4b8c08165551d2c4c6d96d539dbdadbb4d72e62efe52eb53de2d154e886",
+      "745aece162f5ff96a683c1a072c74b1349207620edcd51437cbb653b140e8bba"
+    ]
+  },
+  "turns": {
+    "gapMs": {
+      "n": 33,
+      "medianMs": 432,
+      "p95Ms": 1018,
+      "maxMs": 1025
+    },
+    "reduceMs": {
+      "n": 34,
+      "medianMs": 29.0,
+      "p95Ms": 57,
+      "maxMs": 65
+    },
+    "publishMs": {
+      "n": 34,
+      "medianMs": 109.0,
+      "p95Ms": 131,
+      "maxMs": 242
+    },
+    "queueMs": {
+      "n": 34,
+      "medianMs": 0.0,
+      "p95Ms": 0,
+      "maxMs": 30
+    }
+  },
+  "operatorHarnessSha256": {
+    "app.mts": "1a07f1a5e74ad1b02f97b0afc655f9ed8b8a4955e4e404ad6d09a273db06302a",
+    "launch.py": "49fb10a940df414af8bba2899640ee1158c303ed3a0416e909af95ade674e3a8",
+    "two/verify.py": "bab11294e6ddb80f27cc53e8a0a0b2add0373560b34f7cea66d8130da349fad1"
+  }
+}

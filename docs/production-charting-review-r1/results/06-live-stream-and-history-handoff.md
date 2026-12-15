@@ -1,6 +1,6 @@
 # G06 — Live updates and history handoff
 
-**Open, 15 December 2026.** The private deployment and genuine-source handoff checks passed. Live latency exceeded the budget. The measured workspace returns do not qualify the maintained-product subscription target. See the staging results below. Collector cadence, collector identities, SQL admission and source retention remain unchanged.
+**Open, 15 December 2026.** The isolated maintained BTCUSDT perpetual 12/8 trial passed the one-second subscription target. The sub-100 ms receipt-to-visible gate remains open. Shared staging has no always-on plan. See [the maintained trial](#maintained-live-product-trial) for scope and measurements. Collector cadence, collector identities, SQL admission and source retention remain unchanged.
 
 ## Revisions and release
 
@@ -167,3 +167,45 @@ Across 54 successful live turns, median read time was 140 ms including 118.5 ms 
 Twenty workspace restores took 31.3 ms median and 35.5 ms p95 to show cached rows. Only one first observation reached the last collector checkpoint rename observed by the start of the switch. Sampling the panel cursor on animation callbacks until one second after each switch found 17 of 20 reached that fixed target in time. Three right-censored misses prevent a passing p95. This diagnostic cannot establish freshness against a moving head or qualify an always-on product.
 
 **Decision.** G06 remains open. The genuine maintained subscription gate still needs a current product. The receipt-to-visible target is missed even before delivery. Retain the 250 ms live setting and existing durable boundary. No tentative financial updates or live database changes were introduced.
+
+## Maintained live product trial
+
+**One-second gate passed in the isolated private profile.** The [trial receipt](g06-maintained-live.json) includes the 20 measurements, product identity, cursor targets, health bounds and financial hashes. The operator approved the bounded live trial. Frontend and server started on aligned dev and main at `452acfac` and `6ba1ccf`. Both changes used `feature/g06-maintained-live`. The browser loaded staged frontend `00e33d55` during the isolated trial. Server candidate code was committed unchanged as `8aad3373ab5303602ae3decb3dc919ad20a2a67d`.
+
+### Change and trial design
+
+A ready range previously needed a viewer request to acquire a new source target. In server `src/aggregation-jobs.ts`, shared demand now reopens cached range owners selected by the deployment's maintained product IDs. If a selected range is ready, the scheduler checks the committed source once and can admit an advance with no connected viewer. No new job or viewer lease is created. The selected owner uses the existing bounded read, gap checks, fair scheduler and durable publication path. The new `tests/aggregation-range-jobs.test.ts` case verifies idle exclusion, viewer-free progress, restart, no work at an unchanged head and withdrawal from the maintained set. Server contract, typecheck and build passed. Default tests passed 203 with three configuration-specific skips. Shared-demand, private-owner and split-formation tests passed all 206.
+
+The private loopback harness ran G05 formation and the v6 owner with one explicit 12/8 ticks product. It selected a new **private** history floor at a verified timestamp boundary in the recent committed data. It did not re-anchor shared data or reuse the older G05 product as current. The G05 committed reader checked the collector checkpoint before and after each serial indexed read through SQL admission. Both owners consumed the same records. The test adapter retained a bounded in-memory copy, advanced the chart input only through the durable formation cursor and passed the G05 archive to the range owner. Consequently the v6 read timings exclude separate database reads. This is a staged-source canary with a short history domain. It does not measure a second full SQL replay or prove shared deployment performance.
+
+The registry reopened at revision 6 with identical snapshot and manifest. After reopening the chart owner, the cursor advanced from 3628525761 to 3628525960 without a viewer. The normal Chromium worker used the private HTTP grant and derived WebSocket. Selection was timed against the live collector ID sampled just before selection, independently of the formation cursor. The first selection took 519 ms. Twenty subsequent workspace returns each triggered another grant and WebSocket. Each required at least 100 candles, live status, a panel cursor at or beyond the sampled target, and another animation callback. All 20 passed within one second. This fixed target and callback measure usability, not physical display or freshness relative to a continuously moving head.
+
+| Measurement | Median ms | Nearest-rank p95 ms | Maximum ms |
+| --- | ---: | ---: | ---: |
+| Cached rows visible in panel model | 18.6 | 25.2 | 28.9 |
+| Live panel reaches selection cursor plus callback | 341.4 | 538.9 | 631.9 |
+
+The first attempt stopped on a transpiler helper missing in the browser evaluation. It contributed no timing observations. Both attempts together used 54 of 200 reads and 28,964 of 400,000 permitted execution rows including overlaps. The two processes finished within 43 seconds of the first guard sample, under the ten-minute cap. The private directory was under 28 MB after the trial against a 512 MiB cap. All 23 checks passed with more than 50 GiB free, maximum collector lag 1,423 ms, peak queue 52 and unchanged overflow counters. The isolated producer exited. No shared maintenance setting was enabled.
+
+### Financial verification
+
+The independent Python Decimal reducer moved unchanged in substance from `scripts/g05/verify-canonical-trial.py` to `scripts/g05/trev_oracle.py`. The 2,000-, 520,000- and 598,000-execution G05 captures all passed again. Run `python3 -B scripts/g06/verify-maintained-live.py PRIVATE_CAPTURE_DIRECTORY` against the successful trial capture. It verifies all 42 manifest links, checkpoint bindings, segment hashes and the independent 23-field financial replay at revisions 6 and 42. The first 12,000 executions produced 1,073 closed candles and one forming candle. The last 12,880 executions produced 1,148 closed candles and one forming candle. Volumes, signed totals, membership and both saved 500-row tails agreed. The v6 sample also matched the G05 canonical fields after validating the epoch and anchor wrapper. A separate public Binance comparison with `scripts/g06/verify-stream-sample.py` passed 50 closed candles and 677 contiguous executions, IDs 3628525083–3628525759. No private captures or credentials are committed.
+
+### Shared staging regression and outstanding gate
+
+The [ordinary private staging receipt](g06-maintained-release.json) records slot 4181, frontend `452acfac3061b4259d158d6d26c4d432022636d5` and server `8aad3373ab5303602ae3decb3dc919ad20a2a67d`. The frontend changes after this build are offline verification and evidence only. Both shared materializers still have no maintained plan or maintained ID configured. The gateway and materializers retained their mounts. Both collector identities and start times and the SQL admission service were unchanged. All 30 guards passed. Rollback uses slot 4180 and the previous containers in the receipt. The frontend typecheck and production build passed with a chunk-size warning. All 317 focused frontend tests in 48 files passed.
+
+On-demand first live display took 5,756 ms. The cursor advanced from 3628531864 to 3628531957 during delayed history. History returned 890 distinct rows. Offline, reconnect, settings, workspace returns and reload passed. Fifty sampled closed candles reconciled with 602 independent aggregate trades, IDs 3628531112–3628531713. One of 20 cached returns was already current at first observation. All 20 reached the last observed collector cursor at switch time within one second, p95 898 ms. This separate diagnostic uses observed checkpoint renames and panel cursor, without the isolated test's fresh socket and live-status assertions.
+
+| Eight exact cursor matches on shared staging | Median ms | p95 ms |
+| --- | ---: | ---: |
+| Oldest local receipt to durable update | 790.5 | 895 |
+| Durable update to frame production | 682.5 | 3,992 |
+| Production to worker receipt | 2 | 37 |
+| Worker receipt to model observation | 6.5 | 15 |
+| Model observation to animation callback | 16.5 | 17 |
+| Oldest local receipt to callback | 1,523 | 4,944 |
+
+These p95s are sample maxima. The separate rename analysis matched all 93 source updates in its window, including those covered by a later cursor, at 796 ms median and 1,750 ms p95 to catalogue publication. Exact matches and covering cursors answer different questions.
+
+**G06 remains open.** The one-second subscription target passed in the bounded maintained trial. The local receipt-to-presentation budget of 100 ms failed. The previous isolated 25 ms cadence experiment measured 286 ms median persistence ACK and increased insert count. The current isolated producer also spent 109 ms median on range publication alone. A cadence change by itself cannot close the measured gap. The next investigation should separate the database persistence costs and derived file sync costs under identical load while keeping the existing durable acknowledgement and recovery invariants. No live cadence, SQL policy, retention or financial authority change was made.
