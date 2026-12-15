@@ -71,3 +71,7 @@ mkdir "$trial/live"
 python3 ops/g06b/run.py "$trial/live" "$FE" live
 python3 -B "$FE/scripts/g06/verify-chart-trial.py" "$trial/live" --live
 ```
+
+## Follow-up
+
+[Dedicated journal writer comparison](06b-writer.md) records two repeated burst comparisons and the remaining durability stalls.
