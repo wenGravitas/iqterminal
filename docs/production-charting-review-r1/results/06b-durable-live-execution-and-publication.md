@@ -112,3 +112,7 @@ python3 -B "$FE/scripts/g06/verify-chart-trial.py" "$trial/capture"
 ```
 
 **Release scope.** No staging activation. The private slot and existing collector persistence contract remain unchanged. The health guard verified service identities, live collectors, stable overflow counters and healthy materializers. Disposable containers were removed. The worker change can be reverted independently of the lab. Before any journal cutover, test a longer burst-heavy shadow workload, bounded disk recovery and the full maintained-product path.
+
+## Burst and reconnect follow-up
+
+[The six-phase stress trial](06b-burst-trial.md) covers the shorter resume delay, repeated disconnects and isolated SQL bookkeeping experiments. G06 remains open.

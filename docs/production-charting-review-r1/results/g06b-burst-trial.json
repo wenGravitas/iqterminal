@@ -1,0 +1,501 @@
+{
+  "inputSha256": "a0365ade7b1f579249aabf32bafd941cbae4c89d87ddefd42c1bdc8b9569461e",
+  "quantilesMs": [
+    "p50",
+    "p95",
+    "p99",
+    "max"
+  ],
+  "before": {
+    "sha256": "db41e1b315ed96e72321fa1224d27f1027b95a6538f47caf300e36b296e497cf",
+    "seedRows": 58,
+    "liveRows": 3926,
+    "frames": 1244,
+    "wireFrames": 1257,
+    "firstCallbackMs": 49,
+    "durable": [
+      23,
+      55,
+      63,
+      138
+    ],
+    "draw": [
+      31,
+      62,
+      81,
+      292
+    ],
+    "callback": [
+      45,
+      73,
+      95,
+      306
+    ],
+    "under100": 3889,
+    "callbacksDuringDelay": 97,
+    "duringDelay": [
+      54,
+      63,
+      68,
+      68
+    ],
+    "duringDisconnectMs": [
+      139,
+      266,
+      232,
+      211,
+      139,
+      73,
+      49,
+      69,
+      215,
+      147,
+      105,
+      253,
+      219,
+      198,
+      126,
+      60,
+      52,
+      185,
+      117,
+      75,
+      102
+    ],
+    "elapsedMs": 111055,
+    "batches": 1262,
+    "admissionWait": [
+      8,
+      34,
+      44,
+      78
+    ],
+    "append": [
+      14,
+      21,
+      41,
+      137
+    ],
+    "sqlWrites": 347,
+    "jointCommits": 0,
+    "mirrorTxn": [
+      17,
+      20,
+      25,
+      64
+    ],
+    "waitsAtLeast20": 865,
+    "mirrorOverlapMs": 11453,
+    "longWaitMs": 24937,
+    "peakLagUpperBound": 126,
+    "lateByStage": {
+      "durable": 14,
+      "resume": 21,
+      "delivery": 2
+    },
+    "reopensMs": [
+      251,
+      252,
+      252,
+      251,
+      252,
+      251
+    ],
+    "triggerCallbacksMs": [
+      300,
+      306,
+      295,
+      293,
+      265,
+      263
+    ],
+    "phases": [
+      {
+        "speed": 1,
+        "rows": 606,
+        "callback": [
+          38,
+          70,
+          89,
+          300
+        ],
+        "under100": 603
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          49,
+          74,
+          80,
+          306
+        ],
+        "under100": 659
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          43,
+          69,
+          128,
+          295
+        ],
+        "under100": 647
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          48,
+          69,
+          92,
+          293
+        ],
+        "under100": 658
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          45,
+          81,
+          90,
+          265
+        ],
+        "under100": 661
+      },
+      {
+        "speed": 1,
+        "rows": 664,
+        "callback": [
+          42,
+          67,
+          74,
+          263
+        ],
+        "under100": 661
+      }
+    ],
+    "delayedPages": 1,
+    "firstPageMs": 5507,
+    "firstAdvanceWithHistoryMs": 30,
+    "finalBars": 310,
+    "expectedBars": 310
+  },
+  "fast": {
+    "sha256": "e974381dd3c2447422e381d8bfb26abfed9ea3530a2da901888fe4c5485aca1c",
+    "seedRows": 58,
+    "liveRows": 3926,
+    "frames": 1257,
+    "wireFrames": 1270,
+    "firstCallbackMs": 34,
+    "durable": [
+      22,
+      57,
+      83,
+      209
+    ],
+    "draw": [
+      32,
+      63,
+      87,
+      213
+    ],
+    "callback": [
+      46,
+      74,
+      99,
+      215
+    ],
+    "under100": 3916,
+    "callbacksDuringDelay": 97,
+    "duringDelay": [
+      41,
+      66,
+      68,
+      68
+    ],
+    "duringDisconnectMs": [
+      45
+    ],
+    "elapsedMs": 111055,
+    "batches": 1256,
+    "admissionWait": [
+      7,
+      33,
+      51,
+      139
+    ],
+    "append": [
+      14,
+      22,
+      53,
+      202
+    ],
+    "sqlWrites": 340,
+    "jointCommits": 0,
+    "mirrorTxn": [
+      17,
+      22,
+      32,
+      88
+    ],
+    "waitsAtLeast20": 812,
+    "mirrorOverlapMs": 10540,
+    "longWaitMs": 23521,
+    "peakLagUpperBound": 127,
+    "lateByStage": {
+      "durable": 8,
+      "resume": 1,
+      "delivery": 1
+    },
+    "reopensMs": [
+      67,
+      21,
+      22,
+      21,
+      21,
+      29
+    ],
+    "triggerCallbacksMs": [
+      117,
+      56,
+      45,
+      43,
+      32,
+      45
+    ],
+    "phases": [
+      {
+        "speed": 1,
+        "rows": 606,
+        "callback": [
+          39,
+          67,
+          74,
+          182
+        ],
+        "under100": 604
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          52,
+          93,
+          97,
+          98
+        ],
+        "under100": 664
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          45,
+          69,
+          77,
+          134
+        ],
+        "under100": 661
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          52,
+          99,
+          99,
+          150
+        ],
+        "under100": 661
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          45,
+          70,
+          73,
+          96
+        ],
+        "under100": 664
+      },
+      {
+        "speed": 1,
+        "rows": 664,
+        "callback": [
+          41,
+          68,
+          89,
+          215
+        ],
+        "under100": 662
+      }
+    ],
+    "delayedPages": 1,
+    "firstPageMs": 5512,
+    "firstAdvanceWithHistoryMs": 117,
+    "finalBars": 310,
+    "expectedBars": 310
+  },
+  "joint": {
+    "sha256": "cac46edc79b2d8e3589e7e4f8ee60839bc581883f7b12e1ff28900c38656c5e1",
+    "seedRows": 58,
+    "liveRows": 3926,
+    "frames": 1285,
+    "wireFrames": 1298,
+    "firstCallbackMs": 44,
+    "durable": [
+      21,
+      46,
+      61,
+      209
+    ],
+    "draw": [
+      32,
+      54,
+      80,
+      220
+    ],
+    "callback": [
+      46,
+      69,
+      92,
+      229
+    ],
+    "under100": 3901,
+    "callbacksDuringDelay": 98,
+    "duringDelay": [
+      47,
+      58,
+      79,
+      79
+    ],
+    "duringDisconnectMs": [
+      33,
+      30
+    ],
+    "elapsedMs": 111055,
+    "batches": 1285,
+    "admissionWait": [
+      7,
+      26,
+      33,
+      177
+    ],
+    "append": [
+      14,
+      23,
+      46,
+      164
+    ],
+    "sqlWrites": 357,
+    "jointCommits": 307,
+    "mirrorTxn": [
+      17,
+      22,
+      30,
+      88
+    ],
+    "waitsAtLeast20": 573,
+    "mirrorOverlapMs": 1839,
+    "longWaitMs": 14893,
+    "peakLagUpperBound": 139,
+    "lateByStage": {
+      "durable": 23,
+      "resume": 0,
+      "delivery": 2
+    },
+    "reopensMs": [
+      22,
+      56,
+      21,
+      24,
+      21,
+      22
+    ],
+    "triggerCallbacksMs": [
+      34,
+      73,
+      30,
+      61,
+      36,
+      30
+    ],
+    "phases": [
+      {
+        "speed": 1,
+        "rows": 606,
+        "callback": [
+          39,
+          60,
+          64,
+          153
+        ],
+        "under100": 604
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          46,
+          71,
+          75,
+          78
+        ],
+        "under100": 664
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          48,
+          92,
+          92,
+          162
+        ],
+        "under100": 660
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          47,
+          65,
+          69,
+          91
+        ],
+        "under100": 664
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          48,
+          85,
+          184,
+          229
+        ],
+        "under100": 645
+      },
+      {
+        "speed": 1,
+        "rows": 664,
+        "callback": [
+          40,
+          68,
+          71,
+          86
+        ],
+        "under100": 664
+      }
+    ],
+    "delayedPages": 1,
+    "firstPageMs": 5541,
+    "firstAdvanceWithHistoryMs": 87,
+    "finalBars": 310,
+    "expectedBars": 310
+  }
+}
