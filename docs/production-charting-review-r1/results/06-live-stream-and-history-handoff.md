@@ -69,3 +69,49 @@ This is a small diagnostic sample. Its p95 is the maximum. The production interv
 ### Rollback
 
 Disable IQ_DERIVED_STREAM and drain the derived connections for rollback. The worker reports interrupted delivery and reboots via the compatible HTTP path. Keep the prior paired release, products, cursor and all source data intact.
+
+## Producer latency and collector cadence follow-up, 15 December 2026
+
+**G06 remains open.** The isolated intake trial missed the latency target even at the shorter interval. Live intake remains at 250 ms.
+
+### Isolated collector comparison
+
+The approved cap was ten minutes and 2 GiB. A private, disposable ClickHouse 25.8.16.34 container ran with networking disabled, one CPU, 1,536 MiB memory, a fresh disk directory and no shared data mounts. The harness entered only that network namespace and dropped privileges before running Node 22.23.4. The first attempt stopped during the 250 ms condition when a ClickHouse temporary file disappeared during disk accounting. The monitor was corrected to read the directory total despite transient renames. Only the complete fresh rerun below was scored. Peak sampled database directory apparent size was 1,223,575 bytes. The disposable container and database were removed.
+
+The input was the second G06 BTCUSDT perpetual capture, IDs 3628155196–3628155859, file SHA-256 `a0365ade7b1f579249aabf32bafd941cbae4c89d87ddefd42c1bdc8b9569461e`. Replay the 664 executions at their original 32,395 ms trade-time spacing relative to a new local epoch. Model receipt at the scheduled time and use it as event time. Enqueue due rows through `normalize` and `ExecutionBuffer`, take at most 1,000 contiguous executions, await `ExecutionStore.persist` and sync the checkpoint file and directory with `atomicWrite` before advancing. Sleep after each loop, including empty polls. Recreate the executions table and execution_id index for each condition. Both runs used synchronous inserts, both persistence wait flags and both schema fsync settings. Compare every stored ID, execution identity, timestamp, trade bounds, side, price, quantity and independent fixed-point price × quantity against the input. All 664 matched in each run.
+
+| Post-work sleep | Batches | Peak queued at drain | Scheduled receipt to drain ms | INSERT ACK ms per batch | Scheduled receipt to durable ms | Active parts at end |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 250 ms | 56 | 72 | 291 / 604 | 290 / 401 | 647 / 1,334 | 1 |
+| 25 ms | 94 | 64 | 195 / 326 | 286 / 318 | 508 / 643 | 4 |
+
+Pairs are nearest-rank p50 / p95. This short sequential test excludes exchange networking, shared SQL admission, competing live work and restart recovery. It increased insert count by 68%. End-of-run part counts depend on merge timing. Neither long-run write pressure nor collector reliability at 25 ms has been qualified. There is no live cadence change to roll back.
+
+### Producer implementation
+
+Server `4a77fb688c5c0d18faec32402a6d360089b9b502` follows `3008960`. In `src/aggregation-certified-owner.ts` independent checkpoint and segment writes now overlap. Both must settle before failure recovery or catalogue publication. Byte checks, financial verification, fsync, atomic catalogue replacement and pruning remain in place. In `src/products/live-stream.ts`, `src/footprint-materializer.ts` and `src/aggregation-jobs.ts` an attached subscriber grants its matching pending suffix the existing bounded catch-up share, up to three range turns before a pending canonical turn. Other near-head jobs retain the normal one-for-one split. No change to source continuity, SQL limits, product identity, retained history or wire format.
+
+Run `node --import tsx ops/profile-producer.ts` on each revision using the same script. It exercises 24 ten-execution updates on a synthetic 12/8 tail with frequent segment eviction, a mock reader and an empty canonical interval. Both runs reached cursor 2240, 2,236 certified records and origin ordinal 1117. Stage time fell from 71.6 / 78.9 to 38.5 / 47.8 ms and total tick time from 137.5 / 145.9 to 103.7 / 113.3 ms (upper median / nearest-rank p95). These overlapping measurements isolate write costs and exclude live scheduling and SQL.
+
+Server typecheck, build and shared contract check passed. The formation store, aggregation and stream tests passed 200 with two skips in default mode and 202 with zero skips under shared demand, private demand ownership and split formation. `tests/aggregation-range-jobs.test.ts` exercises matching subscriptions, bounded canonical progress and simultaneous write failures with rollback.
+
+### Private staging follow-up
+
+The [release receipt and measurements](g06-producer-release.json) pair frontend `41aa925613ff811f8f3d74ed1de61d771dd7e0bc` with server `4a77fb6` on slot 4181. Both repositories started aligned on dev and main. The frontend application is unchanged. The gateway and both materializers passed health and revision checks with the same mounts. Both collector identities, starts and SQL admission remained intact. All 33 health observations passed, with maximum collector lag 2,369 ms and peak materializer RSS 166,514,688 bytes. Rollback uses the previous slot 4180 and the three stopped containers identified in the receipt, preserving state.
+
+After idle time and restart, the first 30 candles appeared stale at 18,863 ms after selection. The first observed live advance was about 21 s after selection. The stream recovered from two overflow resets during catch-up. While the browser held history for over three seconds the cursor advanced from 3628218257 to 3628218863. The panel then held 1,080 unique rows. Offline status, reconnect, settings and reload passed. Twenty warm workspace returns measured 30.75 ms median and 51.4 ms p95. No maintained plan was enabled. The independent snapshot verifier passed all 50 closed candles against 524 contiguous public aggTrades, IDs 3628217731–3628218254. This verifies a sample, not the entire catch-up interval.
+
+| Exact cursor matches across collector health, worker and model (n = 10) | Median ms | p95 ms |
+| --- | ---: | ---: |
+| Oldest local receipt to durable update | 816 | 977 |
+| Durable update to frame production | 1,011.5 | 1,842 |
+| Production to worker receipt | 2 | 5 |
+| Worker receipt to model observation | 11 | 16 |
+| Model observation to next callback | 17 | 17 |
+| Oldest local receipt to callback | 1,790 | 2,463 |
+
+The earlier eight matches measured 1,311.5 ms median from durable update to production. Different market activity, backlog and small samples preclude attributing the full change to scheduling. Both p95 values are sample maxima. Animation callbacks are a proxy for visibility.
+
+A separate read-only inotify probe matched 19 exact cursors from source checkpoint rename to first produced frame, including a 19,516 ms catch-up outlier. Median intervals were 919 ms before the last immutable object write began, 16 ms to link it, 30 ms to begin the catalogue, 23 ms to rename it and 38 ms to frame production. Filesystem event observation precedes some directory syncs and does not measure durable ACK. Independent medians do not add.
+
+Excluding that first catch-up cursor, the pre-write wait had a median of 1,405 ms in six intervals containing a canonical job rename and 674.5 ms in twelve without one. Longer windows can themselves increase the chance of overlap. Next isolate scheduler wait, admitted execution reads and reduction before the first write. Also investigate why the recent origin takes multiple replay turns to appear after idle time. Keep the sub-100 ms and maintained-product gates open.

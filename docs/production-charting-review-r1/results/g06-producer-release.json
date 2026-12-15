@@ -1,0 +1,934 @@
+{
+  "web": {
+    "releaseId": "41aa925613ff811f8f3d74ed1de61d771dd7e0bc-4a77fb688c5c0d18faec32402a6d360089b9b502-diag",
+    "frontendImage": "iqterminal-staging-web:41aa925613ff811f8f3d74ed1de61d771dd7e0bc-4a77fb688c5c0d18faec32402a6d360089b9b502-diag",
+    "frontendImageId": "sha256:6cd6249d5093bffcc17a796eaa8d2e8b2a399ed81d1b69e4734d607b1c611f95",
+    "backendRuntimeBase": "iqterminal-g06-gateway:4a77fb688c5c0d18faec32402a6d360089b9b502-b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+    "backendRuntimeBaseImageId": "sha256:7106ecf83ed306f04ae37d0b3a86542d80f4d3b24650c26134b455a68e86e6ca",
+    "backendMainSource": "4a77fb688c5c0d18faec32402a6d360089b9b502",
+    "container": "iqterminal-web-41aa925613ff-4181",
+    "loopbackPort": 4181,
+    "httpsPort": 8443,
+    "health": "passed",
+    "deployedAt": "2026-12-15T13:05:09+01:00"
+  },
+  "previousWeb": "97b93cb2d2629b7d3ca1258cf7fafb546a884723-3008960e71655777996daf05893d8b4e05f28ab4-diag",
+  "configuration": {
+    "incrementalCharts": true,
+    "sharedDemand": true,
+    "dataMode": "staging",
+    "historyTiles": true,
+    "diagnostics": true,
+    "minify": true,
+    "apiRouteCount": 26,
+    "apiRoutesSha256": "4f9399f2698d55842df746d4d1151a064d7af425ba958579d35b7b7c242dc33b"
+  },
+  "contracts": {
+    "aggregationSha256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9",
+    "aggregationFiles": {
+      "stream-coverage.ts": "f954a7887d0c9ca184bf34b3ea792a77949e2eb8f2d5ce8853ca1726001b3399",
+      "spec.ts": "dbcd10c65f3c8e95019300ddde4cf8bb08bb9f2b97d1a13c6edb7e9fcf84dd7a",
+      "delta-extrema.ts": "94361808a89d7e29b605c647f3773fdbb7846772676ff9a74edb3e0cd242c97f",
+      "session-statistics.ts": "37f628b2b85a6ab4ee50aaa52042dc5766afd7c39e493c8f6ab7c566d5fa8fcd",
+      "size-statistics.ts": "a4540dc3e56d64356714c63fa064cd67d1b730b37925a675d47d6890d825a984",
+      "session-vwap.ts": "dd27688b2e3ede728c9e0fb17e2a581a89f557e21217d61a5037a0f8fbd0a0b5",
+      "engine.ts": "b6e9f3f55a39a951e702a7285dbb682c2c839c4c0182cead4d18caec7b81aff0",
+      "formation.ts": "f0c97ea258c6640f8b1b50f3f7b3924155a68909711da4e47f567911b16123e3",
+      "projection.ts": "58d844c2513ca0d7d4b9952332894a0c032b282b18279362fc430be7e400232b",
+      "trace-kernel.ts": "6f9e6e06a0801ea571938d0d246e9bdd59ef914b98c8e3e91ad0ce0042f989c9",
+      "checkpoint.ts": "8604aea2e8254adc18de2483b0076937a74c632c2aecb5c62eb3b4faa853b56e",
+      "wire.ts": "ff9c68d5ea5de44b14e42ad6c593051d03682418d5e7858059e85dd2ed3f8de1",
+      "wire-validation.ts": "553c4d15c67cdce43d8a68b381017789b6491197580d3e01fec0c027c2b7f904",
+      "certified-wire.ts": "de6cebdb96d5dc75fe11eadc27d02cbc17fdb0900ed6376f50bd31cdf7c7e3c9",
+      "certified-wire-validation.ts": "9b84b900ef2dc441bad5a539a10c4b81536553ef545547e96bf9517eee3c1384",
+      "range-wire.ts": "40373a3c42b9d5f9472804ce2d65151bc7f4e8538218b6a08beab3b39f4c9a24",
+      "range-wire-validation.ts": "e2eadf9a0c49bd83ebf96452370d5c92b3efb25be199ee9a69ca2c0039080256"
+    },
+    "traceSha256": "8b5c108e165dfb900b259b94cbb6f590a4cf376779fd2fc73e0dbe523073f812"
+  },
+  "roles": [
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "42e7217f1bfd99164d9a10d6440ab9fbb495ac2fc0707154740472c9fc08e70f",
+      "image": "iqterminal-g06-materializers:4a77fb688c5c0d18faec32402a6d360089b9b502-f34618be5ff8c55e8708ab0de99996763ce8dbcdabec136719e83ea3e4cff738",
+      "imageId": "sha256:56b4bce566d26be8e6151e180dea0cb23e30f031647fe53ba0aea9efbad4fb70",
+      "bundleSha256": "f34618be5ff8c55e8708ab0de99996763ce8dbcdabec136719e83ea3e4cff738",
+      "baseImageId": "sha256:12ebb723a48f8f5c8487b7b1ba6a6afdb7779a64b709fc88697f8a68be7e3b02",
+      "sourceRevision": "4a77fb688c5c0d18faec32402a6d360089b9b502",
+      "previousContainer": "iqterminal-footprint-materializer-g06-rollback-f8825a4fb6ad",
+      "previousContainerId": "f8825a4fb6adb7f950959cc2902ae5b5a524de9aa6a6c4bbcd5933e65695ff86",
+      "previousImageId": "sha256:12ebb723a48f8f5c8487b7b1ba6a6afdb7779a64b709fc88697f8a68be7e3b02",
+      "port": 18788,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T12:04:20.699864+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "4a77fb688c5c0d18faec32402a6d360089b9b502",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "d34a8831d638a2279334ab4629adabad401d3fe03bc549089ddcf46acf4ca643",
+      "image": "iqterminal-g06-materializers:4a77fb688c5c0d18faec32402a6d360089b9b502-f34618be5ff8c55e8708ab0de99996763ce8dbcdabec136719e83ea3e4cff738",
+      "imageId": "sha256:56b4bce566d26be8e6151e180dea0cb23e30f031647fe53ba0aea9efbad4fb70",
+      "bundleSha256": "f34618be5ff8c55e8708ab0de99996763ce8dbcdabec136719e83ea3e4cff738",
+      "baseImageId": "sha256:12ebb723a48f8f5c8487b7b1ba6a6afdb7779a64b709fc88697f8a68be7e3b02",
+      "sourceRevision": "4a77fb688c5c0d18faec32402a6d360089b9b502",
+      "previousContainer": "iqterminal-spot-footprint-materializer-g06-rollback-5f61417790ec",
+      "previousContainerId": "5f61417790ec03203651a0ec5ef5c3d2ae41488a9e05e347f26ea40f9fc5dcca",
+      "previousImageId": "sha256:12ebb723a48f8f5c8487b7b1ba6a6afdb7779a64b709fc88697f8a68be7e3b02",
+      "port": 18789,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T12:04:37.777455+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "4a77fb688c5c0d18faec32402a6d360089b9b502",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    },
+    {
+      "container": "iqterminal-history-api",
+      "containerId": "366800d620dbde056d06797d2a01f60e7cfd572fb6cd91c9a529160ea1e1e0a3",
+      "image": "iqterminal-g06-gateway:4a77fb688c5c0d18faec32402a6d360089b9b502-b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+      "imageId": "sha256:7106ecf83ed306f04ae37d0b3a86542d80f4d3b24650c26134b455a68e86e6ca",
+      "bundleSha256": "b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+      "baseImageId": "sha256:a8b4ace24f693939d3616dc8b3218f58bd9ede78c70a098d4287f03c540c9bd2",
+      "sourceRevision": "4a77fb688c5c0d18faec32402a6d360089b9b502",
+      "previousContainer": "iqterminal-history-api-g06-rollback-fa14931279b8",
+      "previousContainerId": "fa14931279b83b1e623edf3671338b2d5ee74dfd44a8224c0c44bd629354195f",
+      "previousImageId": "sha256:a8b4ace24f693939d3616dc8b3218f58bd9ede78c70a098d4287f03c540c9bd2",
+      "port": 18780,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T12:04:54.942186+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "4a77fb688c5c0d18faec32402a6d360089b9b502",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    }
+  ],
+  "protectedCollectorsAndSqlUnchanged": true,
+  "health": {
+    "utc": "2026-12-15T12:06:57.302628+00:00",
+    "collectors": [
+      {
+        "market": "perpetual",
+        "live": true,
+        "free": 98053095424,
+        "available": true,
+        "paused": false,
+        "lag": 1059,
+        "queue": 1,
+        "overflows": 83
+      },
+      {
+        "market": "spot",
+        "live": true,
+        "free": 98034286592,
+        "available": true,
+        "paused": false,
+        "lag": 1059,
+        "queue": 0,
+        "overflows": 1
+      }
+    ],
+    "materializers": [
+      {
+        "port": 18788,
+        "paused": false,
+        "error": false,
+        "rss": 149684224,
+        "jobs": 1,
+        "failures": 0
+      },
+      {
+        "port": 18789,
+        "paused": false,
+        "error": false,
+        "rss": 101998592,
+        "jobs": 0,
+        "failures": 0
+      }
+    ]
+  },
+  "maintainedProducersEnabled": false,
+  "sample": {
+    "candles": 50,
+    "executions": 524,
+    "first": 3628217731,
+    "last": 3628218254,
+    "sha256": [
+      "4634d1aad97639990143e0c5f8aae28651f2fbfd41abf5f0ccabf59a2b599300",
+      "de86b96fd523bc0b9fc947b8e705cde12f58947d21e3351e1a6375644a740aaf"
+    ]
+  },
+  "browser": {
+    "events": [
+      {
+        "ms": 712,
+        "what": "workers",
+        "v": 1
+      },
+      {
+        "ms": 19576,
+        "what": "first",
+        "v": {
+          "ms": 18863,
+          "count": 30,
+          "first": "binance:perpetual:BTCUSDT:agg:3628196126",
+          "last": "binance:perpetual:BTCUSDT:agg:3628196715",
+          "status": "stale",
+          "message": "Preparing execution candles \u00b7 59,470 trades processed",
+          "unique": 30
+        }
+      },
+      {
+        "ms": 21795,
+        "what": "advance",
+        "v": {
+          "count": 530,
+          "first": "binance:perpetual:BTCUSDT:agg:3628196126",
+          "last": "binance:perpetual:BTCUSDT:agg:3628218257",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 9,951 trades processed",
+          "unique": 530
+        }
+      },
+      {
+        "ms": 21812,
+        "what": "stream",
+        "v": [
+          [
+            3,
+            7,
+            4,
+            [
+              "overflow",
+              "overflow"
+            ],
+            [
+              "snapshot",
+              1,
+              "3628218257",
+              1797336342903,
+              1797336342923
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 21829,
+        "what": "stream",
+        "v": [
+          [
+            3,
+            7,
+            4,
+            [
+              "overflow",
+              "overflow"
+            ],
+            [
+              "snapshot",
+              1,
+              "3628218257",
+              1797336342903,
+              1797336342923
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 21848,
+        "what": "held",
+        "v": true
+      },
+      {
+        "ms": 25134,
+        "what": "during-delay",
+        "v": [
+          3628218257,
+          3628218863
+        ]
+      },
+      {
+        "ms": 28137,
+        "what": "history",
+        "v": {
+          "count": 1080,
+          "first": "binance:perpetual:BTCUSDT:agg:3628196126",
+          "last": "binance:perpetual:BTCUSDT:agg:3628218884",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 10,578 trades processed",
+          "unique": 1080
+        }
+      },
+      {
+        "ms": 28151,
+        "what": "stream",
+        "v": [
+          [
+            3,
+            27,
+            24,
+            [
+              "overflow",
+              "overflow"
+            ],
+            [
+              "delta",
+              21,
+              "3628218884",
+              1797336348818,
+              1797336348819
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 29856,
+        "what": "offline",
+        "v": {
+          "count": 1080,
+          "first": "binance:perpetual:BTCUSDT:agg:3628196126",
+          "last": "binance:perpetual:BTCUSDT:agg:3628218884",
+          "status": "stale",
+          "message": "Execution candles offline; reconnect will reconcile the source cursor",
+          "unique": 1080
+        }
+      },
+      {
+        "ms": 30477,
+        "what": "online",
+        "v": {
+          "count": 1084,
+          "first": "binance:perpetual:BTCUSDT:agg:3628196126",
+          "last": "binance:perpetual:BTCUSDT:agg:3628218924",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 10,618 trades processed",
+          "unique": 1084
+        }
+      },
+      {
+        "ms": 37989,
+        "what": "stream",
+        "v": [
+          [
+            4,
+            54,
+            50,
+            [
+              "overflow",
+              "overflow"
+            ],
+            [
+              "delta",
+              26,
+              "3628219121",
+              1797336359196,
+              1797336359197
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 40217,
+        "what": "settings",
+        "v": {
+          "count": 1101,
+          "first": "binance:perpetual:BTCUSDT:agg:3628196126",
+          "last": "binance:perpetual:BTCUSDT:agg:3628219135",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 10,829 trades processed",
+          "unique": 1101
+        }
+      },
+      {
+        "ms": 41074,
+        "what": "return",
+        "v": {
+          "count": 1101,
+          "first": "binance:perpetual:BTCUSDT:agg:3628196126",
+          "last": "binance:perpetual:BTCUSDT:agg:3628219135",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 10,829 trades processed",
+          "unique": 1101
+        }
+      },
+      {
+        "ms": 43088,
+        "what": "stream",
+        "v": [
+          [
+            6,
+            67,
+            61,
+            [
+              "overflow",
+              "overflow"
+            ],
+            [
+              "delta",
+              6,
+              "3628219336",
+              1797336364074,
+              1797336364075
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 61878,
+        "what": "warm",
+        "v": 20
+      },
+      {
+        "ms": 61890,
+        "what": "stream",
+        "v": [
+          [
+            23,
+            98,
+            76,
+            [
+              "overflow",
+              "overflow"
+            ],
+            [
+              "snapshot",
+              1,
+              "3628219913",
+              1797336380892,
+              1797336380912
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 62155,
+        "what": "reload",
+        "v": {
+          "count": 500,
+          "first": "binance:perpetual:BTCUSDT:agg:3628214735",
+          "last": "binance:perpetual:BTCUSDT:agg:3628219969",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 11,663 trades processed",
+          "unique": 500
+        }
+      },
+      {
+        "ms": 66165,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            16,
+            15,
+            [],
+            [
+              "delta",
+              16,
+              "3628219995",
+              1797336387318,
+              1797336387319
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 66165,
+        "what": "counts",
+        "v": {
+          "history": 8,
+          "live": 34
+        }
+      }
+    ],
+    "warmRestore": {
+      "n": 20,
+      "medianMs": 30.75,
+      "p95Ms": 51.4,
+      "maxMs": 53.5
+    },
+    "warmMs": [
+      37.3,
+      53.5,
+      42.5,
+      43.4,
+      46.2,
+      51.4,
+      41.3,
+      28.1,
+      47,
+      27.5,
+      30.9,
+      30.7,
+      30.1,
+      30.8,
+      29.7,
+      30.2,
+      30.4,
+      30.2,
+      30.4,
+      30.6
+    ],
+    "collectorSamples": 65,
+    "matches": [
+      {
+        "cursor": 3628218839,
+        "oldestReceiptToDurable": 858,
+        "durableToProduced": 958,
+        "producedToReceived": 2,
+        "receivedToModel": 6,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 1841
+      },
+      {
+        "cursor": 3628218840,
+        "oldestReceiptToDurable": 586,
+        "durableToProduced": 1842,
+        "producedToReceived": 2,
+        "receivedToModel": 16,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 2463
+      },
+      {
+        "cursor": 3628218863,
+        "oldestReceiptToDurable": 810,
+        "durableToProduced": 478,
+        "producedToReceived": 2,
+        "receivedToModel": 14,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 1320
+      },
+      {
+        "cursor": 3628218884,
+        "oldestReceiptToDurable": 843,
+        "durableToProduced": 865,
+        "producedToReceived": 1,
+        "receivedToModel": 13,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 1739
+      },
+      {
+        "cursor": 3628218931,
+        "oldestReceiptToDurable": 977,
+        "durableToProduced": 1130,
+        "producedToReceived": 2,
+        "receivedToModel": 9,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 2134
+      },
+      {
+        "cursor": 3628218933,
+        "oldestReceiptToDurable": 839,
+        "durableToProduced": 676,
+        "producedToReceived": 1,
+        "receivedToModel": 7,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 1540
+      },
+      {
+        "cursor": 3628218941,
+        "oldestReceiptToDurable": 755,
+        "durableToProduced": 1604,
+        "producedToReceived": 5,
+        "receivedToModel": 2,
+        "modelToCallback": 15,
+        "oldestReceiptToCallback": 2381
+      },
+      {
+        "cursor": 3628218965,
+        "oldestReceiptToDurable": 822,
+        "durableToProduced": 1065,
+        "producedToReceived": 2,
+        "receivedToModel": 9,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 1915
+      },
+      {
+        "cursor": 3628218967,
+        "oldestReceiptToDurable": 475,
+        "durableToProduced": 1093,
+        "producedToReceived": 1,
+        "receivedToModel": 16,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 1601
+      },
+      {
+        "cursor": 3628218975,
+        "oldestReceiptToDurable": 542,
+        "durableToProduced": 775,
+        "producedToReceived": 1,
+        "receivedToModel": 14,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 1349
+      }
+    ],
+    "summary": {
+      "oldestReceiptToDurable": {
+        "n": 10,
+        "medianMs": 816.0,
+        "p95Ms": 977,
+        "maxMs": 977
+      },
+      "durableToProduced": {
+        "n": 10,
+        "medianMs": 1011.5,
+        "p95Ms": 1842,
+        "maxMs": 1842
+      },
+      "producedToReceived": {
+        "n": 10,
+        "medianMs": 2.0,
+        "p95Ms": 5,
+        "maxMs": 5
+      },
+      "receivedToModel": {
+        "n": 10,
+        "medianMs": 11.0,
+        "p95Ms": 16,
+        "maxMs": 16
+      },
+      "modelToCallback": {
+        "n": 10,
+        "medianMs": 17.0,
+        "p95Ms": 17,
+        "maxMs": 17
+      },
+      "oldestReceiptToCallback": {
+        "n": 10,
+        "medianMs": 1790.0,
+        "p95Ms": 2463,
+        "maxMs": 2463
+      }
+    }
+  },
+  "publication": {
+    "columns": [
+      "cursor",
+      "sourceMoveToLastObjectStart",
+      "lastObjectStartToLink",
+      "linkToCatalogueStart",
+      "catalogueStartToMove",
+      "catalogueMoveToProduced",
+      "sourceMoveToProduced"
+    ],
+    "points": [
+      [
+        3628218257,
+        18498,
+        12,
+        525,
+        59,
+        422,
+        19516
+      ],
+      [
+        3628218835,
+        919,
+        16,
+        81,
+        16,
+        42,
+        1074
+      ],
+      [
+        3628218839,
+        850,
+        12,
+        30,
+        12,
+        70,
+        974
+      ],
+      [
+        3628218840,
+        1710,
+        30,
+        68,
+        12,
+        38,
+        1858
+      ],
+      [
+        3628218861,
+        606,
+        29,
+        37,
+        27,
+        26,
+        725
+      ],
+      [
+        3628218863,
+        359,
+        29,
+        48,
+        26,
+        31,
+        493
+      ],
+      [
+        3628218869,
+        1305,
+        15,
+        31,
+        44,
+        31,
+        1426
+      ],
+      [
+        3628218874,
+        540,
+        72,
+        28,
+        12,
+        52,
+        704
+      ],
+      [
+        3628218884,
+        459,
+        235,
+        72,
+        87,
+        35,
+        888
+      ],
+      [
+        3628218924,
+        1175,
+        26,
+        26,
+        18,
+        2034,
+        3279
+      ],
+      [
+        3628218931,
+        1020,
+        55,
+        24,
+        14,
+        34,
+        1147
+      ],
+      [
+        3628218933,
+        604,
+        16,
+        28,
+        8,
+        37,
+        693
+      ],
+      [
+        3628218937,
+        672,
+        74,
+        20,
+        14,
+        38,
+        818
+      ],
+      [
+        3628218941,
+        1505,
+        13,
+        28,
+        31,
+        43,
+        1620
+      ],
+      [
+        3628218965,
+        958,
+        16,
+        30,
+        40,
+        38,
+        1082
+      ],
+      [
+        3628218967,
+        994,
+        12,
+        54,
+        13,
+        36,
+        1109
+      ],
+      [
+        3628218970,
+        1812,
+        29,
+        31,
+        23,
+        49,
+        1944
+      ],
+      [
+        3628218975,
+        677,
+        14,
+        28,
+        51,
+        32,
+        802
+      ],
+      [
+        3628219121,
+        797,
+        13,
+        30,
+        47,
+        29,
+        916
+      ]
+    ],
+    "summary": {
+      "sourceMoveToLastObjectStart": {
+        "n": 19,
+        "medianMs": 919,
+        "p95Ms": 18498,
+        "maxMs": 18498
+      },
+      "lastObjectStartToLink": {
+        "n": 19,
+        "medianMs": 16,
+        "p95Ms": 235,
+        "maxMs": 235
+      },
+      "linkToCatalogueStart": {
+        "n": 19,
+        "medianMs": 30,
+        "p95Ms": 525,
+        "maxMs": 525
+      },
+      "catalogueStartToMove": {
+        "n": 19,
+        "medianMs": 23,
+        "p95Ms": 87,
+        "maxMs": 87
+      },
+      "catalogueMoveToProduced": {
+        "n": 19,
+        "medianMs": 38,
+        "p95Ms": 2034,
+        "maxMs": 2034
+      },
+      "sourceMoveToProduced": {
+        "n": 19,
+        "medianMs": 1074,
+        "p95Ms": 19516,
+        "maxMs": 19516
+      }
+    }
+  },
+  "isolatedCadence": {
+    "columns": [
+      "nearestRankP50Ms",
+      "nearestRankP95Ms",
+      "maxMs"
+    ],
+    "runs": [
+      {
+        "cadence": 250,
+        "peak": 72,
+        "batches": 56,
+        "count": 664,
+        "delay": [
+          291.37,
+          603.76,
+          967.01
+        ],
+        "ack": [
+          289.87,
+          401.34,
+          691.98
+        ],
+        "durable": [
+          647.43,
+          1334.19,
+          1448.19
+        ],
+        "parts": [
+          {
+            "n": 1,
+            "bytes": 28073
+          }
+        ]
+      },
+      {
+        "cadence": 25,
+        "peak": 64,
+        "batches": 94,
+        "count": 664,
+        "delay": [
+          195.27,
+          325.74,
+          473.56
+        ],
+        "ack": [
+          285.69,
+          317.67,
+          467.99
+        ],
+        "durable": [
+          507.95,
+          642.78,
+          778
+        ],
+        "parts": [
+          {
+            "n": 4,
+            "bytes": 34204
+          }
+        ]
+      }
+    ]
+  },
+  "guards": {
+    "count": 33,
+    "maxMaterializerRss": 166514688,
+    "maxCollectorLagMs": 2369
+  },
+  "beforeObjectStartExcludingInitialCatchUpMs": {
+    "withCanonicalRename": [
+      1710,
+      1305,
+      1175,
+      1020,
+      1505,
+      1812
+    ],
+    "withoutCanonicalRename": [
+      919,
+      850,
+      606,
+      359,
+      540,
+      459,
+      604,
+      672,
+      958,
+      994,
+      677,
+      797
+    ]
+  }
+}
