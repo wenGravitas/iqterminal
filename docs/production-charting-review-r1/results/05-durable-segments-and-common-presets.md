@@ -1,6 +1,6 @@
 # G05 — Maintained history
 
-**Partial qualification.** Both the isolated capture replay and the retained canonical opening trial passed, including clean restarts. The old generation limit was removed and the measured ID span passed locally with synthetic trades. Wider operational qualification remains open. The service allowlist remains empty. No live routing or changes to source retention.
+**Partial qualification.** Both the isolated capture replay and the retained canonical opening trial passed, including clean restarts. The old generation limit was removed and the measured ID span passed locally with synthetic trades. The 520,000-execution retained-source trial passed across a sealed index block. Live qualification remains open. The service allowlist remains empty. No live routing or changes to source retention.
 
 The server feature/g05-formation-store branch adds src/products/formation-owner.ts, formation-store.ts, formation-reader.ts, committed-reader.ts, producer-registry.ts and tests/formation-store.test.ts. Private callers must explicitly supply the source, epoch, canonical anchor and first execution, allowlist, admitted SQL reader, collector checkpoint provider and positive storage and recovery budgets. Only the nine stock Binance BTCUSDT TRev presets on spot and perpetual are eligible. Identical cursors share a committed read. Every execution ID must be contiguous. Coverage gaps, regressions, missing inputs and expired source coverage refuse progress.
 
@@ -125,4 +125,28 @@ Changed server files include src/products/{formation-owner,formation-reader,form
 
 No maintenance plan was set. Tracing remained disabled. The two collectors and SQL admission kept their container IDs, image IDs and start times. The collectors remained live at the checks with overflow counters 83 and 1 respectively. No live execution history was imported, pruned or replaced. To roll back, drain reads and switch back to the paired prior web release and the three previous containers identified in the receipt. Leave derived artifacts intact.
 
-**Outstanding approval and qualification.** A wider isolated trial was requested for one 12/8 perpetual product with up to 520,000 committed executions, one opening probe and up to 260 indexed reads issued serially. The proposed limits are 256 MiB in a separate namespace, 50 GiB free space, one clean restart, health checks and a stop on regression. This is separate from permission to deploy software. It has not been run. Actual cold and warm behavior on retained source, sustained cost and write pressure, operational fault testing, live workspace reuse, and one explicitly enabled and qualified product remain outstanding. The synthetic result does not qualify G05 or imply a chart loading speedup on staging.
+### Wider retained-source trial, 15 December 2026
+
+[Trial receipt](g05-wide-trial.json) records the approved isolated run with server cc2fc99 and frontend baseline a7ad004a. Only the verifier and results changed in this pass. The private release above stayed in place. The producer exited after one clean restart and verification. Its private evidence and derivatives remain available for diagnosis.
+
+- Binance BTCUSDT perpetual TRev 12/8, tick 0.1. The window ran from 2026-12-08 09:13:27.207 to 14:07:14.092 UTC, IDs 3610261645 through 3610781644 inclusive. The pinned head was 3627881652. This was an opening prefix, well behind the live tail.
+- One opening probe and 260 serial indexed source reads of 2,000 records each. Each SELECT was limited to 250,000 scanned rows, 32 MiB read and five seconds. The harness pinned the horizon, checked the live checkpoint before and after reads and refused gaps, regression or retention advancing past unread data. This does not exercise the service's own moving checkpoint handling.
+- Four reads per publication, 65 commits, 128 sealed segment references and three inline. The incumbent aggregator matched 48,961 closed candles and one forming candle in both processes. Each comparison covered the latest 32 and 98 backward pages at up to 500 closed candles per page. Reopen used zero SQL queries and preserved the manifest, cursor and hashes.
+- From the frontend checkout run `python3 scripts/g05/verify-canonical-trial.py "$TRIAL_ROOT" --wide` with the private wide directory. The offline check verified the raw digest, commit chain, checkpoint sequences, indexed objects, incumbent digest and all 23 fields per candle against an independent Decimal reduction. Volume 57755.697, quote volume 2754540973.5566, delta -890.785 and quote delta -41945773.6712 matched the checkpoint exactly. The original 2,000-record trial also passed without the flag (197 candles). Raw trades remain private.
+
+| Measurement | Observed |
+| --- | --- |
+| Preparation after open | 58.064 s, about 8,956 records/s including reads and capture |
+| Create process CPU through build | 13.668 s user, 0.647 s system |
+| Serial source reads excluding opening probe | 31.135 s total, 53.022 ms median |
+| Publication cycle including four reads | 882.497 ms median, 1,717.694 ms max |
+| Verified reopen | 1,311.875 ms |
+| Latest 32 after build / after reopen | 8.430 / 7.503 ms |
+| Backward page median after build / after reopen | 22.129 / 29.336 ms |
+| Product | 327 files, 49,544,316 logical bytes, 50,266,112 allocated file bytes |
+| Trial allocation including evidence | 82,366,464 bytes within 256 MiB |
+| Create process peak RSS including comparison | 333,904 KiB |
+
+Across 84 health samples both collectors remained live and available. Maximum observed lag was 1,447 ms perpetual and 2,646 ms spot. Queues peaked at 77 and 73. Overflow counts stayed at 83 and 1. Minimum free space exceeded 99 GB against a 50 GiB floor. Protected identities and start times stayed unchanged.
+
+**G05 remains open.** These single-run timings cover isolated preparation and storage reads. They do not measure browser first paint, isolated fsync or projection cost. Operational fault recovery, sustained service cost and write pressure, live workspace reuse and an explicitly enabled, qualified source/spec rollout remain outstanding. Keep the plan disabled pending authorization. No collector, retention or chart routing changes were made.

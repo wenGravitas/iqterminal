@@ -1,4 +1,5 @@
 """Offline cross-check of the approved 12/8 trial against the committed receipt."""
+import gzip
 import hashlib
 import json
 import sys
@@ -10,12 +11,21 @@ if not __debug__:
 getcontext().prec = 80
 root = Path(sys.argv[1])
 results = Path(__file__).resolve().parents[2] / "docs/production-charting-review-r1/results"
-receipt = json.loads((results / "g05-canonical-trial.json").read_bytes())
+wide = sys.argv[2:] == ["--wide"]
+if sys.argv[2:] and not wide:
+    raise SystemExit("Expected TRIAL_ROOT [--wide]")
+name = "g05-wide-trial.json" if wide else "g05-canonical-trial.json"
+receipt = json.loads((results / name).read_bytes())
 a, b = receipt["create"], receipt["reopen"]
 for key in ("domain", "product", "incarnation", "revision", "cursor", "head",
-            "manifest", "available", "gaps", "hash", "sourceHash"):
+            "manifest", "hash", "sourceHash", "closed", "forming"):
     assert a[key] == b[key], key
-assert a["process"] != b["process"] and len(a["sqlMs"]) == 2 and not b["sqlMs"]
+assert a["process"] != b["process"] and not b["sqlMs"]
+if wide:
+    assert len(a["sqlMs"]) == 261 and receipt["records"] == 520000
+else:
+    assert len(a["sqlMs"]) == 2 and receipt["records"] == 2000
+    assert a["available"] == b["available"] and a["gaps"] == b["gaps"]
 store = root / "products" / ("formation-v1-" + a["product"])
 
 
@@ -30,7 +40,16 @@ def load(ref):
     return verified(store / ("object-" + ref["hash"]), ref["hash"], ref["bytes"])
 
 
-commit = json.loads((store / "commit-1").read_bytes())
+previous = None
+for revision in range(1, a["revision"] + 1):
+    commit = json.loads((store / f"commit-{revision}").read_bytes())
+    version = load(commit)
+    assert version["previous"] == previous and version["revision"] == revision
+    assert version["product"] == a["product"] and version["incarnation"] == a["incarnation"]
+    if wide:
+        assert version["cursor"] == a["domain"]["firstId"] + 8000 * revision - 1
+        assert load(version["checkpoint"])["sequence"] == str(version["cursor"])
+    previous = commit["hash"]
 assert commit["hash"] == a["manifest"]
 manifest = load(commit)
 for key in ("product", "incarnation", "cursor", "revision"):
@@ -38,18 +57,38 @@ for key in ("product", "incarnation", "cursor", "revision"):
 assert manifest["watermark"] == a["head"]
 checkpoint = load(manifest["checkpoint"])
 stored = []
-for segment in manifest["segments"]:
+segments = []
+for ref in manifest.get("blocks", []):
+    block = load(ref["object"])
+    assert block["product"] == a["product"] and block["incarnation"] == a["incarnation"]
+    assert len(block["segments"]) == 128
+    assert block["segments"][0]["first"] == ref["first"]
+    assert block["segments"][-1]["last"] == ref["last"]
+    segments.extend(block["segments"])
+segments.extend(manifest["segments"])
+for segment in segments:
     page = load(segment["object"])
     assert page["product"] == a["product"] and page["incarnation"] == a["incarnation"]
-    assert page["sourceCut"] == segment["sourceCut"] == a["cursor"]
+    assert page["sourceCut"] == segment["sourceCut"] <= a["cursor"]
+    assert segment["first"] == len(stored) and segment["last"] == len(stored) + segment["count"] - 1
     assert len(page["rows"]) == segment["count"]
     stored.extend(page["rows"])
 assert len(stored) == a["closed"]
 assert bool(checkpoint["current"]) == a["forming"]
 if checkpoint["current"]:
     stored.append(checkpoint["current"])
-for name in ("create", "reopen"):
-    assert stored == verified(root / (name + "-bars.json"), a["hash"])
+if wide:
+    assert a["revision"] == 65 and len(manifest["blocks"]) == 1
+    assert len(manifest["segments"]) == 3
+    assert a["firstTime"] == stored[0]["openTimeMs"]
+    assert a["lastTime"] == stored[-1]["closeTimeMs"]
+    digest = hashlib.sha256()
+    for bar in stored:
+        digest.update((json.dumps(bar, separators=(",", ":")) + "\n").encode())
+    assert digest.hexdigest() == a["hash"]
+else:
+    for name in ("create", "reopen"):
+        assert stored == verified(root / (name + "-bars.json"), a["hash"])
 
 domain = a["domain"]
 source = "binance:perpetual:BTCUSDT"
@@ -59,9 +98,23 @@ assert json.loads(checkpoint["key"]) == [
     "formation:1", source, domain["epoch"], "aggregate-trade", "event",
     1, 1, "0.1", spec, "canonical", domain["anchorFrom"], None,
 ]
-rows = verified(root / "raw.json", a["sourceHash"])
-assert len(rows) == receipt["records"] == 2000
-assert domain["firstId"] == manifest["firstId"] == a["cursor"] - 1999
+
+def executions():
+    if not wide:
+        yield from verified(root / "raw.json", a["sourceHash"])
+        return
+    digest = hashlib.sha256()
+    for n in range(1, 261):
+        raw = gzip.decompress((root / f"r{n}.gz").read_bytes())
+        digest.update(raw)
+        rows = json.loads(raw)
+        assert len(rows) == 2000
+        yield from rows
+    assert digest.hexdigest() == a["sourceHash"]
+
+
+count = receipt["records"]
+assert domain["firstId"] == manifest["firstId"] == a["cursor"] - count + 1
 
 # Only raw executions drive the independent reducer. In particular, never
 # use a stored bar's endpoints to select members or reset the direction.
@@ -70,7 +123,7 @@ current = None
 direction = 0
 cvd = quote_cvd = Decimal(0)
 time = domain["anchorFrom"]
-for i, row in enumerate(rows):
+for i, row in enumerate(executions()):
     assert int(row["id"]) == domain["firstId"] + i
     assert int(row["timeMs"]) >= time
     time = int(row["timeMs"])
@@ -107,6 +160,14 @@ for i, row in enumerate(rows):
         current["closed"] = True
         current = None
 
+assert i + 1 == count
+if wide:
+    totals = receipt["sourceTotals"]
+    assert totals == checkpoint["sourceTotals"]
+    assert totals["trades"] == count
+    assert Decimal(totals["volume"]) == sum(bar["volume"] for bar in bars)
+    assert Decimal(totals["quoteVolume"]) == sum(bar["quoteVolume"] for bar in bars)
+    assert Decimal(totals["delta"]) == cvd and Decimal(totals["quoteDelta"]) == quote_cvd
 for i, (expected, actual) in enumerate(zip(bars, stored, strict=True)):
     assert expected.keys() == actual.keys()
     for key, value in expected.items():
@@ -115,4 +176,4 @@ for i, (expected, actual) in enumerate(zip(bars, stored, strict=True)):
             assert isinstance(field, str)
             field = Decimal(field)
         assert type(value) is type(field) and value == field, (i, key)
-print(f"Verified {len(rows)} executions, {len(bars)} candles, {len(bars[0])} fields per candle")
+print(f"Verified {count} executions, {len(bars)} candles, {len(bars[0])} fields per candle")
