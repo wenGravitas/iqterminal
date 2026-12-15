@@ -9,3 +9,7 @@ The resident reducer writes immutable exact thin pages of up to 500 closed candl
 Local server typecheck and build passed. Seven isolated tests passed including concurrent append and pinned pagination, re-open, stale writer, corruption, orphan, uncertain acknowledgement, all nine perpetual presets, committed reader source changes and storage refusal. The live deployment does not serve this namespace. Unqualified retention stops admission at the configured days, space reserve, byte budget or generation limit. No automatic pruning. This implementation keeps old generations and checks all referenced pages on reopen.
 
 Still open are verified seeding from an authoritative canonical boundary, certified join and independent projection persistence, materializer and chart integration, bounded restart and crash tests on isolated staging, measured retention and write costs, and one operationally qualified product. No G05 acceptance is claimed.
+
+## Local recovery follow-up
+
+Server f273a0a adds a test only. Eight formation-store tests, typecheck and server build passed. The new test reconstructs six temporary directory states spanning a checkpoint, two segments, manifest and commit. With a torn pending file before any publication step, reopening selected the previous generation. Retrying matched uninterrupted publication including manifest hash, rows, cursor and forming candle. The last state recovered the new commit directly. This checks observable file states. Actual process interruption, power loss and staging restart remain untested.
