@@ -1669,6 +1669,7 @@ export class OpenAlgoCandleChart {
   }
 
   dispose() {
+    if (import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer);
     setLabelCurrencySource(this.chart.dataLayer,null);
     for(const icon of this.venueIconLoads){icon.onload=null;icon.onerror=null;}this.venueIconLoads=[];
     if (this.disposed) return;

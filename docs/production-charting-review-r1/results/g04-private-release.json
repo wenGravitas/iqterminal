@@ -1,0 +1,503 @@
+{
+  "web": {
+    "releaseId": "04d6c549d17013ff506d67f6c6ce4f7303e8055f-fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc-diag",
+    "frontendImage": "iqterminal-staging-web:04d6c549d17013ff506d67f6c6ce4f7303e8055f-fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc-diag",
+    "frontendImageId": "sha256:1542d5854eb8ebf95b0d7d80291a8a4406b402c6d1c8a5f74bdd37582d833213",
+    "backendRuntimeBase": "iqterminal-g04-gateway:fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc-4165973b5289d962ed1e011c16b9d20637e802e5c175d5094dde477da66bb68f",
+    "backendRuntimeBaseImageId": "sha256:33cca2660afec22744d2edf52bb0b76437d1a0d6eca828e6aa8546764643d5a0",
+    "backendMainSource": "fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc",
+    "container": "iqterminal-web-04d6c549d170-4185",
+    "loopbackPort": 4185,
+    "httpsPort": 8443,
+    "url": "https://sd-fn-01.tailc14e8b.ts.net:8443/",
+    "health": "passed",
+    "deployedAt": "2026-12-15T07:24:43+01:00"
+  },
+  "previousWeb": "58cf20130326bdbfeda4904363cc0ffc3783b2da-4d49c82df84cf81e88ca26afe9c5dcb5c865878d-diag",
+  "configuration": {
+    "incrementalCharts": true,
+    "sharedDemand": true,
+    "dataMode": "staging",
+    "historyTiles": true,
+    "diagnostics": true,
+    "minify": true,
+    "apiRouteCount": 25,
+    "apiRoutesSha256": "e3b2b31c2cb7555eccbbd7db17ddfdd802caed678cda96b97d531a0469f79ebe"
+  },
+  "contracts": {
+    "aggregationSha256": "db99e3d6f69170444b0c7cb9f2e490403895d226445b3aeab1b2f2ff4015fd30",
+    "aggregationFiles": {
+      "spec.ts": "dbcd10c65f3c8e95019300ddde4cf8bb08bb9f2b97d1a13c6edb7e9fcf84dd7a",
+      "delta-extrema.ts": "94361808a89d7e29b605c647f3773fdbb7846772676ff9a74edb3e0cd242c97f",
+      "session-statistics.ts": "37f628b2b85a6ab4ee50aaa52042dc5766afd7c39e493c8f6ab7c566d5fa8fcd",
+      "size-statistics.ts": "a4540dc3e56d64356714c63fa064cd67d1b730b37925a675d47d6890d825a984",
+      "session-vwap.ts": "dd27688b2e3ede728c9e0fb17e2a581a89f557e21217d61a5037a0f8fbd0a0b5",
+      "engine.ts": "b6e9f3f55a39a951e702a7285dbb682c2c839c4c0182cead4d18caec7b81aff0",
+      "formation.ts": "f0c97ea258c6640f8b1b50f3f7b3924155a68909711da4e47f567911b16123e3",
+      "projection.ts": "7df49457bb97f94b052df9ba7ccd62ee800924203a4a82dd471b66cfa4d6db42",
+      "trace-kernel.ts": "6f9e6e06a0801ea571938d0d246e9bdd59ef914b98c8e3e91ad0ce0042f989c9",
+      "checkpoint.ts": "8604aea2e8254adc18de2483b0076937a74c632c2aecb5c62eb3b4faa853b56e",
+      "wire.ts": "ff9c68d5ea5de44b14e42ad6c593051d03682418d5e7858059e85dd2ed3f8de1",
+      "wire-validation.ts": "553c4d15c67cdce43d8a68b381017789b6491197580d3e01fec0c027c2b7f904",
+      "certified-wire.ts": "de6cebdb96d5dc75fe11eadc27d02cbc17fdb0900ed6376f50bd31cdf7c7e3c9",
+      "certified-wire-validation.ts": "9b84b900ef2dc441bad5a539a10c4b81536553ef545547e96bf9517eee3c1384",
+      "range-wire.ts": "40373a3c42b9d5f9472804ce2d65151bc7f4e8538218b6a08beab3b39f4c9a24",
+      "range-wire-validation.ts": "e2eadf9a0c49bd83ebf96452370d5c92b3efb25be199ee9a69ca2c0039080256"
+    },
+    "traceSha256": "8b5c108e165dfb900b259b94cbb6f590a4cf376779fd2fc73e0dbe523073f812"
+  },
+  "roles": [
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "8e308c6448f4b9aaa88b6d5e9fc24cb1daaa0e0b5d910e8a677f0e0821b942b9",
+      "image": "iqterminal-g04-materializers:fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc-0d2387bd022ab3e566e2b01785ae083284162094288b7b2016856f1391c0c16a",
+      "imageId": "sha256:0dde23093eb6a13350d970e13db857a2f4676720a14363c1cd975628add23986",
+      "bundleSha256": "0d2387bd022ab3e566e2b01785ae083284162094288b7b2016856f1391c0c16a",
+      "baseImageId": "sha256:7d7750f1286ffeb665a9c452370f04d1c15851025af401fa5b8ac6f0b610d8e5",
+      "sourceRevision": "fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc",
+      "previousContainer": "iqterminal-footprint-materializer-g04-rollback-befb617b038f",
+      "previousContainerId": "befb617b038f6bd3b201d42d1af7c6c9ef75f324c2bcd732b412f9f8912d990a",
+      "previousImageId": "sha256:7d7750f1286ffeb665a9c452370f04d1c15851025af401fa5b8ac6f0b610d8e5",
+      "port": 18788,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T06:23:54.705481+00:00",
+      "flags": {
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "db99e3d6f69170444b0c7cb9f2e490403895d226445b3aeab1b2f2ff4015fd30"
+      }
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "1d3acf1353e24941214ac5d682cdec5467a61df918f9e6dfdd1b68a80ac7ab68",
+      "image": "iqterminal-g04-materializers:fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc-0d2387bd022ab3e566e2b01785ae083284162094288b7b2016856f1391c0c16a",
+      "imageId": "sha256:0dde23093eb6a13350d970e13db857a2f4676720a14363c1cd975628add23986",
+      "bundleSha256": "0d2387bd022ab3e566e2b01785ae083284162094288b7b2016856f1391c0c16a",
+      "baseImageId": "sha256:7d7750f1286ffeb665a9c452370f04d1c15851025af401fa5b8ac6f0b610d8e5",
+      "sourceRevision": "fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc",
+      "previousContainer": "iqterminal-spot-footprint-materializer-g04-rollback-0e8bda5eff59",
+      "previousContainerId": "0e8bda5eff5984c16c76bdf1a3d0c71ba2a687d32226ca356f55d8a20289e1e0",
+      "previousImageId": "sha256:7d7750f1286ffeb665a9c452370f04d1c15851025af401fa5b8ac6f0b610d8e5",
+      "port": 18789,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T06:24:11.867613+00:00",
+      "flags": {
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "db99e3d6f69170444b0c7cb9f2e490403895d226445b3aeab1b2f2ff4015fd30"
+      }
+    },
+    {
+      "container": "iqterminal-history-api",
+      "containerId": "e41cc5b246d06cc38903c284f216757b9d805fc458ce6a04ee3b7092d545816d",
+      "image": "iqterminal-g04-gateway:fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc-4165973b5289d962ed1e011c16b9d20637e802e5c175d5094dde477da66bb68f",
+      "imageId": "sha256:33cca2660afec22744d2edf52bb0b76437d1a0d6eca828e6aa8546764643d5a0",
+      "bundleSha256": "4165973b5289d962ed1e011c16b9d20637e802e5c175d5094dde477da66bb68f",
+      "baseImageId": "sha256:37aea5e9a115a84496b2d211be1c65fa2e91999db826f8124b3e87998d1012d9",
+      "sourceRevision": "fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc",
+      "previousContainer": "iqterminal-history-api-g04-rollback-5ed9b0e4993c",
+      "previousContainerId": "5ed9b0e4993cfbef3f90ac3cd672e47f06ffb826ab3c189d238b15586cd8f7b6",
+      "previousImageId": "sha256:37aea5e9a115a84496b2d211be1c65fa2e91999db826f8124b3e87998d1012d9",
+      "port": 18780,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T06:24:29.233622+00:00",
+      "flags": {
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "fb2f8cec1dcf9c7d7695942cdd3aec8365dbbebc",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "db99e3d6f69170444b0c7cb9f2e490403895d226445b3aeab1b2f2ff4015fd30"
+      }
+    }
+  ],
+  "protectedCollectorsAndSqlUnchanged": true,
+  "health": {
+    "utc": "2026-12-15T06:24:52.706354+00:00",
+    "collectors": [
+      {
+        "market": "perpetual",
+        "live": true,
+        "free": 99715244032,
+        "available": true,
+        "paused": false,
+        "lag": 549,
+        "queue": 7,
+        "overflows": 83
+      },
+      {
+        "market": "spot",
+        "live": true,
+        "free": 99716427776,
+        "available": true,
+        "paused": false,
+        "lag": 955,
+        "queue": 5,
+        "overflows": 1
+      }
+    ],
+    "materializers": [
+      {
+        "port": 18788,
+        "paused": false,
+        "error": false,
+        "rss": 95375360,
+        "jobs": 0,
+        "failures": 0
+      },
+      {
+        "port": 18789,
+        "paused": false,
+        "error": false,
+        "rss": 90304512,
+        "jobs": 0,
+        "failures": 0
+      }
+    ]
+  },
+  "maintainedProducersEnabled": false,
+  "shadow": [
+    {
+      "source": "binance:perpetual:BTCUSDT",
+      "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+      "anchorFrom": 1797315652665,
+      "last": 1797315680131,
+      "firstId": "3627338988",
+      "lastId": "3627340987",
+      "sourceHash": "348a0b4b931f8cadee128320cdc53c21cf8a284b35568ab3acad19aefc055cee",
+      "totals": {
+        "trades": 2000,
+        "volume": "278.659",
+        "quoteVolume": "12305055.5435",
+        "delta": "-2.247",
+        "quoteDelta": "-99217.9189"
+      },
+      "samples": [
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "12",
+            "reversal": "8"
+          },
+          "count": 189,
+          "hash": "875791d7c37919203331948b461beb9cae3ff9a68f6dd2b45a69d93d9574a071",
+          "legacyMs": 96.94575599999999,
+          "formationMs": 36.20591999999999,
+          "withProjectionMs": 82.06012099999998
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "21",
+            "reversal": "14"
+          },
+          "count": 117,
+          "hash": "7b7fdd95f234f021f756a7b340f0ad8d1e8feaa8e84381df7d781eec8344cba6",
+          "legacyMs": 65.23404399999998,
+          "formationMs": 27.70106400000003,
+          "withProjectionMs": 62.59933199999995
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "32",
+            "reversal": "19"
+          },
+          "count": 83,
+          "hash": "1614b32d62a6eb033e27252333567fe92e8dd214ccecb143e29aff873d81e295",
+          "legacyMs": 54.898233000000005,
+          "formationMs": 28.97696499999995,
+          "withProjectionMs": 56.605898000000025
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "50",
+            "reversal": "29"
+          },
+          "count": 47,
+          "hash": "6190ce2ab413b6790fcf4f8c7abbe93ec191ef0fc5cc70368fd6f98d7cf75f07",
+          "legacyMs": 51.705471999999986,
+          "formationMs": 29.29071799999997,
+          "withProjectionMs": 53.51686900000004
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "70",
+            "reversal": "42"
+          },
+          "count": 32,
+          "hash": "95bb60202773ce05a657d2eeceadfe21b15d6175917cc4f94541d6dbf093ece9",
+          "legacyMs": 50.315802000000076,
+          "formationMs": 31.801501999999914,
+          "withProjectionMs": 52.16359
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "100",
+            "reversal": "60"
+          },
+          "count": 14,
+          "hash": "26a60f2eb263cad4947efa7a30968753ae36cf54726ba2d939f692e063aa2e63",
+          "legacyMs": 47.19255899999985,
+          "formationMs": 27.574706000000106,
+          "withProjectionMs": 46.62498000000005
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "150",
+            "reversal": "90"
+          },
+          "count": 8,
+          "hash": "bcd3445e0bb5ac2d4ca7218290496e793e658b802ef739cf782346671274ae5d",
+          "legacyMs": 44.972470999999814,
+          "formationMs": 29.16618500000004,
+          "withProjectionMs": 49.05230400000005
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "250",
+            "reversal": "150"
+          },
+          "count": 2,
+          "hash": "7a5f8c7ac3c758989fb8f5c45c89a50c54e45dcd5e7a52c06125007dce94e1c6",
+          "legacyMs": 45.40250500000002,
+          "formationMs": 29.92645299999981,
+          "withProjectionMs": 46.84750500000018
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "400",
+            "reversal": "250"
+          },
+          "count": 0,
+          "hash": "2606d4730e98d7390c7250d381ba4017c90e7abc2adaa0678bf9d643357733d3",
+          "legacyMs": 45.36867499999994,
+          "formationMs": 28.14818799999989,
+          "withProjectionMs": 45.632991000000175
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "time",
+            "unit": "minute",
+            "period": 1
+          },
+          "count": 1,
+          "hash": "37d06aa3e6d05b1f2db227aac1acf315e65c96e714acf4fabd7631297ca474a0",
+          "legacyMs": 50.43203500000004,
+          "formationMs": 31.421403000000055,
+          "withProjectionMs": 48.632069
+        }
+      ]
+    },
+    {
+      "source": "binance:spot:BTCUSDT",
+      "epoch": "01485b4866ad6200673e1d4b64b2ce6275a263f1584802115b8a9cd2227cb381",
+      "anchorFrom": 1797315632755,
+      "last": 1797315682605,
+      "firstId": "4167765747",
+      "lastId": "4167767746",
+      "sourceHash": "eb00fde307a0b9469eecb6901e8aad47660c35911a3b6570a480d75346bb3760",
+      "totals": {
+        "trades": 2000,
+        "volume": "86.69399",
+        "quoteVolume": "3831522.2861572",
+        "delta": "-16.72511",
+        "quoteDelta": "-739232.6710654"
+      },
+      "samples": [
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "12",
+            "reversal": "8"
+          },
+          "count": 502,
+          "hash": "418728f48eecd465f2c47e1778715226375112dc6910c8bed7441d71fe2c81c3",
+          "legacyMs": 133.75969899999998,
+          "formationMs": 38.27362800000003,
+          "withProjectionMs": 118.95250499999997
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "21",
+            "reversal": "14"
+          },
+          "count": 457,
+          "hash": "79f8fc3e2db9820ffed02d95b37524de63099de845411c2051b738a7d385c648",
+          "legacyMs": 105.21568100000002,
+          "formationMs": 28.27419199999997,
+          "withProjectionMs": 102.68107399999997
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "32",
+            "reversal": "19"
+          },
+          "count": 405,
+          "hash": "70836a5126dfb5458821f767c91792bb7399895f0b3c6509c5a78d01ec9349e7",
+          "legacyMs": 103.14429600000005,
+          "formationMs": 30.30222100000003,
+          "withProjectionMs": 100.1010839999999
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "50",
+            "reversal": "29"
+          },
+          "count": 348,
+          "hash": "810e0241045f76f1a03cd94f6cbcb78e83f37d0c0fabb4c22d24b43527b1ff7b",
+          "legacyMs": 95.11535100000015,
+          "formationMs": 27.53865699999983,
+          "withProjectionMs": 86.58674200000019
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "70",
+            "reversal": "42"
+          },
+          "count": 308,
+          "hash": "18f4804f8f034bdd4ff9e0e9e9c503df316e1af1757d41d31fcfc7c7fa6af7dc",
+          "legacyMs": 80.35310199999981,
+          "formationMs": 29.02082900000005,
+          "withProjectionMs": 82.20667100000014
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "100",
+            "reversal": "60"
+          },
+          "count": 254,
+          "hash": "28f4eec40eecea0c5914d0563e48fb64c66fb82874316fd968c41a85f1bd6f8e",
+          "legacyMs": 73.42346999999995,
+          "formationMs": 29.83496799999989,
+          "withProjectionMs": 74.6359460000001
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "150",
+            "reversal": "90"
+          },
+          "count": 189,
+          "hash": "d65695dda195fb573e30f87bd3a30efd4a414999844dc1433fc40f6471e1bf7b",
+          "legacyMs": 68.12247899999988,
+          "formationMs": 30.30212000000006,
+          "withProjectionMs": 69.36935700000004
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "250",
+            "reversal": "150"
+          },
+          "count": 130,
+          "hash": "a481f457be803ef0d24ae851e9e8f83a34fec8567f7df2d9e999ea6e3ec3475d",
+          "legacyMs": 59.94917600000008,
+          "formationMs": 30.670389000000114,
+          "withProjectionMs": 63.63883399999986
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "trend-reversal",
+            "distanceUnit": "ticks",
+            "continuation": "400",
+            "reversal": "250"
+          },
+          "count": 81,
+          "hash": "bad5a448b165ed1f0783270fd9013f2af2dbc65dfebd674404259ff181f0e0b1",
+          "legacyMs": 55.10917100000006,
+          "formationMs": 27.83754699999986,
+          "withProjectionMs": 55.866581
+        },
+        {
+          "spec": {
+            "version": 1,
+            "kind": "time",
+            "unit": "minute",
+            "period": 1
+          },
+          "count": 1,
+          "hash": "b997fcb2d276387928641d82bf4c996057a6b4ad8b361cd6e1e2d68e0d4e7c17",
+          "legacyMs": 50.725720999999794,
+          "formationMs": 30.028235000000222,
+          "withProjectionMs": 46.279149999999845
+        }
+      ]
+    }
+  ],
+  "independentDecimal": [
+    "perpetual 12 190 passed",
+    "perpetual 21 118 passed",
+    "perpetual 32 84 passed",
+    "perpetual 50 48 passed",
+    "perpetual 70 33 passed",
+    "perpetual 100 15 passed",
+    "perpetual 150 9 passed",
+    "perpetual 250 3 passed",
+    "perpetual 400 1 passed",
+    "perpetual time 2 passed",
+    "spot 12 503 passed",
+    "spot 21 458 passed",
+    "spot 32 406 passed",
+    "spot 50 349 passed",
+    "spot 70 309 passed",
+    "spot 100 255 passed",
+    "spot 150 190 passed",
+    "spot 250 131 passed",
+    "spot 400 82 passed",
+    "spot time 2 passed"
+  ]
+}

@@ -242,7 +242,7 @@ export class CvdDataController {
     }
     if(!changed){if(recoveryChanged)this.notifyRecovery();return;}
     this.dataRevision++;
-    if(this.eventMode())this.refreshEventLines();
+    if(this.eventMode())this.refreshEventLines(!full&&import.meta.env.VITE_INCREMENTAL_CHARTS==='1'?changedFrom:-Infinity);
     else this.model.derive(this.settings, this.settings.units);
     this.publishOutputs(full || changedFrom === Infinity, changedFrom);
     this.notifyRecovery();
@@ -251,11 +251,11 @@ export class CvdDataController {
 
   private eventMode() { return seriesAggregation(this.series).kind === 'trend-reversal'; }
 
-  private refreshEventLines() {
+  private refreshEventLines(changedFrom=-Infinity) {
     if (!this.eventMode()) return;
     const axes = this.hostAxes.length === Math.min(this.hostCandles.length, 5_000) ? this.hostAxes : undefined;
     this.model.deriveEvent(this.settings, effectiveCurrency(this.settings.units), this.hostCandles,
-      duration[this.series.interval], this.now(), this.hostEnds, axes);
+      duration[this.series.interval], this.now(), this.hostEnds, axes, changedFrom);
   }
 
   private publishOutputs(full: boolean, changedFrom = Infinity) {

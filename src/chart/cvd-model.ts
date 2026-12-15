@@ -20,6 +20,7 @@ export class CvdPlotModel {
   /** Counts real derivation work; cached draw/readout lookups do not count. */
   readonly work={calculationPasses:0,pointsDerived:0};
   readonly sources=new Map<string,CvdSeries>();readonly lines=new Map<string,CvdLine>();
+  private eventPrefix?:{ends:readonly number[];axes:readonly number[]|undefined;key:string;closed:number;confirmed:number};
   private first=Infinity;private times:number[]=[];private dirtyTimes=false;private key='';
   update(series:CvdSeries){
     const previous=this.sources.get(series.source);
@@ -31,6 +32,7 @@ export class CvdPlotModel {
     this.sources.set(series.source,{...series,points:rows});
   }
   derive(settings:CvdSettings,unit:'btc'|'usdt'){
+    this.eventPrefix=undefined;
     const included=cvdIncluded(settings),denomination=cvdUnit(settings,unit);
     const key=JSON.stringify([included,settings.nativeInstruments,settings.groups,settings.mode,settings.anchor,settings.origin,settings.custom,unit]);
     if(key!==this.key){this.first=-Infinity;this.key=key;this.dirtyTimes=true;}
@@ -72,18 +74,41 @@ export class CvdPlotModel {
    * host candles themselves and plotted on the supplied ordinal/execution axis.
    * The source-time derivation stays authoritative for time charts.
    */
-  deriveEvent(settings:CvdSettings,unit:'btc'|'usdt',candles:readonly Candle[],intervalMs:number,now:number,ends?:readonly number[],axes?:readonly number[]){
+  deriveEvent(settings:CvdSettings,unit:'btc'|'usdt',candles:readonly Candle[],intervalMs:number,now:number,ends?:readonly number[],axes?:readonly number[],changedFrom=-Infinity){
     if(!Number.isSafeInteger(intervalMs)||intervalMs<=0)return;
-    const included=cvdIncluded(settings),host=candles.slice(-5_000);
+    const included=cvdIncluded(settings),length=Math.min(candles.length,5000),offset=candles.length-length;
     const configured=[{id:'total',name:'Total',markets:[...included],filtered:false},
       ...included.map(id=>({id,name:cvdDisplaySourceLabel(id,settings),markets:[id],filtered:false})),
       ...settings.groups.map(group=>({id:`group:${group.id}`,name:group.name,markets:group.markets,filtered:group.markets.some(id=>!included.includes(id as CvdSettings['sources'][number]))}))];
     const wanted=configured.filter(line=>line.id==='total'
       ||(line.id.startsWith('group:')?settings.mode==='aggregations':settings.mode==='venues'));
-    this.lines.clear();
-    for(const line of wanted)this.lines.set(line.id,{id:line.id,name:line.name,filtered:line.filtered,points:[]});
-    for(let index=0;index<host.length;index++){
-      const candle=host[index]!,end=ends?.length===host.length?ends[index]!:candle.aggregationEndMs??candle.t+intervalMs;
+    // Only the controller can attest that this is a source-only revision.
+    // The host arrays are replaced on axis, close or membership changes.
+    const key=JSON.stringify([settings,unit,intervalMs]),prior=this.eventPrefix;
+    const confirmed=Math.min(...included.map(id=>{
+      const s=this.sources.get(id);
+      return !s?-Infinity:s.status==='live'?s.asOf:s.coverage.to;
+    }));
+    let start=0,closed=0;
+    if(ends&&ends.length===length&&prior&&prior.ends===ends&&prior.axes===axes&&prior.key===key&&
+       Number.isFinite(changedFrom)&&wanted.every(line=>this.lines.get(line.id)?.points.length===length)){
+      // An execution timestamp can map to multiple event candles. Include
+      // the entire equal-end run and always revisit developing candles.
+      start=Math.min(prior.closed,cvdLowerBound(ends,Math.min(changedFrom,prior.confirmed,confirmed),t=>t));
+      closed=prior.closed;
+    }
+    this.eventPrefix=undefined;
+    if(!start){
+      this.lines.clear();
+      for(const line of wanted)this.lines.set(line.id,{id:line.id,name:line.name,filtered:line.filtered,points:[]});
+      if(ends&&ends.length===length){
+        while(closed<length&&candles[offset+closed]!.closed)closed++;
+        if(ends.some((end,i)=>!Number.isFinite(end)||i>0&&end<ends[i-1]!))closed=0;
+      }
+    }else for(const line of wanted)this.lines.get(line.id)!.points.length=start;
+    this.work.calculationPasses++;this.work.pointsDerived+=length-start;
+    for(let index=start;index<length;index++){
+      const candle=candles[offset+index]!,end=ends?.length===length?ends[index]!:candle.aggregationEndMs??candle.t+intervalMs;
       const samples=new Map<string,{value:number;text?:string;period:number;partial:boolean;stale:boolean}>();let stale=false;
       for(const source of included){
         const series=this.sources.get(source),sample=series&&projectSourcePoint(series,candle,end,now,settings,unit);
@@ -101,6 +126,7 @@ export class CvdPlotModel {
         this.lines.get(line.id)!.points.push({time:candle.t,axis,period,value,partial:partial||stale});
       }
     }
+    if(ends&&closed)this.eventPrefix={ends,axes,key,closed,confirmed};
     this.first=Infinity;this.times=[];this.dirtyTimes=true;this.key='';
   }
 
@@ -159,7 +185,7 @@ export class CvdPlotModel {
     return projections;
   }
 
-  clear(){this.sources.clear();this.lines.clear();this.first=-Infinity;this.times=[];this.dirtyTimes=true;this.key='';}
+  clear(){this.eventPrefix=undefined;this.sources.clear();this.lines.clear();this.first=-Infinity;this.times=[];this.dirtyTimes=true;this.key='';}
 }
 
 function projectSourcePoint(series:CvdSeries,candle:Candle,candleEnd:number,now:number,settings:CvdSettings,unit:'btc'|'usdt'){

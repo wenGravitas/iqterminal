@@ -1,3 +1,4 @@
+import {chartCacheBudget} from './resident-budget';
 import type { Bar, DataLayer } from 'openalgo-charts';
 import { getDrawingTool, registerDrawingTool, type DrawContext } from 'openalgo-charts/draw';
 import { compactVol } from 'openalgo-charts/profile';
@@ -35,7 +36,7 @@ export function fixedProfile(bars: readonly Bar[], from: number, to: number, ste
 }
 
 type ProfileResult = ReturnType<typeof fixedProfile>;
-const caches = new WeakMap<DataLayer, Map<string, { signature: string; result: ProfileResult; low:number; high:number }>>();
+const caches = new WeakMap<DataLayer, Map<string, { signature: string; result: ProfileResult; low:number; high:number; release?:()=>void }>>();
 const managed = new WeakSet<DataLayer>();
 /** The chart owner calls this on every write. At most four ranges are
  * registered, so an interior repair needs no scan of historical candles. */
@@ -43,8 +44,10 @@ export function invalidateProfiles(layer: DataLayer, time?: number) {
   managed.add(layer);
   const cache = caches.get(layer);
   if (!cache) return;
-  if (time === undefined) { cache.clear(); return; }
-  for (const [id,entry] of cache) if (time >= entry.low && time <= entry.high) cache.delete(id);
+  for (const [id,entry] of cache) if (time === undefined || time >= entry.low && time <= entry.high) {
+    entry.release?.();
+    cache.delete(id);
+  }
 }
 export function cachedProfile(layer: DataLayer, id: string, read: () => readonly Bar[], from: number, to: number, step: number, area: number) {
   const low=Math.min(from,to),high=Math.max(from,to);
@@ -55,10 +58,20 @@ export function cachedProfile(layer: DataLayer, id: string, read: () => readonly
   let cache = caches.get(layer);
   if (!cache) { cache = new Map(); caches.set(layer, cache); }
   const previous = cache.get(id);
-  if (previous?.signature === signature) return previous.result;
+  if (previous?.signature === signature) {
+    cache.delete(id);cache.set(id,previous);
+    return previous.result;
+  }
   const result = fixedProfile(bars ?? read(), from, to, step, area);
-  cache.delete(id); cache.set(id, { signature, result, low, high });
-  while (cache.size > 4) cache.delete(cache.keys().next().value!);
+  previous?.release?.();cache.delete(id);
+  if (cache.size >= 4) {
+    const oldest=cache.keys().next().value!;
+    cache.get(oldest)?.release?.();cache.delete(oldest);
+  }
+  // Estimate three numeric fields plus JS object and array overhead. Keep
+  // drawing the computed result even when cache admission is refused.
+  const reservation = managed.has(layer) ? chartCacheBudget.reserve(256 + result.rows.length * 64) : undefined;
+  if (!managed.has(layer)||reservation) cache.set(id, { signature, result, low, high, release:reservation?.release });
   return result;
 }
 

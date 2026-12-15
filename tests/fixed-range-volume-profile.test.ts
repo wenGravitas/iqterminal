@@ -38,5 +38,17 @@ test('a managed drawing reads no bars on cache hits and catches an interior repa
  invalidateProfiles(layer,4999);expect(draw()).toBe(first);expect(reads).toBe(1);
  rows[3000]!.volume+=10;
  invalidateProfiles(layer,3000);expect(draw().total).toBe(first.total+10);expect(reads).toBe(2);
- invalidateProfiles(layer);draw();expect(reads).toBe(3);
+ invalidateProfiles(layer);draw();expect(reads).toBe(3);invalidateProfiles(layer);
+});
+test('resident admission is bounded and invalidation releases the last profile reservation',async()=>{
+ const {ResidentBudget,chartCacheBudget}=await import('../src/chart/resident-budget');
+ const local=new ResidentBudget(10),lease=local.reserve(8)!;
+ expect(local.reserve(3)).toBeUndefined();lease.release();lease.release();
+ expect(local.snapshot()).toMatchObject({used:0,owners:0,declined:1,highWater:8});
+ const {cachedProfile,invalidateProfiles}=await import('../src/chart/fixed-range-volume-profile');
+ const layer={} as import('openalgo-charts').DataLayer,initial=chartCacheBudget.snapshot().used;
+ invalidateProfiles(layer);
+ for(let i=0;i<10;i++)cachedProfile(layer,String(i),()=>bars,10,20,1,70);
+ expect(chartCacheBudget.snapshot().used).toBeGreaterThan(initial);
+ invalidateProfiles(layer);expect(chartCacheBudget.snapshot().used).toBe(initial);
 });

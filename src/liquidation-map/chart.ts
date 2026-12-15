@@ -66,7 +66,12 @@ export function stockProfile(column:MapColumn,settings:MapSettings,quote:string,
 const LEVERAGE_COLOURS=new Map<number|null,string>([[null,'#858585'],[3,'#6f8589'],[5,'#718fb8'],[10,'#6eb5b0'],[25,'#9bb876'],[50,'#cab566'],[75,'#cc9373'],[100,'#b7799f']]);
 export const spectrum = exposureColor;
 export class LiquidationMapPrimitive implements IPrimitive {
-    tileView?:HeatmapViewData;
+    private tiles?:HeatmapViewData;
+    get tileView(){return this.tiles;}
+    set tileView(next:HeatmapViewData|undefined){
+        if(!next&&this.tiles)this.tileRenderer.clear();
+        this.tiles=next;
+    }
     private tileRenderer=new HeatmapTileRenderer();
     private geometry?: {
         key: string;

@@ -276,3 +276,18 @@ describe('shared CVD worker service',()=>{
    }finally{service.dispose();timeoutSpy.mockRestore();}
  });
 });
+it('replays the entire equal-end event suffix on a source correction',()=>{
+ const plot=new CvdPlotModel(),settings=cvdSettings({sources:[source],anchor:'continuous',origin:day});
+ const point=(i:number,n=i)=>({time:day+i*M,period:day,base:n,quote:n,baseText:String(n),quoteText:String(n),observed:true,available:true,partial:false,reset:false});
+ const series={source,points:[point(1),point(2),point(3)],snapshot:true,removeBefore:day,coverage:{from:day,to:day+3*M,gaps:[]},status:'live' as const,message:'',asOf:day+3*M,stepMs:M};
+ const ends=[1,1,2,2,3].map(i=>day+i*M),axes=ends.map((_,i)=>i);
+ const candles=ends.map((end,i)=>({t:day,o:1,h:1,l:1,c:1,v:1,revision:1,closed:i!==4,aggregationId:String(i),aggregationOrdinal:i,aggregationCloseMs:end}));
+ plot.update(series);plot.deriveEvent(settings,'btc',candles,M,day+3*M,ends,axes);
+ const before=plot.work.pointsDerived;
+ plot.update({...series,points:[point(2,12)],snapshot:false});
+ plot.deriveEvent(settings,'btc',candles,M,day+3*M,ends,axes,day+2*M);
+ expect(plot.work.pointsDerived-before).toBe(3);
+ const full=new CvdPlotModel();full.update({...series,points:[point(1),point(2,12),point(3)]});
+ full.deriveEvent(settings,'btc',candles,M,day+3*M,ends,axes);
+ expect(plot.lines).toEqual(full.lines);
+});
