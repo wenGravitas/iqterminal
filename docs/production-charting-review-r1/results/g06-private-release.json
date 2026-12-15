@@ -1,0 +1,670 @@
+{
+  "web": {
+    "releaseId": "97b93cb2d2629b7d3ca1258cf7fafb546a884723-3008960e71655777996daf05893d8b4e05f28ab4-diag",
+    "frontendImage": "iqterminal-staging-web:97b93cb2d2629b7d3ca1258cf7fafb546a884723-3008960e71655777996daf05893d8b4e05f28ab4-diag",
+    "frontendImageId": "sha256:3348fb2af5c5d9cdc84055ce6c160fb9a6d3a0cb2031c1adeabd31034d46def1",
+    "backendRuntimeBase": "iqterminal-g06-gateway:3008960e71655777996daf05893d8b4e05f28ab4-b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+    "backendRuntimeBaseImageId": "sha256:a8b4ace24f693939d3616dc8b3218f58bd9ede78c70a098d4287f03c540c9bd2",
+    "backendMainSource": "3008960e71655777996daf05893d8b4e05f28ab4",
+    "container": "iqterminal-web-97b93cb2d262-4180",
+    "loopbackPort": 4180,
+    "httpsPort": 8443,
+    "health": "passed",
+    "deployedAt": "2026-12-15T12:24:52+01:00"
+  },
+  "previousWeb": "aab73df89dc67cbfddb237e278d29663bdbddd3e-86929798106cdc2bf0108f96f71e68b217aaa3a2-diag",
+  "configuration": {
+    "incrementalCharts": true,
+    "sharedDemand": true,
+    "dataMode": "staging",
+    "historyTiles": true,
+    "diagnostics": true,
+    "minify": true,
+    "apiRouteCount": 26,
+    "apiRoutesSha256": "4f9399f2698d55842df746d4d1151a064d7af425ba958579d35b7b7c242dc33b"
+  },
+  "contracts": {
+    "aggregationSha256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9",
+    "aggregationFiles": {
+      "stream-coverage.ts": "f954a7887d0c9ca184bf34b3ea792a77949e2eb8f2d5ce8853ca1726001b3399",
+      "spec.ts": "dbcd10c65f3c8e95019300ddde4cf8bb08bb9f2b97d1a13c6edb7e9fcf84dd7a",
+      "delta-extrema.ts": "94361808a89d7e29b605c647f3773fdbb7846772676ff9a74edb3e0cd242c97f",
+      "session-statistics.ts": "37f628b2b85a6ab4ee50aaa52042dc5766afd7c39e493c8f6ab7c566d5fa8fcd",
+      "size-statistics.ts": "a4540dc3e56d64356714c63fa064cd67d1b730b37925a675d47d6890d825a984",
+      "session-vwap.ts": "dd27688b2e3ede728c9e0fb17e2a581a89f557e21217d61a5037a0f8fbd0a0b5",
+      "engine.ts": "b6e9f3f55a39a951e702a7285dbb682c2c839c4c0182cead4d18caec7b81aff0",
+      "formation.ts": "f0c97ea258c6640f8b1b50f3f7b3924155a68909711da4e47f567911b16123e3",
+      "projection.ts": "58d844c2513ca0d7d4b9952332894a0c032b282b18279362fc430be7e400232b",
+      "trace-kernel.ts": "6f9e6e06a0801ea571938d0d246e9bdd59ef914b98c8e3e91ad0ce0042f989c9",
+      "checkpoint.ts": "8604aea2e8254adc18de2483b0076937a74c632c2aecb5c62eb3b4faa853b56e",
+      "wire.ts": "ff9c68d5ea5de44b14e42ad6c593051d03682418d5e7858059e85dd2ed3f8de1",
+      "wire-validation.ts": "553c4d15c67cdce43d8a68b381017789b6491197580d3e01fec0c027c2b7f904",
+      "certified-wire.ts": "de6cebdb96d5dc75fe11eadc27d02cbc17fdb0900ed6376f50bd31cdf7c7e3c9",
+      "certified-wire-validation.ts": "9b84b900ef2dc441bad5a539a10c4b81536553ef545547e96bf9517eee3c1384",
+      "range-wire.ts": "40373a3c42b9d5f9472804ce2d65151bc7f4e8538218b6a08beab3b39f4c9a24",
+      "range-wire-validation.ts": "e2eadf9a0c49bd83ebf96452370d5c92b3efb25be199ee9a69ca2c0039080256"
+    },
+    "traceSha256": "8b5c108e165dfb900b259b94cbb6f590a4cf376779fd2fc73e0dbe523073f812"
+  },
+  "roles": [
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "f8825a4fb6adb7f950959cc2902ae5b5a524de9aa6a6c4bbcd5933e65695ff86",
+      "image": "iqterminal-g06-materializers:3008960e71655777996daf05893d8b4e05f28ab4-a9573fca6844c833d34b8eb9a9e741e2f60063a5e3683345270b79255194ed22",
+      "imageId": "sha256:12ebb723a48f8f5c8487b7b1ba6a6afdb7779a64b709fc88697f8a68be7e3b02",
+      "bundleSha256": "a9573fca6844c833d34b8eb9a9e741e2f60063a5e3683345270b79255194ed22",
+      "baseImageId": "sha256:2b0acb7fd0955ab809110ac9c843aa3073c5d1aa7658c9ddbc70edc41c7b1d51",
+      "sourceRevision": "3008960e71655777996daf05893d8b4e05f28ab4",
+      "previousContainer": "iqterminal-footprint-materializer-g06-rollback-2cd96c76517f",
+      "previousContainerId": "2cd96c76517f68a1e9074cbb20fa8ed8851593517e4a79f612c0a0b7e632c73e",
+      "previousImageId": "sha256:2b0acb7fd0955ab809110ac9c843aa3073c5d1aa7658c9ddbc70edc41c7b1d51",
+      "port": 18788,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T11:24:03.263782+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "3008960e71655777996daf05893d8b4e05f28ab4",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "5f61417790ec03203651a0ec5ef5c3d2ae41488a9e05e347f26ea40f9fc5dcca",
+      "image": "iqterminal-g06-materializers:3008960e71655777996daf05893d8b4e05f28ab4-a9573fca6844c833d34b8eb9a9e741e2f60063a5e3683345270b79255194ed22",
+      "imageId": "sha256:12ebb723a48f8f5c8487b7b1ba6a6afdb7779a64b709fc88697f8a68be7e3b02",
+      "bundleSha256": "a9573fca6844c833d34b8eb9a9e741e2f60063a5e3683345270b79255194ed22",
+      "baseImageId": "sha256:2b0acb7fd0955ab809110ac9c843aa3073c5d1aa7658c9ddbc70edc41c7b1d51",
+      "sourceRevision": "3008960e71655777996daf05893d8b4e05f28ab4",
+      "previousContainer": "iqterminal-spot-footprint-materializer-g06-rollback-33446b78c4a8",
+      "previousContainerId": "33446b78c4a8c1f0c607a6c173c411ef5e7c1a7404d6e39417f6fad9bb6b2f48",
+      "previousImageId": "sha256:2b0acb7fd0955ab809110ac9c843aa3073c5d1aa7658c9ddbc70edc41c7b1d51",
+      "port": 18789,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T11:24:20.560001+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "3008960e71655777996daf05893d8b4e05f28ab4",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    },
+    {
+      "container": "iqterminal-history-api",
+      "containerId": "fa14931279b83b1e623edf3671338b2d5ee74dfd44a8224c0c44bd629354195f",
+      "image": "iqterminal-g06-gateway:3008960e71655777996daf05893d8b4e05f28ab4-b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+      "imageId": "sha256:a8b4ace24f693939d3616dc8b3218f58bd9ede78c70a098d4287f03c540c9bd2",
+      "bundleSha256": "b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+      "baseImageId": "sha256:c771f96538647359eb03a8f7adec977bc6c655bfe9cf5ce3166973462419cebe",
+      "sourceRevision": "3008960e71655777996daf05893d8b4e05f28ab4",
+      "previousContainer": "iqterminal-history-api-g06-rollback-d23f3bb0333f",
+      "previousContainerId": "d23f3bb0333f39249c2526522c31b546c604820c94083b0f7971cd026fe55640",
+      "previousImageId": "sha256:c771f96538647359eb03a8f7adec977bc6c655bfe9cf5ce3166973462419cebe",
+      "port": 18780,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T11:24:37.814296+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "3008960e71655777996daf05893d8b4e05f28ab4",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    }
+  ],
+  "protectedCollectorsAndSqlUnchanged": true,
+  "health": {
+    "utc": "2026-12-15T11:26:32.198955+00:00",
+    "collectors": [
+      {
+        "market": "perpetual",
+        "live": true,
+        "free": 98193936384,
+        "available": true,
+        "paused": false,
+        "lag": 896,
+        "queue": 2,
+        "overflows": 83
+      },
+      {
+        "market": "spot",
+        "live": true,
+        "free": 98190991360,
+        "available": true,
+        "paused": false,
+        "lag": 714,
+        "queue": 0,
+        "overflows": 1
+      }
+    ],
+    "materializers": [
+      {
+        "port": 18788,
+        "paused": false,
+        "error": false,
+        "rss": 128409600,
+        "jobs": 1,
+        "failures": 0
+      },
+      {
+        "port": 18789,
+        "paused": false,
+        "error": false,
+        "rss": 99090432,
+        "jobs": 0,
+        "failures": 0
+      }
+    ]
+  },
+  "maintainedProducersEnabled": false,
+  "financialSamples": [
+    {
+      "candles": 50,
+      "executions": 629,
+      "first": 3628146321,
+      "last": 3628146949,
+      "sha256": [
+        "abfb71d89a42d58dbeec73175812a7e05d4bf958d17c89689f7a65185a0c5a6d",
+        "91166231dff258b7323f95f8b70a606d750735108eca37d0779671436b82cdaa"
+      ]
+    },
+    {
+      "candles": 50,
+      "executions": 664,
+      "first": 3628155196,
+      "last": 3628155859,
+      "sha256": [
+        "d14fc918b163c6129cfe69712b3370b2f789a16d91d248fc86afae3b92c84f98",
+        "a0365ade7b1f579249aabf32bafd941cbae4c89d87ddefd42c1bdc8b9569461e"
+      ]
+    }
+  ],
+  "browser": {
+    "events": [
+      {
+        "ms": 725,
+        "what": "workers",
+        "v": 1
+      },
+      {
+        "ms": 2259,
+        "what": "first",
+        "v": {
+          "ms": 1532,
+          "count": 500,
+          "first": "binance:perpetual:BTCUSDT:agg:3628145762",
+          "last": "binance:perpetual:BTCUSDT:agg:3628151117",
+          "status": "stale",
+          "message": "Preparing execution candles \u00b7 13,872 trades processed",
+          "unique": 500
+        }
+      },
+      {
+        "ms": 3769,
+        "what": "advance",
+        "v": {
+          "count": 877,
+          "first": "binance:perpetual:BTCUSDT:agg:3628145762",
+          "last": "binance:perpetual:BTCUSDT:agg:3628155609",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 18,364 trades processed",
+          "unique": 877
+        }
+      },
+      {
+        "ms": 3780,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            2,
+            1,
+            [],
+            [
+              "delta",
+              2,
+              "3628155609",
+              1797333899122,
+              1797333899126
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 4421,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            5,
+            4,
+            [],
+            [
+              "delta",
+              5,
+              "3628155609",
+              1797333899940,
+              1797333899941
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 4427,
+        "what": "held",
+        "v": true
+      },
+      {
+        "ms": 7727,
+        "what": "during-delay",
+        "v": [
+          3628155617,
+          3628155656
+        ]
+      },
+      {
+        "ms": 10730,
+        "what": "history",
+        "v": {
+          "count": 896,
+          "first": "binance:perpetual:BTCUSDT:agg:3628145762",
+          "last": "binance:perpetual:BTCUSDT:agg:3628155833",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 18,588 trades processed",
+          "unique": 896
+        }
+      },
+      {
+        "ms": 10744,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            25,
+            24,
+            [],
+            [
+              "delta",
+              25,
+              "3628155833",
+              1797333906025,
+              1797333906026
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 12449,
+        "what": "offline",
+        "v": {
+          "count": 896,
+          "first": "binance:perpetual:BTCUSDT:agg:3628145762",
+          "last": "binance:perpetual:BTCUSDT:agg:3628155833",
+          "status": "stale",
+          "message": "Execution candles offline; reconnect will reconcile the source cursor",
+          "unique": 896
+        }
+      },
+      {
+        "ms": 13660,
+        "what": "online",
+        "v": {
+          "count": 1399,
+          "first": "binance:perpetual:BTCUSDT:agg:3628139552",
+          "last": "binance:perpetual:BTCUSDT:agg:3628155873",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 18,628 trades processed",
+          "unique": 1399
+        }
+      },
+      {
+        "ms": 21174,
+        "what": "stream",
+        "v": [
+          [
+            2,
+            51,
+            49,
+            [],
+            [
+              "delta",
+              26,
+              "3628156239",
+              1797333916074,
+              1797333916075
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 23396,
+        "what": "settings",
+        "v": {
+          "count": 1427,
+          "first": "binance:perpetual:BTCUSDT:agg:3628139552",
+          "last": "binance:perpetual:BTCUSDT:agg:3628156271",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 19,026 trades processed",
+          "unique": 1427
+        }
+      },
+      {
+        "ms": 24262,
+        "what": "return",
+        "v": {
+          "count": 1427,
+          "first": "binance:perpetual:BTCUSDT:agg:3628139552",
+          "last": "binance:perpetual:BTCUSDT:agg:3628156271",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 19,026 trades processed",
+          "unique": 1427
+        }
+      },
+      {
+        "ms": 26278,
+        "what": "stream",
+        "v": [
+          [
+            4,
+            64,
+            60,
+            [],
+            [
+              "delta",
+              6,
+              "3628156304",
+              1797333921304,
+              1797333921305
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 45364,
+        "what": "warm",
+        "v": 20
+      },
+      {
+        "ms": 45376,
+        "what": "stream",
+        "v": [
+          [
+            23,
+            89,
+            67,
+            [],
+            [
+              "snapshot",
+              1,
+              "3628156625",
+              1797333940489,
+              1797333940518
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 45717,
+        "what": "reload",
+        "v": {
+          "count": 500,
+          "first": "binance:perpetual:BTCUSDT:agg:3628150546",
+          "last": "binance:perpetual:BTCUSDT:agg:3628156625",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 19,380 trades processed",
+          "unique": 500
+        }
+      },
+      {
+        "ms": 49729,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            16,
+            15,
+            [],
+            [
+              "delta",
+              16,
+              "3628156709",
+              1797333945120,
+              1797333945122
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 49729,
+        "what": "counts",
+        "v": {
+          "history": 4,
+          "live": 25
+        }
+      }
+    ],
+    "warmRestore": {
+      "n": 20,
+      "medianMs": 34.95,
+      "p95Ms": 63.2,
+      "maxMs": 103.9
+    },
+    "warmMs": [
+      44.6,
+      27.2,
+      63.2,
+      32.3,
+      59.1,
+      31,
+      30.4,
+      37.3,
+      55.8,
+      59.7,
+      32.6,
+      45.1,
+      103.9,
+      50.1,
+      37.9,
+      26.5,
+      30.1,
+      30.7,
+      30.3,
+      27.6
+    ],
+    "collectorSamples": 50,
+    "matches": [
+      {
+        "cursor": 3628155609,
+        "oldestReceiptToDurable": 767,
+        "durableToProduced": 1999,
+        "producedToReceived": 25,
+        "receivedToModel": 8,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 2816
+      },
+      {
+        "cursor": 3628155617,
+        "oldestReceiptToDurable": 789,
+        "durableToProduced": 1398,
+        "producedToReceived": 2,
+        "receivedToModel": 16,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 2221
+      },
+      {
+        "cursor": 3628155651,
+        "oldestReceiptToDurable": 859,
+        "durableToProduced": 1086,
+        "producedToReceived": 1,
+        "receivedToModel": 4,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 1966
+      },
+      {
+        "cursor": 3628156139,
+        "oldestReceiptToDurable": 840,
+        "durableToProduced": 1805,
+        "producedToReceived": 1,
+        "receivedToModel": 14,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 2677
+      },
+      {
+        "cursor": 3628156188,
+        "oldestReceiptToDurable": 928,
+        "durableToProduced": 1432,
+        "producedToReceived": 1,
+        "receivedToModel": 10,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 2388
+      },
+      {
+        "cursor": 3628156210,
+        "oldestReceiptToDurable": 814,
+        "durableToProduced": 1161,
+        "producedToReceived": 2,
+        "receivedToModel": 8,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 2002
+      },
+      {
+        "cursor": 3628156223,
+        "oldestReceiptToDurable": 824,
+        "durableToProduced": 1164,
+        "producedToReceived": 1,
+        "receivedToModel": 5,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 2011
+      },
+      {
+        "cursor": 3628156239,
+        "oldestReceiptToDurable": 804,
+        "durableToProduced": 1225,
+        "producedToReceived": 1,
+        "receivedToModel": 5,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 2051
+      }
+    ],
+    "summary": {
+      "oldestReceiptToDurable": {
+        "n": 8,
+        "medianMs": 819.0,
+        "p95Ms": 928,
+        "maxMs": 928
+      },
+      "durableToProduced": {
+        "n": 8,
+        "medianMs": 1311.5,
+        "p95Ms": 1999,
+        "maxMs": 1999
+      },
+      "producedToReceived": {
+        "n": 8,
+        "medianMs": 1.0,
+        "p95Ms": 25,
+        "maxMs": 25
+      },
+      "receivedToModel": {
+        "n": 8,
+        "medianMs": 8.0,
+        "p95Ms": 16,
+        "maxMs": 16
+      },
+      "modelToCallback": {
+        "n": 8,
+        "medianMs": 17.0,
+        "p95Ms": 17,
+        "maxMs": 17
+      },
+      "oldestReceiptToCallback": {
+        "n": 8,
+        "medianMs": 2136.0,
+        "p95Ms": 2816,
+        "maxMs": 2816
+      }
+    }
+  },
+  "firstDeployment": [
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "2cd96c76517f68a1e9074cbb20fa8ed8851593517e4a79f612c0a0b7e632c73e",
+      "image": "iqterminal-g06-materializers:86929798106cdc2bf0108f96f71e68b217aaa3a2-936782a3480ff90135dd09f20ee13164811ac7a08ef5f72fa4c3dd3ad1d6bf38",
+      "imageId": "sha256:2b0acb7fd0955ab809110ac9c843aa3073c5d1aa7658c9ddbc70edc41c7b1d51",
+      "bundleSha256": "936782a3480ff90135dd09f20ee13164811ac7a08ef5f72fa4c3dd3ad1d6bf38",
+      "baseImageId": "sha256:242fe3301af713f4b2d22287d8b5045c8b7aad35e71e045f122ecf475bcaa333",
+      "sourceRevision": "86929798106cdc2bf0108f96f71e68b217aaa3a2",
+      "previousContainer": "iqterminal-footprint-materializer-g06-rollback-f0f7f2b2831e",
+      "previousContainerId": "f0f7f2b2831e6763bdf46fef01317cc4bf8fdf4df7c93fa61b9ca8fb7da3e086",
+      "previousImageId": "sha256:242fe3301af713f4b2d22287d8b5045c8b7aad35e71e045f122ecf475bcaa333",
+      "port": 18788,
+      "health": "healthy",
+      "traceRun": "g06-20261215",
+      "deployedAt": "2026-12-15T11:19:43.002201+00:00"
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "33446b78c4a8c1f0c607a6c173c411ef5e7c1a7404d6e39417f6fad9bb6b2f48",
+      "image": "iqterminal-g06-materializers:86929798106cdc2bf0108f96f71e68b217aaa3a2-936782a3480ff90135dd09f20ee13164811ac7a08ef5f72fa4c3dd3ad1d6bf38",
+      "imageId": "sha256:2b0acb7fd0955ab809110ac9c843aa3073c5d1aa7658c9ddbc70edc41c7b1d51",
+      "bundleSha256": "936782a3480ff90135dd09f20ee13164811ac7a08ef5f72fa4c3dd3ad1d6bf38",
+      "baseImageId": "sha256:242fe3301af713f4b2d22287d8b5045c8b7aad35e71e045f122ecf475bcaa333",
+      "sourceRevision": "86929798106cdc2bf0108f96f71e68b217aaa3a2",
+      "previousContainer": "iqterminal-spot-footprint-materializer-g06-rollback-01cce660abb5",
+      "previousContainerId": "01cce660abb5c9c9e39222aeb8a915892cf544d93bf8daf06a5e46735d88c2c1",
+      "previousImageId": "sha256:242fe3301af713f4b2d22287d8b5045c8b7aad35e71e045f122ecf475bcaa333",
+      "port": 18789,
+      "health": "healthy",
+      "traceRun": "g06-20261215",
+      "deployedAt": "2026-12-15T11:20:00.222443+00:00"
+    },
+    {
+      "container": "iqterminal-history-api",
+      "containerId": "d23f3bb0333f39249c2526522c31b546c604820c94083b0f7971cd026fe55640",
+      "image": "iqterminal-g06-gateway:86929798106cdc2bf0108f96f71e68b217aaa3a2-b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+      "imageId": "sha256:c771f96538647359eb03a8f7adec977bc6c655bfe9cf5ce3166973462419cebe",
+      "bundleSha256": "b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+      "baseImageId": "sha256:07f44535c23045c2659df369c1b6e23bd4ffbe004e6cf40f044954206ee8cef0",
+      "sourceRevision": "86929798106cdc2bf0108f96f71e68b217aaa3a2",
+      "previousContainer": "iqterminal-history-api-g06-rollback-9bf1da8673e4",
+      "previousContainerId": "9bf1da8673e447d2e6ed136968b31e05485b6a435f32886a9c8f944ab65a29ab",
+      "previousImageId": "sha256:07f44535c23045c2659df369c1b6e23bd4ffbe004e6cf40f044954206ee8cef0",
+      "port": 18780,
+      "health": "healthy",
+      "traceRun": "g06-20261215",
+      "deployedAt": "2026-12-15T11:20:17.513713+00:00"
+    }
+  ],
+  "checks": [
+    {
+      "count": 24,
+      "start": "2026-12-15T11:19:01.656398+00:00",
+      "end": "2026-12-15T11:22:33.968977+00:00",
+      "minFree": 98235658240,
+      "peakMaterializerRss": 137175040,
+      "maxLagMs": [
+        1220,
+        1697
+      ]
+    },
+    {
+      "count": 25,
+      "start": "2026-12-15T11:23:33.545859+00:00",
+      "end": "2026-12-15T11:26:32.198955+00:00",
+      "minFree": 98190991360,
+      "peakMaterializerRss": 132448256,
+      "maxLagMs": [
+        1280,
+        1994
+      ]
+    }
+  ]
+}
