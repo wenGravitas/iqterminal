@@ -1,0 +1,190 @@
+{
+  "sourceRevision": "f273a0a0a6114b37ab50d2e4175f83b5f266c471",
+  "market": "perpetual",
+  "sourceEpoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+  "tick": "0.1",
+  "firstId": "3627338988",
+  "spec": "12/8",
+  "records": 2000,
+  "batchSize": 500,
+  "capacityBytes": 67108864,
+  "create": {
+    "cpuUs": {
+      "user": 143320,
+      "system": 10844
+    },
+    "tailMs": 1.7314569999999776,
+    "sourceFileHash": "f0aa252563ef6a5f581fe50e6f8685bcf312c565b518600299aa54e1d9bf4c76",
+    "process": 2479586,
+    "product": "3d03a95f40ce6c949b770c1daedb97de373c1727d7ff07fe510248dd32db0a28",
+    "incarnation": "be47b7df44a54eb2dc6e020c862bb573",
+    "revision": 4,
+    "cursor": 3627340987,
+    "manifest": "37661b9bffe9b6cc5d5430c9b496e12a3fc4e1058d0d7b1402f605576b5dfc7f",
+    "rows": 189,
+    "forming": true,
+    "hash": "e710d46e895076a30f463abe982c0f4073e84c5842c2cb402610e0206405d6b7",
+    "openMs": 16.537217,
+    "writeAndSetupMs": 600.150608,
+    "readMs": 13.903134999999907,
+    "peakRssKiB": 117192
+  },
+  "reopen": {
+    "cpuUs": {
+      "user": 367,
+      "system": 30
+    },
+    "tailMs": 1.7361510000000067,
+    "sourceFileHash": "f0aa252563ef6a5f581fe50e6f8685bcf312c565b518600299aa54e1d9bf4c76",
+    "process": 2479658,
+    "product": "3d03a95f40ce6c949b770c1daedb97de373c1727d7ff07fe510248dd32db0a28",
+    "incarnation": "be47b7df44a54eb2dc6e020c862bb573",
+    "revision": 4,
+    "cursor": 3627340987,
+    "manifest": "37661b9bffe9b6cc5d5430c9b496e12a3fc4e1058d0d7b1402f605576b5dfc7f",
+    "rows": 189,
+    "forming": true,
+    "hash": "e710d46e895076a30f463abe982c0f4073e84c5842c2cb402610e0206405d6b7",
+    "openMs": 54.772828000000004,
+    "writeAndSetupMs": 0.4062529999999924,
+    "readMs": 8.573273999999998,
+    "peakRssKiB": 118576
+  },
+  "storage": {
+    "files": 16,
+    "logicalBytes": 737622,
+    "allocatedBytes": 778240
+  },
+  "health": [
+    {
+      "utc": "2026-12-15T06:58:29.593112+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 99596021760,
+          "available": true,
+          "paused": false,
+          "lag": 812,
+          "queue": 64,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 99599486976,
+          "available": true,
+          "paused": false,
+          "lag": 777,
+          "queue": 47,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 104562688,
+          "jobs": 0,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 102494208,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-15T06:58:30.579936+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 99596021760,
+          "available": true,
+          "paused": false,
+          "lag": 513,
+          "queue": 2,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 99599486976,
+          "available": true,
+          "paused": false,
+          "lag": 615,
+          "queue": 1,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 104562688,
+          "jobs": 0,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 102494208,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-15T06:58:30.987853+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 99596021760,
+          "available": true,
+          "paused": false,
+          "lag": 920,
+          "queue": 14,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 99599486976,
+          "available": true,
+          "paused": false,
+          "lag": 1022,
+          "queue": 21,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 104562688,
+          "jobs": 0,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 102494208,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    }
+  ],
+  "protectedIdentitiesAndStartTimesUnchanged": true
+}
