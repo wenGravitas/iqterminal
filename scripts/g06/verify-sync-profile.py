@@ -238,8 +238,64 @@ def merge_stats(d, capture):
     )
 
 
+def clone_stats(d, capture):
+    clone = capture["clone"]
+    assert d["merge"]["mode"] == "buffered" and not capture.get("hints")
+    assert re.fullmatch(r"sha256:[0-9a-f]{64}", clone["image"])
+    assert re.fullmatch(r"[A-F0-9]{64}", clone["ddl"]) and clone["ddl"] == d["ddl"]
+    limit, device = clone["limit"], clone["device"]
+    assert limit in (0, 32 * 2**20, 64 * 2**20) and re.fullmatch(r"\d+:\d+", device)
+    expected = [f"{device} rbps=max wbps={limit} riops=max wiops=max"] if limit else []
+    assert clone["before"] == clone["after"] == expected
+    memory, activity = clone["memory"], capture["activity"]
+    assert len(memory) == len(activity)
+    for pair in memory:
+        assert len(pair) == 2 and all(type(n) is int and n >= 0 for n in pair)
+    times = [row[2] / 1e6 for row in activity]
+    first = bisect_left(times, d["start"])
+    last = bisect_right(times, d["start"] + 111000) - 1
+    assert 0 < first < last < len(times) - 1
+    col = capture["groups"].index("trialSql")
+    writes = [r[1][col] for r in activity]
+    peak = []
+    for i in range(first, last):
+        if times[i] + 1000 > times[last]:
+            break
+        j = bisect_right(times, times[i] + 1000) - 1
+        peak.append((writes[j] - writes[i]) / 2**20)
+    # First confirmed SQL cut covering each execution after the seed.
+    keys = [row[0] for row in d["acks"]]
+    delays = []
+    for key, due, committed, _ in d["points"][d["seed"] :]:
+        ack = d["acks"][bisect_left(keys, key)][1]
+        assert due <= committed <= ack
+        delays.append(ack - committed)
+    # Exclude the initial seed. The worker can process other appends
+    # while the reserved SQL insert is outstanding.
+    reservations = [b for kind, _, b in d["timings"] if kind == "reserve"][1:]
+    confirmations = [a for kind, a, _ in d["timings"] if kind == "confirm"][1:]
+    assert len(reservations) == len(confirmations) == len(keys)
+    sql = [b - a for a, b in zip(reservations, confirmations, strict=True)]
+    pending = [sum(pair) / 2**20 for pair in memory[first : last + 1]]
+    return dict(
+        image=clone["image"],
+        schemaSha256=clone["ddl"],
+        device=device,
+        ioMax=expected,
+        limitMiBps=limit // 2**20,
+        commitToSqlConfirmationMs=distribution(delays),
+        confirmationsAtLeastOneSecond=sum(delay >= 1000 for delay in delays),
+        reservationToConfirmationStartMs=distribution(sql),
+        peakOneSecondMiB=round(max(peak), 2),
+        dirtyAndWritebackMiB=distribution(pending),
+        finalDirtyAndWritebackMiB=round(pending[-1], 2),
+        drainTailMs=round(times[last] - d["merge"]["batches"][-1][2], 2),
+    )
+
+
 def profile(d, log, capture=None):
     assert (capture is not None) == d.get("writer", False)
+    assert bool(d.get("ddl")) == (capture is not None and "clone" in capture)
     # Exclude first-open and last-close work from the hot path.
     intervals = d["intervals"]
     assert len(intervals) == len(d["timings"])
@@ -283,6 +339,7 @@ def profile(d, log, capture=None):
     return dict(
         **({"disk": disk_stats(d, capture, syncs)} if capture is not None else {}),
         **({"merge": merge_stats(d, capture)} if d.get("merge") else {}),
+        **({"clone": clone_stats(d, capture)} if d.get("ddl") else {}),
         pages=d["pages"],
         transactions=len(intervals),
         transactionMs=round(txnMs, 2),

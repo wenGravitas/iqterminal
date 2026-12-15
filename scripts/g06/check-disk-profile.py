@@ -51,3 +51,42 @@ reject(lambda d: d["samples"].reverse())
 reject(lambda d: d["activity"][7][1].__setitem__(3, 0))
 reject(lambda d: d["groups"].reverse())
 print("G06b disk profile controls passed")
+
+clone_stats = runpy.run_path(str(Path(__file__).with_name("verify-sync-profile.py")))["clone_stats"]
+ddl = "D" * 64
+line = ["9:3 rbps=max wbps=33554432 riops=max wiops=max"]
+ticks = [[i * 10**6, [0, 0, i * 1024], i * 10**6] for i in range(0, 111300, 100)]
+policy = dict(
+    ddl=ddl,
+    image="sha256:" + "a" * 64,
+    device="9:3",
+    limit=32 * 2**20,
+    before=line,
+    after=line,
+    memory=[[0, 0] for _ in ticks],
+)
+data = dict(chart, ddl=ddl, merge=dict(mode="buffered", batches=[[0, 0, 69000]]), acks=[[2, 500]])
+observed = dict(groups=groups, activity=ticks, clone=policy)
+data["timings"] = [
+    ["reserve", 0, 1],
+    ["confirm", 2, 3],
+    ["reserve", 420, 430],
+    ["confirm", 480, 490],
+]
+report = clone_stats(data, observed)
+assert report["reservationToConfirmationStartMs"] == [50] * 4
+assert report["commitToSqlConfirmationMs"] == [85, 299, 299, 299]
+assert report["peakOneSecondMiB"] == 0.98
+for override in (
+    dict(before=[]),
+    dict(after=[]),
+    dict(memory=[]),
+    dict(limit=0),
+    dict(ddl="A" * 64),
+):
+    try:
+        clone_stats(data, dict(observed, clone=dict(policy, **override)))
+    except AssertionError:
+        continue
+    raise AssertionError("Invalid clone accepted")
+print("G06b clone controls passed")
