@@ -1,0 +1,661 @@
+{
+  "identity": [
+    "sha256:86e6acceeacb49202fd694b77b4f7fcd6e022b52a29b0568fbfb4b05e8f6b2e7",
+    "D32D1FFB7BA249591707DF080D5293571AC587DE2A288F428A5808274CEF3BF4",
+    "9:3",
+    {
+      "n": 35,
+      "r": 9175040,
+      "bytes": 73443972,
+      "level": 1
+    }
+  ],
+  "runs": [
+    {
+      "startMs": 1797363070742,
+      "limitMiBps": 0,
+      "rows": 3926,
+      "callbackMs": [
+        46,
+        81,
+        98,
+        232
+      ],
+      "misses": 34,
+      "sqlMs": [
+        520,
+        783,
+        867,
+        1003
+      ],
+      "sqlAtLeastOneSecond": 1,
+      "sharedBusy": 25,
+      "sha256": [
+        "cbc16f0f967116a9064ad805606605f955cd40d1422fbc345fe25a68975bf880",
+        "c90af558b9191202a3276360afb759a23c8e1f1602349a73aead9a14f62f03fc",
+        "f3603c36917e81d266a83271cfaa9d2ba217709dad10a7d441d501362f3433c3"
+      ],
+      "trial": {
+        "totalKiB": 174236.0,
+        "quarterKiB": [
+          44.0,
+          60.0,
+          23040.0,
+          34868.0
+        ],
+        "rollingPeakKiB": 34892.0,
+        "quartersAbove4MiB": 6
+      },
+      "shared": {
+        "totalKiB": 734952.0,
+        "quarterKiB": [
+          144.0,
+          456.0,
+          66348.0,
+          121672.0
+        ],
+        "rollingPeakKiB": 121716.0,
+        "quartersAbove4MiB": 14
+      },
+      "mergeMs": [
+        4,
+        7,
+        9,
+        9
+      ],
+      "delayCallbackMs": [
+        37,
+        68,
+        95,
+        95
+      ],
+      "lagBound": 144,
+      "sqlWrites": 317,
+      "reopensMs": [
+        22,
+        23,
+        22,
+        22,
+        22,
+        23
+      ],
+      "frames": 1273,
+      "wire": 1280,
+      "lateByStage": {
+        "durable": 11,
+        "resume": 0,
+        "delivery": 23
+      },
+      "walSyncMs": [
+        16.0,
+        23.95,
+        38.3,
+        217.42
+      ],
+      "dirtyMiB": [
+        8.8,
+        29.8,
+        34.02,
+        34.13
+      ],
+      "finalDirtyMiB": 0.56,
+      "diskGapMs": [
+        5.27,
+        5.79,
+        6.42,
+        23.54
+      ]
+    },
+    {
+      "startMs": 1797363194284,
+      "limitMiBps": 64,
+      "rows": 3926,
+      "callbackMs": [
+        46,
+        77,
+        144,
+        222
+      ],
+      "misses": 62,
+      "sqlMs": [
+        506,
+        696,
+        971,
+        1163
+      ],
+      "sqlAtLeastOneSecond": 16,
+      "sharedBusy": 62,
+      "sha256": [
+        "3a2b7dc99e3cc78f3e8191b8ab6fc16c25708aef89d3bf959266986fb071cad1",
+        "b8c862da74d9a862672bfcca6cc2e968e9bcba2eadbb1b37eb54349a9c78ea53",
+        "40984b6fb8692efcb5e3ba6731dee0289da797f26bd56d91633647648c374f9a"
+      ],
+      "trial": {
+        "totalKiB": 174544.0,
+        "quarterKiB": [
+          44.0,
+          60.0,
+          13124.0,
+          19640.0
+        ],
+        "rollingPeakKiB": 26204.0,
+        "quartersAbove4MiB": 12
+      },
+      "shared": {
+        "totalKiB": 774780.0,
+        "quarterKiB": [
+          144.0,
+          280.0,
+          70528.0,
+          92240.0
+        ],
+        "rollingPeakKiB": 92324.0,
+        "quartersAbove4MiB": 13
+      },
+      "mergeMs": [
+        5,
+        15,
+        22,
+        22
+      ],
+      "delayCallbackMs": [
+        41,
+        57,
+        88,
+        88
+      ],
+      "lagBound": 156,
+      "sqlWrites": 322,
+      "reopensMs": [
+        22,
+        22,
+        22,
+        22,
+        21,
+        22
+      ],
+      "frames": 1268,
+      "wire": 1275,
+      "lateByStage": {
+        "durable": 56,
+        "resume": 0,
+        "delivery": 6
+      },
+      "walSyncMs": [
+        15.98,
+        20.4,
+        30.44,
+        188.15
+      ],
+      "dirtyMiB": [
+        4.33,
+        34.02,
+        42.76,
+        42.95
+      ],
+      "finalDirtyMiB": 0.32,
+      "diskGapMs": [
+        5.25,
+        5.73,
+        6.14,
+        10.29
+      ]
+    },
+    {
+      "startMs": 1797363317845,
+      "limitMiBps": 0,
+      "rows": 3926,
+      "callbackMs": [
+        44,
+        66,
+        149,
+        224
+      ],
+      "misses": 55,
+      "sqlMs": [
+        477,
+        645,
+        846,
+        908
+      ],
+      "sqlAtLeastOneSecond": 0,
+      "sharedBusy": 69,
+      "sha256": [
+        "415a9d8c41843332fa990fd3b061010ddfd463e3736caa3555b2b870deadb3bc",
+        "3461337028bd4ac6b4366515bd881b323b470b3261c33200211a7e7ceaf584cd",
+        "d2f7c911dbd15e1ed7cceff4dffaa1aa46dc949b8e450011e337b7ffdd0fd795"
+      ],
+      "trial": {
+        "totalKiB": 175640.0,
+        "quarterKiB": [
+          44.0,
+          60.0,
+          22436.0,
+          34984.0
+        ],
+        "rollingPeakKiB": 34984.0,
+        "quartersAbove4MiB": 6
+      },
+      "shared": {
+        "totalKiB": 881660.0,
+        "quarterKiB": [
+          148.0,
+          556.0,
+          62444.0,
+          105216.0
+        ],
+        "rollingPeakKiB": 109392.0,
+        "quartersAbove4MiB": 16
+      },
+      "mergeMs": [
+        4,
+        12,
+        13,
+        13
+      ],
+      "delayCallbackMs": [
+        39,
+        63,
+        67,
+        67
+      ],
+      "lagBound": 155,
+      "sqlWrites": 330,
+      "reopensMs": [
+        23,
+        22,
+        22,
+        23,
+        27,
+        22
+      ],
+      "frames": 1274,
+      "wire": 1282,
+      "lateByStage": {
+        "durable": 49,
+        "resume": 0,
+        "delivery": 6
+      },
+      "walSyncMs": [
+        15.81,
+        20.43,
+        33.11,
+        208.83
+      ],
+      "dirtyMiB": [
+        8.45,
+        29.69,
+        33.96,
+        34.17
+      ],
+      "finalDirtyMiB": 0.03,
+      "diskGapMs": [
+        5.24,
+        5.7,
+        6.17,
+        17.18
+      ]
+    },
+    {
+      "startMs": 1797363441565,
+      "limitMiBps": 64,
+      "rows": 3926,
+      "callbackMs": [
+        43,
+        69,
+        76,
+        326
+      ],
+      "misses": 14,
+      "sqlMs": [
+        464,
+        662,
+        786,
+        963
+      ],
+      "sqlAtLeastOneSecond": 0,
+      "sharedBusy": 18,
+      "sha256": [
+        "11228127d8cfe401c987e6fb7854c01481cbb9e08b1ccc0384cb9f98515f1eb3",
+        "d891d7bf2721330769f7feaae8dc1c72ae27aded39766bd7da9bcbc3574f9224",
+        "d9e98a3bb2fa63b476dffc0b1d18ad077b9b36f45b373d11a5895836ae6a7d57"
+      ],
+      "trial": {
+        "totalKiB": 175428.0,
+        "quarterKiB": [
+          44.0,
+          60.0,
+          13092.0,
+          19604.0
+        ],
+        "rollingPeakKiB": 20500.0,
+        "quartersAbove4MiB": 13
+      },
+      "shared": {
+        "totalKiB": 860604.0,
+        "quarterKiB": [
+          148.0,
+          288.0,
+          69644.0,
+          132904.0
+        ],
+        "rollingPeakKiB": 132928.0,
+        "quartersAbove4MiB": 14
+      },
+      "mergeMs": [
+        4,
+        6,
+        8,
+        8
+      ],
+      "delayCallbackMs": [
+        34,
+        55,
+        74,
+        74
+      ],
+      "lagBound": 156,
+      "sqlWrites": 329,
+      "reopensMs": [
+        22,
+        22,
+        21,
+        21,
+        22,
+        21
+      ],
+      "frames": 1274,
+      "wire": 1282,
+      "lateByStage": {
+        "durable": 10,
+        "resume": 0,
+        "delivery": 4
+      },
+      "walSyncMs": [
+        15.94,
+        20.59,
+        33.19,
+        279.09
+      ],
+      "dirtyMiB": [
+        8.5,
+        25.49,
+        29.93,
+        30.09
+      ],
+      "finalDirtyMiB": 0.47,
+      "diskGapMs": [
+        5.23,
+        5.64,
+        5.81,
+        20.31
+      ]
+    },
+    {
+      "startMs": 1797363565239,
+      "limitMiBps": 0,
+      "rows": 3926,
+      "callbackMs": [
+        43,
+        74,
+        111,
+        169
+      ],
+      "misses": 48,
+      "sqlMs": [
+        498,
+        649,
+        737,
+        941
+      ],
+      "sqlAtLeastOneSecond": 0,
+      "sharedBusy": 50,
+      "sha256": [
+        "fb16f4b28c29a84cd045447febebd4943db39cb6ceaa27c57c3e58f6f2050a81",
+        "827d4be927967f2a930c184af7467dabda9a78d4eb1f7e93c16c9854902422e3",
+        "6c5e1d35ffa007d00d153fcd6bcd15a2d843a5a880ed069a4e9942c8391c89d8"
+      ],
+      "trial": {
+        "totalKiB": 175092.0,
+        "quarterKiB": [
+          44.0,
+          60.0,
+          22504.0,
+          35104.0
+        ],
+        "rollingPeakKiB": 35112.0,
+        "quartersAbove4MiB": 6
+      },
+      "shared": {
+        "totalKiB": 822996.0,
+        "quarterKiB": [
+          144.0,
+          528.0,
+          62472.0,
+          95784.0
+        ],
+        "rollingPeakKiB": 120460.0,
+        "quartersAbove4MiB": 16
+      },
+      "mergeMs": [
+        4,
+        7,
+        14,
+        14
+      ],
+      "delayCallbackMs": [
+        40,
+        70,
+        78,
+        78
+      ],
+      "lagBound": 129,
+      "sqlWrites": 329,
+      "reopensMs": [
+        22,
+        22,
+        23,
+        21,
+        22,
+        22
+      ],
+      "frames": 1281,
+      "wire": 1288,
+      "lateByStage": {
+        "durable": 30,
+        "resume": 0,
+        "delivery": 18
+      },
+      "walSyncMs": [
+        15.93,
+        21.01,
+        28.23,
+        151.35
+      ],
+      "dirtyMiB": [
+        8.41,
+        29.64,
+        30.76,
+        34.28
+      ],
+      "finalDirtyMiB": 0.5,
+      "diskGapMs": [
+        5.25,
+        5.71,
+        6.06,
+        17.17
+      ]
+    },
+    {
+      "startMs": 1797363688846,
+      "limitMiBps": 64,
+      "rows": 3926,
+      "callbackMs": [
+        44,
+        71,
+        84,
+        248
+      ],
+      "misses": 16,
+      "sqlMs": [
+        474,
+        632,
+        904,
+        1095
+      ],
+      "sqlAtLeastOneSecond": 4,
+      "sharedBusy": 29,
+      "sha256": [
+        "f90cd340f0023d1e42d25e3206143239a28b3a91b6c91ff2d3be070701a974e1",
+        "655f99c38eaf62612b4600a5d57c8435e8519ce7ab8d712d0a9483130f11dbbf",
+        "e2f7b1341f99adf858e62dc9cc0eca31dcda1d5c8fec6eb110c950a89911ea55"
+      ],
+      "trial": {
+        "totalKiB": 175048.0,
+        "quarterKiB": [
+          44.0,
+          60.0,
+          13056.0,
+          19716.0
+        ],
+        "rollingPeakKiB": 26036.0,
+        "quartersAbove4MiB": 13
+      },
+      "shared": {
+        "totalKiB": 966692.0,
+        "quarterKiB": [
+          144.0,
+          492.0,
+          93384.0,
+          140972.0
+        ],
+        "rollingPeakKiB": 141024.0,
+        "quartersAbove4MiB": 15
+      },
+      "mergeMs": [
+        4,
+        7,
+        11,
+        11
+      ],
+      "delayCallbackMs": [
+        39,
+        60,
+        72,
+        72
+      ],
+      "lagBound": 152,
+      "sqlWrites": 332,
+      "reopensMs": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "frames": 1289,
+      "wire": 1296,
+      "lateByStage": {
+        "durable": 12,
+        "resume": 0,
+        "delivery": 4
+      },
+      "walSyncMs": [
+        15.6,
+        19.32,
+        24.95,
+        213.76
+      ],
+      "dirtyMiB": [
+        8.59,
+        29.66,
+        33.96,
+        34.18
+      ],
+      "finalDirtyMiB": 0.77,
+      "diskGapMs": [
+        5.24,
+        5.7,
+        6.19,
+        16.98
+      ]
+    }
+  ],
+  "pooled": [
+    {
+      "rows": 11778,
+      "callbackMs": [
+        44,
+        74,
+        111,
+        232
+      ],
+      "misses": 137,
+      "sqlMs": [
+        498,
+        687,
+        846,
+        1003
+      ],
+      "sqlAtLeastOneSecond": 1,
+      "sharedBusy": 144
+    },
+    {
+      "rows": 11778,
+      "callbackMs": [
+        44,
+        71,
+        91,
+        326
+      ],
+      "misses": 92,
+      "sqlMs": [
+        480,
+        666,
+        929,
+        1163
+      ],
+      "sqlAtLeastOneSecond": 20,
+      "sharedBusy": 109
+    }
+  ],
+  "pairedQuiet": [
+    {
+      "rows": 11536,
+      "callbackMs": [
+        44,
+        72,
+        94,
+        132
+      ],
+      "misses": 71,
+      "sqlMs": [
+        498,
+        681,
+        846,
+        941
+      ],
+      "sqlAtLeastOneSecond": 0,
+      "sharedBusy": 0
+    },
+    {
+      "rows": 11536,
+      "callbackMs": [
+        44,
+        71,
+        87,
+        178
+      ],
+      "misses": 52,
+      "sqlMs": [
+        479,
+        663,
+        904,
+        1163
+      ],
+      "sqlAtLeastOneSecond": 14,
+      "sharedBusy": 0
+    }
+  ]
+}

@@ -66,3 +66,7 @@ for mode in clone clone32 clone64; do
   python3 -B "$FE/scripts/g06/verify-sync-profile.py" "$trial/$mode"
 done
 ```
+
+## Follow-up
+
+[Three alternating clone pairs](06b-alternating.md) compare the 64 MiB/s limit with uncapped writes under repeat workloads.
