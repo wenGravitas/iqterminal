@@ -1,0 +1,314 @@
+{
+  "revision": "84fd81189b32e2897c2b584a01c097fef8462f5e",
+  "scope": "isolated canonical opening only",
+  "records": 2000,
+  "capacityBytes": 67108864,
+  "create": {
+    "process": 2697722,
+    "mode": "create",
+    "sqlMs": [
+      462.95446899999996,
+      504.69959000000006
+    ],
+    "openMs": 14.533997,
+    "tickMs": 702.223012,
+    "cpuUs": {
+      "user": 173968,
+      "system": 4930
+    },
+    "tailMs": 7.397343000000092,
+    "fullMs": 7.304049999999961,
+    "pages": 1,
+    "peakRssKiB": 128188,
+    "elapsedMs": 1254.01613,
+    "domain": {
+      "source": "binance:perpetual:BTCUSDT",
+      "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "distanceUnit": "ticks",
+        "continuation": "12",
+        "reversal": "8"
+      },
+      "tickSize": "0.1",
+      "anchorFrom": 1796717337143,
+      "firstId": 3610110597
+    },
+    "product": "f72ff8f4e70df69b88eb445d09a33762e5f2f071273887f046bc354bb4e8405b",
+    "incarnation": "dde76097240d7e62e308c039420df035",
+    "revision": 1,
+    "cursor": 3610112596,
+    "head": 3627686007,
+    "manifest": "eb5eb43b52a2c4206af8589d3aeddace1e44170d19d0ab2cb3cdd2365efa0383",
+    "available": [
+      {
+        "from": 1796717337143,
+        "to": 1796717405106
+      }
+    ],
+    "gaps": [
+      {
+        "from": 1796717405106,
+        "to": 1796717405107,
+        "reason": "unconfirmed-tail"
+      }
+    ],
+    "firstTime": 1796717337378,
+    "lastTime": 1796717405106,
+    "closed": 196,
+    "forming": true,
+    "hash": "6b1e6d857686dda450b78ed9ded68f8ef642a558611d5e2b90ff550b1e525f29",
+    "sourceHash": "c0b0fa31a351bc099d53f4e3350790df7d129b43ab55d992d62a8b453fcbd5be"
+  },
+  "reopen": {
+    "process": 2698407,
+    "mode": "reopen",
+    "sqlMs": [],
+    "openMs": 45.680049,
+    "tickMs": 0.016282000000018115,
+    "cpuUs": {
+      "user": 12,
+      "system": 1
+    },
+    "tailMs": 8.917196999999987,
+    "fullMs": 7.819986,
+    "pages": 1,
+    "peakRssKiB": 119924,
+    "elapsedMs": 114.24175600000004,
+    "domain": {
+      "source": "binance:perpetual:BTCUSDT",
+      "epoch": "54675496d4f9cb7f504ea3dddb02d8d78dc516259bcbc7d9e12f74d61cf8e730",
+      "spec": {
+        "version": 1,
+        "kind": "trend-reversal",
+        "distanceUnit": "ticks",
+        "continuation": "12",
+        "reversal": "8"
+      },
+      "tickSize": "0.1",
+      "anchorFrom": 1796717337143,
+      "firstId": 3610110597
+    },
+    "product": "f72ff8f4e70df69b88eb445d09a33762e5f2f071273887f046bc354bb4e8405b",
+    "incarnation": "dde76097240d7e62e308c039420df035",
+    "revision": 1,
+    "cursor": 3610112596,
+    "head": 3627686007,
+    "manifest": "eb5eb43b52a2c4206af8589d3aeddace1e44170d19d0ab2cb3cdd2365efa0383",
+    "available": [
+      {
+        "from": 1796717337143,
+        "to": 1796717405106
+      }
+    ],
+    "gaps": [
+      {
+        "from": 1796717405106,
+        "to": 1796717405107,
+        "reason": "unconfirmed-tail"
+      }
+    ],
+    "firstTime": 1796717337378,
+    "lastTime": 1796717405106,
+    "closed": 196,
+    "forming": true,
+    "hash": "6b1e6d857686dda450b78ed9ded68f8ef642a558611d5e2b90ff550b1e525f29",
+    "sourceHash": "c0b0fa31a351bc099d53f4e3350790df7d129b43ab55d992d62a8b453fcbd5be"
+  },
+  "storage": {
+    "files": 4,
+    "logicalBytes": 370533,
+    "allocatedFileBytes": 380928
+  },
+  "independentDecimal": {
+    "fields": 23,
+    "bars": 197,
+    "volume": "216.604",
+    "quoteVolume": "10310333.0628",
+    "delta": "-12.748",
+    "quoteDelta": "-605173.5806"
+  },
+  "capacity": {
+    "executionIDsToPinnedHead": 17575411,
+    "minimumCommits": 8788,
+    "generationLimit": 4096,
+    "segmentLimit": 4096,
+    "remainingIDs": 17573411
+  },
+  "health": [
+    {
+      "utc": "2026-12-15T08:09:20.443855+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 99289206784,
+          "available": true,
+          "paused": false,
+          "lag": 879,
+          "queue": 4,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 99289423872,
+          "available": true,
+          "paused": false,
+          "lag": 1127,
+          "queue": 0,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 105394176,
+          "jobs": 0,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 99536896,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-15T08:09:22.082098+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 99289206784,
+          "available": true,
+          "paused": false,
+          "lag": 1213,
+          "queue": 23,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 99289423872,
+          "available": true,
+          "paused": false,
+          "lag": 920,
+          "queue": 0,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 105394176,
+          "jobs": 0,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 99536896,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-15T08:09:26.983980+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 99289206784,
+          "available": true,
+          "paused": false,
+          "lag": 895,
+          "queue": 30,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 99272491008,
+          "available": true,
+          "paused": false,
+          "lag": 1048,
+          "queue": 12,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 105394176,
+          "jobs": 0,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 99536896,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-15T08:09:27.417136+00:00",
+      "collectors": [
+        {
+          "market": "perpetual",
+          "live": true,
+          "free": 99271651328,
+          "available": true,
+          "paused": false,
+          "lag": 879,
+          "queue": 19,
+          "overflows": 83
+        },
+        {
+          "market": "spot",
+          "live": true,
+          "free": 99272491008,
+          "available": true,
+          "paused": false,
+          "lag": 1481,
+          "queue": 13,
+          "overflows": 1
+        }
+      ],
+      "materializers": [
+        {
+          "port": 18788,
+          "paused": false,
+          "error": false,
+          "rss": 105394176,
+          "jobs": 0,
+          "failures": 0
+        },
+        {
+          "port": 18789,
+          "paused": false,
+          "error": false,
+          "rss": 99536896,
+          "jobs": 0,
+          "failures": 0
+        }
+      ]
+    }
+  ],
+  "protectedIdentitiesAndStartTimesUnchanged": true
+}

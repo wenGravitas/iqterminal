@@ -1,6 +1,6 @@
 # G05 — Maintained history
 
-**Partial qualification.** The isolated capture replay and process restart passed. The service allowlist remains empty. No live routing or changes to source retention.
+**Partial qualification.** Both the isolated capture replay and the retained canonical opening trial passed, including clean restarts. The current generation limit blocks a full rollout. The service allowlist remains empty. No live routing or changes to source retention.
 
 The server feature/g05-formation-store branch adds src/products/formation-owner.ts, formation-store.ts, formation-reader.ts, committed-reader.ts, producer-registry.ts and tests/formation-store.test.ts. Private callers must explicitly supply the source, epoch, canonical anchor and first execution, allowlist, admitted SQL reader, collector checkpoint provider and positive storage and recovery budgets. Only the nine stock Binance BTCUSDT TRev presets on spot and perpetual are eligible. Identical cursors share a committed read. Every execution ID must be contiguous. Coverage gaps, regressions, missing inputs and expired source coverage refuse progress.
 
@@ -44,4 +44,33 @@ Server 84fd81189b32e2897c2b584a01c097fef8462f5e adds src/products/canonical-inpu
 
 The shared contract check, both repository typechecks and builds and the standalone runner typecheck passed. The frontend build retains the existing chunk warning. The final server run with IQ_SHARED_DEMAND=1, IQ_PRIVATE_DEMAND_OWNER=1 and IQ_SPLIT_FORMATION=1 passed all 186 tests in formation-store and aggregation-* including the certified suites. A focused availability assertion initially expected one closing candle where two share the same millisecond. The corrected test requires both. Seven Chromium fixtures passed across certified-aggregation, execution-aggregation-{execution-history,footprint,ordinal-history,worker} and formation. These cover the incumbent adapters. Workspace reuse of the new product and independent projection loading still require chart integration.
 
-Both repositories started from aligned dev and main at server f273a0a and frontend 748f2d9f. No running service imports this private entry point. The active web 3a615e17 and aggregation gateway fb2f8cec remain as recorded in [the web receipt](g08-private-release.json). Rollback for the shadow consists of leaving it stopped and retaining its files. The next live-source trial requires separate approval for a new isolated namespace and a bounded committed opening read.
+Both repositories started from aligned dev and main at server f273a0a and frontend 748f2d9f. No running service imports this private entry point. The active web 3a615e17 and aggregation gateway fb2f8cec remain as recorded in [the web receipt](g08-private-release.json). Rollback for the shadow consists of leaving it stopped and retaining its files. The subsequent authorization covered only the bounded trial below.
+
+## Approved canonical trial on 15 December 2026
+
+**The retained opening and restart passed. Full catch-up is blocked.** [Trial receipt](g05-canonical-trial.json) records server 84fd81189b32e2897c2b584a01c097fef8462f5e and both processes. Frontend 9e058a42 and server 84fd811 were aligned on dev and main before the trial. The active web and gateway stayed on 3a615e17 and fb2f8cec. No application deployment was needed.
+
+The user approved one isolated perpetual BTCUSDT 12/8 producer, up to 2,000 committed executions, bounded read-only SQL, a 64 MiB namespace and one restart. The trial used collector metadata and the committed checkpoint, canonicalInput and one maintain registry tick. Two SELECTs went through SQL admission. The first resolved the minimum ID in the opening minute. The second returned the contiguous indexed ID window 3610110597–3610112596. Each had a 250,000-row scan limit, 32 MiB read cap and five-second timeout. Coverage began at 08:08:57.143 UTC on 8 December. The first trade arrived 235 ms later. The final millisecond at 08:10:05.106 remained unconfirmed.
+
+The create process exited after one publication. A separate process opened the saved domain with fresh source reads disabled. Both matched the incumbent on 196 closed candles, the forming candle and newest 32 rows. The product, incarnation, revision, cursor, manifest and serialized candles agreed. Independent Python Decimal replay checked all 23 fields per candle, with 216.604 BTC volume, 10,310,333.0628 USDT quote volume, −12.748 BTC delta and −605,173.5806 USDT quote delta. No earlier prefix is inferred.
+
+| Single diagnostic measurement | Create | Restart |
+|---|---:|---:|
+| Opening SQL, ms | 462.95 | No query |
+| Execution SQL, ms | 504.70 | No query |
+| Registry open, ms | 14.53 | 45.68 |
+| Newest 32 read, ms | 7.40 | 8.92 |
+| Entire published window read, ms | 7.30 | 7.82 |
+| Process peak RSS, KiB | 128188 | 119924 |
+
+The 702.22 ms registry tick included the execution query, private evidence capture and publication. Process CPU over that tick was 178.90 ms. Four product files used 370,533 logical bytes and 380,928 allocated file bytes. These single observations cannot establish p95, browser presentation latency or sustained throughput.
+
+**Capacity decision.** The pinned head was 3627686007. The ID span from the retained first execution is 17,575,411. With contiguous IDs and at most 2,000 trades per publication, catching up requires at least 8,788 generations even with no new arrivals. FormationStore caps generations at 4,096 (8,192,000 trades maximum) and also caps indexed segments at 4,096. The trial's one-day and 64 MiB limits were intentionally narrow. Larger disk budgets alone cannot make this implementation catch up. Before routing charts, separate bounded SQL reads from durable publication frequency, page the segment index and test recovery across generation boundaries at the measured backlog scale. Preserve source, old generations and proof checks. No wider replay or retention change was performed.
+
+Collector and SQL admission identities and start times matched the protected baseline. Both collectors were live at all four probes and overflow counters stayed at 83 perpetual and 1 spot. The isolated producer is stopped. Its artifacts remain private. To verify those saved files offline, run the following from the frontend checkout with TRIAL_ROOT pointing to the private trial directory. This reads the committed receipt, raw records, both candle exports and the on-disk manifest, checkpoint and segment chain.
+
+```sh
+python3 scripts/g05/verify-canonical-trial.py "$TRIAL_ROOT"
+```
+
+The verifier passed. This evidence covers a clean restart of a short retained prefix only. Complete catch-up, continuous operation, certified joins, projections, chart integration and operational crash qualification remain open.
