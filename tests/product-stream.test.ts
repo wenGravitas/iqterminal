@@ -11,10 +11,10 @@ const product='a'.repeat(64),incarnation='b'.repeat(36),grant=product+'.'+incarn
 class Socket {
  readyState=1;
  sent:any[]=[];
- onclose=()=>{};
+ onclose=(_event:{code:number})=>{};
  onmessage=(_event:{data:string})=>{};
  send(text:string){this.sent.push(JSON.parse(text));}
- close(){this.readyState=3;this.onclose();}
+ close(code=1000){this.readyState=3;this.onclose({code});}
  push(data:unknown){this.onmessage({data:JSON.stringify(data)});}
 }
 function fixture(){
@@ -58,4 +58,31 @@ it('checks entire execution spans and excludes forming bars from historical pins
  frame.candles=frame.candles.slice(1);
  expect(coversAdvance(data,0)).toBe(false);
  expect(coversAdvance(data,4)).toBe(false);
+});
+
+it('resumes one abrupt loss promptly and backs off on repeated loss',async()=>{
+ const {sockets,snapshot,socket,failed,stop}=fixture();
+ socket.push(snapshot);socket.close(1006);
+ await vi.advanceTimersByTimeAsync(19);expect(sockets).toHaveLength(1);
+ await vi.advanceTimersByTimeAsync(1);expect(sockets[1]!.sent[0].resume).toMatchObject({revision:1,sourceCursor:'3'});
+ sockets[1]!.push({...snapshot,revision:2});sockets[1]!.close(1006);
+ await vi.advanceTimersByTimeAsync(249);expect(sockets).toHaveLength(2);
+ await vi.advanceTimersByTimeAsync(1);expect(sockets[2]!.sent[0].resume.revision).toBe(2);
+ sockets[2]!.push({...snapshot,revision:3});
+ await vi.advanceTimersByTimeAsync(5000);
+ sockets[2]!.close(1006);await vi.advanceTimersByTimeAsync(20);
+ expect(sockets[3]!.sent[0].resume.revision).toBe(3);
+ expect(failed).not.toHaveBeenCalled();stop();
+});
+it('does not accelerate overload or reconnect after cancellation',async()=>{
+ const {sockets,snapshot,socket,stop}=fixture();
+ socket.push(snapshot);socket.close(1013);
+ await vi.advanceTimersByTimeAsync(249);expect(sockets).toHaveLength(1);
+ stop();await vi.advanceTimersByTimeAsync(1000);expect(sockets).toHaveLength(1);
+});
+it('fails closed when the resume transport drops before validation',async()=>{
+ const {sockets,snapshot,socket,failed}=fixture();
+ socket.push(snapshot);socket.close(1006);await vi.advanceTimersByTimeAsync(20);
+ sockets[1]!.close(1006);await vi.advanceTimersByTimeAsync(500);
+ expect(sockets).toHaveLength(2);expect(failed).toHaveBeenCalledOnce();
 });

@@ -2,7 +2,7 @@ import {EXECUTION_AGGREGATION_LIMITS} from '../aggregation/wire';
 
 interface Pin {incarnation:string;revision:number;sourceCursor:string;sourceCut:string}
 type Accept=(payload:unknown,to:number,delta:boolean,cursor:number,coverage:unknown)=>void;
-interface Subscription {disconnect:()=>void;start:()=>void;receive:(frame:any)=>void;stop:(failed:boolean)=>void}
+interface Subscription {disconnect:(code:number)=>void;start:()=>void;receive:(frame:any)=>void;stop:(failed:boolean)=>void}
 interface Connection {socket:WebSocket;subscriptions:Map<number,Subscription>}
 const limit=EXECUTION_AGGREGATION_LIMITS.responseBytes+16384;
 
@@ -26,9 +26,9 @@ export class ProductStreams {
     subscriptions.get(message.generation)?.receive(message);
    }catch{socket.close(4000,'invalid frame');}
   };
-  socket.onclose=()=>{
+  socket.onclose=event=>{
    if(this.connections.get(market)===connection)this.connections.delete(market);
-   for(const sub of subscriptions.values())sub.disconnect();
+   for(const sub of subscriptions.values())sub.disconnect(event?.code);
   };
   return connection;
  }
@@ -70,10 +70,14 @@ export class ProductStreams {
   };
   let retry:ReturnType<typeof setTimeout>|undefined,resuming=false;
   const start=()=>send('subscribe',resuming?{resume:pin}:{ticket});
-  const disconnect=()=>{
+  let fastResumeAfter=0;
+  const disconnect=(code:number)=>{
    if(!pin||resuming){stop(true);return;}
    resuming=true;
-   // Give the peer time to retain the last acknowledged continuation.
+   // Give one abrupt transport loss a short path back to the accepted pin.
+   // Preserve the longer delay for server-directed closes and repeated loss.
+   const now=performance.now(),fast=code===1006&&now>=fastResumeAfter;
+   fastResumeAfter=now+5000;
    retry=setTimeout(()=>{
     if(!subscriptions.has(generation))return;
     try{
@@ -83,7 +87,7 @@ export class ProductStreams {
      subscriptions.set(generation,sub);arm();
      if(socket.readyState===1)start();
     }catch{stop(true);}
-   },250);
+   },fast?20:250);
   };
   const sub={start,receive,stop,disconnect};
   subscriptions.set(generation,sub);arm();

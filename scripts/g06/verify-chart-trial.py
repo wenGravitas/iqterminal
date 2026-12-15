@@ -4,7 +4,6 @@ import json
 import runpy
 import sys
 from decimal import Decimal
-from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 
@@ -22,18 +21,150 @@ def check_bar(bar, wanted):
         assert type(value) is type(got) and value == got, (key, value, got)
 
 
+def burst_rows(raw, speeds):
+    assert speeds == [1, 4, 2, 4, 2, 1] and len(raw) == 664
+    start = raw[0]["T"]
+    stride = raw[-1]["l"] - raw[0]["f"] + 1
+    rows = []
+    for phase, speed in enumerate(speeds):
+        for t in raw:
+            rows.append(
+                dict(
+                    t,
+                    a=t["a"] + phase * 664,
+                    f=t["f"] + phase * stride,
+                    l=t["l"] + phase * stride,
+                    T=start + (t["T"] - raw[0]["T"]) // speed,
+                )
+            )
+        start = rows[-1]["T"] + 100
+    return rows
+
+
+def burst_stats(d, callback):
+    points = d["points"]
+    start = d["seed"]
+    admissions = d["admissions"]
+    timings = d["timings"]
+    appends = [(a, b) for kind, a, b in timings if kind == "append"]
+    assert len(admissions) == len(appends) == len(d["commits"])
+    pending = False
+    handoffs = confirmed = depth = 0
+    last = 0
+    for kind, a, b in timings:
+        assert last <= a <= b
+        last = b
+        if kind == "append":
+            continue
+        if kind == "reserve":
+            assert not pending
+            pending = True
+            depth = 1
+        else:
+            assert pending and kind in ("confirm", "handoff")
+            if confirmed:
+                assert b <= d["acks"][confirmed - 1][1]
+            confirmed += 1
+            pending = kind == "handoff"
+            if pending:
+                assert d.get("handoff") and depth < 8
+                depth += 1
+                handoffs += 1
+    assert not pending and confirmed == len(d["acks"]) + 1
+    assert bool(handoffs) == d.get("handoff", False)
+    first = points[0][0]
+    wait = []
+    write = []
+    blocking = []
+    late = []
+    forced = []
+    i = 0
+    for (cut, admit, begin), (a, b) in zip(admissions, appends, strict=True):
+        assert first + i <= cut <= points[-1][0] and admit <= begin <= a <= b
+        while i <= cut - first:
+            key, due, durable, _ = points[i]
+            assert due <= admit and b <= durable
+            if i >= start:
+                wait.append(admit - due)
+                write.append(durable - begin)
+                if admit - due >= 20:
+                    blocking.append(
+                        sum(
+                            max(0, min(admit, y) - max(due, x))
+                            for kind, x, y in timings
+                            if kind != "append"
+                        )
+                    )
+                if i % 664 == 301:
+                    forced.append(callback[i - start])
+                if callback[i - start] >= 100:
+                    late.append(
+                        "durable"
+                        if durable - due >= 100
+                        else "resume"
+                        if any(
+                            due <= c and durable >= r
+                            for r, c in zip(d["disconnects"], d["connections"][1:])
+                        )
+                        else "delivery"
+                    )
+            i += 1
+    assert i == len(points)
+    delays = [c - r for c, r in zip(d["connections"][1:], d["disconnects"], strict=True)]
+    phases = []
+    for k, speed in enumerate(d["speeds"]):
+        lo = max(0, k * 664 - start)
+        hi = (k + 1) * 664 - start
+        phases.append(
+            dict(
+                speed=speed,
+                rows=hi - lo,
+                callback=distribution(callback[lo:hi]),
+                under100=sum(n < 100 for n in callback[lo:hi]),
+            )
+        )
+    return dict(
+        elapsedMs=points[-1][1] - points[start][1],
+        batches=len(appends) - 1,
+        admissionWait=distribution(wait),
+        append=distribution(write),
+        sqlWrites=len(d["acks"]),
+        jointCommits=handoffs,
+        mirrorTxn=distribution(y - x for kind, x, y in timings if kind != "append"),
+        waitsAtLeast20=len(blocking),
+        mirrorOverlapMs=sum(blocking),
+        longWaitMs=sum(x for x in wait if x >= 20),
+        peakLagUpperBound=max(
+            key - max([first + start - 1] + [c for c, t in d["acks"] if t < at])
+            for key, _, at, _ in points[start:]
+        ),
+        lateByStage={k: late.count(k) for k in ["durable", "resume", "delivery"]},
+        reopensMs=delays,
+        triggerCallbacksMs=forced,
+        phases=phases,
+    )
+
+
 def verify(raw, d, control=False):
     seed = d["seed"]
     assert seed == 58
-    oracle, domain, cuts = base["check_inputs"](raw, d, seed)
+    burst = "speeds" in d
+    epoch = base["fixture"]
+    if burst:
+        raw = burst_rows(raw, d["speeds"])
+        epoch = sha256(("burst-v1:" + epoch).encode()).hexdigest()
+    oracle, domain, cuts = base["check_inputs"](raw, d, seed, len(raw))
     first, anchor = domain["firstId"], domain["anchorFrom"]
     last = first + len(raw) - 1
+    # Retain only the changing member per execution. Previous closed bars
+    # cannot change, so prefix checks remain linear in the input plus output.
+    tails = []
+    final = base["replay"](oracle, domain, len(raw), observe=lambda i, bar: tails.append(bar))[0]
 
-    @lru_cache(maxsize=664)
     def bars(cut):
-        n = cut - first + 1
-        assert seed <= n <= len(raw)
-        return base["replay"](oracle[:n], domain, n)[0]
+        assert first + seed - 1 <= cut <= last
+        tail = tails[cut - first]
+        return final[: tail["ordinal"]] + [tail]
 
     for b, w in zip(d["bars"], bars(last), strict=True):
         check_bar(b, w)
@@ -42,7 +173,7 @@ def verify(raw, d, control=False):
         for b, w in zip(frame["candles"], expected, strict=True):
             actual = dict(b)
             assert actual.pop("firstSequence") == w["firstExecution"].split(":")[-1]
-            assert json.loads(actual["id"]) == [base["fixture"], anchor, w["id"]]
+            assert json.loads(actual["id"]) == [epoch, anchor, w["id"]]
             actual["id"] = w["id"]
             for key in ["ordinal", "cumulativeDelta", "cumulativeQuoteDelta"]:
                 actual[key] = actual.pop("origin" + key[0].upper() + key[1:])
@@ -52,6 +183,12 @@ def verify(raw, d, control=False):
     for cut, at, frame in d["wire"]:
         assert cut >= previous and cut in cuts.values() and frame["progress"]["cursor"] == cut
         assert at >= d["points"][cut - first][2]
+        assert frame["epoch"] == epoch
+        total = frame["origin"]["totals"]
+        prefix = bars(cut)
+        assert total["trades"] == cut - first + 1
+        for field in ("volume", "quoteVolume", "delta", "quoteDelta"):
+            assert Decimal(total[field]) == sum(b[field] for b in prefix)
         assert frame["mode"] == ("snapshot" if previous < first else "patch")
         verify_frame(
             frame,
@@ -62,11 +199,11 @@ def verify(raw, d, control=False):
             ],
         )
         previous = cut
-    assert (
-        previous == last
-        and len(d["connections"]) == 2
-        and d["connections"][0] < d["reconnect"] <= d["connections"][1]
-    )
+    drops = d["disconnects"] if burst else [d["reconnect"]]
+    assert len(drops) == (6 if burst else 1)
+    assert previous == last and len(d["connections"]) == len(drops) + 1
+    for k, drop in enumerate(drops):
+        assert d["connections"][k] < drop <= d["connections"][k + 1]
     sql = first + seed - 1
     for cut, at in d["acks"]:
         assert sql < cut <= last and at >= d["points"][cut - first][2]
@@ -103,16 +240,16 @@ def verify(raw, d, control=False):
             ], (cut, row)
         for key, due, durable, _ in d["points"][max(seed, previous - first + 1) : cut - first + 1]:
             assert due <= durable <= at
-            if d["reconnect"] <= due < d["connections"][1]:
+            if any(drop <= due < d["connections"][k + 1] for k, drop in enumerate(drops)):
                 disconnected.append(following - due)
             draw.append(at - due)
             callback.append(following - due)
             if page["begin"] <= due <= following < page["end"]:
                 held.append(following - due)
         previous = cut
-    assert previous == last and len(callback) == 606 and held
+    assert previous == last and len(callback) == len(raw) - seed and held
     assert control or joined is not None
-    assert disconnected
+    assert disconnected or burst
     return dict(
         seedRows=seed,
         liveRows=len(callback),
@@ -126,7 +263,11 @@ def verify(raw, d, control=False):
         callbacksDuringDelay=len(held),
         duringDelay=distribution(held),
         duringDisconnectMs=disconnected,
-        reconnectMs=d["connections"][1] - d["reconnect"],
+        **(
+            burst_stats(d, callback)
+            if burst
+            else {"reconnectMs": d["connections"][1] - d["reconnect"]}
+        ),
         delayedPages=len(pages),
         firstPageMs=page["end"] - page["begin"],
         firstAdvanceWithHistoryMs=joined - page["end"] if joined else None,

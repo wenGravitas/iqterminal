@@ -3,7 +3,7 @@ import json
 from decimal import Decimal
 
 
-def replay(executions, domain, count):
+def replay(executions, domain, count, *, observe=None):
     source = "binance:perpetual:BTCUSDT"
     spec = "agg:1:trev:ticks:12:8"
     assert domain["source"] == source and domain["tickSize"] == "0.1" and count > 0
@@ -50,6 +50,8 @@ def replay(executions, domain, count):
             direction = 1 if move > 0 else -1
             current["closed"] = True
             current = None
+        if observe is not None:
+            observe(i, bars[-1].copy())
 
     assert i + 1 == count
     return bars, cvd, quote_cvd

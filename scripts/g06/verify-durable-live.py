@@ -23,10 +23,10 @@ def distribution(values):
     return [round(xs[ceil(q * len(xs)) - 1], 2) for q in (0.5, 0.95, 0.99, 1)]
 
 
-def check_inputs(raw, data, seed=0):
+def check_inputs(raw, data, seed=0, count=664):
     rows, points = data["inputs"], data["points"]
     first, start = raw[0]["a"], rows[0]["timeMs"]
-    assert len(raw) == len(rows) == len(points) == 664
+    assert len(raw) == len(rows) == len(points) == count
     domain = dict(source=source, tickSize="0.1", firstId=first, anchorFrom=start)
     oracle = []
     cuts = {}
