@@ -79,6 +79,78 @@ The verifier passed. This evidence covers a clean restart of a short retained pr
 
 ## Paged storage and integration, 15 December 2026
 
+**Status before the final canary.** The previous hard generation ceiling is resolved for the measured backlog. This does not establish a sustained production retention budget. Both local repositories started clean, aligned with remote dev and main at server 84fd811 and frontend 6bac2e49.
+
+Server 86ad947 separates 2,000-execution source reads from publication. Up to four bounded pages share a checkpoint, with per-page continuity checks and whole-batch rollback. Catch-up stops at the initial head. The default remains one page. Version 2 manifests seal 128 immutable segment references per index block with a smaller inline tail. Ordinal, timestamp and exact execution-opening seeks use those indexes. A generation with no archived blocks keeps the v1 format. Old manifests remain readable. Checksums, full reopen validation, retention span and disk reserves still apply. The new bounded limits are 16,384 generations and 65,536 segments. No existing data is pruned.
+
+### Measured backlog size, synthetic inputs
+
+[Capacity result](g05-synthetic-capacity.json) was produced at 86ad947 before optional projection integration. Run from the server with Node 22.23.4 and a temporary filesystem with the configured reserve and space for the fixture.
+
+```sh
+node --import tsx ops/check-formation-capacity.ts 17575411
+```
+
+The runner uses synthetic, contiguous trades and one 12/8 candle per ten executions. A single run generated 1,757,541 closed candles from 8,788 in-memory page reads and 2,197 durable commits. It checked the newest 32 rows, reopened the registry and verified both the tail and ordinal zero. The test removes its own temporary directory. No staging execution query is used.
+
+| Observation | Result |
+|---|---:|
+| Build wall time | 621.23 s |
+| Latest 32 read | 4.13 ms |
+| Reopen and verify | 33.55 s |
+| Peak process RSS | 184,200 KiB |
+| Files | 11,019 |
+| Allocated file bytes | 1,621,733,376 |
+
+This measures local formation and persistence with one controlled price path. SQL time, live source changes, optional projections, client rendering and repeated latency percentiles were outside this sample. Actual closure rates and commit frequency affect capacity. The 33.55 s reopen is material, so the final materializer verifies the opt-in product in the background before making it available.
+
+### Bounded runtime and financial behavior
+
+Server cc2fc99 adds a private, disabled-by-default materializer plan for a previously seeded 12/8 product. The plan pins the product and incarnation, market, epoch, tick, first execution, anchor, absolute directory, positive storage limits, specific optional views and a maximum execution ID. Only a private materializer with aggregation enabled can load IQ_MAINTAINED_TREV_PLAN. Serving is separately selected by the plan. A background quantum is scheduled when the incumbent aggregation tick is idle. No browser request can create the seed or raise the execution ceiling. The previous authorization for 2,000 executions does not cover an additional replay.
+
+Up to four configured views consume the same assignments. Each uses its own immutable history and byte budget. Projection manifests bind the source cut and corresponding formation hash. Missing revisions or insufficient budget make that view unavailable. A clean restart restores the projection checkpoint. Late registration with insufficient history requires replay. Projection work still consumes producer CPU and disk, and the next quantum waits for publication.
+
+A compatible job can read closed history using the same domain and first execution. An unavailable or incompatible product leaves the incumbent reader in place. The existing certified join checks exact projected overlap before providing offsets. Thin price bars alone supply no such proof. Current chart subscriptions, forming candles and job watermarks remain under incumbent ownership. This integration supplements existing jobs and does not provide direct bootstrap on a cache miss.
+
+Changed server files include src/products/{formation-owner,formation-reader,formation-store,producer-registry,projection-owner,maintained-history,maintained-service}.ts, src/{aggregation-jobs,aggregation-certified-owner,footprint-materializer}.ts, src/shared/aggregation/projection.ts, tests/formation-store.test.ts and ops/{check-formation-capacity,maintained-fixture}.ts. Frontend 4bb2c8c3 exports the shared Projection class in src/aggregation/projection.ts and adds tests/browser/maintained-history.spec.ts. The shared source fingerprint changed, so the gateway, materializers and frontend must stay paired.
+
+### Validation
+
+- Shared aggregation contract comparison, both typechecks and builds, and standalone ops script typechecks passed. The frontend build retains the existing chunk warning.
+- Server formation-store and aggregation suites passed 192/192 with IQ_SHARED_DEMAND, IQ_PRIVATE_DEMAND_OWNER and IQ_SPLIT_FORMATION enabled. The default run passed 191 with one shared-demand-only skip. This includes late batch rejection, immutable older readers, corrupted blocks, multi-view restore and refusal, exact certified overlap and service restart at the operator ceiling.
+- Frontend focused suites passed 423/423. Eight local Chromium fixtures passed with explicit shared demand and incremental charts. The first new browser run incorrectly expected 500 Footprint bars. The implementation retains 300 by design. The corrected test checks the exact latest 300 IDs and all 1,002 candle IDs.
+- The explicit IQ_MAINTAINED_FIXTURE_SERVER checkout supplies a synthetic server-generated v4 fixture. The server reopens the registry and job cache, reads two earlier pages for candles and profiles, checks IDs and unchanged raw-read counts, then supplies the combined data to the browser worker fixture. The browser exercises paging, switching to Footprint and returning to candles. This does not prove a full workspace round trip against a live maintained service.
+
+### Private staging release and open acceptance
+
+[Release receipt](g05-private-release.json) records frontend 4bb2c8c337a4ad118905b5c06638d0b8f6ce3a5c and server cc2fc99c36f9750a1db1b93ea61711c234e7b05d. Both code revisions were promoted to dev and main. The release builder initially detected a stale backend github/main tracking ref. Fetching the same repository's GitHub remote verified the new main revision and the normal build passed. The release is served on private HTTPS 8443, web slot 4181. The previous web slot is 4180. The backend gateway and both materializers passed health checks, mounted state matched the previous configuration, and the running bundle checksums matched the candidate. HTTPS metadata and health passed. Aggregation gateway 18780 reported cc2fc99. Both market capability responses matched their web-proxied domain fields and advertised v4/v5/v6. The general current-service health route remains on its separate 8a13e9da build.
+
+No maintenance plan was set. Tracing remained disabled. The two collectors and SQL admission kept their container IDs, image IDs and start times. The collectors remained live at the checks with overflow counters 83 and 1 respectively. No live execution history was imported, pruned or replaced. To roll back, drain reads and switch back to the paired prior web release and the three previous containers identified in the receipt. Leave derived artifacts intact.
+
+### Wider retained-source trial, 15 December 2026
+
+[Trial receipt](g05-wide-trial.json) records the approved isolated run with server cc2fc99 and frontend baseline a7ad004a. Only the verifier and results changed in this pass. The private release above stayed in place. The producer exited after one clean restart and verification. Its private evidence and derivatives remain available for diagnosis.
+
+- Binance BTCUSDT perpetual TRev 12/8, tick 0.1. The window ran from 2026-12-08 09:13:27.207 to 14:07:14.092 UTC, IDs 3610261645 through 3610781644 inclusive. The pinned head was 3627881652. This was an opening prefix, well behind the live tail.
+- One opening probe and 260 serial indexed source reads of 2,000 records each. Each SELECT was limited to 250,000 scanned rows, 32 MiB read and five seconds. The harness pinned the horizon, checked the live checkpoint before and after reads and refused gaps, regression or retention advancing past unread data. This does not exercise the service's own moving checkpoint handling.
+- Four reads per publication, 65 commits, 128 sealed segment references and three inline. The incumbent aggregator matched 48,961 closed candles and one forming candle in both processes. Each comparison covered the latest 32 and 98 backward pages at up to 500 closed candles per page. Reopen used zero SQL queries and preserved the manifest, cursor and hashes.
+- From the frontend checkout run `python3 scripts/g05/verify-canonical-trial.py "$TRIAL_ROOT" --wide` with the private wide directory. The offline check verified the raw digest, commit chain, checkpoint sequences, indexed objects, incumbent digest and all 23 fields per candle against an independent Decimal reduction. Volume 57755.697, quote volume 2754540973.5566, delta -890.785 and quote delta -41945773.6712 matched the checkpoint exactly. The original 2,000-record trial also passed without the flag (197 candles). Raw trades remain private.
+
+| Measurement | Observed |
+| --- | --- |
+| Preparation after open | 58.064 s, about 8,956 records/s including reads and capture |
+| Create process CPU through build | 13.668 s user, 0.647 s system |
+| Serial source reads excluding opening probe | 31.135 s total, 53.022 ms median |
+| Publication cycle including four reads | 882.497 ms median, 1,717.694 ms max |
+| Verified reopen | 1,311.875 ms |
+| Latest 32 after build / after reopen | 8.430 / 7.503 ms |
+| Backward page median after build / after reopen | 22.129 / 29.336 ms |
+| Product | 327 files, 49,544,316 logical bytes, 50,266,112 allocated file bytes |
+| Trial allocation including evidence | 82,366,464 bytes within 256 MiB |
+| Create process peak RSS including comparison | 333,904 KiB |
+
+Across 84 health samples both collectors remained live and available. Maximum observed lag was 1,447 ms perpetual and 2,646 ms spot. Queues peaked at 77 and 73. Overflow counts stayed at 83 and 1. Minimum free space exceeded 99 GB against a 50 GiB floor. Protected identities and start times stayed unchanged.
+
 ## Final qualification on 15 December 2026
 
 [Recovery matrix and canary receipt](g05-private-canary.json) covers the authorized staging tests against server cc2fc99c36f9750a1db1b93ea61711c234e7b05d, starting from frontend 7a02ed0c. Only tests, verification tools and evidence changed in this pass. The private release above remains deployed.
