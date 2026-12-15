@@ -1,0 +1,3791 @@
+{
+  "passive": {
+    "sha256": "fc75b18191088ae93de71d4f3b42ca584eceb1f1371c10128404e6147ed48c34",
+    "fields": [
+      "WriteBufferFromFileDescriptorWriteBytes",
+      "InsertedBytes",
+      "MergedUncompressedBytes",
+      "MergeTreeDataWriterCompressedBytes",
+      "OSWriteBytes"
+    ],
+    "intervals": [
+      {
+        "offsetSec": 0.089,
+        "writtenMiB": 0.53,
+        "dirtyChangeMiB": 3.64,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          3.54,
+          0.06,
+          34.56,
+          0.03,
+          4.45
+        ]
+      },
+      {
+        "offsetSec": 1.084,
+        "writtenMiB": 0.5,
+        "dirtyChangeMiB": 3.45,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          3.01,
+          0.07,
+          17.68,
+          0.03,
+          3.7
+        ]
+      },
+      {
+        "offsetSec": 2.097,
+        "writtenMiB": 0.52,
+        "dirtyChangeMiB": 3.62,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          3.23,
+          0.07,
+          16.84,
+          0.03,
+          4.11
+        ]
+      },
+      {
+        "offsetSec": 3.121,
+        "writtenMiB": 0.57,
+        "dirtyChangeMiB": 2.87,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          2.4,
+          0.05,
+          12.68,
+          0.03,
+          3.05
+        ]
+      },
+      {
+        "offsetSec": 4.098,
+        "writtenMiB": 0.73,
+        "dirtyChangeMiB": 4.3,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          3.88,
+          0.13,
+          38.2,
+          0.05,
+          4.91
+        ]
+      },
+      {
+        "offsetSec": 5.084,
+        "writtenMiB": 0.55,
+        "dirtyChangeMiB": 4.78,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          4.3,
+          0.21,
+          41.19,
+          0.06,
+          5.2
+        ]
+      },
+      {
+        "offsetSec": 6.076,
+        "writtenMiB": 78.8,
+        "dirtyChangeMiB": -75.73,
+        "peakWritebackMiB": 32.2,
+        "eventDeltaMiB": [
+          0.06,
+          0.12,
+          0.0,
+          0.04,
+          0.45
+        ]
+      },
+      {
+        "offsetSec": 7.095,
+        "writtenMiB": 1.16,
+        "dirtyChangeMiB": 3.8,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          3.55,
+          4.36,
+          40.89,
+          0.56,
+          4.67
+        ]
+      },
+      {
+        "offsetSec": 8.112,
+        "writtenMiB": 0.56,
+        "dirtyChangeMiB": 2.43,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          2.05,
+          0.08,
+          25.38,
+          0.03,
+          2.69
+        ]
+      },
+      {
+        "offsetSec": 9.071,
+        "writtenMiB": 0.55,
+        "dirtyChangeMiB": 4.95,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          4.39,
+          0.07,
+          43.11,
+          0.03,
+          5.4
+        ]
+      },
+      {
+        "offsetSec": 10.097,
+        "writtenMiB": 0.55,
+        "dirtyChangeMiB": 2.18,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          1.84,
+          0.12,
+          8.07,
+          0.04,
+          2.45
+        ]
+      },
+      {
+        "offsetSec": 11.096,
+        "writtenMiB": 11.14,
+        "dirtyChangeMiB": -5.36,
+        "peakWritebackMiB": 9.36,
+        "eventDeltaMiB": [
+          3.36,
+          0.1,
+          35.27,
+          0.04,
+          4.29
+        ]
+      },
+      {
+        "offsetSec": 12.123,
+        "writtenMiB": 0.52,
+        "dirtyChangeMiB": 4.0,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          3.29,
+          0.06,
+          35.12,
+          0.03,
+          4.12
+        ]
+      },
+      {
+        "offsetSec": 13.089,
+        "writtenMiB": 0.61,
+        "dirtyChangeMiB": 5.11,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          4.14,
+          0.06,
+          46.97,
+          0.03,
+          3.98
+        ]
+      },
+      {
+        "offsetSec": 14.084,
+        "writtenMiB": 0.65,
+        "dirtyChangeMiB": 7.38,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          5.92,
+          0.18,
+          65.38,
+          0.06,
+          7.95
+        ]
+      },
+      {
+        "offsetSec": 15.105,
+        "writtenMiB": 0.57,
+        "dirtyChangeMiB": 2.02,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          2.35,
+          0.08,
+          14.63,
+          0.04,
+          3.11
+        ]
+      },
+      {
+        "offsetSec": 16.09,
+        "writtenMiB": 0.62,
+        "dirtyChangeMiB": 6.81,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          6.34,
+          0.09,
+          54.66,
+          0.04,
+          7.16
+        ]
+      },
+      {
+        "offsetSec": 17.096,
+        "writtenMiB": 0.54,
+        "dirtyChangeMiB": 4.12,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          3.33,
+          0.08,
+          35.29,
+          0.03,
+          4.34
+        ]
+      },
+      {
+        "offsetSec": 18.164,
+        "writtenMiB": 0.54,
+        "dirtyChangeMiB": 3.02,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          2.69,
+          0.08,
+          16.24,
+          0.03,
+          3.26
+        ]
+      },
+      {
+        "offsetSec": 19.085,
+        "writtenMiB": 0.59,
+        "dirtyChangeMiB": 6.68,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          5.86,
+          0.13,
+          53.64,
+          0.05,
+          6.81
+        ]
+      },
+      {
+        "offsetSec": 20.093,
+        "writtenMiB": 0.6,
+        "dirtyChangeMiB": 5.88,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          5.28,
+          0.05,
+          44.82,
+          0.02,
+          6.3
+        ]
+      },
+      {
+        "offsetSec": 21.185,
+        "writtenMiB": 0.52,
+        "dirtyChangeMiB": 3.43,
+        "peakWritebackMiB": 0.02,
+        "eventDeltaMiB": [
+          3.14,
+          0.09,
+          18.14,
+          0.04,
+          3.84
+        ]
+      },
+      {
+        "offsetSec": 22.092,
+        "writtenMiB": 0.68,
+        "dirtyChangeMiB": 5.86,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          5.44,
+          0.17,
+          52.11,
+          0.05,
+          6.33
+        ]
+      },
+      {
+        "offsetSec": 23.098,
+        "writtenMiB": 0.49,
+        "dirtyChangeMiB": 4.01,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          3.44,
+          0.05,
+          35.6,
+          0.03,
+          4.36
+        ]
+      },
+      {
+        "offsetSec": 24.111,
+        "writtenMiB": 0.5,
+        "dirtyChangeMiB": 4.17,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          3.55,
+          0.05,
+          39.15,
+          0.02,
+          4.34
+        ]
+      },
+      {
+        "offsetSec": 25.097,
+        "writtenMiB": 0.89,
+        "dirtyChangeMiB": 5.12,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          4.87,
+          1.26,
+          45.31,
+          0.27,
+          5.5
+        ]
+      },
+      {
+        "offsetSec": 26.127,
+        "writtenMiB": 0.54,
+        "dirtyChangeMiB": 6.38,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          5.84,
+          0.09,
+          63.74,
+          0.04,
+          7.09
+        ]
+      },
+      {
+        "offsetSec": 27.093,
+        "writtenMiB": 80.9,
+        "dirtyChangeMiB": -75.69,
+        "peakWritebackMiB": 42.54,
+        "eventDeltaMiB": [
+          1.86,
+          0.08,
+          12.0,
+          0.03,
+          2.59
+        ]
+      },
+      {
+        "offsetSec": 28.112,
+        "writtenMiB": 0.67,
+        "dirtyChangeMiB": 6.75,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          4.76,
+          0.08,
+          71.12,
+          0.04,
+          5.63
+        ]
+      },
+      {
+        "offsetSec": 29.115,
+        "writtenMiB": 0.47,
+        "dirtyChangeMiB": 39.52,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          40.12,
+          0.06,
+          191.3,
+          0.03,
+          41.14
+        ]
+      },
+      {
+        "offsetSec": 30.077,
+        "writtenMiB": 0.48,
+        "dirtyChangeMiB": 3.57,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          3.15,
+          0.06,
+          37.5,
+          0.03,
+          3.76
+        ]
+      },
+      {
+        "offsetSec": 31.086,
+        "writtenMiB": 0.59,
+        "dirtyChangeMiB": 5.33,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          3.47,
+          0.04,
+          45.83,
+          0.02,
+          4.39
+        ]
+      },
+      {
+        "offsetSec": 32.103,
+        "writtenMiB": 14.45,
+        "dirtyChangeMiB": -8.8,
+        "peakWritebackMiB": 10.21,
+        "eventDeltaMiB": [
+          4.76,
+          0.17,
+          35.83,
+          0.05,
+          5.7
+        ]
+      },
+      {
+        "offsetSec": 33.147,
+        "writtenMiB": 0.52,
+        "dirtyChangeMiB": 4.98,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          3.17,
+          0.11,
+          63.23,
+          0.04,
+          3.82
+        ]
+      },
+      {
+        "offsetSec": 34.076,
+        "writtenMiB": 0.89,
+        "dirtyChangeMiB": 5.05,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          5.28,
+          0.13,
+          42.13,
+          0.05,
+          6.59
+        ]
+      },
+      {
+        "offsetSec": 35.114,
+        "writtenMiB": 0.5,
+        "dirtyChangeMiB": 1.93,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          1.53,
+          0.07,
+          10.65,
+          0.03,
+          2.16
+        ]
+      },
+      {
+        "offsetSec": 36.101,
+        "writtenMiB": 0.62,
+        "dirtyChangeMiB": 4.27,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          3.63,
+          0.1,
+          39.42,
+          0.04,
+          4.7
+        ]
+      },
+      {
+        "offsetSec": 37.097,
+        "writtenMiB": 1.09,
+        "dirtyChangeMiB": 4.04,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          3.97,
+          4.45,
+          35.84,
+          0.58,
+          4.38
+        ]
+      },
+      {
+        "offsetSec": 38.096,
+        "writtenMiB": 0.58,
+        "dirtyChangeMiB": 4.98,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          4.3,
+          0.19,
+          44.33,
+          0.06,
+          5.88
+        ]
+      },
+      {
+        "offsetSec": 39.087,
+        "writtenMiB": 0.52,
+        "dirtyChangeMiB": 2.16,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          1.67,
+          0.08,
+          15.25,
+          0.03,
+          2.55
+        ]
+      },
+      {
+        "offsetSec": 40.097,
+        "writtenMiB": 0.64,
+        "dirtyChangeMiB": 1.57,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          1.3,
+          0.28,
+          22.07,
+          0.08,
+          1.93
+        ]
+      },
+      {
+        "offsetSec": 41.121,
+        "writtenMiB": 0.41,
+        "dirtyChangeMiB": 2.73,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          2.43,
+          0.04,
+          44.15,
+          0.02,
+          3.06
+        ]
+      },
+      {
+        "offsetSec": 42.097,
+        "writtenMiB": 0.28,
+        "dirtyChangeMiB": 1.99,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          1.46,
+          0.02,
+          25.92,
+          0.01,
+          2.0
+        ]
+      },
+      {
+        "offsetSec": 43.104,
+        "writtenMiB": 0.28,
+        "dirtyChangeMiB": 2.04,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          1.58,
+          0.02,
+          26.12,
+          0.01,
+          2.06
+        ]
+      },
+      {
+        "offsetSec": 44.09,
+        "writtenMiB": 0.24,
+        "dirtyChangeMiB": 1.34,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          1.22,
+          0.01,
+          22.08,
+          0.01,
+          1.63
+        ]
+      },
+      {
+        "offsetSec": 45.088,
+        "writtenMiB": 0.2,
+        "dirtyChangeMiB": 0.48,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.16,
+          0.0,
+          0.38,
+          0.01,
+          0.45
+        ]
+      },
+      {
+        "offsetSec": 46.107,
+        "writtenMiB": 0.0,
+        "dirtyChangeMiB": 0.02,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "offsetSec": 47.09,
+        "writtenMiB": 66.07,
+        "dirtyChangeMiB": -63.32,
+        "peakWritebackMiB": 26.79,
+        "eventDeltaMiB": [
+          0.01,
+          0.01,
+          0.0,
+          0.01,
+          0.11
+        ]
+      },
+      {
+        "offsetSec": 48.074,
+        "writtenMiB": 0.28,
+        "dirtyChangeMiB": 2.26,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          1.63,
+          0.01,
+          15.22,
+          0.01,
+          2.18
+        ]
+      },
+      {
+        "offsetSec": 49.086,
+        "writtenMiB": 0.15,
+        "dirtyChangeMiB": 0.11,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.01,
+          0.0,
+          0.0,
+          0.01,
+          0.17
+        ]
+      },
+      {
+        "offsetSec": 50.09,
+        "writtenMiB": 0.19,
+        "dirtyChangeMiB": 0.27,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.06,
+          0.01,
+          0.13,
+          0.01,
+          0.34
+        ]
+      },
+      {
+        "offsetSec": 51.087,
+        "writtenMiB": 0.19,
+        "dirtyChangeMiB": 0.16,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          0.01,
+          0.0,
+          0.0,
+          0.01,
+          0.17
+        ]
+      },
+      {
+        "offsetSec": 52.081,
+        "writtenMiB": 0.25,
+        "dirtyChangeMiB": 0.56,
+        "peakWritebackMiB": 0.01,
+        "eventDeltaMiB": [
+          0.18,
+          0.01,
+          0.4,
+          0.01,
+          0.46
+        ]
+      },
+      {
+        "offsetSec": 53.098,
+        "writtenMiB": 37.57,
+        "dirtyChangeMiB": -35.89,
+        "peakWritebackMiB": 20.04,
+        "eventDeltaMiB": [
+          0.05,
+          0.01,
+          0.15,
+          0.01,
+          0.35
+        ]
+      },
+      {
+        "offsetSec": 54.091,
+        "writtenMiB": 0.21,
+        "dirtyChangeMiB": 0.47,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.03,
+          0.0,
+          0.07,
+          0.01,
+          0.3
+        ]
+      },
+      {
+        "offsetSec": 55.098,
+        "writtenMiB": 0.22,
+        "dirtyChangeMiB": 0.29,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.06,
+          0.02,
+          0.14,
+          0.01,
+          0.31
+        ]
+      },
+      {
+        "offsetSec": 56.106,
+        "writtenMiB": 0.22,
+        "dirtyChangeMiB": 0.64,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.18,
+          0.0,
+          0.42,
+          0.01,
+          0.43
+        ]
+      },
+      {
+        "offsetSec": 57.088,
+        "writtenMiB": 0.21,
+        "dirtyChangeMiB": 0.14,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.01,
+          0.01,
+          0.0,
+          0.01,
+          0.21
+        ]
+      },
+      {
+        "offsetSec": 58.076,
+        "writtenMiB": 0.23,
+        "dirtyChangeMiB": 0.33,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.05,
+          0.01,
+          0.14,
+          0.01,
+          0.3
+        ]
+      },
+      {
+        "offsetSec": 59.081,
+        "writtenMiB": 0.3,
+        "dirtyChangeMiB": 0.49,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.17,
+          0.01,
+          0.69,
+          0.01,
+          0.41
+        ]
+      },
+      {
+        "offsetSec": 60.1,
+        "writtenMiB": 0.41,
+        "dirtyChangeMiB": 0.63,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.28,
+          0.01,
+          0.73,
+          0.01,
+          0.88
+        ]
+      },
+      {
+        "offsetSec": 61.101,
+        "writtenMiB": 0.39,
+        "dirtyChangeMiB": 2.93,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          2.43,
+          0.02,
+          44.17,
+          0.02,
+          3.14
+        ]
+      },
+      {
+        "offsetSec": 62.107,
+        "writtenMiB": 0.27,
+        "dirtyChangeMiB": 0.13,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.04,
+          0.09,
+          0.0,
+          0.03,
+          0.18
+        ]
+      },
+      {
+        "offsetSec": 63.082,
+        "writtenMiB": 0.33,
+        "dirtyChangeMiB": 1.24,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.7,
+          0.01,
+          2.51,
+          0.01,
+          1.16
+        ]
+      },
+      {
+        "offsetSec": 64.083,
+        "writtenMiB": 0.51,
+        "dirtyChangeMiB": 0.34,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.08,
+          0.02,
+          0.08,
+          0.02,
+          0.56
+        ]
+      },
+      {
+        "offsetSec": 65.099,
+        "writtenMiB": 0.27,
+        "dirtyChangeMiB": 1.12,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.92,
+          0.0,
+          3.84,
+          0.01,
+          1.48
+        ]
+      },
+      {
+        "offsetSec": 66.105,
+        "writtenMiB": 0.3,
+        "dirtyChangeMiB": 1.29,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.93,
+          0.0,
+          3.84,
+          0.01,
+          1.24
+        ]
+      },
+      {
+        "offsetSec": 67.104,
+        "writtenMiB": 0.23,
+        "dirtyChangeMiB": 1.61,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          1.11,
+          0.0,
+          4.31,
+          0.01,
+          1.55
+        ]
+      },
+      {
+        "offsetSec": 68.104,
+        "writtenMiB": 0.27,
+        "dirtyChangeMiB": 1.37,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.97,
+          0.0,
+          4.01,
+          0.01,
+          1.34
+        ]
+      },
+      {
+        "offsetSec": 69.086,
+        "writtenMiB": 0.32,
+        "dirtyChangeMiB": 1.22,
+        "peakWritebackMiB": 0.0,
+        "eventDeltaMiB": [
+          0.94,
+          0.01,
+          3.86,
+          0.01,
+          1.43
+        ]
+      }
+    ],
+    "samples": 3682
+  },
+  "buffered": {
+    "seedRows": 58,
+    "liveRows": 3926,
+    "frames": 1259,
+    "wireFrames": 1266,
+    "firstCallbackMs": 41,
+    "durable": [
+      26,
+      66,
+      121,
+      191
+    ],
+    "draw": [
+      34,
+      73,
+      125,
+      217
+    ],
+    "callback": [
+      47,
+      82,
+      136,
+      234
+    ],
+    "under100": 3812,
+    "callbacksDuringDelay": 98,
+    "duringDelay": [
+      46,
+      73,
+      92,
+      92
+    ],
+    "duringDisconnectMs": [
+      44,
+      53
+    ],
+    "acknowledgementToFrame": [
+      1,
+      5,
+      7,
+      16
+    ],
+    "frameToCallback": [
+      17,
+      33,
+      36,
+      51
+    ],
+    "writer": true,
+    "timerGapsAtLeast10": 2,
+    "maxTimerGapMs": 14.91,
+    "beforeTransaction": [
+      0,
+      11,
+      19,
+      56
+    ],
+    "transaction": [
+      14,
+      23,
+      38,
+      174
+    ],
+    "acknowledgement": [
+      0,
+      1,
+      1,
+      2
+    ],
+    "afterAcknowledgement": [
+      18,
+      35,
+      43,
+      52
+    ],
+    "elapsedMs": 111055,
+    "batches": 1258,
+    "admissionWait": [
+      8,
+      41,
+      75,
+      163
+    ],
+    "append": [
+      15,
+      33,
+      45,
+      174
+    ],
+    "sqlWrites": 315,
+    "jointCommits": 0,
+    "mirrorTxn": [
+      17,
+      25,
+      36,
+      68
+    ],
+    "waitsAtLeast20": 971,
+    "mirrorOverlapMs": 4155,
+    "longWaitMs": 30735,
+    "peakLagUpperBound": 152,
+    "lateByStage": {
+      "durable": 45,
+      "resume": 0,
+      "delivery": 69
+    },
+    "reopensMs": [
+      22,
+      25,
+      25,
+      22,
+      22,
+      22
+    ],
+    "triggerCallbacksMs": [
+      37,
+      44,
+      53,
+      63,
+      37,
+      49
+    ],
+    "phases": [
+      {
+        "speed": 1,
+        "rows": 606,
+        "callback": [
+          41,
+          66,
+          76,
+          92
+        ],
+        "under100": 606
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          52,
+          113,
+          125,
+          234
+        ],
+        "under100": 594
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          45,
+          65,
+          86,
+          88
+        ],
+        "under100": 664
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          60,
+          136,
+          136,
+          136
+        ],
+        "under100": 624
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          47,
+          74,
+          85,
+          121
+        ],
+        "under100": 660
+      },
+      {
+        "speed": 1,
+        "rows": 664,
+        "callback": [
+          40,
+          72,
+          79,
+          97
+        ],
+        "under100": 664
+      }
+    ],
+    "delayedPages": 1,
+    "firstPageMs": 5505,
+    "firstAdvanceWithHistoryMs": 35,
+    "finalBars": 310,
+    "expectedBars": 310,
+    "profile": {
+      "disk": {
+        "groupTotals": {
+          "durationMs": 112357.53,
+          "writeKiB": {
+            "system": 951968.0,
+            "user": 120252.0,
+            "trialSql": 175076.0,
+            "sharedSql": 478368.0,
+            "spotHistory": 36508.0,
+            "perpHistory": 27332.0
+          }
+        },
+        "groupGapMs": [
+          21.11,
+          22.13,
+          23.49,
+          34.52
+        ],
+        "incompleteOrdinarySyncMs": [],
+        "missedCallbacks": 114,
+        "missesOverlappingSlowSyncBeforeAck": 68,
+        "devices": [
+          "md3",
+          "nvme0n1",
+          "nvme1n1"
+        ],
+        "samples": 22780,
+        "gapMs": [
+          5.24,
+          5.63,
+          6.1,
+          17.78
+        ],
+        "scanMs": [
+          0.13,
+          0.29,
+          0.55,
+          9.14
+        ],
+        "ordinaryPrior": {
+          "count": 1895,
+          "priorKiB": {
+            "system": [
+              64.0,
+              384.0,
+              3460.0,
+              32096.0
+            ],
+            "user": [
+              12.0,
+              32.0,
+              52.0,
+              29792.0
+            ],
+            "trialSql": [
+              8.0,
+              16.0,
+              20.0,
+              21832.0
+            ],
+            "sharedSql": [
+              28.0,
+              60.0,
+              76.0,
+              31908.0
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              0.0,
+              3468.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              5164.0
+            ]
+          },
+          "fixedMs": [
+            273.21,
+            281.27,
+            286.82,
+            293.5
+          ],
+          "fixedMiBps": {
+            "system": [
+              1.87,
+              16.69,
+              112.93,
+              266.87
+            ],
+            "user": [
+              0.24,
+              0.52,
+              6.83,
+              104.81
+            ],
+            "trialSql": [
+              0.17,
+              0.22,
+              49.1,
+              83.8
+            ],
+            "sharedSql": [
+              0.58,
+              0.95,
+              112.13,
+              266.63
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              12.1,
+              13.36
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              10.02,
+              18.67
+            ]
+          },
+          "sharedAbove100MiBps": 19,
+          "durationMs": [
+            26.14,
+            27.3,
+            28.62,
+            34.9
+          ],
+          "mdWriteMiBps": [
+            8.05,
+            19.4,
+            76.96,
+            309.85
+          ],
+          "mdReadMiBps": [
+            9.02,
+            47.34,
+            51.12,
+            53.24
+          ],
+          "peakInFlight": [
+            1,
+            3,
+            5,
+            158
+          ],
+          "busy": 14,
+          "priorFlushMs": [
+            [
+              9,
+              16,
+              26,
+              56
+            ],
+            [
+              9,
+              17,
+              26,
+              54
+            ]
+          ]
+        },
+        "slowPrior": {
+          "count": 2,
+          "priorKiB": {
+            "system": [
+              44.0,
+              19468.0,
+              19468.0,
+              19468.0
+            ],
+            "user": [
+              0.0,
+              32.0,
+              32.0,
+              32.0
+            ],
+            "trialSql": [
+              8.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            "sharedSql": [
+              36.0,
+              19460.0,
+              19460.0,
+              19460.0
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixedMs": [
+            271.77,
+            274.14,
+            274.14,
+            274.14
+          ],
+          "fixedMiBps": {
+            "system": [
+              177.28,
+              206.14,
+              206.14,
+              206.14
+            ],
+            "user": [
+              0.32,
+              0.36,
+              0.36,
+              0.36
+            ],
+            "trialSql": [
+              0.07,
+              0.09,
+              0.09,
+              0.09
+            ],
+            "sharedSql": [
+              176.81,
+              203.75,
+              203.75,
+              203.75
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "sharedAbove100MiBps": 2,
+          "durationMs": [
+            21.28,
+            29.63,
+            29.63,
+            29.63
+          ],
+          "mdWriteMiBps": [
+            0.0,
+            354.84,
+            354.84,
+            354.84
+          ],
+          "mdReadMiBps": [
+            0.0,
+            23.49,
+            23.49,
+            23.49
+          ],
+          "peakInFlight": [
+            1,
+            180,
+            180,
+            180
+          ],
+          "busy": 1,
+          "priorFlushMs": [
+            [
+              0,
+              8,
+              8,
+              8
+            ],
+            [
+              0,
+              15,
+              15,
+              15
+            ]
+          ]
+        },
+        "slowEvents": [
+          {
+            "offsetMs": 33118.59,
+            "syncMs": 152.18,
+            "prior": {
+              "durationMs": 29.63,
+              "mdWriteMiBps": 354.84,
+              "mdReadMiBps": 0.0,
+              "peakInFlight": 1,
+              "flushCount": [
+                3,
+                4
+              ],
+              "flushMs": [
+                8,
+                15
+              ],
+              "writeMs": [
+                19,
+                28
+              ],
+              "groups": {
+                "durationMs": 49.08,
+                "writeKiB": {
+                  "system": 44.0,
+                  "user": 32.0,
+                  "trialSql": 8.0,
+                  "sharedSql": 36.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 271.77,
+                "writeKiB": {
+                  "system": 49336.0,
+                  "user": 88.0,
+                  "trialSql": 24.0,
+                  "sharedSql": 49204.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 155.45,
+              "mdWriteMiBps": 258.26,
+              "mdReadMiBps": 0.0,
+              "peakInFlight": 92,
+              "flushCount": [
+                7,
+                7
+              ],
+              "flushMs": [
+                82,
+                38
+              ],
+              "writeMs": [
+                2727,
+                2275
+              ]
+            },
+            "groups": {
+              "durationMs": 227.29,
+              "writeKiB": {
+                "system": 49300.0,
+                "user": 44.0,
+                "trialSql": 16.0,
+                "sharedSql": 49176.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 69501.28,
+            "syncMs": 81.68,
+            "prior": {
+              "durationMs": 21.28,
+              "mdWriteMiBps": 0.0,
+              "mdReadMiBps": 23.49,
+              "peakInFlight": 180,
+              "flushCount": [
+                0,
+                0
+              ],
+              "flushMs": [
+                0,
+                0
+              ],
+              "writeMs": [
+                465,
+                1796
+              ],
+              "groups": {
+                "durationMs": 42.45,
+                "writeKiB": {
+                  "system": 19468.0,
+                  "user": 0.0,
+                  "trialSql": 8.0,
+                  "sharedSql": 19460.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 274.14,
+                "writeKiB": {
+                  "system": 57868.0,
+                  "user": 100.0,
+                  "trialSql": 20.0,
+                  "sharedSql": 57196.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 89.86,
+              "mdWriteMiBps": 436.81,
+              "mdReadMiBps": 26.34,
+              "peakInFlight": 144,
+              "flushCount": [
+                4,
+                4
+              ],
+              "flushMs": [
+                23,
+                10
+              ],
+              "writeMs": [
+                5375,
+                2329
+              ]
+            },
+            "groups": {
+              "durationMs": 148.3,
+              "writeKiB": {
+                "system": 57292.0,
+                "user": 12.0,
+                "trialSql": 12.0,
+                "sharedSql": 57140.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "merge": {
+        "mode": "buffered",
+        "hints": 0,
+        "hintMs": [],
+        "user": {
+          "totalKiB": 120048.0,
+          "quarterKiB": [
+            48.0,
+            120.0,
+            13428.0,
+            29824.0
+          ],
+          "rollingPeakKiB": 29832.0,
+          "quartersAbove4MiB": 5
+        },
+        "threshold": 0,
+        "parts": {
+          "n": 35,
+          "r": 9175040,
+          "bytes": 73443972,
+          "level": 1
+        },
+        "insertPairMs": [
+          8,
+          20,
+          22,
+          22
+        ],
+        "mergeMs": [
+          4,
+          6,
+          8,
+          8
+        ],
+        "quarterMs": [
+          252.19,
+          259.59,
+          268.03,
+          269.59
+        ],
+        "trialSql": {
+          "totalKiB": 174920.0,
+          "quarterKiB": [
+            44.0,
+            60.0,
+            21656.0,
+            21876.0
+          ],
+          "rollingPeakKiB": 21880.0,
+          "quartersAbove4MiB": 9
+        },
+        "sharedSql": {
+          "totalKiB": 477696.0,
+          "quarterKiB": [
+            148.0,
+            248.0,
+            43080.0,
+            75192.0
+          ],
+          "rollingPeakKiB": 75200.0,
+          "quartersAbove4MiB": 14
+        }
+      },
+      "pages": 1000,
+      "transactions": 1891,
+      "transactionMs": 31034.61,
+      "syncMs": 30482.43,
+      "syncSharePct": 98.22,
+      "walSync": [
+        16.11,
+        23.67,
+        31.25,
+        152.18
+      ],
+      "checkpointTransactions": [
+        56.87,
+        53.08,
+        46.27
+      ],
+      "otherTransactions": [
+        16.34,
+        23.95,
+        34.27,
+        173.95
+      ],
+      "slowTransactions": [
+        [
+          "append",
+          173.95,
+          false
+        ],
+        [
+          "append",
+          102.24,
+          false
+        ]
+      ],
+      "loopGaps50": 0,
+      "maximumGapMs": 14.91,
+      "gapMs": 0,
+      "outsideTransactionsMs": 0
+    },
+    "diskSha256": "9381629da77e710e797466c5f5a6aeb97a4251539839ff255baa3d686ae0bacf",
+    "traceSha256": "f56338fb5b1257bb4f1805a4960992de34f375c1a60ff8986069d4ccb6a430b5",
+    "sha256": "03b5f5a3cae76bae96c42cca823e263d3381b24a85ca20f9b370fdb51387442d"
+  },
+  "paced": {
+    "seedRows": 58,
+    "liveRows": 3926,
+    "frames": 1267,
+    "wireFrames": 1274,
+    "firstCallbackMs": 53,
+    "durable": [
+      28,
+      67,
+      88,
+      198
+    ],
+    "draw": [
+      38,
+      76,
+      102,
+      200
+    ],
+    "callback": [
+      49,
+      90,
+      117,
+      213
+    ],
+    "under100": 3837,
+    "callbacksDuringDelay": 98,
+    "duringDelay": [
+      49,
+      85,
+      101,
+      101
+    ],
+    "duringDisconnectMs": [
+      50
+    ],
+    "acknowledgementToFrame": [
+      1,
+      5,
+      10,
+      21
+    ],
+    "frameToCallback": [
+      17,
+      35,
+      36,
+      42
+    ],
+    "writer": true,
+    "timerGapsAtLeast10": 2,
+    "maxTimerGapMs": 15.2,
+    "beforeTransaction": [
+      0,
+      12,
+      21,
+      35
+    ],
+    "transaction": [
+      15,
+      25,
+      55,
+      191
+    ],
+    "acknowledgement": [
+      0,
+      1,
+      1,
+      2
+    ],
+    "afterAcknowledgement": [
+      19,
+      37,
+      41,
+      43
+    ],
+    "elapsedMs": 111055,
+    "batches": 1266,
+    "admissionWait": [
+      8,
+      33,
+      60,
+      100
+    ],
+    "append": [
+      17,
+      43,
+      61,
+      191
+    ],
+    "sqlWrites": 302,
+    "jointCommits": 0,
+    "mirrorTxn": [
+      17,
+      25,
+      34,
+      118
+    ],
+    "waitsAtLeast20": 851,
+    "mirrorOverlapMs": 3682,
+    "longWaitMs": 25676,
+    "peakLagUpperBound": 142,
+    "lateByStage": {
+      "durable": 11,
+      "resume": 0,
+      "delivery": 78
+    },
+    "reopensMs": [
+      22,
+      22,
+      26,
+      21,
+      22,
+      22
+    ],
+    "triggerCallbacksMs": [
+      37,
+      61,
+      50,
+      30,
+      40,
+      48
+    ],
+    "phases": [
+      {
+        "speed": 1,
+        "rows": 606,
+        "callback": [
+          40,
+          63,
+          90,
+          213
+        ],
+        "under100": 601
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          57,
+          77,
+          78,
+          102
+        ],
+        "under100": 663
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          47,
+          70,
+          80,
+          123
+        ],
+        "under100": 662
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          58,
+          88,
+          93,
+          102
+        ],
+        "under100": 663
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          53,
+          103,
+          117,
+          184
+        ],
+        "under100": 628
+      },
+      {
+        "speed": 1,
+        "rows": 664,
+        "callback": [
+          39,
+          117,
+          121,
+          126
+        ],
+        "under100": 620
+      }
+    ],
+    "delayedPages": 1,
+    "firstPageMs": 5510,
+    "firstAdvanceWithHistoryMs": 31,
+    "finalBars": 310,
+    "expectedBars": 310,
+    "profile": {
+      "disk": {
+        "groupTotals": {
+          "durationMs": 112400.76,
+          "writeKiB": {
+            "system": 1067720.0,
+            "user": 122016.0,
+            "trialSql": 173900.0,
+            "sharedSql": 617696.0,
+            "spotHistory": 29356.0,
+            "perpHistory": 26216.0
+          }
+        },
+        "groupGapMs": [
+          21.17,
+          23.03,
+          24.42,
+          60.28
+        ],
+        "incompleteOrdinarySyncMs": [
+          54.4,
+          15.665
+        ],
+        "missedCallbacks": 89,
+        "missesOverlappingSlowSyncBeforeAck": 11,
+        "devices": [
+          "md3",
+          "nvme0n1",
+          "nvme1n1"
+        ],
+        "samples": 22634,
+        "gapMs": [
+          5.26,
+          5.8,
+          6.64,
+          43.98
+        ],
+        "scanMs": [
+          0.14,
+          0.46,
+          0.72,
+          17.79
+        ],
+        "ordinaryPrior": {
+          "count": 1871,
+          "priorKiB": {
+            "system": [
+              64.0,
+              936.0,
+              2412.0,
+              45560.0
+            ],
+            "user": [
+              12.0,
+              32.0,
+              56.0,
+              19512.0
+            ],
+            "trialSql": [
+              8.0,
+              16.0,
+              2064.0,
+              15744.0
+            ],
+            "sharedSql": [
+              24.0,
+              56.0,
+              80.0,
+              45560.0
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              0.0,
+              3596.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              3088.0
+            ]
+          },
+          "fixedMs": [
+            273.12,
+            284.78,
+            290.16,
+            301.68
+          ],
+          "fixedMiBps": {
+            "system": [
+              1.93,
+              14.62,
+              131.99,
+              365.74
+            ],
+            "user": [
+              0.25,
+              0.52,
+              2.35,
+              109.94
+            ],
+            "trialSql": [
+              0.17,
+              7.62,
+              24.27,
+              130.36
+            ],
+            "sharedSql": [
+              0.55,
+              0.93,
+              114.72,
+              365.2
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              12.58,
+              13.76
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              10.62,
+              11.88
+            ]
+          },
+          "sharedAbove100MiBps": 22,
+          "durationMs": [
+            26.1,
+            27.92,
+            29.49,
+            35.59
+          ],
+          "mdWriteMiBps": [
+            8.0,
+            21.33,
+            87.4,
+            497.54
+          ],
+          "mdReadMiBps": [
+            0.0,
+            43.61,
+            48.25,
+            53.04
+          ],
+          "peakInFlight": [
+            1,
+            2,
+            5,
+            190
+          ],
+          "busy": 11,
+          "priorFlushMs": [
+            [
+              8,
+              16,
+              24,
+              47
+            ],
+            [
+              9,
+              19,
+              29,
+              40
+            ]
+          ]
+        },
+        "slowPrior": {
+          "count": 6,
+          "priorKiB": {
+            "system": [
+              6044.0,
+              20568.0,
+              20568.0,
+              20568.0
+            ],
+            "user": [
+              0.0,
+              20.0,
+              20.0,
+              20.0
+            ],
+            "trialSql": [
+              4.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            "sharedSql": [
+              6356.0,
+              20560.0,
+              20560.0,
+              20560.0
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixedMs": [
+            271.13,
+            280.28,
+            280.28,
+            280.28
+          ],
+          "fixedMiBps": {
+            "system": [
+              239.26,
+              368.05,
+              368.05,
+              368.05
+            ],
+            "user": [
+              0.11,
+              50.22,
+              50.22,
+              50.22
+            ],
+            "trialSql": [
+              0.04,
+              0.12,
+              0.12,
+              0.12
+            ],
+            "sharedSql": [
+              238.8,
+              367.98,
+              367.98,
+              367.98
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "sharedAbove100MiBps": 6,
+          "durationMs": [
+            26.05,
+            27.06,
+            27.06,
+            27.06
+          ],
+          "mdWriteMiBps": [
+            476.82,
+            1583.18,
+            1583.18,
+            1583.18
+          ],
+          "mdReadMiBps": [
+            0.0,
+            28.64,
+            28.64,
+            28.64
+          ],
+          "peakInFlight": [
+            1,
+            142,
+            142,
+            142
+          ],
+          "busy": 2,
+          "priorFlushMs": [
+            [
+              8,
+              18,
+              18,
+              18
+            ],
+            [
+              9,
+              19,
+              19,
+              19
+            ]
+          ]
+        },
+        "slowEvents": [
+          {
+            "offsetMs": 12668.43,
+            "syncMs": 118.31,
+            "prior": {
+              "durationMs": 27.06,
+              "mdWriteMiBps": 22.52,
+              "mdReadMiBps": 22.38,
+              "peakInFlight": 1,
+              "flushCount": [
+                3,
+                3
+              ],
+              "flushMs": [
+                9,
+                9
+              ],
+              "writeMs": [
+                25,
+                25
+              ],
+              "groups": {
+                "durationMs": 64.21,
+                "writeKiB": {
+                  "system": 132.0,
+                  "user": 20.0,
+                  "trialSql": 8.0,
+                  "sharedSql": 20.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 273.56,
+                "writeKiB": {
+                  "system": 72036.0,
+                  "user": 40.0,
+                  "trialSql": 12.0,
+                  "sharedSql": 71764.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 121.13,
+              "mdWriteMiBps": 599.37,
+              "mdReadMiBps": 18.51,
+              "peakInFlight": 128,
+              "flushCount": [
+                7,
+                8
+              ],
+              "flushMs": [
+                41,
+                77
+              ],
+              "writeMs": [
+                3618,
+                2595
+              ]
+            },
+            "groups": {
+              "durationMs": 190.8,
+              "writeKiB": {
+                "system": 72032.0,
+                "user": 40.0,
+                "trialSql": 8.0,
+                "sharedSql": 71764.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 28301.34,
+            "syncMs": 190.69,
+            "prior": {
+              "durationMs": 26.54,
+              "mdWriteMiBps": 1352.02,
+              "mdReadMiBps": 22.37,
+              "peakInFlight": 1,
+              "flushCount": [
+                3,
+                3
+              ],
+              "flushMs": [
+                10,
+                11
+              ],
+              "writeMs": [
+                22,
+                23
+              ],
+              "groups": {
+                "durationMs": 42.28,
+                "writeKiB": {
+                  "system": 10104.0,
+                  "user": 8.0,
+                  "trialSql": 4.0,
+                  "sharedSql": 11488.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 251.12,
+                "writeKiB": {
+                  "system": 94644.0,
+                  "user": 20.0,
+                  "trialSql": 8.0,
+                  "sharedSql": 94624.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 198.24,
+              "mdWriteMiBps": 306.52,
+              "mdReadMiBps": 24.45,
+              "peakInFlight": 186,
+              "flushCount": [
+                6,
+                6
+              ],
+              "flushMs": [
+                237,
+                138
+              ],
+              "writeMs": [
+                12841,
+                8497
+              ]
+            },
+            "groups": {
+              "durationMs": 251.12,
+              "writeKiB": {
+                "system": 94644.0,
+                "user": 20.0,
+                "trialSql": 8.0,
+                "sharedSql": 94624.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 43724.79,
+            "syncMs": 88.95,
+            "prior": {
+              "durationMs": 21.87,
+              "mdWriteMiBps": 1583.18,
+              "mdReadMiBps": 0.0,
+              "peakInFlight": 142,
+              "flushCount": [
+                0,
+                1
+              ],
+              "flushMs": [
+                0,
+                4
+              ],
+              "writeMs": [
+                5133,
+                0
+              ],
+              "groups": {
+                "durationMs": 43.78,
+                "writeKiB": {
+                  "system": 19756.0,
+                  "user": 0.0,
+                  "trialSql": 0.0,
+                  "sharedSql": 20496.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 271.13,
+                "writeKiB": {
+                  "system": 37260.0,
+                  "user": 13944.0,
+                  "trialSql": 32.0,
+                  "sharedSql": 37088.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 97.99,
+              "mdWriteMiBps": 21.97,
+              "mdReadMiBps": 0.0,
+              "peakInFlight": 74,
+              "flushCount": [
+                5,
+                4
+              ],
+              "flushMs": [
+                44,
+                18
+              ],
+              "writeMs": [
+                1796,
+                956
+              ]
+            },
+            "groups": {
+              "durationMs": 152.85,
+              "writeKiB": {
+                "system": 37176.0,
+                "user": 12.0,
+                "trialSql": 8.0,
+                "sharedSql": 37064.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 64401.85,
+            "syncMs": 152.78,
+            "prior": {
+              "durationMs": 26.71,
+              "mdWriteMiBps": 1336.04,
+              "mdReadMiBps": 0.0,
+              "peakInFlight": 1,
+              "flushCount": [
+                3,
+                3
+              ],
+              "flushMs": [
+                5,
+                8
+              ],
+              "writeMs": [
+                16,
+                30
+              ],
+              "groups": {
+                "durationMs": 43.27,
+                "writeKiB": {
+                  "system": 6044.0,
+                  "user": 0.0,
+                  "trialSql": 8.0,
+                  "sharedSql": 6356.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 261.51,
+                "writeKiB": {
+                  "system": 37748.0,
+                  "user": 24.0,
+                  "trialSql": 20.0,
+                  "sharedSql": 37696.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 157.52,
+              "mdWriteMiBps": 16.52,
+              "mdReadMiBps": 0.0,
+              "peakInFlight": 384,
+              "flushCount": [
+                2,
+                2
+              ],
+              "flushMs": [
+                11,
+                21
+              ],
+              "writeMs": [
+                11631,
+                38906
+              ]
+            },
+            "groups": {
+              "durationMs": 217.08,
+              "writeKiB": {
+                "system": 37708.0,
+                "user": 12.0,
+                "trialSql": 12.0,
+                "sharedSql": 37664.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 69773.47,
+            "syncMs": 140.55,
+            "prior": {
+              "durationMs": 22.94,
+              "mdWriteMiBps": 476.82,
+              "mdReadMiBps": 0.0,
+              "peakInFlight": 2,
+              "flushCount": [
+                3,
+                2
+              ],
+              "flushMs": [
+                8,
+                19
+              ],
+              "writeMs": [
+                33,
+                31
+              ],
+              "groups": {
+                "durationMs": 46.43,
+                "writeKiB": {
+                  "system": 80.0,
+                  "user": 0.0,
+                  "trialSql": 4.0,
+                  "sharedSql": 36.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 280.28,
+                "writeKiB": {
+                  "system": 68668.0,
+                  "user": 32.0,
+                  "trialSql": 12.0,
+                  "sharedSql": 68536.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 145.76,
+              "mdWriteMiBps": 409.4,
+              "mdReadMiBps": 0.03,
+              "peakInFlight": 117,
+              "flushCount": [
+                7,
+                8
+              ],
+              "flushMs": [
+                76,
+                70
+              ],
+              "writeMs": [
+                4231,
+                3917
+              ]
+            },
+            "groups": {
+              "durationMs": 220.0,
+              "writeKiB": {
+                "system": 68636.0,
+                "user": 32.0,
+                "trialSql": 12.0,
+                "sharedSql": 68520.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 106145.74,
+            "syncMs": 104.97,
+            "prior": {
+              "durationMs": 26.05,
+              "mdWriteMiBps": 364.37,
+              "mdReadMiBps": 28.64,
+              "peakInFlight": 10,
+              "flushCount": [
+                3,
+                3
+              ],
+              "flushMs": [
+                18,
+                18
+              ],
+              "writeMs": [
+                174,
+                164
+              ],
+              "groups": {
+                "durationMs": 62.59,
+                "writeKiB": {
+                  "system": 20568.0,
+                  "user": 0.0,
+                  "trialSql": 8.0,
+                  "sharedSql": 20560.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 271.38,
+                "writeKiB": {
+                  "system": 76500.0,
+                  "user": 40.0,
+                  "trialSql": 8.0,
+                  "sharedSql": 76340.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 109.29,
+              "mdWriteMiBps": 542.25,
+              "mdReadMiBps": 35.24,
+              "peakInFlight": 186,
+              "flushCount": [
+                4,
+                4
+              ],
+              "flushMs": [
+                71,
+                41
+              ],
+              "writeMs": [
+                4271,
+                2477
+              ]
+            },
+            "groups": {
+              "durationMs": 187.42,
+              "writeKiB": {
+                "system": 76452.0,
+                "user": 12.0,
+                "trialSql": 8.0,
+                "sharedSql": 76296.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "merge": {
+        "mode": "paced",
+        "hints": 0,
+        "hintMs": [],
+        "user": {
+          "totalKiB": 121800.0,
+          "quarterKiB": [
+            48.0,
+            120.0,
+            13216.0,
+            30440.0
+          ],
+          "rollingPeakKiB": 30440.0,
+          "quartersAbove4MiB": 5
+        },
+        "threshold": 1048576,
+        "parts": {
+          "n": 35,
+          "r": 9175040,
+          "bytes": 73443972,
+          "level": 1
+        },
+        "insertPairMs": [
+          10,
+          28,
+          30,
+          30
+        ],
+        "mergeMs": [
+          227,
+          310,
+          358,
+          358
+        ],
+        "quarterMs": [
+          251.71,
+          261.2,
+          268.98,
+          270.6
+        ],
+        "trialSql": {
+          "totalKiB": 173760.0,
+          "quarterKiB": [
+            44.0,
+            2136.0,
+            2156.0,
+            34452.0
+          ],
+          "rollingPeakKiB": 34468.0,
+          "quartersAbove4MiB": 4
+        },
+        "sharedSql": {
+          "totalKiB": 617012.0,
+          "quarterKiB": [
+            144.0,
+            248.0,
+            68516.0,
+            94628.0
+          ],
+          "rollingPeakKiB": 94640.0,
+          "quartersAbove4MiB": 11
+        }
+      },
+      "pages": 1000,
+      "transactions": 1873,
+      "transactionMs": 32803.38,
+      "syncMs": 32183.76,
+      "syncSharePct": 98.11,
+      "walSync": [
+        16.35,
+        24.87,
+        36.19,
+        190.69
+      ],
+      "checkpointTransactions": [
+        52.69,
+        56.31,
+        60.7
+      ],
+      "otherTransactions": [
+        16.61,
+        25.27,
+        37.01,
+        190.94
+      ],
+      "slowTransactions": [
+        [
+          "reserve",
+          118.5,
+          false
+        ],
+        [
+          "append",
+          190.94,
+          false
+        ],
+        [
+          "append",
+          89.56,
+          false
+        ],
+        [
+          "append",
+          153.26,
+          false
+        ],
+        [
+          "append",
+          141.02,
+          false
+        ],
+        [
+          "append",
+          105.26,
+          false
+        ]
+      ],
+      "loopGaps50": 0,
+      "maximumGapMs": 15.2,
+      "gapMs": 0,
+      "outsideTransactionsMs": 0
+    },
+    "diskSha256": "316e6e5c2eb2a22e018029e17cb25ff6b5d9a4276287a85bc24e147a376888ee",
+    "traceSha256": "c08ecaeb728790c3ac326b6b34de13db02983f6f07b58fc77c7f05de0cda534f",
+    "sha256": "a64fd137fb6bcbaf4a9ecc96cc8c50dac195074a226c6e153cb0ce15534d0421"
+  },
+  "background": {
+    "seedRows": 58,
+    "liveRows": 3926,
+    "frames": 1295,
+    "wireFrames": 1302,
+    "firstCallbackMs": 53,
+    "durable": [
+      23,
+      53,
+      114,
+      175
+    ],
+    "draw": [
+      30,
+      59,
+      119,
+      179
+    ],
+    "callback": [
+      43,
+      74,
+      129,
+      193
+    ],
+    "under100": 3836,
+    "callbacksDuringDelay": 98,
+    "duringDelay": [
+      42,
+      69,
+      76,
+      76
+    ],
+    "duringDisconnectMs": [
+      28
+    ],
+    "acknowledgementToFrame": [
+      1,
+      2,
+      3,
+      14
+    ],
+    "frameToCallback": [
+      17,
+      32,
+      35,
+      70
+    ],
+    "writer": true,
+    "timerGapsAtLeast10": 0,
+    "maxTimerGapMs": 0,
+    "beforeTransaction": [
+      0,
+      11,
+      17,
+      90
+    ],
+    "transaction": [
+      13,
+      20,
+      50,
+      145
+    ],
+    "acknowledgement": [
+      0,
+      1,
+      1,
+      2
+    ],
+    "afterAcknowledgement": [
+      18,
+      34,
+      38,
+      70
+    ],
+    "elapsedMs": 111055,
+    "batches": 1294,
+    "admissionWait": [
+      8,
+      29,
+      67,
+      148
+    ],
+    "append": [
+      14,
+      31,
+      51,
+      145
+    ],
+    "sqlWrites": 336,
+    "jointCommits": 0,
+    "mirrorTxn": [
+      17,
+      21,
+      28,
+      101
+    ],
+    "waitsAtLeast20": 712,
+    "mirrorOverlapMs": 865,
+    "longWaitMs": 23135,
+    "peakLagUpperBound": 144,
+    "lateByStage": {
+      "durable": 82,
+      "resume": 0,
+      "delivery": 8
+    },
+    "reopensMs": [
+      22,
+      22,
+      21,
+      22,
+      22,
+      22
+    ],
+    "triggerCallbacksMs": [
+      46,
+      52,
+      41,
+      39,
+      28,
+      41
+    ],
+    "phases": [
+      {
+        "speed": 1,
+        "rows": 606,
+        "callback": [
+          41,
+          64,
+          71,
+          131
+        ],
+        "under100": 603
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          49,
+          112,
+          119,
+          119
+        ],
+        "under100": 630
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          38,
+          62,
+          68,
+          128
+        ],
+        "under100": 663
+      },
+      {
+        "speed": 4,
+        "rows": 664,
+        "callback": [
+          57,
+          165,
+          173,
+          193
+        ],
+        "under100": 628
+      },
+      {
+        "speed": 2,
+        "rows": 664,
+        "callback": [
+          37,
+          66,
+          72,
+          79
+        ],
+        "under100": 664
+      },
+      {
+        "speed": 1,
+        "rows": 664,
+        "callback": [
+          41,
+          70,
+          129,
+          159
+        ],
+        "under100": 648
+      }
+    ],
+    "delayedPages": 1,
+    "firstPageMs": 5508,
+    "firstAdvanceWithHistoryMs": 42,
+    "finalBars": 310,
+    "expectedBars": 310,
+    "profile": {
+      "disk": {
+        "groupTotals": {
+          "durationMs": 112233.41,
+          "writeKiB": {
+            "system": 889172.0,
+            "user": 139988.0,
+            "trialSql": 176404.0,
+            "sharedSql": 576988.0,
+            "spotHistory": 29388.0,
+            "perpHistory": 23648.0
+          }
+        },
+        "groupGapMs": [
+          21.05,
+          21.95,
+          23.56,
+          59.54
+        ],
+        "incompleteOrdinarySyncMs": [
+          17.946,
+          19.143,
+          17.096,
+          15.814,
+          16.28,
+          16.185,
+          17.054,
+          17.843,
+          20.775,
+          23.151,
+          16.28,
+          17.148,
+          7.795,
+          18.03
+        ],
+        "missedCallbacks": 90,
+        "missesOverlappingSlowSyncBeforeAck": 42,
+        "devices": [
+          "md3",
+          "nvme0n1",
+          "nvme1n1"
+        ],
+        "samples": 22755,
+        "gapMs": [
+          5.23,
+          5.59,
+          6.26,
+          43.63
+        ],
+        "scanMs": [
+          0.12,
+          0.24,
+          0.33,
+          9.19
+        ],
+        "ordinaryPrior": {
+          "count": 1957,
+          "priorKiB": {
+            "system": [
+              48.0,
+              228.0,
+              4156.0,
+              50848.0
+            ],
+            "user": [
+              12.0,
+              36.0,
+              56.0,
+              13384.0
+            ],
+            "trialSql": [
+              8.0,
+              16.0,
+              4112.0,
+              4124.0
+            ],
+            "sharedSql": [
+              28.0,
+              60.0,
+              80.0,
+              50688.0
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              8.0,
+              2756.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              2436.0
+            ]
+          },
+          "fixedMs": [
+            273.5,
+            279.21,
+            288.19,
+            311.07
+          ],
+          "fixedMiBps": {
+            "system": [
+              1.5,
+              16.39,
+              93.22,
+              365.41
+            ],
+            "user": [
+              0.25,
+              0.56,
+              2.75,
+              166.15
+            ],
+            "trialSql": [
+              0.18,
+              14.8,
+              15.89,
+              18.18
+            ],
+            "sharedSql": [
+              0.58,
+              1.0,
+              92.63,
+              347.19
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              9.69,
+              10.24
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              8.5,
+              9.37
+            ]
+          },
+          "sharedAbove100MiBps": 16,
+          "durationMs": [
+            26.1,
+            27.04,
+            28.0,
+            35.54
+          ],
+          "mdWriteMiBps": [
+            7.74,
+            18.73,
+            98.3,
+            743.4
+          ],
+          "mdReadMiBps": [
+            18.75,
+            47.75,
+            51.44,
+            54.39
+          ],
+          "peakInFlight": [
+            1,
+            2,
+            4,
+            112
+          ],
+          "busy": 8,
+          "priorFlushMs": [
+            [
+              9,
+              16,
+              25,
+              55
+            ],
+            [
+              9,
+              16,
+              24,
+              62
+            ]
+          ]
+        },
+        "slowPrior": {
+          "count": 6,
+          "priorKiB": {
+            "system": [
+              328.0,
+              40796.0,
+              40796.0,
+              40796.0
+            ],
+            "user": [
+              0.0,
+              12940.0,
+              12940.0,
+              12940.0
+            ],
+            "trialSql": [
+              0.0,
+              356.0,
+              356.0,
+              356.0
+            ],
+            "sharedSql": [
+              24.0,
+              40612.0,
+              40612.0,
+              40612.0
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixedMs": [
+            273.84,
+            278.42,
+            278.42,
+            278.42
+          ],
+          "fixedMiBps": {
+            "system": [
+              176.05,
+              322.69,
+              322.69,
+              322.69
+            ],
+            "user": [
+              0.16,
+              70.25,
+              70.25,
+              70.25
+            ],
+            "trialSql": [
+              0.09,
+              2.33,
+              2.33,
+              2.33
+            ],
+            "sharedSql": [
+              174.03,
+              320.0,
+              320.0,
+              320.0
+            ],
+            "spotHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "perpHistory": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "sharedAbove100MiBps": 5,
+          "durationMs": [
+            26.15,
+            26.58,
+            26.58,
+            26.58
+          ],
+          "mdWriteMiBps": [
+            102.53,
+            2185.07,
+            2185.07,
+            2185.07
+          ],
+          "mdReadMiBps": [
+            0.59,
+            43.42,
+            43.42,
+            43.42
+          ],
+          "peakInFlight": [
+            24,
+            80,
+            80,
+            80
+          ],
+          "busy": 4,
+          "priorFlushMs": [
+            [
+              16,
+              57,
+              57,
+              57
+            ],
+            [
+              11,
+              22,
+              22,
+              22
+            ]
+          ]
+        },
+        "slowEvents": [
+          {
+            "offsetMs": 17983.41,
+            "syncMs": 95.32,
+            "prior": {
+              "durationMs": 25.84,
+              "mdWriteMiBps": 7.71,
+              "mdReadMiBps": 2.72,
+              "peakInFlight": 1,
+              "flushCount": [
+                3,
+                3
+              ],
+              "flushMs": [
+                9,
+                9
+              ],
+              "writeMs": [
+                30,
+                29
+              ],
+              "groups": {
+                "durationMs": 41.29,
+                "writeKiB": {
+                  "system": 24.0,
+                  "user": 0.0,
+                  "trialSql": 8.0,
+                  "sharedSql": 12.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 272.45,
+                "writeKiB": {
+                  "system": 70064.0,
+                  "user": 44.0,
+                  "trialSql": 24.0,
+                  "sharedSql": 69840.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 100.13,
+              "mdWriteMiBps": 705.44,
+              "mdReadMiBps": 0.7,
+              "peakInFlight": 97,
+              "flushCount": [
+                6,
+                6
+              ],
+              "flushMs": [
+                64,
+                58
+              ],
+              "writeMs": [
+                2281,
+                2138
+              ]
+            },
+            "groups": {
+              "durationMs": 167.38,
+              "writeKiB": {
+                "system": 69696.0,
+                "user": 16.0,
+                "trialSql": 16.0,
+                "sharedSql": 69480.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 18090.64,
+            "syncMs": 81.97,
+            "prior": {
+              "durationMs": 26.33,
+              "mdWriteMiBps": 102.53,
+              "mdReadMiBps": 0.59,
+              "peakInFlight": 26,
+              "flushCount": [
+                2,
+                1
+              ],
+              "flushMs": [
+                57,
+                11
+              ],
+              "writeMs": [
+                217,
+                214
+              ],
+              "groups": {
+                "durationMs": 42.28,
+                "writeKiB": {
+                  "system": 13512.0,
+                  "user": 0.0,
+                  "trialSql": 0.0,
+                  "sharedSql": 13408.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 273.84,
+                "writeKiB": {
+                  "system": 14264.0,
+                  "user": 48.0,
+                  "trialSql": 20.0,
+                  "sharedSql": 14036.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 88.84,
+              "mdWriteMiBps": 19.04,
+              "mdReadMiBps": 2.86,
+              "peakInFlight": 102,
+              "flushCount": [
+                5,
+                5
+              ],
+              "flushMs": [
+                63,
+                60
+              ],
+              "writeMs": [
+                2455,
+                2093
+              ]
+            },
+            "groups": {
+              "durationMs": 146.88,
+              "writeKiB": {
+                "system": 14048.0,
+                "user": 20.0,
+                "trialSql": 8.0,
+                "sharedSql": 13936.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 38549.77,
+            "syncMs": 100.14,
+            "prior": {
+              "durationMs": 26.0,
+              "mdWriteMiBps": 7.66,
+              "mdReadMiBps": 43.42,
+              "peakInFlight": 30,
+              "flushCount": [
+                1,
+                1
+              ],
+              "flushMs": [
+                27,
+                22
+              ],
+              "writeMs": [
+                590,
+                527
+              ],
+              "groups": {
+                "durationMs": 42.22,
+                "writeKiB": {
+                  "system": 0.0,
+                  "user": 0.0,
+                  "trialSql": 0.0,
+                  "sharedSql": 0.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 270.58,
+                "writeKiB": {
+                  "system": 48780.0,
+                  "user": 44.0,
+                  "trialSql": 476.0,
+                  "sharedSql": 48220.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 103.21,
+              "mdWriteMiBps": 497.08,
+              "mdReadMiBps": 41.18,
+              "peakInFlight": 130,
+              "flushCount": [
+                6,
+                6
+              ],
+              "flushMs": [
+                68,
+                84
+              ],
+              "writeMs": [
+                2685,
+                4123
+              ]
+            },
+            "groups": {
+              "durationMs": 167.02,
+              "writeKiB": {
+                "system": 48148.0,
+                "user": 20.0,
+                "trialSql": 0.0,
+                "sharedSql": 48148.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 59214.41,
+            "syncMs": 101.91,
+            "prior": {
+              "durationMs": 26.58,
+              "mdWriteMiBps": 1098.05,
+              "mdReadMiBps": 2.64,
+              "peakInFlight": 24,
+              "flushCount": [
+                4,
+                3
+              ],
+              "flushMs": [
+                16,
+                10
+              ],
+              "writeMs": [
+                34,
+                26
+              ],
+              "groups": {
+                "durationMs": 64.78,
+                "writeKiB": {
+                  "system": 328.0,
+                  "user": 12.0,
+                  "trialSql": 356.0,
+                  "sharedSql": 24.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 278.42,
+                "writeKiB": {
+                  "system": 92000.0,
+                  "user": 72.0,
+                  "trialSql": 664.0,
+                  "sharedSql": 91232.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 105.52,
+              "mdWriteMiBps": 603.79,
+              "mdReadMiBps": 1.81,
+              "peakInFlight": 177,
+              "flushCount": [
+                6,
+                7
+              ],
+              "flushMs": [
+                72,
+                77
+              ],
+              "writeMs": [
+                6439,
+                5233
+              ]
+            },
+            "groups": {
+              "durationMs": 191.41,
+              "writeKiB": {
+                "system": 91860.0,
+                "user": 24.0,
+                "trialSql": 652.0,
+                "sharedSql": 91196.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 80039.98,
+            "syncMs": 99.63,
+            "prior": {
+              "durationMs": 26.26,
+              "mdWriteMiBps": 1484.15,
+              "mdReadMiBps": 0.0,
+              "peakInFlight": 6,
+              "flushCount": [
+                3,
+                3
+              ],
+              "flushMs": [
+                23,
+                15
+              ],
+              "writeMs": [
+                56,
+                18
+              ],
+              "groups": {
+                "durationMs": 63.88,
+                "writeKiB": {
+                  "system": 40796.0,
+                  "user": 0.0,
+                  "trialSql": 0.0,
+                  "sharedSql": 40612.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 276.41,
+                "writeKiB": {
+                  "system": 40912.0,
+                  "user": 12.0,
+                  "trialSql": 28.0,
+                  "sharedSql": 40700.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 105.31,
+              "mdWriteMiBps": 24.85,
+              "mdReadMiBps": 3.67,
+              "peakInFlight": 115,
+              "flushCount": [
+                3,
+                3
+              ],
+              "flushMs": [
+                21,
+                8
+              ],
+              "writeMs": [
+                3737,
+                2336
+              ]
+            },
+            "groups": {
+              "durationMs": 169.2,
+              "writeKiB": {
+                "system": 40808.0,
+                "user": 12.0,
+                "trialSql": 4.0,
+                "sharedSql": 40620.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          },
+          {
+            "offsetMs": 85081.61,
+            "syncMs": 145.08,
+            "prior": {
+              "durationMs": 26.15,
+              "mdWriteMiBps": 2185.07,
+              "mdReadMiBps": 0.15,
+              "peakInFlight": 80,
+              "flushCount": [
+                4,
+                4
+              ],
+              "flushMs": [
+                11,
+                11
+              ],
+              "writeMs": [
+                61,
+                63
+              ],
+              "groups": {
+                "durationMs": 42.07,
+                "writeKiB": {
+                  "system": 8132.0,
+                  "user": 12940.0,
+                  "trialSql": 0.0,
+                  "sharedSql": 8176.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              },
+              "fixed": {
+                "durationMs": 274.84,
+                "writeKiB": {
+                  "system": 50548.0,
+                  "user": 19772.0,
+                  "trialSql": 20.0,
+                  "sharedSql": 50528.0,
+                  "spotHistory": 0.0,
+                  "perpHistory": 0.0
+                }
+              }
+            },
+            "spanning": {
+              "durationMs": 154.62,
+              "mdWriteMiBps": 88.75,
+              "mdReadMiBps": 0.25,
+              "peakInFlight": 245,
+              "flushCount": [
+                6,
+                6
+              ],
+              "flushMs": [
+                61,
+                49
+              ],
+              "writeMs": [
+                8199,
+                4885
+              ]
+            },
+            "groups": {
+              "durationMs": 212.4,
+              "writeKiB": {
+                "system": 50512.0,
+                "user": 19760.0,
+                "trialSql": 8.0,
+                "sharedSql": 50504.0,
+                "spotHistory": 0.0,
+                "perpHistory": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "merge": {
+        "mode": "background",
+        "hints": 105,
+        "hintMs": [
+          0.31,
+          15.55,
+          16.94,
+          18.28
+        ],
+        "user": {
+          "totalKiB": 139772.0,
+          "quarterKiB": [
+            48.0,
+            128.0,
+            13216.0,
+            45360.0
+          ],
+          "rollingPeakKiB": 45364.0,
+          "quartersAbove4MiB": 5
+        },
+        "threshold": 0,
+        "parts": {
+          "n": 35,
+          "r": 9175040,
+          "bytes": 73443972,
+          "level": 1
+        },
+        "insertPairMs": [
+          9,
+          11,
+          13,
+          13
+        ],
+        "mergeMs": [
+          4,
+          6,
+          7,
+          7
+        ],
+        "quarterMs": [
+          252.36,
+          257.32,
+          264.51,
+          290.36
+        ],
+        "trialSql": {
+          "totalKiB": 176276.0,
+          "quarterKiB": [
+            48.0,
+            4148.0,
+            4164.0,
+            4776.0
+          ],
+          "rollingPeakKiB": 4776.0,
+          "quartersAbove4MiB": 35
+        },
+        "sharedSql": {
+          "totalKiB": 576420.0,
+          "quarterKiB": [
+            148.0,
+            288.0,
+            48196.0,
+            63276.0
+          ],
+          "rollingPeakKiB": 91220.0,
+          "quartersAbove4MiB": 14
+        }
+      },
+      "pages": 1000,
+      "transactions": 1969,
+      "transactionMs": 30332.23,
+      "syncMs": 29842.51,
+      "syncSharePct": 98.39,
+      "walSync": [
+        15.67,
+        19.88,
+        27.52,
+        145.08
+      ],
+      "checkpointTransactions": [
+        50.9,
+        66.83,
+        45.53,
+        57.73
+      ],
+      "otherTransactions": [
+        15.93,
+        20.1,
+        29.16,
+        145.42
+      ],
+      "slowTransactions": [
+        [
+          "append",
+          95.55,
+          false
+        ],
+        [
+          "append",
+          82.25,
+          false
+        ],
+        [
+          "confirm",
+          100.42,
+          false
+        ],
+        [
+          "append",
+          144.95,
+          false
+        ],
+        [
+          "append",
+          99.95,
+          false
+        ],
+        [
+          "append",
+          145.42,
+          false
+        ]
+      ],
+      "loopGaps50": 0,
+      "maximumGapMs": 0,
+      "gapMs": 0,
+      "outsideTransactionsMs": 0
+    },
+    "diskSha256": "4fbb5d2b4bb440f728d5dfaf092dfd2c9704d9fa20ded8a94a678035394a526b",
+    "traceSha256": "12b198a4a08c3917dc88524473c473e1353fb67944be1c4a10927ea74f6c9530",
+    "sha256": "114c8a8a2055eeb2c859921ec658a9a7302e8aea9fe2155bb65f31fd6dd189d0"
+  }
+}

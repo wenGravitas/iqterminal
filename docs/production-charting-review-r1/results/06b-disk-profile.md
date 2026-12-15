@@ -64,3 +64,7 @@ cp "$INPUT" "$trial/capture/input.json"
 python3 ops/g06b/run.py "$trial/capture" "$FE" disk
 python3 -B "$FE/scripts/g06/verify-sync-profile.py" "$trial/capture"
 ```
+
+## Follow-up
+
+[ClickHouse writeback and merge synchronization](06b-writeback.md) reports paired counter observations and three isolated merge workloads.
