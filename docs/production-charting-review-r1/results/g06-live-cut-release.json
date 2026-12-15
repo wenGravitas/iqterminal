@@ -1,0 +1,1391 @@
+{
+  "web": {
+    "releaseId": "00e33d55dafd68a540ca626e3259c9c9ac4a6642-6ba1ccfce7316f4db3e39b4c1184c79a011ed36a-diag",
+    "frontendImage": "iqterminal-staging-web:00e33d55dafd68a540ca626e3259c9c9ac4a6642-6ba1ccfce7316f4db3e39b4c1184c79a011ed36a-diag",
+    "frontendImageId": "sha256:5e4db075119cf6f7519c4855cb128ece56e2493eb9dd76488c769d1f809365d1",
+    "backendRuntimeBase": "iqterminal-g06-gateway:6ba1ccfce7316f4db3e39b4c1184c79a011ed36a-b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+    "backendRuntimeBaseImageId": "sha256:7fff90d62a2863fc916ceefc3fbc4a43b00aeb7f53a58572529156476e06e5e2",
+    "backendMainSource": "6ba1ccfce7316f4db3e39b4c1184c79a011ed36a",
+    "container": "iqterminal-web-00e33d55dafd-4180",
+    "loopbackPort": 4180,
+    "httpsPort": 8443,
+    "health": "passed",
+    "deployedAt": "2026-12-15T13:57:32+01:00"
+  },
+  "previousWeb": "377adc8172732aa07e20c22143f491bd8becd962-8d81db9b0f2083d92848347bfdfa2307c707f01d-diag",
+  "configuration": {
+    "incrementalCharts": true,
+    "sharedDemand": true,
+    "dataMode": "staging",
+    "historyTiles": true,
+    "diagnostics": true,
+    "minify": true,
+    "apiRouteCount": 26,
+    "apiRoutesSha256": "4f9399f2698d55842df746d4d1151a064d7af425ba958579d35b7b7c242dc33b"
+  },
+  "contracts": {
+    "aggregationSha256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9",
+    "aggregationFiles": {
+      "stream-coverage.ts": "f954a7887d0c9ca184bf34b3ea792a77949e2eb8f2d5ce8853ca1726001b3399",
+      "spec.ts": "dbcd10c65f3c8e95019300ddde4cf8bb08bb9f2b97d1a13c6edb7e9fcf84dd7a",
+      "delta-extrema.ts": "94361808a89d7e29b605c647f3773fdbb7846772676ff9a74edb3e0cd242c97f",
+      "session-statistics.ts": "37f628b2b85a6ab4ee50aaa52042dc5766afd7c39e493c8f6ab7c566d5fa8fcd",
+      "size-statistics.ts": "a4540dc3e56d64356714c63fa064cd67d1b730b37925a675d47d6890d825a984",
+      "session-vwap.ts": "dd27688b2e3ede728c9e0fb17e2a581a89f557e21217d61a5037a0f8fbd0a0b5",
+      "engine.ts": "b6e9f3f55a39a951e702a7285dbb682c2c839c4c0182cead4d18caec7b81aff0",
+      "formation.ts": "f0c97ea258c6640f8b1b50f3f7b3924155a68909711da4e47f567911b16123e3",
+      "projection.ts": "58d844c2513ca0d7d4b9952332894a0c032b282b18279362fc430be7e400232b",
+      "trace-kernel.ts": "6f9e6e06a0801ea571938d0d246e9bdd59ef914b98c8e3e91ad0ce0042f989c9",
+      "checkpoint.ts": "8604aea2e8254adc18de2483b0076937a74c632c2aecb5c62eb3b4faa853b56e",
+      "wire.ts": "ff9c68d5ea5de44b14e42ad6c593051d03682418d5e7858059e85dd2ed3f8de1",
+      "wire-validation.ts": "553c4d15c67cdce43d8a68b381017789b6491197580d3e01fec0c027c2b7f904",
+      "certified-wire.ts": "de6cebdb96d5dc75fe11eadc27d02cbc17fdb0900ed6376f50bd31cdf7c7e3c9",
+      "certified-wire-validation.ts": "9b84b900ef2dc441bad5a539a10c4b81536553ef545547e96bf9517eee3c1384",
+      "range-wire.ts": "40373a3c42b9d5f9472804ce2d65151bc7f4e8538218b6a08beab3b39f4c9a24",
+      "range-wire-validation.ts": "e2eadf9a0c49bd83ebf96452370d5c92b3efb25be199ee9a69ca2c0039080256"
+    },
+    "traceSha256": "8b5c108e165dfb900b259b94cbb6f590a4cf376779fd2fc73e0dbe523073f812"
+  },
+  "roles": [
+    {
+      "container": "iqterminal-footprint-materializer",
+      "containerId": "518ee9f27220fb6e4388179dff142dc20f480b1d981f734ab9265a538ecde144",
+      "image": "iqterminal-g06-materializers:6ba1ccfce7316f4db3e39b4c1184c79a011ed36a-7a7e1ddc7f17235db97c49514b337da7f233b1299b411447c2a25d10fe085d1a",
+      "imageId": "sha256:7e05647d4b9e94c9bc01833889cae70c7d808b9ce8e82b8a581a02f9f3026628",
+      "bundleSha256": "7a7e1ddc7f17235db97c49514b337da7f233b1299b411447c2a25d10fe085d1a",
+      "baseImageId": "sha256:d34fca317295d0c7f16e49b94cb181cc75ad4f84110ce72422c256c248ab106c",
+      "sourceRevision": "6ba1ccfce7316f4db3e39b4c1184c79a011ed36a",
+      "previousContainer": "iqterminal-footprint-materializer-g06-rollback-2873684d8b0b",
+      "previousContainerId": "2873684d8b0b4a30652d75bcc313159be1fa0eccebf0e92155baf3b433e2fcff",
+      "previousImageId": "sha256:d34fca317295d0c7f16e49b94cb181cc75ad4f84110ce72422c256c248ab106c",
+      "port": 18788,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T12:56:43.688415+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "6ba1ccfce7316f4db3e39b4c1184c79a011ed36a",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    },
+    {
+      "container": "iqterminal-spot-footprint-materializer",
+      "containerId": "2e0c366d2df01a9332a87e32551ad69821316362a69dc70d61d52cf4e1e32c47",
+      "image": "iqterminal-g06-materializers:6ba1ccfce7316f4db3e39b4c1184c79a011ed36a-7a7e1ddc7f17235db97c49514b337da7f233b1299b411447c2a25d10fe085d1a",
+      "imageId": "sha256:7e05647d4b9e94c9bc01833889cae70c7d808b9ce8e82b8a581a02f9f3026628",
+      "bundleSha256": "7a7e1ddc7f17235db97c49514b337da7f233b1299b411447c2a25d10fe085d1a",
+      "baseImageId": "sha256:d34fca317295d0c7f16e49b94cb181cc75ad4f84110ce72422c256c248ab106c",
+      "sourceRevision": "6ba1ccfce7316f4db3e39b4c1184c79a011ed36a",
+      "previousContainer": "iqterminal-spot-footprint-materializer-g06-rollback-fe7cc74d28b6",
+      "previousContainerId": "fe7cc74d28b662a77aa1e06fa11e31500c7a1bd27d08faf54f325ca73cd41697",
+      "previousImageId": "sha256:d34fca317295d0c7f16e49b94cb181cc75ad4f84110ce72422c256c248ab106c",
+      "port": 18789,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T12:57:00.681761+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "6ba1ccfce7316f4db3e39b4c1184c79a011ed36a",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    },
+    {
+      "container": "iqterminal-history-api",
+      "containerId": "56c9978af35806a1c1f0cba2202438c4236c10e1ed6c7ace72a819952ff5c2e0",
+      "image": "iqterminal-g06-gateway:6ba1ccfce7316f4db3e39b4c1184c79a011ed36a-b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+      "imageId": "sha256:7fff90d62a2863fc916ceefc3fbc4a43b00aeb7f53a58572529156476e06e5e2",
+      "bundleSha256": "b1a5c43e281ba3294038cfbb2a1ab0bf7830962b8ee4882a5bc9f67aa07b94a3",
+      "baseImageId": "sha256:bcd5b6288bad9e061a79eee15cd05c90b5af1f765e6b7dacf32970bc94c95068",
+      "sourceRevision": "6ba1ccfce7316f4db3e39b4c1184c79a011ed36a",
+      "previousContainer": "iqterminal-history-api-g06-rollback-de1dc701f40e",
+      "previousContainerId": "de1dc701f40e44b7343d27ef13d22d6206fcb593121a583a74860ae6a7fd7d11",
+      "previousImageId": "sha256:bcd5b6288bad9e061a79eee15cd05c90b5af1f765e6b7dacf32970bc94c95068",
+      "port": 18780,
+      "health": "healthy",
+      "deployedAt": "2026-12-15T12:57:17.991645+00:00",
+      "flags": {
+        "IQ_DERIVED_STREAM": "1",
+        "IQ_SPLIT_FORMATION": "1",
+        "IQ_SHARED_DEMAND": "1",
+        "IQ_PRIVATE_DEMAND_OWNER": "1",
+        "IQ_BUILD_COMMIT": "6ba1ccfce7316f4db3e39b4c1184c79a011ed36a",
+        "IQ_HISTORY_TRACE_ENABLED": "0",
+        "IQ_AGGREGATION_CONTRACT_SHA256": "d7d393aa2f342a675591cb793a15830a0e68e690571ef7c1c81fc465ccbdf8b9"
+      }
+    }
+  ],
+  "protectedCollectorsAndSqlUnchanged": true,
+  "health": {
+    "utc": "2026-12-15T12:58:58.649119+00:00",
+    "collectors": [
+      {
+        "market": "perpetual",
+        "live": true,
+        "free": 97954406400,
+        "available": true,
+        "paused": false,
+        "lag": 695,
+        "queue": 2,
+        "overflows": 83
+      },
+      {
+        "market": "spot",
+        "live": true,
+        "free": 97959297024,
+        "available": true,
+        "paused": false,
+        "lag": 1081,
+        "queue": 2,
+        "overflows": 1
+      }
+    ],
+    "materializers": [
+      {
+        "port": 18788,
+        "paused": false,
+        "error": false,
+        "rss": 137863168,
+        "jobs": 1,
+        "failures": 0
+      },
+      {
+        "port": 18789,
+        "paused": false,
+        "error": false,
+        "rss": 101892096,
+        "jobs": 0,
+        "failures": 0
+      }
+    ]
+  },
+  "maintainedProducersEnabled": false,
+  "sample": {
+    "candles": 50,
+    "executions": 700,
+    "first": 3628379705,
+    "last": 3628380404,
+    "sha256": [
+      "57adb66a84acd130273eedb7ab9de94b63a1e5a3b61696f07845ec2f4d343f4d",
+      "51fd88ce13033879876a7c3fb677fd472428dc99ec2923b8cde38015b42fef11"
+    ]
+  },
+  "browser": {
+    "events": [
+      {
+        "ms": 785,
+        "what": "workers",
+        "v": 1
+      },
+      {
+        "ms": 2630,
+        "what": "first",
+        "v": {
+          "ms": 1841,
+          "count": 500,
+          "first": "binance:perpetual:BTCUSDT:agg:3628365838",
+          "last": "binance:perpetual:BTCUSDT:agg:3628371591",
+          "status": "stale",
+          "message": "Preparing execution candles \u00b7 11,521 trades processed",
+          "unique": 500
+        }
+      },
+      {
+        "ms": 5266,
+        "what": "advance",
+        "v": {
+          "count": 1000,
+          "first": "binance:perpetual:BTCUSDT:agg:3628365838",
+          "last": "binance:perpetual:BTCUSDT:agg:3628380424",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 20,354 trades processed",
+          "unique": 1000
+        }
+      },
+      {
+        "ms": 5281,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            3,
+            2,
+            [],
+            [
+              "delta",
+              3,
+              "3628380424",
+              1797339469088,
+              1797339469090
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 5308,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            3,
+            2,
+            [],
+            [
+              "delta",
+              3,
+              "3628380424",
+              1797339469088,
+              1797339469090
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 5316,
+        "what": "held",
+        "v": true
+      },
+      {
+        "ms": 8615,
+        "what": "during-delay",
+        "v": [
+          3628380450,
+          3628380551
+        ]
+      },
+      {
+        "ms": 11618,
+        "what": "history",
+        "v": {
+          "count": 1014,
+          "first": "binance:perpetual:BTCUSDT:agg:3628365838",
+          "last": "binance:perpetual:BTCUSDT:agg:3628380627",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 20,557 trades processed",
+          "unique": 1014
+        }
+      },
+      {
+        "ms": 11645,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            23,
+            22,
+            [],
+            [
+              "delta",
+              23,
+              "3628380627",
+              1797339474705,
+              1797339474706
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 13349,
+        "what": "offline",
+        "v": {
+          "count": 1014,
+          "first": "binance:perpetual:BTCUSDT:agg:3628365838",
+          "last": "binance:perpetual:BTCUSDT:agg:3628380627",
+          "status": "stale",
+          "message": "Execution candles offline; reconnect will reconcile the source cursor",
+          "unique": 1014
+        }
+      },
+      {
+        "ms": 15174,
+        "what": "online",
+        "v": {
+          "count": 1299,
+          "first": "binance:perpetual:BTCUSDT:agg:3628365838",
+          "last": "binance:perpetual:BTCUSDT:agg:3628380770",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 20,700 trades processed",
+          "unique": 1299
+        }
+      },
+      {
+        "ms": 22684,
+        "what": "stream",
+        "v": [
+          [
+            2,
+            45,
+            43,
+            [],
+            [
+              "delta",
+              22,
+              "3628381061",
+              1797339486039,
+              1797339486040
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 24902,
+        "what": "settings",
+        "v": {
+          "count": 1325,
+          "first": "binance:perpetual:BTCUSDT:agg:3628365838",
+          "last": "binance:perpetual:BTCUSDT:agg:3628381070",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 21,000 trades processed",
+          "unique": 1325
+        }
+      },
+      {
+        "ms": 25737,
+        "what": "return",
+        "v": {
+          "count": 1325,
+          "first": "binance:perpetual:BTCUSDT:agg:3628365838",
+          "last": "binance:perpetual:BTCUSDT:agg:3628381070",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 21,000 trades processed",
+          "unique": 1325
+        }
+      },
+      {
+        "ms": 27749,
+        "what": "stream",
+        "v": [
+          [
+            4,
+            57,
+            53,
+            [],
+            [
+              "delta",
+              5,
+              "3628381169",
+              1797339491224,
+              1797339491225
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 53075,
+        "what": "warm",
+        "v": 20
+      },
+      {
+        "ms": 53087,
+        "what": "stream",
+        "v": [
+          [
+            24,
+            110,
+            86,
+            [],
+            [
+              "delta",
+              3,
+              "3628381967",
+              1797339516862,
+              1797339516863
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 53481,
+        "what": "reload",
+        "v": {
+          "count": 500,
+          "first": "binance:perpetual:BTCUSDT:agg:3628376069",
+          "last": "binance:perpetual:BTCUSDT:agg:3628382016",
+          "status": "live",
+          "message": "Preparing execution candles \u00b7 21,946 trades processed",
+          "unique": 500
+        }
+      },
+      {
+        "ms": 57495,
+        "what": "stream",
+        "v": [
+          [
+            1,
+            13,
+            12,
+            [],
+            [
+              "delta",
+              13,
+              "3628382061",
+              1797339521120,
+              1797339521121
+            ]
+          ]
+        ]
+      },
+      {
+        "ms": 57495,
+        "what": "counts",
+        "v": {
+          "history": 3,
+          "live": 26
+        }
+      }
+    ],
+    "warmRestore": {
+      "n": 20,
+      "medianMs": 31.3,
+      "p95Ms": 35.5,
+      "maxMs": 36.7
+    },
+    "warmMs": [
+      36.7,
+      31,
+      32.9,
+      31.4,
+      31.3,
+      30.9,
+      32.8,
+      30.7,
+      29.2,
+      30.9,
+      32.4,
+      31.5,
+      31.3,
+      32.1,
+      29.8,
+      31.3,
+      30.1,
+      31.3,
+      35.5,
+      30.3
+    ],
+    "collectorSamples": 58,
+    "matches": [
+      {
+        "cursor": 3628380450,
+        "oldestReceiptToDurable": 732,
+        "durableToProduced": 390,
+        "producedToReceived": 1,
+        "receivedToModel": 15,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 1154
+      },
+      {
+        "cursor": 3628380468,
+        "oldestReceiptToDurable": 885,
+        "durableToProduced": 247,
+        "producedToReceived": 1,
+        "receivedToModel": 5,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 1155
+      },
+      {
+        "cursor": 3628380489,
+        "oldestReceiptToDurable": 681,
+        "durableToProduced": 673,
+        "producedToReceived": 1,
+        "receivedToModel": 8,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 1379
+      },
+      {
+        "cursor": 3628380627,
+        "oldestReceiptToDurable": 813,
+        "durableToProduced": 843,
+        "producedToReceived": 1,
+        "receivedToModel": 3,
+        "modelToCallback": 16,
+        "oldestReceiptToCallback": 1676
+      },
+      {
+        "cursor": 3628380957,
+        "oldestReceiptToDurable": 907,
+        "durableToProduced": 1090,
+        "producedToReceived": 7,
+        "receivedToModel": 10,
+        "modelToCallback": 12,
+        "oldestReceiptToCallback": 2026
+      },
+      {
+        "cursor": 3628381034,
+        "oldestReceiptToDurable": 1023,
+        "durableToProduced": 498,
+        "producedToReceived": 2,
+        "receivedToModel": 13,
+        "modelToCallback": 17,
+        "oldestReceiptToCallback": 1553
+      }
+    ],
+    "summary": {
+      "oldestReceiptToDurable": {
+        "n": 6,
+        "medianMs": 849.0,
+        "p95Ms": 1023,
+        "maxMs": 1023
+      },
+      "durableToProduced": {
+        "n": 6,
+        "medianMs": 585.5,
+        "p95Ms": 1090,
+        "maxMs": 1090
+      },
+      "producedToReceived": {
+        "n": 6,
+        "medianMs": 1.0,
+        "p95Ms": 7,
+        "maxMs": 7
+      },
+      "receivedToModel": {
+        "n": 6,
+        "medianMs": 9.0,
+        "p95Ms": 15,
+        "maxMs": 15
+      },
+      "modelToCallback": {
+        "n": 6,
+        "medianMs": 16.0,
+        "p95Ms": 17,
+        "maxMs": 17
+      },
+      "oldestReceiptToCallback": {
+        "n": 6,
+        "medianMs": 1466.0,
+        "p95Ms": 2026,
+        "maxMs": 2026
+      }
+    }
+  },
+  "publication": {
+    "columns": [
+      "cursor",
+      "sourceMoveToLastObjectStart",
+      "lastObjectStartToLink",
+      "linkToCatalogueStart",
+      "catalogueStartToMove",
+      "catalogueMoveToProduced",
+      "sourceMoveToProduced"
+    ],
+    "points": [
+      [
+        3628380424,
+        1959,
+        34,
+        1269,
+        11,
+        115,
+        3388
+      ],
+      [
+        3628380450,
+        265,
+        16,
+        77,
+        11,
+        38,
+        407
+      ],
+      [
+        3628380468,
+        128,
+        14,
+        74,
+        14,
+        37,
+        267
+      ],
+      [
+        3628380483,
+        485,
+        11,
+        44,
+        13,
+        72,
+        625
+      ],
+      [
+        3628380489,
+        477,
+        19,
+        87,
+        18,
+        87,
+        688
+      ],
+      [
+        3628380551,
+        245,
+        80,
+        106,
+        13,
+        37,
+        481
+      ],
+      [
+        3628380622,
+        596,
+        108,
+        105,
+        9,
+        114,
+        932
+      ],
+      [
+        3628380627,
+        677,
+        86,
+        44,
+        15,
+        36,
+        858
+      ],
+      [
+        3628380770,
+        849,
+        20,
+        29,
+        13,
+        2161,
+        3072
+      ],
+      [
+        3628380819,
+        846,
+        28,
+        25,
+        13,
+        69,
+        981
+      ],
+      [
+        3628380860,
+        389,
+        21,
+        30,
+        13,
+        41,
+        494
+      ],
+      [
+        3628380894,
+        698,
+        160,
+        100,
+        12,
+        35,
+        1005
+      ],
+      [
+        3628380957,
+        944,
+        15,
+        88,
+        9,
+        50,
+        1106
+      ],
+      [
+        3628381013,
+        124,
+        95,
+        45,
+        17,
+        49,
+        330
+      ],
+      [
+        3628381028,
+        391,
+        69,
+        27,
+        10,
+        35,
+        532
+      ],
+      [
+        3628381034,
+        411,
+        25,
+        29,
+        10,
+        39,
+        514
+      ],
+      [
+        3628381061,
+        185,
+        30,
+        68,
+        12,
+        38,
+        333
+      ]
+    ],
+    "summary": {
+      "sourceMoveToLastObjectStart": {
+        "n": 17,
+        "medianMs": 477,
+        "p95Ms": 1959,
+        "maxMs": 1959
+      },
+      "lastObjectStartToLink": {
+        "n": 17,
+        "medianMs": 28,
+        "p95Ms": 160,
+        "maxMs": 160
+      },
+      "linkToCatalogueStart": {
+        "n": 17,
+        "medianMs": 68,
+        "p95Ms": 1269,
+        "maxMs": 1269
+      },
+      "catalogueStartToMove": {
+        "n": 17,
+        "medianMs": 13,
+        "p95Ms": 18,
+        "maxMs": 18
+      },
+      "catalogueMoveToProduced": {
+        "n": 17,
+        "medianMs": 41,
+        "p95Ms": 2161,
+        "maxMs": 2161
+      },
+      "sourceMoveToProduced": {
+        "n": 17,
+        "medianMs": 625,
+        "p95Ms": 3388,
+        "maxMs": 3388
+      }
+    }
+  },
+  "turns": {
+    "samples": [
+      {
+        "gapMs": null,
+        "queueMs": 1534,
+        "readMs": 82,
+        "sqlWaitMs": 31,
+        "reduceMs": 1203,
+        "publishMs": 1492
+      },
+      {
+        "gapMs": 134,
+        "queueMs": 0,
+        "readMs": 33,
+        "sqlWaitMs": 22,
+        "reduceMs": 50,
+        "publishMs": 221
+      },
+      {
+        "gapMs": 781,
+        "queueMs": 0,
+        "readMs": 7,
+        "sqlWaitMs": 0,
+        "reduceMs": 68,
+        "publishMs": 152
+      },
+      {
+        "gapMs": 744,
+        "queueMs": 0,
+        "readMs": 7,
+        "sqlWaitMs": 0,
+        "reduceMs": 30,
+        "publishMs": 121
+      },
+      {
+        "gapMs": 142,
+        "queueMs": 0,
+        "readMs": 203,
+        "sqlWaitMs": 182,
+        "reduceMs": 38,
+        "publishMs": 263
+      },
+      {
+        "gapMs": 63,
+        "queueMs": 0,
+        "readMs": 6,
+        "sqlWaitMs": 0,
+        "reduceMs": 31,
+        "publishMs": 249
+      },
+      {
+        "gapMs": 863,
+        "queueMs": 80,
+        "readMs": 201,
+        "sqlWaitMs": 41,
+        "reduceMs": 101,
+        "publishMs": 405
+      },
+      {
+        "gapMs": 89,
+        "queueMs": 0,
+        "readMs": 177,
+        "sqlWaitMs": 171,
+        "reduceMs": 28,
+        "publishMs": 193
+      },
+      {
+        "gapMs": 488,
+        "queueMs": 11,
+        "readMs": 395,
+        "sqlWaitMs": 383,
+        "reduceMs": 33,
+        "publishMs": 339
+      },
+      {
+        "gapMs": 650,
+        "queueMs": 0,
+        "readMs": 276,
+        "sqlWaitMs": 268,
+        "reduceMs": 32,
+        "publishMs": 167
+      },
+      {
+        "gapMs": 2180,
+        "queueMs": 0,
+        "readMs": 450,
+        "sqlWaitMs": 443,
+        "reduceMs": 31,
+        "publishMs": 146
+      },
+      {
+        "gapMs": 129,
+        "queueMs": 0,
+        "readMs": 256,
+        "sqlWaitMs": 237,
+        "reduceMs": 39,
+        "publishMs": 180
+      },
+      {
+        "gapMs": 1140,
+        "queueMs": 0,
+        "readMs": 153,
+        "sqlWaitMs": 137,
+        "reduceMs": 30,
+        "publishMs": 321
+      },
+      {
+        "gapMs": 72,
+        "queueMs": 0,
+        "readMs": 377,
+        "sqlWaitMs": 364,
+        "reduceMs": 48,
+        "publishMs": 224
+      },
+      {
+        "gapMs": 86,
+        "queueMs": 0,
+        "readMs": 7,
+        "sqlWaitMs": 0,
+        "reduceMs": 43,
+        "publishMs": 214
+      },
+      {
+        "gapMs": 1206,
+        "queueMs": 0,
+        "readMs": 258,
+        "sqlWaitMs": 244,
+        "reduceMs": 32,
+        "publishMs": 155
+      },
+      {
+        "gapMs": 63,
+        "queueMs": 0,
+        "readMs": 274,
+        "sqlWaitMs": 268,
+        "reduceMs": 28,
+        "publishMs": 169
+      },
+      {
+        "gapMs": 721,
+        "queueMs": 0,
+        "readMs": 37,
+        "sqlWaitMs": 31,
+        "reduceMs": 31,
+        "publishMs": 161
+      },
+      {
+        "gapMs": 911,
+        "queueMs": 0,
+        "readMs": 247,
+        "sqlWaitMs": 240,
+        "reduceMs": 29,
+        "publishMs": 166
+      },
+      {
+        "gapMs": 67,
+        "queueMs": 0,
+        "readMs": 76,
+        "sqlWaitMs": 70,
+        "reduceMs": 30,
+        "publishMs": 122
+      },
+      {
+        "gapMs": 855,
+        "queueMs": 0,
+        "readMs": 231,
+        "sqlWaitMs": 225,
+        "reduceMs": 32,
+        "publishMs": 360
+      },
+      {
+        "gapMs": 891,
+        "queueMs": 0,
+        "readMs": 390,
+        "sqlWaitMs": 382,
+        "reduceMs": 32,
+        "publishMs": 216
+      },
+      {
+        "gapMs": 65,
+        "queueMs": 0,
+        "readMs": 213,
+        "sqlWaitMs": 207,
+        "reduceMs": 45,
+        "publishMs": 206
+      },
+      {
+        "gapMs": 62,
+        "queueMs": 0,
+        "readMs": 203,
+        "sqlWaitMs": 196,
+        "reduceMs": 38,
+        "publishMs": 189
+      },
+      {
+        "gapMs": 715,
+        "queueMs": 0,
+        "readMs": 179,
+        "sqlWaitMs": 173,
+        "reduceMs": 31,
+        "publishMs": 161
+      },
+      {
+        "gapMs": 65,
+        "queueMs": 0,
+        "readMs": 118,
+        "sqlWaitMs": 111,
+        "reduceMs": 31,
+        "publishMs": 175
+      },
+      {
+        "gapMs": 974,
+        "queueMs": 0,
+        "readMs": 108,
+        "sqlWaitMs": 98,
+        "reduceMs": 39,
+        "publishMs": 275
+      },
+      {
+        "gapMs": 133,
+        "queueMs": 0,
+        "readMs": 8,
+        "sqlWaitMs": 0,
+        "reduceMs": 60,
+        "publishMs": 169
+      },
+      {
+        "gapMs": 898,
+        "queueMs": 0,
+        "readMs": 189,
+        "sqlWaitMs": 183,
+        "reduceMs": 34,
+        "publishMs": 153
+      },
+      {
+        "gapMs": 800,
+        "queueMs": 0,
+        "readMs": 8,
+        "sqlWaitMs": 2,
+        "reduceMs": 68,
+        "publishMs": 179
+      },
+      {
+        "gapMs": 687,
+        "queueMs": 0,
+        "readMs": 78,
+        "sqlWaitMs": 71,
+        "reduceMs": 31,
+        "publishMs": 160
+      },
+      {
+        "gapMs": 917,
+        "queueMs": 0,
+        "readMs": 103,
+        "sqlWaitMs": 95,
+        "reduceMs": 28,
+        "publishMs": 169
+      },
+      {
+        "gapMs": 1780,
+        "queueMs": 0,
+        "readMs": 57,
+        "sqlWaitMs": 51,
+        "reduceMs": 30,
+        "publishMs": 128
+      },
+      {
+        "gapMs": 69,
+        "queueMs": 0,
+        "readMs": 79,
+        "sqlWaitMs": 71,
+        "reduceMs": 33,
+        "publishMs": 194
+      },
+      {
+        "gapMs": 609,
+        "queueMs": 0,
+        "readMs": 163,
+        "sqlWaitMs": 157,
+        "reduceMs": 32,
+        "publishMs": 143
+      },
+      {
+        "gapMs": 661,
+        "queueMs": 0,
+        "readMs": 122,
+        "sqlWaitMs": 116,
+        "reduceMs": 29,
+        "publishMs": 164
+      },
+      {
+        "gapMs": 62,
+        "queueMs": 0,
+        "readMs": 27,
+        "sqlWaitMs": 21,
+        "reduceMs": 30,
+        "publishMs": 158
+      },
+      {
+        "gapMs": 900,
+        "queueMs": 0,
+        "readMs": 176,
+        "sqlWaitMs": 168,
+        "reduceMs": 38,
+        "publishMs": 205
+      },
+      {
+        "gapMs": 60,
+        "queueMs": 0,
+        "readMs": 6,
+        "sqlWaitMs": 0,
+        "reduceMs": 43,
+        "publishMs": 193
+      },
+      {
+        "gapMs": 882,
+        "queueMs": 0,
+        "readMs": 68,
+        "sqlWaitMs": 60,
+        "reduceMs": 45,
+        "publishMs": 194
+      },
+      {
+        "gapMs": 791,
+        "queueMs": 0,
+        "readMs": 206,
+        "sqlWaitMs": 197,
+        "reduceMs": 32,
+        "publishMs": 104
+      },
+      {
+        "gapMs": 819,
+        "queueMs": 0,
+        "readMs": 200,
+        "sqlWaitMs": 191,
+        "reduceMs": 39,
+        "publishMs": 201
+      },
+      {
+        "gapMs": 977,
+        "queueMs": 0,
+        "readMs": 181,
+        "sqlWaitMs": 175,
+        "reduceMs": 51,
+        "publishMs": 202
+      },
+      {
+        "gapMs": 781,
+        "queueMs": 0,
+        "readMs": 127,
+        "sqlWaitMs": 121,
+        "reduceMs": 50,
+        "publishMs": 185
+      },
+      {
+        "gapMs": 964,
+        "queueMs": 0,
+        "readMs": 191,
+        "sqlWaitMs": 185,
+        "reduceMs": 30,
+        "publishMs": 111
+      },
+      {
+        "gapMs": 850,
+        "queueMs": 0,
+        "readMs": 377,
+        "sqlWaitMs": 370,
+        "reduceMs": 30,
+        "publishMs": 143
+      },
+      {
+        "gapMs": 950,
+        "queueMs": 0,
+        "readMs": 21,
+        "sqlWaitMs": 12,
+        "reduceMs": 39,
+        "publishMs": 186
+      },
+      {
+        "gapMs": 871,
+        "queueMs": 0,
+        "readMs": 62,
+        "sqlWaitMs": 52,
+        "reduceMs": 39,
+        "publishMs": 207
+      },
+      {
+        "gapMs": 63,
+        "queueMs": 0,
+        "readMs": 8,
+        "sqlWaitMs": 0,
+        "reduceMs": 70,
+        "publishMs": 234
+      },
+      {
+        "gapMs": 186,
+        "queueMs": 0,
+        "readMs": 9,
+        "sqlWaitMs": 0,
+        "reduceMs": 69,
+        "publishMs": 182
+      },
+      {
+        "gapMs": 830,
+        "queueMs": 0,
+        "readMs": 26,
+        "sqlWaitMs": 20,
+        "reduceMs": 29,
+        "publishMs": 164
+      },
+      {
+        "gapMs": 809,
+        "queueMs": 0,
+        "readMs": 12,
+        "sqlWaitMs": 6,
+        "reduceMs": 65,
+        "publishMs": 169
+      },
+      {
+        "gapMs": 824,
+        "queueMs": 0,
+        "readMs": 306,
+        "sqlWaitMs": 299,
+        "reduceMs": 44,
+        "publishMs": 159
+      },
+      {
+        "gapMs": 70,
+        "queueMs": 0,
+        "readMs": 272,
+        "sqlWaitMs": 266,
+        "reduceMs": 34,
+        "publishMs": 138
+      }
+    ],
+    "summary": {
+      "gapMs": [
+        53,
+        744,
+        1206
+      ],
+      "queueMs": [
+        54,
+        0.0,
+        11
+      ],
+      "readMs": [
+        54,
+        140.0,
+        390
+      ],
+      "sqlWaitMs": [
+        54,
+        118.5,
+        382
+      ],
+      "reduceMs": [
+        54,
+        33.5,
+        70
+      ],
+      "publishMs": [
+        54,
+        179.5,
+        360
+      ]
+    }
+  },
+  "freshness": {
+    "release06c": {
+      "timing": {
+        "n": 75,
+        "medianMs": 1114,
+        "p95Ms": 2537
+      },
+      "unmatched": 1
+    },
+    "release06d": {
+      "timing": {
+        "n": 76,
+        "medianMs": 2936.5,
+        "p95Ms": 4640
+      },
+      "unmatched": 5
+    },
+    "release06e": {
+      "timing": {
+        "n": 90,
+        "medianMs": 819.0,
+        "p95Ms": 1832
+      },
+      "unmatched": 1
+    },
+    "warm": [
+      {
+        "startCut": 3628381320,
+        "initial": 3628381169,
+        "metMs": 935,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381433,
+        "initial": 3628381362,
+        "metMs": 75,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381522,
+        "initial": 3628381433,
+        "metMs": 214,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381531,
+        "initial": 3628381528,
+        "metMs": 581,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381596,
+        "initial": 3628381536,
+        "metMs": 380,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381616,
+        "initial": 3628381596,
+        "metMs": 76,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381624,
+        "initial": 3628381624,
+        "metMs": 33,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381681,
+        "initial": 3628381624,
+        "metMs": 764,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381685,
+        "initial": 3628381681,
+        "metMs": 796,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381706,
+        "initial": 3628381689,
+        "metMs": 500,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381771,
+        "initial": 3628381736,
+        "metMs": 831,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381777,
+        "initial": 3628381775,
+        "metMs": 614,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381841,
+        "initial": 3628381777,
+        "metMs": 480,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381851,
+        "initial": 3628381847,
+        "metMs": 912,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381859,
+        "initial": 3628381857,
+        "metMs": null,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381865,
+        "initial": 3628381857,
+        "metMs": 948,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381872,
+        "initial": 3628381869,
+        "metMs": 963,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381882,
+        "initial": 3628381877,
+        "metMs": null,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381893,
+        "initial": 3628381877,
+        "metMs": null,
+        "windowMs": 1000
+      },
+      {
+        "startCut": 3628381963,
+        "initial": 3628381887,
+        "metMs": 946,
+        "windowMs": 1000
+      }
+    ]
+  },
+  "guards": {
+    "count": 30,
+    "maxMaterializerRss": 149020672,
+    "maxCollectorLagMs": 1775
+  }
+}

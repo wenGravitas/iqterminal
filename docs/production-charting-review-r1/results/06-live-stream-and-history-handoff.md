@@ -129,3 +129,41 @@ Started from aligned dev and main on frontend `377adc81` and server `4a77fb6`. S
 Live latency worsened during gap repair. Five exact matches measured median / p95 durable-to-produced times of 2,478 / 4,479 ms and receipt-to-callback times of 3,306 / 5,055 ms. In 22 active turns, median read time was 111 ms including 102 ms SQL admission, residual step time was 32 ms and publication was 200 ms. The 21 intervening gaps measured 1,806 ms median. The bounded timings array reports count, median and nearest-rank p95 per field. The inter-turn gap includes work on historical joins and canonical replay. The admission counter measures only time queued at the SQL proxy. The aggregation mutation queue had median wait zero.
 
 A copy of the saved G05 BTCUSDT perpetual 12/8 product reopened in 1,549 ms under its recorded domain and source ceiling with SQL forbidden. Twenty reads of the last 500 closed candles plus forming state at revision 75, cursor 3610859644, returned the same digest and pinned manifest. Median / p95 read time was 21.5 / 22.6 ms. These are server archive reads of an older pinned product. Live maintained subscription acceptance remains outstanding. The earlier G05 canary authorization did not include a shared maintained plan.
+
+## Catching up to the durable cursor during history repair
+
+Frontend `00e33d55` and server `8d81db9` were aligned on dev and main before this step. Server `6ba1ccfce7316f4db3e39b4c1184c79a011ed36a` addresses two causes of stale output.
+
+1. The source could advance after the first request pinned its target and before the scheduler started the read. In `src/aggregation-certified-task.ts` and `src/aggregation-certified-owner.ts`, only an already certified active suffix may include the newer committed target. Both targets must fit within 2,000 IDs. Require the previous ID and timestamp, the latest ID and timestamp, and every intervening execution in order. Continuity, retention, gap and financial checks still run. Witness searches, refresh candidates, bridges and historical reads keep their original bounds. A larger pending span keeps the earlier target.
+2. Independent decisions about bridge work and canonical work could put three history turns in a row. In `src/aggregation-jobs.ts`, when both paths are pending and the subscribed suffix has data to apply, the intended cycle is live, bridge, live, canonical. Candidate discovery and recovery stay separately bounded. No extra SQL slot was added.
+
+`tests/aggregation-certified-task.test.ts` checks identical financial state after combined and sequential replay, checkpoint restoration, missing first, middle or last IDs, changed timestamp and the bound on larger advances. `tests/aggregation-range-jobs.test.ts` checks two cycles with a pending bridge. Server typecheck, build and cross-repository contract check passed. The focused suites passed 203 with two default-mode skips and all 205 in shared mode.
+
+### Measuring freshness
+
+The exact-ID comparison can miss absorbed source updates. For a second measure, start at the first catalogue rename with a previously observed source cursor in each run, then consider source renames through the final catalogue rename. For each, measure time until the first subsequent observed active catalogue cursor reaches or exceeds that ID. Count unmatched observations separately. This measures publication progress, including work during offline and workspace changes. It does not prove individual execution membership or measure screen presentation.
+
+| Private run | Reached source observations | Unmatched | Median ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| 4a77fb6 | 75 | 1 | 1,114 | 2,537 |
+| 8d81db9 | 76 | 5 | 2,936.5 | 4,640 |
+| 6ba1ccf | 90 | 1 | 819 | 1,832 |
+
+[Slot 4180 receipt and observations](g06-live-cut-release.json) record the last run. Stale rows appeared 1,841 ms after selection and the first visible live advance arrived about 4,480 ms after selection. The initial backlog was 8,833 executions, small enough to extend the existing origin in one turn. The prior trial required candidate recovery and gap repair. The timings are descriptive and cannot establish the isolated effect of scheduling under identical load.
+
+The browser cursor advanced from 3628380450 to 3628380551 while history was held. Reconnect, settings, workspace changes and reload passed. The independent Decimal verifier matched all 50 sampled closed candles against 700 contiguous perpetual aggTrades (3628379705–3628380404). Neither collector nor SQL admission changed identity or start time. Thirty health samples passed. Maximum observed collector lag was 1,775 ms and peak materializer RSS was 149,020,672 bytes. Rollback uses slot 4185 and the recorded previous containers with preserved mounts.
+
+Across 54 successful live turns, median read time was 140 ms including 118.5 ms admission. Remaining step work took 33.5 ms and publication 179.5 ms. Median gap across 53 intervals was 744 ms. Six exact cursor matches yielded the following observations. These small-sample p95s are maxima.
+
+| Interval | Median ms | p95 ms |
+| --- | ---: | ---: |
+| Oldest local receipt to durable update | 849 | 1,023 |
+| Durable update to frame production | 585.5 | 1,090 |
+| Produced frame to worker | 1 | 7 |
+| Worker to model | 9 | 15 |
+| Model to next animation callback | 16 | 17 |
+| Oldest local receipt to callback | 1,466 | 2,026 |
+
+Twenty workspace restores took 31.3 ms median and 35.5 ms p95 to show cached rows. Only one first observation reached the last collector checkpoint rename observed by the start of the switch. Sampling the panel cursor on animation callbacks until one second after each switch found 17 of 20 reached that fixed target in time. Three right-censored misses prevent a passing p95. This diagnostic cannot establish freshness against a moving head or qualify an always-on product.
+
+**Decision.** G06 remains open. The genuine maintained subscription gate still needs a current product. The receipt-to-visible target is missed even before delivery. Retain the 250 ms live setting and existing durable boundary. No tentative financial updates or live database changes were introduced.
