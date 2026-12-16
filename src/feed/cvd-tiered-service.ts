@@ -157,6 +157,7 @@ export class TieredCvdService {
    const gaps:CvdSeries['coverage']['gaps']=[];
    for(const p of points)if(!p.available){const from=Math.max(query.anchor,p.time-query.stepMs),last=gaps.at(-1);if(last&&(last.to===from||gaps.length>=1024))last.to=p.time;else gaps.push({from,to:p.time,reason:'Recorded coverage unavailable'});}
    const asOf='to' in native?Math.min(native.asOf,native.to):native.asOf;
+   if(gaps.length&&c.tasks.get(source)?.done)message='Some history is unavailable.';
    if(!this.install(c,{source,points,snapshot:true,removeBefore:query.from+query.stepMs,stepMs:query.stepMs,coverage:{from:Math.max(query.anchor,query.from),to:query.to,gaps},status:!this.online||this.polls.get(source)?.failure||this.repairs.get(source)?.reason||this.owner.sourceState(source).status==='stale'?'stale':native.status==='awaiting'?'stale':native.status,message,asOf})){this.metrics.failures++;this.retain(c,source,'stale','History limit.');}
   }catch{this.retain(c,source,c.frames.has(source)?'stale':'awaiting',message);}
  }

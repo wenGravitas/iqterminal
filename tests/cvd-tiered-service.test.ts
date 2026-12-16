@@ -98,3 +98,21 @@ it('retries a transient persisted seed once at poll cadence before backing off',
  await advance(5999);expect(f.fetch).toHaveBeenCalledTimes(2);
  await advance(6000);expect(f.fetch).toHaveBeenCalledTimes(3);
 });
+
+it('keeps archive gaps visible when later native polls succeed',async()=>{
+ const f=setup(true,day+D,true);
+ const original=f.fetch.getMockImplementation()!;
+ f.fetch.mockImplementation(async(input,init)=>String(input).includes('recorded-minute-leases')
+  ?new Response('{}',{status:404}):original(input,init));
+ f.time(day+2*D+M-5000);
+ f.service.viewport('chart',{from:day,to:day+2*D+H,stepMs:H});
+ await until(()=>f.model.sources.get(source)?.message==='Some history is unavailable.');
+ const polls=f.service.diagnostics().polls;
+ f.time(day+2*D+M-1000);
+ await until(()=>f.service.diagnostics().polls>polls);
+ await vi.advanceTimersByTimeAsync(2000);
+ const series=f.model.sources.get(source)!;
+ expect(series.message).toBe('Some history is unavailable.');
+ expect(series.points[0]?.available).toBe(false);
+ expect(series.points.at(-2)?.available).toBe(true);
+});
