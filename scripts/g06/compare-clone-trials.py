@@ -55,7 +55,8 @@ def verify(path, expected):
     chart = sync["chart"]["verify"](json.loads(fixture), d)
     profile = sync["profile"](d, trace.decode(), disk)
     clone = profile["clone"]
-    assert clone["limitMiBps"] == expected
+    split = "background" in clone
+    assert clone.get("background", clone)["limitMiBps"] == expected
     assert chart["finalBars"] == chart["expectedBars"] == 310
     assert chart["liveRows"] == 3926 and len(chart["reopensMs"]) == 6
     rows = measure(d, disk)
@@ -66,7 +67,18 @@ def verify(path, expected):
     assert stats["sqlAtLeastOneSecond"] == clone["confirmationsAtLeastOneSecond"]
     merge = profile["merge"]
     ident = [clone[k] for k in ("image", "schemaSha256", "device")] + [merge["parts"]]
+    extra = {}
+    if split:
+        ident.append("split")
+        assert clone["limitMiBps"] == 0 and not clone["ioMax"]
+        assert merge["mergeSql"]["totalKiB"] > 0 and merge["trialSql"]["totalKiB"] > 0
+        extra = dict(
+            background=merge["mergeSql"],
+            backgroundPolicy=clone["background"],
+            executionLimitMiBps=clone["limitMiBps"],
+        )
     report = dict(
+        **extra,
         startMs=d["start"],
         limitMiBps=expected,
         **stats,

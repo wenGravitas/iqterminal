@@ -34,7 +34,10 @@ def disk_stats(d, capture, calls):
     groups = capture.get("groups", [])
     stamps = []
     if "activity" in capture or "groups" in capture:
-        assert groups == ["system", "user", "trialSql", "sharedSql", "spotHistory", "perpHistory"]
+        expected = ["system", "user", "trialSql", "sharedSql", "spotHistory", "perpHistory"]
+        if "background" in capture.get("clone", {}):
+            expected.append("mergeSql")
+        assert groups == expected
         assert len(activity) == (len(rows) + 3) // 4
         for index, (start, values, end) in enumerate(activity):
             assert rows[index * 4][1] <= start <= end
@@ -233,8 +236,35 @@ def merge_stats(d, capture):
         insertPairMs=distribution(b - a for a, b, _ in batches),
         mergeMs=distribution(c - b for _, b, c in batches),
         quarterMs=distribution(times[j] - times[i] for i, j in zip(indices, indices[1:])),
+        **({"mergeSql": stats("mergeSql")} if load.get("separate") else {}),
         trialSql=stats("trialSql"),
         sharedSql=stats("sharedSql"),
+    )
+
+
+def split_stats(d, capture, first, last):
+    main = capture["clone"]
+    split = "background" in main
+    assert split == d["merge"].get("separate", False) == ("mergeSql" in capture["groups"])
+    if not split:
+        return {}
+    assert main["limit"] == 0
+    other = main["background"]
+    limit, device = other["limit"], other["device"]
+    assert device == main["device"] and limit in (0, 64 * 2**20)
+    expected = [f"{device} rbps=max wbps={limit} riops=max wiops=max"] if limit else []
+    assert other["before"] == other["after"] == expected
+    memory = other["memory"]
+    assert len(memory) == len(capture["activity"])
+    assert all(len(r) == 2 and all(type(n) is int and n >= 0 for n in r) for r in memory)
+    pending = [sum(pair) / 2**20 for pair in memory[first : last + 1]]
+    return dict(
+        background=dict(
+            limitMiBps=limit // 2**20,
+            ioMax=expected,
+            dirtyAndWritebackMiB=distribution(pending),
+            finalDirtyAndWritebackMiB=round(pending[-1], 2),
+        )
     )
 
 
@@ -278,6 +308,7 @@ def clone_stats(d, capture):
     sql = [b - a for a, b in zip(reservations, confirmations, strict=True)]
     pending = [sum(pair) / 2**20 for pair in memory[first : last + 1]]
     return dict(
+        **split_stats(d, capture, first, last),
         image=clone["image"],
         schemaSha256=clone["ddl"],
         device=device,

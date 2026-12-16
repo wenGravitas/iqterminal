@@ -90,3 +90,32 @@ for override in (
         continue
     raise AssertionError("Invalid clone accepted")
 print("G06b clone controls passed")
+
+# A split trial can only apply the bandwidth cap to the merger.
+bg_line = ["9:3 rbps=max wbps=67108864 riops=max wiops=max"]
+bg = dict(device="9:3", limit=64 * 2**20, before=bg_line, after=bg_line, memory=policy["memory"])
+split_policy = dict(policy, limit=0, before=[], after=[], background=bg)
+split_capture = dict(
+    observed,
+    clone=split_policy,
+    groups=groups + ["mergeSql"],
+    activity=[[lo, values + [0], hi] for lo, values, hi in ticks],
+)
+split_data = dict(data, merge=dict(data["merge"], separate=True))
+split_report = clone_stats(split_data, split_capture)
+assert split_report["limitMiBps"] == 0 and split_report["background"]["limitMiBps"] == 64
+for override in (
+    dict(policy, background=bg),
+    dict(split_policy, background=dict(bg, after=[])),
+    dict(split_policy, background=dict(bg, device="9:4")),
+    dict(split_policy, background=dict(bg, memory=[])),
+    dict(split_policy, background=dict(bg, limit=0)),
+    dict(split_policy, background=dict(bg, limit=32 * 2**20, before=line, after=line)),
+    dict(policy, limit=0, before=[], after=[]),
+):
+    try:
+        clone_stats(split_data, dict(split_capture, clone=override))
+    except AssertionError:
+        continue
+    raise AssertionError("Invalid split policy accepted")
+print("G06b split controls passed")
