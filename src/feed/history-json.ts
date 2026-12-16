@@ -9,6 +9,10 @@ const HISTORY_ERROR_MESSAGE_MAX_BYTES=4096;
 const HISTORY_PUBLIC_MESSAGE=/^[A-Za-z0-9][A-Za-z0-9 .,:;()'_\-]{0,159}$/;
 async function safeErrorMessage(response:Response,signal:AbortSignal):Promise<string|undefined>{
  const body=response.body;if(!body)return;
+ // An untyped error stream may never yield a byte. Only read JSON reasons.
+ if(response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()!=='application/json'){
+  await body.cancel().catch(()=>{});return;
+ }
  const length=Number(response.headers.get('content-length')??0);if(length>HISTORY_ERROR_MESSAGE_MAX_BYTES){await body.cancel().catch(()=>{});return;}
  const reader=body.getReader(),chunks:Uint8Array[]=[];let size=0,done=false,cancelling:Promise<void>|undefined;const cancel=()=>cancelling??=reader.cancel().catch(()=>{}),abort=()=>{void cancel();};signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
  try{

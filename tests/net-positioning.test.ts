@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { NetPositioningHistory, netPositioningQuote, type NetPositioningObservation, type NetPositioningPayload, type NetPositioningVenue } from '../src/feed/net-positioning';
+import { NetPositioningHistory, positioningChartRow, netPositioningQuote, type NetPositioningObservation, type NetPositioningPayload, type NetPositioningVenue } from '../src/feed/net-positioning';
 import { StagingNetPositioningService } from '../src/feed/staging-net-positioning';
 import { timeBucket } from '../src/aggregation/spec';
 
@@ -240,4 +240,18 @@ it('retains more than the legacy 2000 observations within the new seven-day hist
 });
 it('does not admit viewport history in explicit fixture mode',async()=>{
  vi.useFakeTimers();const request=vi.fn();const service=new StagingNetPositioningService(()=>{},false,request,()=>base);service.subscribe('a',{methods:['price-oi'],venues:['binance']});service.viewport('a',base-24*60*minute,base-23*60*minute);await vi.advanceTimersByTimeAsync(20000);expect(request).not.toHaveBeenCalled();service.dispose();expect(vi.getTimerCount()).toBe(0);vi.useRealTimers();
+});
+
+it('projects historical positioning without losing interval quote prices, quality, flow or exact decimals',()=>{
+ const rows=[observation(base+1,{provenance:{priceEnd:{priceDecimal:'86000'},openInterestEnd:{sourceTimeQuality:'exchange-event'},tradeCoverage:{complete:true},aggressorBuyBtcDecimal:'1.007',aggressorSellBtcDecimal:'0.3'}}),
+  observation(base+2,{netLongsBtcDecimal:'-0.123456789',provenance:{priceEnd:{price:75000}}}),
+  observation(base+3,{status:'unavailable',reason:'gap'})];
+ const project=(values:NetPositioningObservation[])=>{
+  const history=new NetPositioningHistory('price-oi',minute);
+  history.replace(payload(values,base+minute),['binance']);
+  const data=history.get(base)!.venues.binance!;
+  const {observations,...totals}=data;
+  return {totals,quote:netPositioningQuote(data,'longs'),reason:observations.at(-1)?.reason,quality:observations[0]?.provenance.openInterestEnd?.sourceTimeQuality};
+ };
+ expect(project(rows.map(positioningChartRow))).toEqual(project(rows));
 });

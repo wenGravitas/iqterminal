@@ -1,3 +1,6 @@
+import {readHistoryJson,HISTORY_JSON_MAX_BYTES} from './history-json';
+import {readIndicatorPage} from '../history/indicator-page';
+import {chartKey,LiquidationChartHistory} from './liquidation-history';
 import {historyScheduler} from './history-scheduler';
 import {LiquidationCache,LiquidationBurstDetector,liquidationBars,liquidationSummary,selectedLiquidation,type LiquidationBurstCoverageProof} from '../liquidations/engine';
 import {liquidationSettings} from '../liquidations/settings';
@@ -7,7 +10,7 @@ import type {LiquidationBatch,LiquidationRequest} from '../liquidations/protocol
 import {aggregationSpec} from '../aggregation/spec';
 interface LoadedRange {from:number;to:number;head:number;asOf:number}
 interface LoadResult {truncated:boolean;head:number;asOf:number}
-interface Client {id:string;request:LiquidationRequest;generation:number;flight?:number;dirty:boolean;detector:LiquidationBurstDetector;burstKey:string;alerts:LiquidationBatch['alerts'];burstAlerts:LiquidationBatch['burstAlerts'];truncated:boolean;historyEpoch:number;abort:AbortController}
+interface Client {chart?:LiquidationChartHistory;id:string;request:LiquidationRequest;generation:number;flight?:number;dirty:boolean;detector:LiquidationBurstDetector;burstKey:string;alerts:LiquidationBatch['alerts'];burstAlerts:LiquidationBatch['burstAlerts'];truncated:boolean;historyEpoch:number;abort:AbortController}
 export interface LiquidationTransport {fetch:typeof fetch;socket:(url:string)=>WebSocket;now:()=>number;url:()=>string}
 const defaultTransport:LiquidationTransport={fetch:(...args)=>fetch(...args),socket:url=>new WebSocket(url),now:Date.now,url:()=>`${location.protocol==='https:'?'wss':'ws'}://${location.host}/market-data/v1/liquidations/stream`};
 const emptyCoverage=():LiquidationCoverage=>({sources:[],retentionDays:7,head:0,semantics:'reported-events-only'});
@@ -28,7 +31,7 @@ export class LiquidationService {
  }
  private request(request:LiquidationRequest):LiquidationRequest {const now=this.transport.now(),timeAggregation=request.timeAggregation===undefined?undefined:aggregationSpec(request.timeAggregation);if(timeAggregation&&timeAggregation.kind!=='time')throw Error('Liquidation histogram requires time aggregation');return {...request,...(timeAggregation?{timeAggregation}:{}),settings:liquidationSettings(request.settings),from:Number.isFinite(request.from)?Math.max(0,request.from):now-900000,to:Number.isFinite(request.to)&&request.to>request.from?request.to:now,intervalMs:Number.isSafeInteger(request.intervalMs)&&request.intervalMs>0?request.intervalMs:60000};}
  update(id:string,request:LiquidationRequest){const c=this.clients.get(id);if(!c)return;c.request=this.request(request);c.generation=++this.generation;c.flight=undefined;c.alerts=[];c.burstAlerts=[];if(c.burstKey!==this.detectorKey(c.request))this.rebuild(c);else this.prime(c);void this.history(c);c.dirty=true;this.flush();}
- unsubscribe(id:string){const c=this.clients.get(id);c?.abort.abort();this.clients.delete(id);if(!this.clients.size){this.epoch++;this.started=false;this.transportReady=false;this.abort.abort();this.abort=new AbortController();this.socket?.close();this.socket=undefined;clearInterval(this.timer);this.timer=undefined;clearTimeout(this.retry);this.requests.clear();}}
+ unsubscribe(id:string){const c=this.clients.get(id);c?.chart?.abort.abort();c?.abort.abort();this.clients.delete(id);if(!this.clients.size){this.epoch++;this.started=false;this.transportReady=false;this.abort.abort();this.abort=new AbortController();this.socket?.close();this.socket=undefined;clearInterval(this.timer);this.timer=undefined;clearTimeout(this.retry);this.requests.clear();}}
  ack(id:string,generation:number,batchId:number){const c=this.clients.get(id);if(c?.generation===generation&&c.flight===batchId){c.flight=undefined;this.flush();}}
  setOnline(value:boolean){this.online=value;if(!value){this.transportReady=false;this.socket?.close();this.state='disconnected';this.message='Network offline; retained liquidation history';this.mark();this.flush();}else if(this.clients.size&&!this.fixture&&this.recorded){clearTimeout(this.retry);void this.connect();}}
  private mark(){for(const c of this.clients.values())c.dirty=true;}
@@ -52,7 +55,41 @@ export class LiquidationService {
  private acceptCoverage(value:LiquidationCoverage){const at=(v:LiquidationCoverage)=>v.asOf??Math.max(0,...v.sources.map(s=>s.verifiedThrough));if(value.head>this.coverage.head||value.head===this.coverage.head&&at(value)>=at(this.coverage))this.coverage=value;}
  private validate(data:LiquidationHistory){if(data?.version!==1||!Array.isArray(data.records)||data.records.length>1000||!Number.isSafeInteger(data.head)||!Array.isArray(data.coverage?.sources))throw Error('Invalid liquidation history response');
   for(const r of data.records)if(!Number.isSafeInteger(r.cursor)||r.cursor>data.head||!validEvent(r.event)){this.metrics.rejected++;throw Error('Invalid liquidation event payload');}}
- private async history(c:Client){if(this.fixture||!this.recorded)return;if(c.request.kind==='ticker'&&!c.request.replay&&this.coverage.sources.length)return;const epoch=++c.historyEpoch;try{const {truncated}=await this.load(Math.floor(c.request.from/60000)*60000,Math.ceil(c.request.to/60000)*60000,this.abort.signal);if(this.clients.get(c.id)!==c||epoch!==c.historyEpoch)return;c.truncated=truncated;c.dirty=true;this.flush();}catch(e){if(c.abort.signal.aborted||epoch!==c.historyEpoch||this.clients.get(c.id)!==c)return;this.message='Liquidation history unavailable: '+String((e as Error).message);this.state='stale';c.dirty=true;this.flush();}}
+ private async chartHistory(c:Client){
+  const r=c.request;
+  if(c.chart?.key===chartKey(r))return;
+  c.chart?.abort.abort();
+  const chart=c.chart=new LiquidationChartHistory(r);
+  const signal=AbortSignal.any([chart.abort.signal,AbortSignal.timeout(60000)]);
+  const from=Math.max(Math.floor(r.from),this.transport.now()-7*86400000);
+  const to=Math.min(Math.ceil(r.to),from+7*86400000);
+  c.truncated=true;
+  if(from>=to)return;
+  try{
+   const p=new URLSearchParams({from:String(from),to:String(to),limit:'1000'});
+   for(;;){
+    const url='/market-data/v1/liquidations?'+p;
+    const data=await historyScheduler.read(url,'liquidations',signal,async sig=>{
+     const deadline=AbortSignal.any([sig,AbortSignal.timeout(25000)]);
+     const response=await readIndicatorPage(()=>this.transport.fetch(url,{signal:deadline}),deadline);
+     return (await readHistoryJson(response,deadline,HISTORY_JSON_MAX_BYTES,value=>value as LiquidationHistory)).payload;
+    });
+    if(c.chart!==chart||chart.abort.signal.aborted)return;
+    signal.throwIfAborted();this.validate(data);chart.append(data,from,to);this.acceptCoverage(data.coverage);
+    this.metrics.historyPages++;
+    if(!data.next)break;
+    p.set('head',String(data.head));p.set('after',data.next);
+   }
+   c.truncated=from>Math.floor(r.from);this.revision++;c.dirty=true;this.flush();
+  }catch(error){
+   if(c.chart!==chart||chart.abort.signal.aborted)return;
+   c.chart=undefined;c.truncated=true;c.dirty=true;this.metrics.rejected++;this.flush();
+  }
+ }
+ private async history(c:Client){if(this.fixture||!this.recorded)return;if(c.request.kind==='ticker'&&!c.request.replay&&this.coverage.sources.length)return;const epoch=++c.historyEpoch;
+  if(c.request.kind==='chart'&&!c.request.replay)return this.chartHistory(c);
+  c.chart?.abort.abort();c.chart=undefined;
+  try{const {truncated}=await this.load(Math.floor(c.request.from/60000)*60000,Math.ceil(c.request.to/60000)*60000,this.abort.signal);if(this.clients.get(c.id)!==c||epoch!==c.historyEpoch)return;c.truncated=truncated;c.dirty=true;this.flush();}catch(e){if(c.abort.signal.aborted||epoch!==c.historyEpoch||this.clients.get(c.id)!==c)return;this.message='Liquidation history unavailable: '+String((e as Error).message);this.state='stale';c.dirty=true;this.flush();}}
  private async connect(){if(!this.online||this.fixture||!this.recorded||!this.clients.size)return;
   const epoch=++this.epoch;this.transportReady=false;this.socket?.close();this.socket=undefined;this.state='loading';this.message='Reconciling recorded liquidation history';this.mark();this.flush();
   try{if(!this.cursor){const now=this.transport.now();let initial=await this.load(now-900000,now+1000,this.abort.signal);if(epoch!==this.epoch)return;
@@ -62,11 +99,14 @@ export class LiquidationService {
    const ws=this.transport.socket(this.transport.url());this.socket=ws;this.lastHeartbeat=this.transport.now();
    ws.onopen=()=>{if(epoch!==this.epoch)return;ws.send(JSON.stringify({type:'subscribe',version:1,after:this.cursor}));};
    ws.onmessage=event=>{if(epoch!==this.epoch)return;try{const data=JSON.parse(String(event.data));this.lastHeartbeat=this.transport.now();
-    if(data.type==='reset'){this.transportReady=false;this.cacheEpoch++;this.cursor=0;this.loaded=[];this.cache.clear();this.coverage=emptyCoverage();this.abort.abort();this.abort=new AbortController();this.requests.clear();for(const c of this.clients.values()){c.historyEpoch++;this.rebuild(c);}ws.close();return;}
+    if(data.type==='reset'){this.transportReady=false;this.cacheEpoch++;this.cursor=0;this.loaded=[];this.cache.clear();this.coverage=emptyCoverage();this.abort.abort();this.abort=new AbortController();this.requests.clear();for(const c of this.clients.values()){c.historyEpoch++;c.chart?.abort.abort();c.chart=undefined;this.rebuild(c);void this.history(c);}ws.close();return;}
     if(data.type==='ready'||data.type==='health'){this.transportReady=true;this.acceptCoverage(data.coverage);this.state=this.coverage.sources.every(s=>s.state==='live')?'live':'stale';this.message=this.state==='live'?'Reported liquidation streams connected':'One or more liquidation sources unavailable';this.mark();this.flush();return;}
     if(data.type!=='liquidations'||!Array.isArray(data.records)||data.records.length>256||!Number.isSafeInteger(data.cursor))throw Error('Invalid liquidation stream packet');
     const records=data.records as StoredLiquidation[],eligible=new Set<string>();
     for(const row of records){if(!validEvent(row.event)||!Number.isSafeInteger(row.cursor))throw Error('Invalid liquidation event');if(row.cursor>data.initialHead&&this.transport.now()-row.event.receivedAtMs<=3000&&this.transport.now()-row.event.timeMs<=3000)eligible.add(row.event.id);}
+    for(const c of this.clients.values())if(c.chart){
+     try{c.chart.live(records);}catch{c.chart.abort.abort();c.chart=undefined;c.truncated=true;this.metrics.rejected++;}
+    }
     this.acceptCoverage(data.coverage);this.ingest(records.map(row=>row.event),true,eligible);
     this.cursor=data.cursor;ws.send(JSON.stringify({type:'ack',version:1,cursor:data.cursor}));this.reconnects=0;this.revision++;this.mark();this.flush();
    }catch{this.metrics.rejected++;ws.close();}};
@@ -100,8 +140,8 @@ export class LiquidationService {
    const eligibleEvents=c.request.replay?events.filter(e=>e.timeMs<=(c.request.asOf??c.request.to)):events;
    const visible=eligibleEvents.filter(e=>selectedLiquidation(e,s)),bounded=c.request.kind==='ticker'?visible.slice(-500):[...visible].sort((a,b)=>(b.quoteNotional??0)-(a.quoteNotional??0)).slice(0,500).sort((a,b)=>a.timeMs-b.timeMs);
    c.flight=++this.batch;c.dirty=false;this.metrics.batches++;
-   this.emit({type:'liquidation-batch',ids:[c.id],generation:c.generation,batchId:c.flight,events:bounded,bars:liquidationBars(eligibleEvents,s,c.request.intervalMs,c.request.timeAggregation),summary:liquidationSummary(all,s.venues,c.request.replay?(c.request.asOf??c.request.to):this.transport.now()),
-    bursts:c.detector.bursts.map(b=>({...b,events:b.events.slice(-50),notify:false})),alerts:c.alerts.splice(0),burstAlerts:c.burstAlerts.splice(0),coverage:this.coverage,state:s.venues.length?this.state:'unsupported',message:s.venues.length?this.message:'No liquidation venues selected',truncated:c.truncated||(c.request.kind==='ticker'&&visible.length>bounded.length)||this.cache.dropped>0,dropped:this.cache.dropped,revision:this.revision});
+   this.emit({type:'liquidation-batch',ids:[c.id],generation:c.generation,batchId:c.flight,events:c.chart?.complete?c.chart.markers:bounded,bars:c.chart?.complete?c.chart.bars:liquidationBars(eligibleEvents,s,c.request.intervalMs,c.request.timeAggregation),summary:liquidationSummary(all,s.venues,c.request.replay?(c.request.asOf??c.request.to):this.transport.now()),
+    bursts:c.detector.bursts.map(b=>({...b,events:b.events.slice(-50),notify:false})),alerts:c.alerts.splice(0),burstAlerts:c.burstAlerts.splice(0),coverage:this.coverage,state:s.venues.length?this.state:'unsupported',message:s.venues.length?this.message:'No liquidation venues selected',truncated:c.truncated||(c.request.kind==='ticker'&&visible.length>bounded.length)||(!c.chart&&this.cache.dropped>0),dropped:this.cache.dropped,revision:this.revision});
   }}
  private seed(){const now=this.transport.now();const events:LiquidationEvent[]=[];for(let i=0;i<180;i++){const at=now-(179-i)*5000;const venue=i%2?'bybit':'binance';const side=i%3?'LONG':'SHORT';const quantity=i%17===0?'12':'0.125';
    const parsed=venue==='bybit'?parseBybitLiquidations({topic:'allLiquidation.BTCUSDT',type:'snapshot',ts:at,data:[{T:at,s:'BTCUSDT',S:side==='LONG'?'Buy':'Sell',v:quantity,p:String(83000+Math.sin(i)*120)}]},at):parseBinanceLiquidations({e:'forceOrder',E:at,o:{s:'BTCUSDT',S:side==='LONG'?'SELL':'BUY',q:quantity,p:'83000',ap:String(83000+Math.sin(i)*120),X:'FILLED',l:quantity,z:quantity,T:at}},at);

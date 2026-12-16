@@ -1,3 +1,5 @@
+import {LiquidationChartHistory} from '../src/feed/liquidation-history';
+import {liquidationBars} from '../src/liquidations/engine';
 import {afterEach,describe,it,expect,vi}from 'vitest';
 import {LiquidationService,type LiquidationTransport}from '../src/feed/liquidation-service';
 import {liquidationSettings}from '../src/liquidations/settings';
@@ -35,4 +37,36 @@ describe('shared liquidation worker transport',()=>{
  it('completes covered bootstrap bursts before the live transport is ready',async()=>{vi.useFakeTimers();const {t,sockets}=transport(),batches:any[]=[],reports=[event(0),event(1000),event(14000),event(15000),event(28000),event(29000)],coverage={...liveCoverage(at+50000),sources:liveCoverage(at+50000).sources.map(source=>({...source,state:'disconnected' as const}))};t.fetch=vi.fn(async(url:any)=>{const p=new URL(String(url),'http://fixture').searchParams,from=Number(p.get('from')),to=Number(p.get('to'));return new Response(JSON.stringify({version:1,records:reports.filter(value=>value.timeMs>=from&&value.timeMs<to).map((value,index)=>({cursor:index+1,event:value})),head:reports.length,next:null,coverage,from,to}));})as any;const service=new LiquidationService(e=>batches.push(e),true,t),ack=()=>{for(let i=0;i<5;i++){const batch=batches.at(-1);if(!batch)return;const before=batches.length;service.ack(batch.ids[0],batch.generation,batch.batchId);if(batches.length===before)break;}};service.subscribe('a',request());await vi.advanceTimersByTimeAsync(30);ack();const batch=batches.at(-1)!;expect(sockets).toHaveLength(1);expect((service as any).transportReady).toBe(false);expect(batch.bursts).toHaveLength(3);expect(batch.bursts.map((burst:any)=>({state:burst.state,quality:burst.quality,count:burst.count}))).toEqual(Array.from({length:3},()=>({state:'completed',quality:'complete',count:2})));service.dispose();});
  it('replay completes only through asOf using historical coverage even if sources are disconnected now',async()=>{vi.useFakeTimers();const {t}=transport(),batches:any[]=[],reports=[event(0),event(1000),event(14000)],coverage={...liveCoverage(at+15000),sources:liveCoverage(at+15000).sources.map(source=>({...source,state:'disconnected' as const}))};t.fetch=vi.fn(async(url:any)=>{const p=new URL(String(url),'http://fixture').searchParams,from=Number(p.get('from')),to=Number(p.get('to'));return new Response(JSON.stringify({version:1,records:reports.filter(value=>value.timeMs>=from&&value.timeMs<to).map((value,index)=>({cursor:index+1,event:value})),head:3,next:null,coverage,from,to}));})as any;const service=new LiquidationService(e=>batches.push(e),true,t),ack=()=>{for(let i=0;i<5;i++){const batch=batches.at(-1);if(!batch)return;const before=batches.length;service.ack(batch.ids[0],batch.generation,batch.batchId);if(batches.length===before)break;}};service.subscribe('replay',{...request(),replay:true,from:at-1000,to:at+20000,asOf:at+13001});await vi.advanceTimersByTimeAsync(30);ack();const batch=batches.at(-1)!;expect(batch.events.map((value:any)=>value.id)).not.toContain(event(14000).id);expect(batch.bursts[0]).toMatchObject({state:'completed',quality:'complete',count:2});expect(batch.alerts).toEqual([]);expect(batch.burstAlerts).toEqual([]);service.dispose();});
  it('invalid/unsupported requests never enable a synthetic fallback',async()=>{vi.useFakeTimers();const {t,fetcher}=transport(),events:any[]=[];const service=new LiquidationService(e=>events.push(e),false,t);service.subscribe('a',request());await vi.advanceTimersByTimeAsync(10);expect(fetcher).not.toHaveBeenCalled();expect(events.at(-1).state).toBe('unsupported');expect(service.cache.events.size).toBe(0);service.ingest([{...event(0),venue:'unsupported'}as any],true);expect(service.metrics.rejected).toBe(1);service.dispose();});
+});
+
+describe('pinned liquidation charts',()=>{
+ const r={...request(),kind:'chart' as const,from:at-86400000,to:at+86400000,intervalMs:3600000};
+ const coverage={sources:[],head:22000,retentionDays:7,semantics:'reported-events-only' as const};
+ function page(start:number,n:number,next:string|null){
+  return {version:1 as const,from:r.from,to:r.to,coverage,next,head:22000,
+   records:Array.from({length:n},(_,i)=>({cursor:start+i,event:event((start+i-11000)*1000,(start+i)%2?'Buy':'Sell')}))};
+ }
+ it('streams past the raw cache limit, includes post-cut events once and keeps only bounded markers',()=>{
+  const chart=new LiquidationChartHistory(r);
+  const rows=[];
+  const delayed={cursor:22001,event:event(12000001)};
+  for(let i=0;i<22;i++){
+   const p=page(i*1000+1,1000,i===21?null:'more');
+   if(i===2)chart.live([p.records[0]!,delayed]);
+   chart.append(p,r.from,r.to);rows.push(...p.records.map(x=>x.event));
+  }
+  chart.live([delayed]);
+  expect(chart.complete).toBe(true);
+  expect(chart.bars).toEqual(liquidationBars([...rows,delayed.event],r.settings,r.intervalMs));
+  expect(chart.markers).toHaveLength(500);
+  expect(chart.bars.reduce((sum,b)=>sum+b.count,0)).toBe(22001);
+ });
+ it('rejects repeated records, mismatched cuts, and out-of-window rows',()=>{
+  for(const p of [page(1,1,null),{...page(2,1,null),head:22001},page(200000,1,null)]){
+   const chart=new LiquidationChartHistory(r);
+   chart.append(page(1,1,'more'),r.from,r.to);
+   expect(()=>chart.append(p,r.from,r.to)).toThrow();
+   expect(chart.complete).toBe(false);
+  }
+ });
 });

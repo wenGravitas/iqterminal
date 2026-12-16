@@ -66,7 +66,7 @@ export class LiquidationsView implements Drawable {
  }
  private placeTooltip(x:number,y:number){const width=this.tooltip.offsetWidth,height=this.tooltip.offsetHeight,above=y-height-8;this.tooltip.style.left=`${Math.max(4,Math.min(this.tooltipHost.clientWidth-width-4,x-width/2))}px`;this.tooltip.style.top=`${Math.max(4,Math.min(this.tooltipHost.clientHeight-height-4,above>=4?above:y+8))}px`;}
  private range(){const visible=this.chart.timeScale.visibleRange();const from=this.chart.dataLayer.indexToTimeFloat(visible.from-1)*1000,to=this.chart.dataLayer.indexToTimeFloat(visible.to+1)*1000,now=Date.now();return Number.isFinite(from+to)&&from<to?{from,to}:{from:now-900000,to:now};}
- private request(){const range=this.range(),aggregation=seriesAggregation(this.series);return {settings:this.settings,from:Math.max(range.from,range.to-7*86400000),to:range.to,intervalMs:duration[this.series.interval],kind:'chart' as const,...(aggregation.kind==='time'?{timeAggregation:aggregation}:{})};}
+ private request(){const range=this.range(),aggregation=seriesAggregation(this.series);return {settings:this.settings,from:aggregation.kind==='time'?timeBucket(aggregation,Math.max(0,Math.floor(range.from))).from:range.from,to:aggregation.kind==='time'?timeBucket(aggregation,Math.max(0,Math.ceil(range.to)-1)).to:range.to,intervalMs:duration[this.series.interval],kind:'chart' as const,...(aggregation.kind==='time'?{timeAggregation:aggregation}:{})};}
  private conciseStatus(compatible:boolean){
   if(!this.settings.venues.length)return 'Choose an exchange.';
   const batch=this.batch;if(!batch)return 'Waiting for reports…';

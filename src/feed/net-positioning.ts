@@ -416,3 +416,20 @@ function projectNetPositioningQuote(data: NetVenueCandle, side: NetPositioningSi
   }
   return available === data.availableIntervals && available > 0 && Number.isFinite(total) ? total : null;
 }
+
+/** Project legacy audit records to the inputs needed for arbitrary rebucketing,
+ * quote conversion, flow totals and tooltips. Never average interval prices. */
+export function positioningChartRow(row:NetPositioningObservation):NetPositioningObservation {
+ const p=row.provenance;
+ const {version,method,status,reason,venue,market,nativeSymbol,units,startTimeMs,endTimeMs,attributionTimeMs,
+  resolutionMs,direction,oiDeltaBtcDecimal,netLongsBtcDecimal,netShortsBtcDecimal,unclassifiedBtcDecimal,qualityFlags}=row;
+ return {version,method,status,reason,venue,market,nativeSymbol,units,startTimeMs,endTimeMs,attributionTimeMs,
+  resolutionMs,direction,oiDeltaBtcDecimal,netLongsBtcDecimal,netShortsBtcDecimal,unclassifiedBtcDecimal,qualityFlags,
+  provenance:{
+   openInterestEnd:p.openInterestEnd&&{sourceTimeQuality:p.openInterestEnd.sourceTimeQuality},
+   priceStart:p.priceStart&&{price:p.priceStart.price},
+   priceEnd:p.priceEnd&&{price:p.priceEnd.price,priceDecimal:p.priceEnd.priceDecimal},
+   tradeCoverage:p.tradeCoverage&&{complete:p.tradeCoverage.complete},
+   aggressorBuyBtcDecimal:p.aggressorBuyBtcDecimal,aggressorSellBtcDecimal:p.aggressorSellBtcDecimal,
+  }};
+}

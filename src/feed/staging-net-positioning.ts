@@ -1,3 +1,7 @@
+import {readHistoryJson,HISTORY_JSON_MAX_BYTES} from './history-json';
+import {historyScheduler} from './history-scheduler';
+import {indicatorPage,readIndicatorPage} from '../history/indicator-page';
+import {positioningChartRow} from './net-positioning';
 import type { NetPositioningEvent, NetPositioningFeedStatus, NetPositioningMethod, NetPositioningObservation, NetPositioningPayload, NetPositioningRequest, NetPositioningVenue } from './net-positioning';
 
 const MAX_RANGE_MS = 4 * 60 * 60_000;
@@ -72,14 +76,24 @@ export class StagingNetPositioningService {
     const abort=this.activeAbort=new AbortController(),timer=setTimeout(()=>{expired=true;abort.abort();},12000);
     try{
       const params=new URLSearchParams({from:String(from),to:String(to),method,venues:sub.request.venues.join(',')});this.stats.requests++;
-      const response=await this.request(`/market-data/v1/net-positioning?${params}`,{signal:abort.signal});const body=await response.json();
+      const url=`/market-data/v1/net-positioning?${params}`;
+      const {payload:body}=await historyScheduler.read(url,'positioning',abort.signal,async signal=>{
+        const response=await readIndicatorPage(()=>this.request(url,{signal}),signal);
+        return readHistoryJson(response,signal,HISTORY_JSON_MAX_BYTES,value=>value);
+      });
       if(abort.signal.aborted){if(expired)throw Error('Positioning history request timed out; retaining data and retrying.');return true;}
-      if(!response.ok)throw Error('Positioning history is busy or unavailable; retaining data and retrying.');
       const payload=parsePayload(body,method,sub.request.venues,from,to);
       if(!isRecord(body)||!Array.isArray(body.intervals)||body.intervals.length!==payload.intervals.length||payload.intervals.length>MAX_INTERVALS)throw Error('Positioning history contains invalid observations or exceeds its page limit.');
       if(payload.intervals.some(row=>!sub.request.venues.includes(row.venue)||row.endTimeMs<from||row.endTimeMs>=to||row.market!=='perpetual'))throw Error('Positioning history returned a mismatched interval or source.');
       if(payload.truncated)throw Error('Positioning history page exceeded coverage capacity; retained data is incomplete.');
       if(this.dead||!this.enabled)return;
+      for(const venue of sub.request.venues){
+        const page=indicatorPage({product:'positioning',venue,method,assurance:'inferred',clock:'observed'},
+          {from,to},payload.intervals.filter(row=>row.venue===venue),row=>row.endTimeMs,undefined);
+        if(page.rows.some(row=>row.nativeSymbol!==page.source.instrument||row.attributionTimeMs!==row.endTimeMs))
+          throw Error('Positioning history source or attribution mismatch');
+      }
+      payload.intervals=payload.intervals.map(positioningChartRow);
       this.stats.rowsReceived+=payload.intervals.length;
       this.completed.add(key);while(this.completed.size>256)this.completed.delete(this.completed.values().next().value!);
       const size=JSON.stringify(payload).length*2;this.pageBytes+=size-(this.pageSizes.get(key)??0);this.pageSizes.set(key,size);this.pages.set(key,payload);
@@ -182,7 +196,7 @@ export class StagingNetPositioningService {
       moreHistory=await this.historyPage()??false;
     } catch(error){this.retryAt=this.now()+30000;for(const sub of this.subscriptions.values())this.errorFor(sub.id,sub.request.methods,errorText(error));
     } finally {
-      clearTimeout(this.historyTimer);if(!this.dead&&this.enabled&&this.viewports.size&&moreHistory)this.historyTimer=setTimeout(()=>this.queuePoll(),1000);
+      clearTimeout(this.historyTimer);if(!this.dead&&this.enabled&&this.viewports.size&&moreHistory)this.historyTimer=setTimeout(()=>this.queuePoll(),50);
       this.stats.lastPollMs = Math.max(0, this.now() - started);
       this.stats.cachedIntervals = [...this.cache.values()].reduce((total, item) => total + item.rows.size, 0);
       this.polling = false;

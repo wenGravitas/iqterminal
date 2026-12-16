@@ -25,11 +25,11 @@ export function selectedLiquidation(event: LiquidationEvent, settings: Pick<Liqu
   return settings.venues.includes(event.venue) && (settings.side === 'BOTH' || settings.side === event.liquidatedSide) && (value === null ? settings.minimum === 0 : value >= settings.minimum);
 }
 /** Millisecond UTC bucket boundaries, independent of browser timezone or arrival order. */
-export function liquidationBars(events: readonly LiquidationEvent[], settings: LiquidationSettings, intervalMs: number, aggregation?:TimeAggregation): LiquidationBar[] {
+export function liquidationBars(events: readonly LiquidationEvent[], settings: LiquidationSettings, intervalMs: number, aggregation?:TimeAggregation,bars=new Map<number,LiquidationBar>()): LiquidationBar[] {
   if (!Number.isSafeInteger(intervalMs) || intervalMs <= 0) throw Error('Invalid liquidation candle interval');
   const selected=aggregation===undefined?undefined:aggregationSpec(aggregation);
   if(selected&&selected.kind!=='time')throw Error('Liquidation histogram requires time aggregation');
-  const bars = new Map<number,LiquidationBar>();
+
   for (const event of events) if (selectedLiquidation(event,settings) && liquidationValue(event,settings.units) !== null) {
     const bucket=selected?timeBucket(selected,event.timeMs):{from:Math.floor(event.timeMs/intervalMs)*intervalMs,to:Math.floor(event.timeMs/intervalMs)*intervalMs+intervalMs};
     const time=bucket.from;
