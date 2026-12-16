@@ -69,7 +69,7 @@ export class LiquidationService {
    const p=new URLSearchParams({from:String(from),to:String(to),limit:'1000'});
    for(;;){
     const url='/market-data/v1/liquidations?'+p;
-    const data=await historyScheduler.read(url,'liquidations',signal,async sig=>{
+    const data=await historyScheduler.read(url,'liquidation-chart',signal,async sig=>{
      const deadline=AbortSignal.any([sig,AbortSignal.timeout(25000)]);
      const response=await readIndicatorPage(()=>this.transport.fetch(url,{signal:deadline}),deadline);
      return (await readHistoryJson(response,deadline,HISTORY_JSON_MAX_BYTES,value=>value as LiquidationHistory)).payload;

@@ -32,7 +32,7 @@ export function segmentKey(product:string,hash:string,revision:string|number){
 type Priority=Demand['priority'];
 type Ticket={d:Demand;key:string;family:string;queued:number;abort:AbortController;
  run:(signal:AbortSignal)=>Promise<unknown>;users:Set<(error:unknown,value?:unknown)=>void>};
-export interface Budget {slots:number;queue:number;products:number;encoded:number;decoded:number;family:number;leases:number}
+export interface Budget {slots:number;queue:number;products:number;encoded:number;decoded:number;family:number;leases:number;serialGroup?:readonly string[]}
 const rotation:Priority[]=['visible','visible','prefetch','visible','build','visible','prefetch'];
 /** A cancelled operation retains its slot and byte reservation through transport drain. */
 export class DemandOwner {
@@ -96,6 +96,10 @@ export class DemandOwner {
    const canRead=history.length<Math.max(1,this.budget.slots-1);
    const eligibleHistory=ready.filter(t=>{
     if(t.d.priority==='live'||!canRead||history.filter(h=>h.family===t.family).length>=this.budget.family)return false;
+    // A group of paged readers can share one database slot. Live work
+    // and unrelated history remain independent, including during drain.
+    const group=this.budget.serialGroup;
+    if(group?.includes(t.family)&&history.some(h=>group.includes(h.family)))return false;
     return t.d.priority!=='visible'||history.filter(h=>h.d.priority==='visible'&&h.d.principal===t.d.principal).length<this.visibleLimit(t.d.principal);
    });
    const live=ready.filter(t=>t.d.priority==='live');

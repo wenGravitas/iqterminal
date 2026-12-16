@@ -2,7 +2,7 @@ import {sha256} from '@noble/hashes/sha2.js';
 import {CapacityError,DemandOwner} from './demand-owner';
 export const sharedDemand=import.meta.env.VITE_SHARED_DEMAND==='1';
 const MiB=1024**2;
-export const browserOwner=new DemandOwner({slots:3,family:2,queue:64,products:32,leases:256,encoded:512*MiB,decoded:2048*MiB});
+export const browserOwner=new DemandOwner({slots:3,family:2,serialGroup:['positioning','liquidation-chart','open-interest','cvd-history'],queue:64,products:32,leases:256,encoded:512*MiB,decoded:2048*MiB});
 export const readLimits={encodedBytes:8*MiB,decodedBytes:32*MiB,rows:65536,deadlineMs:60000};
 export function productId(scope:string,product:string){
  const bytes=sha256(new TextEncoder().encode(JSON.stringify([scope,product])));

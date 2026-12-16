@@ -84,7 +84,7 @@ export class CvdHistoryOwner {
   this.draining=(async()=>{
    let accepted:unknown,failure:CvdHistoryFailure|undefined;
    try{
-    accepted=await this.scheduler.read(`cvd-owner:${this.identity}:${job.key}`,'cvd',signal,s=>{
+    accepted=await this.scheduler.read(`cvd-owner:${this.identity}:${job.key}`,'cvd-history',signal,s=>{
      actual=Promise.resolve().then(()=>{s.throwIfAborted();return job.run(s);});return actual;
     },job.request.kind==='native'&&job.request.priority!=='background'?0:1,undefined,'cvd:'+job.request.source);
     this.metrics.admitted++;

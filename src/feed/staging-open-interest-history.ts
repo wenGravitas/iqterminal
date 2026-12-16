@@ -1,3 +1,4 @@
+import {historyScheduler} from './history-scheduler';
 /** Dedicated-worker history owner. It never owns the live polling lifecycle. */
 import {HistoryResponseFailure as ReadFailure,readHistoryJson} from './history-json';
 import {OI_HISTORY_CLIENT_LIMITS as LIMIT,oiHistoryRange,oiHistoryKey,planOiHistory,validateOiHistoryPayload,type OiHistoryPayload,type OiHistoryRange} from './raw-open-interest-history';
@@ -69,8 +70,11 @@ export class StagingOpenInterestHistory {
   let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;controller.abort();},LIMIT.timeoutMs);
   try{
    this.stats.requests++;const params=new URLSearchParams({from:String(range.from),to:String(range.to),venues:range.venues.join(','),market:'perpetual'});
-   const response=await this.request(`/market-data/v2/history/raw-open-interest?${params}`,{signal:controller.signal});
-   const result=await readOiHistoryResponse(response,range,controller.signal);
+   const url=`/market-data/v2/history/raw-open-interest?${params}`;
+   const result=await historyScheduler.read(url,'open-interest',controller.signal,async signal=>{
+    const response=await this.request(url,{signal});
+    return readOiHistoryResponse(response,range,signal);
+   });
    if(controller.signal.aborted||this.dead||!this.enabled)return;
    const prior=this.cache.get(key);if(prior)this.cacheBytes-=prior.bytes;this.cache.delete(key);
    const cached={...result,serial:++this.serial};this.cache.set(key,cached);this.cacheBytes+=result.bytes;this.stats.receivedBytes+=result.bytes;

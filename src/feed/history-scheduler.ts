@@ -1,7 +1,7 @@
 import {browserOwner,mapBudget,sharedDemand,productFor,productId,windowFor,readLimits} from '../history/budget';
 import {historyTrace,newTraceContext} from '../history/trace';
 import type {TraceContext,TraceSpan} from '../history/trace-contract';
-export type HistoryLayer = 'positioning' | 'candles' | 'footprint' | 'heatmap' | 'cvd' | 'liquidations' | 'comparison' | 'order-walls' | 'trade-size' | 'session-vwap';
+export type HistoryLayer = 'liquidation-chart' | 'open-interest' | 'cvd-history' | 'positioning' | 'candles' | 'footprint' | 'heatmap' | 'cvd' | 'liquidations' | 'comparison' | 'order-walls' | 'trade-size' | 'session-vwap';
 type Consumer<T> = {resolve:(value:T)=>void;reject:(reason:unknown)=>void;signal:AbortSignal;cancel:()=>void;trace?:TraceSpan};
 type Work<T> = {key:string;layer:HistoryLayer;priority:number;queued:number;abort:AbortController;run:(signal:AbortSignal)=>Promise<T>;consumers:Set<Consumer<T>>;started?:number;trace?:TraceSpan;context?:TraceContext};
 /** Shared admission for history reads. Equal-priority layers alternate; cancelling

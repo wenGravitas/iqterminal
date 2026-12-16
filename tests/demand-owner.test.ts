@@ -58,3 +58,16 @@ it('holds overlapping segment reservations until the last batch exits and caps r
  expect(()=>budget.replace('three',1)).toThrow(CapacityError);
  budget.replace('one',0);expect(budget.diagnostics().residentBytes).toBe(30);
 });
+
+it('serializes competing historical indicator pages without occupying live capacity',async()=>{
+ const owner=new DemandOwner({...budget,slots:3,family:2,serialGroup:['positioning','liquidation-chart']});
+ const order:string[]=[];
+ let unblock!:()=>void;
+ const first=owner.acquire(demand,'one','positioning',signal,async()=>{
+  order.push('first');await new Promise<void>(resolve=>{unblock=resolve;});
+ });
+ const other=owner.acquire({...demand,product:'B'},'two','liquidation-chart',signal,async()=>{order.push('second');});
+ const live=owner.acquire({...demand,product:'C',priority:'live'},'three','cvd',signal,async()=>{order.push('live');});
+ await live.result;expect(order).toEqual(['first','live']);
+ unblock();await Promise.all([first.result,other.result]);expect(order).toEqual(['first','live','second']);
+});
