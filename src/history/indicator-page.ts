@@ -1,3 +1,4 @@
+import {familyPage} from './family-adapter';
 /** A v1 read only proves the rows it returned. In particular neither feed
  * certifies the absence of trades in an empty time bucket. */
 export type IndicatorSource =
@@ -12,14 +13,15 @@ export function indicatorPage<T>(source:IndicatorSource, requested:{from:number;
     (source.product==='liquidations')!==!!pin||
     pin&&(!Number.isSafeInteger(pin.head)||pin.head<0||pin.next!==null&&
       (typeof pin.next!=='string'||!pin.next.length||pin.next.length>4096)))throw Error('Invalid indicator page');
- let previous=from;
- for(const row of rows){
-  const at=time(row);
-  if(!Number.isSafeInteger(at)||at<previous||at>=to)throw Error('Out of order or out of range indicator row');
-  previous=at;
- }
- return {version:1 as const,source:{...source,market:'perpetual',instrument:source.venue==='hyperliquid'?'BTC':'BTCUSDT'},
-  sourceCut:pin?.head??null,next:pin?.next??null,coverage:{requested,state:'partial' as const,prefix:'unknown' as const},rows};
+ const page=familyPage({...source,market:'perpetual',instrument:source.venue==='hyperliquid'?'BTC':'BTCUSDT',
+  epoch:null,unitsVersion:source.product==='liquidations'?'reported-v1':'BTC-v1',
+  granularity:source.product==='liquidations'?'report':'interval',
+  ...(source.product==='positioning'?{modelVersion:source.method}:{})},requested,
+  {incarnation:null,revision:null,sourceCut:pin?.head??null,sourceThroughMs:null},
+  rows,time,source.product==='liquidations'?1000:2000);
+ // Preserve the v1 partial-prefix field for legacy callers.
+ return {...page,source:{...page.source,...source},next:pin?.next??null,
+  coverage:{...page.coverage,prefix:'unknown' as const},envelope:page};
 }
 
 /** Retry only the refused page, under the caller's existing deadline. */

@@ -1,3 +1,4 @@
+import {nativeCvdPage,recordedPage} from '../history/family-adapter';
 /** Worker-lifetime observations. Chart cancellation releases demand, not data. */
 import type {CvdSource} from './cvd';
 import {CvdContributionLedger,CvdLedgerFailure} from './cvd-contribution-ledger';
@@ -12,7 +13,11 @@ import {acquireCvdWindow,CvdWindowFailure,CVD_WINDOW_LIMITS,type CvdWindowReques
 export interface CvdHistoryRead {source:CvdSource;kind:'native'|'archive'|'restore';priority?:'background';from:number;to:number}
 export type CvdHistoryReason='disabled'|'capacity'|'invalid'|'basis'|'conflict'|'restore'|'mutable'|'unavailable'|'cancelled'|'rejoin-unavailable'|'expired-native-basis';
 export class CvdHistoryFailure extends Error {constructor(readonly reason:CvdHistoryReason){super('CVD historical observation unavailable');}}
-export interface CvdHistoryReceipt {source:CvdSource;from:number;to:number;version:number;changed:boolean;sum:ReturnType<CvdContributionLedger['sum']>;native?:{from:number;to:number;status:'live'|'stale'|'awaiting';asOf:number};financialAccepted:false;currentReconciled:false}
+type InputPage=ReturnType<typeof nativeCvdPage>|ReturnType<typeof recordedPage>;
+function observationCut(page:InputPage){
+ return {incarnation:page.incarnation,revision:page.revision,sourceCut:page.sourceCut,coverage:page.coverage.state,assurance:page.assurance};
+}
+export interface CvdHistoryReceipt {input?:ReturnType<typeof observationCut>;source:CvdSource;from:number;to:number;version:number;changed:boolean;sum:ReturnType<CvdContributionLedger['sum']>;native?:{from:number;to:number;status:'live'|'stale'|'awaiting';asOf:number};financialAccepted:false;currentReconciled:false}
 export interface CvdRestorePage {source:CvdSource;day:number;from:number;to:number}
 export interface CvdRestoreReceipt {source:CvdSource;day:number;pages:number;missingRecords:number;complete:boolean;version:number;financialAccepted:false;currentReconciled:false}
 export type CvdHistoryCommand={type:'cvd-history-read';id:string;request:CvdHistoryRead}|{type:'cvd-history-window';id:string;request:CvdWindowRequest}|{type:'cvd-history-restore';id:string;request:CvdRestorePage}|{type:'cvd-history-project';id:string;request:CvdProjectionRequest}|{type:'cvd-history-cancel';id:string};
@@ -98,13 +103,14 @@ export class CvdHistoryOwner {
   })();
  }
  private async acquire(r:CvdHistoryRead,signal:AbortSignal):Promise<CvdHistoryReceipt>{
+  let input:CvdHistoryReceipt['input'];
   let ledger=this.ledgers.get(r.source);let result:{changed:boolean;version:number},native:CvdHistoryReceipt['native'];
   if(r.kind==='native'){
    const [venue,market]=r.source.split(':');
    const response=await this.request('/market-data/v2/cvd?'+new URLSearchParams({venue:venue!,market:market!,from:String(r.from),to:String(r.to)}),{signal,...(r.priority?{headers:{'X-IQ-History-Priority':r.priority}}:{}),cache:'no-store',credentials:'same-origin',redirect:'error'});
    const {payload}=await readNativeExactCvdResponse(response,r.source,signal);signal.throwIfAborted();
    native={from:payload.from,to:payload.to,status:payload.status,asOf:payload.asOf};
-   if(payload.from!==r.from||payload.to!==r.to)throw new CvdHistoryFailure('invalid');
+   try{input=observationCut(nativeCvdPage(payload,r));}catch{throw new CvdHistoryFailure('invalid');}
    if(ledger?.diagnostics().incarnation&&ledger.diagnostics().incarnation!==payload.incarnation)throw new CvdHistoryFailure('rejoin-unavailable');
    const candidate=ledger??new CvdContributionLedger(r.source,`worker-cvd:${this.identity}:${r.source}`);
    const captured=this.projections.capture(r.source,r.from,r.to);
@@ -120,10 +126,12 @@ export class CvdHistoryOwner {
     if(sum.complete)return {source:r.source,from:r.from,to:r.to,version:ledger.diagnostics().version,changed:false,sum,financialAccepted:false,currentReconciled:false};
    }
    const payload=await this.archivePage(r,signal);
+   if(!payload)throw new CvdHistoryFailure('unavailable');
+   input=observationCut(recordedPage(payload));
    const captured=r.kind==='restore'?[]:this.projections.capture(r.source,r.from,r.to);
    result=r.kind==='restore'?ledger.restoreArchive(payload):ledger.applyArchive(payload);this.projections.commit(captured);
   }
-  this.states.set(r.source,'ready');return {source:r.source,from:r.from,to:r.to,...result,sum:ledger.sum(r.from,r.to),...(native?{native}:{}),financialAccepted:false,currentReconciled:false};
+  this.states.set(r.source,'ready');return {source:r.source,from:r.from,to:r.to,...result,input,sum:ledger.sum(r.from,r.to),...(native?{native}:{}),financialAccepted:false,currentReconciled:false};
  }
  private async archivePage(r:CvdHistoryRead,signal:AbortSignal){
    const [venue,market]=r.source.split(':') as [MinuteHistoryRequest['venue'],MinuteHistoryRequest['market']];

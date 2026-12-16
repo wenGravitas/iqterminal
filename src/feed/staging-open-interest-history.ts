@@ -1,3 +1,4 @@
+import {oiPages} from '../history/family-adapter';
 import {historyScheduler} from './history-scheduler';
 /** Dedicated-worker history owner. It never owns the live polling lifecycle. */
 import {HistoryResponseFailure as ReadFailure,readHistoryJson} from './history-json';
@@ -76,10 +77,10 @@ export class StagingOpenInterestHistory {
     return readOiHistoryResponse(response,range,signal);
    });
    if(controller.signal.aborted||this.dead||!this.enabled)return;
+   const retryable=oiPages(result.payload).some(page=>page.retry);
    const prior=this.cache.get(key);if(prior)this.cacheBytes-=prior.bytes;this.cache.delete(key);
    const cached={...result,serial:++this.serial};this.cache.set(key,cached);this.cacheBytes+=result.bytes;this.stats.receivedBytes+=result.bytes;
    while(this.cache.size>LIMIT.cacheWindows||this.cacheBytes>LIMIT.cacheBytes){const oldest=this.cache.keys().next().value!;this.cacheBytes-=this.cache.get(oldest)!.bytes;this.cache.delete(oldest);this.stats.evictions++;}
-   const retryable=result.payload.hot.state==='unavailable'||result.payload.warm.state==='unavailable'||result.payload.warm.state==='publication-asof'&&result.payload.warm.venues.some(v=>v.failures.some(f=>f.reason==='origin'));
    attempt.retryable=retryable;attempt.retryAt=this.now()+LIMIT.retryMs;this.deliver(key,cached,true);
   }catch(error){
    if(controller.signal.aborted&&!timedOut||this.dead||!this.enabled)return;
