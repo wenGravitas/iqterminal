@@ -44,7 +44,10 @@ for(const mode of ['warm','native-correction'] as const)test(`opt-in tiered CVD 
  await page.evaluate(id=>{const p=(window as any).__terminal.panels.get(id);p.engine.setRange({from:6,to:24});},id);
  await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));expect(archiveCalls).toHaveLength(requests);
  expect(await page.evaluate(()=>(window as any).__tieredCvdCommands.filter((c:any)=>c.type==='cvd-subscribe').length)).toBe(1);expect(errors).toEqual([]);
- await page.evaluate(id=>{const p=(window as any).__terminal.panels.get(id),s=p.cvdData.model.sources.get('binance:perpetual');p.cvdData.receive({type:'cvd-batch',ids:[],generation:1,batchId:1,series:[{...s,status:'stale',message:'Origin unavailable'}]});},id);
+ // Exercise the real offline handler. Injecting one stale batch directly
+ // into the panel races the worker's next successful native poll.
+ await context.setOffline(true);
+ await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).cvdData.model.sources.get('binance:perpetual')?.status,id)).toBe('stale');
  await page.locator('#connection-status-trigger').click();const retry=page.locator('#connection-status-popover').getByRole('button',{name:'Retry CVD',exact:true});await expect(retry).toBeVisible();
  await retry.scrollIntoViewIfNeeded();if(mode==='warm')await page.screenshot({path:'artifacts/history-integration-cvd-retry.png'});
  await retry.click();await expect.poll(()=>page.evaluate(()=>(window as any).__tieredCvdCommands.filter((c:any)=>c.type==='cvd-retry').length)).toBe(1);
