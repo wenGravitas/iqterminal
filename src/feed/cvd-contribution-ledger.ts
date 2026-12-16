@@ -14,6 +14,11 @@ interface Block {day:number;cells?:Map<number,Cell>;seal?:Seal;base:string;quote
 type Candidate=Map<number,Map<number,Cell>>;
 const bit=(bits:Uint8Array,n:number)=>!!(bits[n>>3]!&(1<<(n&7)));
 const setBit=(bits:Uint8Array,n:number)=>{bits[n>>3]!|=1<<(n&7);};
+// A native replacement can revoke a no-trade proof. Keep its revision
+// so a delayed older page cannot resurrect the proof. Only a record or
+// complete coverage contributes a known minute, including after eviction.
+const known=(cell:Cell)=>cell.complete||!!cell.record;
+const sealedKnown=(seal:Seal,i:number)=>bit(seal.complete,i)||bit(seal.recorded,i);
 const contents=(c:Cell)=>[c.base,c.quote,c.record??null,c.complete];
 const equal=(a:Cell,b:Cell)=>JSON.stringify(contents(a))===JSON.stringify(contents(b));
 function regressedClock(revision:number,watermark:string,oldRevision:number,oldWatermark:string){const value=BigInt(watermark),old=BigInt(oldWatermark);return revision>oldRevision&&value<old||revision<oldRevision&&value>old||revision===oldRevision&&value!==old;}
@@ -32,7 +37,7 @@ export class CvdContributionLedger {
  }
  private blank(day:number):Block{return {day,cells:new Map(),base:'0',quote:'0',known:0,covered:0,observed:0,pins:new Set(),revision:0,watermark:'0'};}
  private hash(block:Block,cutover=this.cutover!){const cells=Array.from({length:SLOTS},(_,i)=>{const cell=block.cells!.get(block.day+i*M);return cell?contents(cell):null;});return [...sha256(new TextEncoder().encode(JSON.stringify([1,this.source,cutover,block.day,cells])))].map(v=>v.toString(16).padStart(2,'0')).join('');}
- private summarize(b:Block){b.base='0';b.quote='0';b.known=b.cells!.size;b.covered=0;b.observed=0;b.revision=0;b.watermark='0';for(const c of b.cells!.values()){b.base=cvdAdd(b.base,c.base);b.quote=cvdAdd(b.quote,c.quote);if(c.complete)b.covered++;if(c.record)b.observed++;b.revision=Math.max(b.revision,c.revision);if(BigInt(c.watermark)>BigInt(b.watermark))b.watermark=c.watermark;}}
+ private summarize(b:Block){b.base='0';b.quote='0';b.known=0;b.covered=0;b.observed=0;b.revision=0;b.watermark='0';for(const c of b.cells!.values()){if(known(c))b.known++;b.base=cvdAdd(b.base,c.base);b.quote=cvdAdd(b.quote,c.quote);if(c.complete)b.covered++;if(c.record)b.observed++;b.revision=Math.max(b.revision,c.revision);if(BigInt(c.watermark)>BigInt(b.watermark))b.watermark=c.watermark;}}
  private restore(block:Block,candidate:Map<number,Cell>,native?:NativeExactCvd):Block{
   const out={...block,pins:new Set(block.pins),cells:block.cells?new Map(block.cells):new Map<number,Cell>()};if(block.cells)return out;
   const seal=block.seal!;let missing=false;
@@ -60,11 +65,20 @@ export class CvdContributionLedger {
   if(this.incarnation&&regressedClock(p.revision,p.watermark,this.nativeRevision,this.nativeWatermark))throw new CvdLedgerFailure('conflict');
   if(!p.snapshot){this.nativeAsOf=Math.max(this.nativeAsOf,p.asOf);return {changed:false,version:this.version};}
   const cutover=this.cutover??p.retainedFrom,candidates:Candidate=new Map(),byTime=new Map(p.buckets.map(b=>[b.time,b]));
-  for(let t=Math.max(p.from,cutover);t<p.to;t+=M){const row=byTime.get(t),complete=p.coverage.from<=t&&p.coverage.to>=t+M&&!p.coverage.gaps.some(g=>g.from<t+M&&g.to>t);if(row||complete)put(candidates,t,{base:row?cvdDecimal(row.base):'0',quote:row?cvdDecimal(row.quote):'0',...(row?{record:[row.firstId,row.lastId,row.records] as [string,string,string]}:{}),complete,revision:p.revision,watermark:p.watermark});}
+  for(let t=Math.max(p.from,cutover);t<p.to;t+=M){const row=byTime.get(t),complete=p.coverage.from<=t&&p.coverage.to>=t+M&&!p.coverage.gaps.some(g=>g.from<t+M&&g.to>t);put(candidates,t,{base:row?cvdDecimal(row.base):'0',quote:row?cvdDecimal(row.quote):'0',...(row?{record:[row.firstId,row.lastId,row.records] as [string,string,string]}:{}),complete,revision:p.revision,watermark:p.watermark});}
   const staged=new Map<number,Block>();let changed=!this.incarnation;
   for(const [day,cells]of candidates){const oldBlock=this.blocks.get(day);if(oldBlock?.revision&&regressedClock(p.revision,p.watermark,oldBlock.revision,oldBlock.watermark))throw new CvdLedgerFailure('conflict',day);const block=oldBlock?this.restore(oldBlock,cells,p):this.blank(day);if(oldBlock?.seal&&block.seal===undefined&&this.hash(block,cutover)!==oldBlock.seal.hash)changed=true;
-   for(const [time,c]of cells){const old=block.cells!.get(time);if(old?.revision&&regressedClock(p.revision,p.watermark,old.revision,old.watermark))throw new CvdLedgerFailure('conflict',day);if(old&&old.revision>p.revision)continue;if(old&&old.revision===p.revision&&!equal(old,c))throw new CvdLedgerFailure('conflict',day);
-    if(old&&!c.complete&&old.record&&(!c.record||BigInt(c.record[2])<BigInt(old.record[2])||BigInt(c.record[0])>BigInt(old.record[0])||BigInt(c.record[1])<BigInt(old.record[1])))throw new CvdLedgerFailure('conflict',day);
+   for(const [time,c]of cells){const old=block.cells!.get(time);if(old?.revision&&regressedClock(p.revision,p.watermark,old.revision,old.watermark))throw new CvdLedgerFailure('conflict',day);if(old&&old.revision>p.revision)continue;if(old&&old.revision===p.revision&&!equal(old,c)){
+     if(old.record&&!old.complete&&!c.record&&!c.complete)continue;
+     throw new CvdLedgerFailure('conflict',day);
+    }
+    if(old?.record&&!c.complete&&!c.record){
+     // Missing evidence invalidates coverage, never the observed amounts.
+     if(old.complete)changed=true;
+     block.cells!.set(time,{...old,complete:false,revision:c.revision,watermark:c.watermark});
+     continue;
+    }
+    if(old&&!c.complete&&old.record&&c.record&&(BigInt(c.record[2])<BigInt(old.record[2])||BigInt(c.record[0])>BigInt(old.record[0])||BigInt(c.record[1])<BigInt(old.record[1])))throw new CvdLedgerFailure('conflict',day);
     if(!old||!equal(old,c))changed=true;block.cells!.set(time,c);
    }staged.set(day,block);
   }
@@ -128,8 +142,8 @@ export class CvdContributionLedger {
   range(from,to);let base='0',quote='0',knownMinutes=0,coveredMinutes=0,observedMinutes=0;
   for(let day=dayAt(from);day<to;day+=DAY){const b=this.blocks.get(day);if(!b)continue;const lo=Math.max(from,day),hi=Math.min(to,day+DAY);
    if(lo===day&&hi===day+DAY){base=cvdAdd(base,b.base);quote=cvdAdd(quote,b.quote);knownMinutes+=b.known;coveredMinutes+=b.covered;observedMinutes+=b.observed;continue;}
-   if(b.cells){for(let t=lo;t<hi;t+=M){const c=b.cells.get(t);if(c){knownMinutes++;base=cvdAdd(base,c.base);quote=cvdAdd(quote,c.quote);if(c.complete)coveredMinutes++;if(c.record)observedMinutes++;}}}
-   else{let observed=0;for(let t=lo;t<hi;t+=M){const i=(t-day)/M;if(bit(b.seal!.present,i))knownMinutes++;if(bit(b.seal!.complete,i))coveredMinutes++;if(bit(b.seal!.recorded,i))observed++;}if(observed&&observed!==b.observed)throw new CvdLedgerFailure('restore',day);if(observed){base=cvdAdd(base,b.base);quote=cvdAdd(quote,b.quote);}observedMinutes+=observed;}
+   if(b.cells){for(let t=lo;t<hi;t+=M){const c=b.cells.get(t);if(c&&known(c)){knownMinutes++;base=cvdAdd(base,c.base);quote=cvdAdd(quote,c.quote);if(c.complete)coveredMinutes++;if(c.record)observedMinutes++;}}}
+   else{let observed=0;for(let t=lo;t<hi;t+=M){const i=(t-day)/M;if(sealedKnown(b.seal!,i))knownMinutes++;if(bit(b.seal!.complete,i))coveredMinutes++;if(bit(b.seal!.recorded,i))observed++;}if(observed&&observed!==b.observed)throw new CvdLedgerFailure('restore',day);if(observed){base=cvdAdd(base,b.base);quote=cvdAdd(quote,b.quote);}observedMinutes+=observed;}
   }
   const requestedMinutes=(to-from)/M;return {base,quote,complete:coveredMinutes===requestedMinutes,knownMinutes,coveredMinutes,observedMinutes,requestedMinutes,financialAccepted:false as const};
  }
@@ -139,8 +153,8 @@ export class CvdContributionLedger {
   range(from,to);let knownMinutes=0,coveredMinutes=0,observedMinutes=0;
   for(let day=dayAt(from);day<to;day+=DAY){const b=this.blocks.get(day);if(!b)continue;const lo=Math.max(from,day),hi=Math.min(to,day+DAY);
    if(lo===day&&hi===day+DAY){knownMinutes+=b.known;coveredMinutes+=b.covered;observedMinutes+=b.observed;continue;}
-   for(let t=lo;t<hi;t+=M){if(b.cells){const c=b.cells.get(t);if(c){knownMinutes++;if(c.complete)coveredMinutes++;if(c.record)observedMinutes++;}}
-    else{const i=(t-day)/M;if(bit(b.seal!.present,i))knownMinutes++;if(bit(b.seal!.complete,i))coveredMinutes++;if(bit(b.seal!.recorded,i))observedMinutes++;}}
+   for(let t=lo;t<hi;t+=M){if(b.cells){const c=b.cells.get(t);if(c&&known(c)){knownMinutes++;if(c.complete)coveredMinutes++;if(c.record)observedMinutes++;}}
+    else{const i=(t-day)/M;if(sealedKnown(b.seal!,i))knownMinutes++;if(bit(b.seal!.complete,i))coveredMinutes++;if(bit(b.seal!.recorded,i))observedMinutes++;}}
   }
   const requestedMinutes=(to-from)/M;return {knownMinutes,coveredMinutes,observedMinutes,requestedMinutes,complete:coveredMinutes===requestedMinutes,financialAccepted:false as const};
  }

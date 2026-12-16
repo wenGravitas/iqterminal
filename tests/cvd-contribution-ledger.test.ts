@@ -51,6 +51,31 @@ describe('persistent contribution ownership',()=>{
  it('partial snapshots cannot remove observed native executions or manufacture known gaps as zero',()=>{
   const l=ledger(),p=native();p.revision=2;p.buckets=[];p.coverage.gaps=[{from:cut,to:cut+3*M,reason:'Collection gap'}];l.applyNative(p);expect(l.sum(cut,cut+3*M).base).toBe('10');const partial=archive();partial.partial=true;partial.coverage.state='partial';partial.coverage.partitions[0].coverage={state:'partial',gaps:[{from:day+M,to:cut,reason:'Original gap'}]};l.applyArchive(partial);expect(l.sum(day,cut)).toMatchObject({base:'5',complete:false,coveredMinutes:1});
  });
+ it('revokes empty minute proofs on a newer gap, keeps observations and rejects stale restoration',()=>{
+  const l=ledger(),p=native(cut,cut+2*M,[],2);
+  p.coverage.gaps=[{from:cut,to:cut+2*M,reason:'Collection gap'}];
+  expect(l.applyNative(p).changed).toBe(true);
+  expect(l.applyNative(p).changed).toBe(false);
+  expect(l.sum(cut,cut+3*M)).toMatchObject({base:'10',quote:'100',knownMinutes:2,coveredMinutes:1,observedMinutes:1,complete:false});
+  expect(l.coverage(cut+M,cut+2*M)).toMatchObject({knownMinutes:0,complete:false});
+  expect(l.series(cut+M,cut+M,cut+2*M)[0]).toMatchObject({partial:true,available:false});
+  l.applyNative(native());
+  expect(l.coverage(cut,cut+2*M)).toMatchObject({knownMinutes:1,coveredMinutes:0});
+  const restored=native();restored.revision=3;
+  l.applyNative(restored);
+  expect(l.sum(cut,cut+3*M)).toMatchObject({base:'10',knownMinutes:3,complete:true});
+ });
+ it('keeps a revoked empty minute unknown after compaction and restoration',()=>{
+  const l=ledger(),p=native(cut+M,cut+2*M,[],2);
+  p.asOf=day+D;p.coverage.gaps=[{from:cut+M,to:cut+2*M,reason:'Collection gap'}];
+  l.applyNative(p);l.evict(day);
+  expect(l.sum(day,day+D)).toMatchObject({base:'10',knownMinutes:2,coveredMinutes:2});
+  expect(l.coverage(cut+M,cut+2*M)).toMatchObject({knownMinutes:0,complete:false});
+  expect(l.sum(cut+M,cut+2*M)).toMatchObject({knownMinutes:0,complete:false});
+  const restored=native();restored.revision=3;
+  l.applyNative(restored);
+  expect(l.sum(cut,cut+3*M)).toMatchObject({base:'10',knownMinutes:3,complete:true});
+ });
  it('capacity rejects the complete transaction and preserves existing history',()=>{
   const l=new CvdContributionLedger('binance:perpetual','tiny',{residentCells:4});l.applyNative(native());const before=l.diagnostics();expect(()=>l.applyArchive(archive())).toThrowError(expect.objectContaining({reason:'capacity'}));expect(l.diagnostics()).toEqual(before);expect(l.sum(day,cut).base).toBe('0');
  });
