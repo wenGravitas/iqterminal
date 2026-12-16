@@ -42,3 +42,19 @@ test('adjacent price tiles share the bounded raster budget without allocating em
   expect(ctx.drawImage.mock.calls.map((c:any[])=>c[2])).toEqual([440,0]);expect(renderer.diagnostics().rasterBytes).toBe(8000000);expect(renderer.metrics.rasterBuilds).toBe(2);renderer.clear();
  }finally{vi.unstubAllGlobals();}
 });
+
+test('visible heat scale excludes offscreen peaks, shares the maximum across tiles and respects manual overrides',()=>{
+ const renderer=new HeatmapTileRenderer();
+ const settings=mapSettings({model:'estimated-oi',palette:'heat',priceWidth:25,minimum:0});
+ const rc={timeScale:{visibleRange:()=>({from:1,to:2})},dataLayer:{indexToTimeFloat:(i:number)=>i},priceScale:{priceRange:()=>({min:100,max:150})}};
+ const tile=(hash:string,values:number[])=>({hash,tile:{header:{from:0,to:4000,priceTile:0,priceWidth:25,layers:[{venue:'binance',kind:'estimated',side:'long',leverage:5,modelVersion:'estimated-oi-v1:'+'a'.repeat(64)}]},values:new Float64Array(values)}});
+ const data={tiles:[tile('a',[0,1000,4,0,99,1,1000,1500,4,0,3,1,1000,2000,6,0,88,1]),tile('b',[1500,2000,4,0,10,1,2000,3000,4,0,100,1])],manifest:{scenarioCatalog:[]}};
+ const scale=(s=settings)=>(renderer as any).visibleScale(rc,data,s,'USDT');
+ expect(scale()).toMatchObject({fixedMaximum:10,minimum:1});
+ expect(scale({...settings,minimum:2}).minimum).toBe(2);
+ expect(scale({...settings,fixedMaximum:42})).toMatchObject({fixedMaximum:42,minimum:0});
+ expect(scale({...settings,palette:'spectrum'}).fixedMaximum).toBe(0);
+ rc.timeScale.visibleRange=()=>({from:2,to:3});
+ expect(scale().fixedMaximum).toBe(100);
+ renderer.clear();
+});

@@ -63,6 +63,11 @@ export function stockProfile(column:MapColumn,settings:MapSettings,quote:string,
     let long=0,short=0;const longCurve=[...ordered].reverse().filter(r=>r.long>0).map(r=>({price:r.price,amount:long+=r.long})),shortCurve=ordered.filter(r=>r.short>0).map(r=>({price:r.price,amount:short+=r.short}));
     return {rows:ordered,totals,poc,longCurve,shortCurve,total:long+short};
 }
+export function profileWidth(s:MapSettings,width:number){
+    return s.model==='estimated-oi'&&s.palette==='heat'?width*.14:Math.min(100,width*.2);
+}
+const HEAT_LAYERS=new Map<number|null,string>([[5,'#562b89'],[10,'#823fb8'],[25,'#b363ec'],[50,'#df79e8'],[75,'#fe806d'],[100,'#ffa433']]);
+const compact=new Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:3});
 const LEVERAGE_COLOURS=new Map<number|null,string>([[null,'#858585'],[3,'#6f8589'],[5,'#718fb8'],[10,'#6eb5b0'],[25,'#9bb876'],[50,'#cab566'],[75,'#cc9373'],[100,'#b7799f']]);
 export const spectrum = exposureColor;
 export class LiquidationMapPrimitive implements IPrimitive {
@@ -81,6 +86,7 @@ export class LiquidationMapPrimitive implements IPrimitive {
         anchorX: number;
         count: number;
     };
+    private profileCache = new WeakMap<MapColumn,{key:string;stock:ReturnType<typeof stockProfile>}>();
     private rowsCache = new WeakMap<MapColumn, {
         key: string;
         rows: Map<number, number>;
@@ -185,27 +191,40 @@ export class LiquidationMapPrimitive implements IPrimitive {
             const begin=Math.max(current.availableAt,latest+this.barDuration),end=begin+s.projectionBars*this.barDuration;
             const x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(begin/1000)),right=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(end/1000));
             ctx.globalAlpha=s.opacity*.3;
-            for(const [price,amount] of bins(current)){if(amount<s.minimum)continue;const y=rc.priceScale.priceToY(price+displayWidth),bottom=rc.priceScale.priceToY(price);ctx.fillStyle=exposurePalette(s.palette)[Math.min(127,Math.floor(amount/profileMax*s.intensity*127))];ctx.fillRect(x*d,y*d,Math.max(0,right-x)*d,Math.max(1,bottom-y)*d);}
+            for(const [price,amount] of bins(current)){if(price>=priceRange.max||price+displayWidth<=priceRange.min||amount<s.minimum)continue;const y=rc.priceScale.priceToY(price+displayWidth),bottom=rc.priceScale.priceToY(price);ctx.fillStyle=exposurePalette(s.palette)[Math.min(127,Math.floor(amount/profileMax*s.intensity*127))];ctx.fillRect(x*d,y*d,Math.max(0,right-x)*d,Math.max(1,bottom-y)*d);}
             ctx.globalAlpha=.7;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([3*d,3*d]);ctx.beginPath();ctx.moveTo(x*d,0);ctx.lineTo(x*d,rc.plotHeight*d);ctx.stroke();ctx.setLineDash([]);
         }
         if(profileColumn&&(s.profile||s.leverageStrip)){
-            const stock=stockProfile(profileColumn,s,this.quote,displayWidth,priceRange.min,priceRange.max),max=Math.max(1e-12,...stock.rows.map(r=>r.total)),span=Math.min(100,rc.plotWidth*.2);
+            // A fresh profile can contain thousands of source cells. Reuse its
+            // grouped rows until freshness, selection or visible prices change.
+            const profileKey=JSON.stringify([key,priceRange.min,priceRange.max]);
+            const previous=this.profileCache.get(profileColumn);
+            const stock=previous?.key===profileKey?previous.stock:stockProfile(profileColumn,s,this.quote,displayWidth,priceRange.min,priceRange.max);
+            if(previous?.stock!==stock)this.profileCache.set(profileColumn,{key:profileKey,stock});
+            const max=Math.max(1e-12,...stock.rows.map(r=>r.total)),span=profileWidth(s,rc.plotWidth);
+            const heat=s.model==='estimated-oi'&&s.palette==='heat';
+            const colours=heat?HEAT_LAYERS:LEVERAGE_COLOURS;
+            const format=(amount:number)=>heat?compact.format(amount):amount.toPrecision(3);
             ctx.globalAlpha=.85;ctx.fillStyle=rc.theme.axisText;ctx.font=`${9*d}px monospace`;ctx.textAlign='right';
             if(s.profile){
                 ctx.fillText(`${new Date(profileColumn.availableAt).toISOString().slice(11,19)} · ${s.units==='BTC'?'BTC':this.quote}`,rc.plotWidth*d,12*d);
                 ctx.globalAlpha=s.opacity;
                 for(const row of stock.rows){if(row.total<s.minimum)continue;const y=rc.priceScale.priceToY(row.price+displayWidth),bottom=rc.priceScale.priceToY(row.price);let offset=0;
-                    for(const [leverage,amount] of [...row.layers].sort((a,b)=>(a[0]??0)-(b[0]??0))){const width=span*amount/(s.fixedMaximum||max);ctx.fillStyle=s.stackedProfile?(LEVERAGE_COLOURS.get(leverage)??rc.theme.axisText):exposurePalette(s.palette)[Math.min(127,Math.floor(row.total/max*127))];ctx.fillRect((rc.plotWidth-offset-width)*d,y*d,width*d,Math.max(1,bottom-y-1)*d);offset+=width;}
+                    for(const [leverage,amount] of [...row.layers].sort((a,b)=>(a[0]??0)-(b[0]??0))){const width=span*amount/(s.fixedMaximum||max);ctx.fillStyle=s.stackedProfile?(colours.get(leverage)??rc.theme.axisText):exposurePalette(s.palette)[Math.min(127,Math.floor(row.total/max*127))];ctx.fillRect((rc.plotWidth-offset-width)*d,y*d,width*d,Math.max(1,bottom-y-1)*d);offset+=width;}
                 }
                 if(s.cumulative){
                     ctx.globalAlpha=.9;ctx.lineWidth=d;
                     for(const [curve,colour] of [[stock.longCurve,'#58a65c'],[stock.shortCurve,'#ad5858']] as const){ctx.strokeStyle=colour;ctx.beginPath();curve.forEach((point,index)=>{const x=(rc.plotWidth-span*point.amount/Math.max(stock.total,1e-12))*d,y=rc.priceScale.priceToY(point.price+displayWidth/2)*d;if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();}
                 }
-                if(s.poc&&stock.poc&&stock.poc.total>=s.minimum){const y=rc.priceScale.priceToY(stock.poc.price+displayWidth/2)*d;ctx.globalAlpha=.85;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([4*d,3*d]);ctx.beginPath();ctx.moveTo((rc.plotWidth-span)*d,y);ctx.lineTo(rc.plotWidth*d,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=rc.theme.axisText;ctx.fillText(`POC ${stock.poc.price.toLocaleString()} · ${stock.poc.total.toPrecision(3)}`,(rc.plotWidth-span-4)*d,y-3*d);}
+                if(s.poc&&stock.poc&&stock.poc.total>=s.minimum){const y=rc.priceScale.priceToY(stock.poc.price+displayWidth/2)*d;ctx.globalAlpha=.85;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([4*d,3*d]);ctx.beginPath();ctx.moveTo((rc.plotWidth-span)*d,y);ctx.lineTo(rc.plotWidth*d,y);ctx.stroke();ctx.setLineDash([]);const text=`POC ${(stock.poc.price+(heat?displayWidth/2:0)).toLocaleString()} · ${format(stock.poc.total)}`,x=(rc.plotWidth-span-4)*d;
+                    const width=ctx.measureText(text).width;
+                    ctx.fillStyle=rc.theme.background;ctx.fillRect(x-width-2*d,y-13*d,width+4*d,13*d);
+                    ctx.fillStyle=rc.theme.axisText;ctx.fillText(text,x,y-3*d);
+                }
             }
             if(s.leverageStrip){
                 ctx.globalAlpha=.9;ctx.textAlign='left';let x=4*d,y=(rc.plotHeight-28)*d;
-                const labels:Array<[string,string]>=[[`Visible ${s.units==='BTC'?'BTC':this.quote} · `,rc.theme.axisText],...[...stock.totals].sort((a,b)=>(a[0]??0)-(b[0]??0)).map(([leverage,amount]):[string,string]=>[`${leverage??'?'}x ${amount.toPrecision(3)}  `,LEVERAGE_COLOURS.get(leverage)??rc.theme.axisText])];
+                const labels:Array<[string,string]>=[[`${heat?'Estimated OI · ':''}Visible ${s.units==='BTC'?'BTC':this.quote} · `,rc.theme.axisText],...[...stock.totals].sort((a,b)=>(a[0]??0)-(b[0]??0)).map(([leverage,amount]):[string,string]=>[`${leverage??'?'}x ${format(amount)}  `,colours.get(leverage)??rc.theme.axisText])];
                 for(const [label,colour] of labels){const width=ctx.measureText(label).width;if(x+width>(rc.plotWidth-span-12)*d){x=4*d;y-=12*d;}ctx.fillStyle=rc.theme.background;ctx.fillRect(x-2*d,y-10*d,width+4*d,13*d);ctx.fillStyle=colour;ctx.fillText(label,x,y);x+=width;}
             }
         }

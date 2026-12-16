@@ -38,3 +38,18 @@ test('OI model selector persists its ladder and display controls',async({page})=
  await page.setViewportSize({width:600,height:720});await page.screenshot({path:'artifacts/liquidation-heatmap-r2/settings-narrow.png'});
  await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
 });
+
+test('Estimated OI template applies the grouped visible heat style to an existing map',async({page})=>{
+ await page.goto('/?fixture=1');
+ await page.waitForFunction(()=>(window as any).__terminal?.panels.size>0);
+ const panel=page.locator('.candle-panel').first();
+ await addIndicator(panel,'Liquidation Map');
+ await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();
+ const dialog=panel.getByRole('dialog',{name:'Liquidation Map settings'});
+ await dialog.getByLabel('Template',{exact:true}).selectOption('estimated-oi-heat');
+ await expect(dialog.getByLabel('Model type',{exact:true})).toHaveValue('estimated-oi');
+ await expect(dialog.getByLabel('Price grouping (native quote)',{exact:true})).toHaveValue('50');
+ await dialog.getByRole('button',{name:'OK',exact:true}).click();
+ const settings=await page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].diagnostics().series.indicators.find((i:any)=>i.definitionId==='native.liquidation-map').settings);
+ expect(settings).toMatchObject({model:'estimated-oi',priceWidth:50,palette:'heat',resolution:300000,units:'native-quote',opacity:.85,stackedProfile:true,cumulative:true});
+});

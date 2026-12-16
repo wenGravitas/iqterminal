@@ -21,3 +21,14 @@ test('maximum tile span and run count retain millisecond boundaries without even
  const t=tile([]);t.header={...t.header,from,to,resolution:3600000};t.values=rows;
  expect([...projectHeatmapTile(t,mapSettings({minimum:0}),'USD',[])]).toEqual([from+123,to-321,18,12500]);
 });
+
+test('OI display groups adjacent 25 USDT bins by active time and keeps the original inspection cells',()=>{
+ const t=tile([0,2000,18,0,2,900,1000,3000,19,0,3,1425,0,3000,20,0,1,500],
+  [{...layer,venue:'binance',quote:'USDT',kind:'estimated',leverage:5,scenario:'oi-L5',modelVersion:'estimated-oi-v1:'+'a'.repeat(64)}]);
+ t.header.priceWidth=25;
+ const s=mapSettings({model:'estimated-oi',priceWidth:50,units:'native-quote'});
+ expect([...projectHeatmapTile(t,s,'USDT',[])]).toEqual([0,1000,9,900,1000,2000,9,2325,2000,3000,9,1425,0,3000,10,500]);
+ expect(inspectHeatmapTile(t,1000,450,500,s,'USDT')).toHaveLength(2);
+ expect(inspectHeatmapTile(t,2000,450,500,s,'USDT')).toHaveLength(1);
+ expect([...projectHeatmapTile(t,{...s,priceWidth:25},'USDT',[])]).toEqual([0,2000,18,900,1000,3000,19,1425,0,3000,20,500]);
+});

@@ -1,6 +1,6 @@
 import {heatmapCoverage} from './tile-coverage';
 import {materializedHeatmapEnabled} from './feature';
-import {heatmapColumnAt} from './tile-projection';
+import {displayTileWidth,heatmapColumnAt} from './tile-projection';
 import type {HeatmapViewData} from './tile-client';
 import { activityMessage } from '../connection-status-model';
 import type { Chart } from 'openalgo-charts';
@@ -8,7 +8,7 @@ import type { FeedClient } from '../feed/client';
 import type { Series } from '../feed/protocol';
 import { duration, instrumentOf } from '../feed/protocol';
 import { mapSettings, mergeMapColumns, mapColumnAt, freshProfile, mapColumnEnd, type MapSettings, type MapPayload } from './model';
-import { LiquidationMapPrimitive, selectedCells, exposureSummary } from './chart';
+import { LiquidationMapPrimitive, profileWidth, selectedCells, exposureSummary } from './chart';
 import {renderMapTooltip} from './tooltip';
 import type { MapSourceStatus } from './model';
 export class LiquidationMapView {
@@ -35,10 +35,10 @@ export class LiquidationMapView {
     if (!plot || !chart.dataLayer.length) return;
     if(e.point.x<plot.left||e.point.x>plot.left+plot.width||e.point.y<plot.top||e.point.y>plot.top+plot.height){this.tooltip.hidden=true;return;}
     const at = chart.dataLayer.indexToTimeFloat(chart.timeScale.xToIndex(e.point.x-plot.left))*1000;
-    const inspectProfile = this.settings.profile && e.point.x >= plot.left + plot.width - Math.min(100, plot.width * .2);
+    const inspectProfile = this.settings.profile && e.point.x >= plot.left + plot.width - profileWidth(this.settings,plot.width);
     const inspectionAt = inspectProfile && !this.settings.profileCrosshair ? Infinity : at;
     let column = inspectionAt===Infinity?freshProfile(this.primitive.profile??mapColumnAt(this.primitive.columns,Infinity)):mapColumnAt(this.primitive.columns,inspectionAt);
-    if(this.tileView&&inspectionAt!==Infinity){const p=chart.panes()[chart.primaryPaneIndex()]!.yToPrice(e.point.y-plot.top),width=this.tileView.manifest.priceWidth,low=Math.floor(p/width)*width;column=heatmapColumnAt(this.tileView,at,this.settings,this.primitive.quote,low,low+width);}
+    if(this.tileView&&inspectionAt!==Infinity){const p=chart.panes()[chart.primaryPaneIndex()]!.yToPrice(e.point.y-plot.top),width=this.primitive.displayPriceWidth,low=Math.floor(p/width)*width;column=heatmapColumnAt(this.tileView,at,this.settings,this.primitive.quote,low,low+width);}
     if (this.settings.profileCrosshair) {
         this.primitive.profileTime = at;
         this.primitive.update();
@@ -80,7 +80,7 @@ export class LiquidationMapView {
         this.settings = next.model==='estimated-oi'?{...next,venues:['binance'],observed:false,estimated:true}:next.model==='observed'?{...next,estimated:false,observed:true}:next;
         this.primitive.barDuration=duration[series.interval];
         if (!this.settings.profileCrosshair) this.primitive.profileTime = null;
-        this.primitive.settings = { ...this.settings, priceWidth: this.payload?.priceWidth ?? this.settings.priceWidth, resolution: this.payload?.resolution ?? this.settings.resolution };
+        this.primitive.settings = { ...this.settings, priceWidth: this.tileView ? displayTileWidth(this.tileView.manifest.priceWidth,this.settings) : this.payload?.priceWidth ?? this.settings.priceWidth, resolution: this.tileView?.manifest.resolution ?? this.payload?.resolution ?? this.settings.resolution };
         this.primitive.quote = info.quote;
         const dataKeys = ['model','venues','longs','shorts','observed','estimated','leverage','includeUnknownLeverage','priceWidth','resolution','lookback'] as const;
         if (!this.subscription || JSON.stringify(previousSeries) !== JSON.stringify(series) || dataKeys.some(key => JSON.stringify(previous[key]) !== JSON.stringify(this.settings[key]))) this.viewport();
@@ -149,11 +149,12 @@ export class LiquidationMapView {
       const tiles=new Map((same?old.tiles:[]).map(t=>[key(t),t]));for(const t of next.tiles)tiles.set(key(t),t);
       if(next.complete){const selected=new Set(next.tiles.map(key));for(const k of tiles.keys())if(!selected.has(k))tiles.delete(k);}
       this.tileView={...next,tiles:[...tiles.values()]};this.primitive.tileView=this.tileView;this.primitive.columns=[];
-      this.primitive.settings={...this.settings,priceWidth:next.manifest.priceWidth,resolution:next.manifest.resolution};this.primitive.displayPriceWidth=next.manifest.priceWidth;
+      const priceWidth=displayTileWidth(next.manifest.priceWidth,this.settings);
+      this.primitive.settings={...this.settings,priceWidth,resolution:next.manifest.resolution};this.primitive.displayPriceWidth=priceWidth;
       const hasCells=this.tileView.tiles.some(t=>t.tile.values.length),recorded=next.manifest.coverage.some(c=>c.from<next.requested.to&&c.to>next.requested.from);
       const coverage=heatmapCoverage(next.manifest,next.requested.from,next.requested.to);
       const historyMessage=!next.complete?'Loading prepared heatmap…':!recorded?'No recorded heatmap history in this range':!coverage.complete?'Partial recorded history · missing periods remain blank':!hasCells?'No located exposure recorded in this range':'';
-      const grouping=next.complete&&next.manifest.priceWidth!==this.settings.priceWidth?`Overview uses ${next.manifest.priceWidth.toLocaleString()} ${this.primitive.quote} price bands`:'';const message=[historyMessage,grouping].filter(Boolean).join(' · ');
+      const grouping=next.complete&&priceWidth!==this.settings.priceWidth?`Overview uses ${next.manifest.priceWidth.toLocaleString()} ${this.primitive.quote} price bands`:'';const message=[historyMessage,grouping].filter(Boolean).join(' · ');
       this.status.textContent=message;this.status.hidden=!this.shown||!message;this.report(next.complete?(recorded?(coverage.complete?'live':'partial'):'empty'):'loading',message||'Recorded heatmap loaded');this.primitive.update();
     }
     setVisible(value: boolean) { if (this.shown === value)

@@ -12,7 +12,10 @@ export class LiquidationHeatmapService {
  constructor(private emit:(event:MapBatch)=>void,private tiles=new HeatmapTileClient(),private now=()=>Date.now(),private fetcher:typeof fetch=fetch,private profilePath='/market-data/v1/liquidation-map/profile'){}
  subscribe(id:string,from:number,to:number,value:MapSettings,viewport?:Omit<HeatmapViewport,'from'|'to'>){
   if(this.closed)return;if(!viewport){this.emit({type:'liquidation-map-batch',ids:[id],error:'Heatmap awaits chart price bounds'});return;}
-  const view={from:Math.max(0,Math.floor(from)),to:Math.ceil(to),...viewport},settings=mapSettings(value),selection=selectHeatmapTier(view,{resolution:settings.resolution,priceWidth:settings.priceWidth}),key=JSON.stringify(heatmapManifestRange(view,selection));let c=this.consumers.get(id);
+  const settings=mapSettings(value);
+  // Two adjacent $25 rows always belong to the same 256-row source tile.
+  if(settings.model==='estimated-oi'&&settings.priceWidth===50)settings.priceWidth=25;
+  const view={from:Math.max(0,Math.floor(from)),to:Math.ceil(to),...viewport},selection=selectHeatmapTier(view,{resolution:settings.resolution,priceWidth:settings.priceWidth}),key=JSON.stringify(heatmapManifestRange(view,selection));let c=this.consumers.get(id);
   // Preserve the complete admitted working set for an enclosed viewport. A
   // smaller aligned grid is not an eviction: dropping its boundary bodies
   // would force IPC cloning/validation when a small zoom exposes them again.
