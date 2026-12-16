@@ -82,3 +82,24 @@ After activation and healthy checks, the remaining approved budget covered five 
 * Both updated snapshots matched independent signed decimal sums for base and quote, execution count and first/last ID per observed minute. Both reopened identically with no SQL. Perpetual incremental work read 17,110 rows / 1,027,381 bytes versus 16,750 / 1,005,355 independently. Spot incremental work read 35,614 rows / 2,136,972 bytes versus 17,807 / 1,068,486 independently, excluding the separate ID lookup. Queue wait accounted for 199 of 211 ms and 246 of 259 ms respectively. Changing a single stored minute does not imply a cheaper physical read.
 
 G07 remains open. Prioritize reducing physical reads and measuring queue contention before enabling any persistent CVD producer. Outstanding evidence includes genuine correction and Bybit parity, broader family and browser coverage, load and latency acceptance. The initial authorization is exhausted.
+
+### Reducing CVD reads on append, 16 December 2026
+
+Server `6e2a544` follows `ec9d226`. Frontend baseline `9d9cf2ad` has documentation changes only. Both working copies and remote shared branches matched before implementation. This change affects the isolated shadow. The existing chart path and staging release remain unchanged.
+
+The old candidate read every retained minute with an ID predicate and then recomputed the affected minutes. The actual source keys lead with event time after any fixed venue, market and symbol selectors. A normal append now recomputes from the prior open minute through the new head in one guarded background query. Per-minute minimum new ID, maximum ID, exact distinct count and count establish whether the new ID ranges cover the cursor advance. A gap or interleaved arrival triggers a separate read of the disjoint older range. The head is checked after both reads because a Bybit replacement can advance only the ingestion cursor in a closed minute. A missing head or invalid proof rolls back the transaction. Large jumps over 65,536 IDs avoid the distinct set and use a bounded full-window read. Corrections without cursor advances still require the separate audit.
+
+Reproduce with `pnpm exec tsx ops/cvd-shadow-fixture.ts sha256:86e6acceeacb49202fd694b77b4f7fcd6e022b52a29b0568fbfb4b05e8f6b2e7` from the server checkout using the locally present ClickHouse image. The network-disabled disposable instance uses the three repository table definitions, 119,900 synthetic executions and an append of 100 executions in the final minute. The fixture compares the previous two-query plan and the new single query on identical records using ClickHouse read statistics. These are rows and bytes examined, not physical disk I/O or browser timings.
+
+| Market | Minutes | Previous rows | New rows | Previous bytes | New bytes |
+|---|---:|---:|---:|---:|---:|
+| Binance perpetual | 4 | 18,816 | 5,312 | 1,129,102 | 318,791 |
+| Binance perpetual | 60 | 125,312 | 5,312 | 7,518,862 | 318,791 |
+| Binance spot | 4 | 18,816 | 5,312 | 1,129,092 | 318,786 |
+| Binance spot | 60 | 125,312 | 5,312 | 7,518,852 | 318,786 |
+| Bybit perpetual | 4 | 18,816 | 5,312 | 1,242,056 | 350,692 |
+| Bybit perpetual | 60 | 125,312 | 5,312 | 8,159,687 | 350,692 |
+
+Independent exact signed sums, counts and ID bounds matched across all six cases. Unchanged cuts issued zero reads. Sparse, late, correction and reopen scenarios also passed. Focused server tests passed 72/72 and frontend tests passed 170/170. Both builds, both type checks, fixture compilation and shared contract verification passed. A separate passive 30-second staging proxy sample saw 600 completions, zero rejections, 114 busy observations and 82 with background waiters out of 120. Peak observed oldest wait was 423 ms. This sample reflects existing workloads. It does not measure the effect of the disabled candidate.
+
+G07 remains open. Fresh live comparison requires a new query budget. Sparse histories, fragmented parts and competing readers may give different results. No producer activation, collector restart, archive, shared route or TTL change accompanied this iteration.
