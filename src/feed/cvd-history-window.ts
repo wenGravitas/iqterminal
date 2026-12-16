@@ -39,8 +39,10 @@ export async function acquireCvdWindow(owner:CvdHistoryOwner,value:CvdWindowRequ
    continue;
   }
   scanned++;const to=before,basis=owner.basis(r.source)!;
-  // Only the persisted reader supports day-sized requests without a raw execution scan.
-  const span=owner.persistedSource===r.source&&to>basis.cutover?D:H;
+  // Both the persisted native store and leased archive accept UTC days.
+  // Keep the hourly ceiling on paths that can scan raw executions.
+  const persisted=owner.persistedSource===r.source;
+  const span=persisted?D:H;
   let from=Math.max(r.anchor,Math.floor((to-1)/span)*span);
   if(from<basis.cutover&&to>basis.cutover)from=basis.cutover;
   try{if(owner.known(r.source,from,to)?.complete){before=from;continue;}}
@@ -49,7 +51,10 @@ export async function acquireCvdWindow(owner:CvdHistoryOwner,value:CvdWindowRequ
   if(kind==='native'&&from<basis.retainedFrom){fail(new CvdWindowFailure('expired-native-basis'),from,to);break;}
   try{
    operations++;const receipt=await owner.read({source:r.source,kind,from,to},signal);before=from;
-   if(!receipt.sum.complete)fail(new CvdWindowFailure('unavailable'),from,to);
+   // A successful sparse read may contain gaps. Keep moving backwards without
+   // retrying the same publication or upgrading the ledger's coverage.
+   const sparse=persisted&&kind==='archive'&&receipt.archiveReadSucceeded;
+   if(!receipt.sum.complete&&!sparse)fail(new CvdWindowFailure('unavailable'),from,to);
    if(!project())break;
    if(projection&&!projection.stale){const day=Math.floor(from/D)*D;try{if(day+D<=basis.cutover&&owner.sum(r.source,day,day+D)?.complete)owner.evict(r.source,day);}catch(error){if(!(error instanceof CvdLedgerFailure&&error.reason==='mutable')){fail(error,day,day+D);break;}}}
    if(complete())break;

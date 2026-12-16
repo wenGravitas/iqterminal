@@ -17,7 +17,7 @@ type InputPage=ReturnType<typeof nativeCvdPage>|ReturnType<typeof recordedPage>;
 function observationCut(page:InputPage){
  return {incarnation:page.incarnation,revision:page.revision,sourceCut:page.sourceCut,coverage:page.coverage.state,assurance:page.assurance};
 }
-export interface CvdHistoryReceipt {input?:ReturnType<typeof observationCut>;source:CvdSource;from:number;to:number;version:number;changed:boolean;sum:ReturnType<CvdContributionLedger['sum']>;native?:{from:number;to:number;status:'live'|'stale'|'awaiting';asOf:number};financialAccepted:false;currentReconciled:false}
+export interface CvdHistoryReceipt {archiveReadSucceeded?:true;input?:ReturnType<typeof observationCut>;source:CvdSource;from:number;to:number;version:number;changed:boolean;sum:ReturnType<CvdContributionLedger['sum']>;native?:{from:number;to:number;status:'live'|'stale'|'awaiting';asOf:number};financialAccepted:false;currentReconciled:false}
 export interface CvdRestorePage {source:CvdSource;day:number;from:number;to:number}
 export interface CvdRestoreReceipt {source:CvdSource;day:number;pages:number;missingRecords:number;complete:boolean;version:number;financialAccepted:false;currentReconciled:false}
 export type CvdHistoryCommand={type:'cvd-history-read';id:string;request:CvdHistoryRead}|{type:'cvd-history-window';id:string;request:CvdWindowRequest}|{type:'cvd-history-restore';id:string;request:CvdRestorePage}|{type:'cvd-history-project';id:string;request:CvdProjectionRequest}|{type:'cvd-history-cancel';id:string};
@@ -107,7 +107,7 @@ export class CvdHistoryOwner {
   })();
  }
  private async acquire(r:CvdHistoryRead,signal:AbortSignal):Promise<CvdHistoryReceipt>{
-  let input:CvdHistoryReceipt['input'];
+  let input:CvdHistoryReceipt['input'],archiveReadSucceeded=false;
   let ledger=this.ledgers.get(r.source);let result:{changed:boolean;version:number},native:CvdHistoryReceipt['native'];
   if(r.kind==='native'){
    const [venue,market]=r.source.split(':');
@@ -132,14 +132,17 @@ export class CvdHistoryOwner {
    const payload=await this.archivePage(r,signal);
    if(!payload)throw new CvdHistoryFailure('unavailable');
    input=observationCut(recordedPage(payload));
+   archiveReadSucceeded=!payload.truncated&&!payload.failures.length;
    const captured=r.kind==='restore'?[]:this.projections.capture(r.source,r.from,r.to);
    result=r.kind==='restore'?ledger.restoreArchive(payload):ledger.applyArchive(payload);this.projections.commit(captured);
   }
-  this.states.set(r.source,'ready');return {source:r.source,from:r.from,to:r.to,...result,input,sum:ledger.sum(r.from,r.to),...(native?{native}:{}),financialAccepted:false,currentReconciled:false};
+  this.states.set(r.source,'ready');return {source:r.source,from:r.from,to:r.to,...result,input,...(archiveReadSucceeded?{archiveReadSucceeded:true as const}:{}),sum:ledger.sum(r.from,r.to),...(native?{native}:{}),financialAccepted:false,currentReconciled:false};
  }
  private async archivePage(r:CvdHistoryRead,signal:AbortSignal){
    const [venue,market]=r.source.split(':') as [MinuteHistoryRequest['venue'],MinuteHistoryRequest['market']];
    const page:MinuteHistoryRequest={dataset:'cvd',venue,market,from:r.from,to:r.to};
+   if(this.session.diagnostics().closing)await this.session.close();
+   signal.throwIfAborted();
    const current=this.session.diagnostics().session,scope=current?.certificate.scope;
    if(!scope||current!.expired||current!.invalid||current!.pages>=32||current!.bytes>=32*1024**2||scope.venue!==venue||scope.market!==market||scope.from>r.from||scope.to<r.to){
     await this.session.close();signal.throwIfAborted();
@@ -188,7 +191,20 @@ export class CvdHistoryOwner {
   if(caller.aborted)throw new CvdHistoryFailure('cancelled');
   if(this.windowTurns>=CVD_WINDOW_LIMITS.activeTurns)throw new CvdHistoryFailure('capacity');
   const signal=AbortSignal.any([caller,this.lifetime.signal,AbortSignal.timeout(CVD_WINDOW_LIMITS.turnMs)]);this.windowTurns++;
-  try{return await acquireCvdWindow(this,request,signal);}catch(error){if(signal.aborted)throw new CvdHistoryFailure('cancelled');throw error;}finally{this.windowTurns--;}
+  let continuing=false;
+  try{
+   const result=await acquireCvdWindow(this,request,signal);
+   continuing=result.state==='loading';
+   return result;
+  }catch(error){if(signal.aborted)throw new CvdHistoryFailure('cancelled');throw error;}
+  finally{
+   this.windowTurns--;
+   // The server admits one lease per view. Release a settled window without
+   // cancelling a concurrent page or waiting for the worker to be destroyed.
+   if(this.persistedSource===request.projection?.source&&!continuing&&!this.windowTurns&&
+      ![...this.jobs.values()].some(j=>j.request.kind!=='native')&&this.session.diagnostics().session)
+    void this.session.close();
+  }
  }
  command(command:CvdHistoryCommand,emit:(event:CvdHistoryEvent)=>void){
   if(command.type==='cvd-history-cancel'){this.commands.get(command.id)?.abort();this.commands.delete(command.id);return;}

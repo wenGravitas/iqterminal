@@ -72,3 +72,51 @@ it('loads persisted native days in one page and clips to the native boundary',as
   expect(Number(url.searchParams.get('to'))).toBe(day+D);
  }finally{await owner.dispose();}
 });
+
+it('pages thirty persisted archive days in thirty reads while retaining exact totals',async()=>{
+ const cut=day+30*D,f=cvdHistoryFixture(cut,undefined,true),projection=view(day,cut,day,D);
+ try{
+  let result=await f.owner.window({projection,seed:{from:cut,to:cut+M}},signal());
+  for(let i=1;i<8&&result.nextBefore!==undefined;i++)
+   result=await f.owner.window({projection,before:result.nextBefore},signal());
+  expect(result.state).toBe('available');
+  expect(result.projection!.points.at(-1)!.base).toBe('720.0000072');
+  const pages=f.calls.filter(c=>c.url.includes('recorded-minutes?'));
+  expect(pages).toHaveLength(30);
+  expect(f.owner.diagnostics().sources[0]).toMatchObject({sealedDays:30,residentCells:1});
+ }finally{await f.owner.dispose();}
+});
+
+it('advances across sparse leased days without marking them complete or crossing the native cut',async()=>{
+ const cut=day+5*D+17*M,f=cvdHistoryFixture(cut,undefined,true),projection=view(day,cut,day,M);
+ const fetch=f.fetch.getMockImplementation()!;
+ f.fetch.mockImplementation(async(...args)=>{
+  const response=await fetch(...args);
+  if(!String(args[0]).includes('recorded-minutes?'))return response;
+  const p=await response.json();
+  p.partial=true;p.coverage.state='partial';p.coverage.partitions[0].coverage.state='partial';
+  return Response.json(p);
+ });
+ try{
+  const first=await f.owner.window({projection,seed:{from:cut,to:cut+M}},signal());
+  expect(first).toMatchObject({state:'loading',operations:4,nextBefore:day+3*D,failures:[]});
+  const result=await f.owner.window({projection,before:first.nextBefore},signal());
+  expect(result).toMatchObject({state:'partial',operations:3,failures:[]});
+  expect(result.nextBefore).toBeUndefined();
+  expect(f.owner.sum(source,day,cut)).toMatchObject({complete:false,observedMinutes:121,coveredMinutes:0});
+  const pages=f.calls.filter(c=>c.url.includes('recorded-minutes?'));
+  expect(pages).toHaveLength(6);
+  await vi.waitFor(()=>expect(f.calls.at(-1)?.init.method).toBe('DELETE'));
+  expect(Number(new URL(pages[0]!.url,'http://fixture').searchParams.get('to'))).toBe(cut);
+ }finally{await f.owner.dispose();}
+});
+
+it('keeps archive transport failure retryable in persisted mode',async()=>{
+ const cut=day+D,f=cvdHistoryFixture(cut,undefined,true);
+ try{
+  await f.seed();f.offline();
+  const result=await f.owner.window({projection:view()},signal());
+  expect(result).toMatchObject({operations:1,nextBefore:cut,failures:[{reason:'unavailable',from:day,to:cut}]});
+  expect(f.owner.sum(source,day,cut)?.knownMinutes).toBe(0);
+ }finally{await f.owner.dispose();}
+});

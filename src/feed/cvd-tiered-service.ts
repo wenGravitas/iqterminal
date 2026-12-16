@@ -145,7 +145,7 @@ export class TieredCvdService {
    task.restoringDay=result.restoringDay;
    this.metrics.failures+=result.failures.length;
    if(result.failures.length&&result.failures.every(f=>['unavailable','capacity'].includes(f.reason))&&task.retries<3){task.retryAt=this.clock()+[5000,30000,120000][task.retries]!;task.retries++;task.before=Math.min(task.query.to,Math.max(task.before,...result.failures.map(f=>f.to)));task.done=false;}
-   this.project(c,source,task.query,result.state==='available'?'Recorded history':result.failures.length?'Some history is unavailable.':'Loading history…');
+   this.project(c,source,task.query,result.state==='available'?'Recorded history':result.state==='loading'?'Loading history…':'Some history is unavailable.');
   }catch(error){if(!abort.signal.aborted&&!this.dead&&this.clients.get(c.id)===c&&c.tasks.get(source)===task){task.done=reason(error)!=='cancelled';this.metrics.failures++;this.retain(c,source,c.frames.has(source)?'stale':'unavailable',task.done?'History request unavailable; recorded values retained.':'Loading history…');}}
   finally{if(this.background?.abort===abort)this.background=undefined;this.flush();}
  }
