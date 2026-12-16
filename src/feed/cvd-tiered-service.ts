@@ -1,3 +1,4 @@
+import type {CvdPeer} from './cvd-selection';
 /** Optional chart adapter. The shared owner retains accepted inputs after the
  * last panel leaves; frames and acquisition turns have separate lifetimes. */
 import {compatibleCvdSources,nativeCvdInstruments,cvdAnchorAt,type CvdRequest,type CvdSource,type CvdDisplaySource,type CvdSeries,type CvdEvent} from './cvd';
@@ -21,12 +22,16 @@ export class TieredCvdService {
  private poll?:{source:CvdSource;abort:AbortController};private background?:{client:Client;source:CvdSource;task:Task;abort:AbortController};
  readonly metrics={polls:0,turns:0,frames:0,repairs:0,failures:0};
  constructor(private owner:CvdHistoryOwner,private emit:(event:CvdEvent)=>void,private now=Date.now,private clock=()=>performance.now(),private native?:NativeCvdSourcePool){}
+ peer?:CvdPeer;
+ get clientCount(){return this.clients.size;}
+ activeCvdSources(){return [...this.clients.values()].flatMap(c=>c.request.sources);}
+ owns(id:string){return this.clients.has(id);}
  subscribe(id:string,value:CvdRequest){
-  if(this.dead)return;this.unsubscribe(id);if(this.clients.size>=CVD_TIERED_LIMITS.clients)return;
+  if(this.dead)return;this.unsubscribe(id);if(this.clients.size+(this.peer?.clientCount??0)>=CVD_TIERED_LIMITS.clients)return;
   const sources=compatibleCvdSources(value.sources);
   if(!['daily','weekly','continuous','custom'].includes(value.anchor)||![value.origin,value.custom].every(t=>Number.isSafeInteger(t)&&t>=0))return;
   const c:Client={id,request:{sources:[],anchor:value.anchor,origin:value.origin,custom:value.custom,nativeInstruments:nativeCvdInstruments(value.nativeInstruments)},generation:++this.generation,tasks:new Map(),frames:new Map(),pending:new Map(),native:new Map(),lastRetry:-Infinity};this.clients.set(id,c);
-  const active=new Set([...this.clients.values()].flatMap(v=>v.request.sources));
+  const active=new Set([...this.activeCvdSources(),...(this.peer?.activeCvdSources()??[])]);
   for(const source of sources){if(!active.has(source)&&active.size+(this.native?.activeSources??0)>=3){this.retain(c,source,'unavailable','CVD source capacity reached; close another source, then Retry.');continue;}active.add(source);this.native?.trimIdle(3-active.size);c.request.sources.push(source);}
   for(const m of c.request.nativeInstruments??[])this.bindNative(c,m);
   if(!this.timer)this.timer=setInterval(()=>this.tick(),250);
@@ -125,7 +130,11 @@ export class TieredCvdService {
   const abort=new AbortController();this.poll={source,abort};this.lastPoll=source;const end=Math.ceil((this.now()+1)/M)*M,from=Math.max(0,Math.floor(this.now()/M)*M-(CVD_TIERED_LIMITS.currentWindowMs-M));this.metrics.polls++;
   try{const receipt=await this.owner.read({source,kind:'native',from,to:end},abort.signal);if(abort.signal.aborted||this.dead)return;if(receipt.native)this.current.set(source,receipt.native);this.polls.set(source,{next:this.now()+1000,blocked:false});
    for(const c of this.clients.values()){const task=c.tasks.get(source);if(task)this.project(c,source,task.query,task.done?'Recorded history':'Loading history…');}
-  }catch(error){if(!abort.signal.aborted&&!this.dead){this.metrics.failures++;const r=reason(error);this.polls.set(source,{next:this.now()+5000,blocked:fatal(r),failure:r});for(const c of this.clients.values())if(c.request.sources.includes(source))this.retain(c,source,c.frames.has(source)?'stale':'unavailable',r==='rejoin-unavailable'?'History continuity unavailable; recorded values retained.':r==='basis'?'Waiting for recorded data…':'History service unavailable.');}}
+  }catch(error){if(!abort.signal.aborted&&!this.dead){this.metrics.failures++;const r=reason(error);
+   // A publication handoff can briefly reject the initial seed. Retry once
+   // at the normal poll interval, then use the existing outage backoff.
+   const seedRetry=this.owner.persistedSource===source&&!this.owner.basis(source)&&!this.polls.get(source)?.failure&&['capacity','unavailable'].includes(r);
+   this.polls.set(source,{next:this.now()+(seedRetry?1000:5000),blocked:fatal(r),failure:r});for(const c of this.clients.values())if(c.request.sources.includes(source))this.retain(c,source,c.frames.has(source)?'stale':'unavailable',r==='rejoin-unavailable'?'History continuity unavailable; recorded values retained.':r==='basis'?'Waiting for recorded data…':'History service unavailable.');}}
   finally{if(this.poll?.abort===abort)this.poll=undefined;this.flush();}
  }
  private async acquire(c:Client,source:CvdSource,task:Task){

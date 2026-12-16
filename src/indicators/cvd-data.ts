@@ -159,10 +159,11 @@ export class CvdDataController {
   subscribeRecovery(listener:()=>void){this.recoveryListeners.add(listener);return ()=>this.recoveryListeners.delete(listener);}
   private notifyRecovery(){for(const listener of this.recoveryListeners)listener();}
   private retryPending=false;private lastRetry=-Infinity;
+  private get subscriptionId(){return `cvd:${this.chartId}:${this.instanceId}`;}
   historyRecovery(){
-    if(this.dead||!this.release||!this.feed.tieredCvdEnabled?.()&&!this.settings.nativeInstruments?.length)return;
+    if(this.dead||!this.release||!this.feed.tieredCvdEnabled?.(this.subscriptionId)&&!this.settings.nativeInstruments?.length)return;
     const sources=cvdIncluded(this.settings).map(id=>this.model.sources.get(id));
-    if(this.settings.nativeInstruments?.length&&!this.feed.tieredCvdEnabled?.()&&sources.every(s=>s?.status==='live'))return;
+    if(this.settings.nativeInstruments?.length&&!this.feed.tieredCvdEnabled?.(this.subscriptionId)&&sources.every(s=>s?.status==='live'))return;
     const message=sources.map(s=>s?.message??'').filter(Boolean).join(' ');
     const limited=/capacity|limit|conflict|integrity|anchor is after/i.test(message);
     const loading=this.retryPending||sources.some(s=>!s||s.status==='awaiting');
@@ -170,7 +171,7 @@ export class CvdDataController {
     const generation=this.generation,viewportKey=this.historyViewportKey;
     return {label:'Retry CVD',loading,message:limited?'CVD history is limited or conflicted. Narrow the range or inspect source coverage.':loading?'CVD history is loading; displayed observations are retained.':this.coverageSummary(),
       run:limited||loading?undefined:()=>{if(this.dead||generation!==this.generation||viewportKey!==this.historyViewportKey||!this.release||this.retryPending||this.now()-this.lastRetry<1000)return;
-       this.lastRetry=this.now();this.retryPending=true;this.feed.retryCvd(`cvd:${this.chartId}:${this.instanceId}`);}};
+       this.lastRetry=this.now();this.retryPending=true;this.feed.retryCvd(this.subscriptionId);}};
   }
 
   demandDiagnostics() {
@@ -207,16 +208,16 @@ export class CvdDataController {
     const request: CvdRequest = { sources: [...this.settings.sources], anchor: this.settings.anchor,
       origin: this.settings.origin, custom: this.settings.custom,...(this.settings.nativeInstruments?{nativeInstruments:this.settings.nativeInstruments.map(m=>({...m}))}:{}) };
     this.subscriptionStarts++;
-    this.release = this.feed.subscribeCvd(`cvd:${this.chartId}:${this.instanceId}`, request, event => {
+    this.release = this.feed.subscribeCvd(this.subscriptionId, request, event => {
       if (this.dead || generation !== this.generation || this.requestKey !== key) return;
       this.receive(event);
     });
     this.syncHistoryViewport();
   }
   private syncHistoryViewport(){
-    if(!this.release||!this.hostTimes.length||this.hostAggregationKey!==aggregationKey(seriesAggregation(this.series))||!this.feed.tieredCvdEnabled?.())return;
+    if(!this.release||!this.hostTimes.length||this.hostAggregationKey!==aggregationKey(seriesAggregation(this.series))||!this.feed.tieredCvdEnabled?.(this.subscriptionId))return;
     const stepMs=cvdHistoryStepMs(this.series),from=Math.floor(this.hostTimes[0]!/stepMs)*stepMs,to=Math.ceil((this.hostEnds.at(-1)??(this.hostTimes.at(-1)!+stepMs))/stepMs)*stepMs,key=JSON.stringify([from,to,stepMs]);
-    if(key===this.historyViewportKey)return;this.historyViewportKey=key;this.retryPending=false;this.feed.setCvdViewport(`cvd:${this.chartId}:${this.instanceId}`,{from,to,stepMs});
+    if(key===this.historyViewportKey)return;this.historyViewportKey=key;this.retryPending=false;this.feed.setCvdViewport(this.subscriptionId,{from,to,stepMs});
   }
 
   private receive(event: CvdEvent) {

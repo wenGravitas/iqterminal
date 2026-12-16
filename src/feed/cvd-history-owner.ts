@@ -55,8 +55,12 @@ export class CvdHistoryOwner {
  private readonly session:RecordedMinuteSessionClient;
  private draining?:Promise<void>;private activeSignal?:AbortSignal;
  readonly metrics={reads:0,coalesced:0,admitted:0,failed:0,cancelled:0};
- constructor(private readonly enabled=false,private readonly request:typeof fetch=(...args)=>fetch(...args),private readonly scheduler:HistoryScheduler=historyScheduler,private readonly clock:()=>number=()=>performance.now()){
-  this.session=new RecordedMinuteSessionClient(enabled,request,clock);
+ private readonly enabled:boolean;
+ readonly persistedSource?:'binance:perpetual';
+ constructor(mode:boolean|{persistedSource:'binance:perpetual'}=false,private readonly request:typeof fetch=(...args)=>fetch(...args),private readonly scheduler:HistoryScheduler=historyScheduler,private readonly clock:()=>number=()=>performance.now()){
+  this.enabled=mode!==false;
+  if(typeof mode==='object')this.persistedSource=mode.persistedSource;
+  this.session=new RecordedMinuteSessionClient(this.enabled,request,clock);
  }
  read(value:CvdHistoryRead,signal:AbortSignal):Promise<CvdHistoryReceipt>{
   if(!this.enabled||this.dead)return Promise.reject(new CvdHistoryFailure('disabled'));

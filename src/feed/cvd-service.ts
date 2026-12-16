@@ -1,3 +1,4 @@
+import type {CvdPeer} from './cvd-selection';
 import { historyScheduler } from './history-scheduler';
 import { CVD_STEP,CVD_MAX_POINTS,CvdCalculation,validateCvdPayload,compatibleCvdSources,nativeCvdInstruments,type CvdBucket,type CvdPayload,type CvdRequest,type CvdSource,type CvdDisplaySource,type CvdSeries,type CvdEvent } from './cvd';
 import type { ExecutionFeed } from './bybit-service';
@@ -15,16 +16,21 @@ export class CvdService {
   private fixture=false;
   constructor(private feeds:Partial<Record<'spot'|'perpetual'|CvdSource,ExecutionFeed>>,private emit:(e:CvdEvent)=>void,
     private recorded:boolean,private request:typeof fetch=(...args)=>fetch(...args),private now=Date.now,private native?:NativeCvdSourcePool){}
+  peer?:CvdPeer;
+  get clientCount(){return this.clients.size;}
+  activeCvdSources(){return this.sources.keys();}
+  private occupied(){return new Set([...this.sources.keys(),...(this.peer?.activeCvdSources()??[])]);}
   setFixture(value:boolean){this.fixture=value;}
   subscribe(id:string,request:CvdRequest) {
-    this.unsubscribe(id);if(this.clients.size>=8)return;
+    this.unsubscribe(id);if(this.clients.size+(this.peer?.clientCount??0)>=8)return;
     const client:Client={id,request:{...request,sources:compatibleCvdSources(request.sources),nativeInstruments:nativeCvdInstruments(request.nativeInstruments)},generation:++this.generation,calculations:new Map(),pending:new Map(),native:new Map(),lastRetry:-Infinity};
     this.clients.set(id,client);
     for(const source of client.request.sources){
       client.calculations.set(source,new CvdCalculation(request));
       let state=this.sources.get(source);
-      if(!state&&this.sources.size+(this.native?.activeSources??0)>=3){this.deliver(client,source,{...this.empty(source),status:'unavailable',message:'CVD source capacity reached; close another source, then Retry.'});continue;}
-      if(!state){this.native?.trimIdle(3-this.sources.size-1);state={rows:new Map(),revision:0,busy:false,next:0,recent:new Set()};this.sources.set(source,state);
+      const active=this.occupied();active.add(source);
+      if(!state&&active.size+(this.native?.activeSources??0)>3){this.deliver(client,source,{...this.empty(source),status:'unavailable',message:'CVD source capacity reached; close another source, then Retry.'});continue;}
+      if(!state){this.native?.trimIdle(3-active.size);state={rows:new Map(),revision:0,busy:false,next:0,recent:new Set()};this.sources.set(source,state);
         if(this.fixture)this.fixtureSource(source,state);
         else if(!this.recorded)this.directSource(source,state);
       }
@@ -36,7 +42,7 @@ export class CvdService {
   unsubscribe(id:string){const c=this.clients.get(id);this.clients.delete(id);for(const release of c?.native.values()??[])release();for(const [source,state]of this.sources)if(![...this.clients.values()].some(c=>c.request.sources.includes(source))){state.abort?.abort();state.release?.();this.sources.delete(source);}if(!this.clients.size&&this.timer){clearInterval(this.timer);this.timer=undefined;}}
   private bindNative(c:Client,instrument:Listing){
     const source=instrument.id as CvdDisplaySource;
-    if(this.fixture||!this.native||!this.native.hasSource(source)&&this.sources.size+this.native.activeSources>=3){c.pending.set(source,{source,instrument:{...instrument},points:[],snapshot:true,removeBefore:0,coverage:{from:0,to:0,gaps:[]},status:'unavailable',message:this.fixture?'Native CVD is not provided by the selected fixture.':'Native CVD source unavailable or at capacity; close another source, then Retry.',asOf:0});return;}
+    if(this.fixture||!this.native||!this.native.hasSource(source)&&this.occupied().size+this.native.activeSources>=3){c.pending.set(source,{source,instrument:{...instrument},points:[],snapshot:true,removeBefore:0,coverage:{from:0,to:0,gaps:[]},status:'unavailable',message:this.fixture?'Native CVD is not provided by the selected fixture.':'Native CVD source unavailable or at capacity; close another source, then Retry.',asOf:0});return;}
     const owner=this.native,release=owner.acquire(c.id,instrument,c.request,frame=>{
       if(this.clients.get(c.id)!==c)return;
       const next=c.pending.has(source)?owner.snapshot(c.id,source)??frame:frame;c.pending.set(source,!this.online?{...next,status:'stale'}:next);this.flush();

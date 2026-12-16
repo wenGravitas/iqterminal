@@ -43,3 +43,24 @@ it('bounds demand and cancels pending worker requests on timeout or disposal',as
  await vi.advanceTimersByTimeAsync(20000);for(const p of pending)expect(await p).toBeInstanceOf(Error);expect(worker.messages.filter(m=>m.type==='cvd-history-cancel')).toHaveLength(24);
  const final=client.readCvdHistory(request,new AbortController().signal).catch(error=>error);client.dispose();expect(await final).toBeInstanceOf(Error);const count=worker.messages.length;await expect(client.readCvdHistory(request,new AbortController().signal)).rejects.toThrow('cancelled');expect(worker.messages).toHaveLength(count);expect(vi.getTimerCount()).toBe(0);
 });
+
+it('binds the scoped viewport and retry capability to the current token only',()=>{
+ vi.stubEnv('VITE_DATA_MODE','staging');vi.stubEnv('VITE_CVD_TIERED_HISTORY','binance:perpetual');
+ vi.stubGlobal('Worker',WorkerMock);
+ const client=new FeedClient(),worker=WorkerMock.instance;
+ const r={anchor:'daily' as const,origin:60000,custom:60000};
+ const viewport={from:60000,to:120000,stepMs:60000};
+ const subscribe=(sources:import('../src/feed/cvd').CvdSource[])=>client.subscribeCvd('panel',{...r,sources},()=>{});
+ const first=subscribe(['binance:perpetual']);
+ expect(client.tieredCvdEnabled('panel')).toBe(true);
+ for(const sources of [['binance:spot'],['bybit:perpetual'],['binance:perpetual','binance:spot']] as const){
+  subscribe([...sources]);expect(client.tieredCvdEnabled('panel')).toBe(false);
+  const count=worker.messages.length;
+  client.retryCvd('panel');client.setCvdViewport('panel',viewport);
+  expect(worker.messages).toHaveLength(count);
+ }
+ const release=subscribe(['binance:perpetual']),token=worker.messages.at(-1).id;
+ first();client.setCvdViewport('panel',viewport);client.retryCvd('panel');
+ expect(worker.messages.slice(-2)).toEqual([{type:'cvd-viewport',id:token,...viewport},{type:'cvd-retry',id:token}]);
+ release();expect(client.tieredCvdEnabled('panel')).toBe(false);client.dispose();
+});

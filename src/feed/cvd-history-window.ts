@@ -38,7 +38,10 @@ export async function acquireCvdWindow(owner:CvdHistoryOwner,value:CvdWindowRequ
    catch(error){fail(error,page.from,page.to,day);break;}
    continue;
   }
-  scanned++;const to=before,basis=owner.basis(r.source)!;let from=Math.max(r.anchor,Math.floor((to-1)/H)*H);
+  scanned++;const to=before,basis=owner.basis(r.source)!;
+  // Only the persisted reader supports day-sized requests without a raw execution scan.
+  const span=owner.persistedSource===r.source&&to>basis.cutover?D:H;
+  let from=Math.max(r.anchor,Math.floor((to-1)/span)*span);
   if(from<basis.cutover&&to>basis.cutover)from=basis.cutover;
   try{if(owner.known(r.source,from,to)?.complete){before=from;continue;}}
   catch(error){if(error instanceof CvdLedgerFailure&&error.reason==='restore'){pendingRestore=error.day;continue;}fail(error,from,to);break;}

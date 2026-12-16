@@ -59,3 +59,16 @@ it('leaves completed retained native days resident for bounded correction reads'
  for(let n=0;n<10&&result.state!=='available';n++)result=await f.owner.window({projection:view(),before:result.nextBefore},signal());
  expect(result.state).toBe('available');expect(f.owner.diagnostics().sources[0]).toMatchObject({sealedDays:0,residentCells:1440});await f.owner.dispose();
 });
+
+it('loads persisted native days in one page and clips to the native boundary',async()=>{
+ const cut=day+15*M,f=cvdHistoryFixture(cut,undefined,true),owner=f.owner;
+ try{
+  const result=await owner.window({projection:view(cut,day+D,cut,M),seed:{from:cut,to:cut+M}},signal());
+  expect(result).toMatchObject({state:'available',operations:2});
+  expect(result.projection!.points.at(-1)!.base).toBe('23.00000023');
+  expect(f.calls).toHaveLength(2);
+  const url=new URL(f.calls[1]!.url,'http://localhost');
+  expect(Number(url.searchParams.get('from'))).toBe(cut);
+  expect(Number(url.searchParams.get('to'))).toBe(day+D);
+ }finally{await owner.dispose();}
+});

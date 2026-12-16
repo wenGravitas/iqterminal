@@ -5,8 +5,8 @@ import {cvdSettings,type CvdEvent} from '../src/feed/cvd';
 import {cvdHistoryFixture,DAY_START as day,DAY as D,HOUR as H,MINUTE as M,CVD_SOURCE as source} from './helpers/cvd-history-fixture';
 const active:Array<{service:TieredCvdService;owner:ReturnType<typeof cvdHistoryFixture>['owner']}>=[];
 afterEach(async()=>{for(const {service,owner}of active.splice(0)){service.dispose();await owner.dispose();}vi.useRealTimers();});
-function setup(ack=true,cut=day+D){
- vi.useFakeTimers();const f=cvdHistoryFixture(cut),events:CvdEvent[]=[],model=new CvdPlotModel();let now=cut+D+M-1;
+function setup(ack=true,cut=day+D,persisted=false){
+ vi.useFakeTimers();const f=cvdHistoryFixture(cut,undefined,persisted),events:CvdEvent[]=[],model=new CvdPlotModel();let now=cut+D+M-1;
  const service=new TieredCvdService(f.owner,event=>{events.push(event);for(const series of event.series)model.update(series);if(ack)service.ack(event.ids[0]!,event.generation,event.batchId);},()=>now,()=>Date.now());active.push({service,owner:f.owner});
  const request={sources:[source],anchor:'daily' as const,origin:day,custom:day};service.subscribe('chart',request);
  return {...f,service,events,model,request,time:(t:number)=>now=t};
@@ -85,4 +85,16 @@ it('keeps correction-check failure stale through successful current polls and st
  await until(()=>f.service.diagnostics().repairs>0&&f.model.sources.get(source)?.status==='stale');
  await vi.advanceTimersByTimeAsync(1500);expect(f.model.sources.get(source)!.status).toBe('stale');expect(f.model.sources.get(source)!.points.find(p=>p.time===day+M)!.baseText).toBe(old);
  await vi.advanceTimersByTimeAsync(40000);expect(f.service.diagnostics().repairsBySource[source]).toMatchObject({blocked:true,failures:3,reason:'unavailable'});const count=f.service.diagnostics().repairs;await vi.advanceTimersByTimeAsync(10000);expect(f.service.diagnostics().repairs).toBe(count);
+});
+
+it('retries a transient persisted seed once at poll cadence before backing off',async()=>{
+ const f=setup(true,day,true),start=day+D+M-1;
+ f.fetch.mockResolvedValue(new Response('{}',{status:503}));
+ f.service.viewport('chart',{from:day,to:day+D,stepMs:H});
+ const advance=async(ms:number)=>{f.time(start+ms);await vi.advanceTimersByTimeAsync(250);};
+ await advance(0);expect(f.fetch).toHaveBeenCalledTimes(1);
+ await advance(999);expect(f.fetch).toHaveBeenCalledTimes(1);
+ await advance(1000);expect(f.fetch).toHaveBeenCalledTimes(2);
+ await advance(5999);expect(f.fetch).toHaveBeenCalledTimes(2);
+ await advance(6000);expect(f.fetch).toHaveBeenCalledTimes(3);
 });

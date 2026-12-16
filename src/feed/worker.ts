@@ -1,3 +1,4 @@
+import {cvdHistoryMode,usesTieredCvd} from './cvd-selection';
 import {historyTrace,diagnosticEvent} from '../history/trace';
 import {AggregationCapabilities} from './aggregation-capabilities';
 import {AggregationMarketService} from './aggregation-service';
@@ -139,11 +140,12 @@ const bybitExecutions = new BybitExecutionService();
 tickers = new TickerService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e => scope.postMessage(e),Date.now,saved=>fixture?undefined:lighterExecutions.get(saved));
 const tradeBubbles = new TradeBubbleService({perpetual:footprint,spot:spotFootprint}, e => scope.postMessage(e));
 const liquidations = new LiquidationService(e=>scope.postMessage(e),stagingMode);
-const tieredCvdEnabled=stagingMode && import.meta.env.VITE_CVD_TIERED_HISTORY === '1';
-const cvdHistory = new CvdHistoryOwner(tieredCvdEnabled);
+const cvdMode=cvdHistoryMode(stagingMode,import.meta.env.VITE_CVD_TIERED_HISTORY);
+const cvdHistory = new CvdHistoryOwner(cvdMode==='binance:perpetual'?{persistedSource:cvdMode}:cvdMode==='all');
 const nativeCvdSources=new NativeCvdSourcePool({current:saved=>fixture?null:lighterExecutions.current(saved),get:saved=>fixture?undefined:lighterExecutions.get(saved),refresh:()=>{if(!fixture)catalogue.load('lighter:all',true);}});
 const tieredCvd = new TieredCvdService(cvdHistory,e=>scope.postMessage(e),Date.now,()=>performance.now(),nativeCvdSources);
 const cvd = new CvdService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e=>scope.postMessage(e), stagingMode,undefined,Date.now,nativeCvdSources);
+if(cvdMode==='binance:perpetual'){cvd.peer=tieredCvd;tieredCvd.peer=cvd;}
 const tradeSize = new TSizeService(event=>scope.postMessage(event),{now:Date.now,read:readTSizePage,native:(instrument,series)=>{
   if(fixture)return undefined;
   if(instrument.venue==='bybit'&&instrument.product==='perpetual'&&instrument.native==='BTCUSDT')return bybitExecutions;
@@ -271,12 +273,22 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
   if(c.type==='liquidation-ack'){liquidations.ack(c.id,c.generation,c.batchId);return;}
   if(c.type==='liquidation-fixture'){if(fixture)liquidations.ingest(c.events,c.live===true);return;}
   if(c.type==='online')liquidations.setOnline(c.online);
-  if(c.type==='cvd-history-read'||c.type==='cvd-history-cancel'||c.type==='cvd-history-project'||c.type==='cvd-history-restore'||c.type==='cvd-history-window'){cvdHistory.command(c,e=>scope.postMessage(e));return;}
-  if(c.type==='cvd-subscribe'){(tieredCvdEnabled&&!fixture?tieredCvd:cvd).subscribe(c.id,c.request);return;}
+  if(c.type==='cvd-history-read'||c.type==='cvd-history-cancel'||c.type==='cvd-history-project'||c.type==='cvd-history-restore'||c.type==='cvd-history-window'){
+    if(cvdMode==='binance:perpetual'&&c.type!=='cvd-history-cancel'&&
+       (c.type==='cvd-history-window'?c.request.projection.source:c.request.source)!==cvdMode){
+      scope.postMessage({type:'cvd-history-result',ids:[c.id],reason:'disabled'});return;
+    }
+    cvdHistory.command(c,e=>scope.postMessage(e));return;
+  }
+  if(c.type==='cvd-subscribe'){
+    const selected=!fixture&&usesTieredCvd(cvdMode,c.request);
+    if(selected!==tieredCvd.owns(c.id))(selected?cvd:tieredCvd).unsubscribe(c.id);
+    (selected?tieredCvd:cvd).subscribe(c.id,c.request);return;
+  }
   if(c.type==='cvd-unsubscribe'){cvd.unsubscribe(c.id);tieredCvd.unsubscribe(c.id);return;}
-  if(c.type==='cvd-ack'){(tieredCvdEnabled&&!fixture?tieredCvd:cvd).ack(c.id,c.generation,c.batchId);return;}
-  if(c.type==='cvd-viewport'){if(tieredCvdEnabled&&!fixture)tieredCvd.viewport(c.id,c);return;}
-  if(c.type==='cvd-retry'){(tieredCvdEnabled&&!fixture?tieredCvd:cvd).retry(c.id);return;}
+  if(c.type==='cvd-ack'){(tieredCvd.owns(c.id)?tieredCvd:cvd).ack(c.id,c.generation,c.batchId);return;}
+  if(c.type==='cvd-viewport'){if(tieredCvd.owns(c.id))tieredCvd.viewport(c.id,c);return;}
+  if(c.type==='cvd-retry'){(tieredCvd.owns(c.id)?tieredCvd:cvd).retry(c.id);return;}
   if(c.type==='cvd-fixture'){if(fixture)cvd.ingest(c.source,c.payload);return;}
   if(c.type==='trade-bubbles-subscribe'){tradeBubbles.subscribe(c.id,c.request,c.configRevision);return;}
   if(c.type==='trade-bubbles-update'){tradeBubbles.update(c.id,c.request,c.configRevision);return;}

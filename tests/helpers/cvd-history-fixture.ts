@@ -5,7 +5,7 @@ import {recordedMinuteWire} from './recorded-minute-wire';
 import type {MinuteHistoryRequest} from '../../src/feed/recorded-minute-history';
 export const MINUTE=60000,HOUR=3600000,DAY=86400000,DAY_START=Date.UTC(2026,10,1),CVD_SOURCE='binance:perpetual' as const;
 /** Consistent sparse input independent of page boundaries; explicit tests only. */
-export function cvdHistoryFixture(cut=DAY_START+DAY,clock?:()=>number){
+export function cvdHistoryFixture(cut=DAY_START+DAY,clock?:()=>number,persisted=false){
  let lease:any;const calls:Array<{url:string;init:RequestInit}>=[];let offline=false;
  const json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status});
  const fetch=vi.fn(async(input:RequestInfo|URL,init:RequestInit={})=>{
@@ -18,6 +18,6 @@ export function cvdHistoryFixture(cut=DAY_START+DAY,clock?:()=>number){
   if(offline)return json({},503);
   const p=recordedMinuteWire(request),sample=p.bars[0];p.bars=rows.map(({time,...r})=>({...sample,...r,timeMs:time,open:'10',high:'10',low:'10',close:'10',baseVolume:r.base,quoteVolume:r.quote}));return json({...p,observationLease:lease});
  });
- const owner=new CvdHistoryOwner(true,fetch,new HistoryScheduler(1),clock);
+ const owner=new CvdHistoryOwner(persisted?{persistedSource:CVD_SOURCE}:true,fetch,new HistoryScheduler(1),clock);
  return {owner,fetch,calls,cut,offline:(v=true)=>offline=v,seed:()=>owner.read({source:CVD_SOURCE,kind:'native',from:cut,to:cut+MINUTE},new AbortController().signal)};
 }
