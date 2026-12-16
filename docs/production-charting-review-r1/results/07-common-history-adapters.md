@@ -28,3 +28,9 @@ The worker uses the shared history scheduler, bounded decoded JSON and cancellab
 ### Outstanding gates
 
 The browser still reads individual v1 records. Persistent server-side aggregates, independently verified source cuts and corrections, CVD shadow parity, the remaining family adapters and wider browser and load acceptance are open. No collector, TTL, source archive, financial formula, G06b storage trial or trading configuration changed. Retention extensions need separate capacity evidence and approval.
+
+### Private staging follow-up
+
+Both shared branches received the initial release `3dd41f4f` / `13f1dcdd`. The two footprint materializers and frontend were replaced, preserving the previous containers and state mounts. The collectors, SQL admission proxy and history gateway stayed running. The server suites passed 1,194 tests with eight skips. The staging browser comparison on port 8443 verified 157 closed hours per family using 24,839 distinct liquidation reports and 52,967 observed positioning intervals, excluding the forming hour from equality checks. With instrumented transport, the 1h chart held 158 bars per family and positioning used about 24.2 MB by its internal estimate. Switching to 5m and 4h retained the correct bucket widths. The staging capture checked every returned report and interval against the chart, without treating quiet or missing sources as confirmed zeros.
+
+During replay recovery the certified task transitioned from ready to certifying when its durable head advanced. The initial diagnostics briefly counted that normal catch-up as a failure. The follow-up distinguishes a usable certified state being extended from actual fallback. Canonical coverage stays unavailable across the expired boundary. Rollback uses the prior web slot and the matching previous materializer images with current state mounts. Never advance the missing cursor by hand.
