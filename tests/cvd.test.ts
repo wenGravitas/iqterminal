@@ -73,6 +73,19 @@ describe('executed flow CVD',()=>{
    const backfilled=payload([100,-40,20,5],{revision:3});backfilled.buckets.forEach(b=>b.revision=3);
    calc.apply(backfilled);expect(calc.snapshot().map(p=>p.base)).toEqual([100,60,80,85]);
  });
+ it('keeps Bybit observations inside a sub-minute session gap partial after reconnect',()=>{
+   const calc=new CvdCalculation(request({sources:['bybit:perpetual']}));
+   const gap={from:day+M+14725,to:day+M+17456};
+   const input=payload([0,-7.532,1],{source:'bybit:perpetual:BTCUSDT',
+     coverage:{from:day,to:day+3*M,gaps:[gap]}});
+   input.buckets[1]!.quote=-328158.7932;
+   calc.apply(input);
+   calc.apply({...input,status:'live',snapshot:false,buckets:[],revision:2});
+   const points=calc.snapshot();
+   expect(points[0]?.partial).toBe(false);
+   expect(points[1]).toMatchObject({base:-7.532,quote:-328158.7932,observed:false,partial:true});
+   expect(points[2]).toMatchObject({observed:true,partial:true});
+ });
  it('distinguishes confirmed zero from missing flow and does not repair gaps on reconnect',()=>{
    const calc=new CvdCalculation(request());calc.apply(payload([10,0,20],{coverage:{from:day,to:day+3*M,gaps:[{from:day+M,to:day+2*M}]}}));
    expect(calc.snapshot().map(p=>p.observed)).toEqual([true,false,true]);expect(calc.snapshot()[2]?.partial).toBe(true);
