@@ -71,3 +71,7 @@ for pair in 1 2 3; do
 done
 python3 -B "$FE/scripts/g06/compare-clone-trials.py" "$@"
 ```
+
+## Follow-up
+
+[Separate background and execution containers](06b-split-io.md) compares a background-only cap with an uncapped two-container control.
