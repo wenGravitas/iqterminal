@@ -1,0 +1,30 @@
+# G07 history adapters and G06 replay follow-up
+
+## 2026-12-16 · First indicator rollout
+
+G07 remains open. This increment addresses the observed BTC chart gaps with the incumbent v1 APIs. The staging frontend baseline was `2c8d2f73`. The server baseline was `123f715c`, with materializers running `8aad3373`. Both repositories had clean, matching local and remote dev/main branches. Implementation revisions are frontend `035076e8` and server `13f1dcdd`.
+
+### Replay diagnosis and safe recovery
+
+The 12/8 BTCUSDT perpetual job had read through execution 3611131817 at 2026-12-08 15:12:11.083 UTC. The checkpoint's retention boundary was already 2026-12-09 06:19:28.436 UTC with no source gaps and an advancing durable head. The canonical replay cannot bridge those missing records. The independent certified catalogue was still readable, with its earlier boundary explicitly unavailable.
+
+The server parks expired work without changing the domain, cursor or manifest. The same canonical request stays unavailable. An explicit retry can proceed if the required source returns. Health distinguishes expired prefixes with a ready certified range from actual failures. A new gap, source regression, missing checkpoint, failed range or unavailable active proof must still fail closed. No expired records were reconstructed. This does not extend historical TRev coverage.
+
+### Shared indicator reads
+
+The worker uses the shared history scheduler, bounded decoded JSON and cancellable retries for 429/503. A v1 adapter checks source attribution, window, ordering and continuation. A null cut for observed positioning is deliberate. Neither family has a durable revision contract on this transport. Both retain their own clocks. Missing records cannot establish a zero or complete coverage.
+
+* Liquidations previously stopped paging after the oldest 20,000 reports. The live tail left an intervening 17 hours with 2,772 stored reports missing from the tested display. The worker now folds pinned pages into UTC buckets using the existing per-report filters and units. It retains up to 500 markers and buffers up to 4,096 live reports during catch-up. Only cursors beyond the pinned head enter the completed chart. The raw ticker, replay and alert caches remain bounded separately. Each chart has a 10,000-bucket, 128-page and 60-second limit. Capacity and retention boundaries remain partial.
+* Historical Net Longs/Shorts rows retain exact decimal inputs, attribution, time quality, price pairs, flags, coverage and flow values needed by the chart. The original source records stay unchanged. History pages remain serial, newest first, with a 50 ms yield between pages. Live polling and the chart memory ceiling remain in place. The three-venue test previously stopped at 66 hourly buckets.
+* Unsupported instruments and event projections remain gated. Positioning is an estimate based on perpetual observations. Liquidations are actual reports subject to venue sampling. The modeled maps remain separate.
+
+### Validation before deployment
+
+* Both builds, both TypeScript checks and the shared aggregation contract passed. Frontend suites covered 652 passes and one skip. A previously failing untyped HTTP error stream is now cancelled without waiting for its first byte. Typed JSON errors still preserve bounded public reasons.
+* The replay suites passed 79 tests with three skips. The new restart case checks certified identity, expired retries without source reads and recovery after restored coverage.
+* Chromium used the locally built staging bundle and real staging APIs. An independent Python Decimal reduction of 24,773 pinned liquidation reports matched 156 closed hours by venue, side and count within 0.00001 USDT. The comparison covered 52,941 positioning intervals across Binance, Bybit and Hyperliquid, with exact long, short, unclassified, OI delta and availability counts for 157 closed hours. Excluded the latest bucket of each family. This checks transport-to-chart parity, not upstream venue completeness. A separate run crossed a 503 during pagination and matched 25,073 reports and 52,929 intervals. Switching to 5m and 4h produced the expected bar widths. The 4h range extended before retention and was flagged partial.
+* Earlier measurements reached 157 positioning hours around 17 seconds from navigation. Instrumented capture added overhead. This is a functional improvement, with no latency acceptance claim.
+
+### Outstanding gates
+
+The browser still reads individual v1 records. Persistent server-side aggregates, independently verified source cuts and corrections, CVD shadow parity, the remaining family adapters and wider browser and load acceptance are open. No collector, TTL, source archive, financial formula, G06b storage trial or trading configuration changed. Retention extensions need separate capacity evidence and approval.
