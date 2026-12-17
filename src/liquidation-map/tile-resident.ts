@@ -1,5 +1,10 @@
 import{decodeHeatmapTile,type HeatmapHeader,type HeatmapTile}from'./tile-format';
 import{packHeatmapTransport,unpackHeatmapTransport}from'./tile-packed';
+export const MAP_CACHE_BASE=32*1024*1024;
+export const OI_OVERVIEW_LIMIT=48*1024*1024;
+export function mapViewLimit(priceWidth:number,oi:boolean){
+ return oi&&priceWidth===500?OI_OVERVIEW_LIMIT:MAP_CACHE_BASE;
+}
 /** Coordinates remain compact in both worker and UI caches. Financial fields are
  * read directly as Float64; no per-cell objects or expanded retained row array. */
 class PackedHeatmapValues{

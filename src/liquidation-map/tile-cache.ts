@@ -2,7 +2,7 @@ import {mapBudget,sharedDemand} from '../history/budget';
 import {segmentKey} from '../history/demand-owner';
 import {historyTrace} from '../history/trace';
 let cacheSequence=0;
-import{packResidentHeatmapTile,canonicalHeatmapBytes,heatmapValues,type NumericalHeatmapTile}from'./tile-resident';
+import{MAP_CACHE_BASE,packResidentHeatmapTile,canonicalHeatmapBytes,heatmapValues,type NumericalHeatmapTile}from'./tile-resident';
 import{fetchHeatmapBatch,HeatmapRevisionExpired,heatmapHttpError}from'./tile-batch';
 export{HeatmapRevisionExpired}from'./tile-batch';
 import{HistoryScheduler}from'../feed/history-scheduler';
@@ -15,20 +15,46 @@ const hashBytes=async(bytes:ArrayBuffer)=>Array.from(new Uint8Array(await crypto
  * Cancellation releases only the caller's interest, and the final cancellation
  * drains the fetch/body deadline before that concurrency slot is reused. */
 export class HeatmapTileCache {
+ // Only caches borrowing unused shared capacity are registered. Eviction
+ // drops LRU references, never mutates tiles held by an active chart.
+ private static borrowers=new Set<HeatmapTileCache>();
+ private trim(limit:number){
+  while(this.bytes>limit&&this.cache.size){
+   const oldest=this.cache.keys().next().value!;
+   this.bytes-=this.cache.get(oldest)!.buffer.byteLength;
+   this.cache.delete(oldest);
+  }
+  if(sharedDemand){
+   mapBudget.replace(this.traceOwner,this.bytes);
+   if(this.bytes<=MAP_CACHE_BASE)HeatmapTileCache.borrowers.delete(this);
+  }
+  if(historyTrace.enabled)historyTrace.budget(this.traceOwner,'model-arrays',this.bytes);
+ }
  private readonly traceOwner=`tile-cache-${++cacheSequence}`;
  private batches=new Map<string,{refs:TileReference[];users:number}>();
  private bounds=new WeakMap<NumericalHeatmapTile,{from:number;to:number}>();
  private cache=new Map<string,CachedTile>();private bytes=0;private closed=false;
  private abort=new AbortController();
  readonly metrics={requests:0,hits:0,persistentHits:0,bytes:0,decodeMs:0};
- constructor(private scheduler=new HistoryScheduler(3),private fetcher:typeof fetch=fetch,readonly capacity=32*1024*1024,private persistence?:TilePersistence){}
+ constructor(private scheduler=new HistoryScheduler(3),private fetcher:typeof fetch=fetch,readonly capacity=MAP_CACHE_BASE,private persistence?:TilePersistence){}
  private admit(value:CachedTile){
   if(value.buffer.byteLength>this.capacity)throw Error('Heatmap tile exceeds cache capacity');
   const existing=this.cache.get(value.hash);if(existing)return existing;
-  while(this.bytes+value.buffer.byteLength>this.capacity&&this.cache.size){const oldest=this.cache.keys().next().value!;this.bytes-=this.cache.get(oldest)!.buffer.byteLength;this.cache.delete(oldest);}
+  const size=value.buffer.byteLength;
+  let limit=this.capacity;
   if(sharedDemand){
-   mapBudget.replace(this.traceOwner,this.bytes);
-   mapBudget.replace(this.traceOwner,this.bytes+value.buffer.byteLength);
+   const free=()=>mapBudget.limit-mapBudget.diagnostics().residentBytes;
+   // Give a competing map its base allocation back before borrowing.
+   for(const other of HeatmapTileCache.borrowers){
+    if(free()>=size)break;
+    if(other!==this)other.trim(Math.max(MAP_CACHE_BASE,other.bytes-(size-free())));
+   }
+   limit=Math.min(limit,Math.max(MAP_CACHE_BASE,this.bytes+free()));
+  }
+  if(this.bytes+size>limit)this.trim(limit-size);
+  if(sharedDemand){
+   mapBudget.replace(this.traceOwner,this.bytes+size);
+   if(this.bytes+size>MAP_CACHE_BASE)HeatmapTileCache.borrowers.add(this);
   }
   this.cache.set(value.hash,value);this.bytes+=value.buffer.byteLength;if(historyTrace.enabled){historyTrace.budget(this.traceOwner,'model-arrays',this.bytes);historyTrace.budget(this.traceOwner,'decoded-rows',null);historyTrace.budget(this.traceOwner,'encoded-cache',null);historyTrace.budget(this.traceOwner,'untracked-native',null);}return value;
  }
@@ -95,5 +121,5 @@ export class HeatmapTileCache {
   },priority).then(value=>{interest.throwIfAborted();this.identity(reference,dataset,value.tile);return this.admit(value);});
  }
  diagnostics(){return{...this.metrics,residentBytes:this.bytes,entries:this.cache.size,scheduler:this.scheduler.diagnostics()};}
- close(){if(sharedDemand)mapBudget.replace(this.traceOwner,0);historyTrace.release(this.traceOwner);this.closed=true;this.abort.abort();this.cache.clear();this.bytes=0;this.persistence?.close();}
+ close(){HeatmapTileCache.borrowers.delete(this);if(sharedDemand)mapBudget.replace(this.traceOwner,0);historyTrace.release(this.traceOwner);this.closed=true;this.abort.abort();this.cache.clear();this.bytes=0;this.persistence?.close();}
 }

@@ -48,7 +48,7 @@ export class SegmentBatches<T>{
  }
 }
 
-// Two 32 MiB numerical stores, shared across every map client in this worker.
+// Two numerical caches share 64 MiB. OI can borrow unused space above its 32 MiB share.
 export class ResidentBudget {
  private used=0;
  private owners=new Map<string,number>();

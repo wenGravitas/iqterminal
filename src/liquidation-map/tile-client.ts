@@ -1,6 +1,7 @@
 import {sharedDemand} from '../history/budget';
 import {traceAsync} from '../history/trace';
-import{heatmapValues}from'./tile-resident';
+import {isOiInventory} from './model';
+import{MAP_CACHE_BASE,OI_OVERVIEW_LIMIT,mapViewLimit,heatmapValues}from'./tile-resident';
 import{heatmapHttpError}from'./tile-batch';
 import{readHeatmapJson}from'./tile-json';
 import{HistoryScheduler}from'../feed/history-scheduler';
@@ -24,7 +25,7 @@ export function heatmapManifestRange(view:HeatmapViewport,selection:HeatmapSelec
 export class HeatmapTileClient {
  private scheduler:HistoryScheduler;readonly cache:HeatmapTileCache;
  private manifests=new Map<string,HeatmapManifestView>();private closed=false;private abort=new AbortController();
- constructor(private fetcher:typeof fetch=fetch,model="incumbent"){this.scheduler=new HistoryScheduler(3,undefined,sharedDemand,model+":");this.cache=new HeatmapTileCache(this.scheduler,fetcher);}
+ constructor(private fetcher:typeof fetch=fetch,model="incumbent"){this.scheduler=new HistoryScheduler(3,undefined,sharedDemand,model+":");this.cache=new HeatmapTileCache(this.scheduler,fetcher,sharedDemand&&model==="oi"?OI_OVERVIEW_LIMIT:MAP_CACHE_BASE);}
  private async manifest(range:ReturnType<typeof heatmapManifestRange>,signal:AbortSignal,refresh=false){return traceAsync('discovery',async ()=>{
   const query=new URLSearchParams(Object.entries(range).map(([key,value])=>[key,String(value)])),key=query.toString(),cached=this.manifests.get(key);
   if(cached&&!refresh){this.manifests.delete(key);this.manifests.set(key,cached);return cached;}
@@ -60,13 +61,16 @@ export class HeatmapTileClient {
   },sharedDemand?0:-1).then(m=>{signal.throwIfAborted();this.manifests.set(key,m);while(this.manifests.size>8)this.manifests.delete(this.manifests.keys().next().value!);return m;});
 
  });}
+ private viewLimit(m:HeatmapManifestView){
+  return Math.min(this.cache.capacity,mapViewLimit(m.priceWidth,isOiInventory(m)));
+ }
  async read(view:HeatmapViewport,preferred:HeatmapSelection,signal:AbortSignal,progress?:(view:HeatmapViewData)=>void,refresh=false):Promise<HeatmapViewData>{return traceAsync('request',async ()=>{
   if(this.closed)throw Error('Heatmap tile client closed');const begin=performance.now(),before={...this.cache.metrics},cancel=new AbortController(),interest=AbortSignal.any([signal,this.abort.signal,cancel.signal]);
   let selection=selectHeatmapTier(view,preferred),manifest:HeatmapManifestView;
   const visible=(m:HeatmapManifestView)=>m.tiles.filter(t=>(t.validFrom??t.from)<view.to&&(t.validTo??t.to)>view.from&&t.priceTile*256*t.priceWidth<view.priceTo&&(t.priceTile+1)*256*t.priceWidth>view.priceFrom);
   try{
    for(;;){manifest=await this.manifest(heatmapManifestRange(view,selection),interest,refresh);const selected=visible(manifest),bytes=selected.reduce((n,t)=>n+(t.residentBytes??t.bytes),0);
-    if(bytes<=this.cache.capacity&&selected.length<=512)break;
+    if(bytes<=this.viewLimit(manifest)&&selected.length<=512)break;
     const next=HEATMAP_PRICE_TIERS.find(p=>p>selection.priceWidth);if(next===undefined)throw Error('Requested heatmap exceeds prepared tile memory budget');selection={...selection,priceWidth:next};
    }
    const selected=visible(manifest).sort((a,b)=>(b.validFrom??b.from)-(a.validFrom??a.from)),tiles:CachedTile[]=[];
@@ -96,7 +100,7 @@ export class HeatmapTileClient {
   const refs=edge.tiles as Array<TileReference&{deltaFrom:number;deltaTo:number}>,intervals=new Map<string,number>();
   for(const tile of refs){const key=tile.from+':'+tile.priceTile;if(tile.resolution!==m.resolution||tile.priceWidth!==m.priceWidth||tile.sourceHead<=m.sourceHead||tile.sourceHead>edge.sourceHead||!Number.isSafeInteger(tile.deltaFrom)||!Number.isSafeInteger(tile.deltaTo)||tile.deltaFrom<(edge.from??0)||tile.deltaTo<=tile.deltaFrom||tile.deltaTo>edge.to||tile.deltaFrom<(intervals.get(key)??-Infinity))throw Error('Invalid edge tile identity/overlap');intervals.set(key,tile.deltaTo);}
   const retained=data.tiles.filter(t=>(t.tile.header.validTo??t.tile.header.to)>view.from&&(t.tile.header.validFrom??t.tile.header.from)<view.to),budget=retained.reduce((n,t)=>n+t.buffer.byteLength,0)+refs.reduce((n,t)=>n+(t.residentBytes??t.bytes),0);
-  if(!Number.isFinite(budget)||budget>this.cache.capacity||retained.length+refs.length>512)return this.read(view,m,interest,undefined,true);
+  if(!Number.isFinite(budget)||budget>this.viewLimit(m)||retained.length+refs.length>512)return this.read(view,m,interest,undefined,true);
   const additions:CachedTile[]=[];let cursor=0;const cancel=new AbortController(),reading=AbortSignal.any([interest,cancel.signal]);
   try{if(m.batchVersion===1)await this.cache.prime(refs,m.dataset,reading,m.packedVersion===1);await Promise.all(Array.from({length:Math.min(3,refs.length)},async()=>{while(cursor<refs.length){reading.throwIfAborted();const ref=refs[cursor++],tile=await this.cache.read(ref,m.dataset,reading,-1);const value=heatmapValues(tile.tile);for(let i=0;i<tile.tile.values.length;i+=6)if(value(i)<ref.deltaFrom||value(i+1)>ref.deltaTo)throw Error('Edge stock overlaps historical prefix');additions.push(tile);}}));}
   catch(error){cancel.abort();if(error instanceof HeatmapRevisionExpired&&!signal.aborted)return this.read(view,m,signal,undefined,true);throw error;}
