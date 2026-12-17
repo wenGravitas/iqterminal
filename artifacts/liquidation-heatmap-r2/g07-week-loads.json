@@ -1,0 +1,572 @@
+[
+  {
+    "cold": true,
+    "bars": 2016,
+    "ms": 1001,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 257.1999988555908,
+        "requests": 4,
+        "bytes": 21213896,
+        "decodeMs": 111.10000038146973
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        328,
+        "manifes",
+        200
+      ],
+      [
+        337,
+        "batch",
+        200
+      ],
+      [
+        340,
+        "batch",
+        200
+      ],
+      [
+        475,
+        "batch",
+        200
+      ],
+      [
+        480,
+        "batch",
+        200
+      ],
+      [
+        602,
+        "profile",
+        200
+      ]
+    ]
+  },
+  {
+    "cold": false,
+    "bars": 2016,
+    "ms": 571,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 2.799999237060547,
+        "requests": 0,
+        "bytes": 0,
+        "decodeMs": 0
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        210,
+        "profile",
+        304
+      ]
+    ]
+  },
+  {
+    "cold": true,
+    "bars": 168,
+    "ms": 1076,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 277.20000076293945,
+        "requests": 4,
+        "bytes": 21213896,
+        "decodeMs": 116.49999809265137
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        400,
+        "manifes",
+        200
+      ],
+      [
+        406,
+        "batch",
+        200
+      ],
+      [
+        409,
+        "batch",
+        200
+      ],
+      [
+        547,
+        "batch",
+        200
+      ],
+      [
+        551,
+        "batch",
+        200
+      ],
+      [
+        690,
+        "profile",
+        200
+      ]
+    ]
+  },
+  {
+    "cold": false,
+    "bars": 168,
+    "ms": 590,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 2,
+        "requests": 0,
+        "bytes": 0,
+        "decodeMs": 0
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        206,
+        "profile",
+        304
+      ]
+    ]
+  },
+  {
+    "cold": true,
+    "bars": 2016,
+    "ms": 1078,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 399.0999984741211,
+        "requests": 4,
+        "bytes": 21213896,
+        "decodeMs": 110.29999923706055
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        307,
+        "manifes",
+        200
+      ],
+      [
+        311,
+        "batch",
+        200
+      ],
+      [
+        314,
+        "batch",
+        200
+      ],
+      [
+        583,
+        "batch",
+        200
+      ],
+      [
+        584,
+        "batch",
+        200
+      ],
+      [
+        721,
+        "profile",
+        200
+      ]
+    ]
+  },
+  {
+    "cold": false,
+    "bars": 2016,
+    "ms": 577,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 0.6999988555908203,
+        "requests": 0,
+        "bytes": 0,
+        "decodeMs": 0
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        186,
+        "profile",
+        304
+      ]
+    ]
+  },
+  {
+    "cold": true,
+    "bars": 168,
+    "ms": 1004,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 251,
+        "requests": 4,
+        "bytes": 21213896,
+        "decodeMs": 113.00000190734863
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        348,
+        "manifes",
+        200
+      ],
+      [
+        353,
+        "batch",
+        200
+      ],
+      [
+        356,
+        "batch",
+        200
+      ],
+      [
+        482,
+        "batch",
+        200
+      ],
+      [
+        484,
+        "batch",
+        200
+      ],
+      [
+        614,
+        "profile",
+        200
+      ]
+    ]
+  },
+  {
+    "cold": false,
+    "bars": 168,
+    "ms": 574,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 0.7000007629394531,
+        "requests": 0,
+        "bytes": 0,
+        "decodeMs": 0
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        180,
+        "profile",
+        304
+      ]
+    ]
+  },
+  {
+    "cold": true,
+    "bars": 2016,
+    "ms": 1036,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 263.3999996185303,
+        "requests": 4,
+        "bytes": 21213896,
+        "decodeMs": 111.80000114440918
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        397,
+        "manifes",
+        200
+      ],
+      [
+        402,
+        "batch",
+        200
+      ],
+      [
+        403,
+        "batch",
+        200
+      ],
+      [
+        545,
+        "batch",
+        200
+      ],
+      [
+        547,
+        "batch",
+        200
+      ],
+      [
+        669,
+        "profile",
+        200
+      ]
+    ]
+  },
+  {
+    "cold": false,
+    "bars": 2016,
+    "ms": 565,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 2.3999996185302734,
+        "requests": 0,
+        "bytes": 0,
+        "decodeMs": 0
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        200,
+        "profile",
+        304
+      ]
+    ]
+  },
+  {
+    "cold": true,
+    "bars": 168,
+    "ms": 1024,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 258.9000015258789,
+        "requests": 4,
+        "bytes": 21213896,
+        "decodeMs": 115.19999885559082
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        349,
+        "manifes",
+        200
+      ],
+      [
+        353,
+        "batch",
+        200
+      ],
+      [
+        356,
+        "batch",
+        200
+      ],
+      [
+        487,
+        "batch",
+        200
+      ],
+      [
+        490,
+        "batch",
+        200
+      ],
+      [
+        630,
+        "profile",
+        200
+      ]
+    ]
+  },
+  {
+    "cold": false,
+    "bars": 168,
+    "ms": 582,
+    "s": {
+      "complete": true,
+      "tiles": 11,
+      "cells": 46443,
+      "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+      "grid": 100,
+      "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+      "from": 1796860800000,
+      "to": 1797465600000,
+      "gaps": [
+        [
+          1797443760000,
+          1797444372296
+        ]
+      ],
+      "metrics": {
+        "elapsedMs": 0.7999992370605469,
+        "requests": 0,
+        "bytes": 0,
+        "decodeMs": 0
+      }
+    },
+    "errors": [],
+    "calls": [
+      [
+        193,
+        "profile",
+        304
+      ]
+    ]
+  }
+]
