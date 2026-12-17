@@ -57,3 +57,35 @@ test('resident pans across grid boundaries retain the admitted tile set without 
  service.subscribe('a',1000,12000000,settings,viewport);await flush();expect(read).toHaveBeenCalledTimes(2);
  service.subscribe('a',4000000,8000000,{...settings,resolution:300000},viewport);await flush();expect(read).toHaveBeenCalledTimes(3);service.dispose();
 });
+
+test('first OI subscription starts one shared profile request after history without an initial edge read',async()=>{
+ const {service,read,edge,fetcher}=setup();
+ const oi=mapSettings({model:'estimated-oi',priceWidth:50});
+ service.subscribe('a',1000,60000,oi,viewport);
+ service.subscribe('b',1000,60000,oi,viewport);
+ expect(read).toHaveBeenCalledTimes(2);
+ expect(fetcher).not.toHaveBeenCalled();
+ await flush();
+ expect(fetcher).toHaveBeenCalledTimes(1);
+ expect(edge).not.toHaveBeenCalled();
+ await vi.advanceTimersByTimeAsync(1999);
+ expect(fetcher).toHaveBeenCalledTimes(1);
+ await vi.advanceTimersByTimeAsync(1);
+ expect(fetcher).toHaveBeenCalledTimes(2);
+ expect(edge).toHaveBeenCalledTimes(2);
+ service.dispose();
+});
+
+test('slow OI history still gets the profile deadline and late completion cannot double-poll',async()=>{
+ const {service,read,edge,fetcher}=setup();
+ let finish!:(view:HeatmapViewData)=>void;
+ read.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+ service.subscribe('a',1000,60000,mapSettings({model:'estimated-oi'}),viewport);
+ await vi.advanceTimersByTimeAsync(2000);
+ expect(fetcher).toHaveBeenCalledTimes(1);
+ expect(edge).not.toHaveBeenCalled();
+ finish(data());
+ await flush();
+ expect(fetcher).toHaveBeenCalledTimes(1);
+ service.dispose();
+});

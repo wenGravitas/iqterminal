@@ -8,5 +8,5 @@ test('OI Follow chart refuses unsupported instruments without fetching a substit
 });
 test('OI requests use an isolated route and never retry the incumbent model',async()=>{
  const paths:string[]=[],events:MapBatch[]=[];const router=new LiquidationMapRouter(true,b=>events.push(b),async(input)=>{paths.push(String(input));return new Response('{}',{status:503});});
- try{router.subscribe('a',0,300000,mapSettings({model:'estimated-oi'}),view,OI_INSTRUMENT);await new Promise(r=>setTimeout(r,20));expect(paths.length).toBe(1);expect(paths[0]).toContain('/liquidation-map/oi/manifest?');expect(events.some(b=>b.error)).toBe(true);}finally{router.dispose();}
+ try{router.subscribe('a',0,300000,mapSettings({model:'estimated-oi'}),view,OI_INSTRUMENT);await new Promise(r=>setTimeout(r,20));router.ack('a');expect(paths).toHaveLength(2);expect(paths).toContain('/market-data/v2/liquidation-map/oi/profile');expect(paths.some(p=>p.includes('/liquidation-map/oi/manifest?'))).toBe(true);expect(events.some(b=>b.error)).toBe(true);}finally{router.dispose();}
 });
