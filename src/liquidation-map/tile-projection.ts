@@ -23,7 +23,7 @@ export function projectHeatmapTile(tile:NumericalHeatmapTile,settings:MapSetting
   list.push((v(i)-origin)*stride+i/3+1,(v(i+1)-origin)*stride+i/3);
  }
  const output:number[]=[];
- for(const[price,events]of prices){const time=(event:number)=>origin+Math.floor(event/stride);events.sort((a,b)=>a-b);const active=new Map<number,number>();let index=0;
+ for(const[price,keys]of prices){const time=(event:number)=>origin+Math.floor(event/stride);const events=Float64Array.from(keys).sort();const active=new Map<number,number>();let index=0;
   while(index<events.length){const at=time(events[index]);while(index<events.length&&time(events[index])===at){const slot=events[index++]%stride,row=Math.floor(slot/2)*6;if(slot%2===0)active.delete(row);else active.set(row,v(row+(settings.units==='BTC'?4:5))*factors[v(row+3)]);}
    const end=index<events.length?time(events[index]):at;if(end<=at||!active.size)continue;
    let amount=0,correction=0;for(const value of active.values()){const adjusted=value-correction,next=amount+adjusted;correction=(next-amount)-adjusted;amount=next;}

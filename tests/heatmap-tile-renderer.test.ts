@@ -58,3 +58,49 @@ test('visible heat scale excludes offscreen peaks, shares the maximum across til
  expect(scale().fixedMaximum).toBe(100);
  renderer.clear();
 });
+
+test('auto scale reuses interior maxima while clipped ends, prices and corrected hashes invalidate',()=>{
+ const renderer=new HeatmapTileRenderer();
+ const settings=mapSettings({model:'estimated-oi',palette:'heat',priceWidth:25,units:'BTC',minimum:0});
+ let from=0,to=3,min=100;
+ const rc={timeScale:{visibleRange:()=>({from,to})},dataLayer:{indexToTimeFloat:(i:number)=>i},priceScale:{priceRange:()=>({min,max:150})}};
+ const tile=(i:number,amount:number)=>({hash:String(i),tile:{
+  header:{from:i*1000,to:i*1000+1000,priceTile:0,priceWidth:25,layers:[{venue:'binance',kind:'estimated',side:'long',leverage:5,modelVersion:'estimated-oi-v1:'+'a'.repeat(64)}]},
+  values:new Float64Array([i*1000,i*1000+500,4,0,amount,1])
+ }});
+ const data={tiles:[tile(0,20),tile(1,10),tile(2,5)],manifest:{scenarioCatalog:[]}};
+ const scale=()=>(renderer as any).visibleScale(rc,data,settings,'USDT').fixedMaximum;
+ expect(scale()).toBe(20);
+ renderer.park();from=.5;to=2.9;
+ expect(scale()).toBe(10);expect(renderer.metrics.projections).toBe(5);
+ renderer.park();data.tiles[1]={...tile(1,12),hash:'corrected'};
+ expect(scale()).toBe(12);expect(renderer.metrics.projections).toBe(6);
+ min=125;expect(scale()).toBe(0);
+ renderer.clear();
+});
+
+test('dense OI reuses scale projections for painting and pans, parking releases numerical storage',()=>{
+ const context=()=>({save:vi.fn(),restore:vi.fn(),beginPath:vi.fn(),rect:vi.fn(),clip:vi.fn(),translate:vi.fn(),fill:vi.fn(),drawImage:vi.fn()});
+ vi.stubGlobal('Path2D',class{rect(){}});
+ vi.stubGlobal('OffscreenCanvas',class{constructor(public width:number,public height:number){}getContext(){return context();}});
+ const renderer=new HeatmapTileRenderer();
+ try{
+  let pan=1;
+  const rc={dpr:1,plotWidth:100,plotHeight:100,timeScale:{visibleRange:()=>({from:pan,to:120+pan}),barSpacing:1,indexToX:(i:number)=>i-pan},dataLayer:{length:129,indexToTimeFloat:(i:number)=>i*60,timeToIndexFloat:(t:number)=>t/60},priceScale:{priceRange:()=>({min:90,max:110}),priceToY:(p:number)=>(110-p)*4}} as any;
+  const tiles=[0,1].map(part=>{
+   const from=part*3840000,values=new Float64Array(6000*6);
+   for(let i=0;i<6000;i++)values.set([from+i*600,from+i*600+600,20,0,1+i%2,100],i*6);
+   return{hash:'oi-'+part,tile:{header:{from,to:from+3840000,priceTile:0,priceWidth:5,layers:[{venue:'binance',kind:'estimated',side:'long',leverage:5,modelVersion:'estimated-oi-v1:'+'a'.repeat(64)}]},values}};
+  });
+  const settings=mapSettings({model:'estimated-oi',palette:'heat',priceWidth:5,units:'BTC',minimum:0});
+  const draw=()=>renderer.draw(context() as any,rc,{tiles,manifest:{scenarioCatalog:[]}} as any,settings,'USDT');
+  draw();expect(renderer.metrics.projections).toBe(2);
+  pan++;draw();const n=renderer.metrics.projections;
+  pan++;draw();expect(renderer.metrics.projections).toBe(n);
+  expect(renderer.diagnostics().projectionBytes).toBeGreaterThan(0);
+  expect(renderer.park()).toBe(true);
+  expect(renderer.diagnostics().projectionBytes).toBe(0);
+  draw();expect(renderer.metrics.rasterBuilds).toBe(2);
+  expect(renderer.metrics.cells).toBeGreaterThan(0);
+ }finally{renderer.clear();vi.unstubAllGlobals();}
+});

@@ -77,7 +77,13 @@ export class LiquidationMapPrimitive implements IPrimitive {
         if(!next&&this.tiles)this.tileRenderer.clear();
         this.tiles=next;
     }
-    private tileRenderer=new HeatmapTileRenderer();
+    constructor(private tileRenderer=new HeatmapTileRenderer()){}
+    takeRasters(){
+        if(!this.tileRenderer.park())return;
+        const renderer=this.tileRenderer;
+        this.tileRenderer=new HeatmapTileRenderer();
+        return renderer;
+    }
     private geometry?: {
         key: string;
         columns: MapColumn[];

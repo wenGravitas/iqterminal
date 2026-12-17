@@ -1,5 +1,5 @@
 import{decodeHeatmapTile,type HeatmapHeader,type HeatmapTile}from'./tile-format';
-import{packHeatmapTransport,unpackHeatmapTransport}from'./tile-packed';
+import{packAndValidate,unpackHeatmapTransport}from'./tile-packed';
 export const MAP_CACHE_BASE=32*1024*1024;
 export const OI_OVERVIEW_LIMIT=48*1024*1024;
 export function mapViewLimit(priceWidth:number,oi:boolean){
@@ -27,8 +27,8 @@ export type NumericalHeatmapTile=HeatmapTile|{header:HeatmapHeader;values:Packed
 export function canonicalHeatmapBytes(tile:NumericalHeatmapTile){return tile.values instanceof Float64Array?tile.values.buffer.byteLength:tile.values.canonicalBytes;}
 export function heatmapValues(tile:NumericalHeatmapTile):(index:number)=>number{const values=tile.values;return values instanceof Float64Array?index=>values[index]:index=>values.at(index);}
 export function packResidentHeatmapTile(canonical:ArrayBuffer){
- const validated=decodeHeatmapTile(canonical),buffer=packHeatmapTransport(canonical);
- return{buffer,tile:{header:validated.header,values:new PackedHeatmapValues(buffer,validated.header)}};
+ const {header,buffer}=packAndValidate(canonical);
+ return{buffer,tile:{header,values:new PackedHeatmapValues(buffer,header)}};
 }
 export function decodeResidentHeatmapTile(buffer:ArrayBuffer):NumericalHeatmapTile{
  if(buffer.byteLength<24)throw Error('Truncated resident heatmap');

@@ -41,14 +41,14 @@ export function validateHeatmapHeader(h:HeatmapHeader){
 export function validateHeatmapRuns({header:h,values}:HeatmapTile){
  validateHeatmapHeader(h);
  if(!(values instanceof Float64Array)||values.length%HEATMAP_STRIDE||values.length/HEATMAP_STRIDE>HEATMAP_MAX_RUNS)throw Error('Heatmap run capacity');
- const last=new Map<string,number>();let previous=-Infinity;
+ const last=new Map<number,number>();let previous=-Infinity;
  for(let i=0;i<values.length;i+=HEATMAP_STRIDE){const from=values[i],to=values[i+1],price=values[i+2],layer=values[i+3],quantity=values[i+4],notional=values[i+5];
   if(!integer(from)||!integer(to)||from<(h.validFrom??h.from)||to>(h.validTo??h.to)||from>=to||from<previous||!integer(price)||price<h.priceTile*h.priceBins||price>=(h.priceTile+1)*h.priceBins||!integer(layer)||layer<0||layer>=h.layers.length||!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(notional)||notional<=0)throw Error('Invalid heatmap run');
   let lo=0,hi=h.coverage.length;while(lo<hi){const mid=(lo+hi)>>>1;if(h.coverage[mid].from<=from)lo=mid+1;else hi=mid;}
   let at=lo-1,covered=h.coverage[at]?.to??-Infinity;if(at<0||covered<=from)throw Error('Heatmap run outside coverage');
   while(covered<to&&h.coverage[at+1]?.from===covered)covered=h.coverage[++at].to;
   if(covered<to)throw Error('Heatmap run crosses missing coverage');
-  const key=layer+':'+price;if((last.get(key)??-Infinity)>from)throw Error('Overlapping heatmap stock');last.set(key,to);previous=from;
+  const key=layer*h.priceBins+(price-h.priceTile*h.priceBins);if((last.get(key)??-Infinity)>from)throw Error('Overlapping heatmap stock');last.set(key,to);previous=from;
  }
 }
 export function encodeHeatmapTile(tile:HeatmapTile):ArrayBuffer{

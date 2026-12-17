@@ -512,6 +512,13 @@ export class CandlePanel implements IContentRenderer {
   private pickerRecords: ScriptRecord[] = [];
   private pickerBusy = false;
   private liquidationMapView?:LiquidationMapView;
+  private hiddenMap?:{id:string;renderer:import('./liquidation-map/tile-renderer').HeatmapTileRenderer;timer:ReturnType<typeof setTimeout>};
+  private releaseHiddenMap(){
+    if(!this.hiddenMap)return;
+    clearTimeout(this.hiddenMap.timer);
+    this.hiddenMap.renderer.clear();
+    this.hiddenMap=undefined;
+  }
   private engine?: OpenAlgoCandleChart;
   private tradingChartOverlay?: HyperliquidTradingChartOverlay;
   private studyHost?: ScriptStudyHost;
@@ -3997,7 +4004,31 @@ export class CandlePanel implements IContentRenderer {
     return undefined;
   }
 
-  private syncLiquidationMap(){if(!this.engine||this.dead)return;const instance=this.nativeIndicator(LIQUIDATION_MAP_ID);if(!instance?.visible){this.liquidationMapView?.dispose();this.liquidationMapView=undefined;return;}if(!this.liquidationMapView)this.liquidationMapView=new LiquidationMapView(this.chart,this.engine.chart,this.feed,this.selection,settings=>this.changeIndicator(instance.instanceId,{settings:{...settings}}),`${this.params.api.id}:${instance.instanceId}`);this.liquidationMapView.onSettings = () => { const saved = this.selection.indicators.find(item => item.definitionId === LIQUIDATION_MAP_ID); if (saved) this.openIndicatorSettings(saved); }; this.liquidationMapView.configure(instance.settings,this.selection);this.liquidationMapView.setVisible(instance.visible&&this.visible);}
+  private syncLiquidationMap(){
+    if(!this.engine||this.dead)return;
+    const instance=this.nativeIndicator(LIQUIDATION_MAP_ID);
+    const id=instance&&JSON.stringify([instance.instanceId,this.selection.venue,this.selection.market,this.selection.interval,this.selection.type]);
+    if(this.hiddenMap&&this.hiddenMap.id!==id)this.releaseHiddenMap();
+    if(!instance?.visible){
+      // Dispose subscriptions, numerical tiles and DOM on hide. Reuse only
+      // hash-checked surfaces briefly if the same indicator is shown again.
+      const renderer=id&&this.liquidationMapView?.takeRasters();
+      if(id&&renderer)this.hiddenMap={id,renderer,timer:setTimeout(()=>this.releaseHiddenMap(),15000)};
+      this.liquidationMapView?.dispose();this.liquidationMapView=undefined;
+      return;
+    }
+    if(!this.liquidationMapView){
+      const parked=this.hiddenMap;
+      if(parked){clearTimeout(parked.timer);this.hiddenMap=undefined;}
+      this.liquidationMapView=new LiquidationMapView(this.chart,this.engine.chart,this.feed,this.selection,settings=>this.changeIndicator(instance.instanceId,{settings:{...settings}}),`${this.params.api.id}:${instance.instanceId}`,parked?.renderer);
+    }
+    this.liquidationMapView.onSettings=()=>{
+      const saved=this.selection.indicators.find(item=>item.definitionId===LIQUIDATION_MAP_ID);
+      if(saved)this.openIndicatorSettings(saved);
+    };
+    this.liquidationMapView.configure(instance.settings,this.selection);
+    this.liquidationMapView.setVisible(this.visible);
+  }
 
   private syncTradeBubbles() {
     if (!this.engine || this.dead) return;
@@ -6524,6 +6555,7 @@ export class CandlePanel implements IContentRenderer {
     this.release?.();
     this.releaseHeatmap?.(); this.heatmapGeneration++; this.heatmapControls.dispose();
     this.effortView?.dispose(); this.effortView = undefined;
+    this.releaseHiddenMap();
     this.liquidationMapView?.dispose();this.liquidationMapView=undefined;
     this.liquidationsView?.dispose(); this.liquidationsView=undefined;this.tradeBubblesView?.dispose(); this.tradeBubblesView = undefined;
     this.disposeOrderFlowPane();

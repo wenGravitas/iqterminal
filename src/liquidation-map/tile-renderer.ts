@@ -15,7 +15,7 @@ export class HeatmapTileRenderer {
  private readonly traceOwner=`tile-renderer-${++rendererSequence}`;
  private prepared=new Map<string,Prepared>();private bytes=0;
  private rasters=new Map<string,Raster>();private rasterBytes=0;
- private peak?:{key:string;amount:number};
+ private peak?:{key:string;amount:number;scale:string;tiles:Map<string,{from:number;to:number;amount:number}>};
  private filter(settings:MapSettings,quote:string,data:HeatmapViewData){
   return JSON.stringify([settings.model,settings.priceWidth,settings.venues,settings.longs,settings.shorts,settings.observed,settings.estimated,settings.leverage,settings.includeUnknownLeverage,settings.units,quote,data.manifest.scenarioCatalog]);
  }
@@ -36,17 +36,30 @@ export class HeatmapTileRenderer {
   const filter=this.filter(settings,quote,data);
   const key=JSON.stringify([filter,from,to,prices.min,prices.max,data.tiles.map(t=>t.hash)]);
   if(this.peak?.key!==key){
+   // Panning changes the clipped interval only at the two ends. Keep the
+   // exact maximum of each unchanged interior tile for this price window.
+   const scale=JSON.stringify([filter,prices.min,prices.max]);
+   const previous=this.peak?.scale===scale?this.peak.tiles:undefined;
+   const tiles=new Map<string,{from:number;to:number;amount:number}>();
    let amount=0;
    for(const cached of data.tiles){
     const h=cached.tile.header,w=h.priceWidth;
     if((h.validFrom??h.from)>=to||(h.validTo??h.to)<=from||h.priceTile*256*w>=prices.max||(h.priceTile+1)*256*w<=prices.min)continue;
+    const start=Math.max(from,h.validFrom??h.from),end=Math.min(to,h.validTo??h.to);
+    const hit=previous?.get(cached.hash);
+    if(hit&&hit.from===start&&hit.to===end){
+     tiles.set(cached.hash,hit);amount=Math.max(amount,hit.amount);continue;
+    }
     const v=this.projection(cached,settings,quote,data,filter).values;
+    let maximum=0;
     for(let i=0;i<v.length;i+=4){
      const width=displayTileWidth(w,settings),price=v[i+2]*width;
-     if(v[i]<to&&v[i+1]>from&&price<prices.max&&price+width>prices.min)amount=Math.max(amount,v[i+3]);
+     if(v[i]<to&&v[i+1]>from&&price<prices.max&&price+width>prices.min)maximum=Math.max(maximum,v[i+3]);
     }
+    tiles.set(cached.hash,{from:start,to:end,amount:maximum});
+    amount=Math.max(amount,maximum);
    }
-   this.peak={key,amount};
+   this.peak={key,amount,scale,tiles};
   }
   const maximum=this.peak.amount;
   return {...settings,fixedMaximum:maximum,minimum:Math.max(settings.minimum,maximum*.1)};
@@ -99,13 +112,39 @@ export class HeatmapTileRenderer {
   for(const[hash,r]of this.rasters){if(this.rasterBytes+missingBytes+scratch<=16*1024*1024)break;if(!layout.some(l=>l.t.hash===hash)){this.rasterBytes-=r.bytes;this.rasters.delete(hash);r.canvas.width=1;r.canvas.height=1;}}
   if(this.rasterBytes+missingBytes+scratch>16*1024*1024)return false;
   // Raster and numerical projection storage share the existing 16 MiB budget.
-  this.prepared.clear();this.bytes=0;const draws=this.metrics.draws;let cells=0;
-  for(const l of layout){let raster=this.rasters.get(l.t.hash);
+  // Auto-scaling already projected visible stock. Consume those arrays once
+  // instead of sorting every boundary again. Reserve all missing surfaces
+  // before drawing, and release each projection as its raster is produced.
+  // Only clipped edge tiles need to rescan stock during a horizontal pan.
+  // Keep their numerical projections while the raster layout is stable.
+  const pending=new Set(layout.filter(l=>{
+   if(!this.rasters.has(l.t.hash))return true;
+   const h=l.t.tile.header;
+   return !missingBytes&&((h.validFrom??h.from)<from||(h.validTo??h.to)>to);
+  }).map(l=>l.t.hash));
+  for(const [hash,p] of this.prepared){
+   if(!pending.has(hash)||this.bytes+this.rasterBytes+missingBytes>16*1024*1024){
+    this.bytes-=p.values.byteLength;this.prepared.delete(hash);
+   }
+  }
+  const draws=this.metrics.draws;let cells=0;
+  // Consume hits before missing projections can evict them. Painting below
+  // still follows the original manifest order.
+  const buildOrder=missingBytes&&this.prepared.size?[...layout].sort((a,b)=>Number(this.prepared.has(b.t.hash))-Number(this.prepared.has(a.t.hash))):layout;
+  for(const l of buildOrder){let raster=this.rasters.get(l.t.hash);
    if(!raster){const canvas=new OffscreenCanvas(l.width,l.height),off=canvas.getContext('2d');if(!off){canvas.width=1;canvas.height=1;return false;}
     const local={...rc,plotWidth:l.width/d,plotHeight:l.height/d,priceScale:{priceRange:()=>prices,priceToY:(price:number)=>rc.priceScale.priceToY(price)-l.top/d},timeScale:{visibleRange:()=>range,barSpacing:rc.timeScale.barSpacing,indexToX:(index:number)=>rc.timeScale.indexToX(index)-l.left/d}} as PrimitiveRenderContext;
+    if(!this.prepared.has(l.t.hash)){
+     const reserve=l.t.tile.values.length/6*64;
+     while(this.prepared.size&&this.bytes+this.rasterBytes+l.width*l.height*4+reserve>16*1024*1024){
+      const oldest=this.prepared.keys().next().value!;
+      this.bytes-=this.prepared.get(oldest)!.values.byteLength;this.prepared.delete(oldest);
+     }
+    }
     this.drawPaths(off as unknown as CanvasRenderingContext2D,local,{...data,tiles:[l.t]},{...settings,opacity:1},quote);
     raster={key,canvas,bytes:l.width*l.height*4,anchor:l.anchor,offset:l.left-l.x,span:l.span,cells:this.metrics.cells};this.rasters.set(l.t.hash,raster);this.rasterBytes+=raster.bytes;this.metrics.rasterBuilds++;
-    this.prepared.clear();this.bytes=0;
+    const used=this.prepared.get(l.t.hash);
+    if(used){this.bytes-=used.values.byteLength;this.prepared.delete(l.t.hash);}
    }
    cells+=raster.cells;
   }
@@ -146,6 +185,13 @@ export class HeatmapTileRenderer {
 
  });}
  private clearRasters(){for(const r of this.rasters.values()){r.canvas.width=1;r.canvas.height=1;}this.rasters.clear();this.rasterBytes=0;}
+ // A hidden map may keep only raster surfaces and the matching scale key.
+ park(){
+  this.prepared.clear();this.bytes=0;
+  if(historyTrace.enabled)historyTrace.budget(this.traceOwner,'model-arrays',0);
+  this.metrics.cells=0;
+  return this.rasters.size>0;
+ }
  diagnostics(){return{...this.metrics,projectionBytes:this.bytes,rasterBytes:this.rasterBytes};}
  clear(){this.peak=undefined;this.allowance?.release();this.allowance=undefined;historyTrace.release(this.traceOwner);this.prepared.clear();this.bytes=0;this.clearRasters();}
 }

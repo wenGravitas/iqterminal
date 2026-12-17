@@ -77,7 +77,9 @@ export class HeatmapTileClient {
    const result=(complete:boolean):HeatmapViewData=>({manifest,tiles:[...tiles],requested:view,complete,metrics:{elapsedMs:performance.now()-begin,requests:this.cache.metrics.requests-before.requests,bytes:this.cache.metrics.bytes-before.bytes,decodeMs:this.cache.metrics.decodeMs-before.decodeMs}});
    // Bounded pending queue; newest visible tiles first, with shared ownership.
    if(manifest.batchVersion===1)await this.cache.prime(selected,manifest.dataset,interest,manifest.packedVersion===1);
-   let cursor=0,last=0;
+   // Batch priming has already loaded the selected bodies. Avoid an immediate
+   // one-tile delivery that invalidates a complete cached colour scale.
+   let cursor=0,last=manifest.batchVersion===1?performance.now():0;
    await Promise.all(Array.from({length:Math.min(3,selected.length)},async()=>{while(cursor<selected.length){interest.throwIfAborted();const tile=selected[cursor++],value=await this.cache.read(tile,manifest.dataset,interest);tiles.push(value);if(progress&&performance.now()-last>=100){last=performance.now();progress(result(false));}}}));
    interest.throwIfAborted();return result(true);
   }catch(error){cancel.abort();if(error instanceof HeatmapRevisionExpired&&!refresh&&!signal.aborted)return this.read(view,preferred,signal,progress,true);throw error;}
