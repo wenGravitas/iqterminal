@@ -1,0 +1,3986 @@
+{
+  "browser": [
+    {
+      "cold": true,
+      "bars": 720,
+      "ms": 2531,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 946.5,
+          "requests": 15,
+          "bytes": 81708264,
+          "decodeMs": 431.89999771118164
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          406,
+          "manifes",
+          200
+        ],
+        [
+          421,
+          "manifes",
+          200
+        ],
+        [
+          429,
+          "batch",
+          200
+        ],
+        [
+          440,
+          "batch",
+          200
+        ],
+        [
+          555,
+          "batch",
+          200
+        ],
+        [
+          563,
+          "batch",
+          200
+        ],
+        [
+          684,
+          "batch",
+          200
+        ],
+        [
+          693,
+          "batch",
+          200
+        ],
+        [
+          797,
+          "batch",
+          200
+        ],
+        [
+          802,
+          "batch",
+          200
+        ],
+        [
+          887,
+          "batch",
+          200
+        ],
+        [
+          892,
+          "batch",
+          200
+        ],
+        [
+          1007,
+          "batch",
+          200
+        ],
+        [
+          1013,
+          "batch",
+          200
+        ],
+        [
+          1125,
+          "batch",
+          200
+        ],
+        [
+          1130,
+          "batch",
+          200
+        ],
+        [
+          1232,
+          "batch",
+          200
+        ],
+        [
+          1335,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 720,
+      "ms": 1315,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1.2999992370605469,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          196,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 2880,
+      "ms": 2983,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1456.2000007629395,
+          "requests": 15,
+          "bytes": 81708264,
+          "decodeMs": 411.8000068664551
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          746,
+          "manifes",
+          200
+        ],
+        [
+          863,
+          "manifes",
+          200
+        ],
+        [
+          877,
+          "batch",
+          200
+        ],
+        [
+          952,
+          "batch",
+          200
+        ],
+        [
+          1080,
+          "batch",
+          200
+        ],
+        [
+          1087,
+          "batch",
+          200
+        ],
+        [
+          1207,
+          "batch",
+          200
+        ],
+        [
+          1212,
+          "batch",
+          200
+        ],
+        [
+          1317,
+          "batch",
+          200
+        ],
+        [
+          1325,
+          "batch",
+          200
+        ],
+        [
+          1408,
+          "batch",
+          200
+        ],
+        [
+          1414,
+          "batch",
+          200
+        ],
+        [
+          1518,
+          "batch",
+          200
+        ],
+        [
+          1527,
+          "batch",
+          200
+        ],
+        [
+          1632,
+          "batch",
+          200
+        ],
+        [
+          1638,
+          "batch",
+          200
+        ],
+        [
+          1740,
+          "batch",
+          200
+        ],
+        [
+          1837,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2880,
+      "ms": 1323,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 3.5999984741210938,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          190,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 2016,
+      "ms": 1473,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 86154,
+        "message": "Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1795478400000,
+        "gaps": [],
+        "metrics": {
+          "elapsedMs": 469.5,
+          "requests": 7,
+          "bytes": 38673128,
+          "decodeMs": 203.39999961853027
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          390,
+          "manifes",
+          200
+        ],
+        [
+          397,
+          "batch",
+          200
+        ],
+        [
+          404,
+          "batch",
+          200
+        ],
+        [
+          483,
+          "batch",
+          200
+        ],
+        [
+          592,
+          "batch",
+          200
+        ],
+        [
+          603,
+          "batch",
+          200
+        ],
+        [
+          738,
+          "batch",
+          200
+        ],
+        [
+          744,
+          "batch",
+          200
+        ],
+        [
+          863,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2016,
+      "ms": 844,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 86154,
+        "message": "Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1795478400000,
+        "gaps": [],
+        "metrics": {
+          "elapsedMs": 1.5,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          190,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 720,
+      "ms": 2685,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1107,
+          "requests": 15,
+          "bytes": 81708264,
+          "decodeMs": 407.3999996185303
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          388,
+          "manifes",
+          200
+        ],
+        [
+          581,
+          "manifes",
+          200
+        ],
+        [
+          602,
+          "batch",
+          200
+        ],
+        [
+          614,
+          "batch",
+          200
+        ],
+        [
+          688,
+          "batch",
+          200
+        ],
+        [
+          774,
+          "batch",
+          200
+        ],
+        [
+          834,
+          "batch",
+          200
+        ],
+        [
+          875,
+          "batch",
+          200
+        ],
+        [
+          986,
+          "batch",
+          200
+        ],
+        [
+          993,
+          "batch",
+          200
+        ],
+        [
+          1076,
+          "batch",
+          200
+        ],
+        [
+          1082,
+          "batch",
+          200
+        ],
+        [
+          1158,
+          "batch",
+          200
+        ],
+        [
+          1214,
+          "batch",
+          200
+        ],
+        [
+          1267,
+          "batch",
+          200
+        ],
+        [
+          1317,
+          "batch",
+          200
+        ],
+        [
+          1368,
+          "batch",
+          200
+        ],
+        [
+          1621,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 720,
+      "ms": 1351,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1.5,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          192,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 2880,
+      "ms": 2515,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1016.5,
+          "requests": 15,
+          "bytes": 81708264,
+          "decodeMs": 404.70000076293945
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          373,
+          "manifes",
+          200
+        ],
+        [
+          390,
+          "manifes",
+          200
+        ],
+        [
+          465,
+          "batch",
+          200
+        ],
+        [
+          469,
+          "batch",
+          200
+        ],
+        [
+          602,
+          "batch",
+          200
+        ],
+        [
+          606,
+          "batch",
+          200
+        ],
+        [
+          725,
+          "batch",
+          200
+        ],
+        [
+          731,
+          "batch",
+          200
+        ],
+        [
+          844,
+          "batch",
+          200
+        ],
+        [
+          848,
+          "batch",
+          200
+        ],
+        [
+          932,
+          "batch",
+          200
+        ],
+        [
+          937,
+          "batch",
+          200
+        ],
+        [
+          1042,
+          "batch",
+          200
+        ],
+        [
+          1049,
+          "batch",
+          200
+        ],
+        [
+          1154,
+          "batch",
+          200
+        ],
+        [
+          1159,
+          "batch",
+          200
+        ],
+        [
+          1260,
+          "batch",
+          200
+        ],
+        [
+          1356,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2880,
+      "ms": 1372,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 3.5,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          208,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 2016,
+      "ms": 2142,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 86154,
+        "message": "Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1795478400000,
+        "gaps": [],
+        "metrics": {
+          "elapsedMs": 1158.5,
+          "requests": 7,
+          "bytes": 38673128,
+          "decodeMs": 205.1999969482422
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          1004,
+          "manifes",
+          200
+        ],
+        [
+          1013,
+          "batch",
+          200
+        ],
+        [
+          1082,
+          "batch",
+          200
+        ],
+        [
+          1086,
+          "batch",
+          200
+        ],
+        [
+          1224,
+          "batch",
+          200
+        ],
+        [
+          1235,
+          "batch",
+          200
+        ],
+        [
+          1377,
+          "batch",
+          200
+        ],
+        [
+          1382,
+          "batch",
+          200
+        ],
+        [
+          1492,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2016,
+      "ms": 797,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 86154,
+        "message": "Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1795478400000,
+        "gaps": [],
+        "metrics": {
+          "elapsedMs": 0.7999992370605469,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          188,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 720,
+      "ms": 2588,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1022.3999996185303,
+          "requests": 15,
+          "bytes": 81708264,
+          "decodeMs": 380.1000003814697
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          385,
+          "manifes",
+          200
+        ],
+        [
+          538,
+          "manifes",
+          200
+        ],
+        [
+          548,
+          "batch",
+          200
+        ],
+        [
+          551,
+          "batch",
+          200
+        ],
+        [
+          684,
+          "batch",
+          200
+        ],
+        [
+          691,
+          "batch",
+          200
+        ],
+        [
+          813,
+          "batch",
+          200
+        ],
+        [
+          817,
+          "batch",
+          200
+        ],
+        [
+          923,
+          "batch",
+          200
+        ],
+        [
+          928,
+          "batch",
+          200
+        ],
+        [
+          1013,
+          "batch",
+          200
+        ],
+        [
+          1019,
+          "batch",
+          200
+        ],
+        [
+          1127,
+          "batch",
+          200
+        ],
+        [
+          1136,
+          "batch",
+          200
+        ],
+        [
+          1236,
+          "batch",
+          200
+        ],
+        [
+          1243,
+          "batch",
+          200
+        ],
+        [
+          1305,
+          "batch",
+          200
+        ],
+        [
+          1414,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 720,
+      "ms": 1316,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 0.8999996185302734,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          192,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 2880,
+      "ms": 2632,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1028.1999988555908,
+          "requests": 15,
+          "bytes": 81708264,
+          "decodeMs": 427.90000343322754
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          345,
+          "manifes",
+          200
+        ],
+        [
+          358,
+          "manifes",
+          200
+        ],
+        [
+          418,
+          "batch",
+          200
+        ],
+        [
+          428,
+          "batch",
+          200
+        ],
+        [
+          569,
+          "batch",
+          200
+        ],
+        [
+          574,
+          "batch",
+          200
+        ],
+        [
+          694,
+          "batch",
+          200
+        ],
+        [
+          699,
+          "batch",
+          200
+        ],
+        [
+          809,
+          "batch",
+          200
+        ],
+        [
+          815,
+          "batch",
+          200
+        ],
+        [
+          914,
+          "batch",
+          200
+        ],
+        [
+          919,
+          "batch",
+          200
+        ],
+        [
+          1035,
+          "batch",
+          200
+        ],
+        [
+          1041,
+          "batch",
+          200
+        ],
+        [
+          1153,
+          "batch",
+          200
+        ],
+        [
+          1160,
+          "batch",
+          200
+        ],
+        [
+          1262,
+          "batch",
+          200
+        ],
+        [
+          1362,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2880,
+      "ms": 1367,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          205,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 2016,
+      "ms": 1496,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 86154,
+        "message": "Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1795478400000,
+        "gaps": [],
+        "metrics": {
+          "elapsedMs": 461.8999996185303,
+          "requests": 7,
+          "bytes": 38673128,
+          "decodeMs": 206.79999923706055
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          332,
+          "manifes",
+          200
+        ],
+        [
+          340,
+          "batch",
+          200
+        ],
+        [
+          344,
+          "batch",
+          200
+        ],
+        [
+          425,
+          "batch",
+          200
+        ],
+        [
+          539,
+          "batch",
+          200
+        ],
+        [
+          544,
+          "batch",
+          200
+        ],
+        [
+          690,
+          "batch",
+          200
+        ],
+        [
+          696,
+          "batch",
+          200
+        ],
+        [
+          804,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2016,
+      "ms": 816,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 86154,
+        "message": "Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794873600000,
+        "to": 1795478400000,
+        "gaps": [],
+        "metrics": {
+          "elapsedMs": 1.8999996185302734,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          194,
+          "profile",
+          304
+        ]
+      ]
+    }
+  ],
+  "noon": [
+    {
+      "cold": true,
+      "bars": 720,
+      "ms": 3443,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794916800000,
+        "to": 1797508800000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ],
+          [
+            1797487710000,
+            1797487715118
+          ],
+          [
+            1797505710000,
+            1797505728477
+          ],
+          [
+            1797508710000,
+            1797508728877
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1856.5,
+          "requests": 15,
+          "bytes": 81708264,
+          "decodeMs": 409.399995803833
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          1203,
+          "manifes",
+          200
+        ],
+        [
+          1302,
+          "manifes",
+          200
+        ],
+        [
+          1310,
+          "batch",
+          200
+        ],
+        [
+          1316,
+          "batch",
+          200
+        ],
+        [
+          1452,
+          "batch",
+          200
+        ],
+        [
+          1458,
+          "batch",
+          200
+        ],
+        [
+          1578,
+          "batch",
+          200
+        ],
+        [
+          1585,
+          "batch",
+          200
+        ],
+        [
+          1688,
+          "batch",
+          200
+        ],
+        [
+          1694,
+          "batch",
+          200
+        ],
+        [
+          1780,
+          "batch",
+          200
+        ],
+        [
+          1786,
+          "batch",
+          200
+        ],
+        [
+          1894,
+          "batch",
+          200
+        ],
+        [
+          1899,
+          "batch",
+          200
+        ],
+        [
+          2014,
+          "batch",
+          200
+        ],
+        [
+          2018,
+          "batch",
+          200
+        ],
+        [
+          2080,
+          "batch",
+          200
+        ],
+        [
+          2222,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 720,
+      "ms": 1294,
+      "s": {
+        "complete": true,
+        "tiles": 25,
+        "cells": 133795,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 500 USDT price bands",
+        "grid": 500,
+        "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+        "from": 1794916800000,
+        "to": 1797508800000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ],
+          [
+            1797487710000,
+            1797487715118
+          ],
+          [
+            1797505710000,
+            1797505728477
+          ],
+          [
+            1797508710000,
+            1797508728877
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1.6999988555908203,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          184,
+          "profile",
+          304
+        ]
+      ]
+    }
+  ],
+  "cutover": {
+    "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+    "tiles": 52873,
+    "unique": 52609,
+    "sizes": [
+      4637459007,
+      0
+    ],
+    "byTier": {
+      "60000": 1303580925,
+      "300000": 1128665159,
+      "900000": 1106359720,
+      "3600000": 1098853203
+    },
+    "byPrice": {
+      "5": 2901673782,
+      "25": 1198865152,
+      "100": 426205362,
+      "500": 110714711
+    },
+    "livePackBytes": 4637459007,
+    "total": 4907542350,
+    "generation": 404,
+    "from": "2026-11-17T00:00:00.000Z",
+    "through": "2026-12-17T12:14:08.838Z",
+    "gaps": [
+      [
+        "2026-12-16T17:56:00.000Z",
+        "2026-12-16T18:06:12.296Z"
+      ],
+      [
+        "2026-12-17T06:08:30.000Z",
+        "2026-12-17T06:08:35.118Z"
+      ],
+      [
+        "2026-12-17T11:08:30.000Z",
+        "2026-12-17T11:08:48.477Z"
+      ],
+      [
+        "2026-12-17T11:58:30.000Z",
+        "2026-12-17T11:58:48.877Z"
+      ]
+    ]
+  },
+  "postFold": {
+    "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+    "tiles": 53401,
+    "unique": 53401,
+    "sizes": [
+      4642662299,
+      0
+    ],
+    "byTier": {
+      "60000": 1304882424,
+      "300000": 1129965563,
+      "900000": 1107660483,
+      "3600000": 1100153829
+    },
+    "byPrice": {
+      "5": 2905068463,
+      "25": 1200136315,
+      "100": 426636866,
+      "500": 110820655
+    },
+    "livePackBytes": 4642662299,
+    "total": 4883079440,
+    "generation": 410,
+    "from": "2026-11-17T00:00:00.000Z",
+    "through": "2026-12-17T12:19:07.698Z",
+    "gaps": [
+      [
+        "2026-12-16T17:56:00.000Z",
+        "2026-12-16T18:06:12.296Z"
+      ],
+      [
+        "2026-12-17T06:08:30.000Z",
+        "2026-12-17T06:08:35.118Z"
+      ],
+      [
+        "2026-12-17T11:08:30.000Z",
+        "2026-12-17T11:08:48.477Z"
+      ],
+      [
+        "2026-12-17T11:58:30.000Z",
+        "2026-12-17T11:58:48.877Z"
+      ]
+    ]
+  },
+  "financialSamples": [
+    {
+      "at": 1794877200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 7364
+    },
+    {
+      "at": 1794877200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3188
+    },
+    {
+      "at": 1794877200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1133
+    },
+    {
+      "at": 1794877200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 283
+    },
+    {
+      "at": 1794909600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 7576
+    },
+    {
+      "at": 1794909600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3218
+    },
+    {
+      "at": 1794909600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1137
+    },
+    {
+      "at": 1794909600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 284
+    },
+    {
+      "at": 1794934800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 7396
+    },
+    {
+      "at": 1794934800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3128
+    },
+    {
+      "at": 1794934800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1113
+    },
+    {
+      "at": 1794934800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 279
+    },
+    {
+      "at": 1794963600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 7696
+    },
+    {
+      "at": 1794963600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3218
+    },
+    {
+      "at": 1794963600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1137
+    },
+    {
+      "at": 1794963600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 283
+    },
+    {
+      "at": 1794996000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 7924
+    },
+    {
+      "at": 1794996000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3266
+    },
+    {
+      "at": 1794996000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1144
+    },
+    {
+      "at": 1794996000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 284
+    },
+    {
+      "at": 1795021200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 7897
+    },
+    {
+      "at": 1795021200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3280
+    },
+    {
+      "at": 1795021200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1162
+    },
+    {
+      "at": 1795021200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 288
+    },
+    {
+      "at": 1795050000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8232
+    },
+    {
+      "at": 1795050000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3441
+    },
+    {
+      "at": 1795050000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1192
+    },
+    {
+      "at": 1795050000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 288
+    },
+    {
+      "at": 1795082400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8598
+    },
+    {
+      "at": 1795082400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3531
+    },
+    {
+      "at": 1795082400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1196
+    },
+    {
+      "at": 1795082400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 289
+    },
+    {
+      "at": 1795107600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8740
+    },
+    {
+      "at": 1795107600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3528
+    },
+    {
+      "at": 1795107600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1194
+    },
+    {
+      "at": 1795107600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 288
+    },
+    {
+      "at": 1795136400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8789
+    },
+    {
+      "at": 1795136400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3630
+    },
+    {
+      "at": 1795136400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1237
+    },
+    {
+      "at": 1795136400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 293
+    },
+    {
+      "at": 1795168800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 9120
+    },
+    {
+      "at": 1795168800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3744
+    },
+    {
+      "at": 1795168800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1248
+    },
+    {
+      "at": 1795168800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 296
+    },
+    {
+      "at": 1795194000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8470
+    },
+    {
+      "at": 1795194000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3544
+    },
+    {
+      "at": 1795194000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1234
+    },
+    {
+      "at": 1795194000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 312
+    },
+    {
+      "at": 1795222800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8692
+    },
+    {
+      "at": 1795222800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3766
+    },
+    {
+      "at": 1795222800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1324
+    },
+    {
+      "at": 1795222800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 328
+    },
+    {
+      "at": 1795255200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8559
+    },
+    {
+      "at": 1795255200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3773
+    },
+    {
+      "at": 1795255200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1354
+    },
+    {
+      "at": 1795255200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795280400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8700
+    },
+    {
+      "at": 1795280400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3834
+    },
+    {
+      "at": 1795280400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1391
+    },
+    {
+      "at": 1795280400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 356
+    },
+    {
+      "at": 1795309200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 8999
+    },
+    {
+      "at": 1795309200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3946
+    },
+    {
+      "at": 1795309200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1401
+    },
+    {
+      "at": 1795309200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 356
+    },
+    {
+      "at": 1795341600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 9134
+    },
+    {
+      "at": 1795341600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3987
+    },
+    {
+      "at": 1795341600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1400
+    },
+    {
+      "at": 1795341600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 353
+    },
+    {
+      "at": 1795366800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 9488
+    },
+    {
+      "at": 1795366800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4178
+    },
+    {
+      "at": 1795366800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1438
+    },
+    {
+      "at": 1795366800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 353
+    },
+    {
+      "at": 1795395600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 9720
+    },
+    {
+      "at": 1795395600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4230
+    },
+    {
+      "at": 1795395600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1440
+    },
+    {
+      "at": 1795395600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1795428000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 9938
+    },
+    {
+      "at": 1795428000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4258
+    },
+    {
+      "at": 1795428000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1445
+    },
+    {
+      "at": 1795428000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 355
+    },
+    {
+      "at": 1795453200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 9373
+    },
+    {
+      "at": 1795453200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 3978
+    },
+    {
+      "at": 1795453200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1373
+    },
+    {
+      "at": 1795453200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 349
+    },
+    {
+      "at": 1795482000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 9625
+    },
+    {
+      "at": 1795482000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4053
+    },
+    {
+      "at": 1795482000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1403
+    },
+    {
+      "at": 1795482000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795514400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 9790
+    },
+    {
+      "at": 1795514400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4108
+    },
+    {
+      "at": 1795514400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1416
+    },
+    {
+      "at": 1795514400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795539600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10010
+    },
+    {
+      "at": 1795539600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4166
+    },
+    {
+      "at": 1795539600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1424
+    },
+    {
+      "at": 1795539600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 353
+    },
+    {
+      "at": 1795568400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10187
+    },
+    {
+      "at": 1795568400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4187
+    },
+    {
+      "at": 1795568400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1421
+    },
+    {
+      "at": 1795568400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795600800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10369
+    },
+    {
+      "at": 1795600800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4222
+    },
+    {
+      "at": 1795600800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1434
+    },
+    {
+      "at": 1795600800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1795626000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10330
+    },
+    {
+      "at": 1795626000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4231
+    },
+    {
+      "at": 1795626000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1437
+    },
+    {
+      "at": 1795626000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795654800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10002
+    },
+    {
+      "at": 1795654800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4084
+    },
+    {
+      "at": 1795654800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1408
+    },
+    {
+      "at": 1795654800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795687200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10437
+    },
+    {
+      "at": 1795687200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4197
+    },
+    {
+      "at": 1795687200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1426
+    },
+    {
+      "at": 1795687200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 351
+    },
+    {
+      "at": 1795712400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10533
+    },
+    {
+      "at": 1795712400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4189
+    },
+    {
+      "at": 1795712400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1423
+    },
+    {
+      "at": 1795712400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795741200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10711
+    },
+    {
+      "at": 1795741200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4206
+    },
+    {
+      "at": 1795741200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1425
+    },
+    {
+      "at": 1795741200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795773600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10636
+    },
+    {
+      "at": 1795773600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4187
+    },
+    {
+      "at": 1795773600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1416
+    },
+    {
+      "at": 1795773600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795798800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10396
+    },
+    {
+      "at": 1795798800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4067
+    },
+    {
+      "at": 1795798800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1389
+    },
+    {
+      "at": 1795798800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 351
+    },
+    {
+      "at": 1795827600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10696
+    },
+    {
+      "at": 1795827600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4146
+    },
+    {
+      "at": 1795827600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1397
+    },
+    {
+      "at": 1795827600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 351
+    },
+    {
+      "at": 1795860000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10839
+    },
+    {
+      "at": 1795860000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4172
+    },
+    {
+      "at": 1795860000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1401
+    },
+    {
+      "at": 1795860000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 353
+    },
+    {
+      "at": 1795885200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10999
+    },
+    {
+      "at": 1795885200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4221
+    },
+    {
+      "at": 1795885200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1417
+    },
+    {
+      "at": 1795885200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 353
+    },
+    {
+      "at": 1795914000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11170
+    },
+    {
+      "at": 1795914000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4254
+    },
+    {
+      "at": 1795914000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1420
+    },
+    {
+      "at": 1795914000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 355
+    },
+    {
+      "at": 1795946400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11188
+    },
+    {
+      "at": 1795946400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4253
+    },
+    {
+      "at": 1795946400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1422
+    },
+    {
+      "at": 1795946400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 352
+    },
+    {
+      "at": 1795971600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11157
+    },
+    {
+      "at": 1795971600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4247
+    },
+    {
+      "at": 1795971600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1410
+    },
+    {
+      "at": 1795971600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1796000400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11049
+    },
+    {
+      "at": 1796000400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4207
+    },
+    {
+      "at": 1796000400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1421
+    },
+    {
+      "at": 1796000400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 353
+    },
+    {
+      "at": 1796032800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11229
+    },
+    {
+      "at": 1796032800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4282
+    },
+    {
+      "at": 1796032800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1439
+    },
+    {
+      "at": 1796032800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1796058000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11344
+    },
+    {
+      "at": 1796058000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4295
+    },
+    {
+      "at": 1796058000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1437
+    },
+    {
+      "at": 1796058000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 353
+    },
+    {
+      "at": 1796086800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11335
+    },
+    {
+      "at": 1796086800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4269
+    },
+    {
+      "at": 1796086800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1434
+    },
+    {
+      "at": 1796086800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1796119200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11244
+    },
+    {
+      "at": 1796119200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4228
+    },
+    {
+      "at": 1796119200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1431
+    },
+    {
+      "at": 1796119200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1796144400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11304
+    },
+    {
+      "at": 1796144400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4244
+    },
+    {
+      "at": 1796144400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1432
+    },
+    {
+      "at": 1796144400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1796173200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11393
+    },
+    {
+      "at": 1796173200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4279
+    },
+    {
+      "at": 1796173200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1435
+    },
+    {
+      "at": 1796173200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1796205600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11529
+    },
+    {
+      "at": 1796205600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4335
+    },
+    {
+      "at": 1796205600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1454
+    },
+    {
+      "at": 1796205600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 355
+    },
+    {
+      "at": 1796230800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11610
+    },
+    {
+      "at": 1796230800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4346
+    },
+    {
+      "at": 1796230800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1450
+    },
+    {
+      "at": 1796230800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 353
+    },
+    {
+      "at": 1796259600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11685
+    },
+    {
+      "at": 1796259600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4364
+    },
+    {
+      "at": 1796259600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1455
+    },
+    {
+      "at": 1796259600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 354
+    },
+    {
+      "at": 1796292000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10533
+    },
+    {
+      "at": 1796292000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4094
+    },
+    {
+      "at": 1796292000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1426
+    },
+    {
+      "at": 1796292000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 365
+    },
+    {
+      "at": 1796317200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10501
+    },
+    {
+      "at": 1796317200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4209
+    },
+    {
+      "at": 1796317200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1530
+    },
+    {
+      "at": 1796317200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 407
+    },
+    {
+      "at": 1796346000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10776
+    },
+    {
+      "at": 1796346000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4403
+    },
+    {
+      "at": 1796346000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1602
+    },
+    {
+      "at": 1796346000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 409
+    },
+    {
+      "at": 1796378400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11022
+    },
+    {
+      "at": 1796378400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4592
+    },
+    {
+      "at": 1796378400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1691
+    },
+    {
+      "at": 1796378400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 426
+    },
+    {
+      "at": 1796403600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11259
+    },
+    {
+      "at": 1796403600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4693
+    },
+    {
+      "at": 1796403600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1694
+    },
+    {
+      "at": 1796403600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 428
+    },
+    {
+      "at": 1796432400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10470
+    },
+    {
+      "at": 1796432400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4507
+    },
+    {
+      "at": 1796432400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1722
+    },
+    {
+      "at": 1796432400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 467
+    },
+    {
+      "at": 1796464800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10859
+    },
+    {
+      "at": 1796464800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4775
+    },
+    {
+      "at": 1796464800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1803
+    },
+    {
+      "at": 1796464800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 478
+    },
+    {
+      "at": 1796490000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 10956
+    },
+    {
+      "at": 1796490000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 4885
+    },
+    {
+      "at": 1796490000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1901
+    },
+    {
+      "at": 1796490000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 505
+    },
+    {
+      "at": 1796518800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11182
+    },
+    {
+      "at": 1796518800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5015
+    },
+    {
+      "at": 1796518800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1923
+    },
+    {
+      "at": 1796518800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 506
+    },
+    {
+      "at": 1796551200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11475
+    },
+    {
+      "at": 1796551200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5125
+    },
+    {
+      "at": 1796551200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1939
+    },
+    {
+      "at": 1796551200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 507
+    },
+    {
+      "at": 1796576400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11544
+    },
+    {
+      "at": 1796576400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5212
+    },
+    {
+      "at": 1796576400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1999
+    },
+    {
+      "at": 1796576400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 521
+    },
+    {
+      "at": 1796605200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11737
+    },
+    {
+      "at": 1796605200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5285
+    },
+    {
+      "at": 1796605200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 1993
+    },
+    {
+      "at": 1796605200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 520
+    },
+    {
+      "at": 1796637600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 11943
+    },
+    {
+      "at": 1796637600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5445
+    },
+    {
+      "at": 1796637600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 2069
+    },
+    {
+      "at": 1796637600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 527
+    },
+    {
+      "at": 1796662800000,
+      "w": 5,
+      "overlap": false,
+      "rows": 12081
+    },
+    {
+      "at": 1796662800000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5481
+    },
+    {
+      "at": 1796662800000,
+      "w": 100,
+      "overlap": false,
+      "rows": 2057
+    },
+    {
+      "at": 1796662800000,
+      "w": 500,
+      "overlap": false,
+      "rows": 526
+    },
+    {
+      "at": 1796691600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 12266
+    },
+    {
+      "at": 1796691600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5524
+    },
+    {
+      "at": 1796691600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 2054
+    },
+    {
+      "at": 1796691600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 525
+    },
+    {
+      "at": 1796724000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 12625
+    },
+    {
+      "at": 1796724000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5630
+    },
+    {
+      "at": 1796724000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 2073
+    },
+    {
+      "at": 1796724000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 526
+    },
+    {
+      "at": 1796749200000,
+      "w": 5,
+      "overlap": false,
+      "rows": 12681
+    },
+    {
+      "at": 1796749200000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5612
+    },
+    {
+      "at": 1796749200000,
+      "w": 100,
+      "overlap": false,
+      "rows": 2076
+    },
+    {
+      "at": 1796749200000,
+      "w": 500,
+      "overlap": false,
+      "rows": 529
+    },
+    {
+      "at": 1796778000000,
+      "w": 5,
+      "overlap": false,
+      "rows": 12889
+    },
+    {
+      "at": 1796778000000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5650
+    },
+    {
+      "at": 1796778000000,
+      "w": 100,
+      "overlap": false,
+      "rows": 2068
+    },
+    {
+      "at": 1796778000000,
+      "w": 500,
+      "overlap": false,
+      "rows": 528
+    },
+    {
+      "at": 1796810400000,
+      "w": 5,
+      "overlap": false,
+      "rows": 12987
+    },
+    {
+      "at": 1796810400000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5671
+    },
+    {
+      "at": 1796810400000,
+      "w": 100,
+      "overlap": false,
+      "rows": 2072
+    },
+    {
+      "at": 1796810400000,
+      "w": 500,
+      "overlap": false,
+      "rows": 527
+    },
+    {
+      "at": 1796835600000,
+      "w": 5,
+      "overlap": false,
+      "rows": 12944
+    },
+    {
+      "at": 1796835600000,
+      "w": 25,
+      "overlap": false,
+      "rows": 5664
+    },
+    {
+      "at": 1796835600000,
+      "w": 100,
+      "overlap": false,
+      "rows": 2046
+    },
+    {
+      "at": 1796835600000,
+      "w": 500,
+      "overlap": false,
+      "rows": 522
+    },
+    {
+      "at": 1796864400000,
+      "w": 5,
+      "overlap": true,
+      "rows": 13219
+    },
+    {
+      "at": 1796864400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5796
+    },
+    {
+      "at": 1796864400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2079
+    },
+    {
+      "at": 1796864400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 521
+    },
+    {
+      "at": 1796896800000,
+      "w": 5,
+      "overlap": true,
+      "rows": 13326
+    },
+    {
+      "at": 1796896800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5817
+    },
+    {
+      "at": 1796896800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2093
+    },
+    {
+      "at": 1796896800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 521
+    },
+    {
+      "at": 1796922000000,
+      "w": 5,
+      "overlap": true,
+      "rows": 13452
+    },
+    {
+      "at": 1796922000000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5849
+    },
+    {
+      "at": 1796922000000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2101
+    },
+    {
+      "at": 1796922000000,
+      "w": 500,
+      "overlap": true,
+      "rows": 523
+    },
+    {
+      "at": 1796950800000,
+      "w": 5,
+      "overlap": true,
+      "rows": 13555
+    },
+    {
+      "at": 1796950800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5864
+    },
+    {
+      "at": 1796950800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2098
+    },
+    {
+      "at": 1796950800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 522
+    },
+    {
+      "at": 1796983200000,
+      "w": 5,
+      "overlap": true,
+      "rows": 13801
+    },
+    {
+      "at": 1796983200000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5932
+    },
+    {
+      "at": 1796983200000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2112
+    },
+    {
+      "at": 1796983200000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797008400000,
+      "w": 5,
+      "overlap": true,
+      "rows": 13670
+    },
+    {
+      "at": 1797008400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5887
+    },
+    {
+      "at": 1797008400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2111
+    },
+    {
+      "at": 1797008400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797037200000,
+      "w": 5,
+      "overlap": true,
+      "rows": 13801
+    },
+    {
+      "at": 1797037200000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5926
+    },
+    {
+      "at": 1797037200000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2116
+    },
+    {
+      "at": 1797037200000,
+      "w": 500,
+      "overlap": true,
+      "rows": 526
+    },
+    {
+      "at": 1797069600000,
+      "w": 5,
+      "overlap": true,
+      "rows": 13855
+    },
+    {
+      "at": 1797069600000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5924
+    },
+    {
+      "at": 1797069600000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2113
+    },
+    {
+      "at": 1797069600000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797094800000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14040
+    },
+    {
+      "at": 1797094800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5965
+    },
+    {
+      "at": 1797094800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2127
+    },
+    {
+      "at": 1797094800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 525
+    },
+    {
+      "at": 1797123600000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14174
+    },
+    {
+      "at": 1797123600000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5977
+    },
+    {
+      "at": 1797123600000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2124
+    },
+    {
+      "at": 1797123600000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797156000000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14269
+    },
+    {
+      "at": 1797156000000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5979
+    },
+    {
+      "at": 1797156000000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2127
+    },
+    {
+      "at": 1797156000000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797181200000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14293
+    },
+    {
+      "at": 1797181200000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5977
+    },
+    {
+      "at": 1797181200000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2124
+    },
+    {
+      "at": 1797181200000,
+      "w": 500,
+      "overlap": true,
+      "rows": 523
+    },
+    {
+      "at": 1797210000000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14379
+    },
+    {
+      "at": 1797210000000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5987
+    },
+    {
+      "at": 1797210000000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2124
+    },
+    {
+      "at": 1797210000000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797242400000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14364
+    },
+    {
+      "at": 1797242400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5986
+    },
+    {
+      "at": 1797242400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2127
+    },
+    {
+      "at": 1797242400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797267600000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14426
+    },
+    {
+      "at": 1797267600000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5982
+    },
+    {
+      "at": 1797267600000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2122
+    },
+    {
+      "at": 1797267600000,
+      "w": 500,
+      "overlap": true,
+      "rows": 522
+    },
+    {
+      "at": 1797296400000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14309
+    },
+    {
+      "at": 1797296400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5978
+    },
+    {
+      "at": 1797296400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2132
+    },
+    {
+      "at": 1797296400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 527
+    },
+    {
+      "at": 1797328800000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14440
+    },
+    {
+      "at": 1797328800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6026
+    },
+    {
+      "at": 1797328800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2142
+    },
+    {
+      "at": 1797328800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 527
+    },
+    {
+      "at": 1797354000000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14515
+    },
+    {
+      "at": 1797354000000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6049
+    },
+    {
+      "at": 1797354000000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2133
+    },
+    {
+      "at": 1797354000000,
+      "w": 500,
+      "overlap": true,
+      "rows": 525
+    },
+    {
+      "at": 1797382800000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14725
+    },
+    {
+      "at": 1797382800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6099
+    },
+    {
+      "at": 1797382800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2148
+    },
+    {
+      "at": 1797382800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 526
+    },
+    {
+      "at": 1797415200000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14934
+    },
+    {
+      "at": 1797415200000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6141
+    },
+    {
+      "at": 1797415200000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2148
+    },
+    {
+      "at": 1797415200000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797440400000,
+      "w": 5,
+      "overlap": true,
+      "rows": 14924
+    },
+    {
+      "at": 1797440400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6149
+    },
+    {
+      "at": 1797440400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2161
+    },
+    {
+      "at": 1797440400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 529
+    },
+    {
+      "at": 1797444000000,
+      "w": 5,
+      "overlap": true,
+      "live": true,
+      "rows": 0
+    },
+    {
+      "at": 1797444000000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 0
+    },
+    {
+      "at": 1797444000000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 0
+    },
+    {
+      "at": 1797444000000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 0
+    },
+    {
+      "at": 1797445320000,
+      "w": 5,
+      "overlap": true,
+      "live": true,
+      "rows": 14965
+    },
+    {
+      "at": 1797445320000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 6164
+    },
+    {
+      "at": 1797445320000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 2161
+    },
+    {
+      "at": 1797445320000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 527
+    },
+    {
+      "at": 1797462060000,
+      "w": 5,
+      "overlap": true,
+      "live": true,
+      "rows": 15010
+    },
+    {
+      "at": 1797462060000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 6154
+    },
+    {
+      "at": 1797462060000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 2148
+    },
+    {
+      "at": 1797462060000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 526
+    },
+    {
+      "at": 1797473460000,
+      "w": 5,
+      "overlap": true,
+      "live": true,
+      "rows": 14955
+    },
+    {
+      "at": 1797473460000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 6100
+    },
+    {
+      "at": 1797473460000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 2133
+    },
+    {
+      "at": 1797473460000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 525
+    },
+    {
+      "at": 1797480000000,
+      "w": 5,
+      "overlap": true,
+      "live": true,
+      "rows": 14995
+    },
+    {
+      "at": 1797480000000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 6122
+    },
+    {
+      "at": 1797480000000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 2134
+    },
+    {
+      "at": 1797480000000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 525
+    }
+  ],
+  "live": [
+    {
+      "type": "derived-collection",
+      "scanned": 2130,
+      "eligible": 0,
+      "newlyRetired": 0,
+      "deleted": 0,
+      "candidates": 0,
+      "reclaimedBytes": 0,
+      "dryRun": false
+    },
+    {
+      "at": 1797509700000,
+      "availableAt": 1797509708929,
+      "inputHash": "82a7548e3c3496264bb4d353a3ecb8c1f427032c183ca28be47fbb62ad031eaf",
+      "cataloguePages": 48,
+      "bytes": 4944448084,
+      "quota": 8589934592,
+      "generation": 405,
+      "sourceHead": 64314,
+      "through": 1797509708929,
+      "tiles": 52081,
+      "baseThrough": 1797509596267,
+      "tailTiles": 264,
+      "publishMs": 2620.869795999999,
+      "rss": 558911488
+    },
+    {
+      "type": "derived-collection",
+      "scanned": 2140,
+      "eligible": 52,
+      "newlyRetired": 2,
+      "deleted": 52,
+      "candidates": 52,
+      "reclaimedBytes": 180077503,
+      "dryRun": false
+    },
+    {
+      "at": 1797509760000,
+      "availableAt": 1797509763742,
+      "inputHash": "ee6b919b450f289314d0cf66afe76eadb81769ce62862aea0b898f2755f0963e",
+      "cataloguePages": 48,
+      "bytes": 4801276773,
+      "quota": 8589934592,
+      "generation": 406,
+      "sourceHead": 64315,
+      "through": 1797509763742,
+      "tiles": 52081,
+      "baseThrough": 1797509596267,
+      "tailTiles": 264,
+      "publishMs": 2565.486334999994,
+      "rss": 537112576
+    },
+    {
+      "type": "derived-collection",
+      "scanned": 2098,
+      "eligible": 2,
+      "newlyRetired": 6,
+      "deleted": 2,
+      "candidates": 2,
+      "reclaimedBytes": 33400985,
+      "dryRun": false
+    },
+    {
+      "at": 1797509820000,
+      "availableAt": 1797509828366,
+      "inputHash": "9e0129aeb2130dd3098fe6da64a91c162152d3bc89e96b0a84912b30bf6ff681",
+      "cataloguePages": 48,
+      "bytes": 4804782119,
+      "quota": 8589934592,
+      "generation": 407,
+      "sourceHead": 64316,
+      "through": 1797509828366,
+      "tiles": 52081,
+      "baseThrough": 1797509596267,
+      "tailTiles": 264,
+      "publishMs": 2346.3410419999855,
+      "rss": 540254208
+    },
+    {
+      "type": "derived-collection",
+      "scanned": 2106,
+      "eligible": 6,
+      "newlyRetired": 10,
+      "deleted": 6,
+      "candidates": 6,
+      "reclaimedBytes": 35153388,
+      "dryRun": false
+    },
+    {
+      "at": 1797509700000,
+      "availableAt": 1797509882374,
+      "inputHash": "57e059c355b658e209822d2477ef51891e06dfc502087818030d92a884ceb974",
+      "cataloguePages": 48,
+      "bytes": 4806536036,
+      "quota": 8589934592,
+      "generation": 408,
+      "sourceHead": 64317,
+      "through": 1797509882374,
+      "tiles": 52081,
+      "baseThrough": 1797509596267,
+      "tailTiles": 264,
+      "publishMs": 2528.3206479999935,
+      "rss": 577150976
+    },
+    {
+      "at": 1797509880000,
+      "availableAt": 1797509895176,
+      "inputHash": "7b1a907fe5938f56b453e6e5dbd5b1d9d53a2f23debd8b5ad506f0a2731b0342",
+      "cataloguePages": 48,
+      "bytes": 4843447823,
+      "quota": 8589934592,
+      "generation": 409,
+      "sourceHead": 64318,
+      "through": 1797509895176,
+      "tiles": 52081,
+      "baseThrough": 1797509596267,
+      "tailTiles": 264,
+      "publishMs": 2164.597305000003,
+      "rss": 550014976
+    },
+    {
+      "type": "derived-collection",
+      "scanned": 2120,
+      "eligible": 10,
+      "newlyRetired": 16,
+      "deleted": 10,
+      "candidates": 10,
+      "reclaimedBytes": 36907885,
+      "dryRun": false
+    },
+    {
+      "at": 1797509940000,
+      "availableAt": 1797509947698,
+      "inputHash": "a04a6b6717d58965c6b80ca679cd61c99b474cc9dc3c436851d8866de1b690c6",
+      "cataloguePages": 48,
+      "bytes": 4955196705,
+      "quota": 8589934592,
+      "generation": 410,
+      "sourceHead": 64319,
+      "through": 1797509947698,
+      "tiles": 51817,
+      "baseThrough": 1797509947698,
+      "tailTiles": 0,
+      "publishMs": 31130.458855999983,
+      "rss": 753975296
+    }
+  ],
+  "health": {
+    "version": 1,
+    "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+    "generation": 410,
+    "sourceHead": 64319,
+    "through": 1797509947698,
+    "lagMs": 46904,
+    "tiles": 51817,
+    "tailTiles": 0,
+    "baseThrough": 1797509947698,
+    "cacheBytes": 32439379,
+    "active": 1
+  },
+  "replay": [
+    {
+      "verified": true,
+      "count": 1296,
+      "sourceHead": 64291,
+      "through": 1797508571120
+    },
+    {
+      "verified": true,
+      "count": 21,
+      "sourceHead": 64312,
+      "through": 1797509596267
+    },
+    {
+      "verified": true,
+      "count": 1,
+      "sourceHead": 64313,
+      "through": 1797509648838
+    }
+  ]
+}
