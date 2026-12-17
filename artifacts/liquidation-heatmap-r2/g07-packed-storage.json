@@ -1,0 +1,1617 @@
+{
+  "before": {
+    "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+    "tiles": 15996,
+    "unique": 31992,
+    "sizes": [
+      1863710711,
+      1420177227
+    ],
+    "byTier": {
+      "60000": 920760414,
+      "300000": 797284804,
+      "900000": 785361450,
+      "3600000": 780481270
+    },
+    "byPrice": {
+      "5": 2033407653,
+      "25": 864704238,
+      "100": 307896723,
+      "500": 77879324
+    },
+    "livePackBytes": 3283887938,
+    "total": 3633783222,
+    "generation": 265,
+    "from": "2026-12-10T00:00:00.000Z",
+    "through": "2026-12-17T07:34:07.744Z",
+    "gaps": [
+      [
+        "2026-12-16T17:56:00.000Z",
+        "2026-12-16T18:06:12.296Z"
+      ],
+      [
+        "2026-12-17T06:08:30.000Z",
+        "2026-12-17T06:08:35.118Z"
+      ]
+    ]
+  },
+  "after": {
+    "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+    "tiles": 15996,
+    "unique": 15996,
+    "sizes": [
+      1420177227,
+      0
+    ],
+    "byTier": {
+      "60000": 400684915,
+      "300000": 344416916,
+      "900000": 338684849,
+      "3600000": 336390547
+    },
+    "byPrice": {
+      "5": 884330735,
+      "25": 369830112,
+      "100": 132195350,
+      "500": 33821030
+    },
+    "livePackBytes": 1420177227,
+    "total": 1467644332,
+    "generation": 265,
+    "from": "2026-12-10T00:00:00.000Z",
+    "through": "2026-12-17T07:34:07.744Z",
+    "gaps": [
+      [
+        "2026-12-16T17:56:00.000Z",
+        "2026-12-16T18:06:12.296Z"
+      ],
+      [
+        "2026-12-17T06:08:30.000Z",
+        "2026-12-17T06:08:35.118Z"
+      ]
+    ]
+  },
+  "live": {
+    "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+    "tiles": 15996,
+    "unique": 15996,
+    "sizes": [
+      1420183008,
+      0
+    ],
+    "byTier": {
+      "60000": 400686480,
+      "300000": 344418392,
+      "900000": 338686253,
+      "3600000": 336391883
+    },
+    "byPrice": {
+      "5": 884333811,
+      "25": 369831177,
+      "100": 132196181,
+      "500": 33821839
+    },
+    "livePackBytes": 1420183008,
+    "total": 1783440897,
+    "generation": 271,
+    "from": "2026-12-10T00:00:00.000Z",
+    "through": "2026-12-17T07:39:10.552Z",
+    "gaps": [
+      [
+        "2026-12-16T17:56:00.000Z",
+        "2026-12-16T18:06:12.296Z"
+      ],
+      [
+        "2026-12-17T06:08:30.000Z",
+        "2026-12-17T06:08:35.118Z"
+      ]
+    ]
+  },
+  "financialSamples": [
+    {
+      "at": 1796864400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5796
+    },
+    {
+      "at": 1796864400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2079
+    },
+    {
+      "at": 1796864400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 521
+    },
+    {
+      "at": 1796896800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5817
+    },
+    {
+      "at": 1796896800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2093
+    },
+    {
+      "at": 1796896800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 521
+    },
+    {
+      "at": 1796922000000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5849
+    },
+    {
+      "at": 1796922000000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2101
+    },
+    {
+      "at": 1796922000000,
+      "w": 500,
+      "overlap": true,
+      "rows": 523
+    },
+    {
+      "at": 1796950800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5864
+    },
+    {
+      "at": 1796950800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2098
+    },
+    {
+      "at": 1796950800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 522
+    },
+    {
+      "at": 1796983200000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5932
+    },
+    {
+      "at": 1796983200000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2112
+    },
+    {
+      "at": 1796983200000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797008400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5887
+    },
+    {
+      "at": 1797008400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2111
+    },
+    {
+      "at": 1797008400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797037200000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5926
+    },
+    {
+      "at": 1797037200000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2116
+    },
+    {
+      "at": 1797037200000,
+      "w": 500,
+      "overlap": true,
+      "rows": 526
+    },
+    {
+      "at": 1797069600000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5924
+    },
+    {
+      "at": 1797069600000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2113
+    },
+    {
+      "at": 1797069600000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797094800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5965
+    },
+    {
+      "at": 1797094800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2127
+    },
+    {
+      "at": 1797094800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 525
+    },
+    {
+      "at": 1797123600000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5977
+    },
+    {
+      "at": 1797123600000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2124
+    },
+    {
+      "at": 1797123600000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797156000000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5979
+    },
+    {
+      "at": 1797156000000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2127
+    },
+    {
+      "at": 1797156000000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797181200000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5977
+    },
+    {
+      "at": 1797181200000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2124
+    },
+    {
+      "at": 1797181200000,
+      "w": 500,
+      "overlap": true,
+      "rows": 523
+    },
+    {
+      "at": 1797210000000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5987
+    },
+    {
+      "at": 1797210000000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2124
+    },
+    {
+      "at": 1797210000000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797242400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5986
+    },
+    {
+      "at": 1797242400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2127
+    },
+    {
+      "at": 1797242400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797267600000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5982
+    },
+    {
+      "at": 1797267600000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2122
+    },
+    {
+      "at": 1797267600000,
+      "w": 500,
+      "overlap": true,
+      "rows": 522
+    },
+    {
+      "at": 1797296400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 5978
+    },
+    {
+      "at": 1797296400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2132
+    },
+    {
+      "at": 1797296400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 527
+    },
+    {
+      "at": 1797328800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6026
+    },
+    {
+      "at": 1797328800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2142
+    },
+    {
+      "at": 1797328800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 527
+    },
+    {
+      "at": 1797354000000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6049
+    },
+    {
+      "at": 1797354000000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2133
+    },
+    {
+      "at": 1797354000000,
+      "w": 500,
+      "overlap": true,
+      "rows": 525
+    },
+    {
+      "at": 1797382800000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6099
+    },
+    {
+      "at": 1797382800000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2148
+    },
+    {
+      "at": 1797382800000,
+      "w": 500,
+      "overlap": true,
+      "rows": 526
+    },
+    {
+      "at": 1797415200000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6141
+    },
+    {
+      "at": 1797415200000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2148
+    },
+    {
+      "at": 1797415200000,
+      "w": 500,
+      "overlap": true,
+      "rows": 524
+    },
+    {
+      "at": 1797440400000,
+      "w": 25,
+      "overlap": true,
+      "rows": 6149
+    },
+    {
+      "at": 1797440400000,
+      "w": 100,
+      "overlap": true,
+      "rows": 2161
+    },
+    {
+      "at": 1797440400000,
+      "w": 500,
+      "overlap": true,
+      "rows": 529
+    },
+    {
+      "at": 1797444000000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 0
+    },
+    {
+      "at": 1797444000000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 0
+    },
+    {
+      "at": 1797444000000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 0
+    },
+    {
+      "at": 1797445320000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 6164
+    },
+    {
+      "at": 1797445320000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 2161
+    },
+    {
+      "at": 1797445320000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 527
+    },
+    {
+      "at": 1797462060000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 6154
+    },
+    {
+      "at": 1797462060000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 2148
+    },
+    {
+      "at": 1797462060000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 526
+    },
+    {
+      "at": 1797473460000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 6100
+    },
+    {
+      "at": 1797473460000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 2133
+    },
+    {
+      "at": 1797473460000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 525
+    },
+    {
+      "at": 1797480000000,
+      "w": 25,
+      "overlap": true,
+      "live": true,
+      "rows": 6122
+    },
+    {
+      "at": 1797480000000,
+      "w": 100,
+      "overlap": true,
+      "live": true,
+      "rows": 2134
+    },
+    {
+      "at": 1797480000000,
+      "w": 500,
+      "overlap": true,
+      "live": true,
+      "rows": 525
+    }
+  ],
+  "localhostMsOldThenNew": [
+    {
+      "hash": "60526afb9fe39ec9429a583fcdd0479ce1bba7567b9bf96e4c5a6f110dde36db",
+      "enc": "gzip",
+      "times": [
+        99.78,
+        304.15
+      ]
+    },
+    {
+      "hash": "60526afb9fe39ec9429a583fcdd0479ce1bba7567b9bf96e4c5a6f110dde36db",
+      "enc": "identity",
+      "times": [
+        25.07,
+        37.29
+      ]
+    },
+    {
+      "hash": "60526afb9fe39ec9429a583fcdd0479ce1bba7567b9bf96e4c5a6f110dde36db",
+      "enc": "batch",
+      "times": [
+        7.13,
+        8.01
+      ]
+    },
+    {
+      "hash": "60526afb9fe39ec9429a583fcdd0479ce1bba7567b9bf96e4c5a6f110dde36db",
+      "enc": "packed",
+      "times": [
+        8.27,
+        8.65
+      ]
+    },
+    {
+      "hash": "9a55378cf040e647312fdb9d11b56b839f978cb166023217560d37907c5dcf42",
+      "enc": "gzip",
+      "times": [
+        8.41,
+        84.41
+      ]
+    },
+    {
+      "hash": "9a55378cf040e647312fdb9d11b56b839f978cb166023217560d37907c5dcf42",
+      "enc": "identity",
+      "times": [
+        29.13,
+        43.57
+      ]
+    },
+    {
+      "hash": "9a55378cf040e647312fdb9d11b56b839f978cb166023217560d37907c5dcf42",
+      "enc": "batch",
+      "times": [
+        8.48,
+        11.31
+      ]
+    },
+    {
+      "hash": "9a55378cf040e647312fdb9d11b56b839f978cb166023217560d37907c5dcf42",
+      "enc": "packed",
+      "times": [
+        8.9,
+        8.36
+      ]
+    },
+    {
+      "hash": "91599e6e4c6332cf02be28f6ba789ddad7d15b729f9e3faea3e9193d207ebd89",
+      "enc": "gzip",
+      "times": [
+        8.9,
+        75.55
+      ]
+    },
+    {
+      "hash": "91599e6e4c6332cf02be28f6ba789ddad7d15b729f9e3faea3e9193d207ebd89",
+      "enc": "identity",
+      "times": [
+        27.6,
+        33.83
+      ]
+    },
+    {
+      "hash": "91599e6e4c6332cf02be28f6ba789ddad7d15b729f9e3faea3e9193d207ebd89",
+      "enc": "batch",
+      "times": [
+        6.55,
+        6.29
+      ]
+    },
+    {
+      "hash": "91599e6e4c6332cf02be28f6ba789ddad7d15b729f9e3faea3e9193d207ebd89",
+      "enc": "packed",
+      "times": [
+        8.08,
+        7.9
+      ]
+    },
+    {
+      "hash": "da2b58909f59b9017db644e3202c54b0569af0065d77eb5f1290cbda55913e36",
+      "enc": "gzip",
+      "times": [
+        8.65,
+        69.44
+      ]
+    },
+    {
+      "hash": "da2b58909f59b9017db644e3202c54b0569af0065d77eb5f1290cbda55913e36",
+      "enc": "identity",
+      "times": [
+        24.12,
+        34.91
+      ]
+    },
+    {
+      "hash": "da2b58909f59b9017db644e3202c54b0569af0065d77eb5f1290cbda55913e36",
+      "enc": "batch",
+      "times": [
+        8.01,
+        8.73
+      ]
+    },
+    {
+      "hash": "da2b58909f59b9017db644e3202c54b0569af0065d77eb5f1290cbda55913e36",
+      "enc": "packed",
+      "times": [
+        9.2,
+        8.58
+      ]
+    },
+    {
+      "hash": "f94fae9f58e8601079eaf65e636f0c107abf8d53936d3ee4c6034be66615cb0a",
+      "enc": "gzip",
+      "times": [
+        9.04,
+        80.24
+      ]
+    },
+    {
+      "hash": "f94fae9f58e8601079eaf65e636f0c107abf8d53936d3ee4c6034be66615cb0a",
+      "enc": "identity",
+      "times": [
+        30.1,
+        30.27
+      ]
+    },
+    {
+      "hash": "f94fae9f58e8601079eaf65e636f0c107abf8d53936d3ee4c6034be66615cb0a",
+      "enc": "batch",
+      "times": [
+        7.42,
+        8.2
+      ]
+    },
+    {
+      "hash": "f94fae9f58e8601079eaf65e636f0c107abf8d53936d3ee4c6034be66615cb0a",
+      "enc": "packed",
+      "times": [
+        8.1,
+        8.22
+      ]
+    },
+    {
+      "hash": "77f1e5913eaab3a57334688df773d879466b54b58fa4f5d3f3684a1d44dfb05d",
+      "enc": "gzip",
+      "times": [
+        8.62,
+        60.79
+      ]
+    },
+    {
+      "hash": "77f1e5913eaab3a57334688df773d879466b54b58fa4f5d3f3684a1d44dfb05d",
+      "enc": "identity",
+      "times": [
+        23.66,
+        28.1
+      ]
+    },
+    {
+      "hash": "77f1e5913eaab3a57334688df773d879466b54b58fa4f5d3f3684a1d44dfb05d",
+      "enc": "batch",
+      "times": [
+        7.04,
+        6.73
+      ]
+    },
+    {
+      "hash": "77f1e5913eaab3a57334688df773d879466b54b58fa4f5d3f3684a1d44dfb05d",
+      "enc": "packed",
+      "times": [
+        8.32,
+        7.83
+      ]
+    },
+    {
+      "hash": "6bd20c3843d216c508f9a4e9277421f67a1c5d55386eb1ba5cb6af839ba36d7a",
+      "enc": "gzip",
+      "times": [
+        8.3,
+        67.03
+      ]
+    },
+    {
+      "hash": "6bd20c3843d216c508f9a4e9277421f67a1c5d55386eb1ba5cb6af839ba36d7a",
+      "enc": "identity",
+      "times": [
+        26.96,
+        28.57
+      ]
+    },
+    {
+      "hash": "6bd20c3843d216c508f9a4e9277421f67a1c5d55386eb1ba5cb6af839ba36d7a",
+      "enc": "batch",
+      "times": [
+        7.63,
+        7.09
+      ]
+    },
+    {
+      "hash": "6bd20c3843d216c508f9a4e9277421f67a1c5d55386eb1ba5cb6af839ba36d7a",
+      "enc": "packed",
+      "times": [
+        8.2,
+        8.01
+      ]
+    },
+    {
+      "hash": "cf31e2248faf2cee7dfeec196049442d0ab3087c941d2193fd4c8f516288991a",
+      "enc": "gzip",
+      "times": [
+        8.16,
+        63.2
+      ]
+    },
+    {
+      "hash": "cf31e2248faf2cee7dfeec196049442d0ab3087c941d2193fd4c8f516288991a",
+      "enc": "identity",
+      "times": [
+        21.75,
+        31.52
+      ]
+    },
+    {
+      "hash": "cf31e2248faf2cee7dfeec196049442d0ab3087c941d2193fd4c8f516288991a",
+      "enc": "batch",
+      "times": [
+        7.24,
+        6.87
+      ]
+    },
+    {
+      "hash": "cf31e2248faf2cee7dfeec196049442d0ab3087c941d2193fd4c8f516288991a",
+      "enc": "packed",
+      "times": [
+        7.37,
+        8.6
+      ]
+    }
+  ],
+  "https": [
+    {
+      "cold": true,
+      "bars": 2016,
+      "ms": 1049,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 282.3000011444092,
+          "requests": 4,
+          "bytes": 21213896,
+          "decodeMs": 125.20000076293945
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          313,
+          "manifes",
+          200
+        ],
+        [
+          318,
+          "batch",
+          200
+        ],
+        [
+          323,
+          "batch",
+          200
+        ],
+        [
+          472,
+          "batch",
+          200
+        ],
+        [
+          475,
+          "batch",
+          200
+        ],
+        [
+          611,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2016,
+      "ms": 569,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 0.8000011444091797,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          193,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 168,
+      "ms": 1044,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 294,
+          "requests": 4,
+          "bytes": 21213896,
+          "decodeMs": 123.80000305175781
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          325,
+          "manifes",
+          200
+        ],
+        [
+          331,
+          "batch",
+          200
+        ],
+        [
+          335,
+          "batch",
+          200
+        ],
+        [
+          474,
+          "batch",
+          200
+        ],
+        [
+          478,
+          "batch",
+          200
+        ],
+        [
+          643,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 168,
+      "ms": 604,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 0.7999992370605469,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          196,
+          "profile",
+          304
+        ]
+      ]
+    }
+  ],
+  "diagnostic": [
+    {
+      "cold": true,
+      "bars": 2016,
+      "ms": 1008,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 291.79999923706055,
+          "requests": 4,
+          "bytes": 21213896,
+          "decodeMs": 118.10000038146973
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          352,
+          "manifes",
+          200
+        ],
+        [
+          360,
+          "batch",
+          200
+        ],
+        [
+          362,
+          "batch",
+          200
+        ],
+        [
+          500,
+          "batch",
+          200
+        ],
+        [
+          509,
+          "batch",
+          200
+        ],
+        [
+          640,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2016,
+      "ms": 552,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 1.1000003814697266,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          199,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 168,
+      "ms": 1097,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 327.1999988555908,
+          "requests": 4,
+          "bytes": 21213896,
+          "decodeMs": 113.39999961853027
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          366,
+          "manifes",
+          200
+        ],
+        [
+          377,
+          "batch",
+          200
+        ],
+        [
+          388,
+          "batch",
+          200
+        ],
+        [
+          553,
+          "batch",
+          200
+        ],
+        [
+          556,
+          "batch",
+          200
+        ],
+        [
+          686,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 168,
+      "ms": 573,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 0.7000007629394531,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          203,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 2016,
+      "ms": 1063,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 291.8999996185303,
+          "requests": 4,
+          "bytes": 21213896,
+          "decodeMs": 135.69999885559082
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          330,
+          "manifes",
+          200
+        ],
+        [
+          334,
+          "batch",
+          200
+        ],
+        [
+          335,
+          "batch",
+          200
+        ],
+        [
+          505,
+          "batch",
+          200
+        ],
+        [
+          508,
+          "batch",
+          200
+        ],
+        [
+          635,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2016,
+      "ms": 570,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 0.7999992370605469,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          193,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 168,
+      "ms": 1102,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 278,
+          "requests": 4,
+          "bytes": 21213896,
+          "decodeMs": 120.60000419616699
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          382,
+          "manifes",
+          200
+        ],
+        [
+          388,
+          "batch",
+          200
+        ],
+        [
+          391,
+          "batch",
+          200
+        ],
+        [
+          541,
+          "batch",
+          200
+        ],
+        [
+          543,
+          "batch",
+          200
+        ],
+        [
+          676,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 168,
+      "ms": 581,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 0.7999992370605469,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          197,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 2016,
+      "ms": 1081,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 271.70000076293945,
+          "requests": 4,
+          "bytes": 21213896,
+          "decodeMs": 118.50000190734863
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          330,
+          "manifes",
+          200
+        ],
+        [
+          335,
+          "batch",
+          200
+        ],
+        [
+          337,
+          "batch",
+          200
+        ],
+        [
+          482,
+          "batch",
+          200
+        ],
+        [
+          485,
+          "batch",
+          200
+        ],
+        [
+          623,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 2016,
+      "ms": 572,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 0.5,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          195,
+          "profile",
+          304
+        ]
+      ]
+    },
+    {
+      "cold": true,
+      "bars": 168,
+      "ms": 1041,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 267.3999996185303,
+          "requests": 4,
+          "bytes": 21213896,
+          "decodeMs": 116.49999809265137
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          330,
+          "manifes",
+          200
+        ],
+        [
+          334,
+          "batch",
+          200
+        ],
+        [
+          340,
+          "batch",
+          200
+        ],
+        [
+          477,
+          "batch",
+          200
+        ],
+        [
+          479,
+          "batch",
+          200
+        ],
+        [
+          616,
+          "profile",
+          200
+        ]
+      ]
+    },
+    {
+      "cold": false,
+      "bars": 168,
+      "ms": 578,
+      "s": {
+        "complete": true,
+        "tiles": 11,
+        "cells": 46443,
+        "message": "Partial recorded history · missing periods remain blank · Overview uses 100 USDT price bands",
+        "grid": 100,
+        "dataset": "binance-btcusdt-oi-9683441a797eea05e1f40597",
+        "from": 1796860800000,
+        "to": 1797465600000,
+        "gaps": [
+          [
+            1797443760000,
+            1797444372296
+          ]
+        ],
+        "metrics": {
+          "elapsedMs": 0.6999988555908203,
+          "requests": 0,
+          "bytes": 0,
+          "decodeMs": 0
+        }
+      },
+      "errors": [],
+      "calls": [
+        [
+          182,
+          "profile",
+          304
+        ]
+      ]
+    }
+  ]
+}
