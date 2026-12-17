@@ -26,7 +26,18 @@ export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],
  for(let i=0;i<entries.length;i++){
   const entry=entries[i],ref=refs[i];if(entry.hash!==ref.hash||entry.bytes!==ref.bytes||!Number.isSafeInteger(entry.length)||entry.length<1||cursor+entry.length>bytes.length)throw Error('Heatmap batch member mismatch');
   if(entry.encoding!==undefined&&entry.encoding!=='gzip'&&entry.encoding!=='gzip-packed-columns-v1')throw Error('Unknown heatmap batch encoding');
-  const stream=new Blob([bytes.slice(cursor,cursor+entry.length)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  // Feed the bounded batch directly, without copying each member into a
+  // separate Blob. Keep compressed input chunks small for backpressure.
+  const end=cursor+entry.length;
+  let position=cursor;
+  const stream=new ReadableStream<Uint8Array<ArrayBuffer>>({
+   pull(controller){
+    const next=Math.min(end,position+65536);
+    controller.enqueue(bytes.subarray(position,next));
+    position=next;
+    if(position===end)controller.close();
+   }
+  }).pipeThrough(new DecompressionStream('gzip'));
   const decoded=await bounded(stream,ref.bytes,signal),canonical=entry.encoding==='gzip-packed-columns-v1'?unpackHeatmapTransport(decoded.buffer as ArrayBuffer,ref.bytes):decoded.buffer as ArrayBuffer;if(canonical.byteLength!==ref.bytes)throw Error('Heatmap batch decoded length mismatch');
   result.set(ref.hash,canonical);cursor+=entry.length;
  }

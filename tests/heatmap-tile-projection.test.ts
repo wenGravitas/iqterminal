@@ -32,3 +32,16 @@ test('OI display groups adjacent 25 USDT bins by active time and keeps the origi
  expect(inspectHeatmapTile(t,2000,450,500,s,'USDT')).toHaveLength(1);
  expect([...projectHeatmapTile(t,{...s,priceWidth:25},'USDT',[])]).toEqual([0,2000,18,900,1000,3000,19,1425,0,3000,20,500]);
 });
+
+test('viewport clipping includes partial grouped bins and preserves exact adjacent price boundaries',()=>{
+ const t=tile([0,2000,18,0,1,900,0,2000,19,0,2,1425,0,2000,20,0,1,500],
+  [{...layer,venue:'binance',quote:'USDT',kind:'estimated',leverage:5,scenario:'oi-L5',modelVersion:'estimated-oi-v1:'+'a'.repeat(64)}]);
+ t.header.priceWidth=25;
+ const s=mapSettings({model:'estimated-oi',priceWidth:50,units:'native-quote'});
+ const project=(min:number,max:number)=>[...projectHeatmapTile(t,s,'USDT',[],{min,max})];
+ expect(project(475,500)).toEqual([0,2000,9,2325]);
+ expect(project(500,505)).toEqual([0,2000,10,500]);
+ expect(project(450,550)).toEqual([...projectHeatmapTile(t,s,'USDT',[])]);
+ expect(project(400,450)).toEqual([]);
+ expect(inspectHeatmapTile(t,1000,450,500,s,'USDT')).toHaveLength(2);
+});

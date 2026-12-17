@@ -30,3 +30,20 @@ test('compact IPC shares one retained body across charts and releases only the f
  const bad=wire.tiles[0].buffer.slice(0),v=new DataView(bad),offset=v.getUint32(16,true),count=v.getUint32(12,true);v.setUint32(offset+count*4,0,true);
  expect(()=>receiver.unpack('c',{...wire,tiles:[{...wire.tiles[0],buffer:bad}]})).toThrow();expect((receiver as any).pool.size).toBe(0);
 });
+
+test('ordered validation preserves contiguous quality changes, gaps and half-open runs',()=>{
+ const h={...header,coverage:[{from:0,to:10,state:0},{from:10,to:20,state:0},{from:30,to:40,state:0}]};
+ const encode=(...rows:number[][])=>encodeHeatmapTile({header:h,values:Float64Array.from(rows.flat())});
+ const row=(from:number,to:number,offset=0)=>[from,to,h.priceTile*256+offset,0,1,1];
+ expect(()=>encode(row(0,20),row(3,10,1),row(10,20,1),row(30,40))).not.toThrow();
+ expect(()=>encode(row(0,20),row(20,21,1))).toThrow(/outside coverage/);
+ expect(()=>encode(row(1,31))).toThrow(/crosses missing coverage/);
+ expect(()=>encode(row(0,20),row(19,20))).toThrow(/Overlapping/);
+ expect(()=>encode(row(0,1),row(29,31))).toThrow(/outside coverage/);
+});
+test('dense validation rejects overlapping stock at the last price bin',()=>{
+ const {values}=decodeHeatmapTile(fixture());
+ values[256*6+2]=header.priceTile*256+255;
+ values[255*6+1]=values[256*6]+1;
+ expect(()=>encodeHeatmapTile({header,values})).toThrow(/Overlapping/);
+});

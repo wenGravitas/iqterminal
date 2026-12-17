@@ -19,9 +19,10 @@ export class HeatmapTileRenderer {
  private filter(settings:MapSettings,quote:string,data:HeatmapViewData){
   return JSON.stringify([settings.model,settings.priceWidth,settings.venues,settings.longs,settings.shorts,settings.observed,settings.estimated,settings.leverage,settings.includeUnknownLeverage,settings.units,quote,data.manifest.scenarioCatalog]);
  }
- private projection(cached:HeatmapViewData['tiles'][number],settings:MapSettings,quote:string,data:HeatmapViewData,filter:string){
+ private projection(cached:HeatmapViewData['tiles'][number],settings:MapSettings,quote:string,data:HeatmapViewData,filter:string,prices:{min:number;max:number}){
    const tile=cached.tile;
-   let p=this.prepared.get(cached.hash);if(!p||p.filter!==filter){if(p)this.bytes-=p.values.byteLength;const values=projectHeatmapTile(tile,settings,quote,data.manifest.scenarioCatalog);p={filter,values};this.prepared.delete(cached.hash);
+   filter=JSON.stringify([filter,prices.min,prices.max]);
+   let p=this.prepared.get(cached.hash);if(!p||p.filter!==filter){if(p)this.bytes-=p.values.byteLength;const values=projectHeatmapTile(tile,settings,quote,data.manifest.scenarioCatalog,prices);p={filter,values};this.prepared.delete(cached.hash);
     while((this.bytes+this.rasterBytes+values.byteLength>16*1024*1024||this.prepared.size>=256)&&this.prepared.size){const oldest=this.prepared.keys().next().value!;this.bytes-=this.prepared.get(oldest)!.values.byteLength;this.prepared.delete(oldest);}
     this.prepared.set(cached.hash,p);this.bytes+=values.byteLength;this.metrics.projections++;
    }
@@ -50,7 +51,7 @@ export class HeatmapTileRenderer {
     if(hit&&hit.from===start&&hit.to===end){
      tiles.set(cached.hash,hit);amount=Math.max(amount,hit.amount);continue;
     }
-    const v=this.projection(cached,settings,quote,data,filter).values;
+    const v=this.projection(cached,settings,quote,data,filter,prices).values;
     let maximum=0;
     for(let i=0;i<v.length;i+=4){
      const width=displayTileWidth(w,settings),price=v[i+2]*width;
@@ -169,7 +170,7 @@ export class HeatmapTileRenderer {
   const key=JSON.stringify([filter,settings.minimum,settings.intensity,settings.fixedMaximum,settings.labels,prices,rc.timeScale.barSpacing,rc.plotWidth,rc.plotHeight,d,rc.dataLayer.length,rc.dataLayer.indexToTimeFloat(0),rc.dataLayer.indexToTimeFloat(rc.dataLayer.length-1)]);
   let cells=0,labelCount=0;ctx.save();ctx.beginPath();ctx.rect(0,0,rc.plotWidth*d,rc.plotHeight*d);ctx.clip();ctx.globalAlpha=settings.opacity;
   for(const cached of data.tiles){const tile=cached.tile,h=tile.header;if(h.from>=to||h.to<=from||h.priceTile*256*h.priceWidth>=prices.max||(h.priceTile+1)*256*h.priceWidth<=prices.min)continue;
-   const p=this.projection(cached,settings,quote,data,filter);
+   const p=this.projection(cached,settings,quote,data,filter,prices);
    const anchor=h.from,x=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(anchor/1000));
    if(!p.geometry||p.geometry.key!==key){const paths=new Map<number,Path2D>(),labels:NonNullable<Prepared['geometry']>['labels']=[];let count=0;const v=p.values;
     for(let i=0;i<v.length;i+=4){const width=displayTileWidth(h.priceWidth,settings),amount=v[i+3],price=v[i+2]*width;if(amount<settings.minimum||price>=prices.max||price+width<=prices.min)continue;

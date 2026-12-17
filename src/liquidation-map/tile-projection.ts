@@ -9,17 +9,21 @@ export function selectedHeatmapLayer(layer:HeatmapLayer,settings:MapSettings,quo
 export function displayTileWidth(source:number,settings:MapSettings){
  return settings.model==='estimated-oi'&&settings.priceWidth===50&&source===25?50:source;
 }
-export function projectHeatmapTile(tile:NumericalHeatmapTile,settings:MapSettings,quote:string,catalog:ScenarioIdentity[]):Float64Array{
+export function projectHeatmapTile(tile:NumericalHeatmapTile,settings:MapSettings,quote:string,catalog:ScenarioIdentity[],pricesInView?:{min:number;max:number}):Float64Array{
  const alternatives=new Map<string,Set<string>>();for(const s of catalog)if(!/^oi-L\d+$/.test(s.id)&&settings.venues.includes(s.venue as any)&&settings.leverage.includes(s.leverage)){let set=alternatives.get(s.venue);if(!set){set=new Set();alternatives.set(s.venue,set);}set.add(s.id);}
  const factors=tile.header.layers.map(l=>{if(!selectedHeatmapLayer(l,settings,quote))return 0;if(l.kind==='observed'||isOiInventory(l))return 1;const count=alternatives.get(l.venue)?.size;if(!count)throw Error('Estimated heatmap scenario catalogue unavailable');return 1/count;});
  const v=heatmapValues(tile),length=tile.values.length,prices=new Map<number,number[]>();
  // Sorting packed rows must not repeatedly decode their timestamps. Encode
  // relative milliseconds and row identity in exact integer event keys instead.
  // The maximum admitted tile span and 100,000 rows fit well below 2^53.
- const group=displayTileWidth(tile.header.priceWidth,settings)===tile.header.priceWidth?1:2;
+ const width=displayTileWidth(tile.header.priceWidth,settings),group=width===tile.header.priceWidth?1:2;
  const stride=length/3+2,origin=tile.header.from;
  if(!Number.isSafeInteger((tile.header.to-origin+1)*stride))throw Error('Heatmap projection event capacity');
- for(let i=0;i<length;i+=6){if(!factors[v(i+3)])continue;const bin=Math.floor(v(i+2)/group);let list=prices.get(bin);if(!list){list=[];prices.set(bin,list);}
+ for(let i=0;i<length;i+=6){if(!factors[v(i+3)])continue;const bin=Math.floor(v(i+2)/group);
+  // Clip after grouping so both halves of a $50 band contribute. The
+  // canonical numerical tile remains intact for crosshairs and navigation.
+  if(pricesInView&&(bin*width>=pricesInView.max||bin*width+width<=pricesInView.min))continue;
+  let list=prices.get(bin);if(!list){list=[];prices.set(bin,list);}
   list.push((v(i)-origin)*stride+i/3+1,(v(i+1)-origin)*stride+i/3);
  }
  const output:number[]=[];
