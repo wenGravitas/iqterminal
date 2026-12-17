@@ -1,0 +1,5397 @@
+{
+  "old": {
+    "trials": [
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1672,
+          "s": {
+            "render": {
+              "draws": 3,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 191.60000038146973,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 544.1999988555908,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 111.10000038146973
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              384,
+              "manifes",
+              200
+            ],
+            [
+              397,
+              "manifes",
+              200
+            ],
+            [
+              404,
+              "batch",
+              200
+            ],
+            [
+              442,
+              "batch",
+              200
+            ],
+            [
+              447,
+              "batch",
+              200
+            ],
+            [
+              561,
+              "batch",
+              200
+            ],
+            [
+              565,
+              "batch",
+              200
+            ],
+            [
+              598,
+              "batch",
+              200
+            ],
+            [
+              643,
+              "batch",
+              200
+            ],
+            [
+              650,
+              "batch",
+              200
+            ],
+            [
+              686,
+              "batch",
+              200
+            ],
+            [
+              693,
+              "batch",
+              200
+            ],
+            [
+              747,
+              "batch",
+              200
+            ],
+            [
+              753,
+              "batch",
+              200
+            ],
+            [
+              806,
+              "batch",
+              200
+            ],
+            [
+              811,
+              "batch",
+              200
+            ],
+            [
+              860,
+              "batch",
+              200
+            ],
+            [
+              932,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 357,
+          "s": {
+            "render": {
+              "draws": 5,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 191.60000038146973,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.5,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              197,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1636,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.09999847412109375,
+              "maxMs": 183.5,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 537.4000015258789,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 113.39999389648438
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              331,
+              "manifes",
+              200
+            ],
+            [
+              352,
+              "manifes",
+              200
+            ],
+            [
+              356,
+              "batch",
+              200
+            ],
+            [
+              358,
+              "batch",
+              200
+            ],
+            [
+              421,
+              "batch",
+              200
+            ],
+            [
+              476,
+              "batch",
+              200
+            ],
+            [
+              529,
+              "batch",
+              200
+            ],
+            [
+              560,
+              "batch",
+              200
+            ],
+            [
+              603,
+              "batch",
+              200
+            ],
+            [
+              611,
+              "batch",
+              200
+            ],
+            [
+              645,
+              "batch",
+              200
+            ],
+            [
+              653,
+              "batch",
+              200
+            ],
+            [
+              707,
+              "batch",
+              200
+            ],
+            [
+              715,
+              "batch",
+              200
+            ],
+            [
+              763,
+              "batch",
+              200
+            ],
+            [
+              770,
+              "batch",
+              200
+            ],
+            [
+              817,
+              "batch",
+              200
+            ],
+            [
+              889,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 358,
+          "s": {
+            "render": {
+              "draws": 5,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 183.5,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.40000152587890625,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              198,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1625,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 167.79999923706055,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 531.7000007629395,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 113.60000038146973
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              342,
+              "manifes",
+              200
+            ],
+            [
+              364,
+              "manifes",
+              200
+            ],
+            [
+              386,
+              "batch",
+              200
+            ],
+            [
+              386,
+              "batch",
+              200
+            ],
+            [
+              435,
+              "batch",
+              200
+            ],
+            [
+              477,
+              "batch",
+              200
+            ],
+            [
+              553,
+              "batch",
+              200
+            ],
+            [
+              556,
+              "batch",
+              200
+            ],
+            [
+              612,
+              "batch",
+              200
+            ],
+            [
+              618,
+              "batch",
+              200
+            ],
+            [
+              660,
+              "batch",
+              200
+            ],
+            [
+              665,
+              "batch",
+              200
+            ],
+            [
+              718,
+              "batch",
+              200
+            ],
+            [
+              728,
+              "batch",
+              200
+            ],
+            [
+              775,
+              "batch",
+              200
+            ],
+            [
+              782,
+              "batch",
+              200
+            ],
+            [
+              828,
+              "batch",
+              200
+            ],
+            [
+              896,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 390,
+          "s": {
+            "render": {
+              "draws": 4,
+              "cells": 134430,
+              "lastMs": 0.09999847412109375,
+              "maxMs": 167.79999923706055,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 1.6000003814697266,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              219,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1605,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.2999992370605469,
+              "maxMs": 172.80000114440918,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 531.1000003814697,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 121.99999618530273
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              336,
+              "manifes",
+              200
+            ],
+            [
+              360,
+              "manifes",
+              200
+            ],
+            [
+              367,
+              "batch",
+              200
+            ],
+            [
+              369,
+              "batch",
+              200
+            ],
+            [
+              456,
+              "batch",
+              200
+            ],
+            [
+              459,
+              "batch",
+              200
+            ],
+            [
+              526,
+              "batch",
+              200
+            ],
+            [
+              529,
+              "batch",
+              200
+            ],
+            [
+              594,
+              "batch",
+              200
+            ],
+            [
+              601,
+              "batch",
+              200
+            ],
+            [
+              644,
+              "batch",
+              200
+            ],
+            [
+              651,
+              "batch",
+              200
+            ],
+            [
+              707,
+              "batch",
+              200
+            ],
+            [
+              716,
+              "batch",
+              200
+            ],
+            [
+              767,
+              "batch",
+              200
+            ],
+            [
+              774,
+              "batch",
+              200
+            ],
+            [
+              817,
+              "batch",
+              200
+            ],
+            [
+              890,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 371,
+          "s": {
+            "render": {
+              "draws": 4,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 172.80000114440918,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.39999961853027344,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              209,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1600,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.20000076293945312,
+              "maxMs": 169,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 519.2999992370605,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 104.10000419616699
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              367,
+              "manifes",
+              200
+            ],
+            [
+              383,
+              "manifes",
+              200
+            ],
+            [
+              389,
+              "batch",
+              200
+            ],
+            [
+              390,
+              "batch",
+              200
+            ],
+            [
+              447,
+              "batch",
+              200
+            ],
+            [
+              488,
+              "batch",
+              200
+            ],
+            [
+              577,
+              "batch",
+              200
+            ],
+            [
+              580,
+              "batch",
+              200
+            ],
+            [
+              631,
+              "batch",
+              200
+            ],
+            [
+              638,
+              "batch",
+              200
+            ],
+            [
+              673,
+              "batch",
+              200
+            ],
+            [
+              681,
+              "batch",
+              200
+            ],
+            [
+              732,
+              "batch",
+              200
+            ],
+            [
+              738,
+              "batch",
+              200
+            ],
+            [
+              789,
+              "batch",
+              200
+            ],
+            [
+              797,
+              "batch",
+              200
+            ],
+            [
+              843,
+              "batch",
+              200
+            ],
+            [
+              913,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 361,
+          "s": {
+            "render": {
+              "draws": 5,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 169,
+              "projections": 30,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.39999961853027344,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              209,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ]
+    ],
+    "pans": [
+      [
+        {
+          "shift": 1,
+          "ms": 47.79999923706055,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 191.60000038146973,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 31.700000762939453,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 191.60000038146973,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.60000038146973,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 191.60000038146973,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 32.89999961853027,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 191.60000038146973,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 36.89999961853027,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.5,
+          "maxMs": 191.60000038146973,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 30.100000381469727,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.5,
+          "maxMs": 191.60000038146973,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.29999923706055,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 191.60000038146973,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.10000038146973,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 191.60000038146973,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        }
+      ],
+      [
+        {
+          "shift": 1,
+          "ms": 42.20000076293945,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 183.5,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 25.399999618530273,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.3000011444091797,
+          "maxMs": 183.5,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.29999923706055,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 183.5,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.400001525878906,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 183.5,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.39999961853027,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.3000011444091797,
+          "maxMs": 183.5,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.19999885559082,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 183.5,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 34.30000114440918,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 183.5,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 32.39999961853027,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 183.5,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        }
+      ],
+      [
+        {
+          "shift": 1,
+          "ms": 41,
+          "draws": 5,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 167.79999923706055,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 27.100000381469727,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 167.79999923706055,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.19999885559082,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 167.79999923706055,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.400001525878906,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 167.79999923706055,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.29999923706055,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 167.79999923706055,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.29999923706055,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 167.79999923706055,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.30000114440918,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 167.79999923706055,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.20000076293945,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 167.79999923706055,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        }
+      ],
+      [
+        {
+          "shift": 1,
+          "ms": 46.70000076293945,
+          "draws": 5,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 172.80000114440918,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 31.899999618530273,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 172.80000114440918,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 172.80000114440918,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.5,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 172.80000114440918,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.29999923706055,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.5999984741210938,
+          "maxMs": 172.80000114440918,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.30000114440918,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.5,
+          "maxMs": 172.80000114440918,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.69999885559082,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.5,
+          "maxMs": 172.80000114440918,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.10000038146973,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 172.80000114440918,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        }
+      ],
+      [
+        {
+          "shift": 1,
+          "ms": 45.30000114440918,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 169,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 32.5,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0,
+          "maxMs": 169,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.29999923706055,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 169,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.39999961853027,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 169,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.30000114440918,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 169,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.29999923706055,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 169,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.70000076293945,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.2999992370605469,
+          "maxMs": 169,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.19999885559082,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 169,
+          "projections": 32,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 1482944,
+          "rasterBytes": 3549128
+        }
+      ]
+    ]
+  },
+  "new": {
+    "trials": [
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1122,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 93,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 412.6999988555908,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 74.10000228881836
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              186,
+              "manifes",
+              200
+            ],
+            [
+              194,
+              "manifes",
+              200
+            ],
+            [
+              201,
+              "batch",
+              200
+            ],
+            [
+              203,
+              "batch",
+              200
+            ],
+            [
+              271,
+              "batch",
+              200
+            ],
+            [
+              316,
+              "batch",
+              200
+            ],
+            [
+              344,
+              "batch",
+              200
+            ],
+            [
+              372,
+              "batch",
+              200
+            ],
+            [
+              389,
+              "batch",
+              200
+            ],
+            [
+              408,
+              "batch",
+              200
+            ],
+            [
+              424,
+              "batch",
+              200
+            ],
+            [
+              447,
+              "batch",
+              200
+            ],
+            [
+              473,
+              "batch",
+              200
+            ],
+            [
+              497,
+              "batch",
+              200
+            ],
+            [
+              520,
+              "batch",
+              200
+            ],
+            [
+              542,
+              "batch",
+              200
+            ],
+            [
+              564,
+              "batch",
+              200
+            ],
+            [
+              639,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 202,
+          "s": {
+            "render": {
+              "draws": 4,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 93,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.39999961853027344,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              77,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1369,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 129.9000015258789,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 534.1000003814697,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 108.79999732971191
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              181,
+              "manifes",
+              200
+            ],
+            [
+              186,
+              "manifes",
+              200
+            ],
+            [
+              191,
+              "batch",
+              200
+            ],
+            [
+              194,
+              "batch",
+              200
+            ],
+            [
+              289,
+              "batch",
+              200
+            ],
+            [
+              371,
+              "batch",
+              200
+            ],
+            [
+              405,
+              "batch",
+              200
+            ],
+            [
+              408,
+              "batch",
+              200
+            ],
+            [
+              459,
+              "batch",
+              200
+            ],
+            [
+              477,
+              "batch",
+              200
+            ],
+            [
+              498,
+              "batch",
+              200
+            ],
+            [
+              528,
+              "batch",
+              200
+            ],
+            [
+              557,
+              "batch",
+              200
+            ],
+            [
+              585,
+              "batch",
+              200
+            ],
+            [
+              612,
+              "batch",
+              200
+            ],
+            [
+              643,
+              "batch",
+              200
+            ],
+            [
+              670,
+              "batch",
+              200
+            ],
+            [
+              801,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 295,
+          "s": {
+            "render": {
+              "draws": 5,
+              "cells": 134430,
+              "lastMs": 0.1999988555908203,
+              "maxMs": 129.9000015258789,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.9000015258789062,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              124,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1123,
+          "s": {
+            "render": {
+              "draws": 1,
+              "cells": 134430,
+              "lastMs": 93.80000114440918,
+              "maxMs": 93.80000114440918,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 421.8000011444092,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 77.60000038146973
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              227,
+              "manifes",
+              200
+            ],
+            [
+              233,
+              "manifes",
+              200
+            ],
+            [
+              236,
+              "batch",
+              200
+            ],
+            [
+              240,
+              "batch",
+              200
+            ],
+            [
+              316,
+              "batch",
+              200
+            ],
+            [
+              318,
+              "batch",
+              200
+            ],
+            [
+              385,
+              "batch",
+              200
+            ],
+            [
+              388,
+              "batch",
+              200
+            ],
+            [
+              433,
+              "batch",
+              200
+            ],
+            [
+              434,
+              "batch",
+              200
+            ],
+            [
+              468,
+              "batch",
+              200
+            ],
+            [
+              494,
+              "batch",
+              200
+            ],
+            [
+              495,
+              "batch",
+              200
+            ],
+            [
+              542,
+              "batch",
+              200
+            ],
+            [
+              565,
+              "batch",
+              200
+            ],
+            [
+              595,
+              "batch",
+              200
+            ],
+            [
+              614,
+              "batch",
+              200
+            ],
+            [
+              684,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 177,
+          "s": {
+            "render": {
+              "draws": 3,
+              "cells": 134430,
+              "lastMs": 0.1999988555908203,
+              "maxMs": 93.80000114440918,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.5,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              67,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1059,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.1999988555908203,
+              "maxMs": 102.60000038146973,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 427.3000011444092,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 71.69999885559082
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              146,
+              "manifes",
+              200
+            ],
+            [
+              151,
+              "manifes",
+              200
+            ],
+            [
+              156,
+              "batch",
+              200
+            ],
+            [
+              157,
+              "batch",
+              200
+            ],
+            [
+              224,
+              "batch",
+              200
+            ],
+            [
+              227,
+              "batch",
+              200
+            ],
+            [
+              301,
+              "batch",
+              200
+            ],
+            [
+              303,
+              "batch",
+              200
+            ],
+            [
+              350,
+              "batch",
+              200
+            ],
+            [
+              371,
+              "batch",
+              200
+            ],
+            [
+              371,
+              "batch",
+              200
+            ],
+            [
+              411,
+              "batch",
+              200
+            ],
+            [
+              437,
+              "batch",
+              200
+            ],
+            [
+              463,
+              "batch",
+              200
+            ],
+            [
+              486,
+              "batch",
+              200
+            ],
+            [
+              510,
+              "batch",
+              200
+            ],
+            [
+              535,
+              "batch",
+              200
+            ],
+            [
+              607,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 193,
+          "s": {
+            "render": {
+              "draws": 4,
+              "cells": 134430,
+              "lastMs": 0.20000076293945312,
+              "maxMs": 102.60000038146973,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.2999992370605469,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              71,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1112,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.20000076293945312,
+              "maxMs": 94,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 416.3000011444092,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 75.09999656677246
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              224,
+              "manifes",
+              200
+            ],
+            [
+              230,
+              "manifes",
+              200
+            ],
+            [
+              234,
+              "batch",
+              200
+            ],
+            [
+              238,
+              "batch",
+              200
+            ],
+            [
+              313,
+              "batch",
+              200
+            ],
+            [
+              316,
+              "batch",
+              200
+            ],
+            [
+              367,
+              "batch",
+              200
+            ],
+            [
+              367,
+              "batch",
+              200
+            ],
+            [
+              410,
+              "batch",
+              200
+            ],
+            [
+              434,
+              "batch",
+              200
+            ],
+            [
+              452,
+              "batch",
+              200
+            ],
+            [
+              487,
+              "batch",
+              200
+            ],
+            [
+              513,
+              "batch",
+              200
+            ],
+            [
+              536,
+              "batch",
+              200
+            ],
+            [
+              562,
+              "batch",
+              200
+            ],
+            [
+              583,
+              "batch",
+              200
+            ],
+            [
+              602,
+              "batch",
+              200
+            ],
+            [
+              678,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 275,
+          "s": {
+            "render": {
+              "draws": 4,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 94,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.5,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              82,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ]
+    ],
+    "pans": [
+      [
+        {
+          "shift": 1,
+          "ms": 47.60000038146973,
+          "draws": 5,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 31.799999237060547,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.20000076293945,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.79999923706055,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 32.79999923706055,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.20000076293945,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.39999961853027,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.29999923706055,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        }
+      ],
+      [
+        {
+          "shift": 1,
+          "ms": 64.80000114440918,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.2999992370605469,
+          "maxMs": 129.9000015258789,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 16.100000381469727,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 129.9000015258789,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 32.89999961853027,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 129.9000015258789,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.39999961853027,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 129.9000015258789,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.19999885559082,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.2999992370605469,
+          "maxMs": 129.9000015258789,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.400001525878906,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 129.9000015258789,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.599998474121094,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 129.9000015258789,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.30000114440918,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 129.9000015258789,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        }
+      ],
+      [
+        {
+          "shift": 1,
+          "ms": 45,
+          "draws": 4,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 93.80000114440918,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.20000076293945,
+          "draws": 5,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 93.80000114440918,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.599998474121094,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 93.80000114440918,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 93.80000114440918,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.400001525878906,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0,
+          "maxMs": 93.80000114440918,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.29999923706055,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 93.80000114440918,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.29999923706055,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 93.80000114440918,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.30000114440918,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 93.80000114440918,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        }
+      ],
+      [
+        {
+          "shift": 1,
+          "ms": 46.69999885559082,
+          "draws": 5,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 102.60000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 32.80000114440918,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 102.60000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.39999961853027,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.2999992370605469,
+          "maxMs": 102.60000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.70000076293945,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.5,
+          "maxMs": 102.60000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 32.79999923706055,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 102.60000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.70000076293945,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 102.60000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 34,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.6000003814697266,
+          "maxMs": 102.60000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.5,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0.5,
+          "maxMs": 102.60000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        }
+      ],
+      [
+        {
+          "shift": 1,
+          "ms": 43.89999961853027,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 94,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 32.20000076293945,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 94,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.29999923706055,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0,
+          "maxMs": 94,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 35.5,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.6000003814697266,
+          "maxMs": 94,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 31.100000381469727,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.2999992370605469,
+          "maxMs": 94,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.19999885559082,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 94,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.400001525878906,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 94,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.29999923706055,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0.5,
+          "maxMs": 94,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        }
+      ]
+    ]
+  },
+  "pixels": [
+    {
+      "a": "old6true",
+      "b": "new6true",
+      "left": {
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566",
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "new6true",
+      "b": "new6false",
+      "left": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "old7true",
+      "b": "new7true",
+      "left": {
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566",
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "new7true",
+      "b": "new7false",
+      "left": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "old8true",
+      "b": "new8true",
+      "left": {
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566",
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "new8true",
+      "b": "new8false",
+      "left": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "old9true",
+      "b": "new9true",
+      "left": {
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566",
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "new9true",
+      "b": "new9false",
+      "left": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "old10true",
+      "b": "new10true",
+      "left": {
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566",
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    },
+    {
+      "a": "new10true",
+      "b": "new10false",
+      "left": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      },
+      "right": {
+        "9850671b7d88ff6494356a1050d23e0648b1366cd4d2c0e04f1de86d8ab0a6e1": "8b63cdf3ae020833f84117a61afb8d7dc236604317a009877fd317ecc36c5416",
+        "a5f8282ef7ea4ec30b85e7a511e2a7b504ac62ba87b7657b55cc82ef67be0b13": "c5b2aaa13426a793efee8e680e8e505130cece05d932b3067a46982c7a6a6b40",
+        "52cb664c4b6777feafce2eed545912535be369f33b680e31f13a2f59f260e886": "e7558d3aa910237477fe7cb23ca60de7b6dea155903d40f99490cc2aa7b8323f",
+        "2610603071cea19dd885371af22855e24700b55b4b61bce7e34ee9216265fa16": "fbac565bc86e0bf1f02bc63b6da2d84b13d62402dc1c20add0fd7a47eba999d6",
+        "3e8459166dfea9f3fa155ab38fdb6902c2e3b7cfdd2362009480b46fcb45fb05": "cf0e0b01f436d3ac4f8d13c95a0a97a9a6dae31b65c02e49a00a28326ceed4da",
+        "2086268ce6848ca2d76634789e03feb16eb3bf295bcda1243913744fe9499e7f": "b5ab9c883db66df471a8922431b9075a58b90fa771d04b6f271cfb053d705ca6",
+        "17496b4cd64246eafcbec04333292bbc21e7666b0ce8591f1722e0024781dcb3": "b9e30e3ec11d97d0833ca49a1120637d2bbad2b154e734d79debd632155dec75",
+        "97470d4070c8bc9be9b4bcdfb0c2d5c9a48323f1fa449739c2c48b25db26caa8": "dbec186f3fdad6c57a58ef59e73ea6e352aa979823377fc78e85207e7eced2d2",
+        "e05c841f1902b9946ad22f686707505a1ba40bd5570f996f64d0fc3b8ae689af": "6f3fdd867e36686750c16272f7cbf4b203a81c5a475451e5d121f64ddd23b3c5",
+        "0bc574457d328e481b37f9e6d92e9080eb4a4779ae6cf28ce9c617f32f368e4b": "964d286c8066bd882fd1ab69d5617993c964fe1d027e017f82b9986f3a28b07d",
+        "fd29d6bafa3c4ac88b6e2aee5fd67b7afe5f9c11b9116ea348b4669750fa2ae8": "146caf6b9a41f7701bf8ec449cfdb9594df1d1cea33438f139b7549c763e01b8",
+        "65d6d4fd5abadd9c333e676deee9ef573b92620624fe062c5f2483534121ff94": "e0aded0f137f5876887c0c8314400d2e771ba1012195356ea2edb5a06aecb27d",
+        "9e8971c20b874f778afb3945a7070f4ee105991d6d253368292ee1f6efd11ff7": "418f7305869fc00fdcd88fa457885283e24de3976ff5dd2b433b678392b2f61c",
+        "e5263ebdeb34ed1d0e844b8cf3ee3f0797668ec7f257d0a829df73a617bf8273": "418e0a95c5a312feaa1039558cbf880b6d9055ac76e8d5f8cc201f6c865bc607",
+        "26423013e138518ed670b1db8a89765dceeba62a8f067bad63111b05b996a568": "3278dec0186d1ef87554326237794650fa3959c68444b8d18e8ff1cad85a9b2a",
+        "f64e041c6ba047e37bfc9303f3df4ec95ffd0a0a226ea543afc6a96b6e85c601": "b7094508c5551ba8bc091440f7a70812fa048778b03fab64a705fe4664b9420c",
+        "853130ce8d5c557f6c729c9a581f571d55bb940f189b75a3d916d10cbe3af711": "fe7cbd66536581ddc66266cf0a9bfdd8eafd27228b15e54c87fe5ffd71cc2e9a",
+        "9908d9e3e28727dbfb1084705e5f477cac2c8e2c66a8d122a5a5fc0f423f6c17": "0bf3939e0457aaa3583e429a7cd18f55523bbdb63ae10bca11d3ca11ec1e4d52",
+        "c7da4b014ed9ad65cd24af51dce08182f3431ff17bd126fbf8d8e8b60ff869c2": "246df84bc76fe591cc7403c4e377cb4e78b046ab71eb6f05206c26d30f6662ef",
+        "fdf675560e7230c67a4a77f2d3d79771c9bc32d2cfb590930449a49724db40b3": "20e11b1a25c4de3a257cde3a25521238755fd6196964db9c557621e6c8ba2969",
+        "e91da32f8d86e6d24987da5fe97c702e3288004620dfb9f671c5f445994bdcb4": "de4e91f7be101e1f5f861e1fa7fc8688445c216b3146b03669e7e40a29cf805a",
+        "1569327ec239365129ee16abbcc124b498fe0515b3f7038d7911d67d68fad98f": "bd7c2ffc80ca3562399afef64728d1e9996354e134e836ef4f56d4b0edf5b8c6",
+        "e5baa52bb592e64ca0f6b55b35391a536fb9ccdeb65ecf89963a49144d17294d": "4f66ba3e02b90cb434170444096106d43d1cbe4213e0b150fcd1fa8024e7ed41",
+        "c452389c64621243a0f0b958427429ce8b05ca13e0339d0fbea585c12325a3c9": "98ee7eb3a3a01d12ba7030d83d2d3c611e47fc682ca45dd26dedaf22a4ce0fbb",
+        "667f322f29199655244404a74fec81402b4c00ba06896799bf6dde7b4fede38e": "7609813a5f40711e6a3893d5845c1616a2209fe48fecf4673240a33f82cd6566"
+      }
+    }
+  ],
+  "manifests": [
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 78,
+      "old": 963.534504,
+      "next": 21.387855999999996
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 25,
+      "old": 180.9353329999999,
+      "next": 7.586068000000068
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 138,
+      "old": 10.84430599999996,
+      "next": 4.535905000000184
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 344,
+      "old": 88.32856400000014,
+      "next": 9.025896999999986
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 33,
+      "old": 15.076213000000052,
+      "next": 5.398310000000038
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 13.091302999999925,
+      "next": 3.232097999999951
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 61,
+      "old": 259.17807600000015,
+      "next": 3.6570630000001074
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 11.99159799999984,
+      "next": 5.002500999999938
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 24,
+      "old": 14.162295000000086,
+      "next": 7.994838999999956
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 79.14355100000012,
+      "next": 3.2177859999999328
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 60,
+      "old": 13.997715999999855,
+      "next": 4.95619899999997
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 82.51760300000001,
+      "next": 3.956672000000026
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 24,
+      "old": 103.7141959999999,
+      "next": 3.0011890000000676
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 10.148255999999947,
+      "next": 2.961131999999907
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 60,
+      "old": 11.929644999999937,
+      "next": 4.2074230000000625
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 9.9408719999999,
+      "next": 4.696803000000045
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 78,
+      "old": 73.48646099999996,
+      "next": 2.553629000000001
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 25,
+      "old": 399.14501600000017,
+      "next": 7.360226999999895
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 138,
+      "old": 23.54883099999961,
+      "next": 9.059098000000176
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 344,
+      "old": 80.96507199999996,
+      "next": 4.131778000000395
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 33,
+      "old": 22.545060999999805,
+      "next": 6.54676900000004
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 78.37006999999994,
+      "next": 2.5228039999997236
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 61,
+      "old": 205.04366500000015,
+      "next": 4.099702999999863
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 83.82761600000003,
+      "next": 12.289706000000024
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 24,
+      "old": 10.381887000000006,
+      "next": 3.5031659999999647
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 9.713414000000284,
+      "next": 2.437430999999833
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 60,
+      "old": 10.573015999999825,
+      "next": 2.55600400000003
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 185.37861900000007,
+      "next": 4.026805999999851
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 24,
+      "old": 93.15477800000008,
+      "next": 4.576051000000007
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 13.716527999999926,
+      "next": 4.1511090000003605
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 60,
+      "old": 9.180752000000211,
+      "next": 3.3536980000003496
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 71.75388000000021,
+      "next": 5.01727800000026
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 78,
+      "old": 101.2891709999999,
+      "next": 5.1802450000000135
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 25,
+      "old": 12.688064999999824,
+      "next": 4.0468949999999495
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 138,
+      "old": 92.10319900000013,
+      "next": 3.20641999999998
+    },
+    {
+      "from": 1794873600000,
+      "to": 1797465600000,
+      "resolution": 3600000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 344,
+      "old": 18.647299000000203,
+      "next": 7.5910790000002635
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 33,
+      "old": 65.866082,
+      "next": 5.284005999999863
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 118.23584099999971,
+      "next": 3.2398490000000493
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 61,
+      "old": 83.52056399999992,
+      "next": 2.2756130000002486
+    },
+    {
+      "from": 1796774400000,
+      "to": 1797465600000,
+      "resolution": 900000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 20.201546000000235,
+      "next": 7.355507000000216
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 24,
+      "old": 9.734891999999945,
+      "next": 2.0986370000000534
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 81.93868599999996,
+      "next": 2.847783000000163
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 60,
+      "old": 185.80691499999966,
+      "next": 5.453499000000193
+    },
+    {
+      "from": 1797235200000,
+      "to": 1797465600000,
+      "resolution": 300000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 12.396596999999929,
+      "next": 3.9721639999997933
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 100,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 24,
+      "old": 9.649754999999914,
+      "next": 3.128657000000203
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 500,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 12,
+      "old": 9.600334000000203,
+      "next": 2.7452250000001186
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 25,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 60,
+      "old": 66.35342000000037,
+      "next": 3.411855000000287
+    },
+    {
+      "from": 1797419520000,
+      "to": 1797465600000,
+      "resolution": 60000,
+      "priceWidth": 5,
+      "priceFrom": 39000,
+      "priceTo": 69000,
+      "tiles": 288,
+      "old": 97.34199500000068,
+      "next": 5.558528999999908
+    }
+  ],
+  "before": {
+    "version": 1,
+    "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+    "generation": 976,
+    "sourceHead": 64885,
+    "through": 1797538269572,
+    "lagMs": 20625,
+    "tiles": 52329,
+    "tailTiles": 264,
+    "baseThrough": 1797538145588,
+    "cacheBytes": 33032552,
+    "active": 1
+  },
+  "cutover": {
+    "version": 1,
+    "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+    "generation": 976,
+    "sourceHead": 64885,
+    "through": 1797538269572,
+    "lagMs": 23374,
+    "tiles": 52329,
+    "tailTiles": 264,
+    "baseThrough": 1797538145588,
+    "cacheBytes": 0,
+    "active": 1
+  },
+  "after": {
+    "version": 1,
+    "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+    "generation": 977,
+    "sourceHead": 64886,
+    "through": 1797538323832,
+    "lagMs": 13733,
+    "tiles": 52329,
+    "tailTiles": 264,
+    "baseThrough": 1797538145588,
+    "cacheBytes": 32844422,
+    "active": 1
+  },
+  "https": {
+    "fixedhour": {
+      "runs": [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1128,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 94.0999984741211,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 435.5999984741211,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 73.69999885559082
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              191,
+              "manifes",
+              200
+            ],
+            [
+              198,
+              "manifes",
+              200
+            ],
+            [
+              205,
+              "batch",
+              200
+            ],
+            [
+              207,
+              "batch",
+              200
+            ],
+            [
+              271,
+              "batch",
+              200
+            ],
+            [
+              318,
+              "batch",
+              200
+            ],
+            [
+              346,
+              "batch",
+              200
+            ],
+            [
+              376,
+              "batch",
+              200
+            ],
+            [
+              393,
+              "batch",
+              200
+            ],
+            [
+              435,
+              "batch",
+              200
+            ],
+            [
+              451,
+              "batch",
+              200
+            ],
+            [
+              473,
+              "batch",
+              200
+            ],
+            [
+              498,
+              "batch",
+              200
+            ],
+            [
+              522,
+              "batch",
+              200
+            ],
+            [
+              544,
+              "batch",
+              200
+            ],
+            [
+              568,
+              "batch",
+              200
+            ],
+            [
+              590,
+              "batch",
+              200
+            ],
+            [
+              668,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 193,
+          "s": {
+            "render": {
+              "draws": 4,
+              "cells": 134430,
+              "lastMs": 0,
+              "maxMs": 94.0999984741211,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.39999961853027344,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              70,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      "pan": [
+        {
+          "shift": 1,
+          "ms": 47.39999961853027,
+          "draws": 5,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 94.0999984741211,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 32.5,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 94.0999984741211,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.39999961853027,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 94.0999984741211,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.20000076293945,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 94.0999984741211,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.39999961853027,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 94.0999984741211,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.29999923706055,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0,
+          "maxMs": 94.0999984741211,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.70000076293945,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 94.0999984741211,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 32.89999961853027,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 94.0999984741211,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        }
+      ]
+    },
+    "fixedhour-2": {
+      "runs": [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1124,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.1999988555908203,
+              "maxMs": 93,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 425,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 72.60000228881836
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              234,
+              "manifes",
+              200
+            ],
+            [
+              239,
+              "manifes",
+              200
+            ],
+            [
+              245,
+              "batch",
+              200
+            ],
+            [
+              251,
+              "batch",
+              200
+            ],
+            [
+              321,
+              "batch",
+              200
+            ],
+            [
+              324,
+              "batch",
+              200
+            ],
+            [
+              392,
+              "batch",
+              200
+            ],
+            [
+              397,
+              "batch",
+              200
+            ],
+            [
+              436,
+              "batch",
+              200
+            ],
+            [
+              455,
+              "batch",
+              200
+            ],
+            [
+              472,
+              "batch",
+              200
+            ],
+            [
+              494,
+              "batch",
+              200
+            ],
+            [
+              519,
+              "batch",
+              200
+            ],
+            [
+              554,
+              "batch",
+              200
+            ],
+            [
+              580,
+              "batch",
+              200
+            ],
+            [
+              602,
+              "batch",
+              200
+            ],
+            [
+              625,
+              "batch",
+              200
+            ],
+            [
+              692,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 202,
+          "s": {
+            "render": {
+              "draws": 5,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 93,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.39999961853027344,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              80,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      "pan": [
+        {
+          "shift": 1,
+          "ms": 52.60000038146973,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 26.799999237060547,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.30000114440918,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.39999961853027344,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 33.39999961853027,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.39999961853027344,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.39999961853027,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 35.10000038146973,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.3000011444091797,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 31.399999618530273,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.30000114440918,
+          "draws": 14,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 93,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        }
+      ]
+    },
+    "fixedhour-2-3": {
+      "runs": [
+        {
+          "cold": true,
+          "bars": 720,
+          "ms": 1642,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 85.10000038146973,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 972.6000003814697,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 83.89999961853027
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              738,
+              "manifes",
+              200
+            ],
+            [
+              744,
+              "manifes",
+              200
+            ],
+            [
+              750,
+              "batch",
+              200
+            ],
+            [
+              760,
+              "batch",
+              200
+            ],
+            [
+              857,
+              "batch",
+              200
+            ],
+            [
+              860,
+              "batch",
+              200
+            ],
+            [
+              931,
+              "batch",
+              200
+            ],
+            [
+              935,
+              "batch",
+              200
+            ],
+            [
+              979,
+              "batch",
+              200
+            ],
+            [
+              995,
+              "batch",
+              200
+            ],
+            [
+              1010,
+              "batch",
+              200
+            ],
+            [
+              1033,
+              "batch",
+              200
+            ],
+            [
+              1058,
+              "batch",
+              200
+            ],
+            [
+              1080,
+              "batch",
+              200
+            ],
+            [
+              1101,
+              "batch",
+              200
+            ],
+            [
+              1126,
+              "batch",
+              200
+            ],
+            [
+              1144,
+              "batch",
+              200
+            ],
+            [
+              1214,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 720,
+          "ms": 194,
+          "s": {
+            "render": {
+              "draws": 4,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 85.10000038146973,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 3549128
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.5,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              68,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      "pan": [
+        {
+          "shift": 1,
+          "ms": 50.5,
+          "draws": 5,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 85.10000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 29.799999237060547,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 85.10000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 33.29999923706055,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 85.10000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 4,
+          "ms": 34.30000114440918,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.39999961853027344,
+          "maxMs": 85.10000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 3,
+          "ms": 32.60000038146973,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.39999961853027344,
+          "maxMs": 85.10000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 2,
+          "ms": 33.29999923706055,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.1999988555908203,
+          "maxMs": 85.10000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 1,
+          "ms": 33.29999923706055,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 85.10000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        },
+        {
+          "shift": 0,
+          "ms": 33.10000038146973,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0,
+          "maxMs": 85.10000038146973,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 3549128
+        }
+      ]
+    },
+    "quarter": {
+      "runs": [
+        {
+          "cold": true,
+          "bars": 2880,
+          "ms": 1110,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 134430,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 98.39999961853027,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 5180472
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 438.6000003814697,
+              "requests": 15,
+              "bytes": 82977112,
+              "decodeMs": 82.89999771118164
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              191,
+              "manifes",
+              200
+            ],
+            [
+              198,
+              "manifes",
+              200
+            ],
+            [
+              203,
+              "batch",
+              200
+            ],
+            [
+              213,
+              "batch",
+              200
+            ],
+            [
+              287,
+              "batch",
+              200
+            ],
+            [
+              350,
+              "batch",
+              200
+            ],
+            [
+              371,
+              "batch",
+              200
+            ],
+            [
+              376,
+              "batch",
+              200
+            ],
+            [
+              415,
+              "batch",
+              200
+            ],
+            [
+              435,
+              "batch",
+              200
+            ],
+            [
+              452,
+              "batch",
+              200
+            ],
+            [
+              476,
+              "batch",
+              200
+            ],
+            [
+              505,
+              "batch",
+              200
+            ],
+            [
+              528,
+              "batch",
+              200
+            ],
+            [
+              550,
+              "batch",
+              200
+            ],
+            [
+              572,
+              "batch",
+              200
+            ],
+            [
+              592,
+              "batch",
+              200
+            ],
+            [
+              669,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 2880,
+          "ms": 283,
+          "s": {
+            "render": {
+              "draws": 5,
+              "cells": 134430,
+              "lastMs": 0.1999988555908203,
+              "maxMs": 98.39999961853027,
+              "projections": 25,
+              "geometryBuilds": 25,
+              "rasterBuilds": 25,
+              "projectionBytes": 0,
+              "rasterBytes": 5180472
+            },
+            "complete": true,
+            "tiles": 25,
+            "cells": 134430,
+            "message": "Partial recorded history \u00b7 missing periods remain blank \u00b7 Overview uses 500 USDT price bands",
+            "grid": 500,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1797465600000,
+            "gaps": [
+              [
+                1797443760000,
+                1797444372296
+              ]
+            ],
+            "metrics": {
+              "elapsedMs": 0.5,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              105,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      "pan": [
+        {
+          "shift": 1,
+          "ms": 33.39999961853027,
+          "draws": 6,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 98.39999961853027,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 5180472
+        },
+        {
+          "shift": 2,
+          "ms": 20.899999618530273,
+          "draws": 7,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 98.39999961853027,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 5180472
+        },
+        {
+          "shift": 3,
+          "ms": 33.10000038146973,
+          "draws": 8,
+          "cells": 134430,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 98.39999961853027,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 5180472
+        },
+        {
+          "shift": 4,
+          "ms": 33.60000038146973,
+          "draws": 9,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 98.39999961853027,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 5180472
+        },
+        {
+          "shift": 3,
+          "ms": 33.20000076293945,
+          "draws": 10,
+          "cells": 134430,
+          "lastMs": 0.20000076293945312,
+          "maxMs": 98.39999961853027,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 5180472
+        },
+        {
+          "shift": 2,
+          "ms": 33.39999961853027,
+          "draws": 11,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 98.39999961853027,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 5180472
+        },
+        {
+          "shift": 1,
+          "ms": 33.5,
+          "draws": 12,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 98.39999961853027,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 5180472
+        },
+        {
+          "shift": 0,
+          "ms": 33.10000038146973,
+          "draws": 13,
+          "cells": 134430,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 98.39999961853027,
+          "projections": 27,
+          "geometryBuilds": 25,
+          "rasterBuilds": 25,
+          "projectionBytes": 693024,
+          "rasterBytes": 5180472
+        }
+      ]
+    },
+    "early": {
+      "runs": [
+        {
+          "cold": true,
+          "bars": 2016,
+          "ms": 701,
+          "s": {
+            "render": {
+              "draws": 2,
+              "cells": 86154,
+              "lastMs": 0.20000076293945312,
+              "maxMs": 60.10000038146973,
+              "projections": 11,
+              "geometryBuilds": 11,
+              "rasterBuilds": 11,
+              "projectionBytes": 0,
+              "rasterBytes": 3292696
+            },
+            "complete": true,
+            "tiles": 11,
+            "cells": 86154,
+            "message": "Overview uses 100 USDT price bands",
+            "grid": 100,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1795478400000,
+            "gaps": [],
+            "metrics": {
+              "elapsedMs": 221.69999885559082,
+              "requests": 7,
+              "bytes": 38673128,
+              "decodeMs": 45.99999809265137
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              193,
+              "manifes",
+              200
+            ],
+            [
+              200,
+              "batch",
+              200
+            ],
+            [
+              207,
+              "batch",
+              200
+            ],
+            [
+              276,
+              "batch",
+              200
+            ],
+            [
+              301,
+              "batch",
+              200
+            ],
+            [
+              331,
+              "batch",
+              200
+            ],
+            [
+              361,
+              "batch",
+              200
+            ],
+            [
+              394,
+              "batch",
+              200
+            ],
+            [
+              442,
+              "profile",
+              200
+            ]
+          ]
+        },
+        {
+          "cold": false,
+          "bars": 2016,
+          "ms": 229,
+          "s": {
+            "render": {
+              "draws": 4,
+              "cells": 86154,
+              "lastMs": 0.10000038146972656,
+              "maxMs": 60.10000038146973,
+              "projections": 11,
+              "geometryBuilds": 11,
+              "rasterBuilds": 11,
+              "projectionBytes": 0,
+              "rasterBytes": 3292696
+            },
+            "complete": true,
+            "tiles": 11,
+            "cells": 86154,
+            "message": "Overview uses 100 USDT price bands",
+            "grid": 100,
+            "dataset": "binance-btcusdt-oi-512c6f6b563fa86b002eeba6",
+            "from": 1794873600000,
+            "to": 1795478400000,
+            "gaps": [],
+            "metrics": {
+              "elapsedMs": 0.20000076293945312,
+              "requests": 0,
+              "bytes": 0,
+              "decodeMs": 0
+            }
+          },
+          "errors": [],
+          "calls": [
+            [
+              71,
+              "profile",
+              304
+            ]
+          ]
+        }
+      ],
+      "pan": [
+        {
+          "shift": 1,
+          "ms": 26.599998474121094,
+          "draws": 5,
+          "cells": 86154,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 60.10000038146973,
+          "projections": 13,
+          "geometryBuilds": 11,
+          "rasterBuilds": 11,
+          "projectionBytes": 374976,
+          "rasterBytes": 3292696
+        },
+        {
+          "shift": 2,
+          "ms": 30.80000114440918,
+          "draws": 6,
+          "cells": 86154,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 60.10000038146973,
+          "projections": 13,
+          "geometryBuilds": 11,
+          "rasterBuilds": 11,
+          "projectionBytes": 374976,
+          "rasterBytes": 3292696
+        },
+        {
+          "shift": 3,
+          "ms": 33.29999923706055,
+          "draws": 7,
+          "cells": 86154,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 60.10000038146973,
+          "projections": 13,
+          "geometryBuilds": 11,
+          "rasterBuilds": 11,
+          "projectionBytes": 374976,
+          "rasterBytes": 3292696
+        },
+        {
+          "shift": 4,
+          "ms": 34.20000076293945,
+          "draws": 8,
+          "cells": 86154,
+          "lastMs": 0.09999847412109375,
+          "maxMs": 60.10000038146973,
+          "projections": 13,
+          "geometryBuilds": 11,
+          "rasterBuilds": 11,
+          "projectionBytes": 374976,
+          "rasterBytes": 3292696
+        },
+        {
+          "shift": 3,
+          "ms": 32.29999923706055,
+          "draws": 9,
+          "cells": 86154,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 60.10000038146973,
+          "projections": 13,
+          "geometryBuilds": 11,
+          "rasterBuilds": 11,
+          "projectionBytes": 374976,
+          "rasterBytes": 3292696
+        },
+        {
+          "shift": 2,
+          "ms": 33.30000114440918,
+          "draws": 10,
+          "cells": 86154,
+          "lastMs": 0,
+          "maxMs": 60.10000038146973,
+          "projections": 13,
+          "geometryBuilds": 11,
+          "rasterBuilds": 11,
+          "projectionBytes": 374976,
+          "rasterBytes": 3292696
+        },
+        {
+          "shift": 1,
+          "ms": 33.599998474121094,
+          "draws": 11,
+          "cells": 86154,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 60.10000038146973,
+          "projections": 13,
+          "geometryBuilds": 11,
+          "rasterBuilds": 11,
+          "projectionBytes": 374976,
+          "rasterBytes": 3292696
+        },
+        {
+          "shift": 0,
+          "ms": 33.10000038146973,
+          "draws": 12,
+          "cells": 86154,
+          "lastMs": 0,
+          "maxMs": 60.10000038146973,
+          "projections": 14,
+          "geometryBuilds": 11,
+          "rasterBuilds": 11,
+          "projectionBytes": 291456,
+          "rasterBytes": 3292696
+        }
+      ]
+    }
+  }
+}
