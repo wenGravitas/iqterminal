@@ -1,0 +1,277 @@
+// Explicit private staging diagnostics. Run from the frontend root.
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {scenarios, workspace} from './workspace.mjs';
+import {focusPiOwnedWindow,verifyPiForeground} from '../g02/pi-foreground.mjs';
+const {chromium}=createRequire(resolve('package.json'))('@playwright/test');
+const [name,mode='full']=process.argv.slice(2);
+if (!Object.hasOwn(scenarios,name)||!['full','quick'].includes(mode)) throw Error('Specify scenario and full or quick');
+const pi=process.env.IQ_G02_PI_LOCAL==='1';
+const url=process.env.G08_LOCAL==='1'&&!pi?'http://127.0.0.1:15883':'https://sd-fn-01.tailc14e8b.ts.net:8443';
+const viewport={width:1800,height:900};
+const options={headless:!pi,executablePath:'/usr/bin/chromium',
+  args:pi?['--class=IQTerminalG02','--name=IQTerminalG02','--ozone-platform=x11']:[]};
+const log=entry=>console.log(JSON.stringify({name,...entry}));
+const groups=scenarios[name];
+function install(state) {
+  localStorage.setItem('basis.layout.v1',JSON.stringify(state));
+  for (const id of Object.keys(state.layout.panels))
+    localStorage.setItem('iqterminal:object-tree-sidebar:v1:'+id,JSON.stringify({version:1,width:280,collapsed:true}));
+  const m=window.perfRun={frames:[],tasks:[],inputs:[],hidden:0};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)m.hidden++});
+  new PerformanceObserver(l=>m.tasks.push(...l.getEntries().map(e=>[e.startTime,e.duration])))
+    .observe({type:'longtask'});
+  new PerformanceObserver(l=>m.inputs.push(...l.getEntries().filter(e=>e.interactionId)
+    .map(e=>[e.startTime,e.duration,e.name,e.interactionId]))).observe({type:'event',durationThreshold:16});
+  m.first={};
+  const timer=setInterval(()=>{
+    if (performance.now()>16000) return clearInterval(timer);
+    const p=window.__terminal?.panels.get('chart-perf-0');
+    if(!p)return;
+    const mark=(key,value)=>{if(value&&!(key in m.first))m.first[key]=Math.round(performance.now())};
+    mark('candles',p.engine?.barCount>50&&p.status.nativeHistory?.viewport?.state==='ready');
+    mark('cvd',p.cvdView?.primitive.segments);
+    mark('oi',[...(p.openInterestView?.primitives.values()??[])].some(v=>v.segments));
+    mark('net',p.engine?.netPositioningDiagnostics().some(v=>v.visibleBarsDrawn));
+    mark('liq',p.liquidationsView?.histogram.painted);
+    mark('volume',p.studyHost?.studies.size);
+    mark('footprint',p.footprintBars.length);
+    mark('map',p.liquidationMapView?.tileView?.complete&&p.liquidationMapView.primitive.tileDiagnostics().cells);
+  },100);
+  function frame(t){m.frames.push(t);requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+}
+
+function snapshot() {
+  return [...(window.__terminal?.panels.values()??[])].map(p=>{
+    const v=p.liquidationMapView, native=p.status.nativeHistory;
+    return {visible:p.visible,interval:p.selection.interval,market:p.selection.market,bars:p.engine?.barCount,
+      ready:p.selection.type==='footprint' ? Boolean(p.footprintHasInitialView&&p.footprintBars.length&&v?.tileView?.complete&&v.primitive.tileDiagnostics().cells) : p.nativeCandleDataEpoch===p.selectionEpoch&&p.engine?.barCount>50&&native?.viewport?.state==='ready',
+      range:p.engine?.visibleRange(),draws:p.engine?.stats.draws,epoch:p.selectionEpoch,
+      viewport:native?.viewport?.state,history:native?.state,loading:p.status.state,
+      initialView:p.footprintHasInitialView,pending:p.pendingHistoryView,footprintState:p.footprintStatus.state,footprint:p.footprintBars.length,map:v?.tileView?.complete,tiles:v?.primitive.tileDiagnostics().cells,
+      studies:p.selection.indicators.map(i=>i.definitionId)};
+  });
+}
+async function seed() {
+  const browser=await chromium.launch({...options,headless:true,args:[]});
+  try {
+    const page=await browser.newPage({viewport});
+    await page.addInitScript(install,workspace(name));
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(n=>window.__terminal?.panels.size===n,groups.length);
+    const selections=await page.evaluate(async groups=>{
+      const list=[];
+      for (const [i,ids] of groups.entries()){
+        const p=window.__terminal.panels.get('chart-perf-'+i);
+        for (const id of ids) {
+          if(id==='volume'){await p.openPicker();await p.addStudy('builtin.volume-histogram');p.picker.close()}
+          else p.addNativeIndicator('native.'+id);
+        }
+        list.push(p.selection);
+      }
+      return list;
+    },groups);
+    const volume=await page.evaluate(async()=>{
+      const p=window.__terminal.panels.get('chart-perf-0');
+      return (await p.library.list()).find(r=>r.id==='builtin.volume-histogram');
+    });
+    return {layout:workspace(name,selections),volume};
+  } finally {await browser.close()}
+}
+const state=await seed();
+for (const [i,ids] of groups.entries()){
+  const indicators=state.layout.layout.panels['chart-perf-'+i].params.indicators;
+  for (const id of ids){
+    const definition=id==='volume'?'script:builtin.volume-histogram':'native.'+id;
+    if(!indicators.some(item=>item.definitionId===definition)) throw Error('Missing study '+definition);
+  }
+}
+let ctx,target,previous,switched=false;
+const workspaces=()=>JSON.parse(execFileSync('i3-msg',['-t','get_workspaces']));
+try {
+  if(pi){
+    const spaces=workspaces();
+    previous=spaces.find(w=>w.focused)?.num;
+    if(spaces.some(w=>w.num===9)||!(previous>0))throw Error('Require empty workspace 9');
+    execFileSync('i3-msg',['workspace number 9']);
+    switched=true;
+  }
+  ctx=await chromium.launchPersistentContext('',{...options,viewport});
+  const page=ctx.pages()[0];
+  if(pi) target=(await focusPiOwnedWindow()).targetWindow;
+  const release=(await (await ctx.request.get(url+'/__staging/release.json')).json()).release.releaseId;
+  log({release,pi,target,version:ctx.browser().version(),viewport,date:new Date().toISOString()});
+  page.setDefaultTimeout(8000);
+  const gpu=await ctx.browser().newBrowserCDPSession();
+  const info=await gpu.send('SystemInfo.getInfo');
+  log({renderer:info.gpu.auxAttributes.glRenderer,screen:await page.evaluate(()=>[screen.width,screen.height,devicePixelRatio])});
+  await gpu.detach();
+  let phase='open', traffic=[],errors=[],timedOut=false;
+  const failures=[];
+  ctx.on('response',r=>{
+    const path=new URL(r.url()).pathname;
+    if(r.status()===503&&path.startsWith('/market-data/')){
+      const observation={path,phase,retryAfter:r.headers()['retry-after']};
+      failures.push(r.json().then(data=>log({failure:observation,capacity:data?.error==='Query capacity; retry'}))
+        .catch(()=>log({failure:observation,unreadable:true})));
+    }
+  });
+  ctx.on('request',r=>{
+    const path=new URL(r.url()).pathname;
+    if(path.startsWith('/market-data/'))traffic.push(path);
+  });
+  ctx.on('response',r=>{
+    const path=new URL(r.url()).pathname;
+    if(r.status()>=400)errors.push([phase,path,r.status()]);
+  });
+  page.on('pageerror',e=>errors.push([phase,e.message.slice(0,120)]));
+  if(state.volume){
+    await page.goto(url+'/__staging/health');
+    await page.evaluate(record=>new Promise((resolve,reject)=>{
+      const request=indexedDB.open('iqterminal.openscript.library',2);
+      request.onupgradeneeded=()=>request.result.createObjectStore('scripts',{keyPath:'id'});
+      request.onerror=()=>reject(request.error);
+      request.onsuccess=()=>{
+        const tx=request.result.transaction('scripts','readwrite');
+        tx.objectStore('scripts').put(record);
+        tx.oncomplete=()=>{request.result.close();resolve()};
+        tx.onabort=()=>reject(tx.error);
+      };
+    }),state.volume);
+  }
+  await page.addInitScript(install,state.layout);
+  async function report(start=0){
+    const panels=await page.evaluate(snapshot);
+    const stats=await page.evaluate(start=>{
+      const m=window.perfRun,f=m.frames.filter(t=>t>=start),gaps=f.slice(1).map((t,i)=>t-f[i]);
+      const tasks=m.tasks.filter(([t])=>t>=start).map(([,d])=>d);
+      const inputs=m.inputs.filter(([t])=>t>=start);
+      return {first:m.first,ms:Math.round(performance.now()-start),raf:f.length,gapMax:Math.round(Math.max(0,...gaps)),
+        taskCount:tasks.length,taskMs:tasks.reduce((a,b)=>a+b,0),maxTask:Math.max(0,...tasks),
+        inputs,heapMB:Math.round(performance.memory.usedJSHeapSize/1048576),hidden:m.hidden,focused:document.hasFocus()};
+    },start);
+    const counts={};
+    for (const path of traffic)counts[path]=(counts[path]??0)+1;
+    if(phase==='open'||phase==='reload')log({assets:await page.evaluate(()=>performance.getEntriesByType('resource')
+      .filter(e=>e.initiatorType==='script'||e.initiatorType==='link')
+      .map(e=>[new URL(e.name).pathname,Math.round(e.startTime),Math.round(e.duration),e.transferSize])
+      .sort((a,b)=>b[3]-a[3]).slice(0,8))});
+    log({phase,panels,stats,counts,errors,timedOut});
+    timedOut=false;
+    traffic=[];errors=[];
+    if(pi)await verifyPiForeground(true,target);
+  }
+  async function ready(){
+    try {
+      await page.waitForFunction(n=>{
+        const panels=[...(window.__terminal?.panels.values()??[])];
+        return panels.length===n&&panels.every(p=>p.visible&&(p.selection.type==='footprint'?
+          p.footprintHasInitialView&&p.footprintBars.length&&p.liquidationMapView?.tileView?.complete&&
+          p.liquidationMapView.primitive.tileDiagnostics().cells :
+          p.nativeCandleDataEpoch===p.selectionEpoch&&p.engine?.barCount>50&&p.status.nativeHistory?.viewport?.state==='ready'));
+      },groups.length,{timeout:12000});
+    } catch(e){if(e.name!=='TimeoutError')throw e;timedOut=true}
+  }
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await ready();
+  await report();
+  phase='settle';
+  await page.waitForTimeout(7000);
+  await report();
+  log({detail:await page.evaluate(()=>[...window.__terminal.panels.values()].map(p=>{
+    const d=p.diagnostics();
+    return {oi:d.openInterest?.segments,cvd:d.cvd?.segments,net:d.netPositioning?.panes.map(x=>x.candleCount),
+      liq:d.liquidations?.bars,volume:d.studies?.attached,intervals:[...p.interval.options].map(x=>x.value),
+      instruments:[...p.instrument.options].slice(0,3).map(x=>x.value)};
+  }))});
+
+  async function step(label,fn,delay=0){
+    phase=label;
+    const start=await page.evaluate(()=>performance.now());
+    await fn();
+    if(delay)await page.waitForTimeout(delay);
+    await report(start);
+  }
+  const point=await page.evaluate(()=>{
+    const p=window.__terminal.panels.get('chart-perf-0'),c=p.engine.chart;
+    const r=p.element.querySelector('.chart-stage').getBoundingClientRect(),plot=c.plotRect(c.primaryPaneIndex());
+    return {x:r.left+plot.left+plot.width*.55,y:r.top+plot.top+plot.height*.7,w:plot.width};
+  });
+  const {x,y,w}=point;
+  if(name==='heavy')await step('profile',async()=>{
+    await page.locator('.drawing-sidebar-menu-toggle[data-drawing-group="positions"]').click();
+    await page.locator('.drawing-sidebar-flyout-tool[data-drawing-tool="fixed-range-volume-profile"]').click();
+    await page.mouse.click(x-w*.16,y);
+    await page.mouse.move(x+w*.16,y);
+    await page.mouse.click(x+w*.16,y);
+    await page.waitForFunction(()=>window.__terminal.panels.get('chart-perf-0').engine.drawings.drawings()
+      .some(d=>d.tool==='fixed-range-volume-profile'));
+  },800);
+  await step('resident',async()=>{
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x+w*.22,y,{steps:20});
+    await page.mouse.move(x,y,{steps:20});
+    await page.mouse.up();
+    for(const delta of [-100,-100,100,100])await page.mouse.wheel(0,delta);
+  },350);
+  if(mode==='full'){
+    await step('backfill',async()=>{
+      await page.evaluate(()=>{
+        const p=window.__terminal.panels.get('chart-perf-0'),range=p.engine.visibleRange();
+        if(p.selection.type==='footprint') {
+          p.engine.chart.setVisibleLogicalRange({from:range.from-24,to:range.to-24});
+          return;
+        }
+        p.engine.chart.setVisibleLogicalRange({from:-80,to:Math.max(30,range.to-range.from-80)});
+      });
+      await page.waitForTimeout(350);
+      await ready();
+    },400);
+    await step('return',async()=>{
+      await page.evaluate(()=>{const p=window.__terminal.panels.get('chart-perf-0');
+        if(p.selection.type==='footprint'){
+          const r=p.engine.visibleRange();
+          p.engine.chart.setVisibleLogicalRange({from:r.from+24,to:r.to+24});
+        }else p.engine.chart.setVisibleLogicalRange({from:p.engine.barCount-140,to:p.engine.barCount+5})});
+    },400);
+    for(const interval of ['1h','5m'])await step('switch-'+interval,async()=>{
+      await page.evaluate(interval=>{
+        const p=window.__terminal.panels.get('chart-perf-0');
+        p.interval.value=interval;
+        p.interval.dispatchEvent(new Event('change'));
+      },interval);
+      await ready();
+    });
+    if(name==='light'){
+      for(const market of ['spot','perpetual'])await step('market-'+market,async()=>{
+        await page.evaluate(market=>{
+          const p=window.__terminal.panels.get('chart-perf-0');
+          p.instrument.value='binance:'+market;
+          p.select();
+        },market);
+        await ready();
+      });
+      for(const add of [true,false,true,false])await step(add?'add':'remove',()=>page.evaluate(add=>{
+        const p=window.__terminal.panels.get('chart-perf-0');
+        if(add)p.addNativeIndicator('native.liquidations');
+        else p.removeIndicatorInstance('native.liquidations');
+      },add),600);
+    }
+    phase='reload';
+    await page.reload({waitUntil:'domcontentloaded'});
+    await ready();
+    await report();
+    phase='live';
+    await page.waitForTimeout(10000);
+    await report();
+  }
+  await Promise.all(failures);
+  const end=(await (await ctx.request.get(url+'/__staging/release.json')).json()).release.releaseId;
+  if(end!==release)throw Error('Release changed during benchmark');
+} finally {
+  if(ctx)await ctx.close();
+  if(switched&&workspaces().find(w=>w.focused)?.num===9)execFileSync('i3-msg',['workspace number '+previous]);
+}

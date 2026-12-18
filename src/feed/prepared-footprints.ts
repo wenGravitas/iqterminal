@@ -27,6 +27,22 @@ type PreparedTile = { from: number; revision: number; bar?: FootprintBar | null;
 const MAX_SUMMARY_SOURCES = 8;
 class PreparedCoverageUnavailable extends Error {}
 
+// One clock per succession of viewport replacements. Cached rows publish
+// immediately. Rapid moves share a deadline so continuous dragging still
+// makes progress and only the latest surviving view starts validation.
+export interface FootprintValidationClock { next?: number }
+const VIEWPORT_VALIDATION_MS = 125;
+
+function waitForFootprint(signal: AbortSignal, ms: number) {
+  return new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted();
+    const timer = setTimeout(done, ms);
+    function done() { signal.removeEventListener('abort', cancel); resolve(); }
+    function cancel() { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')); }
+    signal.addEventListener('abort', cancel, { once: true });
+  });
+}
+
 /** Loads full cells only for the visible range; older warmup is projected per 4h chunk. */
 export class PreparedFootprints {
   private summaries = new Map<string, Map<number, FootprintAnalysisSummary>>();
@@ -43,6 +59,7 @@ export class PreparedFootprints {
     market: Market = 'perpetual',
     analysisFrom = from,
     retry = false,
+    validation?: FootprintValidationClock,
   ) {
     const viewId = historyViewId(), startedAt = performance.now();
     let firstUsefulMs:number|undefined;
@@ -93,6 +110,14 @@ export class PreparedFootprints {
     this.trimSummaries(summaryKey, summaryFrom, visibleTo);
     if (!signal.aborted && (visibleTiles.size || cacheSummaries.size)) {
       publish(this.visibleBars(visibleTiles), false, false, this.analysisBatch(summaryKey, summaryFrom, visibleTo, validatedTimes, removedTimes, revisionStates), progress());
+    }
+
+    if (validation && !retry) {
+      signal.throwIfAborted();
+      const remaining = (validation.next ?? 0) - performance.now();
+      if (remaining > 0) await waitForFootprint(signal, remaining);
+      signal.throwIfAborted();
+      validation.next = performance.now() + VIEWPORT_VALIDATION_MS;
     }
 
     for (;;) {
@@ -260,12 +285,7 @@ export class PreparedFootprints {
       // become ready. Poll only its lower-priority chunks until it completes;
       // failures leave the visible result ready and strength unavailable.
       if (!visiblePending && (!analysisPending || analysisFailed)) return;
-      await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(done, 1000);
-        function done() { signal.removeEventListener('abort', cancel); resolve(); }
-        function cancel() { clearTimeout(timer); signal.removeEventListener('abort', cancel); reject(new DOMException('Aborted', 'AbortError')); }
-        signal.addEventListener('abort', cancel, { once: true });
-      });
+      await waitForFootprint(signal, 1000);
     }
   }
 

@@ -1,0 +1,23 @@
+# G08 workspace diagnostics
+
+These scripts open the private live staging application. They create temporary profiles, run one case per process and print JSON lines. No fixture fallback. Reserve operational profiling time before use. Run from the IQTerminal frontend root with installed Playwright and /usr/bin/chromium.
+
+```bash
+node --test scripts/g08/workspace.test.mjs
+node scripts/g08/run.mjs light full
+node scripts/g08/run.mjs heavy quick
+```
+
+Select light, typical, heavy, four or eight. Quick stops after pan and zoom. Full adds earlier history, return, 1h and 5m switches, reload and ten seconds of observation. Light also switches Binance perpetual to spot and back and toggles the reported liquidation study twice. Heavy draws a fixed range volume profile after initial map load. The profile drawing is excluded from opening time. Multiple panels share a feed worker. The four- and eight-panel runs manipulate the first panel only.
+
+Default runs are headless. G08_LOCAL=1 uses a separately prepared local staging build on loopback port 15883. Verify checkout, flags, release metadata and upstream routes first. For an explicitly authorized Pi foreground session only, run with DISPLAY=:0 and IQ_G02_PI_LOCAL=1 on the Pi. This requires an unused i3 workspace 9, takes focus and restores the original workspace on normal exit if still focused. The G02 window check requires the single owned window. No existing browser profile or debugging port is used.
+
+A separate headless browser builds the study selections first. This can warm server caches. A new measured browser receives the layout and, where needed, the built-in volume revision. Reload reuses that browser and restores the seeded layout. No cache purge or fixed venue snapshot occurs.
+
+## Interpreting output
+
+- Open and reload use document-relative time. Other actions start before dispatch. Ready requires current-epoch native viewport readiness across visible panels, or initial footprint view and complete map tiles with cells. This checks data and chart state. It cannot certify presentation, history completeness or full indicator readiness. Treat timeout or missing indicators as unresolved.
+- The first field samples the first panel at 100 ms intervals for up to 16 seconds. Segments, painted bars and study attachment are different signals. Detail samples every panel after settling.
+- Settle and live durations and long tasks are cumulative from navigation. Backfill, return, resident and add/remove durations include deliberate waits. Use them for request counts and stalls only. Resident names the gesture and can encounter unloaded footprint cells. Request counts include concurrent background work. HTTP errors are attributed at response time.
+- RAF gaps measure animation callbacks. Event Timing entries have a 16 ms reporting floor and do not cover every gesture. Heap is Chromium's approximate JS estimate. None of these are presented-frame percentiles or total resident memory.
+- Keep raw logs private. Compare matching releases, browser versions, device, timing mode and market window. Use at least 100 independent observations before a p95 qualification claim.

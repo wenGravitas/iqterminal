@@ -4,7 +4,7 @@ import {pastCandleViewport,snapCandleViewportBoundary} from './candle-viewport';
 import {NativeCandlePresentationCache} from './native-candle-presentation-cache';
 import {NativeCandleHistory,type NativeCandleVersion} from './native-candle-history';
 import {historyRequestTraces} from './history-trace';
-import {PreparedFootprints, type PreparedFootprintProgress} from './prepared-footprints';
+import {PreparedFootprints, type PreparedFootprintProgress, type FootprintValidationClock} from './prepared-footprints';
 import {historyScheduler} from './history-scheduler';
 import { FOOTPRINT_MAX_BARS, FOOTPRINT_MAX_CELLS, FootprintAccumulator } from './footprint';
 import { footprintTicksForPrice } from './protocol';
@@ -17,7 +17,7 @@ interface ExecutionProof {
  acksSent:number;confirmedAckBatches:number;sourceCursorJumps:number;maxApplyMs:number;maxReceiptGapMs:number;
  lastAfter?:number;lastAppliedCursor?:number;lastConfirmedAckCursor?:number;lastReceiptMonoMs?:number;
 }
-interface View {consumers:Set<string>;retryRequested?:boolean;progress?:PreparedFootprintProgress;error?:string;retryAt?:number;from:number;to:number;candidateFrom:number;key:string;analysisEnabled:boolean;analysisLookback:number;abort?:AbortController;busy?:boolean;loaded?:boolean;validatedAt?:number;}
+interface View {validation:FootprintValidationClock;consumers:Set<string>;retryRequested?:boolean;progress?:PreparedFootprintProgress;error?:string;retryAt?:number;from:number;to:number;candidateFrom:number;key:string;analysisEnabled:boolean;analysisLookback:number;abort?:AbortController;busy?:boolean;loaded?:boolean;validatedAt?:number;}
 async function readStagingJson(response:Response,label:string){
   const text=await response.text();let data:any;
   try{data=JSON.parse(text);}catch(error){
@@ -118,7 +118,13 @@ export class StagingFeedService {
       // demand, including validation/progress, rather than rereading ready chunks.
       const shared=[...g.views.values()].find(view=>view.key===viewKey);
       if(shared){shared.consumers.add(c.id);g.views.set(c.id,shared);this.status(g,g.lastStatus?.state??'loading',g.lastStatus?.message??'Staging · loading visible footprints');return;}
-      g.views.set(c.id, {consumers:new Set([c.id]), from, to, candidateFrom, key: viewKey, analysisEnabled, analysisLookback });
+      // Only inherit the deadline of a superseded view. A peer still using
+      // its original range keeps an independent validation schedule.
+      const moving = old && !old.consumers.size && old.from < to && from < old.to
+        && (old.from !== from || old.to !== to) && old.analysisEnabled === analysisEnabled
+        && (!analysisEnabled || old.analysisLookback === analysisLookback);
+      const validation = moving ? old.validation : {};
+      g.views.set(c.id, {validation, consumers:new Set([c.id]), from, to, candidateFrom, key: viewKey, analysisEnabled, analysisLookback });
       this.status(g, g.lastStatus?.state ?? 'loading', 'Staging · loading visible footprints');
       void this.loadViewport(g, c.id,'viewport');
     } else if (c.type === 'unsubscribe' || c.type === 'footprint-unsubscribe') this.unsubscribe(c.id);
@@ -505,7 +511,7 @@ export class StagingFeedService {
             bars: g.bars, analysisSummaries: [...g.analysisSummaries.values()], retentionStart: g.bars[0]?.time ?? null, status });
           else if (summariesChanged || wasLoaded !== complete || wasValidated !== (complete && validated)) this.publish(g, { type: 'footprint-status', key: g.key, ids: [...g.ids], generation: g.generation, batchId: 0,
             status, analysisSummaries: [...g.analysisSummaries.values()] });
-        }, marketOf(g.series), analysisFrom, retry);
+        }, marketOf(g.series), analysisFrom, retry, cause === 'viewport' ? view.validation : undefined);
     } catch (error) {
       if (!abort.signal.aborted) {
         view.error = error instanceof Error ? error.message : String(error); view.retryAt = this.now() + 5000;

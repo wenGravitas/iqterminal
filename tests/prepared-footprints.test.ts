@@ -200,3 +200,38 @@ test('evicted visible cells are fetched again even when their validated analysis
  await client.load(900000,1200000,'5m',25,signal,()=>{});cache.values.clear();let result:any[]=[];
  await client.load(900000,1200000,'5m',25,signal,bars=>result=bars);expect(calls.at(-1)!.searchParams.get('known')).toBe('');expect(result).toHaveLength(1);
 });
+
+test('rapid replacements preview cached rows immediately and validate only the surviving viewport at the original deadline', async () => {
+  vi.useFakeTimers();
+  const clock = {};
+  let reads = 0;
+  const client = new PreparedFootprints(async () => Response.json({
+    version: 1, feed, state: 'ready',
+    tiles: [{from: 900000, revision: ++reads, bar: reads === 1 ? {time: 900} : null}],
+  }), new Cache());
+  const events: unknown[] = [];
+  const load = (abort: AbortController, retry = false) => client.load(
+    900000, 1200000, '5m', 10, abort.signal,
+    (bars, complete, validated) => events.push({bars, complete, validated}),
+    'perpetual', 900000, retry, clock,
+  );
+  try {
+    await load(new AbortController());
+    expect(reads).toBe(1);
+    const stale = new AbortController();
+    const cancelled = expect(load(stale)).rejects.toMatchObject({name:'AbortError'});
+    await vi.advanceTimersByTimeAsync(60);
+    expect(events.at(-1)).toEqual({bars:[{time:900,revision:1}],complete:false,validated:false});
+    stale.abort();
+    await cancelled;
+    const final = load(new AbortController());
+    await vi.advanceTimersByTimeAsync(64);
+    expect(reads).toBe(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await final;
+    expect(reads).toBe(2);
+    expect(events.at(-1)).toEqual({bars:[],complete:true,validated:true});
+    await load(new AbortController(), true);
+    expect(reads).toBe(3);
+  } finally { vi.useRealTimers(); }
+});

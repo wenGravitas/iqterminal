@@ -662,3 +662,57 @@ test('recovered current data retains a visible unresolved correction warning acr
  const {service,events,sockets,ack}=await setup(bootstrap);
  try{const first:any=events.find(e=>e.type==='footprint-snapshot');expect(first.status.message).toContain('earlier correction coverage unresolved');const live=packet(10,[11]);live.executions[0]!.timeMs=900001;live.coverage=bootstrap.coverage;sockets[0]!.receive(live);ack();expect((events.at(-1) as any).status.message).toContain('earlier correction coverage unresolved');expect((events.at(-1) as any).status.state).toBe('live');}finally{service.dispose();}
 });
+
+test('only consecutive overlapping footprint moves inherit validation timing', async () => {
+  vi.stubEnv('VITE_HISTORY_TILES','1');
+  const {service}=await setup();
+  const clocks: unknown[]=[];
+  (service as any).prepared={dispose() {},load:async (...args:unknown[])=>{clocks.push(args[9]);}};
+  const move=(id:string,from:number)=>service.command({type:'footprint-viewport',id,from,to:from+180000});
+  try {
+    move('a',60000);
+    move('a',120000);
+    expect(clocks[0]).toBeDefined();
+    expect(clocks[1]).toBe(clocks[0]);
+    service.command({type:'footprint-subscribe',id:'peer',series,rowPrice:25});
+    move('peer',120000);
+    expect(clocks).toHaveLength(2);
+    move('peer',180000);
+    expect(clocks).toHaveLength(3);
+    expect(clocks[2]).not.toBe(clocks[1]);
+    move('a',480000);
+    expect(clocks).toHaveLength(4);
+    expect(clocks[3]).not.toBe(clocks[1]);
+  } finally { service.dispose(); }
+});
+
+test('a burst of overlapping moves validates the first and final footprint windows', async () => {
+  vi.useFakeTimers();
+  vi.stubEnv('VITE_HISTORY_TILES','1');
+  const reads:number[]=[];
+  const request:typeof fetch=async input=>{
+    const url=new URL(String(input),'http://localhost');
+    if (!url.pathname.endsWith('/footprints')) return Response.json(response());
+    const from=Number(url.searchParams.get('from'));
+    reads.push(from);
+    const tiles=[from,from+60000].map(at=>({
+      from:at,revision:1,bar:null,coverage:{from:at,to:at+60000,complete:true},
+    }));
+    return Response.json({version:1,feed:'binance:perpetual:BTCUSDT:aggregate-trade',state:'ready',tiles});
+  };
+  const service=new StagingFeedService(()=>{},request,()=>900000,()=>new Socket() as unknown as WebSocket);
+  try {
+    service.command({type:'footprint-subscribe',id:'a',series,rowPrice:25});
+    await vi.advanceTimersByTimeAsync(0);
+    for(const from of [60000,120000,180000,240000]){
+      service.command({type:'footprint-viewport',id:'a',from,to:from+120000});
+      await vi.advanceTimersByTimeAsync(25);
+    }
+    expect(reads).toEqual([60000]);
+    await vi.advanceTimersByTimeAsync(25);
+    expect(reads).toEqual([60000,240000]);
+    const view=[...(service as any).groups.values()][0].views.get('a');
+    expect(view).toMatchObject({loaded:true,busy:false,from:240000,to:360000});
+    expect(view.error).toBeUndefined();
+  } finally { service.dispose(); }
+});
