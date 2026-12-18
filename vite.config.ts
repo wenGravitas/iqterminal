@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => {
     liquidationHeatmap:heatmapTarget??'http://127.0.0.1:18895',
     current:currentTarget,
     history:historyTarget??'http://127.0.0.1:18780',
+    footprintHistory:historyTarget??'http://127.0.0.1:18780',
     candleAggregation:historyTarget??'http://127.0.0.1:18780',
     wallHistory:wallHistoryTarget??'http://127.0.0.1:18882',
     wallControl:wallControlTarget??currentTarget,

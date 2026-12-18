@@ -199,6 +199,20 @@ test('server and Pi route presets stay loopback-only and retain separate live/hi
   assert.throws(() => stagingUpstreams('server', { IQ_UPSTREAM_CURRENT: 'http://example.com' }), /loopback/);
 });
 
+test('single and batched prepared footprints use the v3 checkpoint reader without moving current or legacy reads',()=>{
+  for(const preset of ['server','pi']){
+    const upstreams=stagingUpstreams(preset,{});
+    assert.equal(new URL(upstreams.footprintHistory).port,'18780');
+  }
+  for(const suffix of ['footprints','footprints-batch']){
+    const route=matchStagingRoute('/market-data/v2/history/'+suffix,stagingProxyRoutes);
+    assert.equal(route.upstream,'footprintHistory');
+    assert.equal(route.pool,'history');
+  }
+  assert.equal(matchStagingRoute('/market-data/v2/history/footprint-current',stagingProxyRoutes).upstream,'current');
+  assert.equal(matchStagingRoute('/market-data/v1/footprints',stagingProxyRoutes).upstream,'history');
+});
+
 test('production manifest routes current, wall, history, liquidations, and watch requests to their intended lanes', () => {
   const route = path => matchStagingRoute(path, stagingProxyRoutes);
   assert.equal(route('/market-data/v2/liquidation-map/manifest').pool,'heatmap');

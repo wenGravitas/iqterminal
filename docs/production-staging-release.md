@@ -28,6 +28,11 @@ collector-free gateway. The corrected x64 Docker image builds every normal
 bundle and resolves production `ws` **8.21.3**. No emulator enters production.
 The final route preset uses the reviewed history gateway on **18911**, public
 markets on **18910**, and the existing prepared walls service on **18892**.
+G08b routes only v2 prepared footprint history (single and batch) to the
+v3-compatible checkpoint reader on **18780** using the history pool. Current
+footprint and legacy v1 requests retain their original routes. Verify both
+checkpoint compatibility and unresolved correction evidence before changing
+this upstream (`IQ_FOOTPRINT_HISTORY_PORT`).
 The Pi development preset is unchanged. New gateways are loopback-only,
 read-only containers with no added collectors: public markets has 192 MiB /
 0.5 CPU and no state mount; history has 512 MiB / 1 CPU and the incumbent
