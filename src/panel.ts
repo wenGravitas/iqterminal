@@ -5615,7 +5615,8 @@ export class CandlePanel implements IContentRenderer {
     const key=`${start}:${end}:${this.nativeCandleDataEpoch}:${this.candles.length}:${this.candles[0]?.t}:${this.candles.at(-1)?.t}`;
     if(key===this.nativeCandleViewKey)return;this.nativeCandleViewKey=key;
     const known=import.meta.env.VITE_DATA_MODE==='staging'&&supportsDepth(this.selection)&&this.nativeCandleDataEpoch===this.selectionEpoch?this.candles.filter(c=>c.closed).map(c=>c.t):[];
-    this.feed.requestCandleViewport(this.params.api.id,rawFrom,rawTo,known);
+    const edgePan=known.length>0&&start<known[0]&&this.status.nativeHistory?.state==='ready'&&!!this.reloadSeries();
+    this.feed.requestCandleViewport(this.params.api.id,rawFrom,rawTo,known,undefined,undefined,edgePan);
   }
 
   private presentCandleSnapshot() {

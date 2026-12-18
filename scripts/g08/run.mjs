@@ -130,12 +130,20 @@ try {
     ctx.on('request',r=>{
       const path=new URL(r.url()).pathname;
       if(/^\/market-data\/v1\/(native-candles|raw-open-interest|net-positioning|cvd|liquidations)$/.test(path))
-        reads.set(r,{path,phase,start:ms(),...(path.endsWith('/native-candles')?{page:new URL(r.url()).searchParams.has('from')}:{} )});
+        reads.set(r,{path,phase,start:ms(),...(path.endsWith('/native-candles')?{page:new URL(r.url()).searchParams.has('from'),interval:new URL(r.url()).searchParams.get('interval')}:{} )});
     });
-    ctx.on('response',r=>{const read=reads.get(r.request());if(read)Object.assign(read,{headers:ms(),status:r.status()});});
+    ctx.on('response',r=>{
+      const read=reads.get(r.request());
+      if(!read)return;
+      Object.assign(read,{headers:ms(),status:r.status()});
+      if(read.interval){
+        const timing=r.headers()['server-timing']??'';
+        for(const [,key,value] of timing.matchAll(/(?:^|,\s*)(total|upstream|serialize);dur=([\d.]+)/g))read[key+'Ms']=Number(value);
+      }
+    });
     for(const event of ['requestfailed','requestfinished'])ctx.on(event,r=>{
       const read=reads.get(r);
-      if(read)log({read:{...read,end:ms(),failed:event==='requestfailed'}});
+      if(read)log({read:{...read,end:ms(),failed:event==='requestfailed',failure:r.failure()?.errorText?.match(/^net::ERR_[A-Z_]+$/)?.[0]}});
     });
   }
   const failures=[];
@@ -187,6 +195,19 @@ try {
       .filter(e=>e.initiatorType==='script'||e.initiatorType==='link')
       .map(e=>[new URL(e.name).pathname,Math.round(e.startTime),Math.round(e.duration),e.transferSize])
       .sort((a,b)=>b[3]-a[3]).slice(0,8))});
+    if(process.env.G08_TRACE==='1'){
+      if(['backfill','return','live'].includes(phase)){
+        await page.evaluate(()=>{const f=window.__terminal.feed;window.previousFeedDiagnostics=f.diagnostics;f.send({type:'diagnostics'});});
+        await page.waitForFunction(()=>window.__terminal.feed.diagnostics!==window.previousFeedDiagnostics,undefined,{timeout:3000});
+      }
+      const native=await page.evaluate(()=>{
+        const t=window.__terminal,p=t.panels.get('chart-perf-0'),v=p.status.nativeHistory?.viewport;
+        const pages=(t.feed.diagnostics?.staging?.requests??[]).filter(r=>r.url?.includes('/native-candles?')).slice(-4);
+        return {first:p.candles[0]?.t,rows:p.candles.length,loaded:v?.loadedSlots,requested:v?.requestedSlots,
+          pages:pages.map(r=>({received:r.receivedBars,bytes:r.decodedBytes,failed:!!r.error,queueMs:r.queueMs}))};
+      });
+      log({native,at:phase});
+    }
     log({phase,panels,stats,counts,errors,timedOut});
     timedOut=false;
     traffic=[];errors=[];
@@ -242,7 +263,28 @@ try {
   },350);
   if(mode==='full'){
     await step('backfill',async()=>{
-      await page.evaluate(()=>{
+      if(process.env.G08_PAN==='1'&&name!=='heavy'){
+        const pan=await page.evaluate(async()=>{
+          const began=performance.now();
+          const p=window.__terminal.panels.get('chart-perf-0'),engine=p.engine;
+          const start=p.candles[0].t,step=300000;
+          for(let offset=10;offset<=80;offset+=10){
+            const index=(start-p.candles[0].t)/step;
+            engine.chart.setVisibleLogicalRange({from:index-offset,to:index-offset+110});
+            await new Promise(resolve=>setTimeout(resolve,35));
+          }
+          return {began,expected:start-80*step};
+        });
+        try{
+          const measured=await page.waitForFunction(({began,expected})=>{
+            const p=window.__terminal.panels.get('chart-perf-0'),v=p.status.nativeHistory?.viewport;
+            return p.candles[0]?.t===expected&&v?.from===expected&&v.state==='ready'&&
+              v.loadedSlots===110&&v.requestedSlots===110&&{panReadyMs:Math.round(performance.now()-began)};
+          },pan,{timeout:12000});
+          log(await measured.jsonValue());
+          await measured.dispose();
+        }catch(e){if(e.name!=='TimeoutError')throw e;timedOut=true;return;}
+      }else await page.evaluate(()=>{
         const p=window.__terminal.panels.get('chart-perf-0'),range=p.engine.visibleRange();
         if(p.selection.type==='footprint') {
           p.engine.chart.setVisibleLogicalRange({from:range.from-24,to:range.to-24});

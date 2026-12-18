@@ -14,7 +14,7 @@ export interface NativeCandleViewProgress {
  archive?:{state:'observed'|'unavailable';loadedSlots:number};
  unloaded:Array<{from:number;to:number;reason:'not-returned'|'capacity'}>;unloadedTruncated:boolean;
 }
-interface View {archiveWork?:Promise<void>;archive?:{state:'observed'|'unavailable';loadedSlots:number};leases:Array<()=>void>;trace:string;cached?:NativeCandleViewProgress;from:number;to:number;loadFrom:number;key:string;known:Set<number>;received:Set<number>;presented:Set<number>;abort:AbortController;busy:boolean;error?:string;attempted:boolean}
+interface View {pageStart?:number;archiveWork?:Promise<void>;archive?:{state:'observed'|'unavailable';loadedSlots:number};leases:Array<()=>void>;trace:string;cached?:NativeCandleViewProgress;from:number;to:number;loadFrom:number;key:string;known:Set<number>;received:Set<number>;presented:Set<number>;abort:AbortController;busy:boolean;error?:string;attempted:boolean}
 interface Page {candles:Candle[];version:NativeCandleVersion;at:number}
 /** Exact native OHLC only, via the existing collector API. An optional bounded
  * presentation cache is independently revalidated; chart retention stays5000.
@@ -24,7 +24,7 @@ export class NativeCandleHistory {
  readonly metrics={requests:0,receivedBars:0,presentedBars:0,applyMs:0};
  constructor(private series:Series,private options:{request:typeof fetch;version:()=>NativeCandleVersion;now:()=>number;
   apply:(id:string,bars:Candle[],version:NativeCandleVersion,at:number)=>number[];changed:()=>void;scheduler?:HistoryScheduler;presentation?:NativeCandlePresentationCache;nativeBars?:()=>readonly Candle[];archiveEnabled?:boolean;archiveRead?:typeof readNativeArchive}){}
- viewport(id:string,rawFrom:number,rawTo:number,knownTimes:number[]){
+ viewport(id:string,rawFrom:number,rawTo:number,knownTimes:number[],edgePan=false){
   if(this.dead||!Number.isFinite(rawFrom)||!Number.isFinite(rawTo)||rawFrom<0||rawFrom>=rawTo||rawTo>8.64e15
    ||!Array.isArray(knownTimes)||knownTimes.length>NATIVE_CHART_BAR_BUDGET||!knownTimes.every(Number.isSafeInteger))return;
   const step=duration[this.series.interval],eligible=pastCandleViewport(rawFrom,rawTo,this.options.now(),step),to=eligible.to;
@@ -44,16 +44,31 @@ export class NativeCandleHistory {
    }
    return;
   }
-  old?.abort.abort();for(const release of old?.leases??[])release();
-  const view:View={leases:[],trace:historyViewId(),from,to,loadFrom,key,known,received:new Set(),presented:new Set(),abort:new AbortController(),busy:false,attempted:false};
+  // Binance returns up to 1,000 slots starting at the requested time. Leave
+  // room on the left for an ongoing drag, without changing the displayed
+  // window, the coverage calculation or the number of pages admitted.
+  const presented=new Set<number>();
+  // Echoed presentation rows still need native confirmation after a drag.
+  if(edgePan&&old)for(const t of old.presented)if(known.delete(t))presented.add(t);
+  let pageStart:number|undefined;
+  const handoff=edgePan&&!this.options.archiveEnabled&&old?.busy&&old.pageStart!==undefined&&
+   old.from<to&&old.to>from&&from>=old.pageStart&&to<=old.pageStart+1000*step;
+  if(handoff)pageStart=old.pageStart;
+  else if(edgePan&&!this.options.archiveEnabled&&known.size&&to-from<=744*step&&from>256*step)
+   pageStart=from-256*step;
+  if(!handoff)old?.abort.abort();
+  for(const release of old?.leases??[])release();
+  const view:View={pageStart,leases:[],trace:historyViewId(),from,to,loadFrom,key,known,received:new Set(),presented,abort:new AbortController(),busy:false,attempted:false};
   this.views.set(id,view);
   for(let end=to;end>loadFrom;){const start=Math.max(loadFrom,end-1000*step),release=this.options.presentation?.retain(this.presentationKey(start,end));if(release)view.leases.push(release);end=start;}
   const native=this.options.nativeBars?.()??[];
   if(this.online)for(let end=to;end>loadFrom;){const start=Math.max(loadFrom,end-1000*step),key=this.presentationKey(start,end),owned=native.filter(c=>c.closed===true&&c.t%step===0&&c.t>=start&&c.t<end);
-   for(const bar of owned)view.known.add(bar.t);this.options.presentation?.seed(key,owned);
+   for(const bar of owned){view.known.add(bar.t);presented.delete(bar.t);}this.options.presentation?.seed(key,owned);
    const rows=this.options.presentation?.read(key)?.filter(c=>!view.known.has(c.t));
    if(rows?.length){const covered=this.options.apply(id,rows,{stream:0,request:0},this.options.now());for(const time of covered)if(time>=start&&time<end)view.presented.add(time);this.metrics.presentedBars+=covered.length;}end=start;}
-  void this.load(id,view);
+  // Register the new scheduler consumer synchronously before releasing the
+  // old one. Only the current view may commit the shared result.
+  try{void this.load(id,view);}finally{if(handoff)old.abort.abort();}
  }
  private presentationKey(from:number,to:number){return JSON.stringify([instrumentKey(this.series),instrumentOf(this.series).native,this.series.interval,from,to]);}
  private missing(v:View){
@@ -83,7 +98,7 @@ export class NativeCandleHistory {
   }
   if(changed)this.options.changed();
  }
- retry(id:string){const v=this.views.get(id);if(!v||v.busy)return false;v.error=undefined;v.attempted=false;void this.load(id,v);return true;}
+ retry(id:string){const v=this.views.get(id);if(!v||v.busy)return false;v.error=undefined;v.attempted=false;v.pageStart=undefined;void this.load(id,v);return true;}
  /** Archive observations use request zero: they never acknowledge current slots.
   * The incumbent native read still revalidates them and wins any correction. */
  private async presentArchive(id:string,v:View,from:number,to:number){
@@ -117,7 +132,8 @@ export class NativeCandleHistory {
     let missing=false;for(let t=from;t<to;t+=step)if(!v.known.has(t)&&!v.received.has(t)){missing=true;break;}
     if(!missing){to=from;continue;}
     if(this.dead||this.views.get(id)!==v||v.abort.signal.aborted)return;
-    const params=new URLSearchParams({interval:this.series.interval,from:String(from)});
+    const pageStart=v.pageStart??from;
+    const params=new URLSearchParams({interval:this.series.interval,from:String(pageStart)});
     if(marketOf(this.series)==='spot')params.set('market','spot');
     const url='/market-data/v1/native-candles?'+params;
     const eligibleAt=performance.now();
@@ -125,7 +141,7 @@ export class NativeCandleHistory {
      const version=this.options.version(),at=this.options.now();this.metrics.requests++;
      const data=await tracedHistoryJson(this.options.request,url,AbortSignal.any([signal,AbortSignal.timeout(60000)]),v.trace,eligibleAt,{maxDecodedBytes:2*1024*1024});
      if(data.source!=='binance-native-kline'||data.instrument!==undefined&&data.instrument!==`${instrumentKey(this.series)}:${instrumentOf(this.series).native}`||data.market!==undefined&&data.market!==marketOf(this.series)||!Array.isArray(data.candles)||data.candles.length>1000||!data.candles.every(validCandle))throw Error('Invalid native candle history identity');
-     let prior=-1;for(const c of data.candles as Candle[]){if(c.t<from||c.t%step||c.t<=prior)throw Error('Invalid native candle history time ordering');prior=c.t;}
+     let prior=-1;for(const c of data.candles as Candle[]){if(c.t<pageStart||c.t%step||c.t<=prior)throw Error('Invalid native candle history time ordering');prior=c.t;}
      return {candles:data.candles,version,at} as Page;
     });
     // Native work owns scheduler admission first. One sequential archive lane

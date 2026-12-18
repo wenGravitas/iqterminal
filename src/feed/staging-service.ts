@@ -96,7 +96,7 @@ export class StagingFeedService {
       else if (!group.ws) void this.load(group);
     } else if(c.type==='candle-viewport'){
       const key=this.clients.get(c.id),g=key?this.groups.get(key):undefined;
-      if(g?.native&&this.usePrepared){g.native.history?.viewport(c.id,c.from,c.to,c.known);this.nativeStatus(g);}
+      if(g?.native&&this.usePrepared){g.native.history?.viewport(c.id,c.from,c.to,c.known,c.edgePan);this.nativeStatus(g);}
     } else if (c.type === 'footprint-viewport') {
       const key = this.clients.get(c.id), g = key ? this.groups.get(key) : undefined;
       if (!g || g.rowPrice === undefined || !this.usePrepared || !Number.isFinite(c.from) || !Number.isFinite(c.to) || c.from >= c.to) return;

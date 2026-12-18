@@ -9,9 +9,9 @@ const from=Date.UTC(2026,10,3,11),step=300000,series={venue:'binance',market:'sp
 const candle=(t:number):Candle&{quoteVolume:number}=>({t,o:80000,h:80010,l:79990,c:80001,v:2,quoteVolume:160002,revision:1,closed:true});
 const rows=(start:number,count:number,interval=step)=>Array.from({length:count},(_,i)=>candle(start+i*interval));
 const reply=(candles:Candle[],extra={})=>new Response(JSON.stringify({source:'binance-native-kline',market:'spot',instrument:'binance:spot:BTCUSDT',candles,...extra}));
-function harness(request?:typeof fetch,s:Series=series,now=from+40*86400000,presentation?:NativeCandlePresentationCache){
+function harness(request?:typeof fetch,s:Series=series,now=from+40*86400000,presentation?:NativeCandlePresentationCache,scheduler=new HistoryScheduler(2)){
  const applied:Array<{id:string;bars:Candle[];version:unknown}>=[],urls:string[]=[],states:any[]=[];let version=0;
- const history=new NativeCandleHistory(s,{now:()=>now,version:()=>({stream:0,request:++version}),scheduler:new HistoryScheduler(2),presentation,
+ const history=new NativeCandleHistory(s,{now:()=>now,version:()=>({stream:0,request:++version}),scheduler,presentation,
   request:(async(url,init)=>{urls.push(String(url));return request?request(url,init):reply(rows(Number(new URL(String(url),'http://test').searchParams.get('from')),1000));}) as typeof fetch,
   apply:(id,bars,v)=>{applied.push({id,bars,version:v});return bars.map(c=>c.t);},changed:()=>{states.push(history.progress('a'));}});
  return {history,urls,applied,states};
@@ -255,4 +255,77 @@ test('a native correction during a pending archive preserves sparse provisional 
  await vi.waitFor(()=>expect(history.progress('a')?.cachedSlots).toBe(1));expect(history.progress('a')).toMatchObject({state:'partial',loadedSlots:2,cachedSlots:1});
  expect(applied.filter(p=>p.version.request===0).flatMap(p=>p.bars.map(b=>b.t))).toEqual([from+2*step]);
  }finally{finish?.({bars:[]});history.dispose();}
+});
+
+const resident=rows(from,120).map(c=>c.t);
+test.each([false,true])('edge drag shares one page and only the final view applies closed rows (coordinated %s)',async coordinated=>{
+ let finish!:(r:Response)=>void,signal!:AbortSignal;
+ const h=harness(async(_,init)=>{signal=init!.signal!;return new Promise<Response>(resolve=>{finish=resolve;});},
+  series,undefined,undefined,new HistoryScheduler(2,undefined,coordinated));
+ try{
+  for(let offset=10;offset<=80;offset+=10){
+   h.history.viewport('a',from-offset*step,from+(110-offset)*step,resident,true);
+   if(offset===10)await vi.waitFor(()=>expect(h.urls).toHaveLength(1));
+  }
+  expect(signal.aborted).toBe(false);
+  expect(h.urls[0]).toContain('from='+(from-266*step));
+  finish(reply(rows(from-266*step,1000)));
+  await vi.waitFor(()=>expect(h.history.progress('a')).toMatchObject({state:'ready',loadedSlots:110,requestedSlots:110}));
+  expect(h.urls).toHaveLength(1);
+  expect(h.applied.map(a=>a.bars)).toEqual([rows(from-80*step,80)]);
+ }finally{h.history.dispose();}
+});
+test('leaving the page and releasing the panel each cancel the last consumer',async()=>{
+ const signals:AbortSignal[]=[];
+ const h=harness(async(_,init)=>new Promise<Response>((_,reject)=>{
+  const signal=init!.signal!;signals.push(signal);
+  signal.addEventListener('abort',()=>reject(signal.reason));
+ }));
+ try{
+  h.history.viewport('a',from-10*step,from+100*step,resident,true);
+  await vi.waitFor(()=>expect(signals).toHaveLength(1));
+  h.history.viewport('a',from-20*step,from+90*step,resident,true);
+  h.history.viewport('a',from-500*step,from-390*step,resident,true);
+  await vi.waitFor(()=>expect(signals).toHaveLength(2));
+  expect(signals[0].aborted).toBe(true);
+  expect(h.urls[1]).toContain('from='+(from-500*step));
+  h.history.release('a');
+  expect(signals[1].aborted).toBe(true);
+  expect(h.applied).toEqual([]);
+ }finally{h.history.dispose();}
+});
+test('short edge response stays partial and retries at exact visible start',async()=>{
+ let attempt=0;
+ const start=from-10*step,h=harness(async()=>reply(++attempt===1?rows(start+step,9):rows(start,110)));
+ try{
+  h.history.viewport('a',start,from+100*step,resident,true);
+  await vi.waitFor(()=>expect(h.history.progress('a')).toMatchObject({state:'partial',loadedSlots:109}));
+  expect(h.history.retry('a')).toBe(true);
+  await vi.waitFor(()=>expect(h.history.progress('a')?.state).toBe('ready'));
+  expect(h.urls[1]).toContain('from='+start);
+  expect(h.applied[1].bars).toEqual(rows(start,1));
+ }finally{h.history.dispose();}
+});
+test.each([[110,false],[745,true]] as const)('unchanged exact page for width %i and opt-in %s',async(width,enabled)=>{
+ const start=from-10*step,h=harness();
+ try{
+  h.history.viewport('a',start,start+width*step,resident,enabled);
+  await vi.waitFor(()=>expect(h.history.progress('a')?.state).toBe('ready'));
+  expect(h.urls[0]).toContain('from='+start);
+ }finally{h.history.dispose();}
+});
+test('a shifted viewport must revalidate echoed presentation rows',async()=>{
+ const cache=new NativeCandlePresentationCache();
+ const seed=harness(undefined,series,undefined,cache);
+ try{
+  seed.history.viewport('a',from,from+10*step,[]);
+  await vi.waitFor(()=>expect(seed.history.progress('a')?.state).toBe('ready'));
+ }finally{seed.history.dispose();}
+ const h=harness(async()=>reply([candle(from-step)]),series,undefined,cache);
+ try{
+  h.history.viewport('a',from,from+10*step,[]);
+  expect(h.history.progress('a')?.cachedSlots).toBe(10);
+  h.history.viewport('a',from-step,from+9*step,resident,true);
+  await vi.waitFor(()=>expect(h.history.progress('a')).toMatchObject({state:'partial',loadedSlots:1,cachedSlots:9}));
+ }finally{h.history.dispose();}
 });
