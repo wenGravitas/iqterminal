@@ -572,3 +572,25 @@ Frontend `src/liquidation-map/view.ts` queues the first prepared request on the 
 All 125 baseline/candidate raster pairs matched by content hash and SHA-256 of offscreen RGBA bytes, as did 125 cold/warm candidate pairs. Each arm rendered 134,430 cells and preserved the December 16 gap. Per-view projection count dropped from 30 to 25. Cold traffic remained 15 batches and 82,977,112 canonical tile bytes in the client metric. This figure excludes compression and is not wire volume. Reopens made no tile downloads. These are small headless samples, not foreground frame-rate acceptance.
 
 **HTTPS acceptance sample.** Deployed frontend port 4181 and read-only `iq-g07-load-api`. Three monthly hourly first displays measured 1,128, 1,124 and 1,642 ms, with 193, 202 and 194 ms on immediate reopen. In the slowest trial the first manifest arrived 738 ms after activation. Generation refresh and delivery variability remain worth profiling. A monthly 15m view at 1920 × 800 measured 1,110/283 ms. The earliest week at 5m measured 701/229 ms. All completed without page errors. Each cold and warm pair had identical raster hashes and no warm tile downloads. The private HTTPS head advanced to generation 977 / 64,886. The previous frontend and stopped `iq-g07-month-api` remain available for rollback against the same live derived store. G07 stays open for existing reliability, coverage and chart-family gates.
+
+### 2026-12-18 · G07 Estimated OI map startup on private staging
+
+Frontend `b06a0336` (served `be262a20`) → `ae0a4702f62f62275a23e0fc69227cea5d6ff7aa`. Server `354a8153` → `9ce0094d19cde4e99f3440c5dff847439b308131`. Both repositories fast-forwarded and pushed to dev and main. [Paired browser measurements, pixel hashes, live samples, release ID and health](../../../artifacts/liquidation-heatmap-r2/g07-map-startup.json).
+
+The frontend sweeps validated chronological starts by price, compacts survivors in insertion order and retains the compensated sum at each half-open boundary. Packed batches reuse the original columns after reconstructing the canonical bytes, verifying SHA-256 and validating runs. Persistent storage still uses canonical bytes. The private read-only API uses `LIQUIDATION_OI_WARM=1` to check the OI manifest at startup and once a second. Requests still check the publication stamp. A request during refresh can still wait. The final timer joins an outstanding read to avoid a backlog. The paired browser trial preceded that timer guard. No collection, production, storage format, retention, model or gap policy changed.
+
+Five alternating pairs in fresh headless Chromium contexts, Binance BTCUSDT perpetual, 1h, 1360 × 800, November 17 to December 17 UTC. Times include indicator activation through first complete display. The follower advanced between samples. Each pair matched on all 24 tile rasters, cell count (133,064 or 133,078), canonical bytes and the recorded December 16 gap. All 120 candidate cold/reopen rasters also matched. The 15 batches still represent about 80.2 MB canonical per cold load. Wire volume was not reduced by this change.
+
+| Median | Previous | Candidate |
+| --- | ---: | ---: |
+| First display | 1,110 ms | 914 ms |
+| Acquisition | 421 ms | 356 ms |
+| Decode | 64 ms | 28 ms |
+| Reopen without tile downloads | 197 ms | 185 ms |
+| Two-frame pan step | 33.4 ms | 33.2 ms |
+
+Candidate first displays took 902, 914, 955, 869 and 1,012 ms. Numerical comparison against the previous sweep covered 1,669,197 source rows in 24 real tiles, each in BTC and native quote with and without clipping. All 96 Float64 outputs matched byte for byte. All 48 same-revision manifest pairs matched across four resolutions and four widths. Both builds and typechecks passed. The focused frontend suite passed 129 tests with each flag setting, with the separate legacy live smoke excluded in each run. All 77 focused heatmap and OI server tests passed. The deployed reader bundle matched the server build.
+
+Private HTTPS 8443 now serves the diagnostics build on port 4185 and the read-only `iq-g07-startup-api` on loopback 18898. Generation / source head moved from 1716 / 65,625 through 1717 / 65,626 at cutover to 1718 / 65,627 after browser checks. The month follower stayed up. The preceding frontend release and stopped `iq-g07-load-api` are rollback options.
+
+Three served monthly 1h first displays took 902, 924 and 909 ms, with 250, 204 and 174 ms on reopen. A 1920 × 800 monthly 15m view took 908 / 253 ms. The first week at 5m took 649 / 182 ms. All completed without page errors and with identical cold/reopen tile rasters and zero reopen downloads. These small headless samples do not establish a sub-second tail guarantee across devices, networks or publication boundaries. G07 remains open for broader reliability, coverage and chart-family acceptance.
