@@ -145,3 +145,34 @@ HTTPS 8443 reported `76512648e4d5fb7a473c47f337c6cdcdcd036057-b4cee20ca521627d5e
 Both layouts made four bootstrap requests for the four distinct intervals at open and four at reload. No additional native page was dispatched in either opening or reload phase. Each backfill gesture triggered a page with HTTP 200 headers followed by a cancelled transfer. Eight panels also had one cancelled page in the later live phase. One OI 503 occurred on eight-panel reload and one on four-panel open. Both recovered on the first retry. No phase timed out.
 
 These single live observations distinguish an early cached reference from validated data. They do not establish an overall latency reduction or frame presentation. G08 remains partial. Trace remaining native page cancellations and venue-dependent cold startup before any wider rollout. No server admission change, exchange rate adjustment or source validation relaxation is implied.
+
+## 18 December 2026 — G08e native history during a drag
+
+### Failure and scope
+
+Replayed the G08d eight-panel run. Chromium reported a cancelled page after HTTP 200 while the chart grew from 1,000 to 1,080 candles and validated 110/110 slots. The browser event alone cannot establish data loss. A separate controlled light layout exposed a real failure. Moving ten bars at a time for eight steps generated three cancellations before headers and five 503s. The chart remained at 1,000 rows, failed with 30/110 loaded and timed out.
+
+On eight-panel reload the four distinct native requests started within 1 ms. The proxy recorded upstream durations of 268, 571, 879 and 1,169 ms against collector totals of 265, 567, 608 and 595 ms. Serialization stayed below 2.3 ms. These timings include queueing and do not isolate Binance network time. The server serializes venue reads with at least 300 ms between starts. This change leaves that gate and all cold bootstrap reads intact.
+
+### Implementation and checks
+
+Frontend base `bf4792059336bbfae408b75fff0dbb84780da5ef`, implementation `ab6ce808da10710f1c66885fc4793fb80e09ab52`, merged to dev and main. In `src/panel.ts`, ordinary Binance BTCUSDT native time candles at the left edge opt in after bootstrap. The client, protocol and staging service pass this hint to `src/feed/native-candle-history.ts` inside the browser. Map and heatmap panels, footprint and pending restored ranges stay on the original path.
+
+For an eligible overlapping view up to 744 slots wide, start the existing 1,000-row request 256 slots earlier. A moving view inside that page joins its scheduler request before the previous consumer releases it. Only the current view can apply results. Validate source and order from the wire start, admit only missing closed rows in range, carry unconfirmed presentation markers through the drag and retry sparse responses at the exact visible start. A jump outside the page or panel release drops obsolete interest. No additional page cache, archive changes, collector edits or data migrations.
+
+Focused Vitest suites passed 361 with one skipped. New `tests/native-candle-history.test.ts` cases cover both scheduler modes, final-window values, release, jumps, sparse retry, presentation revalidation and opt-out/width bounds. Five workspace checks, typecheck, production build, staging build, six ordinary and five staging-build Playwright checks passed. Both protected map source directories matched `liq-heatmap-baseline-2026-12-18`.
+
+### Private staging receipt
+
+HTTPS 8443 on 4180 served `ab6ce808da10710f1c66885fc4793fb80e09ab52-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag` (72 assets, 55 precompressed). The backend revision identifies the unchanged paired checkout. Rollback reference is the G08d frontend on 4185.
+
+Reproduce with `G08_PAN=1 G08_TRACE=1 node scripts/g08/run.mjs light full` and substitute `eight`. See `scripts/g08/README.md` for sampling details. Chromium 149 headless, SwiftShader, 1800 × 900. The timed check includes the eight 35 ms steps and verifies both the exact 80-bar shift and full native coverage.
+
+| Layout | Page reads during drag | Validated slots | Drag to ready | Open | Reload |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Light | 1 | 110/110 | 306 ms | 282 ms | 383 ms |
+| Eight | 1 | 110/110 | 308 ms | 640 ms | 1,421 ms |
+
+Each deployed run ended the gesture with 1,080 candles. Both recorded HTTP 200 then Chromium `net::ERR_ABORTED`, while the worker decoded 1,000 rows (145,846 bytes) successfully. Neither run timed out or saw a native 503. On eight-panel reload one positioning and one OI request returned 503. Each endpoint returned 200 on the next attempt.
+
+G08 remains partial. These are individual live diagnostics with different market windows. The cancellation event after successful decoding is still unexplained. Next investigate contention between cold native reads and indicator recovery on multi-chart reload. No foreground hardware qualification or p95 claim.
