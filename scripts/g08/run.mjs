@@ -27,17 +27,18 @@ function install(state) {
   m.first={};
   const timer=setInterval(()=>{
     if (performance.now()>16000) return clearInterval(timer);
-    const p=window.__terminal?.panels.get('chart-perf-0');
-    if(!p)return;
-    const mark=(key,value)=>{if(value&&!(key in m.first))m.first[key]=Math.round(performance.now())};
-    mark('candles',p.engine?.barCount>50&&p.status.nativeHistory?.viewport?.state==='ready');
-    mark('cvd',p.cvdView?.primitive.segments);
-    mark('oi',[...(p.openInterestView?.primitives.values()??[])].some(v=>v.segments));
-    mark('net',p.engine?.netPositioningDiagnostics().some(v=>v.visibleBarsDrawn));
-    mark('liq',p.liquidationsView?.histogram.painted);
-    mark('volume',p.studyHost?.studies.size);
-    mark('footprint',p.footprintBars.length);
-    mark('map',p.liquidationMapView?.tileView?.complete&&p.liquidationMapView.primitive.tileDiagnostics().cells);
+    for(const [id,p] of window.__terminal?.panels??[]){
+      const prefix=id==='chart-perf-0'?'':id+'.';
+      const mark=(key,value)=>{if(value&&!((prefix+key) in m.first))m.first[prefix+key]=Math.round(performance.now())};
+      mark('candles',p.engine?.barCount>50&&p.status.nativeHistory?.viewport?.state==='ready');
+      mark('cvd',p.cvdView?.primitive.segments);
+      mark('oi',[...(p.openInterestView?.primitives.values()??[])].some(v=>v.segments));
+      mark('net',p.engine?.netPositioningDiagnostics().some(v=>v.visibleBarsDrawn));
+      mark('liq',p.liquidationsView?.histogram.painted);
+      mark('volume',p.studyHost?.studies.size);
+      mark('footprint',p.footprintBars.length);
+      mark('map',p.liquidationMapView?.tileView?.complete&&p.liquidationMapView.primitive.tileDiagnostics().cells);
+    }
   },100);
   function frame(t){m.frames.push(t);requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
@@ -122,6 +123,20 @@ try {
   log({renderer:info.gpu.auxAttributes.glRenderer,screen:await page.evaluate(()=>[screen.width,screen.height,devicePixelRatio])});
   await gpu.detach();
   let phase='open', traffic=[],errors=[],timedOut=false;
+  if(process.env.G08_TRACE==='1'){
+    const reads=new WeakMap(),origin=performance.now();
+    const ms=()=>Math.round(performance.now()-origin);
+    ctx.on('request',r=>{
+      const path=new URL(r.url()).pathname;
+      if(/^\/market-data\/v1\/(native-candles|raw-open-interest|net-positioning|cvd|liquidations)$/.test(path))
+        reads.set(r,{path,phase,start:ms()});
+    });
+    ctx.on('response',r=>{const read=reads.get(r.request());if(read)Object.assign(read,{headers:ms(),status:r.status()});});
+    for(const event of ['requestfailed','requestfinished'])ctx.on(event,r=>{
+      const read=reads.get(r);
+      if(read)log({read:{...read,end:ms(),failed:event==='requestfailed'}});
+    });
+  }
   const failures=[];
   ctx.on('response',r=>{
     const path=new URL(r.url()).pathname;

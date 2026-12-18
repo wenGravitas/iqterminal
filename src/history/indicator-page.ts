@@ -35,10 +35,30 @@ export async function readIndicatorPage(read:()=>Promise<Response>,signal:AbortS
   if(!Number.isFinite(retry)||retry>5000)return response;
   await response.body?.cancel();
   signal.throwIfAborted();
-  await new Promise<void>((resolve,reject)=>{
-   const stop=()=>{clearTimeout(timer);reject(signal.reason);};
-   const timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},Math.max(retry,500*2**attempt));
-   signal.addEventListener('abort',stop,{once:true});
-  });
+  await waitForRetry(signal,Math.max(retry,500*2**attempt));
  }
+}
+
+function waitForRetry(signal:AbortSignal,delay:number){
+ return new Promise<void>((resolve,reject)=>{
+  const stop=()=>{clearTimeout(timer);reject(signal.reason);};
+  const timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},delay);
+  signal.addEventListener('abort',stop,{once:true});
+ });
+}
+
+/** Live v1 polls share collector admission with native candle reads. Replay
+ * one explicitly deferred GET within the original deadline, then let the
+ * service apply its normal failure and stale-data policy. */
+export async function readIndicatorPoll(read:()=>Promise<Response>,signal:AbortSignal){
+ signal.throwIfAborted();
+ const response=await read();
+ if(response.status!==503)return response;
+ const seconds=response.headers?.get('retry-after');
+ if(!seconds||!/^[1-5]$/.test(seconds))return response;
+ await response.body?.cancel();
+ signal.throwIfAborted();
+ await waitForRetry(signal,Number(seconds)*1000);
+ signal.throwIfAborted();
+ return read();
 }

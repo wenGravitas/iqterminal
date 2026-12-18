@@ -1,3 +1,4 @@
+import {readIndicatorPoll} from '../history/indicator-page';
 import {
   RAW_OPEN_INTEREST_MAX_RANGE_MS,
   RAW_OPEN_INTEREST_VENUES,
@@ -22,7 +23,7 @@ export class StagingRawOpenInterestService {
   private readonly native?:NativeOpenInterestService;
   private timer?: ReturnType<typeof setInterval>;
   private polling = false;
-  private pollQueued = false;
+  private queuedPoll?: ReturnType<typeof setTimeout>;
   private pollAgain = false;
   private inFlight?: AbortController;
   private dead = false;
@@ -72,7 +73,7 @@ export class StagingRawOpenInterestService {
     if (!this.legacy().length) {
       if (this.timer) clearInterval(this.timer);
       this.timer = undefined;
-      this.inFlight?.abort();
+      this.cancelPoll();
       this.pollAgain = false;
     } else if(legacy)this.pollAgain = true;
   }
@@ -82,7 +83,7 @@ export class StagingRawOpenInterestService {
     if (!enabled) {
       if (this.timer) clearInterval(this.timer);
       this.timer = undefined; this.sentSnapshots.clear(); this.history.clear(RAW_OPEN_INTEREST_VENUES); this.metadata = undefined;
-      this.pollAgain = false; this.inFlight?.abort();
+      this.pollAgain = false; this.cancelPoll();
       for (const sub of this.legacy()) this.errorFor(sub.id, 'Development fixtures are selected; raw open-interest history remains disabled.');
     } else if (this.legacy().length) { this.ensurePolling(); this.queuePoll(); }
   }
@@ -91,7 +92,7 @@ export class StagingRawOpenInterestService {
     this.fixtureSelected = selected;if(selected)this.native?.setEnabled(false);
     if (selected) {
       if (this.timer) clearInterval(this.timer);
-      this.timer = undefined; this.inFlight?.abort(); this.pollAgain = false;
+      this.timer = undefined; this.cancelPoll(); this.pollAgain = false;
       this.history.clear(); this.metadata = undefined; this.sentSnapshots.clear();
       for (const sub of this.legacy()) this.errorFor(sub.id, 'An explicit development Open Interest payload has not been supplied.');
     } else {
@@ -120,11 +121,18 @@ export class StagingRawOpenInterestService {
     this.timer = setInterval(() => { void this.poll(); }, REFRESH_MS);
   }
 
+  private cancelPoll() {
+    clearTimeout(this.queuedPoll);
+    this.queuedPoll=undefined;
+    this.inFlight?.abort();
+  }
+
   private queuePoll() {
-    if (!this.enabled || this.fixtureSelected || this.dead || this.pollQueued || !this.legacy().length) return;
+    if (!this.enabled || this.fixtureSelected || this.dead || this.queuedPoll!==undefined || !this.legacy().length) return;
     if (this.polling) { this.pollAgain = true; return; }
-    this.pollQueued = true;
-    queueMicrotask(() => { this.pollQueued = false; void this.poll(); });
+    // Workspace mounting can replace the subscription across several worker
+    // messages. Collect the final venue union before starting recorder work.
+    this.queuedPoll=setTimeout(()=>{this.queuedPoll=undefined;void this.poll();},16);
   }
 
   private async poll() {
@@ -138,8 +146,10 @@ export class StagingRawOpenInterestService {
       const venues = compatibleRawOpenInterestVenues([...new Set(this.legacy().flatMap(sub => sub.request.venues))]);
       if (!venues.length) return;
       const params = new URLSearchParams({ from: String(from), to: String(to), venues: venues.join(','), market: 'perpetual' });
-      this.stats.requests++;
-      const response = await this.request(`/market-data/v1/raw-open-interest?${params}`, { signal: controller.signal });
+      const response=await readIndicatorPoll(()=>{
+        this.stats.requests++;
+        return this.request(`/market-data/v1/raw-open-interest?${params}`,{signal:controller.signal});
+      },controller.signal);
       if (controller.signal.aborted || this.dead || !this.enabled || this.fixtureSelected || !this.legacy().length) return;
       let body: unknown;
       try { body = await response.json(); } catch { throw new Error(`Raw open-interest HTTP ${response.status} returned invalid JSON`); }
@@ -195,7 +205,7 @@ export class StagingRawOpenInterestService {
   }
 
   diagnostics() { return { ...this.stats, fixtureSelected: this.fixtureSelected, history: this.history.diagnostics(), cacheVenues: this.metadata?.venues ?? [],native:this.native?.diagnostics() }; }
-  dispose() { this.dead = true;this.native?.dispose(); this.inFlight?.abort(); if (this.timer) clearInterval(this.timer); this.timer = undefined; this.subscriptions.clear(); this.sentSnapshots.clear(); this.history.clear(); }
+  dispose() { this.dead = true;this.native?.dispose(); this.cancelPoll(); if (this.timer) clearInterval(this.timer); this.timer = undefined; this.subscriptions.clear(); this.sentSnapshots.clear(); this.history.clear(); }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> { return Boolean(value && typeof value === 'object' && !Array.isArray(value)); }

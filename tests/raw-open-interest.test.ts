@@ -213,3 +213,22 @@ describe('shared worker raw Open Interest polling', () => {
     service.dispose();
   });
 });
+
+it('combines transient workspace mounts before querying the final OI venues',async()=>{
+ vi.useFakeTimers();
+ const request=vi.fn(async()=>new Response('{}',{status:503,headers:{'Retry-After':'1'}}));
+ const service=new StagingRawOpenInterestService(()=>{},true,request,()=>now);
+ try{
+  service.subscribe('old',{venues:['binance']});
+  await vi.advanceTimersByTimeAsync(5);
+  service.unsubscribe('old');
+  service.subscribe('new',{venues:['bybit']});
+  await vi.advanceTimersByTimeAsync(20);
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledWith(expect.stringContaining('venues=bybit'),expect.anything());
+  service.unsubscribe('new');
+  await vi.advanceTimersByTimeAsync(1100);
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(service.stats.errors).toBe(0);
+ }finally{service.dispose();vi.useRealTimers();}
+});

@@ -124,7 +124,7 @@ describe('resident OI projection and lifecycle',()=>{
    count++;return new Response(JSON.stringify(payload([count===1?row:{...row,value:200,valueDecimal:'200',observedAtMs:row.observedAtMs+(count===2?0:1)}])),{status:200});
   },()=>now);
   try{
-   service.subscribe('one',{venues:['binance']});await vi.advanceTimersByTimeAsync(0);expect(replica.observations(['binance'],now-hour,now)).toHaveLength(1);
+   service.subscribe('one',{venues:['binance']});await vi.advanceTimersByTimeAsync(16);expect(replica.observations(['binance'],now-hour,now)).toHaveLength(1);
    await vi.advanceTimersByTimeAsync(10000);expect(events.at(-1)).toMatchObject({type:'raw-open-interest-patch',payload:{observations:[],conflicts:[expect.objectContaining({observedAtMs:row.observedAtMs})]}});expect(replica.observations(['binance'],now-hour,now)).toEqual([]);
    await vi.advanceTimersByTimeAsync(10000);expect(replica.observations(['binance'],now-hour,now)[0]).toMatchObject({value:200,observedAtMs:row.observedAtMs+1});expect(replica.conflicts(['binance'],now-hour,now)).toEqual([]);
   }finally{service.dispose();vi.useRealTimers();}

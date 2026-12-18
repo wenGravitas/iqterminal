@@ -255,3 +255,40 @@ it('projects historical positioning without losing interval quote prices, qualit
  };
  expect(project(rows.map(positioningChartRow))).toEqual(project(rows));
 });
+
+it('recovers the identical live positioning window after collector admission refusal',async()=>{
+ vi.useFakeTimers();
+ const events:any[]=[];
+ const request=vi.fn(async(url:RequestInfo|URL)=>new Response(JSON.stringify(payload([observation(base-1000)],base))));
+ request.mockResolvedValueOnce(new Response('{}',{status:503,headers:{'Retry-After':'1'}}));
+ const service=new StagingNetPositioningService(e=>events.push(e),true,request,()=>base);
+ try{
+  service.subscribe('a',{methods:['price-oi'],venues:['binance']});
+  await vi.advanceTimersByTimeAsync(999);
+  expect(request).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(request.mock.calls[0][0]).toBe(request.mock.calls[1][0]);
+  expect(events).toMatchObject([{type:'net-positioning-patch',ids:['a'],intervals:[{...observation(base-1000)}]}]);
+  expect(events.map(e=>e.type)).not.toContain('net-positioning-error');
+ }finally{service.dispose();vi.useRealTimers();}
+});
+
+it('cancels a deferred poll on final release and admits a replacement subscriber',async()=>{
+ vi.useFakeTimers();
+ const request=vi.fn(async()=>new Response('{}',{status:503,headers:{'Retry-After':'1'}}));
+ const service=new StagingNetPositioningService(()=>{},true,request,()=>base);
+ try{
+  service.subscribe('old',{methods:['price-oi'],venues:['binance']});
+  await vi.advanceTimersByTimeAsync(100);
+  service.unsubscribe('old');
+  service.subscribe('replacement',{methods:['price-oi'],venues:['bybit']});
+  await vi.advanceTimersByTimeAsync(1);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenLastCalledWith(expect.stringContaining('venues=bybit'),expect.anything());
+  service.unsubscribe('replacement');
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(vi.getTimerCount()).toBe(0);
+ }finally{service.dispose();vi.useRealTimers();}
+});

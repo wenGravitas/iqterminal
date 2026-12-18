@@ -1,3 +1,4 @@
+import {readIndicatorPoll} from '../history/indicator-page';
 import type {CvdPeer} from './cvd-selection';
 import { historyScheduler } from './history-scheduler';
 import { CVD_STEP,CVD_MAX_POINTS,CvdCalculation,validateCvdPayload,compatibleCvdSources,nativeCvdInstruments,type CvdBucket,type CvdPayload,type CvdRequest,type CvdSource,type CvdDisplaySource,type CvdSeries,type CvdEvent } from './cvd';
@@ -62,7 +63,8 @@ export class CvdService {
     try{
       const value=await historyScheduler.read(url,'cvd',abort.signal,async signal=>{
         const timeoutMs=since===0?60_000:25_000;
-        const response=await this.request(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(timeoutMs)])});
+        const deadline=AbortSignal.any([signal,AbortSignal.timeout(timeoutMs)]);
+        const response=await readIndicatorPoll(()=>this.request(url,{signal:deadline}),deadline);
         const text=await response.text();let data:any;
         if(!response.ok){
           try{data=JSON.parse(text);}catch{}
