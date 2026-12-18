@@ -578,6 +578,7 @@ export class CandlePanel implements IContentRenderer {
   private dead = false;
   private selectionEpoch = 0;
   private resetViewOnSnapshot = true;
+  private waitingForMapHistory = false;
   private timer?: ReturnType<typeof setInterval>;
   private toolbarResizeObserver?: ResizeObserver;
   private chartFooterObserver?: MutationObserver;
@@ -4785,7 +4786,7 @@ export class CandlePanel implements IContentRenderer {
     const footprint = this.selection.type === 'footprint';
     const nativeFootprint=footprint&&supportsNativeFootprint(this.selection),range=nativeFootprint?this.engine.visibleTimeRange():null;
     const nativeObservationsInView=nativeFootprint&&this.footprintBars.some(bar=>!range||bar.time>=range.from&&bar.time<=range.to);
-    const mainHasData = nativeFootprint ? this.footprintBars.some(bar=>(!range||bar.time>=range.from&&bar.time<=range.to)&&this.candles[lowerBoundCandle(this.candles,bar.time*1000)]?.t===bar.time*1000) : footprint ? this.footprintBars.length > 0 : this.candles.length > 0;
+    const mainHasData = nativeFootprint ? this.footprintBars.some(bar=>(!range||bar.time>=range.from&&bar.time<=range.to)&&this.candles[lowerBoundCandle(this.candles,bar.time*1000)]?.t===bar.time*1000) : footprint ? this.footprintBars.length > 0 : !this.waitingForMapHistory && this.candles.length > 0;
     const mainStatus = footprint ? this.footprintStatus : this.status;
     const mainUnavailable = mainStatus.state === 'failed' || mainStatus.state === 'stale';
     place('@price', this.engine.chart.primaryPaneIndex(), nativeFootprint&&!mainHasData?{
@@ -4793,7 +4794,7 @@ export class CandlePanel implements IContentRenderer {
       title: ['failed','stale'].includes(this.status.state)?'Native candles unavailable':mainUnavailable?'Session trades unavailable':nativeObservationsInView?'Waiting for native candle prices…':this.footprintBars.length?'No collected trades in this range':'Waiting for session trades…',
       detail:'Lighter · native candle prices · no footprint backfill',
     }:mainHasData || mainUnavailable ? null : {
-      kind: mainStatus.state === 'loading' ? 'loading' : 'empty',
+      kind: this.waitingForMapHistory || mainStatus.state === 'loading' ? 'loading' : 'empty',
       title: 'Waiting for data…',
     });
     for (const instance of this.selection.indicators) {
@@ -5558,10 +5559,25 @@ export class CandlePanel implements IContentRenderer {
     this.feed.requestCandleViewport(this.params.api.id,rawFrom,rawTo,known);
   }
 
+  private presentCandleSnapshot() {
+    this.engine?.setSnapshot(this.presentationCandles(), !this.resetViewOnSnapshot || Boolean(this.pendingHistoryView) || (this.selection.type === 'footprint' && this.footprintHasInitialView));
+    this.studyHost?.setSnapshot(this.presentationCandles()); this.cvdData?.setHostCandles(this.presentationCandles()); this.cvdView?.setHostCandles(this.presentationCandles()); this.tradeSizeView?.setHostCandles(this.presentationCandles()); this.openInterestData?.setHostCandles(this.presentationCandles()); this.openInterestView?.setHostCandles(this.presentationCandles()); this.liquidationsView?.setHostCandles(this.presentationCandles()); this.orderFlowPaneView?.invalidate();
+    this.schedulePaneIndicatorLayout();
+    if(this.selection.type==='candle'||supportsNativeFootprint(this.selection)){
+      if(this.pendingHistoryView)this.restorePendingNativeHistoryView();
+      else if(this.resetViewOnSnapshot)this.engine?.resetView();
+    }
+    this.resetViewOnSnapshot = false;
+    this.hoveredBar = null;
+    this.syncOrderWalls();
+    this.refreshFootprintCellTooltip();
+  }
+
   private subscribe() {
     this.positioningMeasure?.clear();
     this.release?.();
     const epoch = ++this.selectionEpoch;
+    this.waitingForMapHistory = false;
     this.nativeCandleVersions.clear();this.nativeCandleDataEpoch=0;this.nativeCandleDemand=undefined;this.nativeCandleViewKey='';this.lastExecutionHistoryDemandKey='';
     const selection = this.selection,executionKey=keyOf(selection);if(executionKey!==this.executionSeriesKey){this.executionSeriesKey=executionKey;this.executionRuns=[];this.executionHistoryIntent=false;this.executionHistoryControls?.update(null);this.executionHistory.clear();this.executionRetentionWindow=null;this.executionMetadataDomain=undefined;this.executionRenderedDomain=undefined;this.executionCatalogue=undefined;this.executionComponent=undefined;this.executionKeys=undefined;this.executionFollowing=true;this.executionSelection.clear();}
     this.engine?.setDrawingContext(selection);
@@ -5599,24 +5615,33 @@ export class CandlePanel implements IContentRenderer {
         })};}
       }
 
+      // The stream can replay the previous and forming candles before the
+      // native history response. Keep version reconciliation live, but never
+      // autoscale a switched heatmap against just that stream snapshot.
+      if ((event.type === 'snapshot' || event.type === 'patch') && event.nativeVersion) {
+        if (firstPrice && epoch > 1 && this.selection.type === 'candle' && this.liquidationMapView
+            && this.status.nativeHistory?.state === 'loading' && event.nativeVersion.request === undefined) {
+          this.waitingForMapHistory = true;
+        }
+        if (this.waitingForMapHistory) {
+          this.mergeCandles(event.candles);
+          this.nativeCandleVersions.retain(this.candles);
+          return;
+        }
+      }
       if (event.type === 'status') {
         this.status = event.status;
+        // A failed bootstrap must still expose the reconciled live candles.
+        if (this.waitingForMapHistory && this.status.nativeHistory?.state !== 'loading') {
+          this.waitingForMapHistory = false;
+          this.presentCandleSnapshot();
+        }
         this.updateStatus();
       } else if (event.type === 'snapshot') {
         if(event.merge)this.mergeCandles(event.candles);
         else this.candles = event.candles.length > 5_000 ? event.candles.slice(-5_000) : [...event.candles];
         this.nativeCandleVersions.retain(this.candles);this.syncExecutionComponent(false,event.candles);
-        this.engine?.setSnapshot(this.presentationCandles(), !this.resetViewOnSnapshot || Boolean(this.pendingHistoryView) || (this.selection.type === 'footprint' && this.footprintHasInitialView));
-        this.studyHost?.setSnapshot(this.presentationCandles()); this.cvdData?.setHostCandles(this.presentationCandles()); this.cvdView?.setHostCandles(this.presentationCandles()); this.tradeSizeView?.setHostCandles(this.presentationCandles()); this.openInterestData?.setHostCandles(this.presentationCandles()); this.openInterestView?.setHostCandles(this.presentationCandles()); this.liquidationsView?.setHostCandles(this.presentationCandles()); this.orderFlowPaneView?.invalidate();
-        this.schedulePaneIndicatorLayout();
-        if(this.selection.type==='candle'||supportsNativeFootprint(this.selection)){
-          if(this.pendingHistoryView)this.restorePendingNativeHistoryView();
-          else if(this.resetViewOnSnapshot)this.engine?.resetView();
-        }
-        this.resetViewOnSnapshot = false;
-        this.hoveredBar = null;
-        this.syncOrderWalls();
-        this.refreshFootprintCellTooltip();
+        this.presentCandleSnapshot();
       } else if (event.type === 'patch') {
         const removed=new Set(event.removedIds??[]),visibleRemoved=this.candles.some(c=>removed.has(candleIdentity(c))&&(!this.executionKeys||this.executionKeys.has(c.aggregationOrderKey??NaN)));if(removed.size)this.candles=this.candles.filter(c=>!removed.has(candleIdentity(c)));
         const retainedView=this.mergeCandles(event.candles),componentSnapshot=this.syncExecutionComponent(false,event.candles),updates=event.candles.filter(c=>!this.executionKeys||this.executionKeys.has(c.aggregationOrderKey??NaN));
@@ -5638,6 +5663,7 @@ export class CandlePanel implements IContentRenderer {
     this.syncNetPositioning();
     this.syncMarketConditions();
     this.syncEffortResult(); this.syncTradeSize(); this.syncCvd(); this.syncLiquidations();
+    if (this.liquidationMapView) this.syncLiquidationMap();
   }
 
   private changeHeatmap(settings: HeatmapSettings, units: FootprintUnits) {

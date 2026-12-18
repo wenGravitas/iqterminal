@@ -158,3 +158,41 @@ test('limited history is labelled as partial rather than complete or still loadi
  await expect(panel.locator('.liquidation-map-status')).toContainText('history capacity');
  await expect(panel.locator('.liquidation-map-status')).toBeVisible();
 });
+
+test('timeframe changes hold stream-only candles until history settles and preserve live revisions',async({page})=>{
+ await page.goto('/?fixture=1&fixtureTime=now');
+ await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.diagnostics().bars>20);
+ const panel=page.locator('.candle-panel').first();
+ await addIndicator(panel,'Liquidation Map');
+ await page.evaluate(()=>{
+  const w=window as any,p=[...w.__terminal.panels.values()][0];
+  const subscribe=p.feed.subscribe.bind(p.feed);
+  p.feed.subscribe=(id:string,series:any,receive:any,...args:any[])=>{
+   if(id!==p.params.api.id)return subscribe(id,series,receive,...args);
+   const step=series.interval==='1h'?3600000:900000,now=Math.floor(Date.now()/step)*step;
+   const candle={t:now,o:100,h:105,l:95,c:101,v:2,revision:1,closed:false};
+   const status=(state:string)=>receive({type:'status',status:{state:'live',message:'fixture',lastUpdate:Date.now(),nativeHistory:{state,loadedBars:p.candles.length}}});
+   status('loading');
+   receive({type:'snapshot',merge:true,candles:[candle],nativeVersion:{stream:1}});
+   receive({type:'patch',candles:[{...candle,c:104,revision:2}],nativeVersion:{stream:2}});
+   status('loading');
+   w.finishMapHistory=(success:boolean)=>{
+    if(success)receive({type:'snapshot',merge:true,candles:[{...candle,t:now-step,closed:true},candle],nativeVersion:{stream:0,request:1}});
+    status(success?'ready':'failed');
+   };
+   return ()=>{};
+  };
+ });
+ const loader=panel.locator('.pane-data-state[data-instance-id="@price"]');
+ const closes=()=>page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].engine.series.getData().map((b:any)=>b.close));
+ for(const interval of ['1h','15m']){
+  await selectChartInterval(panel,interval);
+  await expect(loader).toBeVisible();
+  await expect(loader).toHaveAttribute('aria-busy','true');
+  expect(await page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].liquidationMapView.series.interval)).toBe(interval);
+  expect(await closes()).toEqual([]);
+  await page.evaluate(ok=>(window as any).finishMapHistory(ok),interval==='1h');
+  await expect(loader).toBeHidden();
+  expect(await closes()).toEqual(interval==='1h'?[101,104]:[104]);
+ }
+});

@@ -88,7 +88,12 @@ export class LiquidationMapView {
     configure(value: unknown, series: Series) {
         const next=mapSettings(value),info=instrumentOf(series),unsupported=next.model==='estimated-oi'&&(series.venue!=='binance'||info.native!=='BTCUSDT'||info.settlement!=='USDT'||series.market==='spot');
         const previous=this.settings,previousSeries=this.series;
-        if(next.model!==this.settings.model||series.venue!==this.series.venue||info.native!==instrumentOf(this.series).native){
+        // A new interval can select a different price grid. Never paint the
+        // previous grid between the candle reset and the new viewport reply.
+        if(next.model!==this.settings.model||series.interval!==this.series.interval||series.venue!==this.series.venue||info.native!==instrumentOf(this.series).native){
+            clearTimeout(this.timer);
+            this.timer=undefined;
+            this.primitive.profileTime=null;
             this.subscription?.dispose();this.subscription=undefined;this.primitive.columns=[];this.primitive.profile=undefined;this.primitive.tileView=undefined;this.tileView=undefined;this.payload=undefined;
         }
         this.settings=next;this.tooltipKey='';this.tooltip.hidden=true;this.series=series;
