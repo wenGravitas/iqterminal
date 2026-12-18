@@ -133,7 +133,10 @@ export class LiquidationMapView {
                 if(batch.currentError&&this.shown){this.feed.reportChartStatus('liquidation-map-current:'+this.owner,`${this.series.venue} · ${instrumentOf(this.series).native}`,batch.currentError,'partial',Date.now(),[],'Liquidation Map');}
                 if (batch.error) {
                     this.report('failed',batch.error);
-                    this.status.hidden = !this.shown; this.status.textContent = activityMessage('failed',batch.error) + (this.primitive.columns.length||this.tileView?.tiles.length?' Keeping the loaded map.':'');
+                    this.status.hidden = !this.shown;
+                    this.status.textContent = this.tileView?.previewTotal
+                        ? 'Older history failed to load. Only the preview is available.' + (batch.error.endsWith('retrying history')?' Retrying…':'')
+                        : activityMessage('failed',batch.error) + (this.primitive.columns.length||this.tileView?.tiles.length?' Keeping the loaded map.':'');
                     return;
                 } if(batch.tileView){this.acceptTiles(batch.tileView);return;} if (!batch.payload)
                     return; const generationChanged = this.payload && (this.payload.generation??0)!==(batch.payload.generation??0); const gridChanged = this.payload && (this.payload.priceWidth !== batch.payload.priceWidth); this.payload = batch.payload;this.primitive.profile=batch.payload.profile; this.primitive.settings = { ...this.settings, priceWidth: batch.payload.priceWidth, resolution: batch.payload.resolution }; this.primitive.columns = mergeMapColumns(gridChanged || generationChanged ? [] : this.primitive.columns,batch.payload); this.sources = batch.payload.sources; const empty=!this.primitive.columns.some(column=>column.cells.length)&&!batch.payload.profile?.cells.length; const sources=batch.payload.sources.filter(source=>this.settings.venues.includes(source.venue));const missingMarks=sources.length>0&&sources.every(source=>source.state==='mark-unavailable'||source.state==='paused');const loading=batch.payload.historyLoading===true,limited=batch.payload.historyLimited===true;const limitMessage=`Partial history · last ${Math.ceil((batch.payload.to-batch.payload.from)/60000)}m of this view (history capacity)`;const message=missingMarks?'Live prices unavailable. Liquidation Map cannot update.':loading?'Loading older Liquidation Map history':limited?limitMessage:empty?'No data available for this view.':'Connected';this.report(missingMarks?'unavailable':loading?'loading':limited?'partial':empty?'empty':'live',message);this.status.textContent=missingMarks?message:loading?'Loading remaining history…':limited?limitMessage:empty?'No Liquidation Map data available in this view':''; this.status.hidden = !(empty||missingMarks||loading||limited)||!this.shown; this.primitive.update(); },viewport,this.series.venue==='binance'&&info.native==='BTCUSDT'&&info.settlement==='USDT'?'binance:binance-usdm:linear-perpetual:BTCUSDT':undefined);
@@ -149,14 +152,16 @@ export class LiquidationMapView {
       // incompatible price cells or blank admitted history during navigation.
       if(old&&(!same||old.complete)&&!next.complete){this.status.textContent='Loading prepared heatmap…';this.status.hidden=!this.shown;return;}
       const key=(t:HeatmapViewData['tiles'][number])=>t.hash;
-      const tiles=new Map((same?old.tiles:[]).map(t=>[key(t),t]));for(const t of next.tiles)tiles.set(key(t),t);
+      // A preview is an exact snapshot. Retaining fragments from another
+      // viewport or revision could count the same inventory twice.
+      const tiles=new Map((same&&!old.previewTotal&&!next.previewTotal?old.tiles:[]).map(t=>[key(t),t]));for(const t of next.tiles)tiles.set(key(t),t);
       if(next.complete){const selected=new Set(next.tiles.map(key));for(const k of tiles.keys())if(!selected.has(k))tiles.delete(k);}
       this.tileView={...next,tiles:[...tiles.values()]};this.primitive.tileView=this.tileView;this.primitive.columns=[];
       const priceWidth=displayTileWidth(next.manifest.priceWidth,this.settings);
       this.primitive.settings={...this.settings,priceWidth,resolution:next.manifest.resolution};this.primitive.displayPriceWidth=priceWidth;
       const hasCells=this.tileView.tiles.some(t=>t.tile.values.length),recorded=next.manifest.coverage.some(c=>c.from<next.requested.to&&c.to>next.requested.from);
       const coverage=heatmapCoverage(next.manifest,next.requested.from,next.requested.to);
-      const historyMessage=!next.complete?'Loading prepared heatmap…':!recorded?'No recorded heatmap history in this range':!coverage.complete?'Partial recorded history · missing periods remain blank':!hasCells?'No located exposure recorded in this range':'';
+      const historyMessage=next.previewTotal?`Loading older history · ${next.tiles.length}/${next.previewTotal} tiles · preview`:!next.complete?'Loading prepared heatmap…':!recorded?'No recorded heatmap history in this range':!coverage.complete?'Partial recorded history · missing periods remain blank':!hasCells?'No located exposure recorded in this range':'';
       const grouping=next.complete&&priceWidth!==this.settings.priceWidth?`Overview uses ${next.manifest.priceWidth.toLocaleString()} ${this.primitive.quote} price bands`:'';const message=[historyMessage,grouping].filter(Boolean).join(' · ');
       this.status.textContent=message;this.status.hidden=!this.shown||!message;this.report(next.complete?(recorded?(coverage.complete?'live':'partial'):'empty'):'loading',message||'Recorded heatmap loaded');this.primitive.update();
     }

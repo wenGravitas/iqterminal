@@ -10,7 +10,7 @@ import{HEATMAP_TIME_TIERS,HEATMAP_PRICE_TIERS,type HeatmapCoverage}from'./tile-f
 export interface HeatmapViewport {from:number;to:number;priceFrom:number;priceTo:number;width:number;height:number}
 export interface HeatmapSelection {resolution:number;priceWidth:number}
 export interface HeatmapManifestView extends HeatmapSelection {version:1;batchVersion?:1;packedVersion?:1;dataset:string;modelVersion:string;generation:number;sourceHead:number;through:number|null;from:number;to:number;timeSemantics:'exact-stock-runs';tiles:TileReference[];qualityStates:Array<Omit<HeatmapCoverage,'from'|'to'>>;coverage:Array<{from:number;to:number;state:number}>;scenarioCatalog:Array<{venue:string;id:string;leverage:number}>}
-export interface HeatmapViewData {manifest:HeatmapManifestView;tiles:CachedTile[];requested:HeatmapViewport;complete:boolean;metrics:{elapsedMs:number;requests:number;bytes:number;decodeMs:number}}
+export interface HeatmapViewData {manifest:HeatmapManifestView;tiles:CachedTile[];requested:HeatmapViewport;complete:boolean;previewTotal?:number;metrics:{elapsedMs:number;requests:number;bytes:number;decodeMs:number}}
 export function selectHeatmapTier(view:HeatmapViewport,preferred:HeatmapSelection):HeatmapSelection{
  const time=Math.max(preferred.resolution,(view.to-view.from)/Math.max(64,view.width)),price=Math.max(preferred.priceWidth,(view.priceTo-view.priceFrom)/Math.max(32,view.height/2));
  return{resolution:HEATMAP_TIME_TIERS.find(r=>r>=time)??3600000,priceWidth:HEATMAP_PRICE_TIERS.find(p=>p>=price)??500};
@@ -76,11 +76,21 @@ export class HeatmapTileClient {
    const selected=visible(manifest).sort((a,b)=>(b.validFrom??b.from)-(a.validFrom??a.from)),tiles:CachedTile[]=[];
    const result=(complete:boolean):HeatmapViewData=>({manifest,tiles:[...tiles],requested:view,complete,metrics:{elapsedMs:performance.now()-begin,requests:this.cache.metrics.requests-before.requests,bytes:this.cache.metrics.bytes-before.bytes,decodeMs:this.cache.metrics.decodeMs-before.decodeMs}});
    // Bounded pending queue; newest visible tiles first, with shared ownership.
-   if(manifest.batchVersion===1)await this.cache.prime(selected,manifest.dataset,interest,manifest.packedVersion===1);
-   // Batch priming has already loaded the selected bodies. Avoid an immediate
-   // one-tile delivery that invalidates a complete cached colour scale.
-   let cursor=0,last=manifest.batchVersion===1?performance.now():0;
-   await Promise.all(Array.from({length:Math.min(3,selected.length)},async()=>{while(cursor<selected.length){interest.throwIfAborted();const tile=selected[cursor++],value=await this.cache.read(tile,manifest.dataset,interest);tiles.push(value);if(progress&&performance.now()-last>=100){last=performance.now();progress(result(false));}}}));
+   if(manifest.batchVersion===1){
+    // For a single non-overlapping price strip, every admitted interval
+    // contains all its layers. Never expose a partial cross-price profile.
+    const preview=progress&&isOiInventory(manifest)&&manifest.priceWidth===500&&selected.length>=8&&
+     selected.every((t,i)=>t.priceTile===selected[0].priceTile&&(!i||(t.validTo??t.to)<=(selected[i-1].validFrom??selected[i-1].from)))
+     ?(ready:CachedTile[])=>{
+       const last=selected[ready.length-1],start=last.validFrom??last.from;
+       const coverage=manifest.coverage.filter(c=>c.to>start).map(c=>({...c,from:Math.max(c.from,start)}));
+       progress({...result(false),tiles:ready,previewTotal:selected.length,manifest:{...manifest,coverage}});
+      }:undefined;
+    await this.cache.prime(selected,manifest.dataset,interest,manifest.packedVersion===1,preview);
+   }
+   // Primed batches have already reported their verified prefix.
+   let cursor=0,last=0;
+   await Promise.all(Array.from({length:Math.min(3,selected.length)},async()=>{while(cursor<selected.length){interest.throwIfAborted();const tile=selected[cursor++],value=await this.cache.read(tile,manifest.dataset,interest);tiles.push(value);if(progress&&manifest.batchVersion!==1&&performance.now()-last>=100){last=performance.now();progress(result(false));}}}));
    interest.throwIfAborted();return result(true);
   }catch(error){cancel.abort();if(error instanceof HeatmapRevisionExpired&&!refresh&&!signal.aborted)return this.read(view,preferred,signal,progress,true);throw error;}
 

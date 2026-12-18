@@ -69,7 +69,7 @@ export class HeatmapTileCache {
  }
  /** Reserve missing members synchronously, so overlapping charts join the
   * same consumer-owned batch even when their complete viewports differ. */
- async prime(refs:TileReference[],dataset:string,signal:AbortSignal,packed=false):Promise<void>{
+ async prime(refs:TileReference[],dataset:string,signal:AbortSignal,packed=false,preview?:(ready:CachedTile[])=>void):Promise<void>{
   if(this.closed||signal.aborted)throw new DOMException('Aborted','AbortError');
   if(refs.length>512)throw Error('Heatmap batch queue capacity');
   const key=(ref:TileReference)=>segmentKey(dataset,ref.hash,ref.sourceHead),groups=new Set<{refs:TileReference[];users:number}>(),missing:TileReference[]=[];
@@ -80,6 +80,21 @@ export class HeatmapTileCache {
    if(!group||group.refs.length>=16||total+ref.bytes>7*1024*1024){group={refs:[],users:0};groups.add(group);total=0;}
    group.refs.push(ref);total+=ref.bytes;this.batches.set(key(ref),group);
   }
+  // Walk only the newest contiguous prefix of admitted batches. A later
+  // request may finish first or share only part of another consumer's batch.
+  let sent=0,last=-Infinity;
+  const report=()=>{
+   if(!preview||groups.size<4||performance.now()-last<800)return;
+   const ready:CachedTile[]=[];
+   for(const ref of refs){
+    const value=this.cache.get(ref.hash);
+    if(!value)break;
+    this.identity(ref,dataset,value.tile);
+    ready.push(value);
+   }
+   if(ready.length<sent+2||ready.length>=refs.length-1)return;
+   sent=ready.length;last=performance.now();preview(ready);
+  };
   const cancel=new AbortController(),interest=AbortSignal.any([signal,this.abort.signal,cancel.signal]);
   try{await Promise.all([...groups].map(batch=>{
    batch.users++;
@@ -92,7 +107,7 @@ export class HeatmapTileCache {
      requestSignal.throwIfAborted();for(const value of values){this.metrics.bytes+=bodies.get(value.hash)!.canonical.byteLength;void this.persistence?.write(value.hash,bodies.get(value.hash)!.canonical).catch(()=>{});}
     return values;
     }finally{clearTimeout(timer);}
-   }).then(values=>{interest.throwIfAborted();for(const value of values)this.admit(value);}).finally(()=>{if(--batch.users===0)for(const ref of batch.refs)if(this.batches.get(key(ref))===batch)this.batches.delete(key(ref));});
+   }).then(values=>{interest.throwIfAborted();for(const value of values)this.admit(value);report();}).finally(()=>{if(--batch.users===0)for(const ref of batch.refs)if(this.batches.get(key(ref))===batch)this.batches.delete(key(ref));});
   }));}catch(error){cancel.abort();throw error;}
  }
  read(reference:TileReference,dataset:string,signal:AbortSignal,priority=0):Promise<CachedTile>{

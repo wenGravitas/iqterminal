@@ -57,3 +57,68 @@ test('packed columns retain nonempty financial fields only after the canonical S
   expect(new Uint8Array(resident.buffer)).toEqual(new Uint8Array(packHeatmapTransport(item.buffer)));
  }finally{cache.close();}
 });
+
+import {HeatmapTileClient,type HeatmapViewData} from '../src/liquidation-map/tile-client';
+import {heatmapColumnAt} from '../src/liquidation-map/tile-projection';
+import {mapSettings} from '../src/liquidation-map/model';
+
+test('OI preview waits for the newest verified prefix, clips inspection and does not replay on warm reads',async()=>{
+ const resolution=3600000,priceWidth=500,span=64*resolution,to=64*span;
+ const modelVersion='estimated-oi-v1:'+'a'.repeat(64),dataset='fixture';
+ const items=await Promise.all(Array.from({length:64},async(_,i)=>{
+  const header={format:1 as const,semantics:'exact-stock-runs' as const,dataset,modelVersion,sourceHead:1,resolution,priceWidth,
+   from:i*span,to:(i+1)*span,priceTile:0,priceBins:256 as const,layers:[],states:[],coverage:[]};
+  const buffer=encodeHeatmapTile({header,values:new Float64Array()});
+  const hash=Buffer.from(await crypto.subtle.digest('SHA-256',buffer)).toString('hex');
+  return {buffer,ref:{hash,bytes:buffer.byteLength,from:header.from,to:header.to,resolution,priceWidth,priceTile:0,sourceHead:1}};
+ }));
+ const manifest={version:1,batchVersion:1,dataset,modelVersion,generation:1,sourceHead:1,through:to,from:0,to,resolution,priceWidth,
+  timeSemantics:'exact-stock-runs',tiles:items.map(i=>i.ref),qualityStates:[{quality:[],sources:[]}],coverage:[{from:0,to,state:0}],scenarioCatalog:[]};
+ const gates=Array.from({length:4},()=>{let release!:()=>void;const wait=new Promise<void>(r=>release=r);return {wait,release};});
+ let batches=0;
+ const client=new HeatmapTileClient(async input=>{
+  const u=new URL(String(input),'http://localhost');
+  if(u.pathname.endsWith('/manifest'))return Response.json(manifest);
+  const ids=u.searchParams.get('tiles')!.split(',');
+  await gates[batches++].wait;
+  return bundle(ids.map(id=>items.find(i=>i.ref.hash===id)!));
+ },'oi');
+ const previews:HeatmapViewData[]=[];
+ const read=()=>client.read({from:0,to,priceFrom:39000,priceTo:69000,width:5000,height:800},{resolution,priceWidth},new AbortController().signal,p=>previews.push(p));
+ try{
+  const pending=read();
+  gates[1].release();
+  await vi.waitFor(()=>expect(client.cache.diagnostics().entries).toBe(16));
+  expect(previews).toHaveLength(0);
+  gates[0].release();
+  await vi.waitFor(()=>expect(previews).toHaveLength(1));
+  const preview=previews[0],start=32*span;
+  expect(preview.complete).toBe(false);expect(preview.previewTotal).toBe(64);
+  expect(preview.tiles.map(t=>t.hash)).toEqual(items.slice(32).reverse().map(t=>t.ref.hash));
+  expect(heatmapColumnAt(preview,start-1,mapSettings(undefined),'USDT')).toBeUndefined();
+  expect(heatmapColumnAt(preview,start,mapSettings(undefined),'USDT')).toBeDefined();
+  gates[2].release();gates[3].release();
+  const full=await pending;
+  expect(full.complete).toBe(true);expect(full.tiles).toHaveLength(64);
+  expect(full.manifest.coverage).toEqual(manifest.coverage);
+  expect((await read()).complete).toBe(true);expect(batches).toBe(4);expect(previews).toHaveLength(1);
+ }finally{for(const g of gates)g.release();client.close();}
+});
+
+test('aborting during batch preview prevents any later progress and preserves shared reads',async()=>{
+ const items=await Promise.all(Array.from({length:64},(_,i)=>fixture(i)));
+ const refs=items.map(i=>i.ref),abort=new AbortController(),progress=vi.fn(()=>abort.abort());
+ const fetcher=vi.fn(async(input:RequestInfo|URL)=>{
+  const ids=new URL(String(input),'http://localhost').searchParams.get('tiles')!.split(',');
+  return bundle(ids.map(id=>items.find(i=>i.ref.hash===id)!));
+ });
+ const cache=new HeatmapTileCache(new HistoryScheduler(1),fetcher);
+ try{
+  const cancelled=cache.prime(refs,'fixture',abort.signal,false,progress);
+  const remaining=cache.prime(refs,'fixture',new AbortController().signal);
+  await expect(cancelled).rejects.toMatchObject({name:'AbortError'});
+  await remaining;
+  expect(progress).toHaveBeenCalledTimes(1);expect(fetcher).toHaveBeenCalledTimes(4);
+  expect(cache.diagnostics().entries).toBe(64);
+ }finally{cache.close();}
+});
