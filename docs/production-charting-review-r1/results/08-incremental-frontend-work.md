@@ -176,3 +176,34 @@ Reproduce with `G08_PAN=1 G08_TRACE=1 node scripts/g08/run.mjs light full` and s
 Each deployed run ended the gesture with 1,080 candles. Both recorded HTTP 200 then Chromium `net::ERR_ABORTED`, while the worker decoded 1,000 rows (145,846 bytes) successfully. Neither run timed out or saw a native 503. On eight-panel reload one positioning and one OI request returned 503. Each endpoint returned 200 on the next attempt.
 
 G08 remains partial. These are individual live diagnostics with different market windows. The cancellation event after successful decoding is still unexplained. Next investigate contention between cold native reads and indicator recovery on multi-chart reload. No foreground hardware qualification or p95 claim.
+
+## 18 December 2026 — G08f multi-chart reload contention
+
+### Diagnosis and implementation
+
+Frontend base `18ce717674ca4c11a1d601d898d8d25d4cb5b903`, change `514f02f5503d2d838d2e830870a9ddcf8e418bf6` merged to dev and main. The proxy has independent two-socket native and history pools. The collector admits ordinary HTTP work only below three active queries and reserves a fourth slot for streams or health. Overlapping pools can exceed that allowance. The previous eight-panel sample had two HTTP 503s during reload. A fresh control on that same release had none. The contention is intermittent.
+
+`src/feed/collector-reads.ts` coordinates requests in one staging worker. With two or more outstanding native reads, allow one concurrent v1 liquidation event, positioning, raw OI or CVD read across those services. Promote waiters in order at response headers or error. Resume normal proxy admission as soon as native demand drops below two. Skip cancelled consumers, keep caller deadlines and pass through original URLs and responses. At 16 queued callbacks, further requests use existing proxy admission. This is a local scheduling aid. It cannot reserve server capacity across tabs or prevent refusals while cancelled server work finishes.
+
+`src/feed/worker.ts` injects the wrapper into the five services. `src/feed/liquidation-service.ts` exports its existing transport to preserve its socket, clock and stream URL. Map feeds are separate and do not use this wrapper. No changes to exchange pacing, collector limits, source validation, stored data, model or rendering. Roll back via the G08e frontend on 4180.
+
+### Local evidence
+
+- `tests/collector-reads.test.ts` covers order, capacity release, failure, cancellation before and during promotion, unchanged requests, scope and overflow. Focused Vitest ran 611 passing tests with one skipped. Typecheck and production and staging builds passed. Eight ordinary and five staging-build Playwright checks passed, including map timeline and hover, candle reload, liquidation replay and OI SMA. Both protected map directories matched the pinned tag.
+- `node scripts/g08/recover.mjs` against the local staging build injected two 503s each on OI and positioning and one on CVD. OI retried at 1,008 and 3,012 ms, positioning at 1,003 and 3,006 ms, and CVD at 1,002 ms. All showed data at five seconds.
+- Two local eight-panel reloads and one four-panel reload saw no refusals. Eight-panel positioning and OI were first sampled at 429/544 ms and 1,129/1,129 ms. The four-panel OI sample was 424 ms.
+- The second local eight-panel live phase crossed 15:00 UTC. Four native history pages for 1m, 5m, 15m and 1h aborted before headers within 132 ms of dispatch. The first chart still confirmed 27/27 slots. A subsequent live OI poll got 503 then recovered on the first retry. A possible cause is the interval boundary preceding stream confirmation. The trace alone cannot prove causality. Investigate this race separately and keep incomplete candles unconfirmed.
+
+### Private staging receipt
+
+Private HTTPS 8443 reported `514f02f5503d2d838d2e830870a9ddcf8e418bf6-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag` on 4181, 72 assets including 55 precompressed. Backend SHA identifies the unchanged paired checkout. Headless Chromium 149 on the staging host, 1800 × 900, SwiftShader. Reproduce with `G08_PAN=1 G08_TRACE=1 node scripts/g08/run.mjs eight full` and substitute `four`.
+
+| Release and panels | Reload candle readiness ms | First positioning sample ms | First OI sample ms | Reload HTTP 503s | Drag to ready ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| G08e eight, prior | 1,421 | 1,629 | 1,429 | 2 | 308 |
+| G08e eight, repeat | 2,729 | 465 | 465 | 0 | 838 |
+| G08f eight, first | 1,404 | 746 | 849 | 0 | 301 |
+| G08f four | 1,031 | absent | 523 | 0 | 310 |
+| G08f eight, repeat | 1,435 | 444 | 534 | 0 | 296 |
+
+No recorded HTTP errors or phase timeouts in these three deployed runs, including the ten-second live phases. Each eight-step drag validated 110/110 slots with one history page. The four-chart layout omits positioning. Study samples use the existing 100 ms probe and indicate first observed data, without certifying completeness or frame presentation. The clean control shows why these runs cannot establish a universal speedup or eliminate intermittent contention. G08 remains partial, including the rollover investigation and outstanding foreground and hardware qualification.
