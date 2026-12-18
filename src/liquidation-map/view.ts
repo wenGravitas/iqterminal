@@ -19,6 +19,7 @@ export class LiquidationMapView {
     private status = document.createElement('div');
     private tooltip = document.createElement('div');
     private tooltipKey='';
+    private pointer?: {x:number;y:number};
     private settings = mapSettings(undefined);
     private series: Series;
     private subscription?: ReturnType<FeedClient['subscribeLiquidationMap']>;
@@ -28,38 +29,51 @@ export class LiquidationMapView {
     private shown = true;
     private payload?: MapPayload;
     private tileView?:HeatmapViewData;
-    constructor(private host: HTMLElement, private chart: Chart, private feed: FeedClient, series: Series, change: (s: MapSettings) => void, private owner: string, renderer?:import('./tile-renderer').HeatmapTileRenderer) { this.primitive=new LiquidationMapPrimitive(renderer);this.series = series;  this.status.className = 'liquidation-map-status'; Object.assign(this.status.style, { position: 'absolute', left: '6px', top: '6px', maxWidth: '90%', fontSize: '10px', color: 'var(--muted)', zIndex: '4', background: 'var(--overlay)', padding: '1px 3px', pointerEvents: 'none', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }); this.tooltip.className = 'net-positioning-tooltip positioning-tooltip liquidation-map-tooltip';this.tooltip.setAttribute('role','tooltip'); this.tooltip.hidden = true; this.status.textContent='Loading Liquidation Map…';this.status.setAttribute('role','status');host.append(this.status, this.tooltip); chart.addPrimitive(this.primitive); this.releases.push(chart.on('resize',()=>this.placeStatus()),chart.on('paneResized',()=>this.placeStatus()),chart.on('paneMoved',()=>this.placeStatus()),...(['pan','zoom','data:update'] as const).map(event=>chart.on(event,()=>this.viewport())), chart.subscribeCrosshairMove(e => { if (!e.point) {
-        this.tooltip.hidden = true;
-        return;
-    } if (!this.shown||!this.settings.hover){this.tooltip.hidden=true;return;}
-    const plot = chart.plotRect(chart.primaryPaneIndex());
-    if (!plot || !chart.dataLayer.length) return;
-    if(e.point.x<plot.left||e.point.x>plot.left+plot.width||e.point.y<plot.top||e.point.y>plot.top+plot.height){this.tooltip.hidden=true;return;}
-    const at = chart.dataLayer.indexToTimeFloat(chart.timeScale.xToIndex(e.point.x-plot.left))*1000;
-    const inspectProfile = this.settings.profile && e.point.x >= plot.left + plot.width - profileWidth(this.settings,plot.width);
-    const inspectionAt = inspectProfile && !this.settings.profileCrosshair ? Infinity : at;
-    let column = inspectionAt===Infinity?freshProfile(this.primitive.profile??mapColumnAt(this.primitive.columns,Infinity)):mapColumnAt(this.primitive.columns,inspectionAt);
-    if(this.tileView&&inspectionAt!==Infinity){const p=chart.panes()[chart.primaryPaneIndex()]!.yToPrice(e.point.y-plot.top),width=this.primitive.displayPriceWidth,low=Math.floor(p/width)*width;column=heatmapColumnAt(this.tileView,at,this.settings,this.primitive.quote,low,low+width);}
-    if (this.settings.profileCrosshair) {
-        this.primitive.profileTime = at;
-        this.primitive.update();
-    } if (!column || !inspectProfile && mapColumnEnd(column,undefined,this.primitive.settings.resolution) < at) {
-        this.tooltip.hidden = true;
-        return;
-    } const price = chart.panes()[chart.primaryPaneIndex()]!.yToPrice(e.point.y - plot.top); const displayWidth = this.primitive.displayPriceWidth, low = Math.floor(price / displayWidth) * displayWidth, high = low + displayWidth; const cells = selectedCells(column, this.settings, this.primitive.quote).filter(c => c.low >= low && c.low < high); if (!cells.length) {
-        this.tooltip.hidden = true;
-        return;
-    } const summary = exposureSummary(column, this.settings, this.primitive.quote, low, high); if(summary.mean<this.settings.minimum){this.tooltip.hidden=true;return;} const tooltipKey=`${column.availableAt}:${column.revision}:${low}:${high}:${inspectProfile}:${Math.floor(Date.now()/1000)}`;
-    if(tooltipKey!==this.tooltipKey){renderMapTooltip(this.tooltip,{column,cells,settings:{...this.settings,priceWidth:this.primitive.settings.priceWidth},quote:this.primitive.quote,low,high,profile:inspectProfile});this.tooltipKey=tooltipKey;}
-    this.tooltip.style.maxWidth=`${Math.max(0,plot.width-8)}px`;this.tooltip.style.maxHeight=`${Math.max(0,plot.height-8)}px`;this.tooltip.style.overflow='hidden';this.tooltip.hidden=false;
-    const width=this.tooltip.offsetWidth,height=this.tooltip.offsetHeight;
-    const right=plot.left+plot.width,bottom=plot.top+plot.height;
-    const x=e.point.x+12+width<=right-4?e.point.x+12:e.point.x-width-12;
-    const above=e.point.y-height-10,below=e.point.y+12;
-    const y=above>=plot.top+4?above:below+height<=bottom-4?below:e.point.y-height/2;
-    this.tooltip.style.left=`${Math.max(plot.left+4,Math.min(right-width-4,x))}px`;
-    this.tooltip.style.top=`${Math.max(plot.top+4,Math.min(bottom-height-4,y))}px`;
-     })); }
+    constructor(private host: HTMLElement, private chart: Chart, private feed: FeedClient, series: Series, change: (s: MapSettings) => void, private owner: string, renderer?:import('./tile-renderer').HeatmapTileRenderer) { this.primitive=new LiquidationMapPrimitive(renderer);this.series = series;  this.status.className = 'liquidation-map-status'; Object.assign(this.status.style, { position: 'absolute', left: '6px', top: '6px', maxWidth: '90%', fontSize: '10px', color: 'var(--muted)', zIndex: '4', background: 'var(--overlay)', padding: '1px 3px', pointerEvents: 'none', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }); this.tooltip.className = 'net-positioning-tooltip positioning-tooltip liquidation-map-tooltip';this.tooltip.setAttribute('role','tooltip'); this.tooltip.hidden = true; this.status.textContent='Loading Liquidation Map…';this.status.setAttribute('role','status');host.append(this.status, this.tooltip); chart.addPrimitive(this.primitive); this.releases.push(...(['resize','paneResized','paneMoved'] as const).map(event=>chart.on(event,()=>this.placeStatus())),
+        ...(['pan','zoom'] as const).map(event=>chart.on(event,()=>this.viewport())),
+        chart.on('data:update',()=>this.viewport(true)),
+        chart.subscribeCrosshairMove(e=>{
+            this.pointer=e.point?{x:e.point.x,y:e.point.y}:undefined;
+            this.inspectPointer();
+        }));
+    }
+    private inspectPointer() {
+        const point=this.pointer,chart=this.chart;
+        if(!point){this.tooltip.hidden=true;return;}
+        if (!this.shown||!this.settings.hover){this.tooltip.hidden=true;return;}
+        const plot = chart.plotRect(chart.primaryPaneIndex());
+        if (!plot || !chart.dataLayer.length) {this.tooltip.hidden=true;return;}
+        if(point.x<plot.left||point.x>plot.left+plot.width||point.y<plot.top||point.y>plot.top+plot.height){this.tooltip.hidden=true;return;}
+        const at = chart.dataLayer.indexToTimeFloat(chart.timeScale.xToIndex(point.x-plot.left))*1000;
+        const inspectProfile = this.settings.profile && point.x >= plot.left + plot.width - profileWidth(this.settings,plot.width);
+        const inspectionAt = inspectProfile && !this.settings.profileCrosshair ? Infinity : at;
+        let column = inspectionAt===Infinity?freshProfile(this.primitive.profile??mapColumnAt(this.primitive.columns,Infinity)):mapColumnAt(this.primitive.columns,inspectionAt);
+        if(this.tileView&&inspectionAt!==Infinity){const p=chart.panes()[chart.primaryPaneIndex()]!.yToPrice(point.y-plot.top),width=this.primitive.displayPriceWidth,low=Math.floor(p/width)*width;column=heatmapColumnAt(this.tileView,at,this.settings,this.primitive.quote,low,low+width);}
+        if (this.settings.profileCrosshair && this.primitive.profileTime!==at) {
+            this.primitive.profileTime = at;
+            this.primitive.update();
+        } if (!column || !inspectProfile && mapColumnEnd(column,undefined,this.primitive.settings.resolution) < at) {
+            this.tooltip.hidden = true;
+            return;
+        } const price = chart.panes()[chart.primaryPaneIndex()]!.yToPrice(point.y - plot.top); const displayWidth = this.primitive.displayPriceWidth, low = Math.floor(price / displayWidth) * displayWidth, high = low + displayWidth; const cells = selectedCells(column, this.settings, this.primitive.quote).filter(c => c.low >= low && c.low < high); if (!cells.length) {
+            this.tooltip.hidden = true;
+            return;
+        } const summary = exposureSummary(column, this.settings, this.primitive.quote, low, high); if(summary.mean<this.settings.minimum){this.tooltip.hidden=true;return;} const tooltipKey=`${column.availableAt}:${column.revision}:${low}:${high}:${inspectProfile}:${Math.floor(Date.now()/1000)}`;
+        if(tooltipKey!==this.tooltipKey){renderMapTooltip(this.tooltip,{column,cells,settings:{...this.settings,priceWidth:this.primitive.settings.priceWidth},quote:this.primitive.quote,low,high,profile:inspectProfile});this.tooltipKey=tooltipKey;}
+        this.tooltip.style.maxWidth=`${Math.max(0,plot.width-8)}px`;this.tooltip.style.maxHeight=`${Math.max(0,plot.height-8)}px`;this.tooltip.style.overflow='hidden';this.tooltip.hidden=false;
+        const width=this.tooltip.offsetWidth,height=this.tooltip.offsetHeight;
+        const right=plot.left+plot.width,bottom=plot.top+plot.height;
+        const x=point.x+12+width<=right-4?point.x+12:point.x-width-12;
+        const above=point.y-height-10,below=point.y+12;
+        const y=above>=plot.top+4?above:below+height<=bottom-4?below:point.y-height/2;
+        this.tooltip.style.left=`${Math.max(plot.left+4,Math.min(right-width-4,x))}px`;
+        this.tooltip.style.top=`${Math.max(plot.top+4,Math.min(bottom-height-4,y))}px`;
+    }
+    private refreshTooltip() {
+        if(this.tooltip.hidden)return;
+        this.tooltipKey='';
+        this.inspectPointer();
+    }
     configure(value: unknown, series: Series) {
         const next=mapSettings(value),info=instrumentOf(series),unsupported=next.model==='estimated-oi'&&(series.venue!=='binance'||info.native!=='BTCUSDT'||info.settlement!=='USDT'||series.market==='spot');
         const previous=this.settings,previousSeries=this.series;
@@ -95,14 +109,16 @@ export class LiquidationMapView {
         this.status.style.left=`${plot.left+6}px`;this.status.style.top=`${plot.top+Math.max(0,plot.height-18)}px`;
         this.status.style.maxWidth=`${Math.max(0,plot.width-12)}px`;this.tooltip.hidden=true;
     }
-    private viewport() {
-        this.placeStatus();
-        this.tooltip.hidden=true;
+    private viewport(dataUpdate=false) {
+        // Live candles do not end a hover. Recheck the same screen point
+        // against the updated scales in the coalesced viewport pass.
+        if(!dataUpdate)this.placeStatus();
         if(this.timer!==undefined)return;
         this.timer = setTimeout(() => {
             this.timer=undefined;
             if (this.dead || !this.shown)
                 return;
+            if(!this.tooltip.hidden)this.inspectPointer();
             const info = instrumentOf(this.series);
             if (info.base !== 'BTC' || this.series.market === 'spot') {
                 this.report('unavailable','Liquidation Map requires BTC perpetuals');
@@ -129,7 +145,7 @@ export class LiquidationMapView {
                 this.status.textContent='Loading Liquidation Map history…'; this.status.hidden = !this.shown;
                 this.subscription = this.feed.subscribeLiquidationMap(this.owner, start, end, this.settings, batch => { if (this.dead)
                     return;
-                if(batch.currentProfile){this.feed.clearChartStatus('liquidation-map-current:'+this.owner);this.primitive.profile=batch.currentProfile.profile;this.sources=batch.currentProfile.sources;this.primitive.update();}
+                if(batch.currentProfile){this.feed.clearChartStatus('liquidation-map-current:'+this.owner);this.primitive.profile=batch.currentProfile.profile;this.sources=batch.currentProfile.sources;this.refreshTooltip();this.primitive.update();}
                 if(batch.currentError&&this.shown){this.feed.reportChartStatus('liquidation-map-current:'+this.owner,`${this.series.venue} · ${instrumentOf(this.series).native}`,batch.currentError,'partial',Date.now(),[],'Liquidation Map');}
                 if (batch.error) {
                     this.report('failed',batch.error);
@@ -139,7 +155,7 @@ export class LiquidationMapView {
                         : activityMessage('failed',batch.error) + (this.primitive.columns.length||this.tileView?.tiles.length?' Keeping the loaded map.':'');
                     return;
                 } if(batch.tileView){this.acceptTiles(batch.tileView);return;} if (!batch.payload)
-                    return; const generationChanged = this.payload && (this.payload.generation??0)!==(batch.payload.generation??0); const gridChanged = this.payload && (this.payload.priceWidth !== batch.payload.priceWidth); this.payload = batch.payload;this.primitive.profile=batch.payload.profile; this.primitive.settings = { ...this.settings, priceWidth: batch.payload.priceWidth, resolution: batch.payload.resolution }; this.primitive.columns = mergeMapColumns(gridChanged || generationChanged ? [] : this.primitive.columns,batch.payload); this.sources = batch.payload.sources; const empty=!this.primitive.columns.some(column=>column.cells.length)&&!batch.payload.profile?.cells.length; const sources=batch.payload.sources.filter(source=>this.settings.venues.includes(source.venue));const missingMarks=sources.length>0&&sources.every(source=>source.state==='mark-unavailable'||source.state==='paused');const loading=batch.payload.historyLoading===true,limited=batch.payload.historyLimited===true;const limitMessage=`Partial history · last ${Math.ceil((batch.payload.to-batch.payload.from)/60000)}m of this view (history capacity)`;const message=missingMarks?'Live prices unavailable. Liquidation Map cannot update.':loading?'Loading older Liquidation Map history':limited?limitMessage:empty?'No data available for this view.':'Connected';this.report(missingMarks?'unavailable':loading?'loading':limited?'partial':empty?'empty':'live',message);this.status.textContent=missingMarks?message:loading?'Loading remaining history…':limited?limitMessage:empty?'No Liquidation Map data available in this view':''; this.status.hidden = !(empty||missingMarks||loading||limited)||!this.shown; this.primitive.update(); },viewport,this.series.venue==='binance'&&info.native==='BTCUSDT'&&info.settlement==='USDT'?'binance:binance-usdm:linear-perpetual:BTCUSDT':undefined);
+                    return; const generationChanged = this.payload && (this.payload.generation??0)!==(batch.payload.generation??0); const gridChanged = this.payload && (this.payload.priceWidth !== batch.payload.priceWidth); this.payload = batch.payload;this.primitive.profile=batch.payload.profile; this.primitive.settings = { ...this.settings, priceWidth: batch.payload.priceWidth, resolution: batch.payload.resolution }; this.primitive.columns = mergeMapColumns(gridChanged || generationChanged ? [] : this.primitive.columns,batch.payload); this.sources = batch.payload.sources;this.refreshTooltip(); const empty=!this.primitive.columns.some(column=>column.cells.length)&&!batch.payload.profile?.cells.length; const sources=batch.payload.sources.filter(source=>this.settings.venues.includes(source.venue));const missingMarks=sources.length>0&&sources.every(source=>source.state==='mark-unavailable'||source.state==='paused');const loading=batch.payload.historyLoading===true,limited=batch.payload.historyLimited===true;const limitMessage=`Partial history · last ${Math.ceil((batch.payload.to-batch.payload.from)/60000)}m of this view (history capacity)`;const message=missingMarks?'Live prices unavailable. Liquidation Map cannot update.':loading?'Loading older Liquidation Map history':limited?limitMessage:empty?'No data available for this view.':'Connected';this.report(missingMarks?'unavailable':loading?'loading':limited?'partial':empty?'empty':'live',message);this.status.textContent=missingMarks?message:loading?'Loading remaining history…':limited?limitMessage:empty?'No Liquidation Map data available in this view':''; this.status.hidden = !(empty||missingMarks||loading||limited)||!this.shown; this.primitive.update(); },viewport,this.series.venue==='binance'&&info.native==='BTCUSDT'&&info.settlement==='USDT'?'binance:binance-usdm:linear-perpetual:BTCUSDT':undefined);
             } else
                 this.subscription.update(start, end, this.settings,viewport,this.series.venue==='binance'&&info.native==='BTCUSDT'&&info.settlement==='USDT'?'binance:binance-usdm:linear-perpetual:BTCUSDT':undefined);
         // Coalesce initial setup in this turn. Keep the existing debounce
@@ -158,7 +174,7 @@ export class LiquidationMapView {
       if(next.complete){const selected=new Set(next.tiles.map(key));for(const k of tiles.keys())if(!selected.has(k))tiles.delete(k);}
       this.tileView={...next,tiles:[...tiles.values()]};this.primitive.tileView=this.tileView;this.primitive.columns=[];
       const priceWidth=displayTileWidth(next.manifest.priceWidth,this.settings);
-      this.primitive.settings={...this.settings,priceWidth,resolution:next.manifest.resolution};this.primitive.displayPriceWidth=priceWidth;
+      this.primitive.settings={...this.settings,priceWidth,resolution:next.manifest.resolution};this.primitive.displayPriceWidth=priceWidth;this.refreshTooltip();
       const hasCells=this.tileView.tiles.some(t=>t.tile.values.length),recorded=next.manifest.coverage.some(c=>c.from<next.requested.to&&c.to>next.requested.from);
       const coverage=heatmapCoverage(next.manifest,next.requested.from,next.requested.to);
       const historyMessage=next.previewTotal?`Loading older history · ${next.tiles.length}/${next.previewTotal} tiles · preview`:!next.complete?'Loading prepared heatmap…':!recorded?'No recorded heatmap history in this range':!coverage.complete?'Partial recorded history · missing periods remain blank':!hasCells?'No located exposure recorded in this range':'';

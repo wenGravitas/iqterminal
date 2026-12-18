@@ -246,16 +246,28 @@ export class LiquidationMapPrimitive implements IPrimitive {
                     ctx.globalAlpha=.9;ctx.lineWidth=d;
                     for(const [curve,colour] of [[stock.longCurve,'#58a65c'],[stock.shortCurve,'#ad5858']] as const){ctx.strokeStyle=colour;ctx.beginPath();curve.forEach((point,index)=>{const x=(rc.plotWidth-span*point.amount/Math.max(stock.total,1e-12))*d,y=rc.priceScale.priceToY(point.price+displayWidth/2)*d;if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();}
                 }
-                if(s.poc&&stock.poc&&stock.poc.total>=s.minimum){const y=rc.priceScale.priceToY(stock.poc.price+displayWidth/2)*d;ctx.globalAlpha=.85;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([4*d,3*d]);ctx.beginPath();ctx.moveTo((rc.plotWidth-span)*d,y);ctx.lineTo(rc.plotWidth*d,y);ctx.stroke();ctx.setLineDash([]);
+                if(s.poc&&stock.poc&&stock.poc.total>=s.minimum){
+                    const top=rc.priceScale.priceToY(stock.poc.price+displayWidth);
+                    const bottom=top+Math.max(1,rc.priceScale.priceToY(stock.poc.price)-top-1);
+                    const y=(Math.max(0,top)+Math.min(rc.plotHeight,bottom))*d/2;
+                    const labelY=Math.max(6*d,Math.min((rc.plotHeight-6)*d,y));
+                    const barWidth=span*stock.poc.total/Math.max(stock.poc.total,s.fixedMaximum||max);
+                    ctx.globalAlpha=.85;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([4*d,3*d]);
+                    ctx.beginPath();ctx.moveTo((rc.plotWidth-barWidth)*d,y);ctx.lineTo(rc.plotWidth*d,y);ctx.stroke();ctx.setLineDash([]);
                     const price=(stock.poc.price+(heat?displayWidth/2:0)).toLocaleString();
                     const amount=format(stock.poc.total);
-                    const lines=span<85?[`POC ${price}`,amount]:[`POC ${price} · ${amount}`];
-                    const height=(lines.length*11+2)*d;
-                    const top=Math.max(0,Math.min(rc.plotHeight*d-height,y<height?y:y-height));
-                    const width=Math.min(textWidth,Math.max(...lines.map(line=>ctx.measureText(line).width)));
-                    ctx.fillStyle=rc.theme.background;ctx.fillRect(textRight-width-2*d,top,width+4*d,height);
-                    ctx.fillStyle=rc.theme.axisText;
-                    lines.forEach((line,i)=>ctx.fillText(line,textRight,top+(10+11*i)*d,textWidth));
+                    const label=`POC ${price} · ${amount}`;
+                    const right=(rc.plotWidth-barWidth-5)*d;
+                    const width=Math.min(right-3*d,ctx.measureText(label).width);
+                    if(width>0){
+                        ctx.save();
+                        ctx.textBaseline='middle';
+                        ctx.fillStyle=rc.theme.background;
+                        ctx.fillRect(right-width-2*d,labelY-6*d,width+4*d,12*d);
+                        ctx.fillStyle=rc.theme.axisText;
+                        ctx.fillText(label,right,labelY,width);
+                        ctx.restore();
+                    }
                 }
             }
             if(s.leverageStrip){

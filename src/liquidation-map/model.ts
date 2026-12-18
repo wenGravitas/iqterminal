@@ -37,7 +37,7 @@ export interface MapSettings {
 const n = (v: unknown, f: number, min: number, max: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : f;
 // Explicit preset only. Restoring a saved model must retain its visual settings.
 export function estimatedOiPreset(): MapSettings {
-    return mapSettings({model:'estimated-oi', palette:'heat', priceWidth:50, resolution:300000,
+    return mapSettings({model:'estimated-oi', palette:'heat', projected:false, priceWidth:50, resolution:300000,
         opacity:.85, units:'native-quote', minimum:0});
 }
 

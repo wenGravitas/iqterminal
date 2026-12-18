@@ -104,6 +104,7 @@ test('completed compacted windows replace provisional geometry without dropping 
 });
 
 test('new OI maps leave future space empty and honour explicitly saved projections',()=>{
+ expect(mapSettings(undefined).projected).toBe(false);
  expect(estimatedOiPreset().projected).toBe(false);
  expect(mapSettings({model:'estimated-oi'}).projected).toBe(false);
  expect(mapSettings({...estimatedOiPreset(),projected:true,projectionBars:12})).toMatchObject({projected:true,projectionBars:12});
@@ -126,6 +127,18 @@ test('panning clips history at the last candle and keeps the profile in a separa
   expect(fillRect.mock.calls[1]).toEqual([900,0,2,1000]);
   expect(fillRect.mock.calls[2][0]).toBe(900);
  }
+ const fillText=vi.fn(),moveTo=vi.fn();
+ Object.assign(ctx,{fillText,moveTo,measureText:()=>({width:140}),lineTo(){},stroke(){},setLineDash(){}});
+ p.settings.poc=true;
+ for(const fixedMaximum of [1,20]){
+  p.settings.fixedMaximum=fixedMaximum;
+  fillRect.mockClear();fillText.mockClear();moveTo.mockClear();p.draw(ctx,rc);
+  const [label,x,y]=fillText.mock.calls.find(([text])=>text.startsWith('POC '))!;
+  expect(label).toContain(' · ');
+  expect(x).toBe(fillRect.mock.calls[2][0]-10);
+  expect(y).toBe(moveTo.mock.calls[0][1]);
+  expect(ctx.textBaseline).toBe('middle');
+ }
  p.settings.profile=false;fillRect.mockClear();p.draw(ctx,rc);
  expect(fillRect).not.toHaveBeenCalled();
 });
@@ -135,4 +148,31 @@ test('profile drawing and hover use the same narrow width across chart sizes',()
  expect(profileWidth(estimatedOiPreset(),640)).toBeCloseTo(44.8);
  expect(profileWidth(mapSettings(undefined),1200)).toBe(50);
  expect(profileWidth(mapSettings(undefined),400)).toBe(40);
+});
+
+test('live candle ticks keep the tooltip open until pointer exit or navigation',async()=>{
+ const {LiquidationMapView}=await import('../src/liquidation-map/view');
+ const events=new Map<string,()=>void>();
+ let move!:(e:{point?:{x:number;y:number}})=>void;
+ const chart={
+  addPrimitive(){},removePrimitive(){},primaryPaneIndex:()=>0,plotRect:()=>({left:0,top:0,width:500,height:300}),
+  on(event:string,listener:()=>void){events.set(event,listener);return ()=>events.delete(event);},
+  subscribeCrosshairMove(listener:typeof move){move=listener;return ()=>{};}
+ };
+ vi.stubGlobal('document',{createElement:()=>({style:{},setAttribute(){},remove(){}})});
+ try{
+  const view=new LiquidationMapView({append(){}} as any,chart as any,{clearChartStatus(){}} as any,{} as any,()=>{},'test');
+  try{
+   const tooltip=view['tooltip'];
+   tooltip.hidden=false;
+   events.get('data:update')!();
+   expect(tooltip.hidden).toBe(false);
+   move({});
+   expect(tooltip.hidden).toBe(true);
+   tooltip.hidden=false;
+   events.get('pan')!();
+   expect(tooltip.hidden).toBe(true);
+  }finally{view.dispose();}
+  expect(events.size).toBe(0);
+ }finally{vi.unstubAllGlobals();}
 });
