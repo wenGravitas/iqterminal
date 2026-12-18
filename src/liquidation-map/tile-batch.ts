@@ -3,6 +3,7 @@ import{unpackHeatmapTransport}from'./tile-packed';
 export class HeatmapRevisionExpired extends Error {}
 export class HeatmapTransportUnavailable extends Error {}
 export function heatmapHttpError(message:string,status:number){return status>=500||status===429||status===408?new HeatmapTransportUnavailable(message):new Error(message);}
+interface BatchBody {canonical:ArrayBuffer;packed?:ArrayBuffer}
 export interface BatchMember {hash:string;bytes:number}
 async function bounded(stream:ReadableStream<Uint8Array>,maximum:number,signal:AbortSignal){
  const reader=stream.getReader(),chunks:Uint8Array[]=[];let size=0;
@@ -11,7 +12,7 @@ async function bounded(stream:ReadableStream<Uint8Array>,maximum:number,signal:A
  finally{signal.removeEventListener('abort',cancel);reader.releaseLock();}
  const bytes=new Uint8Array(size);let offset=0;for(const part of chunks){bytes.set(part,offset);offset+=part.length;}return bytes;
 }
-export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],signal:AbortSignal,packed=false):Promise<Map<string,ArrayBuffer>>{
+export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],signal:AbortSignal,packed=false):Promise<Map<string,BatchBody>>{
  if(!refs.length||refs.length>16||new Set(refs.map(r=>r.hash)).size!==refs.length||refs.some(r=>!/^[a-f0-9]{64}$/.test(r.hash)||!Number.isSafeInteger(r.bytes)||r.bytes<24||r.bytes>8*1024*1024)||refs.reduce((n,r)=>n+r.bytes,0)>32*1024*1024)throw Error('Invalid heatmap batch references');
  const response=await fetcher.call(globalThis,'/market-data/v2/liquidation-map/batch?tiles='+refs.map(r=>r.hash).join(',')+(packed?'&packed=1':''),{signal});
  if(response.status===404)throw new HeatmapRevisionExpired('Prepared tile revision expired');
@@ -22,7 +23,7 @@ export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],
  if(header.getUint32(0,true)!==0x31424849||header.getUint32(4,true)!==1||header.getUint32(12,true)!==refs.length||header.getUint32(20,true)!==bytes.length||header.getUint32(8,true)>8192||offset!==24+header.getUint32(8,true)||offset>bytes.length)throw Error('Invalid heatmap batch header');
  const entries=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(24,offset))) as Array<BatchMember&{length:number;encoding?:string}>;
  if(!Array.isArray(entries)||entries.length!==refs.length)throw Error('Invalid heatmap batch members');
- let cursor=offset;const result=new Map<string,ArrayBuffer>();
+ let cursor=offset;const result=new Map<string,BatchBody>();
  for(let i=0;i<entries.length;i++){
   const entry=entries[i],ref=refs[i];if(entry.hash!==ref.hash||entry.bytes!==ref.bytes||!Number.isSafeInteger(entry.length)||entry.length<1||cursor+entry.length>bytes.length)throw Error('Heatmap batch member mismatch');
   if(entry.encoding!==undefined&&entry.encoding!=='gzip'&&entry.encoding!=='gzip-packed-columns-v1')throw Error('Unknown heatmap batch encoding');
@@ -38,8 +39,11 @@ export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],
     if(position===end)controller.close();
    }
   }).pipeThrough(new DecompressionStream('gzip'));
-  const decoded=await bounded(stream,ref.bytes,signal),canonical=entry.encoding==='gzip-packed-columns-v1'?unpackHeatmapTransport(decoded.buffer as ArrayBuffer,ref.bytes):decoded.buffer as ArrayBuffer;if(canonical.byteLength!==ref.bytes)throw Error('Heatmap batch decoded length mismatch');
-  result.set(ref.hash,canonical);cursor+=entry.length;
+  const decoded=(await bounded(stream,ref.bytes,signal)).buffer as ArrayBuffer;
+  const columns=entry.encoding==='gzip-packed-columns-v1'?decoded:undefined;
+  const canonical=columns?unpackHeatmapTransport(columns,ref.bytes):decoded;
+  if(canonical.byteLength!==ref.bytes)throw Error('Heatmap batch decoded length mismatch');
+  result.set(ref.hash,{canonical,packed:columns});cursor+=entry.length;
  }
  if(cursor!==bytes.length)throw Error('Trailing heatmap batch bytes');return result;
 }

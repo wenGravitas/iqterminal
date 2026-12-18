@@ -29,7 +29,7 @@ test('opt-in packed batch restores canonical bytes before hash admission',async(
  const item=await fixture(0),plain=await fetchHeatmapBatch((async()=>bundle([item])) as typeof fetch,[item.ref],new AbortController().signal);
  const fetcher=vi.fn(async(_url:any,_options:any)=>bundle([item],false,true)),cache=new HeatmapTileCache(new HistoryScheduler(1),fetcher as typeof fetch),signal=new AbortController().signal;
  await cache.prime([item.ref],'fixture',signal,true);expect(fetcher.mock.calls[0][0]).toContain('&packed=1');
- expect((await cache.read(item.ref,'fixture',signal)).buffer).toEqual(plain.get(item.ref.hash));cache.close();
+ expect((await cache.read(item.ref,'fixture',signal)).buffer).toEqual(plain.get(item.ref.hash)?.canonical);cache.close();
 });
 
 
@@ -38,4 +38,22 @@ test('a slow bounded batch completes once instead of timing out and retransferri
  const fetcher=vi.fn((_url:any,o:any)=>new Promise<Response>((resolve,reject)=>{const timer=setTimeout(()=>resolve(bundle([item])),13000);o.signal.addEventListener('abort',()=>{clearTimeout(timer);reject(o.signal.reason);},{once:true});}));
  const cache=new HeatmapTileCache(new HistoryScheduler(1),fetcher as typeof fetch);
  try{const pending=cache.prime([item.ref],'fixture',new AbortController().signal);await vi.advanceTimersByTimeAsync(13000);await pending;expect(fetcher).toHaveBeenCalledOnce();expect(cache.diagnostics().entries).toBe(1);expect(cache.diagnostics().scheduler.active).toBe(0);}finally{cache.close();vi.useRealTimers();}
+});
+
+test('packed columns retain nonempty financial fields only after the canonical SHA check',async()=>{
+ const item=await fixture(0);
+ const header={format:1 as const,semantics:'exact-stock-runs' as const,dataset:'fixture',modelVersion:'v4',sourceHead:1,resolution:60000,priceWidth:5,from:0,to:3840000,priceTile:0,priceBins:256 as const,
+  layers:[{instrumentId:'hl:BTC',venue:'hyperliquid',kind:'observed' as const,side:'long' as const,scenario:'reported',leverage:null,quote:'USD',quoteVerified:true,modelVersion:'v4',riskVersion:'reported'}],
+  states:[{quality:[],sources:[]}],coverage:[{from:0,to:3840000,state:0}]};
+ item.buffer=encodeHeatmapTile({header,values:Float64Array.of(10,100,18,0,1/7,90/7)});
+ item.ref.bytes=item.buffer.byteLength;
+ const cache=new HeatmapTileCache(new HistoryScheduler(1),async()=>bundle([item],false,true)),signal=new AbortController().signal;
+ try{
+  await expect(cache.prime([item.ref],'fixture',signal,true)).rejects.toThrow(/integrity/);
+  expect(cache.diagnostics().entries).toBe(0);
+  item.ref.hash=Buffer.from(await crypto.subtle.digest('SHA-256',item.buffer)).toString('hex');
+  await cache.prime([item.ref],'fixture',signal,true);
+  const resident=await cache.read(item.ref,'fixture',signal);
+  expect(new Uint8Array(resident.buffer)).toEqual(new Uint8Array(packHeatmapTransport(item.buffer)));
+ }finally{cache.close();}
 });

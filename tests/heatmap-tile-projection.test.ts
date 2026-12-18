@@ -45,3 +45,10 @@ test('viewport clipping includes partial grouped bins and preserves exact adjace
  expect(project(400,450)).toEqual([]);
  expect(inspectHeatmapTile(t,1000,450,500,s,'USDT')).toHaveLength(2);
 });
+
+test('out-of-order retirements preserve later stock and coalesce equal replacements across a boundary',()=>{
+ const t=tile([0,8,18,0,1,90,1,3,18,1,2,180,2,6,18,2,4,360,3,5,18,1,2,180,9,10,18,0,8,720],[layer,layer,layer]);
+ expect([...projectHeatmapTile(t,mapSettings({minimum:0}),'USD',[])]).toEqual([
+  0,1,18,1,1,2,18,3,2,5,18,7,5,6,18,5,6,8,18,1,9,10,18,8
+ ]);
+});

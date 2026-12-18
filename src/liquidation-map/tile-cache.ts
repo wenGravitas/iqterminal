@@ -2,7 +2,7 @@ import {mapBudget,sharedDemand} from '../history/budget';
 import {segmentKey} from '../history/demand-owner';
 import {historyTrace} from '../history/trace';
 let cacheSequence=0;
-import{MAP_CACHE_BASE,packResidentHeatmapTile,canonicalHeatmapBytes,heatmapValues,type NumericalHeatmapTile}from'./tile-resident';
+import{MAP_CACHE_BASE,retainHeatmapColumns,packResidentHeatmapTile,canonicalHeatmapBytes,heatmapValues,type NumericalHeatmapTile}from'./tile-resident';
 import{fetchHeatmapBatch,HeatmapRevisionExpired,heatmapHttpError}from'./tile-batch';
 export{HeatmapRevisionExpired}from'./tile-batch';
 import{HistoryScheduler}from'../feed/history-scheduler';
@@ -63,9 +63,9 @@ export class HeatmapTileCache {
   const from=reference.validFrom??h.validFrom??h.from,to=reference.validTo??h.validTo??h.to;if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<(h.validFrom??h.from)||to>(h.validTo??h.to)||from>=to)throw Error('Invalid heatmap stock interval');
   let bounds=this.bounds.get(tile);if(!bounds){const value=heatmapValues(tile);bounds={from:tile.values.length?value(0):Infinity,to:-Infinity};for(let i=1;i<tile.values.length;i+=6)bounds.to=Math.max(bounds.to,value(i));this.bounds.set(tile,bounds);}if(bounds.from<from||bounds.to>to)throw Error('Heatmap stock exceeds prepared interval');
  }
- private async validate(reference:TileReference,dataset:string,bytes:ArrayBuffer):Promise<CachedTile>{
+ private async validate(reference:TileReference,dataset:string,bytes:ArrayBuffer,columns?:ArrayBuffer):Promise<CachedTile>{
   if(bytes.byteLength!==reference.bytes||await hashBytes(bytes)!==reference.hash)throw Error('Heatmap tile integrity mismatch');
-  const start=performance.now(),resident=packResidentHeatmapTile(bytes);this.metrics.decodeMs+=performance.now()-start;if(reference.residentBytes!==undefined&&reference.residentBytes!==resident.buffer.byteLength)throw Error('Heatmap resident size mismatch');this.identity(reference,dataset,resident.tile);return{hash:reference.hash,...resident,encoding:'packed-columns-v1'};
+  const start=performance.now(),resident=columns?retainHeatmapColumns(columns,bytes):packResidentHeatmapTile(bytes);this.metrics.decodeMs+=performance.now()-start;if(reference.residentBytes!==undefined&&reference.residentBytes!==resident.buffer.byteLength)throw Error('Heatmap resident size mismatch');this.identity(reference,dataset,resident.tile);return{hash:reference.hash,...resident,encoding:'packed-columns-v1'};
  }
  /** Reserve missing members synchronously, so overlapping charts join the
   * same consumer-owned batch even when their complete viewports differ. */
@@ -88,8 +88,8 @@ export class HeatmapTileCache {
     try{
      this.metrics.requests++;const bodies=await fetchHeatmapBatch(this.fetcher,batch.refs,requestSignal,packed),values:CachedTile[]=[];
      // Validate the entire batch before admitting any member.
-     for(const ref of batch.refs){requestSignal.throwIfAborted();values.push(await this.validate(ref,dataset,bodies.get(ref.hash)!));}
-     requestSignal.throwIfAborted();for(const value of values){this.metrics.bytes+=bodies.get(value.hash)!.byteLength;void this.persistence?.write(value.hash,bodies.get(value.hash)!).catch(()=>{});}
+     for(const ref of batch.refs){requestSignal.throwIfAborted();const body=bodies.get(ref.hash)!;values.push(await this.validate(ref,dataset,body.canonical,body.packed));}
+     requestSignal.throwIfAborted();for(const value of values){this.metrics.bytes+=bodies.get(value.hash)!.canonical.byteLength;void this.persistence?.write(value.hash,bodies.get(value.hash)!.canonical).catch(()=>{});}
     return values;
     }finally{clearTimeout(timer);}
    }).then(values=>{interest.throwIfAborted();for(const value of values)this.admit(value);}).finally(()=>{if(--batch.users===0)for(const ref of batch.refs)if(this.batches.get(key(ref))===batch)this.batches.delete(key(ref));});

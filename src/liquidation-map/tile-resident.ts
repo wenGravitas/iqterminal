@@ -30,8 +30,13 @@ export function packResidentHeatmapTile(canonical:ArrayBuffer){
  const {header,buffer}=packAndValidate(canonical);
  return{buffer,tile:{header,values:new PackedHeatmapValues(buffer,header)}};
 }
+/** Only for the original columns that produced the hash-checked canonical bytes. */
+export function retainHeatmapColumns(buffer:ArrayBuffer,canonical:ArrayBuffer){
+ const {header}=decodeHeatmapTile(canonical);
+ return{buffer,tile:{header,values:new PackedHeatmapValues(buffer,header)}};
+}
 export function decodeResidentHeatmapTile(buffer:ArrayBuffer):NumericalHeatmapTile{
  if(buffer.byteLength<24)throw Error('Truncated resident heatmap');
- const canonical=unpackHeatmapTransport(buffer,new DataView(buffer).getUint32(20,true)),validated=decodeHeatmapTile(canonical);
- return{header:validated.header,values:new PackedHeatmapValues(buffer,validated.header)};
+ const canonical=unpackHeatmapTransport(buffer,new DataView(buffer).getUint32(20,true));
+ return retainHeatmapColumns(buffer,canonical).tile;
 }

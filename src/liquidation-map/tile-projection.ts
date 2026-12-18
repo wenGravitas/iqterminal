@@ -13,24 +13,40 @@ export function projectHeatmapTile(tile:NumericalHeatmapTile,settings:MapSetting
  const alternatives=new Map<string,Set<string>>();for(const s of catalog)if(!/^oi-L\d+$/.test(s.id)&&settings.venues.includes(s.venue as any)&&settings.leverage.includes(s.leverage)){let set=alternatives.get(s.venue);if(!set){set=new Set();alternatives.set(s.venue,set);}set.add(s.id);}
  const factors=tile.header.layers.map(l=>{if(!selectedHeatmapLayer(l,settings,quote))return 0;if(l.kind==='observed'||isOiInventory(l))return 1;const count=alternatives.get(l.venue)?.size;if(!count)throw Error('Estimated heatmap scenario catalogue unavailable');return 1/count;});
  const v=heatmapValues(tile),length=tile.values.length,prices=new Map<number,number[]>();
- // Sorting packed rows must not repeatedly decode their timestamps. Encode
- // relative milliseconds and row identity in exact integer event keys instead.
- // The maximum admitted tile span and 100,000 rows fit well below 2^53.
  const width=displayTileWidth(tile.header.priceWidth,settings),group=width===tile.header.priceWidth?1:2;
- const stride=length/3+2,origin=tile.header.from;
- if(!Number.isSafeInteger((tile.header.to-origin+1)*stride))throw Error('Heatmap projection event capacity');
  for(let i=0;i<length;i+=6){if(!factors[v(i+3)])continue;const bin=Math.floor(v(i+2)/group);
   // Clip after grouping so both halves of a $50 band contribute. The
   // canonical numerical tile remains intact for crosshairs and navigation.
   if(pricesInView&&(bin*width>=pricesInView.max||bin*width+width<=pricesInView.min))continue;
   let list=prices.get(bin);if(!list){list=[];prices.set(bin,list);}
-  list.push((v(i)-origin)*stride+i/3+1,(v(i+1)-origin)*stride+i/3);
+  list.push(i);
  }
- const output:number[]=[];
- for(const[price,keys]of prices){const time=(event:number)=>origin+Math.floor(event/stride);const events=Float64Array.from(keys).sort();const active=new Map<number,number>();let index=0;
-  while(index<events.length){const at=time(events[index]);while(index<events.length&&time(events[index])===at){const slot=events[index++]%stride,row=Math.floor(slot/2)*6;if(slot%2===0)active.delete(row);else active.set(row,v(row+(settings.units==='BTC'?4:5))*factors[v(row+3)]);}
-   const end=index<events.length?time(events[index]):at;if(end<=at||!active.size)continue;
-   let amount=0,correction=0;for(const value of active.values()){const adjusted=value-correction,next=amount+adjusted;correction=(next-amount)-adjusted;amount=next;}
+ // Validated starts are chronological, including after filtering by bin.
+ // Compact survivors in insertion order so compensated sums remain identical
+ // even when runs retire out of order or are replaced at the same instant.
+ const output:number[]=[],ends:number[]=[],amounts:number[]=[];
+ const column=settings.units==='BTC'?4:5;
+ for(const[price,rows]of prices){
+  let index=0,count=0,start=v(rows[0]),expiry=Infinity;
+  while(index<rows.length||count){
+   const at=Math.min(start,expiry);
+   while(start===at){
+    const row=rows[index++];
+    ends[count]=v(row+1);
+    amounts[count++]=v(row+column)*factors[v(row+3)];
+    start=index<rows.length?v(rows[index]):Infinity;
+   }
+   let amount=0,correction=0,live=0;
+   expiry=Infinity;
+   for(let j=0;j<count;j++){
+    if(ends[j]<=at)continue;
+    expiry=Math.min(expiry,ends[j]);
+    const value=amounts[j],adjusted=value-correction,next=amount+adjusted;
+    correction=(next-amount)-adjusted;amount=next;
+    ends[live]=ends[j];amounts[live++]=value;
+   }
+   count=live;
+   const end=Math.min(start,expiry);
    if(!(amount>0))continue;const last=output.length-4;
    if(last>=0&&output[last+1]===at&&output[last+2]===price&&output[last+3]===amount)output[last+1]=end;else output.push(at,end,price,amount);
   }
