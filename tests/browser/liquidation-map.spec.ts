@@ -22,7 +22,7 @@ test('Liquidation Map persists settings, hides the primitive, and disposes its v
     await expect(panel.locator('[data-definition-id="native.liquidation-map"]')).toHaveCount(0);
     expect(await page.evaluate(() => Boolean([...(window as any).__terminal.panels.values()][0].liquidationMapView))).toBe(false);
 });
-test('explicit fixture map hover and latest profile use matching stock timestamps', async({page})=>{
+test('compact hover distinguishes historical stock from the latest profile', async({page})=>{
  await page.goto('/?fixture=1');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.diagnostics().bars>20);
  const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Footprint Totals');await addIndicator(panel,'Liquidation Map');
  const target=await page.evaluate(()=>{
@@ -32,19 +32,20 @@ test('explicit fixture map hover and latest profile use matching stock timestamp
   const old=Math.floor(c.dataLayer.indexToTimeFloat(c.timeScale.xToIndex(plot.width*.5))*1000)-1000,latest=old+60000;
   const cell={freshUntil:Date.now()+120000,low:Math.floor(price/100)*100,high:Math.floor(price/100)*100+100,quantity:2,side:'long',venue:'hyperliquid',kind:'observed',scenario:'fixture',leverage:null,quote:'USD',nativePrice:price,modelVersion:'fixture-only',riskVersion:'fixture-only'};
   v.settings={...v.settings,minimum:0,profile:true,profileCrosshair:false};v.primitive.settings=v.settings;
-  v.primitive.columns=[{at:old,availableAt:old,revision:1,cells:[cell],quality:['fixture-only']},{at:latest,availableAt:latest,revision:2,cells:[{...cell,quantity:4}],quality:['fixture-only']}];v.primitive.update();
-  return{profileX:plot.left+plot.width-10,mapX:plot.left+plot.width*.5,y:plot.top+scale.priceToY(price),latest:new Date(latest).toISOString()};
+  v.primitive.columns=[{at:old,availableAt:old,revision:1,cells:[cell],quality:['fixture-only']},{at:latest,availableAt:latest,revision:2,cells:[{...cell,quantity:3,leverage:25},{...cell,quantity:1,leverage:10}],quality:['fixture-only']}];v.primitive.update();
+  return{profileX:plot.left+plot.width-10,mapX:plot.left+plot.width*.5,y:plot.top+scale.priceToY(price)};
  });
  const box=(await panel.locator('.chart-stage').boundingBox())!;
  await page.mouse.move(box.x+target.profileX,box.y+target.y);
- const profile=panel.locator('.positioning-tooltip').filter({hasText:'Profile snapshot'});
- await expect(profile).toBeVisible();await expect(profile.locator('time')).toHaveAttribute('datetime',target.latest);await expect(profile).toContainText('Mean 4.00');
+ const profile=panel.locator('.liquidation-map-tooltip');
+ await expect(profile).toBeVisible();
+ await expect(profile.locator('div > *')).toHaveText(['Hyperliquid','4 BTC','10×','1','25×','3']);
  await expect(profile).toHaveClass(/net-positioning-tooltip/);
  const bounds=await profile.boundingBox();const plot=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return p.engine.chart.plotRect(p.engine.chart.primaryPaneIndex());});
  expect(bounds!.y).toBeGreaterThanOrEqual(box.y+plot.top);expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(box.y+plot.top+plot.height);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(box.x+plot.left+plot.width);
  await page.screenshot({path:'/tmp/iq-liquidation-map-tooltip.png'});
  await page.mouse.move(box.x+target.mapX,box.y+target.y);
- await expect(panel.locator('.positioning-tooltip').filter({hasText:'Mean 2.00'})).toBeVisible();
+ await expect(profile).toHaveText('Hyperliquid2 BTC');
 });
 
 test('Liquidation Map exposure snapshots project onto custom-time candles',async({page})=>{
@@ -52,7 +53,7 @@ test('Liquidation Map exposure snapshots project onto custom-time candles',async
  await page.goto('/?fixture=1&fixtureTime=now');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.diagnostics().bars>20);
  const panel=page.locator('.candle-panel').first();await selectChartInterval(panel,'20m');await expect(panel.getByRole('button',{name:'Choose interval',exact:true})).toHaveText('20m ▾');await addIndicator(panel,'Liquidation Map');
  const target=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView,c=p.engine.chart;if(!v)throw Error('Custom-time chart did not mount Liquidation Map');clearTimeout(v.timer);v.subscription?.dispose();v.subscription=undefined;const plot=c.plotRect(c.primaryPaneIndex()),scale=c.panes()[c.primaryPaneIndex()].priceScale,range=scale.priceRange(),price=range.min+(range.max-range.min)*.04,at=Math.floor(c.dataLayer.indexToTimeFloat(c.timeScale.xToIndex(plot.width*.5))*1000),cell={freshUntil:Date.now()+120000,low:Math.floor(price/100)*100,high:Math.floor(price/100)*100+100,quantity:2,side:'long',venue:'hyperliquid',kind:'observed',scenario:'fixture',leverage:null,quote:'USD',nativePrice:price,modelVersion:'fixture-only',riskVersion:'fixture-only'};v.settings={...v.settings,minimum:0,profile:false,profileCrosshair:false,includeUnknownLeverage:true};v.primitive.settings=v.settings;v.primitive.columns=[{at,availableAt:at,validUntil:at+120000,resolution:60000,revision:1,cells:[cell],quality:['fixture-only']}];v.primitive.profile=undefined;v.primitive.update();return{mapX:plot.left+plot.width*.5,y:plot.top+scale.priceToY(price),columns:v.diagnostics().columns,aggregation:p.selection.aggregation};});
- expect(target.aggregation).toMatchObject({kind:'time',period:20,unit:'minute'});expect(target.columns).toBe(1);const box=(await panel.locator('.chart-stage').boundingBox())!;await page.mouse.move(box.x+target.mapX,box.y+target.y);await expect(panel.locator('.positioning-tooltip').filter({hasText:'Mean 2.00'})).toBeVisible();expect(errors).toEqual([]);
+ expect(target.aggregation).toMatchObject({kind:'time',period:20,unit:'minute'});expect(target.columns).toBe(1);const box=(await panel.locator('.chart-stage').boundingBox())!;await page.mouse.move(box.x+target.mapX,box.y+target.y);await expect(panel.locator('.liquidation-map-tooltip')).toHaveText('Hyperliquid2 BTC');expect(errors).toEqual([]);
 });
 
 test('explicit fixture shows a loading message until the first shared-worker response arrives',async({page})=>{
@@ -63,7 +64,8 @@ test('explicit fixture shows a loading message until the first shared-worker res
  });
  try{
   await page.goto('/?fixture=1');await page.waitForFunction(()=>(window as any).__terminal?.panels.size>0);
-  const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Liquidation Map');
+  // Exercise the v1 model on Hyperliquid. Binance defaults to the OI route on staging.
+ const panel=page.locator('.candle-panel').nth(1);await addIndicator(panel,'Liquidation Map');
   const status=panel.locator('.liquidation-map-status');await expect(status).toContainText('Loading Liquidation Map');await expect(status).toBeVisible();await page.screenshot({path:'/tmp/iq-map-loading-message.png'});
   release();await expect(status).toHaveText('No Liquidation Map data available in this view');await expect(status).toBeVisible();
  }finally{release();}
@@ -136,9 +138,10 @@ test('validated map history appears before a stalled later page completes',async
  });
  try{
   await page.goto('/?fixture=1');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.diagnostics().bars>20));
-  const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Liquidation Map');
+  // Exercise the v1 model on Hyperliquid. Binance defaults to the OI route on staging.
+ const panel=page.locator('.candle-panel').nth(1);await addIndicator(panel,'Liquidation Map');
   await expect(panel.locator('.liquidation-map-status')).toHaveText('Loading remaining history…');
-  expect(await page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].liquidationMapView.diagnostics().columns)).toBeGreaterThan(0);
+  expect(await page.evaluate(()=>[...(window as any).__terminal.panels.values()][1].liquidationMapView.diagnostics().columns)).toBeGreaterThan(0);
   release();await expect(panel.locator('.liquidation-map-status')).toBeHidden();
  }finally{release();}
 });
@@ -149,7 +152,8 @@ test('limited history is labelled as partial rather than complete or still loadi
   await route.fulfill({json:{version:1,historyLimited:true,semantics:'conditional-exposure',from,to,resolution:Number(u.searchParams.get('resolution')),priceWidth:100,asOf:Date.now(),head:10,next:null,sources:[],columns:[{at:from,availableAt:from,revision:1,quality:['fixture-only'],cells:[]}]}});
  });
  await page.goto('/?fixture=1');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]].some((p:any)=>p.diagnostics().bars>20));
- const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Liquidation Map');
+ // Exercise the v1 model on Hyperliquid. Binance defaults to the OI route on staging.
+ const panel=page.locator('.candle-panel').nth(1);await addIndicator(panel,'Liquidation Map');
  await expect(panel.locator('.liquidation-map-status')).toContainText('Partial history');
  await expect(panel.locator('.liquidation-map-status')).toContainText('history capacity');
  await expect(panel.locator('.liquidation-map-status')).toBeVisible();

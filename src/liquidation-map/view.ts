@@ -8,8 +8,8 @@ import type { FeedClient } from '../feed/client';
 import type { Series } from '../feed/protocol';
 import { duration, instrumentOf } from '../feed/protocol';
 import { mapSettings, mergeMapColumns, mapColumnAt, freshProfile, mapColumnEnd, type MapSettings, type MapPayload } from './model';
-import { LiquidationMapPrimitive, profileWidth, selectedCells, exposureSummary } from './chart';
-import {renderMapTooltip} from './tooltip';
+import { LiquidationMapPrimitive, profileWidth } from './chart';
+import {renderMapTooltip, tooltipExposure} from './tooltip';
 import type { MapSourceStatus } from './model';
 export class LiquidationMapView {
   onSettings?: () => void;
@@ -47,19 +47,31 @@ export class LiquidationMapView {
         const at = chart.dataLayer.indexToTimeFloat(chart.timeScale.xToIndex(point.x-plot.left))*1000;
         const inspectProfile = this.settings.profile && point.x >= plot.left + plot.width - profileWidth(this.settings,plot.width);
         const inspectionAt = inspectProfile && !this.settings.profileCrosshair ? Infinity : at;
-        let column = inspectionAt===Infinity?freshProfile(this.primitive.profile??mapColumnAt(this.primitive.columns,Infinity)):mapColumnAt(this.primitive.columns,inspectionAt);
-        if(this.tileView&&inspectionAt!==Infinity){const p=chart.panes()[chart.primaryPaneIndex()]!.yToPrice(point.y-plot.top),width=this.primitive.displayPriceWidth,low=Math.floor(p/width)*width;column=heatmapColumnAt(this.tileView,at,this.settings,this.primitive.quote,low,low+width);}
+        const price = chart.panes()[chart.primaryPaneIndex()]!.yToPrice(point.y - plot.top);
+        const widthPerRow = this.primitive.displayPriceWidth;
+        const low = Math.floor(price / widthPerRow) * widthPerRow;
+        const column = inspectionAt === Infinity
+            ? freshProfile(this.primitive.profile ?? mapColumnAt(this.primitive.columns, Infinity))
+            : this.tileView
+                ? heatmapColumnAt(this.tileView, at, this.settings, this.primitive.quote, low, low + widthPerRow)
+                : mapColumnAt(this.primitive.columns, inspectionAt);
         if (this.settings.profileCrosshair && this.primitive.profileTime!==at) {
             this.primitive.profileTime = at;
             this.primitive.update();
         } if (!column || !inspectProfile && mapColumnEnd(column,undefined,this.primitive.settings.resolution) < at) {
             this.tooltip.hidden = true;
             return;
-        } const price = chart.panes()[chart.primaryPaneIndex()]!.yToPrice(point.y - plot.top); const displayWidth = this.primitive.displayPriceWidth, low = Math.floor(price / displayWidth) * displayWidth, high = low + displayWidth; const cells = selectedCells(column, this.settings, this.primitive.quote).filter(c => c.low >= low && c.low < high); if (!cells.length) {
+        }
+        const {venues, total} = tooltipExposure(column, this.settings, this.primitive.quote, low, low + widthPerRow);
+        if (!venues.size || total < this.settings.minimum) {
             this.tooltip.hidden = true;
             return;
-        } const summary = exposureSummary(column, this.settings, this.primitive.quote, low, high); if(summary.mean<this.settings.minimum){this.tooltip.hidden=true;return;} const tooltipKey=`${column.availableAt}:${column.revision}:${low}:${high}:${inspectProfile}:${Math.floor(Date.now()/1000)}`;
-        if(tooltipKey!==this.tooltipKey){renderMapTooltip(this.tooltip,{column,cells,settings:{...this.settings,priceWidth:this.primitive.settings.priceWidth},quote:this.primitive.quote,low,high,profile:inspectProfile});this.tooltipKey=tooltipKey;}
+        }
+        const tooltipKey = JSON.stringify([...venues].map(([venue, row]) => [venue, ...row.levels]));
+        if (tooltipKey !== this.tooltipKey) {
+            renderMapTooltip(this.tooltip, venues, this.settings.units === 'BTC' ? 'BTC' : this.primitive.quote);
+            this.tooltipKey = tooltipKey;
+        }
         this.tooltip.style.maxWidth=`${Math.max(0,plot.width-8)}px`;this.tooltip.style.maxHeight=`${Math.max(0,plot.height-8)}px`;this.tooltip.style.overflow='hidden';this.tooltip.hidden=false;
         const width=this.tooltip.offsetWidth,height=this.tooltip.offsetHeight;
         const right=plot.left+plot.width,bottom=plot.top+plot.height;
@@ -71,7 +83,6 @@ export class LiquidationMapView {
     }
     private refreshTooltip() {
         if(this.tooltip.hidden)return;
-        this.tooltipKey='';
         this.inspectPointer();
     }
     configure(value: unknown, series: Series) {
