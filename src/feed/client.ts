@@ -1,3 +1,4 @@
+import {unpackSnapshot,type PackedSnapshot} from './candle-wire';
 import {cvdHistoryMode,usesTieredCvd} from './cvd-selection';
 import {withTraceContext,historyTrace} from '../history/trace';
 import {aggregationLabel} from '../aggregation/spec';
@@ -132,11 +133,11 @@ export class FeedClient {
     if(historyTrace.enabled){const selected=historyTrace.snapshot();this.worker.postMessage({type:'history-trace-configure',runId:selected.runId,sampleEvery:selected.sampleEvery});}
     // Vite worker URL query isn't preserved consistently; fixture selected by command initialization below.
     if(fixture)this.worker.postMessage({type:'initFixture',alignToNow:alignFixtureToNow});
-    this.worker.onmessage=(message:MessageEvent<Event>)=>withTraceContext(message.data.historyTrace,()=>{
+    this.worker.onmessage=(message:MessageEvent<Event|PackedSnapshot>)=>withTraceContext(message.data.historyTrace,()=>{
       const wm=message.data as unknown as WatchMessage;
       if(wm.type==='watch-result'){const request=this.watchRequests.get(wm.id);if(request){clearTimeout(request.timer);this.watchRequests.delete(wm.id);if(wm.error)request.reject(new Error(wm.error));else request.resolve(wm.value);}return;}
       if(wm.type==='watch-state'){if(wm.snapshot)this.watchSnapshot=wm.snapshot;this.watchError=wm.error;try{for(const listener of this.watchListeners){try{listener(this.watchSnapshot,this.watchError);}catch(error){console.error('Watch subscriber failed',error);}}}finally{if(wm.snapshot&&wm.delivery)this.worker.postMessage({type:'watch-ack',...wm.delivery});}return;}
-      const e=message.data;
+      const e=message.data.type==='snapshot'?unpackSnapshot(message.data):message.data;
       if(e.type==='catalogue-update'){updateCatalogue(e.update);return;}
       if(e.type==='cvd-history-result'){this.cvdHistoryReads.get(e.ids[0]!)?.finish(e);return;}
       if(e.type==='liquidation-map-batch'&&e.payload&&e.wire){try{e.payload=unpackMap(e.payload,e.wire);delete e.wire;}catch{e.payload=undefined;e.error='Invalid Liquidation Map worker payload';}}

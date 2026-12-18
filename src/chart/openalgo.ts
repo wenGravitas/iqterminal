@@ -70,9 +70,9 @@ import { CHART_THEMES, THEME_EVENT, chartTheme, currentTheme, type ThemeName } f
 import { TYPOGRAPHY_EVENT } from '../typography';
 import { getDisplayTimezone, TIMEZONE_EVENT } from '../timezone';
 
-function toBar(candle: Candle): Bar {
+function toBar(candle: Candle, time = candle.t/1000): Bar {
   return {
-    time: candle.t/1000,
+    time,
     open: candle.o,
     high: candle.h,
     low: candle.l,
@@ -1083,8 +1083,9 @@ export class OpenAlgoCandleChart {
     if(this.executionComponentKeys)candles=candles.filter(c=>this.executionComponentKeys!.has(c.aggregationOrderKey??NaN));
     const view = this.pendingView ?? (preserveView ? this.captureView() : null);
     this.pendingView = null;
-    this.candleDomain.setSnapshot(candles.slice(-MAX_BARS));if(historyTrace.enabled){this.traceGeneration++;this.lastHistoryTrace=currentTraceContext();}
-    const bars = candles.slice(-MAX_BARS).map(candle=>({...toBar(candle),time:this.candleDomain.coordinate(candle)}));
+    const retained = candles.length > MAX_BARS ? candles.slice(-MAX_BARS) : candles;
+    this.candleDomain.setSnapshot(retained);if(historyTrace.enabled){this.traceGeneration++;this.lastHistoryTrace=currentTraceContext();}
+    const bars = retained.map(candle=>toBar(candle,this.candleDomain.coordinate(candle)));
     if (bars.length) {
       this.series.setData(bars, {
         confirmation: candles.at(-1)?.closed ? 'confirmed' : 'forming',

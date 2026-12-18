@@ -170,12 +170,17 @@ const DRAWING_ICON_MARKUP: Record<string, string> = {
   more: '<circle cx="4" cy="10" r=".8"/><circle cx="10" cy="10" r=".8"/><circle cx="16" cy="10" r=".8"/>',
 };
 
+// Parse each static SVG once. Each panel still owns its DOM and handlers.
+const drawingIconTemplates = new Map<string,SVGSVGElement>();
 function drawingSidebarIcon(name: string): SVGSVGElement {
+  const cached = drawingIconTemplates.get(name);
+  if (cached) return cached.cloneNode(true) as SVGSVGElement;
   const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   icon.setAttribute('aria-hidden', 'true');
   icon.setAttribute('viewBox', '0 0 20 20');
   icon.setAttribute('focusable', 'false');
   icon.innerHTML = DRAWING_ICON_MARKUP[name] ?? DRAWING_ICON_MARKUP.cursor!;
+  if (Object.hasOwn(DRAWING_ICON_MARKUP,name)) drawingIconTemplates.set(name,icon.cloneNode(true) as SVGSVGElement);
   return icon;
 }
 
@@ -2812,7 +2817,7 @@ export class CandlePanel implements IContentRenderer {
     this.metadata.dataset.mode = this.selection.type;
     if (this.selection.type === 'footprint') this.updateFootprintMetadata(); else this.updateInstrumentMetadata();
     // Saved linked indicators need the chart output registry before their rows render.
-    if (this.outputRegistry) this.renderActiveIndicators(); this.updateToolbarOverflowCue();
+    if (this.outputRegistry) this.renderActiveIndicators();
   }
 
   private updateToolbarOverflowCue() {
@@ -4961,9 +4966,8 @@ export class CandlePanel implements IContentRenderer {
         const primaryPane = chart.panes()[chart.primaryPaneIndex()];
         if (primaryPane) primaryPane.element.style.visibility = '';
       }
-      for (const host of this.paneControlHosts.values()) host.element.remove();
+      for (const host of this.paneControlHosts.values()) { this.toolbarResizeObserver?.unobserve(host.element); host.element.remove(); }
       this.paneControlHosts.clear();
-      this.updateToolbarOverflowCue();
       return;
     }
     if (panes.length < 2) {
@@ -4995,12 +4999,11 @@ export class CandlePanel implements IContentRenderer {
       this.primaryPaneCollapsedHeader.style.top = `${top + 2}px`;
       this.primaryPaneCollapsedHeader.style.width = `${width}px`;
     }
-    const chartRect = this.chart.getBoundingClientRect();
     const controlWidth = 82;
     const rightAxisWidth = 80;
     for (const [paneIndex, view] of this.paneControlHosts) {
       if (paneIndex < panes.length) continue;
-      view.element.remove(); this.paneControlHosts.delete(paneIndex);
+      this.toolbarResizeObserver?.unobserve(view.element); view.element.remove(); this.paneControlHosts.delete(paneIndex);
     }
     panes.forEach((pane, paneIndex) => {
       let view = this.paneControlHosts.get(paneIndex);
@@ -5043,11 +5046,13 @@ export class CandlePanel implements IContentRenderer {
         }
       }
       const plot = chart.plotRect(paneIndex);
-      const paneRect = pane.element.getBoundingClientRect();
       const paneVisible = maximizedPane === null || maximizedPane === paneIndex;
       const paneCollapsed = chart.paneCollapsed(paneIndex) || isPrimary && this.primaryPaneCollapsed;
       const hasPlotBounds = Boolean(plot && plot.width >= controlWidth + 4);
-      const hasPaneBounds = paneRect.width >= controlWidth + rightAxisWidth + 8;
+      // Plot bounds already establish visibility for ordinary panes. A DOM
+      // read after writing the buttons would force layout for every chart.
+      const hasPaneBounds = !hasPlotBounds && paneCollapsed &&
+        pane.element.getBoundingClientRect().width >= controlWidth + rightAxisWidth + 8;
       const shouldHideControls = !paneVisible || !(hasPlotBounds || paneCollapsed && hasPaneBounds);
       const sharedOrderFlowHeader = paneIndex === this.orderFlowPaneIndex && Boolean(this.orderFlowPaneView) && paneVisible;
       const indicatorHeader = this.paneIndicatorHosts.get(paneIndex);
@@ -5058,7 +5063,10 @@ export class CandlePanel implements IContentRenderer {
         view.element.style.removeProperty('left'); view.element.style.removeProperty('top'); view.element.style.removeProperty('width');
         const toolbarAnchor = this.watchButton ?? this.metadata;
         const afterAnchor = toolbarAnchor.nextElementSibling;
-        if (view.element.parentElement !== this.toolbar || afterAnchor !== view.element) this.toolbar.insertBefore(view.element, afterAnchor);
+        if (view.element.parentElement !== this.toolbar || afterAnchor !== view.element) {
+          this.toolbar.insertBefore(view.element, afterAnchor);
+          this.toolbarResizeObserver?.observe(view.element);
+        }
         view.element.hidden = shouldHideControls;
         return;
       }
@@ -5069,6 +5077,7 @@ export class CandlePanel implements IContentRenderer {
         return;
       }
       this.orderFlowPaneView?.restorePaneControls(view.element);
+      this.toolbarResizeObserver?.unobserve(view.element);
       if (indicatorHeader && !indicatorHeader.hidden) {
         // Reuse the indicator row and pane-action buttons in one strip. The
         // indicator buttons stay in their stable instance rows; only their
@@ -5083,12 +5092,19 @@ export class CandlePanel implements IContentRenderer {
       if (view.element.parentElement !== this.paneIndicatorLayer) this.paneIndicatorLayer.append(view.element);
       view.element.hidden = shouldHideControls;
       if (view.element.hidden) return;
-      const right = plot ? plot.left + plot.width : paneRect.right - chartRect.left - rightAxisWidth;
-      const top = plot ? plot.top : paneRect.top - chartRect.top;
+      let right: number, top: number;
+      if (plot) {
+        right = plot.left + plot.width;
+        top = plot.top;
+      } else {
+        const paneRect = pane.element.getBoundingClientRect(), chartRect = this.chart.getBoundingClientRect();
+        right = paneRect.right - chartRect.left - rightAxisWidth;
+        top = paneRect.top - chartRect.top;
+      }
       view.element.style.left = `${Math.max(plot?.left ?? 0, right - controlWidth - 4)}px`;
       view.element.style.top = `${top + 2}px`;
     });
-    this.updateToolbarOverflowCue();
+    // The toolbar observer batches overflow measurement after layout.
   }
 
   private dailyVwapCoverage() {

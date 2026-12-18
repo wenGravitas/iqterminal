@@ -33,7 +33,7 @@ export class NativeCandleVersions {
   }
   return true;
  }
- retain(candles:readonly Candle[]){const keep=new Set(candles.map(c=>c.t));for(const t of this.values.keys())if(!keep.has(t))this.values.delete(t);}
+ retain(candles:readonly Candle[]){if(!this.values.size)return;const keep=new Set(candles.map(c=>c.t));for(const t of this.values.keys())if(!keep.has(t))this.values.delete(t);}
  clear(){this.values.clear();}
  size(){return this.values.size;}
 }

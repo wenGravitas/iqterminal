@@ -107,3 +107,20 @@ it('keeps footprint ordering keys separate from actual observation times and unk
 it('keeps a newer price endpoint when an older profile observation arrives, while enriching proved ordinals',()=>{
  const domain=new CandleDomain('event',5000,'execution'),base={...event(0),aggregationId:'stable-source-candle',aggregationOrderKey:3,aggregationFirstExecution:'source:agg:3',aggregationLastExecution:'source:agg:8',aggregationOrdinal:undefined,c:108,closed:true};domain.setSnapshot([base]);domain.patch([{...base,aggregationLastExecution:'source:agg:6',c:100,closed:false,revision:99,aggregationOrdinal:900}]);expect(domain.snapshot()).toEqual([{...base,aggregationOrdinal:900}]);domain.patch([{...base,closed:false,revision:100}]);expect(domain.snapshot()[0]!.closed).toBe(true);expect(domain.snapshot()[0]!.aggregationOrdinal).toBe(900);
 });
+
+it('looks up time identities exactly across correction, retention and invalid batches',()=>{
+ const domain=new CandleDomain('time',2),a=native(1001),b=native(2003),c=native(3007);
+ domain.setSnapshot([a,b]);
+ a.c=107;
+ expect(domain.forIdentity(1001)?.c).toBe(101);
+ expect(domain.forIdentity('1001')).toBeNull();
+ domain.patch([{...b,revision:2,c:105},c]);
+ expect(domain.forIdentity(1001)).toBeNull();
+ expect(domain.forIdentity(b.t)?.c).toBe(105);
+ expect(()=>domain.setSnapshot([c,c])).toThrow();
+ expect(domain.forIdentity(c.t)).toEqual(c);
+ domain.setSnapshot([a,b,c]);
+ expect(domain.snapshot()).toEqual([b,c]);
+ domain.clear();
+ expect(domain.forIdentity(c.t)).toBeNull();
+});

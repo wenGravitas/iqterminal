@@ -3,6 +3,44 @@ import {fixtureBrowser} from './fixture-browser.mjs';
 import assert from 'node:assert/strict';
 import {workspace} from './workspace.mjs';
 
+// Observe the existing fixture chart methods. No rendering, data delivery or
+// scheduling is driven by the probe. Draw completion measures submission only.
+function instrumentReturns(){
+ const panel=window.__terminal.panels.values().next().value;
+ const engine=Object.getPrototypeOf(panel.engine);
+ const drawn=new WeakSet();
+ window.__terminal.feed.worker.addEventListener('message',({data})=>{
+  const times=window.returnTimes;
+  if(!times||data.type!=='snapshot')return;
+  const at=performance.now()-window.returnStart;
+  const item=times.delivery??={first:at,calls:0,packed:0,bytes:0};
+  item.calls++;item.last=at;
+  if(data.candles instanceof Float64Array){item.packed++;item.bytes+=data.candles.byteLength;}
+ },{capture:true});
+ function observe(proto,method,stage,accept){
+  const original=proto[method];
+  if(typeof original!=='function')throw Error('Missing fixture method '+method);
+  proto[method]=function(...args){
+   const times=window.returnTimes;
+   if(!times||!accept(this,args))return original.apply(this,args);
+   const start=performance.now();
+   const result=original.apply(this,args);
+   const end=performance.now();
+   const entry=times[stage]??={first:start-window.returnStart,calls:0,total:0};
+   entry.calls++;entry.total+=end-start;entry.last=end-window.returnStart;
+   if(stage==='draw'&&!drawn.has(this)){
+    drawn.add(this);entry.distinct=(entry.distinct??0)+1;entry.lastFirstDraw=entry.last;
+   }
+   return result;
+  };
+ }
+ observe(engine,'setSnapshot','install',(_,args)=>args[0].length===5000);
+ observe(engine,'draw','draw',chart=>chart.barCount===5000&&chart.visible);
+ observe(Object.getPrototypeOf(panel),'syncPaneLayoutControls','controls',()=>true);
+ observe(Object.getPrototypeOf(panel.engine.candleDomain),'setSnapshot','domain',(_,args)=>args[0].length===5000);
+ observe(Object.getPrototypeOf(panel.engine.dailyVwap),'setData','vwap',(_,args)=>args[0].length===5000);
+}
+
 const soak=process.env.G08_SOAK==='1';
 const browser=await fixtureBrowser();
 try{
@@ -48,6 +86,7 @@ try{
   });
   const history=reads.slice(start);
   assert.deepEqual(history,[]);
+  await page.evaluate(instrumentReturns);
   const samples=[];
   for(let i=0;i<(soak?60:5);i++){
    const before=await page.evaluate(n=>{
@@ -55,7 +94,7 @@ try{
     if(n===0){window.original=w.active.id;w.create('G08 empty',false);window.empty=w.active.id;}
     else w.switchTo(window.empty);
     if(t.panels.size!==0)throw Error('Outgoing chart retained');
-    const start=performance.now();w.switchTo(window.original);window.mount=performance.now()-start;return start;
+    window.returnTimes={};const start=window.returnStart=performance.now();w.switchTo(window.original);window.mount=performance.now()-start;return start;
    },i);
    await ready();
    const elapsed=await page.evaluate(start=>Math.round(performance.now()-start),before);
@@ -66,7 +105,7 @@ try{
    const retained=await cdp.send('Runtime.getHeapUsage');
    const result=await page.evaluate(()=>{
     const s=window.__terminal.stats();
-    return {mountMs:window.mount,subscriptions:s.feedProtocol.subscriptions,models:s.panels[0].residency?.models,
+    return {stages:window.returnTimes,mountMs:window.mount,subscriptions:s.feedProtocol.subscriptions,models:s.panels[0].residency?.models,
       bars:s.panels.map(p=>p.bars)};
    });
    samples.push({elapsed,beforeGC:allocated.usedSize,afterGC:retained.usedSize,backing:retained.backingStorageSize,...result});

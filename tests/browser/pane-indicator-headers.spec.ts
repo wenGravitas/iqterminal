@@ -404,7 +404,9 @@ test('combined positioning pane order persists after an immediate refresh', asyn
   await panel.getByRole('button', { name: `Move pane ${before.positioning + 1} up`, exact: true }).click();
   // No storage wait: a real refresh must flush the pending workspace save.
   await page.reload();
+  await page.waitForFunction(() => (window as any).__terminal?.panels.size > 0);
   await expect.poll(async () => { const order = await indexes(); return order.positioning >= 0 && order.totals >= 0 && order.positioning < order.totals; }).toBe(true);
   await page.reload();
+  await page.waitForFunction(() => (window as any).__terminal?.panels.size > 0);
   await expect.poll(async () => { const order = await indexes(); return order.positioning >= 0 && order.totals >= 0 && order.positioning < order.totals; }).toBe(true);
 });

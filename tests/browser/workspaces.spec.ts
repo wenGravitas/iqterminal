@@ -64,3 +64,21 @@ test('workspace and widget menus retain the terminal styling and expose their ta
  await ready(page);const {selectTheme}=await import('./footer-actions');await workspace(page,'BTC Orderflow');await page.getByRole('button',{name:/^Workspace:/}).click();await page.getByRole('button',{name:'Pin BTC Orderflow',exact:true}).click();
  for(const theme of ['dark','light']){await selectTheme(page,theme);await page.getByRole('button',{name:/^Workspace:/}).click();await page.screenshot({path:`artifacts/workspaces-menu-${theme}.png`});await page.keyboard.press('Escape');await page.getByRole('button',{name:'Add Widget',exact:true}).click();await page.screenshot({path:`artifacts/workspaces-widgets-${theme}.png`});await page.keyboard.press('Escape');await page.getByRole('button',{name:'Application menu',exact:true}).click();await page.screenshot({path:`artifacts/workspaces-application-${theme}.png`});await page.keyboard.press('Escape');}
 });
+
+test('toolbar overflow and main pane controls follow a resized restored workspace',async({page})=>{
+ await ready(page);
+ await page.setViewportSize({width:540,height:720});
+ const first=page.locator('.candle-panel').first();
+ const cue=first.locator('.toolbar-overflow-cue');
+ await expect(cue).toBeVisible();
+ await page.evaluate(()=>{
+  const t=(window as any).__terminal,w=t.workspaces,id=w.active.id;
+  w.create('Empty',false);w.switchTo(id);
+ });
+ await expect(cue).toBeVisible();
+ await expect(first.locator('.chart-toolbar .pane-layout-controls-toolbar')).toBeVisible();
+ await page.setViewportSize({width:2200,height:900});
+ await expect(cue).toBeHidden();
+ await page.setViewportSize({width:540,height:720});
+ await expect(cue).toBeVisible();
+});

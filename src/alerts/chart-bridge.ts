@@ -41,11 +41,23 @@ export class AlertsChartBridge {
   private abort = new AbortController(); private releases: (()=>void)[] = []; private guides: AlertGuides; private plus: HTMLButtonElement; private cap = node('span','alerts-cap'); private hover: string | null = null; private drag?: AlertRecord; private pointerPrice?: string; private localLines = true;
   constructor(private controller: AlertsController, private chart: Chart, private root: HTMLElement, menu: ChartActionMenu, private context: () => AlertCreationContext, active: () => boolean, id: string, navigate: (time?: number)=>void) {
     this.guides = new AlertGuides(count => { const text = count ? `${count} more alert lines · all remain monitored` : ''; if (this.cap.textContent !== text) this.cap.textContent = text; }); chart.addPrimitive(this.guides, chart.primaryPaneIndex());
-    const color = () => this.guides.setColor(getComputedStyle(document.documentElement).getPropertyValue('--warning').trim()); color(); window.addEventListener(THEME_EVENT,color,{signal:this.abort.signal});window.addEventListener(TYPOGRAPHY_EVENT,color,{signal:this.abort.signal});
+    // A workspace can mount many charts without a single alert line.
+    // Read the theme lazily when the first line actually needs a colour.
+    let initialized = false;
+    const color = () => {
+      this.guides.setColor(getComputedStyle(document.documentElement).getPropertyValue('--warning').trim());
+      initialized = true;
+    };
+    window.addEventListener(THEME_EVENT,color,{signal:this.abort.signal});window.addEventListener(TYPOGRAPHY_EVENT,color,{signal:this.abort.signal});
     this.plus = iconButton('Add price alert', 'plus', () => { if (this.pointerPrice) menu.invoke('alert:create', this.axisEvent()); }); this.plus.className = 'alerts-axis-plus'; this.plus.hidden = true; root.append(this.plus,this.cap);
     for (const type of ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','contextmenu'] as const) this.plus.addEventListener(type,event=>event.stopPropagation(),{signal:this.abort.signal});
     try { this.localLines = localStorage.getItem('basis.alerts.chart-lines.'+id) !== 'false'; } catch {}
-    const repaint = () => this.guides.update(controller.activeFor(alertInstrumentKey(context().instrument)), controller.linesVisible() && this.localLines); repaint();
+    const repaint = () => {
+      const rows = controller.activeFor(alertInstrumentKey(context().instrument));
+      if (rows.length && !initialized) color();
+      this.guides.update(rows, controller.linesVisible() && this.localLines);
+    };
+    repaint();
     this.releases.push(controller.subscribe(repaint), controller.registerChart(id, { active, context: () => ({ ...context(), price: this.pointerPrice ?? context().price }), navigate }), menu.register(event => {
       if (event.paneIndex !== chart.primaryPaneIndex() || event.price === null) return [];
       const record = event.target.id?.startsWith('iq-alert:') ? controller.client.records.get(event.target.id.slice(9)) : undefined;

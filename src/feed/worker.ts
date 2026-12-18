@@ -1,3 +1,4 @@
+import {transferSnapshot} from './candle-wire';
 import {transferBudget} from '../chart/resident-budget';
 import {setHistoryTransferBudget} from './history-json';
 import {cvdHistoryMode,usesTieredCvd} from './cvd-selection';
@@ -96,7 +97,11 @@ let candleAggregations:AggregationMarketService|undefined;
 let stagingHistoryReader:AggregationNativeReader|undefined;
 const marketEvent = (incoming: Event,direct=true) => {
   const event=candleAggregations?candleAggregations.consume(incoming):incoming;if(!event)return;
-  if(direct)emitDirect(event);else scope.postMessage(event);
+  const sent=import.meta.env.VITE_INCREMENTAL_CHARTS==='1'&&event.type==='snapshot'&&
+    transferSnapshot(event,transferBudget,(packet,buffers)=>scope.postMessage(packet,buffers));
+  if(!sent){
+    if(direct)emitDirect(event);else scope.postMessage(event);
+  }
   if (event.type === 'snapshot' || event.type === 'patch') tpoService?.marketEvent(event);
 };
 let service=new MarketService(marketEvent);

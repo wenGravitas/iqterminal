@@ -21,10 +21,11 @@ export class CandleDomain {
   for(const candle of candles){this.validate(candle);const at=this.coordinate(candle),id=candleIdentity(candle);
    if(at<=previous||ids.has(id))throw Error('Candle identities and positions must be unique and ordered');
    if(this.kind==='event'&&candle.t<previousClose)throw Error('Event candle observations are out of order');
-   axis.set(at,{...candle});ids.set(id,at);previous=at;previousClose=candle.aggregationCloseMs??candle.t;
+   // Native identity is already encoded by the ordered time coordinate.
+   axis.set(at,{...candle});if(this.kind==='event')ids.set(id,at);previous=at;previousClose=candle.aggregationCloseMs??candle.t;
   }
   const keys=[...axis.keys()];for(const at of keys.slice(0,Math.max(0,keys.length-this.limit))){ids.delete(candleIdentity(axis.get(at)!));axis.delete(at);}
-  this.byAxis=axis;this.byId=ids;this.axis=[...axis.keys()];
+  this.byAxis=axis;this.byId=ids;this.axis=keys.length>this.limit?keys.slice(-this.limit):keys;
  }
  patch(candles:readonly Candle[]){
   if(candles.length>5000)throw Error('Candle domain patch capacity');
@@ -45,11 +46,16 @@ export class CandleDomain {
     if(before&&before.aggregationCloseMs!>candle.t||following&&candle.aggregationCloseMs!>following.t)throw Error('Event candle observations are out of order');
    }
   }
-  for(const [at,candle]of proposed){if(!this.byAxis.has(at))this.axis.splice(lower(this.axis,at),0,at);this.byAxis.set(at,{...candle});this.byId.set(candleIdentity(candle),at);}
+  for(const [at,candle]of proposed){if(!this.byAxis.has(at))this.axis.splice(lower(this.axis,at),0,at);this.byAxis.set(at,{...candle});if(this.kind==='event')this.byId.set(candleIdentity(candle),at);}
   const remove=this.axis.splice(0,Math.max(0,this.axis.length-this.limit));for(const at of remove){this.byId.delete(candleIdentity(this.byAxis.get(at)!));this.byAxis.delete(at);}
  }
  at(coordinate:number):Candle|null {const candle=this.byAxis.get(coordinate);return candle?{...candle}:null;}
- forIdentity(id:number|string):Candle|null {const at=this.byId.get(id);return at===undefined?null:this.at(at);}
+ forIdentity(id:number|string):Candle|null {
+  if(this.kind==='time'){
+   const candle=typeof id==='number'?this.at(id/1000):null;
+   return candle?.t===id?candle:null;
+  }
+  const at=this.byId.get(id);return at===undefined?null:this.at(at);}
  /** Crosshairs snap to the actual selected candle, never interpolated wall time. */
  realTime(coordinate:number,edge:'open'|'close'='open'):number|null {
   if(this.kind==='time')return Number.isFinite(coordinate)?coordinate*1000:null;
