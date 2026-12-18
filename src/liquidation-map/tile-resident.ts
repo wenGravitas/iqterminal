@@ -2,7 +2,11 @@ import{decodeHeatmapTile,type HeatmapHeader,type HeatmapTile}from'./tile-format'
 import{packAndValidate,unpackHeatmapTransport}from'./tile-packed';
 export const MAP_CACHE_BASE=32*1024*1024;
 export const OI_OVERVIEW_LIMIT=48*1024*1024;
+// A $100 strip covers $25,600. Crossing a strip boundary can otherwise
+// force $500 rows even though the detailed view fits the shared cache.
+export const OI_DETAIL_LIMIT=64*1024*1024;
 export function mapViewLimit(priceWidth:number,oi:boolean){
+ if(oi&&priceWidth===100)return OI_DETAIL_LIMIT;
  return oi&&priceWidth===500?OI_OVERVIEW_LIMIT:MAP_CACHE_BASE;
 }
 /** Coordinates remain compact in both worker and UI caches. Financial fields are

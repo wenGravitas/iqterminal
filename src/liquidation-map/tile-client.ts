@@ -1,7 +1,7 @@
 import {sharedDemand} from '../history/budget';
 import {traceAsync} from '../history/trace';
 import {isOiInventory} from './model';
-import{MAP_CACHE_BASE,OI_OVERVIEW_LIMIT,mapViewLimit,heatmapValues}from'./tile-resident';
+import{MAP_CACHE_BASE,OI_DETAIL_LIMIT,mapViewLimit,heatmapValues}from'./tile-resident';
 import{heatmapHttpError}from'./tile-batch';
 import{readHeatmapJson}from'./tile-json';
 import{HistoryScheduler}from'../feed/history-scheduler';
@@ -25,7 +25,7 @@ export function heatmapManifestRange(view:HeatmapViewport,selection:HeatmapSelec
 export class HeatmapTileClient {
  private scheduler:HistoryScheduler;readonly cache:HeatmapTileCache;
  private manifests=new Map<string,HeatmapManifestView>();private closed=false;private abort=new AbortController();
- constructor(private fetcher:typeof fetch=fetch,model="incumbent"){this.scheduler=new HistoryScheduler(3,undefined,sharedDemand,model+":");this.cache=new HeatmapTileCache(this.scheduler,fetcher,sharedDemand&&model==="oi"?OI_OVERVIEW_LIMIT:MAP_CACHE_BASE);}
+ constructor(private fetcher:typeof fetch=fetch,model="incumbent"){this.scheduler=new HistoryScheduler(3,undefined,sharedDemand,model+":");this.cache=new HeatmapTileCache(this.scheduler,fetcher,sharedDemand&&model==="oi"?OI_DETAIL_LIMIT:MAP_CACHE_BASE);}
  private async manifest(range:ReturnType<typeof heatmapManifestRange>,signal:AbortSignal,refresh=false){return traceAsync('discovery',async ()=>{
   const query=new URLSearchParams(Object.entries(range).map(([key,value])=>[key,String(value)])),key=query.toString(),cached=this.manifests.get(key);
   if(cached&&!refresh){this.manifests.delete(key);this.manifests.set(key,cached);return cached;}

@@ -7,10 +7,12 @@ import {mapBudget} from '../src/history/budget';
 import {HeatmapTileClient} from '../src/liquidation-map/tile-client';
 import type {CachedTile} from '../src/liquidation-map/tile-cache';
 
-test('only the coarsest OI view can exceed the normal admission cap',()=>{
+test('OI detail can use the shared budget while overview and other models keep their limits',()=>{
  expect(mapViewLimit(500,true)).toBe(OI_OVERVIEW_LIMIT);
  expect(mapViewLimit(500,false)).toBe(MAP_CACHE_BASE);
- expect(mapViewLimit(100,true)).toBe(MAP_CACHE_BASE);
+ expect(mapViewLimit(100,true)).toBe(mapBudget.limit);
+ expect(mapViewLimit(25,true)).toBe(MAP_CACHE_BASE);
+ expect(mapViewLimit(100,false)).toBe(MAP_CACHE_BASE);
 });
 test('a second model reclaims borrowed cache space without displacing its own tiles',()=>{
  const oi=new HeatmapTileClient(fetch,'oi'),other=new HeatmapTileClient(fetch);
@@ -22,13 +24,13 @@ test('a second model reclaims borrowed cache space without displacing its own ti
   expect(mapBudget.diagnostics().residentBytes).toBeLessThanOrEqual(64*MiB);
  };
  try{
-  for(let i=0;i<12;i++)insert(oi,i);
-  expect(oi.cache.diagnostics().residentBytes).toBe(48*MiB);
+  for(let i=0;i<16;i++)insert(oi,i);
+  expect(oi.cache.diagnostics().residentBytes).toBe(64*MiB);
   for(let i=0;i<8;i++)insert(other,i);
-  insert(oi,12);
+  insert(oi,16);
   for(const client of [oi,other])expect(client.cache.diagnostics().residentBytes).toBe(32*MiB);
   other.close();
-  insert(oi,13);
+  insert(oi,17);
   expect(oi.cache.diagnostics().residentBytes).toBe(36*MiB);
  }finally{other.close();oi.close();}
  expect(mapBudget.diagnostics().residentBytes).toBe(0);
