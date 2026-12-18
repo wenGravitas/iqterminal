@@ -1,5 +1,11 @@
 # IQ Terminal
 
+## Protected liquidation heatmap
+
+Preserve the current Liquidation Map calculation and display. Obtain explicit user authorization for the specific change before modifying either, including indirect changes through shared code, settings, data, configuration or deployment. General permission to continue, optimize, research, merge or deploy does not grant this authorization. If equivalence is uncertain, stop and ask before proceeding.
+
+Read [the pinned baseline](docs/liquidation-heatmap-baseline.md) before work that could affect the map. Keep reaction research separate and read-only against existing inputs. Never move or replace the baseline tag.
+
 Follow /home/daz/.codex/AGENTS.md for Sol routing (Low reasoning for workers/subagents) and bounded Astra adviser escalation. Do not alter model configuration or substitute a different model silently.
 
 Work within the current requested scope and preserve the existing native-DOM terminal architecture. Trading Foundation signing remains testnet-only; real venue acceptance and production trading require their separately documented authorization and validation.
