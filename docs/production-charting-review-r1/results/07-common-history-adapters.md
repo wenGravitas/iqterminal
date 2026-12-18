@@ -651,3 +651,17 @@ Private diagnostic release on 4185. Both desktop dark and narrow light charts co
 
 The single-chart live read advanced from revision 65,804 to 65,805 with projection disabled. The existing two-chart smoke initially timed out waiting for an obsolete Apply button. Updated the test to confirm with OK and corrected its host label.
 The corrected live smoke passed in 53.6 seconds with all six leverage layers and advancing mark time. Wider G07 gates remain open.
+
+### 2026-12-18 · G07 Liquidations pane continuity on pan and zoom
+
+Frontend `d9d0dfb8` (served `bbf2333f`) → `1b385743ecd37bb42c371c785d431a5fcfc9cec7`. Server remains `a64d0d541b6e0dd463d02117acc0cfa4c0b58815`. [Pan, return, zoom and zoom-out observations](../../../artifacts/liquidation-heatmap-r2/g07-liquidation-pan.json).
+
+**Diagnosis.** With Net Longs & Shorts and Liquidations on a Binance BTCUSDT perpetual hourly chart, a viewport change discarded the complete paged snapshot before the new one had loaded. The chart temporarily drew the limited recent event cache. The first run dropped from 156 histogram bars to zero. A second run showed zero painted segments during both drag directions. The view also reapplied histogram and marker data during pointer movement and requested full invalidation.
+
+**Implementation.** The worker retains one completed, compatible overlapping snapshot while paging one replacement. Live reports update the retained snapshot and queue on the replacement until its cursor is known. The candidate replaces the old snapshot atomically. No totals are added across snapshots. Returning to a covered range cancels obsolete work. Filters, units, aggregation and marker ranking limit reuse. A change outside the loaded range can still fetch more pages. The existing seven-day retention boundary and incomplete coverage warnings remain in force. Each snapshot retains the existing limits of 10,000 buckets and 500 markers. Holding the overlap temporarily costs a second bounded snapshot.
+
+The view lets the chart move existing geometry during gestures. It keeps whole time buckets resident on contained zooms without markers, compares actual histogram values before updating and permits lighter coverage refreshes without forcing rescale. The ticker and net positioning implementation were unchanged.
+
+**Checks.** Build and typecheck passed. Each shared-demand / incremental flag configuration passed 106 focused tests. Regression cases cover live cursor delivery during paged replacement, returning to a covered subset, filters, partial bucket boundaries and marker selection. Headless Chromium at 1360 × 800 used real chart data, two 220 px drags in opposite directions and two opposite wheel gestures. The probes recorded histogram data replacements separately from the native draw calls needed to move the bars. Min/max counts in the draw probe are painted venue and side segments, not distinct time buckets. Local candidate minima were 476 segments on 1h and 180 on 5m across the four gestures, with no data replacements during the zoom pair. These checks cover continuity, not frame-rate acceptance.
+
+**Private staging.** Diagnostic release on HTTPS 8443, frontend port 4180. The hourly sequence went from 52 calls to apply histogram data to two, with no blank draws. The 5m sequence applied data four times and also had no blank draws. Neither deployed run reapplied histogram data during the zoom pair or reported a page error. The previous frontend release remains available for rollback. Broader G07 acceptance remains open.

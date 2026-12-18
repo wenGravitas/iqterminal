@@ -1,0 +1,441 @@
+{
+  "release": "1b385743ecd37bb42c371c785d431a5fcfc9cec7-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+  "initial": {
+    "samples": [
+      {
+        "at": 17,
+        "stage": "pan",
+        "bars": 156,
+        "gen": 2,
+        "truncated": false,
+        "updates": 18,
+        "first": 1797022800000,
+        "last": 1797580800000
+      },
+      {
+        "at": 814,
+        "stage": "pan",
+        "bars": 0,
+        "gen": 3,
+        "truncated": true,
+        "updates": 3
+      },
+      {
+        "at": 2016,
+        "stage": "back",
+        "bars": 0,
+        "gen": 3,
+        "truncated": true,
+        "updates": 18
+      },
+      {
+        "at": 2947,
+        "stage": "back",
+        "bars": 1,
+        "gen": 4,
+        "truncated": true,
+        "updates": 2,
+        "first": 1797580800000,
+        "last": 1797580800000
+      },
+      {
+        "at": 4117,
+        "stage": "zoom",
+        "bars": 1,
+        "gen": 4,
+        "truncated": true,
+        "updates": 1,
+        "first": 1797580800000,
+        "last": 1797580800000
+      },
+      {
+        "at": 4280,
+        "stage": "zoom",
+        "bars": 1,
+        "gen": 5,
+        "truncated": true,
+        "updates": 2,
+        "first": 1797580800000,
+        "last": 1797580800000
+      },
+      {
+        "at": 5465,
+        "stage": "out",
+        "bars": 1,
+        "gen": 5,
+        "truncated": true,
+        "updates": 3,
+        "first": 1797580800000,
+        "last": 1797580800000
+      },
+      {
+        "at": 5615,
+        "stage": "out",
+        "bars": 1,
+        "gen": 6,
+        "truncated": true,
+        "updates": 3,
+        "first": 1797580800000,
+        "last": 1797580800000
+      }
+    ],
+    "errors": [],
+    "requests": 48
+  },
+  "previousHourly": {
+    "samples": [
+      {
+        "at": 16,
+        "stage": "pan",
+        "bars": 157,
+        "gen": 2,
+        "truncated": false,
+        "updates": 19,
+        "first": 1797022800000,
+        "last": 1797584400000
+      },
+      {
+        "at": 798,
+        "stage": "pan",
+        "bars": 0,
+        "gen": 3,
+        "truncated": true,
+        "updates": 3
+      },
+      {
+        "at": 1981,
+        "stage": "back",
+        "bars": 0,
+        "gen": 3,
+        "truncated": true,
+        "updates": 19
+      },
+      {
+        "at": 2847,
+        "stage": "back",
+        "bars": 2,
+        "gen": 4,
+        "truncated": true,
+        "updates": 3,
+        "first": 1797580800000,
+        "last": 1797584400000
+      },
+      {
+        "at": 4015,
+        "stage": "zoom",
+        "bars": 2,
+        "gen": 4,
+        "truncated": true,
+        "updates": 2,
+        "first": 1797580800000,
+        "last": 1797584400000
+      },
+      {
+        "at": 4180,
+        "stage": "zoom",
+        "bars": 2,
+        "gen": 5,
+        "truncated": true,
+        "updates": 2,
+        "first": 1797580800000,
+        "last": 1797584400000
+      },
+      {
+        "at": 5365,
+        "stage": "out",
+        "bars": 2,
+        "gen": 5,
+        "truncated": true,
+        "updates": 2,
+        "first": 1797580800000,
+        "last": 1797584400000
+      },
+      {
+        "at": 5531,
+        "stage": "out",
+        "bars": 2,
+        "gen": 6,
+        "truncated": true,
+        "updates": 2,
+        "first": 1797580800000,
+        "last": 1797584400000
+      }
+    ],
+    "visible": [
+      {
+        "stage": "pan",
+        "min": 0,
+        "max": 590,
+        "frames": 36
+      },
+      {
+        "stage": "back",
+        "min": 0,
+        "max": 3,
+        "frames": 32
+      },
+      {
+        "stage": "zoom",
+        "min": 3,
+        "max": 3,
+        "frames": 5
+      },
+      {
+        "stage": "out",
+        "min": 3,
+        "max": 3,
+        "frames": 5
+      }
+    ],
+    "errors": [],
+    "requests": 41
+  },
+  "candidateHourly": {
+    "samples": [
+      {
+        "at": 766,
+        "stage": "pan",
+        "bars": 142,
+        "gen": 2,
+        "truncated": true,
+        "updates": 1,
+        "first": 1797022800000,
+        "last": 1797530400000
+      },
+      {
+        "at": 2982,
+        "stage": "back",
+        "bars": 157,
+        "gen": 3,
+        "truncated": false,
+        "updates": 1,
+        "first": 1797022800000,
+        "last": 1797584400000
+      }
+    ],
+    "visible": [
+      {
+        "stage": "pan",
+        "min": 530,
+        "max": 590,
+        "frames": 21
+      },
+      {
+        "stage": "back",
+        "min": 530,
+        "max": 586,
+        "frames": 21
+      },
+      {
+        "stage": "zoom",
+        "min": 476,
+        "max": 476,
+        "frames": 2
+      },
+      {
+        "stage": "out",
+        "min": 586,
+        "max": 586,
+        "frames": 2
+      }
+    ],
+    "errors": [],
+    "requests": 33
+  },
+  "candidateFiveMinute": {
+    "samples": [
+      {
+        "at": 496,
+        "stage": "pan",
+        "bars": 110,
+        "gen": 2,
+        "truncated": true,
+        "updates": 1,
+        "first": 1797537900000,
+        "last": 1797580200000
+      },
+      {
+        "at": 691,
+        "stage": "pan",
+        "bars": 137,
+        "gen": 2,
+        "truncated": false,
+        "updates": 1,
+        "first": 1797528300000,
+        "last": 1797580200000
+      },
+      {
+        "at": 2130,
+        "stage": "back",
+        "bars": 110,
+        "gen": 3,
+        "truncated": true,
+        "updates": 1,
+        "first": 1797537900000,
+        "last": 1797580200000
+      },
+      {
+        "at": 2513,
+        "stage": "back",
+        "bars": 123,
+        "gen": 3,
+        "truncated": false,
+        "updates": 1,
+        "first": 1797537900000,
+        "last": 1797584400000
+      }
+    ],
+    "visible": [
+      {
+        "stage": "pan",
+        "min": 208,
+        "max": 252,
+        "frames": 23
+      },
+      {
+        "stage": "back",
+        "min": 207,
+        "max": 251,
+        "frames": 20
+      },
+      {
+        "stage": "zoom",
+        "min": 180,
+        "max": 180,
+        "frames": 3
+      },
+      {
+        "stage": "out",
+        "min": 225,
+        "max": 225,
+        "frames": 2
+      }
+    ],
+    "errors": [],
+    "requests": 7
+  },
+  "servedHourly": {
+    "samples": [
+      {
+        "at": 663,
+        "stage": "pan",
+        "bars": 142,
+        "gen": 2,
+        "truncated": true,
+        "updates": 1,
+        "first": 1797022800000,
+        "last": 1797530400000
+      },
+      {
+        "at": 2597,
+        "stage": "back",
+        "bars": 157,
+        "gen": 3,
+        "truncated": false,
+        "updates": 1,
+        "first": 1797022800000,
+        "last": 1797584400000
+      }
+    ],
+    "visible": [
+      {
+        "stage": "pan",
+        "min": 530,
+        "max": 590,
+        "frames": 20
+      },
+      {
+        "stage": "back",
+        "min": 530,
+        "max": 586,
+        "frames": 20
+      },
+      {
+        "stage": "zoom",
+        "min": 476,
+        "max": 476,
+        "frames": 2
+      },
+      {
+        "stage": "out",
+        "min": 586,
+        "max": 586,
+        "frames": 3
+      }
+    ],
+    "errors": [],
+    "requests": 32
+  },
+  "servedFiveMinute": {
+    "samples": [
+      {
+        "at": 481,
+        "stage": "pan",
+        "bars": 110,
+        "gen": 3,
+        "truncated": true,
+        "updates": 1,
+        "first": 1797537900000,
+        "last": 1797580200000
+      },
+      {
+        "at": 623,
+        "stage": "pan",
+        "bars": 137,
+        "gen": 3,
+        "truncated": false,
+        "updates": 1,
+        "first": 1797528300000,
+        "last": 1797580200000
+      },
+      {
+        "at": 2082,
+        "stage": "back",
+        "bars": 110,
+        "gen": 4,
+        "truncated": true,
+        "updates": 1,
+        "first": 1797537900000,
+        "last": 1797580200000
+      },
+      {
+        "at": 2178,
+        "stage": "back",
+        "bars": 123,
+        "gen": 4,
+        "truncated": false,
+        "updates": 1,
+        "first": 1797537900000,
+        "last": 1797584400000
+      }
+    ],
+    "visible": [
+      {
+        "stage": "pan",
+        "min": 208,
+        "max": 252,
+        "frames": 21
+      },
+      {
+        "stage": "back",
+        "min": 207,
+        "max": 251,
+        "frames": 23
+      },
+      {
+        "stage": "zoom",
+        "min": 180,
+        "max": 180,
+        "frames": 2
+      },
+      {
+        "stage": "out",
+        "min": 225,
+        "max": 225,
+        "frames": 2
+      }
+    ],
+    "errors": [],
+    "requests": 7
+  }
+}
