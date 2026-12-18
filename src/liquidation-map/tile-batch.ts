@@ -1,4 +1,4 @@
-import{unpackHeatmapTransport}from'./tile-packed';
+import{restoreFinancialColumns,unpackHeatmapTransport}from'./tile-packed';
 /** Transport only: each member remains an independently verified IHM1 tile. */
 export class HeatmapRevisionExpired extends Error {}
 export class HeatmapTransportUnavailable extends Error {}
@@ -14,7 +14,7 @@ async function bounded(stream:ReadableStream<Uint8Array>,maximum:number,signal:A
 }
 export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],signal:AbortSignal,packed=false):Promise<Map<string,BatchBody>>{
  if(!refs.length||refs.length>16||new Set(refs.map(r=>r.hash)).size!==refs.length||refs.some(r=>!/^[a-f0-9]{64}$/.test(r.hash)||!Number.isSafeInteger(r.bytes)||r.bytes<24||r.bytes>8*1024*1024)||refs.reduce((n,r)=>n+r.bytes,0)>32*1024*1024)throw Error('Invalid heatmap batch references');
- const response=await fetcher.call(globalThis,'/market-data/v2/liquidation-map/batch?tiles='+refs.map(r=>r.hash).join(',')+(packed?'&packed=1':''),{signal});
+ const response=await fetcher.call(globalThis,'/market-data/v2/liquidation-map/batch?tiles='+refs.map(r=>r.hash).join(',')+(packed?'&packed=1':''),{signal,headers:packed?{'X-IQ-Heatmap-Codec':'xor-columns-v1'}:undefined});
  if(response.status===404)throw new HeatmapRevisionExpired('Prepared tile revision expired');
  if(!response.ok)throw heatmapHttpError(`Prepared heatmap batch unavailable (${response.status})`,response.status);
  if(!response.headers.get('content-type')?.startsWith('application/vnd.iq.heatmap-batch-v1')||!response.body)throw Error('Invalid heatmap batch response');
@@ -26,7 +26,7 @@ export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],
  let cursor=offset;const result=new Map<string,BatchBody>();
  for(let i=0;i<entries.length;i++){
   const entry=entries[i],ref=refs[i];if(entry.hash!==ref.hash||entry.bytes!==ref.bytes||!Number.isSafeInteger(entry.length)||entry.length<1||cursor+entry.length>bytes.length)throw Error('Heatmap batch member mismatch');
-  if(entry.encoding!==undefined&&entry.encoding!=='gzip'&&entry.encoding!=='gzip-packed-columns-v1')throw Error('Unknown heatmap batch encoding');
+  if(entry.encoding!==undefined&&entry.encoding!=='gzip'&&entry.encoding!=='gzip-packed-columns-v1'&&!(packed&&entry.encoding==='gzip-xor-columns-v1'))throw Error('Unknown heatmap batch encoding');
   // Feed the bounded batch directly, without copying each member into a
   // separate Blob. Keep compressed input chunks small for backpressure.
   const end=cursor+entry.length;
@@ -40,7 +40,9 @@ export async function fetchHeatmapBatch(fetcher:typeof fetch,refs:BatchMember[],
    }
   }).pipeThrough(new DecompressionStream('gzip'));
   const decoded=(await bounded(stream,ref.bytes,signal)).buffer as ArrayBuffer;
-  const columns=entry.encoding==='gzip-packed-columns-v1'?decoded:undefined;
+  const shuffled=entry.encoding==='gzip-xor-columns-v1';
+  if(shuffled)restoreFinancialColumns(decoded);
+  const columns=shuffled||entry.encoding==='gzip-packed-columns-v1'?decoded:undefined;
   const canonical=columns?unpackHeatmapTransport(columns,ref.bytes):decoded;
   if(canonical.byteLength!==ref.bytes)throw Error('Heatmap batch decoded length mismatch');
   result.set(ref.hash,{canonical,packed:columns});cursor+=entry.length;

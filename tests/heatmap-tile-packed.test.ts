@@ -12,3 +12,15 @@ test('malformed packed envelopes and intervals cannot allocate or admit invalid 
  for(const at of[0,4,8,12,16,20]){const bad=packed.slice(0);new DataView(bad).setUint32(at,0xffffffff,true);assert.throws(()=>unpackHeatmapTransport(bad,canonical.byteLength),/envelope/);}
  const bad=packed.slice(0);new DataView(bad).setUint32(offset+4,0xffffffff,true);assert.throws(()=>unpackHeatmapTransport(bad,canonical.byteLength),/interval/);
 });
+
+import {restoreFinancialColumns} from '../src/liquidation-map/tile-packed';
+test('wire vector restores both fields with separate layer and bin predictors',()=>{
+ const bytes=new Uint8Array(24+27*4),view=new DataView(bytes.buffer);
+ view.setUint32(12,4,true);view.setUint32(16,24,true);bytes.set([1,2,1,1],56);view.setUint16(64,511,true);
+ bytes.set(Buffer.from('01091118020a1218030b1318040c1418050d1518060e1618070f17180810182821293118222a3218232b3318242c3418252d3518262e3618272f371828303868','hex'),68);
+ restoreFinancialColumns(bytes.buffer);
+ assert.deepEqual([...bytes.slice(68)],Array.from({length:64},(_,i)=>i+1));
+ view.setUint16(64,512,true);
+ assert.throws(()=>restoreFinancialColumns(bytes.buffer),/layer/);
+ assert.throws(()=>restoreFinancialColumns(bytes.buffer.slice(0,-1)),/columns/);
+});

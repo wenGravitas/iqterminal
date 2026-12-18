@@ -29,3 +29,24 @@ export function unpackHeatmapTransport(buffer:ArrayBuffer,expectedBytes:number):
   copy64(source,offset+count*11+i*8,view,row+32);copy64(source,offset+count*19+i*8,view,row+40);
  }return out;
 }
+
+/** Invert the optional gzip-xor-columns-v1 member before ordinary packed
+ * validation and canonical SHA verification. Never round-trip through Number
+ * arithmetic on financial fields. The input is owned by the batch decoder. */
+export function restoreFinancialColumns(buffer:ArrayBuffer){
+ if(buffer.byteLength<24||buffer.byteLength>HEATMAP_MAX_BYTES)throw Error('Invalid wire size');
+ const view=new DataView(buffer),count=view.getUint32(12,true),offset=view.getUint32(16,true);
+ if(offset<24||count>HEATMAP_MAX_RUNS||offset+count*27!==buffer.byteLength)throw Error('Invalid wire columns');
+ const bytes=new Uint8Array(buffer),base=offset+11*count,planes=bytes.slice(base);
+ const last=new Uint32Array(512*256);
+ for(let i=0;i<count;i++){
+  const layer=view.getUint16(offset+9*count+2*i,true);
+  if(layer>=512)throw Error('Invalid wire layer');
+  const key=layer*256+bytes[offset+8*count+i],prev=last[key]-1;
+  last[key]=i+1;
+  for(let j=0;j<16;j++){
+   const k=base+(j>>3)*count*8+i*8+(j&7);
+   bytes[k]=planes[j*count+i]^(prev<0?0:bytes[k+(prev-i)*8]);
+  }
+ }
+}
