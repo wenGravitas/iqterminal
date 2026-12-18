@@ -117,6 +117,13 @@ export class LiquidationMapPrimitive implements IPrimitive {
         if (!this.visible || !rc.dataLayer.length)
             return;
         const started = performance.now(), s = this.settings, d = rc.dpr;
+        // Constrain the composited history, including cached raster edges,
+        // to the last candle. Only the optional projection can extend past it.
+        const lastRight = rc.timeScale.indexToX(rc.dataLayer.length - 1) + rc.timeScale.barSpacing / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, Math.max(0, Math.min(rc.plotWidth, lastRight)) * d, rc.plotHeight * d);
+        ctx.clip();
         const tiled=s.heatmap&&this.tileView?this.tileRenderer.draw(ctx,rc,this.tileView,s,this.quote):undefined;
         const range = rc.timeScale.visibleRange(), from = rc.dataLayer.indexToTimeFloat(range.from) * 1000, to = rc.dataLayer.indexToTimeFloat(range.to) * 1000;
         const priceRange = rc.priceScale.priceRange();
@@ -149,10 +156,6 @@ export class LiquidationMapPrimitive implements IPrimitive {
             text: string;
             colour: string;
         }> = [];
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, rc.plotWidth * d, rc.plotHeight * d);
-        ctx.clip();
         ctx.globalAlpha = s.opacity;
         if (!cached)
             for (let index = 0; index < this.columns.length; index++) {
@@ -191,6 +194,11 @@ export class LiquidationMapPrimitive implements IPrimitive {
             ctx.fillStyle = label.colour;
             ctx.fillText(label.text, label.x, label.y);
         }
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, rc.plotWidth * d, rc.plotHeight * d);
+        ctx.clip();
         const current=freshProfile(this.profile??mapColumnAt(this.columns,Infinity));
         if(s.projected&&current){
             const latest=rc.dataLayer.indexToTimeFloat(rc.dataLayer.length-1)*1000;
@@ -213,19 +221,29 @@ export class LiquidationMapPrimitive implements IPrimitive {
             const format=(amount:number)=>heat?compact.format(amount):amount.toPrecision(3);
             ctx.globalAlpha=.85;ctx.fillStyle=rc.theme.axisText;ctx.font=`${9*d}px monospace`;ctx.textAlign='right';
             if(s.profile){
+                // Separate the profile from panned history on the bottom
+                // primitive layer. Candles and chart controls remain above it.
+                const left=Math.round((rc.plotWidth-span)*d);
+                ctx.globalAlpha=.92;
+                ctx.fillStyle=rc.theme.background;
+                ctx.fillRect(left,0,rc.plotWidth*d-left,rc.plotHeight*d);
+                ctx.fillStyle=rc.theme.axisText;
+                ctx.globalAlpha=.45;
+                ctx.fillRect(left,0,Math.max(1,Math.round(d)),rc.plotHeight*d);
+                ctx.globalAlpha=.85;
                 ctx.fillText(`${new Date(profileColumn.availableAt).toISOString().slice(11,19)} · ${s.units==='BTC'?'BTC':this.quote}`,rc.plotWidth*d,12*d);
                 ctx.globalAlpha=s.opacity;
                 for(const row of stock.rows){if(row.total<s.minimum)continue;const y=rc.priceScale.priceToY(row.price+displayWidth),bottom=rc.priceScale.priceToY(row.price);let offset=0;
-                    for(const [leverage,amount] of [...row.layers].sort((a,b)=>(a[0]??0)-(b[0]??0))){const width=span*amount/(s.fixedMaximum||max);ctx.fillStyle=s.stackedProfile?(colours.get(leverage)??rc.theme.axisText):exposurePalette(s.palette)[Math.min(127,Math.floor(row.total/max*127))];ctx.fillRect((rc.plotWidth-offset-width)*d,y*d,width*d,Math.max(1,bottom-y-1)*d);offset+=width;}
+                    for(const [leverage,amount] of [...row.layers].sort((a,b)=>(a[0]??0)-(b[0]??0))){const width=span*amount/Math.max(row.total,s.fixedMaximum||max);ctx.fillStyle=s.stackedProfile?(colours.get(leverage)??rc.theme.axisText):exposurePalette(s.palette)[Math.min(127,Math.floor(row.total/max*127))];ctx.fillRect((rc.plotWidth-offset-width)*d,y*d,width*d,Math.max(1,bottom-y-1)*d);offset+=width;}
                 }
                 if(s.cumulative){
                     ctx.globalAlpha=.9;ctx.lineWidth=d;
                     for(const [curve,colour] of [[stock.longCurve,'#58a65c'],[stock.shortCurve,'#ad5858']] as const){ctx.strokeStyle=colour;ctx.beginPath();curve.forEach((point,index)=>{const x=(rc.plotWidth-span*point.amount/Math.max(stock.total,1e-12))*d,y=rc.priceScale.priceToY(point.price+displayWidth/2)*d;if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();}
                 }
-                if(s.poc&&stock.poc&&stock.poc.total>=s.minimum){const y=rc.priceScale.priceToY(stock.poc.price+displayWidth/2)*d;ctx.globalAlpha=.85;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([4*d,3*d]);ctx.beginPath();ctx.moveTo((rc.plotWidth-span)*d,y);ctx.lineTo(rc.plotWidth*d,y);ctx.stroke();ctx.setLineDash([]);const text=`POC ${(stock.poc.price+(heat?displayWidth/2:0)).toLocaleString()} · ${format(stock.poc.total)}`,x=(rc.plotWidth-span-4)*d;
-                    const width=ctx.measureText(text).width;
+                if(s.poc&&stock.poc&&stock.poc.total>=s.minimum){const y=rc.priceScale.priceToY(stock.poc.price+displayWidth/2)*d;ctx.globalAlpha=.85;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([4*d,3*d]);ctx.beginPath();ctx.moveTo((rc.plotWidth-span)*d,y);ctx.lineTo(rc.plotWidth*d,y);ctx.stroke();ctx.setLineDash([]);const text=`POC ${(stock.poc.price+(heat?displayWidth/2:0)).toLocaleString()} · ${format(stock.poc.total)}`,x=(rc.plotWidth-4)*d;
+                    const width=Math.min(ctx.measureText(text).width,Math.max(1,(span-8)*d));
                     ctx.fillStyle=rc.theme.background;ctx.fillRect(x-width-2*d,y-13*d,width+4*d,13*d);
-                    ctx.fillStyle=rc.theme.axisText;ctx.fillText(text,x,y-3*d);
+                    ctx.fillStyle=rc.theme.axisText;ctx.fillText(text,x,y-3*d,width);
                 }
             }
             if(s.leverageStrip){

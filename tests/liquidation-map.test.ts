@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { mapSettings, mergeMapColumns, type MapPayload } from '../src/liquidation-map/model';
+import { estimatedOiPreset, mapSettings, mergeMapColumns, type MapPayload } from '../src/liquidation-map/model';
 import { exposureRows, selectedCells } from '../src/liquidation-map/chart';
 const cell = { low: 100, high: 110, quantity: 10, side: 'long' as const, venue: 'bybit' as const, kind: 'estimated' as const, scenario: 'a', leverage: 10, quote: 'USDT', nativePrice: 105, modelVersion: 'v1', riskVersion: 'r1' };
 test('map and profile average alternative scenario stock rather than summing it', () => { const c = { at: 1, availableAt: 1, revision: 1, quality: [], cells: [cell, { ...cell, scenario: 'b', quantity: 20 }] }; expect(exposureRows(c, mapSettings(undefined), 'USDT').get(100)).toBe(15); });
@@ -83,7 +83,7 @@ test('offscreen price outlier cannot flatten visible auto heatmap or profile',()
  const colours:string[]=[];let colour='';const widths:number[]=[];
  const ctx={save(){},restore(){},beginPath(){},rect(){},clip(){},translate(){},fill(){colours.push(colour);},fillText(){},fillRect(_x:number,_y:number,w:number){widths.push(w);},set fillStyle(v:string){colour=v;},get fillStyle(){return colour;}} as any;
  const rc={dpr:1,plotWidth:500,plotHeight:500,theme:{axisText:'#aaa'},timeScale:{visibleRange:()=>({from:0,to:20}),barSpacing:10,indexToX:(i:number)=>i*10},dataLayer:{length:21,indexToTimeFloat:(i:number)=>now/1000+i*60,timeToIndexFloat:(t:number)=>(t-now/1000)/60},priceScale:{priceRange:()=>({min:0,max:1000}),priceToY:(price:number)=>(1000-price)/2}} as any;
- p.draw(ctx,rc);expect(colours).toContain(spectrum(1));expect(widths[0]).toBe(100);
+ p.draw(ctx,rc);expect(colours).toContain(spectrum(1));expect(widths).toEqual([100,1,100]);
  }finally{globalThis.Path2D=previous;}
 });
 
@@ -101,4 +101,31 @@ test('completed compacted windows replace provisional geometry without dropping 
  expect(mergeMapColumns(previous,{...payload,historyLoading:true}).map(c=>c.availableAt)).toEqual([0,10,20,30,40]);
  const final=mergeMapColumns(previous,payload);
  expect(final.map(c=>c.availableAt)).toEqual([0,10,30,40]);expect(final[1].revision).toBe(3);
+});
+
+test('new OI maps leave future space empty and honour explicitly saved projections',()=>{
+ expect(estimatedOiPreset().projected).toBe(false);
+ expect(mapSettings({model:'estimated-oi'}).projected).toBe(false);
+ expect(mapSettings({...estimatedOiPreset(),projected:true,projectionBars:12})).toMatchObject({projected:true,projectionBars:12});
+});
+
+test('panning clips history at the last candle and keeps the profile in a separate fixed lane',()=>{
+ const p=new LiquidationMapPrimitive(),now=Date.now();
+ p.settings=mapSettings({minimum:0,fixedMaximum:1});
+ p.profile={at:now,availableAt:now,revision:1,quality:[],cells:[cell]};
+ const rect=vi.fn(),fillRect=vi.fn(),ctx={save(){},restore(){},translate(){},beginPath(){},rect,clip(){},fillText(){},fillRect} as any;
+ let pan=0;
+ const rc={dpr:2,plotWidth:500,plotHeight:500,theme:{axisText:'#aaa',background:'#111'},
+  timeScale:{visibleRange:()=>({from:0,to:50}),barSpacing:10,indexToX:(i:number)=>i*10+pan},
+  dataLayer:{length:21,indexToTimeFloat:(i:number)=>now/1000+i*60,timeToIndexFloat:(t:number)=>(t-now/1000)/60},
+  priceScale:{priceRange:()=>({min:0,max:1000}),priceToY:(price:number)=>(1000-price)/2}} as any;
+ for(const shift of [0,275,350]){
+  pan=shift;rect.mockClear();fillRect.mockClear();p.draw(ctx,rc);
+  expect(rect.mock.calls[0]).toEqual([0,0,Math.min(500,205+shift)*2,1000]);
+  expect(fillRect.mock.calls[0]).toEqual([800,0,200,1000]);
+  expect(fillRect.mock.calls[1]).toEqual([800,0,2,1000]);
+  expect(fillRect.mock.calls[2][0]).toBe(800);
+ }
+ p.settings.profile=false;fillRect.mockClear();p.draw(ctx,rc);
+ expect(fillRect).not.toHaveBeenCalled();
 });
