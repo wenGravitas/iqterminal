@@ -59,3 +59,14 @@ for forecast dates and measure/forecast elapsed-time labels. It is scoped to
 the chart's data layer and returns a cleanup function. A null clock displays a
 dash. It changes neither point geometry, volume selection nor candle counts;
 the existing native formatting applies when no resolver is registered.
+
+### Outlined price-scale levels
+
+The application ESM patch uses `iqLevelTag` for guide labels (including naked
+daily VWAP and alerts) and secondary series values. The pane supplies the
+active theme to secondary labels after the existing collision check. Keep the
+last market price, countdown and crosshair on their native drawing paths.
+The drawing and range primitives in `src/chart/drawing-labels.ts` use the
+same geometry and theme colours. The engine entry is minified on one line.
+See `tests/interaction-labels.test.ts` and
+`tests/browser/drawing-axis-price-labels.spec.ts` for coverage.

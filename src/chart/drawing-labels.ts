@@ -133,40 +133,30 @@ export function drawAxisPriceLabel(ctx: CanvasRenderingContext2D, rc: PrimitiveR
 
   const text = (rc.readoutPriceScale ?? rc.priceScale).format(label.price);
   const pad = 4 * dpr;
-  const height = 18 * dpr;
+  const height = Math.round(18 * dpr);
   ctx.save();
   ctx.font = `500 ${11 * dpr}px system-ui, sans-serif`;
   const textWidth = ctx.measureText(text).width;
-  const width = Math.min(axisWidth, textWidth + 2 * pad);
+  const width = Math.min(axisWidth, Math.ceil(textWidth + 2 * pad));
   const x = left ? origin - 1 - width : origin + 1;
-  const y = Math.max(height / 2, Math.min(plotHeight * dpr - height / 2, label.y));
+  const top = Math.max(0, Math.min(Math.floor(plotHeight * dpr) - height, Math.round(label.y - height / 2)));
   ctx.beginPath();
   ctx.rect(Math.min(origin, axisEnd), 0, axisWidth + 1, plotHeight * dpr);
   ctx.clip();
   ctx.globalAlpha = label.alpha;
-  ctx.fillStyle = label.color;
-  ctx.fillRect(x, y - height / 2, width, height);
-  ctx.fillStyle = contrastingText(label.color);
+  // Mask underlying ticks, leaving only the border in the level colour.
+  ctx.fillStyle = rc.theme.background;
+  ctx.fillRect(x, top, width, height);
+  const stroke = Math.min(Math.max(1, Math.round(dpr)), width, height);
+  ctx.strokeStyle = label.color;
+  ctx.lineWidth = stroke;
+  ctx.setLineDash([]);
+  ctx.strokeRect(x + stroke / 2, top + stroke / 2, width - stroke, height - stroke);
+  ctx.fillStyle = rc.theme.axisText;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + pad, y, Math.max(0, width - 2 * pad));
+  ctx.fillText(text, x + pad, top + height / 2, Math.max(0, width - 2 * pad));
   ctx.restore();
-}
-
-function contrastingText(color: string) {
-  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(color.trim());
-  let rgb: [number, number, number] | null = null;
-  if (hex) {
-    const value = hex[1]!.length === 3 ? [...hex[1]!].map(channel => Number.parseInt(channel + channel, 16)) : [0, 2, 4].map(index => Number.parseInt(hex[1]!.slice(index, index + 2), 16));
-    rgb = value as [number, number, number];
-  } else {
-    const match = /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/i.exec(color.trim());
-    if (match) rgb = [Number(match[1]), Number(match[2]), Number(match[3])];
-  }
-  if (!rgb) return '#ffffff';
-  const linear = (value: number) => { const channel = value / 255; return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4; };
-  const luminance = .2126 * linear(rgb[0]) + .7152 * linear(rgb[1]) + .0722 * linear(rgb[2]);
-  return luminance > .42 ? '#10131a' : '#ffffff';
 }
 
 function drawIQLabel(context: DrawContext, toolId: typeof rendererTools[number]) {

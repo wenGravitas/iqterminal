@@ -1,7 +1,7 @@
 import { selectTheme } from './footer-actions';
 import { expect, test } from '@playwright/test';
 
-test('horizontal drawing price labels render as colored tags in the price axis', async ({ page }) => {
+test('horizontal drawing price labels render as outlined tags in the price axis', async ({ page }) => {
   test.setTimeout(30_000);
   await page.addInitScript(() => {
     const prototype = CanvasRenderingContext2D.prototype;
@@ -34,7 +34,7 @@ test('horizontal drawing price labels render as colored tags in the price axis',
         const records = ((window as any).__axisPricePixels ??= []) as Array<Record<string, unknown>>;
         records.push({ value, x, y, transform: [transform.a, transform.d, transform.e, transform.f],
           canvas: [this.canvas.width, this.canvas.height], canvasRect: [rect.left, rect.top, rect.width, rect.height],
-          strokeColorPixels, fillStyle: this.fillStyle });
+          strokeColorPixels, scanArea: scanWidth * scanHeight, fillStyle: this.fillStyle });
         return result;
       },
     });
@@ -81,6 +81,8 @@ test('horizontal drawing price labels render as colored tags in the price axis',
     const records = await page.evaluate(text => (window as any).__axisPricePixels?.filter((record: any) => record.value === text) ?? [], expected.priceText);
     const axisTag = records.map(coordinates).find((record: any) => record.screenXInChart > tags.plotRight && record.screenXInChart < tags.plotRight + 80 && record.strokeColorPixels >= 40);
     expect(axisTag, JSON.stringify(records.slice(-5))).toBeDefined();
+    // A solid 18px tag would colour most of the scan, not just its perimeter.
+    expect(axisTag.strokeColorPixels).toBeLessThan(axisTag.scanArea * .25);
     expect(Math.abs(axisTag.screenYInChart - expected.expectedY)).toBeLessThan(14);
   }
   // Capture the reference state with both colored prices visible, before the
@@ -93,4 +95,27 @@ test('horizontal drawing price labels render as colored tags in the price axis',
   }, { id: tags.items[0].id, text: tags.items[0].priceText });
   await page.waitForTimeout(300);
   expect(await page.evaluate(text => (window as any).__axisPricePixels?.some((record: any) => record.value === text) ?? false, tags.items[0].priceText)).toBe(false);
+});
+
+test('secondary series values use an outlined tag on the primary scale', async ({page}) => {
+  await page.goto('/?fixture=1&fixtureTime=now');
+  await selectTheme(page, 'dark');
+  await page.waitForFunction(() => (window as any).__terminal?.stats().panels[0]?.bars > 0);
+  await page.evaluate(() => {
+    const state = window as any;
+    const { chart, series } = state.__terminal.panels.values().next().value.engine;
+    const pane = chart.panes()[0], plot = chart.plotRect(0);
+    const value = pane.readoutScale().yToPrice(plot.height * .25);
+    const native = CanvasRenderingContext2D.prototype.strokeRect;
+    CanvasRenderingContext2D.prototype.strokeRect = function(...args) {
+      if (this.strokeStyle === '#ab42cd') state.__secondaryTag = [this.fillStyle, args[0], plot.width];
+      native.apply(this, args);
+    };
+    const secondary = chart.addSeries('line', {style: {color:'#ab42cd',lastValueVisible:true}});
+    secondary.setData(series.getData().slice(-3).map(({time}:{time:number}) => ({time,value})));
+  });
+  await page.waitForFunction(() => (window as any).__secondaryTag, undefined, {timeout:5000});
+  const [background, x, plotWidth] = await page.evaluate(() => (window as any).__secondaryTag);
+  expect(background).toBe('#090909');
+  expect(x).toBeGreaterThan(plotWidth);
 });
