@@ -108,3 +108,16 @@ Merged to dev and main. HTTPS 8443 reported `7b737a8a1c7b9a23d974f2f79fffb538a6a
 The revised direct OI and positioning policy permits up to three retries with minimum delays of 1, 2 and 4 seconds when explicitly requested by HTTP 503 Retry-After (1–5 s). Longer advertised delays within that range take precedence. The same 12 s deadline still includes all waiting and transfer. CVD retains a single retry because it occupies a shared scheduler slot. Normal stale/error behavior applies on exhaustion.
 
 The revised local recovery probe refused OI and positioning twice each and CVD once. Positioning reissued the original window at 1,005 and 3,010 ms, OI at 1,005 and 3,008 ms and CVD at 1,002 ms. All showed data at five seconds. Typecheck/build and 254 focused tests passed, including repeated refusal, timer cleanup and positioning recovery.
+
+### Final G08c staging sample
+
+Release `a03f617c5a722834b4abac7ea57edd28497ce69f-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag` reached dev and main and was verified on private HTTPS 8443, slot 4181. Previous slot 4180 retains the one-retry policy. No backend deployment.
+
+| Panels | Open | Reload | First OI on reload | First positioning on reload |
+| --- | ---: | ---: | ---: | ---: |
+| 8 | 521 ms | 1,403 ms | 1,441 ms | 442 ms |
+| 4 | 2,122 ms | 1,940 ms | 424 ms | Not selected |
+
+No phase timed out. Eight-panel reload had one HTTP 503 for OI. The retry started 1,000 ms after the refusal headers and finished with HTTP 200. One transient positioning read was cancelled during mounting before the successful request. Four panels had no recorded HTTP errors. The stronger repeat-refusal case was verified locally under controlled conditions. The final live run did not reproduce consecutive 503s.
+
+The evidence supports earlier indicator recovery in these samples. It does not show lower overall reload latency. G08 remains partial. Prioritize native interval startup and reuse under serial venue admission next, with separate measurements for first usable rows, authoritative validation and stale or missing coverage. Preserve current candle reconciliation, venue limits and protected map behavior. Multi-panel sustained capacity, presentation and wider financial gates remain open.
