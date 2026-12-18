@@ -30,6 +30,7 @@ function install(state) {
     for(const [id,p] of window.__terminal?.panels??[]){
       const prefix=id==='chart-perf-0'?'':id+'.';
       const mark=(key,value)=>{if(value&&!((prefix+key) in m.first))m.first[prefix+key]=Math.round(performance.now())};
+      mark('cachedPreview',p.reloadInset?.isConnected&&!p.reloadInset.hidden);
       mark('candles',p.engine?.barCount>50&&p.status.nativeHistory?.viewport?.state==='ready');
       mark('cvd',p.cvdView?.primitive.segments);
       mark('oi',[...(p.openInterestView?.primitives.values()??[])].some(v=>v.segments));
@@ -129,7 +130,7 @@ try {
     ctx.on('request',r=>{
       const path=new URL(r.url()).pathname;
       if(/^\/market-data\/v1\/(native-candles|raw-open-interest|net-positioning|cvd|liquidations)$/.test(path))
-        reads.set(r,{path,phase,start:ms()});
+        reads.set(r,{path,phase,start:ms(),...(path.endsWith('/native-candles')?{page:new URL(r.url()).searchParams.has('from')}:{} )});
     });
     ctx.on('response',r=>{const read=reads.get(r.request());if(read)Object.assign(read,{headers:ms(),status:r.status()});});
     for(const event of ['requestfailed','requestfinished'])ctx.on(event,r=>{

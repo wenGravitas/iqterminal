@@ -1,3 +1,4 @@
+import {restorePreviews,savePreviews} from './native-reload';
 import {historyReadiness} from './history/readiness';
 import {historyTrace} from './history/trace';
 import { AlertsController } from './alerts/controller';
@@ -55,6 +56,8 @@ import { TRADING_PANEL_ID } from './trading/model';
 const diagnosticsEnabled = import.meta.env.DEV || import.meta.env.VITE_DIAGNOSTICS === '1';
 const query = new URL(location.href).searchParams;
 const fixture = fixtureSelected;
+const nativeReload=import.meta.env.VITE_DATA_MODE==='staging'&&!fixture;
+if(nativeReload)restorePreviews();
 if (fixture) document.querySelector('.brand')!.textContent = 'BASIS · FIXTURE';
 const startupFeed=takeStartupFeed(),feed=startupFeed.feed;
 const scheduler = new Scheduler();
@@ -441,7 +444,10 @@ function dispose() {
 if (import.meta.hot) import.meta.hot.dispose(dispose);
 window.addEventListener('pagehide', event => {
   flushLayoutSave();
-  if (!event.persisted) dispose();
+  if (!event.persisted) {
+    if(nativeReload)savePreviews([...panels.values()].filter(p=>p.visibleForReload()).slice(0,8).map(p=>p.closedReloadPreview()));
+    dispose();
+  }
 }, { signal: abort.signal });
 
 const appShell = document.querySelector<HTMLElement>('#app-shell')!;

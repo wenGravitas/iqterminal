@@ -1,3 +1,4 @@
+import {closedPreview,drawPreview,reloadKey,reloadRows,previewConflict,previewLifetime} from './native-reload';
 import {historyReadiness} from './history/readiness';
 import {ExecutionHistoryControls} from './chart/execution-history-controls';
 import {retainExecutionWindows,type ExecutionRetentionWindow} from './aggregation/execution-retention';
@@ -4770,8 +4771,50 @@ export class CandlePanel implements IContentRenderer {
     return status.includes('reloading') || status.includes('syncing') || status.includes('loading');
   }
 
+  private reloadInset?:HTMLElement;
+  private reloadTimer?:ReturnType<typeof setTimeout>;
+  private reloadDismissed=false;
+
+  visibleForReload(){return this.visible&&!this.dead;}
+  private reloadSeries(){
+    const s=this.selection;
+    if(s.type!=='candle'||!s.basePriceVisible||this.pendingHistoryView||this.liquidationMapView||
+       s.indicators.some(i=>i.definitionId===LIQUIDATION_MAP_ID||i.definitionId===HEATMAP_ID))return;
+    return reloadKey(s);
+  }
+
+  closedReloadPreview(){
+    if(this.nativeCandleDataEpoch!==this.selectionEpoch||this.status.nativeHistory?.state!=='ready'||
+       this.status.nativeHistory.loadedBars<96||this.status.state!=='live')return;
+    const key=this.reloadSeries();
+    if(key)return closedPreview(key,duration[this.selection.interval],this.candles,Date.now());
+  }
+
+  private dismissReload(){
+    this.reloadDismissed=true;
+    clearTimeout(this.reloadTimer);
+    this.reloadInset?.remove();
+    this.reloadInset=undefined;
+  }
+
+  private updateReload(){
+    if(!this.reloadInset)return;
+    const plot=this.engine?.chart.plotRect(this.engine.chart.primaryPaneIndex());
+    const key=this.reloadSeries();
+    if(!key||this.candles.length>2||previewConflict(key,this.candles)||this.status.nativeHistory?.state==='failed'||
+       this.status.nativeHistory?.state==='ready'||['failed','stale'].includes(this.status.state)){
+      this.dismissReload();return;
+    }
+    const box=this.reloadInset;
+    box.hidden=!plot||plot.width<255||plot.height<165||this.primaryPaneCollapsed;
+    if(!box.hidden&&plot){
+      Object.assign(box.style,{top:plot.top+'px',height:plot.height+'px'});
+    }
+  }
+
   private syncPaneLoadingStates() {
     if (!this.engine || this.dead) return;
+    this.updateReload();
     const wanted = new Set<string>();
     const place = (id: string, paneIndex: number, state: PaneDataState | null) => {
       const plot = this.engine?.chart.plotRect(paneIndex);
@@ -5417,6 +5460,7 @@ export class CandlePanel implements IContentRenderer {
   /** A saved range may exceed the chart's minimum zoom spacing. Keep loading
    * it honestly, but let an explicit gesture supersede pending restoration. */
   private takeNativeHistoryViewControl(){
+    this.dismissReload();
     this.nativeStartupView.release();
     if(supportsNativeFootprint(this.selection)&&this.candles.length)this.footprintHasInitialView=true;
     if((this.selection.type==='candle'||supportsNativeFootprint(this.selection))&&this.pendingHistoryView&&this.candles.length){
@@ -5562,7 +5606,11 @@ export class CandlePanel implements IContentRenderer {
     const range=native?pastCandleViewport(rawFrom,rawTo,Date.now(),step):closedTimeViewport(spec,rawFrom,rawTo,Date.now()),end=range.to,start=Math.min(range.from,end);
     // An explicit saved view must reach the worker before bootstrap finishes,
     // including a warm presentation hit within its last1000native slots.
-    if(this.status.nativeHistory?.state==='loading'&&!saved&&start>=Math.floor(Date.now()/step)*step-1000*step)return;
+    // A joining subscriber can receive the group's stream snapshot before
+    // its first status. The latest-window bootstrap is already in flight.
+    const joining=!this.status.nativeHistory&&this.status.state==='loading'&&
+      import.meta.env.VITE_DATA_MODE==='staging'&&this.reloadSeries();
+    if((joining||this.status.nativeHistory?.state==='loading')&&!saved&&start>=Math.floor(Date.now()/step)*step-1000*step)return;
     this.nativeCandleDemand={from:start,to:end};
     const key=`${start}:${end}:${this.nativeCandleDataEpoch}:${this.candles.length}:${this.candles[0]?.t}:${this.candles.at(-1)?.t}`;
     if(key===this.nativeCandleViewKey)return;this.nativeCandleViewKey=key;
@@ -5598,6 +5646,16 @@ export class CandlePanel implements IContentRenderer {
     this.chart.setAttribute('aria-label', `${instrumentLabel(selection)} candlestick chart`);
     this.updateInstrumentMetadata();
     this.status = { state: 'loading', message: 'Loading native candles…', lastUpdate: 0 };
+    if(epoch!==1)this.dismissReload();
+    else if(!this.reloadDismissed&&import.meta.env.VITE_DATA_MODE==='staging'){
+      const key=this.reloadSeries(),step=duration[selection.interval];
+      const rows=key&&reloadRows(key,step);
+      if(rows){
+        this.reloadInset=drawPreview(rows,step);
+        this.paneLoadingLayer.append(this.reloadInset);
+        this.reloadTimer=setTimeout(()=>this.dismissReload(),previewLifetime());
+      }
+    }
     this.schedulePaneIndicatorLayout();
     this.updateFootprintControls();
     this.updateStatus();
@@ -5625,6 +5683,9 @@ export class CandlePanel implements IContentRenderer {
           const at=lowerBoundCandle(this.candles,c.t);return this.nativeCandleVersions.accept(c,version,this.candles[at]?.t===c.t?this.candles[at]:undefined);
         })};}
       }
+
+      if(this.reloadInset&&(event.type==='snapshot'||event.type==='patch')&&
+         (event.candles.length>2||previewConflict(executionKey,event.candles)))this.dismissReload();
 
       // The stream can replay the previous and forming candles before the
       // native history response. Keep version reconciliation live, but never
@@ -6566,6 +6627,7 @@ export class CandlePanel implements IContentRenderer {
     for (const host of this.paneControlHosts.values()) host.element.remove(); this.paneControlHosts.clear();
     for (const grid of this.indicatorValueGrids.values()) this.engine?.chart.removePrimitive(grid); this.indicatorValueGrids.clear();
     this.paneIndicatorLayer.remove(); this.indicatorRowViews.clear();
+    this.dismissReload();
     this.paneLoadingLayer.remove(); this.paneLoaders.clear();
     this.objectsRows.replaceChildren();
     this.objectRows.clear();

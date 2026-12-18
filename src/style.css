@@ -1225,3 +1225,11 @@ dialog.typography-settings{width:min(560px,calc(100vw - 24px))}
 .typography-actions{display:flex;flex-wrap:wrap;gap:5px}
 .typography-actions button{height:23px;font-size:calc(10px + var(--font-size-interface-delta))}
 @media(max-width:480px){.typography-preview-market{grid-template-columns:1fr}}
+
+.native-reload {
+  position:absolute; z-index:1; left:0; right:0; box-sizing:border-box;
+  background:var(--chart); padding:12px; color:var(--muted);
+  font:11px/1.5 var(--font-market-data); text-align:center;
+}
+.native-reload:not([hidden]) { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.native-reload svg { display:block; width:min(92%,560px); max-height:60%; margin:6px auto; }
