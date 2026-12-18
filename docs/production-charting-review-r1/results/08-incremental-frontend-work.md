@@ -275,3 +275,43 @@ For diagnosis a separate 40-return run sampled CDP HeapProfiler snapshots and Me
 ### Decision
 
 Retain the deployed revision and the enabled rollback options. The measured Pi input result and structural tests pass. Do not mark the full G08 performance gate passed. Foreground X280 and desktop receipts are unavailable. Four/eight panel rebuilds on Pi, live startup tasks, intermittent OI refusal and native memory calibration remain open. The next performance investigation should separate synchronous chart construction, fixture delivery, data installation and first paint on the slower platform. Keep the 5,000-bar readiness condition and the existing disposal guarantees. The recorded R2 gaps are a separate source-coverage issue.
+
+## G08h · Workspace reconstruction · 18 December 2026
+
+**Shipped to private staging. The multi-chart return gate remains open.** The Pi 5 eight-chart median fell by 229 ms (20%) in the matched repeat. Every four- and eight-chart candidate return still exceeded 500 ms. One chart met the target. No change to historical depth, financial calculations, map behaviour, server or storage.
+
+### Changes and controls
+
+- Started from aligned frontend dev/main `2dbedc76fb175d47964e6aa6e264c5429e574a20`. Fast-forwarded and pushed both branches to `feature/g08h-workspace` at `e957bc074dee333a81ba43913a4bb50f9f291c7e`. Backend stayed on `b4cee20ca521627d5ee17bd95a43a38e40a964b5`. The results commit only adds evidence and clarifies probe timing.
+- The host CPU profile implicated layout reads in pane controls and theme resolution during construction. In `src/panel.ts` reuse static SVG templates, use existing plot bounds and observe toolbar children for overflow. In `src/alerts/chart-bridge.ts` resolve the warning colour on first use. Panels still own their nodes, handlers and disposal. A local experiment hiding the workspace during mounting showed no further benefit and was discarded.
+- In `src/aggregation/candle-domain.ts`, `src/chart/openalgo.ts` and `src/feed/native-candle-state.ts` avoid a duplicate time identity index, redundant snapshot copies and building a retention set for an empty version table. Preserve event IDs and positions.
+- In `src/feed/{worker,candle-wire,client}.ts` transfer plain 256–5,000 row snapshots as eight Float64 values per row when incremental charts are enabled. Charge the transfer reservation through synchronous handoff and release on refusal or error. Reconstitute the original candle objects before dispatch. Ordinary cloning remains for patches, extra metadata, event rows, unsupported shapes and insufficient budget. The worker keeps its source data. The measured eight-chart fixture transferred 2,560,000 bytes per return. Live snapshots carrying extra fields may see no transport gain.
+- Private HTTPS 8443 switched from port 4180 to 4181. The [measurement record](g08h-performance.json) includes the verified release ID and flags. Roll back via the previous frontend release (control SHA, same backend and diagnostic suffix). Disabling incremental charts bypasses the transfer path alone among these changes.
+
+### Matched local runs
+
+Use the G08h `scripts/g08/retained.mjs` for both builds per the [runner instructions](../../../scripts/g08/README.md). Same flags, Daily VWAP, empty workspace and five full returns. Each chart must be visible with 5,000 bars. Each sample removed every outgoing chart and recovered exactly one candle subscription per panel with stable model charges. No page errors or pan/zoom history reads. The table shows medians in ms. The candidate ran first in this repeat.
+
+| Platform | Panels | Control ready | Candidate ready | Candidate range | Mount before → after | All first draw calls returned before → after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| i5-13500 headless | 1 | 57 | 53 | 45–56 | 13.0 → 9.5 | 44.4 → 31.9 |
+| i5-13500 headless | 4 | 122 | 110 | 92–117 | 31.5 → 26.5 | 99.5 → 86.8 |
+| i5-13500 headless | 8 | 203 | 173 | 161–184 | 65.3 → 55.1 | 167.8 → 147.0 |
+| Pi 5 foreground | 1 | 247 | 241 | 184–284 | 62.5 → 66.2 | 201.4 → 200.1 |
+| Pi 5 foreground | 4 | 611 | 556 | 517–618 | 192.3 → 159.4 | 558.1 → 527.3 |
+| Pi 5 foreground | 8 | 1162 | 933 | 871–1353 | 345.5 → 318.3 | 1141.2 → 877.7 |
+
+Both machines used Chromium with SwiftShader and an 1800 × 900 viewport. The Pi 5 ran in the foreground on i3 workspace 9 and returned to workspace 1. Earlier exploratory Pi medians for eight charts were 1,747 → 1,280 ms before the final probes and reservation checks. Load varied. These short runs establish neither a tail percentile nor a universal speedup.
+
+For eight Pi charts, first installation began at 618 → 568 ms and the last ended at 1,049 → 805 ms. Total time inside installation calls fell from 163 to 106 ms. Control layout fell from 114 to 15 ms. These timings overlap. The delivery observer runs after the existing worker handler here, so its timestamps include installation. Neither worker execution time nor compositor presentation can be isolated from those callbacks. Ready includes Playwright polling. Model charges stayed at 20,480,000 bytes for eight. Post-GC JS rose from 40,861,392 to 41,569,220 bytes over five returns. A plateau and native memory remain unverified.
+
+The separate eight-chart Pi input check recorded exactly 100 display-linked pairs from 300 presses, p95 44.93 ms and max 161.06 ms. All-press pointerdown EventTiming p95 was 38.95 ms. RAF spacing p95 was 16.8 ms. Seven long tasks reached 103 ms and one scheduler pass reached 33.4 ms against an 8 ms soft budget. The loaded press target passed on this fixture only. No physical scanout measurement or foreground X280 or desktop result.
+
+### Validation and private staging
+
+- Typecheck and production build passed with a chunk-size warning. Vitest passed 2,790 with diagnostic flags and 2,789 with defaults, respectively five and six skipped and one expected failure each. Six G08 runner tests passed. New coverage in `tests/candle-wire.test.ts` and `tests/aggregation-candle-domain.test.ts` checks transfer fidelity, metadata and budget fallback, invalid packets, ordering, identity and retention.
+- The initial Chromium run passed 25, skipped five isolated alerts checks and reproduced two failures on control. Watch level requires staging mode. The immediate-refresh test read diagnostics before initialization. In `tests/browser/pane-indicator-headers.spec.ts` wait for panel creation after each reload, preserving immediate refresh and both order assertions. The staging-mode rerun passed all ten selected checks including both failures and the new overflow regression in `tests/browser/workspaces.spec.ts`. All five alerts checks passed with the isolated service.
+- Eight pinned canvas comparisons passed. Both local and served genuine Binance perpetual 5m tests covered 145 bars from 1797531600000 to 1797574800000 ms, with 7,540 fixed, 952 rolling and 1,208 adaptive cells. Navigation, visual edits and warm return made zero extra requests. No wider coverage claim.
+- Served light and eight-panel runs used `G08_PAN=1 G08_TRACE=1 node scripts/g08/run.mjs <name> full`. All native panels reached ready through reload and live. Backfill reached 1,080 rows. Pan readiness was 330 ms for light and 327 then 313 ms for eight. The first eight-panel opening received HTTP 503 on raw OI, net positioning and CVD. Reload received another net positioning 503. The full repeat returned no HTTP failures. Treat these intermittent refusals as unresolved, independently of native readiness. The real runs use different data volumes from the reconstruction fixture.
+
+**Next investigation** Measure worker generation and main-thread queuing separately, including layout between synchronous mount and the first install. On the Pi that first install alone starts after the eight-panel deadline. Profile Dockview layout and rendering before further changes. Preserve disposal, full-depth readiness and map parity. Track the indicator refusals separately. G08 remains open.
