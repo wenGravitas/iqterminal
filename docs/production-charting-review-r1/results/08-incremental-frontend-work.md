@@ -315,3 +315,43 @@ The separate eight-chart Pi input check recorded exactly 100 display-linked pair
 - Served light and eight-panel runs used `G08_PAN=1 G08_TRACE=1 node scripts/g08/run.mjs <name> full`. All native panels reached ready through reload and live. Backfill reached 1,080 rows. Pan readiness was 330 ms for light and 327 then 313 ms for eight. The first eight-panel opening received HTTP 503 on raw OI, net positioning and CVD. Reload received another net positioning 503. The full repeat returned no HTTP failures. Treat these intermittent refusals as unresolved, independently of native readiness. The real runs use different data volumes from the reconstruction fixture.
 
 **Next investigation** Measure worker generation and main-thread queuing separately, including layout between synchronous mount and the first install. On the Pi that first install alone starts after the eight-panel deadline. Profile Dockview layout and rendering before further changes. Preserve disposal, full-depth readiness and map parity. Track the indicator refusals separately. G08 remains open.
+
+## G08i · First chart paint during workspace restoration · 18 December 2026
+
+**Private staging update. G08 remains open.** The matched i5 run reduced median readiness by 31 ms with eight charts. Only the local host has a matched final comparison. See the [five-return samples and staging record](g08i-performance.json).
+
+### Implementation and baseline
+
+Started from aligned dev and main at `4532c62c1216cec1ffd717e8b30c43f3cf8f7287` (G08h runtime `e957bc07`). Both branches fast-forwarded to `feature/g08i-construction` at `2881eb6fb9efc2861345bccb28107e856cdb52c3`. Server stayed at `b4cee20ca521627d5ee17bd95a43a38e40a964b5`. No backend, storage, market subscription, candle, indicator or map calculation changes.
+
+- `src/chart/openalgo.ts` keeps the first unsized empty draw queued for up to one more scheduler frame. An initial empty resize can join that pending draw. A populated chart, a previously painted bitmap and journal capture retain synchronous resize or capture handling. No timer or second rendering loop. The fallback draws even when no snapshot arrives.
+- `src/panel.ts` limits the change to incremental time candles with no scripts and either no indicators or only Daily VWAP. Footprints, event bars and charts configured with the Liquidation Map keep their existing paint path. The drawing sidebar builds icon and label content when each menu opens. A prototype deferred entire buttons. The final implementation preserves every button, tool ID, accessible name and active state immediately for discovery and keyboard use.
+- `scripts/g08/{stamp-worker.mjs,retained.mjs,README.md}` describe and measure the synchronous fixture path. The optional temporary worker instrumentation runs only on disposable copies. The staging build comes from clean source. The main thread receives the original message fields after the probe removes its timestamps.
+
+### Timing evidence
+
+Same diagnostic flags as G08h, fresh panels with 5,000 bars and Daily VWAP each, identical probe, 1800 × 900 viewport, Chromium 149 SwiftShader on headless i5-13500. Candidate then control, five returns each. Medians in milliseconds. Readiness includes automation polling. Draw times refer to completion of the first scheduler call with data for all visible charts. No compositor or physical presentation claim.
+
+| Charts | Ready before → after | Mount | First worker post | First handler entry | Last install | All first draws |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 74 → 52 | 11.0 → 11.5 | 9.0 → 9.9 | 29.8 → 15.6 | 44.8 → 22.7 | 51.1 → 36.3 |
+| 4 | 118 → 99 | 31.5 → 28.4 | 7.9 → 7.3 | 62.7 → 38.7 | 94.1 → 71.6 | 98.7 → 80.2 |
+| 8 | 186 → 155 | 61.0 → 54.5 | 7.4 → 7.3 | 103.6 → 78.2 | 145.6 → 118.2 | 151.4 → 127.1 |
+
+The eight-chart median delay from first worker post to handler entry fell from 97.3 to 70.7 ms. Median empty rendering callbacks fell from 24 to zero. This includes scheduling and concurrent main-thread work and cannot isolate a single cost. App teardown removed all outgoing panels each time. Model reservations stayed at 20,480,000 bytes for eight, one candle subscription per chart, no fixture history reads on motion and no page errors. Five returns cannot establish a memory plateau.
+
+The Pi 5 foreground control posted the first eight-chart response at 42.2 ms and entered the handler at 745.4 ms. Its median mount alone took 485.7 ms. Readiness varied with load. The control medians were 287, 933 and 1,285 ms. An experimental version that delayed whole menu buttons measured 304, 778 and 1,170 ms. That version was discarded. A repeat lost foreground on i3 workspace 9 and was excluded.
+
+Final-build foreground Pi restoration and loaded input remain unverified. No foreground desktop or X280 measurement. The previously measured Pi p95 belongs to G08h. Keep the 500 ms gate open.
+
+### Validation and rollout
+
+- Typecheck and production build passed with the existing chunk warning. Vitest passed 2,790 with diagnostic flags and 2,789 with defaults. Five and six skipped respectively, one expected failure each. Six G08 runner tests passed.
+- Chromium passed 36 of 37 in the general selection initially. The border test also failed on the G08h control. Trade History opens in the bottom border already. Moving it back into that group collapsed the border. Updated `tests/browser/workspace-borders.spec.ts` to verify its actual location and retain the reload assertions. The corrected test passed on both builds. Same-group moves remain outside this tuning change.
+- All 12 staging-mode history, resize, pane and restoration checks passed, including stalled candle delivery in `tests/browser/workspaces.spec.ts`. Drawing checks in `tests/browser/{drawing-sidebar,drawing-tools}.spec.ts` cover delayed graphics, menu focus and placement. Updated setup for the already-open Object Tree and numeric timeframe inputs. Four of five selected tool checks passed together, and the corrected placement check passed on rerun.
+- Eight pinned pixel comparisons passed. Local and deployed OI tests used the same genuine Binance perpetual 145-bar 5m window from 1797531600000 to 1797574800000 ms. Fixed, rolling and adaptive counts remained 7,540, 952 and 1,208. Navigation, style edits and warm return made zero additional reads.
+- Verified private HTTPS 8443 release on port 4185 with shared demand, incremental charts, diagnostics and history tiles enabled. Previous G08h diagnostic release on 4181 retained for rollback. Disabling incremental charts restores the prior initial-paint path. A full rollback also restores eager menu graphics.
+- Served light and eight-panel runs reached native price readiness on reload and live. Pan readiness measured 321 and 289 ms. Both reached 1,080 rows during backfill. The first eight-panel opening received HTTP 503 with Retry-After 1 on raw open interest and net positioning. The response bodies were unavailable to the browser observer.
+- For one additional served eight-panel run a temporary Playwright worker probe classified a clone of failed market responses by matching known error strings. It made no additional requests. The sole 503 occurred on raw OI during reload and matched `Query capacity; retry`. At the recorded server revision, `src/server.ts` returns this response on a refused HTTP query admission. This identifies the repeat failure only. The initial two responses remain unclassified. All eight native price panels reached live readiness on the repeat.
+
+**Next investigation** Trace which overlapping requests occupy server query slots during restore and reload. Check whether identical indicator work is shared, whether cancelled work releases capacity promptly and whether refused panels recover. Keep current-data reservations intact. Separately repeat foreground workspace restoration when the Pi is available and profile the remaining Dockview construction cost.

@@ -1,0 +1,514 @@
+{
+  "control": "4532c62c1216cec1ffd717e8b30c43f3cf8f7287",
+  "candidate": "2881eb6fb9efc2861345bccb28107e856cdb52c3",
+  "barsPerPanel": 5000,
+  "indicator": "Daily VWAP",
+  "unit": "ms",
+  "runs": {
+    "base-out": {
+      "light": {
+        "browser": "149.0.7827.55",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 2560000,
+        "subscriptions": {
+          "candles": 1,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [74, 74, 45, 104, 60],
+        "mount": [18.9, 11, 10.1, 11.2, 10.6],
+        "received": [9.3, 7.0, 5.9, 6.1, 6.3],
+        "sent": [14.1, 9.1, 8.8, 9.0, 8.1],
+        "lastSent": [14.1, 9.1, 8.8, 9.0, 8.1],
+        "dispatch": [39.2, 25.9, 11.9, 79, 29.8],
+        "queue": [25.1, 16.8, 3.1, 70.0, 21.7],
+        "lastInstall": [48.7, 44.8, 18.1, 86.2, 36.4],
+        "allDraws": [53.7, 51.1, 20.5, 89.7, 42.1],
+        "emptyDrawTime": [4.9, 3.3, 0, 3.2, 4.5],
+        "postGCBytes": [11415320, 11704128, 11839972, 12153572, 12277532],
+        "emptyPaints": [3, 3, 3, 3]
+      },
+      "four": {
+        "browser": "149.0.7827.55",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 10240000,
+        "subscriptions": {
+          "candles": 4,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [118, 126, 110, 114, 128],
+        "mount": [31.5, 28, 26.6, 34.9, 50.5],
+        "received": [6, 6, 5.3, 6.2, 7.7],
+        "sent": [7.9, 8.2, 7.5, 7.7, 9.4],
+        "lastSent": [26.9, 24.3, 22.6, 29.8, 40.8],
+        "dispatch": [61.2, 63.8, 51.7, 62.7, 82.4],
+        "queue": [53.3, 55.6, 44.2, 55.0, 73.0],
+        "lastInstall": [94.1, 103.3, 82.1, 90.6, 103.2],
+        "allDraws": [98.7, 107.6, 87.6, 95, 107.6],
+        "emptyDrawTime": [6.3, 8.0, 6, 7.5, 6.6],
+        "postGCBytes": [24227516, 25194576, 25461384, 25518512, 25615940],
+        "emptyPaints": [12, 12, 12, 12, 12]
+      },
+      "eight": {
+        "browser": "149.0.7827.55",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 20480000,
+        "subscriptions": {
+          "candles": 8,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [186, 218, 214, 174, 158],
+        "mount": [50.2, 65.7, 69.6, 61, 54.3],
+        "received": [5.9, 5.0, 5.8, 4.7, 4.9],
+        "sent": [8.6, 7.8, 7.4, 6.3, 7.2],
+        "lastSent": [41.3, 51.9, 55.6, 46.2, 42.0],
+        "dispatch": [90.4, 118.6, 119.8, 103.6, 95.1],
+        "queue": [81.8, 110.8, 112.4, 97.3, 87.9],
+        "lastInstall": [145.6, 177.9, 167.2, 141.2, 127.8],
+        "allDraws": [151.4, 188.4, 173.6, 146.5, 138],
+        "emptyDrawTime": [8.7, 11.8, 9.3, 8.9, 8.4],
+        "postGCBytes": [40839088, 41113312, 41187160, 41428584, 41522424],
+        "emptyPaints": [24, 24, 24, 24, 24]
+      }
+    },
+    "candidate-out": {
+      "light": {
+        "browser": "149.0.7827.55",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 2560000,
+        "subscriptions": {
+          "candles": 1,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [155, 120, 42, 52, 34],
+        "mount": [32.1, 28.9, 9.8, 11.5, 8.9],
+        "received": [22.4, 11.1, 5.6, 7.8, 5.5],
+        "sent": [27.4, 14.5, 8.6, 9.9, 7.9],
+        "lastSent": [27.4, 14.5, 8.6, 9.9, 7.9],
+        "dispatch": [41.3, 38.4, 14.1, 15.6, 13.1],
+        "queue": [13.9, 23.9, 5.5, 5.7, 5.2],
+        "lastInstall": [108.2, 63.1, 21.1, 22.7, 19],
+        "allDraws": [119.1, 75.1, 26.9, 36.3, 24.5],
+        "emptyDrawTime": [0.1, 0.1, 0, 0, 0],
+        "postGCBytes": [11451184, 11720040, 11845800, 12192112, 12315456],
+        "emptyPaints": [0, 0, 0, 0, 0]
+      },
+      "four": {
+        "browser": "149.0.7827.55",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 10240000,
+        "subscriptions": {
+          "candles": 4,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [91, 116, 98, 99, 99],
+        "mount": [29.6, 28.8, 28.4, 27.8, 25.8],
+        "received": [6.5, 6, 5.7, 5.7, 4.7],
+        "sent": [8.5, 7.3, 8.1, 7, 6.3],
+        "lastSent": [25.3, 25, 24.8, 23.2, 21.5],
+        "dispatch": [40.3, 43, 38.7, 38.3, 37.9],
+        "queue": [31.8, 35.7, 30.6, 31.3, 31.6],
+        "lastInstall": [65.6, 81, 71.6, 73.8, 70.6],
+        "allDraws": [72.9, 90.6, 80.2, 82, 79.2],
+        "emptyDrawTime": [0, 0, 0, 0, 0],
+        "postGCBytes": [24260392, 25237156, 25498032, 25551836, 25660248],
+        "emptyPaints": [0, 0, 0, 0, 0]
+      },
+      "eight": {
+        "browser": "149.0.7827.55",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 20480000,
+        "subscriptions": {
+          "candles": 8,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [155, 143, 156, 150, 155],
+        "mount": [50.6, 51.8, 59.4, 55.2, 54.5],
+        "received": [6.2, 4.7, 5.5, 5.2, 4.9],
+        "sent": [7.9, 7.1, 7.3, 7.5, 6.3],
+        "lastSent": [41.1, 40.1, 45.5, 44.2, 41.4],
+        "dispatch": [70.2, 73.1, 85.5, 78.2, 80.7],
+        "queue": [62.3, 66.0, 78.2, 70.7, 74.4],
+        "lastInstall": [123.4, 112.2, 118.8, 115.9, 118.2],
+        "allDraws": [131.3, 120, 127.1, 123.4, 128.1],
+        "emptyDrawTime": [0, 0, 0, 0, 0],
+        "postGCBytes": [40888540, 41166012, 41243532, 41423776, 41573340],
+        "emptyPaints": [0, 0, 0, 0, 0]
+      }
+    },
+    "pi-base": {
+      "light": {
+        "browser": "156.0.8078.129",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 2560000,
+        "subscriptions": {
+          "candles": 1,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [342, 363, 246, 287, 279],
+        "mount": [110.3, 101.7, 49.3, 82.3, 62.5],
+        "received": [62.7, 70.6, 29.7, 59.8, 27.9],
+        "sent": [100.2, 87.3, 35.8, 68.5, 32.9],
+        "lastSent": [100.2, 87.3, 35.8, 68.5, 32.9],
+        "dispatch": [183.8, 173, 101.3, 154.1, 136.6],
+        "queue": [83.6, 85.7, 65.5, 85.6, 103.7],
+        "lastInstall": [232.2, 230.4, 138.6, 214.4, 197.8],
+        "allDraws": [260.9, 270.5, 168.1, 231.8, 223.9],
+        "emptyDrawTime": [13.7, 11.6, 9.9, 9.1, 14.2],
+        "postGCBytes": [11430516, 11723304, 11854320, 12200080, 12339548]
+      },
+      "four": {
+        "browser": "156.0.8078.129",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 10240000,
+        "subscriptions": {
+          "candles": 4,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [844, 900, 991, 975, 933],
+        "mount": [350.6, 232.3, 324.1, 232.1, 296.8],
+        "received": [77.2, 44.7, 51.9, 61.1, 60.1],
+        "sent": [88.9, 53.8, 57.6, 64.5, 63.8],
+        "lastSent": [303.8, 194.5, 247.5, 175.5, 241.7],
+        "dispatch": [533.1, 461.2, 533.6, 487.6, 577.3],
+        "queue": [444.2, 407.4, 476.0, 423.1, 513.5],
+        "lastInstall": [737.8, 813.8, 781.3, 752.2, 819.8],
+        "allDraws": [795.2, 854.6, 976.9, 921.6, 916.6],
+        "emptyDrawTime": [42.3, 54.0, 50.4, 55.1, 71.1],
+        "postGCBytes": [24256288, 25249428, 25541792, 25614424, 25711124]
+      },
+      "eight": {
+        "browser": "156.0.8078.129",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "modelBytes": 20480000,
+        "subscriptions": {
+          "candles": 8,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "ready": [1380, 1225, 1546, 1234, 1285],
+        "mount": [361.1, 372.6, 527.3, 517.7, 485.7],
+        "received": [37.4, 32.1, 39.9, 38.8, 35.4],
+        "sent": [42.2, 41.4, 47.2, 48.4, 39.4],
+        "lastSent": [274.4, 299.2, 417.8, 440.7, 351.8],
+        "dispatch": [659.9, 632.3, 925, 793.2, 745.4],
+        "queue": [617.7, 590.9, 877.8, 744.8, 706.0],
+        "lastInstall": [1297, 942.1, 1417.8, 1024.5, 1141.3],
+        "allDraws": [1346.8, 1273.3, 1480.9, 1190.6, 1272.5],
+        "emptyDrawTime": [63, 55.2, 77.0, 42, 42.1],
+        "postGCBytes": [40892444, 41199884, 41284224, 41500676, 41640176]
+      }
+    }
+  },
+  "manifest": {
+    "releaseId": "2881eb6fb9efc2861345bccb28107e856cdb52c3-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    },
+    "builtAt": "2026-12-18T17:03:45.465Z",
+    "frontend": {
+      "repository": "wenGravitas/iqterminal",
+      "commit": "2881eb6fb9efc2861345bccb28107e856cdb52c3"
+    },
+    "backend": {
+      "repository": "wenGravitas/iqterminal-server",
+      "commit": "b4cee20ca521627d5ee17bd95a43a38e40a964b5"
+    }
+  },
+  "servedlight": [
+    {
+      "phase": "open",
+      "elapsedMs": 276,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "settle",
+      "elapsedMs": 7284,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "resident",
+      "elapsedMs": 1160,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "backfill",
+      "elapsedMs": 1091,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "return",
+      "elapsedMs": 413,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "switch-1h",
+      "elapsedMs": 423,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "switch-5m",
+      "elapsedMs": 320,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "market-spot",
+      "elapsedMs": 365,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "market-perpetual",
+      "elapsedMs": 46,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "add",
+      "elapsedMs": 612,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "remove",
+      "elapsedMs": 613,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "add",
+      "elapsedMs": 645,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "remove",
+      "elapsedMs": 611,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "reload",
+      "elapsedMs": 488,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "live",
+      "elapsedMs": 10498,
+      "ready": 1,
+      "errors": [],
+      "timedOut": false
+    }
+  ],
+  "servedeight": [
+    {
+      "phase": "open",
+      "elapsedMs": 1788,
+      "ready": 8,
+      "errors": [
+        [
+          "open",
+          "/market-data/v1/raw-open-interest",
+          503
+        ],
+        [
+          "open",
+          "/market-data/v1/net-positioning",
+          503
+        ]
+      ],
+      "timedOut": false
+    },
+    {
+      "phase": "settle",
+      "elapsedMs": 8812,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "resident",
+      "elapsedMs": 1181,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "backfill",
+      "elapsedMs": 1066,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "return",
+      "elapsedMs": 408,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "switch-1h",
+      "elapsedMs": 22,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "switch-5m",
+      "elapsedMs": 15,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "reload",
+      "elapsedMs": 1436,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "live",
+      "elapsedMs": 11445,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    }
+  ],
+  "repeatWorkerProbe": {"phase":"reload","route":"raw-open-interest","http":503,"matchedError":"Query capacity; retry"},
+  "repeateight": [
+    {
+      "phase": "open",
+      "elapsedMs": 662,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "settle",
+      "elapsedMs": 7694,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "resident",
+      "elapsedMs": 1192,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "backfill",
+      "elapsedMs": 1321,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "return",
+      "elapsedMs": 406,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "switch-1h",
+      "elapsedMs": 26,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "switch-5m",
+      "elapsedMs": 29,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    },
+    {
+      "phase": "reload",
+      "elapsedMs": 3317,
+      "ready": 8,
+      "errors": [
+        [
+          "reload",
+          "/market-data/v1/raw-open-interest",
+          503
+        ]
+      ],
+      "timedOut": false
+    },
+    {
+      "phase": "live",
+      "elapsedMs": 13327,
+      "ready": 8,
+      "errors": [],
+      "timedOut": false
+    }
+  ]
+}
