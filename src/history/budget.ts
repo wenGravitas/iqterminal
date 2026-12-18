@@ -1,3 +1,4 @@
+import {numericalMapLimit} from '../chart/resident-budget';
 import {sha256} from '@noble/hashes/sha2.js';
 import {CapacityError,DemandOwner} from './demand-owner';
 export const sharedDemand=import.meta.env.VITE_SHARED_DEMAND==='1';
@@ -61,4 +62,4 @@ export class ResidentBudget {
  }
  diagnostics(){return {residentBytes:this.used,residentLimit:this.limit};}
 }
-export const mapBudget=new ResidentBudget(64*MiB);
+export const mapBudget=new ResidentBudget(numericalMapLimit);

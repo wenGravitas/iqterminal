@@ -170,3 +170,29 @@ describe('native candle-aligned output projection', () => {
     cvd.dispose();
   });
 });
+it('reuses identified event suffixes, repairs equal-time interior closes and rebases skipped revisions',()=>{
+ const selected:Series={...series,aggregation:{version:1,kind:'trend-reversal',distanceUnit:'ticks',continuation:'50',reversal:'29'}};
+ const bars=Array.from({length:4999},(_,i)=>({...candles()[0]!,aggregationId:String(i),aggregationOrdinal:i,aggregationCloseMs:base+1000+i,closed:i<4998}));
+ const make=()=>new CvdDataController('cvd-events','cvd',{} as any,new ChartNumericOutputRegistry('cvd-events'),{},selected,()=>base+10000);
+ const data=make();
+ const change=(fromRevision:number,firstChangedIndex:number)=>({domain:2,fromRevision,toRevision:fromRevision+1,firstChangedIndex,removedPrefix:0,kind:'repair' as const,retainedLength:bars.length,sourceThroughMs:base});
+ try{
+  data.setHostCandles(bars,change(0,0));
+  const before=data.model.work.pointsDerived;
+  bars[4998]!.aggregationCloseMs++;
+  data.setHostCandles(bars,change(1,4998));
+  expect(data.timelineWork.visited).toBe(5000);
+  expect(data.model.work.pointsDerived-before).toBe(1);
+  bars[4998]!.closed=true;
+  bars.push({...bars[4998]!,aggregationId:'4999',aggregationOrdinal:4999,closed:false});
+  data.setHostCandles(bars,{...change(2,4998),kind:'append'});
+  expect(data.model.work.pointsDerived-before).toBe(3);
+  bars[4590]!.aggregationCloseMs++;
+  data.setHostCandles(bars,change(3,4590));
+  expect(data.model.work.pointsDerived-before).toBe(413);
+  bars[1]!.aggregationCloseMs++;
+  data.setHostCandles(bars,change(5,4999));
+  expect(data.timelineWork.rebases).toBe(2);
+  const full=make();full.setHostCandles(bars);expect(data.model.lines).toEqual(full.model.lines);full.dispose();
+ }finally{data.dispose();}
+});

@@ -1,3 +1,4 @@
+import {mainResidency} from './chart/resident-budget';
 import {closedPreview,drawPreview,reloadKey,reloadRows,previewConflict,previewLifetime} from './native-reload';
 import {historyReadiness} from './history/readiness';
 import {ExecutionHistoryControls} from './chart/execution-history-controls';
@@ -329,6 +330,7 @@ export class CandlePanel implements IContentRenderer {
   private orderWallsStatus?: OrderWallStatus;
   private nativeCandleVersions=new NativeCandleVersions();
   private nativeStartupView=new NativeCandleStartupView();
+  private savedRangeGeneration=0;
   private nativeCandleDataEpoch=0;
   private nativeCandleDemand?:{from:number;to:number};
   private nativeCandleViewKey='';
@@ -476,6 +478,7 @@ export class CandlePanel implements IContentRenderer {
   private executionComponentFootprintSyncPending=false;
   private executionHistory=new Map<string,import('./feed/execution-ranges').ExecutionHistoryEvent>();
   private executionRetentionWindow:ExecutionRetentionWindow|null=null;
+  private lastCandleChange?:import('./chart/data-revision').DataChange;
   private executionSourceRevision=0;private executionPresentationCache?:{source:Candle[];revision:number;keys:Set<number>;values:Candle[]};
   private executionSeriesKey='';private executionMetadataDomain?:string;private executionRenderedDomain?:string;private executionCatalogue:AggregationRangeCatalogue|null|undefined;
   private executionLatestRunLast?:number;private executionComponent?:ExecutionComponent;private executionKeys?:Set<number>;private executionFollowing=true;private executionSelection=new ExecutionComponentSelection();private executionRendering=false;
@@ -5461,7 +5464,7 @@ export class CandlePanel implements IContentRenderer {
    * it honestly, but let an explicit gesture supersede pending restoration. */
   private takeNativeHistoryViewControl(){
     this.dismissReload();
-    this.nativeStartupView.release();
+    this.savedRangeGeneration++;this.nativeStartupView.release();
     if(supportsNativeFootprint(this.selection)&&this.candles.length)this.footprintHasInitialView=true;
     if((this.selection.type==='candle'||supportsNativeFootprint(this.selection))&&this.pendingHistoryView&&this.candles.length){
       this.pendingHistoryView=undefined;this.resetViewOnSnapshot=false;
@@ -5563,6 +5566,17 @@ export class CandlePanel implements IContentRenderer {
     const exact=engine.restoreHistoryTimeRange(view);
     if(!exact&&!engine.isFootprintZoomLimited(view))return;
     this.pendingHistoryView=undefined;
+    // The first price labels may resize the gutter after a warm restore.
+    // Re-anchor once after layout, unless navigation already took ownership.
+    if(exact&&import.meta.env.VITE_INCREMENTAL_CHARTS==='1'&&this.reloadSeries()){
+      const generation=++this.savedRangeGeneration,epoch=this.selectionEpoch;
+      engine.enqueueVisible(()=>engine.enqueueVisible(()=>{
+        if(this.dead||generation!==this.savedRangeGeneration||epoch!==this.selectionEpoch||!this.reloadSeries())return;
+        const actual=engine.visibleTimeRange();
+        if(actual&&Math.abs(actual.to*1000-view.to)<1&&Math.abs(actual.from*1000-view.from)>1)
+          engine.restoreHistoryTimeRange(view);
+      }));
+    }
     if(this.selection.type==='footprint'){
       this.footprintHasInitialView=true;
       if(!exact)engine.refreshFootprintViewport();
@@ -5615,8 +5629,9 @@ export class CandlePanel implements IContentRenderer {
     const key=`${start}:${end}:${this.nativeCandleDataEpoch}:${this.candles.length}:${this.candles[0]?.t}:${this.candles.at(-1)?.t}`;
     if(key===this.nativeCandleViewKey)return;this.nativeCandleViewKey=key;
     const known=import.meta.env.VITE_DATA_MODE==='staging'&&supportsDepth(this.selection)&&this.nativeCandleDataEpoch===this.selectionEpoch?this.candles.filter(c=>c.closed).map(c=>c.t):[];
-    const edgePan=known.length>0&&start<known[0]&&this.status.nativeHistory?.state==='ready'&&!!this.reloadSeries();
-    this.feed.requestCandleViewport(this.params.api.id,rawFrom,rawTo,known,undefined,undefined,edgePan);
+    const eligible=known.length>0&&this.status.nativeHistory?.state==='ready'&&!!this.reloadSeries();
+    this.feed.requestCandleViewport(this.params.api.id,rawFrom,rawTo,known,undefined,undefined,eligible&&start<known[0],
+      import.meta.env.VITE_INCREMENTAL_CHARTS==='1'&&eligible&&start>=known[0]&&this.status.state==='live');
   }
 
   private presentCandleSnapshot() {
@@ -5716,10 +5731,21 @@ export class CandlePanel implements IContentRenderer {
         this.nativeCandleVersions.retain(this.candles);this.syncExecutionComponent(false,event.candles);
         this.presentCandleSnapshot();
       } else if (event.type === 'patch') {
-        const removed=new Set(event.removedIds??[]),visibleRemoved=this.candles.some(c=>removed.has(candleIdentity(c))&&(!this.executionKeys||this.executionKeys.has(c.aggregationOrderKey??NaN)));if(removed.size)this.candles=this.candles.filter(c=>!removed.has(candleIdentity(c)));
+        const removed=new Set(event.removedIds??[]),visibleRemoved=removed.size>0&&this.candles.some(c=>removed.has(candleIdentity(c))&&(!this.executionKeys||this.executionKeys.has(c.aggregationOrderKey??NaN)));if(removed.size)this.candles=this.candles.filter(c=>!removed.has(candleIdentity(c)));
         const retainedView=this.mergeCandles(event.candles),componentSnapshot=this.syncExecutionComponent(false,event.candles),updates=event.candles.filter(c=>!this.executionKeys||this.executionKeys.has(c.aggregationOrderKey??NaN));
         if(firstPrice||retainedView||componentSnapshot||visibleRemoved){this.engine?.setSnapshot(this.presentationCandles(),true);this.studyHost?.setSnapshot(this.presentationCandles());}
-        else{this.engine?.applyPatch(updates,preserveNativeTimeView);this.studyHost?.applyPatch(updates);} this.cvdData?.setHostCandles(this.presentationCandles()); this.cvdView?.setHostCandles(this.presentationCandles()); this.tradeSizeView?.setHostCandles(this.presentationCandles()); this.openInterestData?.setHostCandles(this.presentationCandles()); this.openInterestView?.setHostCandles(this.presentationCandles()); this.liquidationsView?.setHostCandles(this.presentationCandles()); this.orderFlowPaneView?.invalidate();
+        else{this.engine?.applyPatch(updates,preserveNativeTimeView);this.studyHost?.applyPatch(updates);}
+        let change=import.meta.env.VITE_INCREMENTAL_CHARTS==='1'&&!removed.size&&!componentSnapshot&&!firstPrice?this.lastCandleChange:undefined;
+        if(change&&this.executionKeys){
+          const visible=this.presentationCandles();
+          // Translate source offsets to the selected connected component.
+          // An insertion, truncation or changed component still rebases.
+          let first=visible.length;
+          for(const row of updates)first=Math.min(first,lowerBoundCandlePosition(visible,candlePosition(row)));
+          change={...change,firstChangedIndex:first,retainedLength:visible.length,
+            firstChangedId:first<visible.length?String(candleIdentity(visible[first]!)):undefined};
+        }
+        this.cvdData?.setHostCandles(this.presentationCandles(),change); this.cvdView?.setHostCandles(this.presentationCandles()); this.tradeSizeView?.setHostCandles(this.presentationCandles()); this.openInterestData?.setHostCandles(this.presentationCandles()); this.openInterestView?.setHostCandles(this.presentationCandles()); this.liquidationsView?.setHostCandles(this.presentationCandles()); this.orderFlowPaneView?.invalidate();
         this.refreshFootprintCellTooltip();
         if(event.candles.length&&!event.aggregationDomain&&event.nativeVersion?.request===undefined)this.status = { ...this.status, lastUpdate: Date.now() };
       }
@@ -6483,7 +6509,8 @@ export class CandlePanel implements IContentRenderer {
   get series() { return this.selection; }
 
   private mergeCandles(patch: import('./feed/protocol').Candle[]) {
-    this.executionSourceRevision++;
+    const previousLength=this.candles.length,fromRevision=this.executionSourceRevision++;
+    let first=previousLength,inserted=false;
     const eventDomain=patch.length?isEventCandle(patch[0]!):false;
     if(patch.length&&this.candles.length&&isEventCandle(this.candles[0]!)!==eventDomain)throw Error('Candle domain changed without a source reset');
     if(patch.some(candle=>isEventCandle(candle)!==eventDomain))throw Error('Mixed candle domains');
@@ -6498,16 +6525,26 @@ export class CandlePanel implements IContentRenderer {
     }
     for (const candle of patch) {
       const index=lowerBoundCandlePosition(this.candles,candlePosition(candle));
+      first=Math.min(first,index);
       if (this.candles[index]&&candleIdentity(this.candles[index]!) === candleIdentity(candle)) this.candles[index] = candle;
-      else this.candles.splice(index, 0, candle);
+      else {inserted ||= index<this.candles.length;this.candles.splice(index, 0, candle);}
     }
-    const trimmed=this.candles.length>5000;
+    const trimmed=this.candles.length>5000,overflow=Math.max(0,this.candles.length-5000);
     if(trimmed){
       if(this.nativeCandleDemand&&this.candles[0]&&!isEventCandle(this.candles[0]))this.candles=retainNativeViewport(this.candles,this.nativeCandleDemand.from,this.nativeCandleDemand.to);
       else if(this.candles[0]?.aggregationOrderKey!==undefined)this.candles=retainExecutionWindows(this.candles,c=>c.aggregationOrderKey!,this.executionRetentionWindow?[this.executionRetentionWindow]:[],5000).rows;
       else this.candles.splice(0,this.candles.length-5000);
       this.nativeCandleVersions.retain(this.candles);
     }
+    const changed=this.candles[first];
+    this.lastCandleChange=patch.length?{
+      domain:this.selectionEpoch,fromRevision,toRevision:this.executionSourceRevision,
+      kind:trimmed?(eventDomain||this.nativeCandleDemand?'reset':'truncate'):inserted?'prepend':
+        this.candles.length>previousLength?'append':first===previousLength-1?'replace':'repair',
+      firstChangedIndex:trimmed?0:first,removedPrefix:trimmed&&!eventDomain&&!this.nativeCandleDemand?overflow:0,
+      retainedLength:this.candles.length,firstChangedId:!trimmed&&changed?String(candleIdentity(changed)):undefined,
+      sourceThroughMs:this.candles.at(-1)?.t??0,
+    }:undefined;
     return trimmed&&(eventDomain||Boolean(this.nativeCandleDemand)&&Boolean(this.candles[0]&&!isEventCandle(this.candles[0])));
   }
 
@@ -6549,6 +6586,7 @@ export class CandlePanel implements IContentRenderer {
     const priceRange = priceScale?.priceRange();
     return {
       id: this.params.api.id,
+      residency:mainResidency(),
       visible: this.visible,
       bars: this.engine?.barCount ?? 0,
       right: range?.to ?? 0,

@@ -303,4 +303,12 @@ it('replays the entire equal-end event suffix on a source correction',()=>{
  const full=new CvdPlotModel();full.update({...series,points:[point(1),point(2,12),point(3)]});
  full.deriveEvent(settings,'btc',candles,M,day+3*M,ends,axes);
  expect(plot.lines).toEqual(full.lines);
+
+ // A quiet poll can move the confirmation boundary during a host patch.
+ const delayed={...series,points:[point(1),point(2,12),point(3)],asOf:day+M};
+ plot.update(delayed);
+ plot.deriveEvent(settings,'btc',candles,M,day+3*M,ends,axes,-Infinity,4);
+ const reference=new CvdPlotModel();reference.update(delayed);
+ reference.deriveEvent(settings,'btc',candles,M,day+3*M,ends,axes);
+ expect(plot.lines).toEqual(reference.lines);
 });

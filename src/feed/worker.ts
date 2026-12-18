@@ -1,3 +1,5 @@
+import {transferBudget} from '../chart/resident-budget';
+import {setHistoryTransferBudget} from './history-json';
 import {cvdHistoryMode,usesTieredCvd} from './cvd-selection';
 import {historyTrace,diagnosticEvent} from '../history/trace';
 import {AggregationCapabilities} from './aggregation-capabilities';
@@ -86,6 +88,7 @@ const createNativeFootprints=()=>new NativeFootprintService({current:saved=>fixt
 nativeFootprints=createNativeFootprints();
 lighterDepthRoute=new LighterDepthRoute(catalogue,event=>scope.postMessage(event),(resolve,publish)=>new LighterDepthService(resolve,publish,lighterStream));
 const stagingMode = import.meta.env.VITE_DATA_MODE === 'staging';
+if(import.meta.env.VITE_INCREMENTAL_CHARTS==='1')setHistoryTransferBudget(transferBudget);
 const collectorRequest=stagingMode?collectorReads((...args)=>fetch(...args)):undefined;
 const emitDirect = (e: Event) => scope.postMessage(stagingMode && e.type === 'status' ? { ...e, status: { ...e.status, message: `Direct venue · ${e.status.message}` } } : e);
 let tpoService: TpoService;

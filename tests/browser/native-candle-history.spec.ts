@@ -1,4 +1,4 @@
-import {test,expect,type BrowserContext} from '@playwright/test';
+import {test,expect,type BrowserContext,type Page} from '@playwright/test';
 import {installHealthyStagingWorker} from './staging-worker-fixture';
 // Saved absolute candle ranges belong to visible wall history; plain candles intentionally restore at the current tail.
 const STEP=300000,HOUR=3600000,id='chart-native-context';
@@ -76,6 +76,17 @@ test('native30hpricecontext paints before bootstrap and retains current volume a
   await expect(page.locator('.candle-panel').first()).toContainText('Native prices loaded · 360/360 closed bars');
  }finally{releaseHistory();release();}
 });
+// Initial application startup intentionally clears saved history. Exercise a
+// subsequent panel restore, where the wall range is still authoritative.
+async function reopenRange(page:Page,from:number,to:number){
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(id=>(window as any).__terminal?.panels.get(id)?.engine,id);
+ await page.evaluate(({id,from,to})=>{
+  const t=(window as any).__terminal,p=t.panels.get(id),params={...p.selection,historyViewport:{from,to}};
+  t.dock.removePanel(t.dock.getPanel(id));
+  t.dock.addPanel({id,component:'candle',title:'Saved wall history',params});
+ },{id,from,to});
+}
 test('nativepricepan preserves the requested past and current bars within the5000barbudget',async({page,context})=>{
  test.setTimeout(60000);await installHealthyStagingWorker(context);
  const STEP=60000; //4998bars fit the existing seven-day saved-range bound at1m.
@@ -88,7 +99,7 @@ test('nativepricepan preserves the requested past and current bars within the500
   }
   return json({version:1,cursor:0,watches:[],events:[]});
  });
- await page.goto('/',{waitUntil:'domcontentloaded'});
+ await reopenRange(page,from,to);
  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal?.panels.get(id)?.status.nativeHistory?.viewport?.loadedSlots??0,id),{timeout:30000}).toBe(4998);
  const old=await page.evaluate(({id,from,to})=>{const p=(window as any).__terminal.panels.get(id);return {count:p.candles.length,visible:p.candles.filter((c:any)=>c.t>=from&&c.t<to).length,versions:p.nativeCandleVersions.size()};},{id,from,to});
  expect(old.count).toBe(5000);expect(old.visible).toBe(4998);expect(old.versions).toBeGreaterThanOrEqual(4998);expect(old.versions).toBeLessThanOrEqual(5000);
@@ -115,7 +126,7 @@ test('warm native prices paint independently while their revision validation wai
   return json({version:1,cursor:0,watches:[],events:[]});
  });
  try{
-  await page.goto('/',{waitUntil:'domcontentloaded'});await expect.poll(()=>page.evaluate(id=>(window as any).__terminal?.panels.get(id)?.status.nativeHistory?.viewport?.state,id)).toBe('ready');
+  await reopenRange(page,from,to);await expect.poll(()=>page.evaluate(id=>(window as any).__terminal?.panels.get(id)?.status.nativeHistory?.viewport?.state,id)).toBe('ready');
   const initialReads=reads;warm=true;
   const params=await page.evaluate(({id,from,to})=>{const t=(window as any).__terminal,p=t.panels.get(id),params={...p.selection,historyViewport:{from,to}};t.dock.removePanel(t.dock.getPanel(id));return params;},{id,from,to});
   await page.waitForFunction(id=>!(window as any).__terminal.panels.has(id),id);

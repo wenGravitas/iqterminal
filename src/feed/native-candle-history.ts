@@ -24,7 +24,7 @@ export class NativeCandleHistory {
  readonly metrics={requests:0,receivedBars:0,presentedBars:0,applyMs:0};
  constructor(private series:Series,private options:{request:typeof fetch;version:()=>NativeCandleVersion;now:()=>number;
   apply:(id:string,bars:Candle[],version:NativeCandleVersion,at:number)=>number[];changed:()=>void;scheduler?:HistoryScheduler;presentation?:NativeCandlePresentationCache;nativeBars?:()=>readonly Candle[];archiveEnabled?:boolean;archiveRead?:typeof readNativeArchive}){}
- viewport(id:string,rawFrom:number,rawTo:number,knownTimes:number[],edgePan=false){
+ viewport(id:string,rawFrom:number,rawTo:number,knownTimes:number[],edgePan=false,liveEdge=false){
   if(this.dead||!Number.isFinite(rawFrom)||!Number.isFinite(rawTo)||rawFrom<0||rawFrom>=rawTo||rawTo>8.64e15
    ||!Array.isArray(knownTimes)||knownTimes.length>NATIVE_CHART_BAR_BUDGET||!knownTimes.every(Number.isSafeInteger))return;
   const step=duration[this.series.interval],eligible=pastCandleViewport(rawFrom,rawTo,this.options.now(),step),to=eligible.to;
@@ -49,7 +49,7 @@ export class NativeCandleHistory {
   // window, the coverage calculation or the number of pages admitted.
   const presented=new Set<number>();
   // Echoed presentation rows still need native confirmation after a drag.
-  if(edgePan&&old)for(const t of old.presented)if(known.delete(t))presented.add(t);
+  if((edgePan||liveEdge)&&old)for(const t of old.presented)if(known.delete(t))presented.add(t);
   let pageStart:number|undefined;
   const handoff=edgePan&&!this.options.archiveEnabled&&old?.busy&&old.pageStart!==undefined&&
    old.from<to&&old.to>from&&from>=old.pageStart&&to<=old.pageStart+1000*step;
@@ -68,7 +68,7 @@ export class NativeCandleHistory {
    if(rows?.length){const covered=this.options.apply(id,rows,{stream:0,request:0},this.options.now());for(const time of covered)if(time>=start&&time<end)view.presented.add(time);this.metrics.presentedBars+=covered.length;}end=start;}
   // Register the new scheduler consumer synchronously before releasing the
   // old one. Only the current view may commit the shared result.
-  try{void this.load(id,view);}finally{if(handoff)old.abort.abort();}
+  try{void this.load(id,view,liveEdge);}finally{if(handoff)old.abort.abort();}
  }
  private presentationKey(from:number,to:number){return JSON.stringify([instrumentKey(this.series),instrumentOf(this.series).native,this.series.interval,from,to]);}
  private missing(v:View){
@@ -120,10 +120,26 @@ export class NativeCandleHistory {
    hi=lo;
   }
  }
- private async load(id:string,v:View){
+ private async load(id:string,v:View,liveEdge=false){
   if(v.busy||!this.online||this.dead||this.views.get(id)!==v||v.abort.signal.aborted)return;
   v.busy=true;v.error=undefined;v.cached=undefined;this.options.changed();
   try{
+   // At the interval boundary the local clock can precede the final stream
+   // update. Wait only for that one missing slot. It remains unconfirmed and
+   // an older gap, disconnected view or explicit retry never waits.
+   if(liveEdge&&!this.options.archiveEnabled&&v.from===v.loadFrom){
+    const step=duration[this.series.interval],age=this.options.now()-v.to;
+    if(age>=0&&age<350&&v.known.size>0&&v.known.size===(v.to-v.from)/step-1&&!v.known.has(v.to-step)){
+     const signal=v.abort.signal;
+     if(signal.aborted)return;
+     await new Promise<void>(resolve=>{
+      const done=()=>{clearTimeout(timer);signal.removeEventListener('abort',done);resolve();};
+      const timer=setTimeout(done,350-age);
+      signal.addEventListener('abort',done,{once:true});
+     });
+     if(signal.aborted||this.views.get(id)!==v)return;
+    }
+   }
    // Snapshot the missing plan once. A sparse/absent source is reported partial,
    // never polled in an infinite attempt to manufacture an empty covered range.
    const step=duration[this.series.interval];

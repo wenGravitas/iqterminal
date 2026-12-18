@@ -1,3 +1,13 @@
+import {chartModelBudget,type ResidentReservation} from './resident-budget';
+
+function visibleStart(points:readonly {time:number}[],time:number){
+ let low=0,high=points.length;
+ while(low<high){
+  const mid=(high+low)>>>1;
+  if(points[mid]!.time<time)low=mid+1;else high=mid;
+ }
+ return low;
+}
 import type {ProjectedSessionVwap} from '../indicators/execution-daily-vwap';
 import { plotLineDash } from './line-style';
 import { PriceLine } from 'openalgo-charts';
@@ -6,6 +16,10 @@ import { DailyVwapCalculation, dailyVwapSettings, type DailyVwapSettings } from 
 
 export class DailyVwapPrimitive implements IPrimitive {
   private host?: PrimitiveHost;
+  private prefixLease?:ResidentReservation;
+  private releasePrefix(){
+    this.prefixLease?.release();this.prefixLease=undefined;
+  }
   private calculation = new DailyVwapCalculation();
   private external?:ProjectedSessionVwap;
   private get points(){return this.external?.points??this.calculation.points;}
@@ -22,7 +36,10 @@ export class DailyVwapPrimitive implements IPrimitive {
     const range = this.visibleTimeRange(); let min = Infinity, max = -Infinity;
     const deviationZones = this.deviationZones();
     const outerDeviation = deviationZones.at(-1) ?? 0;
-    for (const point of this.points) {
+    const points=this.points;
+    for(let i=visibleStart(points,range.from);i<points.length;i++){
+      const point=points[i]!;
+      if(point.time>range.to)break;
       if (point.value === null || point.time < range.from || point.time > range.to) continue;
       const band = point.deviation * this.settings.multiplier * outerDeviation;
       min = Math.min(min, point.value - band); max = Math.max(max, point.value + band);
@@ -32,20 +49,27 @@ export class DailyVwapPrimitive implements IPrimitive {
     return Number.isFinite(min + max) ? { min, max } : null;
   }
   attached(host: PrimitiveHost) { this.host = host; }
-  detached() { this.host = undefined; this.gapLines.clear(); this.gapGeometry = []; this.readoutGeometry = null; }
+  detached() { this.releasePrefix();this.host = undefined; this.gapLines.clear(); this.gapGeometry = []; this.readoutGeometry = null; }
   configure(settings: DailyVwapSettings) {
     const next = dailyVwapSettings(settings), computationChanged = next.source !== this.settings.source;
     this.settings = next; this.host?.requestUpdate(); return computationChanged;
   }
-  setExecutionData(data:ProjectedSessionVwap){if(!this.external)this.calculation.update([],this.settings.source,0);this.external=data;const ids=new Set(data.nakedGaps.map(level=>level.id));for(const key of this.gapLines.keys())if(!ids.has(String(key)))this.gapLines.delete(key);this.host?.requestUpdate();}
+  setExecutionData(data:ProjectedSessionVwap){this.releasePrefix();if(!this.external)this.calculation.update([],this.settings.source,0);this.external=data;const ids=new Set(data.nakedGaps.map(level=>level.id));for(const key of this.gapLines.keys())if(!ids.has(String(key)))this.gapLines.delete(key);this.host?.requestUpdate();}
   setData(bars: readonly Bar[], intervalSeconds: number) {
+    if(!bars.length)this.releasePrefix();
+    else if(this.host&&import.meta.env.VITE_INCREMENTAL_CHARTS==='1')
+      this.prefixLease??=chartModelBudget.reserve(5000*512,'model','daily-vwap');
     this.external=undefined;this.calculation.update(bars, this.settings.source, intervalSeconds);
     this.refreshLevels();
   }
   patchLast(bar: Bar, count: number, intervalSeconds: number) {
-    if (this.external || !this.calculation.patchLast(bar, count, this.settings.source, intervalSeconds)) return false;
+    if (this.external || this.host&&!this.prefixLease || !this.calculation.patchLast(bar, count, this.settings.source, intervalSeconds)) return false;
     this.refreshLevels();
     return true;
+  }
+  repair(bar:Bar,index:number,count:number,intervalSeconds:number){
+    if(this.external||this.host&&!this.prefixLease||!this.calculation.repair(bar,index,count,this.settings.source,intervalSeconds))return false;
+    this.refreshLevels();return true;
   }
   private refreshLevels() {
     const times = new Set(this.nakedGaps.map(gap => gap.time));
@@ -65,7 +89,9 @@ export class DailyVwapPrimitive implements IPrimitive {
     const groups: { x: number; mid: number; levels: { upper: number; lower: number }[] }[][] = [];
     let group: typeof groups[number] = [];
     const fromTime = rc.dataLayer.indexToTimeFloat(visible.from - 1), toTime = rc.dataLayer.indexToTimeFloat(visible.to + 1);
-    for (const point of points) {
+    for(let i=visibleStart(points,fromTime);i<points.length;i++){
+      const point=points[i]!;
+      if(point.time>toTime)break;
       if (point.time < fromTime || point.time > toTime) continue;
       const index = rc.dataLayer.timeToIndex(point.time);
       if (point.breakBefore || point.value === null) { if (group.length) groups.push(group); group = []; }
@@ -92,7 +118,7 @@ export class DailyVwapPrimitive implements IPrimitive {
         } else {
           for (const field of ['upper','lower'] as const) {
             ctx.beginPath(); group.forEach((p,index) => index ? ctx.lineTo(p.x,p.levels[zoneIndex]![field]) : ctx.moveTo(p.x,p.levels[zoneIndex]![field]));
-            for (const p of [...group].reverse()) ctx.lineTo(p.x,p.levels[zoneIndex - 1]![field]);
+            for(let i=group.length-1;i>=0;i--){const p=group[i]!;ctx.lineTo(p.x,p.levels[zoneIndex - 1]![field]);}
             ctx.closePath(); ctx.fill();
           }
         }

@@ -17,8 +17,15 @@ async function seedTpoCatalogue(page: Page) {
 
 
 async function workerTpoDiagnostics(page: Page) {
-  await page.evaluate(() => (window as any).__terminal.feed.send({ type: 'diagnostics' }));
-  await expect.poll(() => page.evaluate(() => (window as any).__terminal.feed.diagnostics.tpo)).toBeTruthy();
+  await page.evaluate(() => {
+    const feed=(window as any).__terminal.feed;
+    (window as any).lastTpoDiagnostics=feed.diagnostics;
+    feed.send({type:'diagnostics'});
+  });
+  await page.waitForFunction(()=>{
+    const next=(window as any).__terminal.feed.diagnostics;
+    return next!==(window as any).lastTpoDiagnostics&&next?.tpo;
+  });
   return page.evaluate(() => (window as any).__terminal.feed.diagnostics.tpo);
 }
 
@@ -67,7 +74,11 @@ test('UTC TPO settings preserve its worker group, apply colors and retry the cha
   await expect(dialog).toContainText('Enter auto or a whole number');
   await rowTicks.fill('auto');
   await dialog.getByRole('tab', { name: 'Style', exact: true }).click();
-  await dialog.getByLabel('Profile color', { exact: true }).fill('#33aa77');
+  await dialog.getByLabel('Profile color', { exact: true }).click();
+  await dialog.locator('.chart-color-palette:visible summary').click();
+  const hex=dialog.getByLabel('Profile color HEX',{exact:true});
+  await hex.fill('#33aa77');
+  await hex.press('Enter');
   await dialog.getByRole('tab', { name: 'Text', exact: true }).click();
   await dialog.getByLabel('Profile labels', { exact: true }).selectOption('letters');
   await dialog.getByRole('tab', { name: 'Style', exact: true }).click();

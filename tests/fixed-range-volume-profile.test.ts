@@ -52,3 +52,19 @@ test('resident admission is bounded and invalidation releases the last profile r
  expect(chartCacheBudget.snapshot().used).toBeGreaterThan(initial);
  invalidateProfiles(layer);expect(chartCacheBudget.snapshot().used).toBe(initial);
 });
+test('compact profile projection matches the original first maximum and pixel bounds',async()=>{
+ const {profileBins,profilePixels}=await import('../src/chart/fixed-range-volume-profile');
+ const source=Array.from({length:500},(_,i)=>({...bars[0]!,time:i,low:100+i%37,high:150+i%49,volume:0.31+i%20}));
+ const model=profileBins(source,0,500,.001),full=fixedProfile(source,0,500,.001);
+ for(const scale of [.001,.035,1,7,-.02]){
+  const y=(price:number)=>Math.round(75-(price-155)*scale*1000);
+  const expected=new Map<number,{volume:number;area:boolean;height:number}>();
+  for(const [i,row] of full.rows.entries()){
+   const yy=y(row.high),height=Math.max(1,y(row.low)-yy);
+   if(yy+height<0||yy>150)continue;
+   if(!expected.has(yy)||row.volume>expected.get(yy)!.volume)
+    expected.set(yy,{volume:row.volume,height,area:i>=full.val&&i<=full.vah});
+  }
+  expect([...profilePixels(model,y,150)]).toEqual([...expected]);
+ }
+});

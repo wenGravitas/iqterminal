@@ -1,3 +1,4 @@
+import {selectChartInterval} from './interval-actions';
 import{test,expect,foregroundSelected,navigationFrames}from'./heatmap-r1-test';import{writeFile}from'node:fs/promises';import{addIndicator}from'./indicator-actions';
 /** Real data, fixed viewport. Application setup is not included in load timings.
  * Historical requests are distinguished from the independent current profile. */
@@ -8,13 +9,20 @@ test('fixed real 24-hour history, cached navigation and workspace reopening',asy
  const name=process.env.IQ_HEATMAP_ARTIFACT??'fixed-24h';if(!/^[a-z0-9-]+$/.test(name))throw Error('Invalid artifact name');
  await page.addInitScript(()=>localStorage.setItem('basis.theme.v1','dark'));
  await page.goto('/');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.diagnostics().bars>20);
- let panel=page.locator('.candle-panel').first();const selects=panel.locator('select');for(let i=0;i<await selects.count();i++)if(await selects.nth(i).locator('option[value="'+interval+'"]').count()){await selects.nth(i).selectOption(interval);break;}
+ let panel=page.locator('.candle-panel').first();await selectChartInterval(panel,interval);
  await page.waitForFunction(({interval,minimumBars})=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return p.diagnostics().series.interval===interval&&p.diagnostics().bars>=minimumBars;},{interval,minimumBars},{timeout:60000});
  await addIndicator(panel,'Liquidation Map');await panel.getByRole('button',{name:'Hide Liquidation Map',exact:true}).click();await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();
- const dialog=panel.getByRole('dialog',{name:'Liquidation Map settings'});await dialog.getByLabel('Time resolution (ms)',{exact:true}).fill('300000');await dialog.getByLabel('Price grouping (native quote)',{exact:true}).fill('25');await dialog.getByRole('button',{name:'Apply',exact:true}).click();
+ const dialog=panel.getByRole('dialog',{name:'Liquidation Map settings'});
+ await dialog.getByLabel('Model type',{exact:true}).selectOption('conservative');
+ await dialog.getByLabel('Price grouping (native quote)',{exact:true}).fill('25');
+ // R1 prices combine venues with different quote currencies. Pin the original BTC comparison.
+ await dialog.getByRole('tab',{name:'Text',exact:true}).click();
+ await dialog.getByLabel('Exposure units',{exact:true}).selectOption('BTC');
+ await dialog.getByRole('button',{name:'OK',exact:true}).click();
+ await expect(dialog).toBeHidden();
  await page.evaluate(()=>(window as any).__terminal.workspaces.saveCurrent(true));
  const cdp=await page.context().newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});await page.reload();
- await page.waitForFunction(minimumBars=>{const p=[...(window as any).__terminal?.panels.values()??[]][0] as any;return p?.diagnostics().bars>=minimumBars&&p?.liquidationMapView?.settings.resolution===300000;},minimumBars,{timeout:60000});
+ await page.waitForFunction(minimumBars=>{const p=[...(window as any).__terminal?.panels.values()??[]][0] as any;return p?.diagnostics().bars>=minimumBars&&p.selection.indicators.some((item:any)=>item.definitionId==='native.liquidation-map'&&!item.visible&&item.settings.resolution===300000&&item.settings.model==='conservative');},minimumBars,{timeout:60000});
  panel=page.locator('.candle-panel').first();await expect(panel.getByRole('button',{name:'Show Liquidation Map',exact:true})).toBeVisible();
  const requests:any[]=[],responses:any[]=[];page.on('request',r=>{if(r.url().includes('/v2/liquidation-map/'))requests.push({url:r.url(),at:Date.now()});});page.on('response',async r=>{if(r.url().includes('/liquidation-map/')){const sizes=await r.request().sizes().catch(()=>undefined);responses.push({url:r.url(),status:r.status(),sizes,timing:r.request().timing(),server:r.headers()['server-timing']});}});
  const health=await(await page.request.get('/market-data/v2/liquidation-map/health')).json();
@@ -34,7 +42,7 @@ test('fixed real 24-hour history, cached navigation and workspace reopening',asy
  if(!error){
   const before=await capture(),count=requests.length;
   const frameIntervals=await navigationFrames(page,fixed.range);await page.waitForTimeout(200);navigation={requests:requests.length-count,frameIntervals,before,after:await capture()};
-  await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();const settings=panel.getByRole('dialog',{name:'Liquidation Map settings'});await settings.getByLabel('Opacity',{exact:true}).fill('.35');const visualStart=Date.now(),visualRequests=requests.length;await settings.getByRole('button',{name:'Apply',exact:true}).click();await page.waitForTimeout(200);visual={elapsedMs:Date.now()-visualStart,requests:requests.length-visualRequests};
+  await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();const settings=panel.getByRole('dialog',{name:'Liquidation Map settings'});await settings.getByRole('tab',{name:'Style',exact:true}).click();const visualStart=Date.now(),visualRequests=requests.length;await settings.getByLabel('Opacity',{exact:true}).fill('35');await settings.getByRole('button',{name:'OK',exact:true}).click();await page.waitForTimeout(200);visual={elapsedMs:Date.now()-visualStart,requests:requests.length-visualRequests};
   await panel.getByRole('button',{name:'Hide Liquidation Map',exact:true}).click();
   const original=await page.evaluate(()=>{const w=(window as any).__terminal.workspaces;w.saveCurrent(true);const id=w.active.id;w.create('Heatmap acceptance alternate',false);return id;});await page.waitForTimeout(100);
   const workspaceStart=Date.now();await page.evaluate(id=>(window as any).__terminal.workspaces.switchTo(id),original);

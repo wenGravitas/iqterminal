@@ -1260,13 +1260,14 @@ export class OpenAlgoCandleChart {
     const forcedView=this.pendingView!==null,footprintView=this.pendingView??(this.mode==='footprint'||preserveTimeView?this.captureView():null);this.pendingView=null;
     this.candleDomain.patch(candles);if(historyTrace.enabled){this.traceGeneration++;this.lastHistoryTrace=currentTraceContext();}
     let axisChanged=false,introduced=false,trim = false;
-    let lastPatch: Bar | undefined;
+    let lastPatch: Bar | undefined,repair: {bar:Bar;index:number}|undefined;
     for (const candle of candles) {
       const bar = {...toBar(candle),time:this.candleDomain.coordinate(candle)};
       if(this.chart.dataLayer.timeToIndex(bar.time)===undefined)axisChanged=true;
       const at = lowerBound(this.candleTimes, bar.time);
       const isKnown = this.candleTimes[at] === bar.time;
       if (candles.length === 1 && at === this.candleTimes.length - Number(isKnown)) lastPatch = bar;
+      else if(candles.length===1&&isKnown)repair={bar,index:at};
       const source = bar.time < (this.candleTimes.at(-1) ?? -Infinity) ? 'history' : 'live';
       if (import.meta.env.VITE_INCREMENTAL_CHARTS === '1') invalidateProfiles(this.chart.dataLayer, isKnown ? bar.time : undefined);
       this.series.update(bar, {
@@ -1302,8 +1303,9 @@ export class OpenAlgoCandleChart {
     if (this.dailyVwapExecution) this.refreshDailyVwap();
     else if (this.dailyVwap) {
       const intraday = this.dailyVwapInterval < 86400;
-      const patched = import.meta.env.VITE_INCREMENTAL_CHARTS === '1' && intraday && !trim && lastPatch &&
-        this.dailyVwap.patchLast(lastPatch, this.candleTimes.length, this.dailyVwapInterval);
+      const patched = import.meta.env.VITE_INCREMENTAL_CHARTS === '1' && intraday && !trim &&
+        (lastPatch?this.dailyVwap.patchLast(lastPatch, this.candleTimes.length, this.dailyVwapInterval):
+          repair&&this.dailyVwap.repair(repair.bar,repair.index,this.candleTimes.length,this.dailyVwapInterval));
       if (!patched) this.dailyVwap.setData(intraday ? this.series.getData() : [], this.dailyVwapInterval);
     }
 

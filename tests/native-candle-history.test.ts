@@ -329,3 +329,21 @@ test('a shifted viewport must revalidate echoed presentation rows',async()=>{
   await vi.waitFor(()=>expect(h.history.progress('a')).toMatchObject({state:'partial',loadedSlots:1,cachedSlots:9}));
  }finally{h.history.dispose();}
 });
+test.each(['closed','timeout','release','older'] as const)('live boundary grace preserves coverage and cancellation on %s',async mode=>{
+ vi.useFakeTimers();
+ const to=from+3*step,h=harness(undefined,series,to+100);
+ try{
+  h.history.viewport('a',from,to,mode==='older'?[from]:[from,from+step],false,true);
+  await vi.advanceTimersByTimeAsync(1);
+  if(mode==='older'){expect(h.urls).toHaveLength(1);return;}
+  expect(h.history.progress('a')).toMatchObject({state:'loading',loadedSlots:2});
+  expect(h.urls).toHaveLength(0);
+  h.history.confirmClosed([{...candle(to-step),closed:false}]);
+  if(mode==='closed')h.history.confirmClosed([candle(to-step)]);
+  if(mode==='release')h.history.release('a');
+  await vi.advanceTimersByTimeAsync(251);
+  expect(h.urls).toHaveLength(mode==='timeout'?1:0);
+  if(mode==='release')expect(h.history.progress('a')).toBeUndefined();
+  else expect(h.history.progress('a')).toMatchObject({state:'ready',loadedSlots:3});
+ }finally{h.history.dispose();vi.useRealTimers();}
+});

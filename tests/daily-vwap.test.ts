@@ -194,3 +194,21 @@ it('patches one tail without prefix scans and reverses tentative midnight touche
  rows.pop();calc.update(rows,'hlc3',60);check();
  rows.shift();calc.update(rows,'hlc3',60);check();
 });
+
+it('point repairs stop accumulating at UTC midnight and propagate naked wick corrections',()=>{
+ const bars=Array.from({length:5000},(_,i)=>bar(day+i*60,100+i%31,1+i%3));
+ const model=new DailyVwapCalculation();
+ for(const source of ['hlc3','hl2','close'] as const){
+  model.update(bars,source,60);
+  for(const i of [1438,1439,1440,4100,0]){
+   bars[i]=bar(bars[i]!.time,185,i%7);
+   const before=model.work.replayed;
+   expect(model.repair(bars[i]!,i,bars.length,source,60)).toBe(true);
+   expect(model.work.replayed-before).toBe(Math.min(1440-i%1440,bars.length-i));
+   const full=new DailyVwapCalculation();full.update(bars,source,60);
+   expect(model.points).toEqual(full.points);expect(model.nakedGaps).toEqual(full.nakedGaps);
+   expect(model.developingTimeSplit(day+5000*60)).toEqual(full.developingTimeSplit(day+5000*60));
+  }
+ }
+ expect(model.repair(bars[0]!,2,5000,'close',60)).toBe(false);
+});

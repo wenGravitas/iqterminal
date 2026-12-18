@@ -1,3 +1,5 @@
+import {workerReadBudget,feedResidency} from '../chart/resident-budget';
+import {CapacityError as ReadCapacityError} from '../history/demand-owner';
 import {browserOwner,mapBudget,sharedDemand,productFor,productId,windowFor,readLimits} from '../history/budget';
 import {historyTrace,newTraceContext} from '../history/trace';
 import type {TraceContext,TraceSpan} from '../history/trace-contract';
@@ -40,13 +42,20 @@ export class HistoryScheduler extends IncumbentScheduler {
    const {result}=browserOwner.acquire({
     product:productId(this.scope,product??productFor(layer,key)),principal:'local',consumer:context?.requestId??layer,generation:context?.consumerGeneration??0,
     window:windowFor(key),limits:readLimits,priority:priority<0?'live':priority===0?'visible':priority===1?'prefetch':'build'
-   },JSON.stringify([key,context?.sourceEpoch,context?.sourceRevision]),layer,signal,s=>{
-    started=true;historyTrace.end(queue,'ok',{queuePriority:Math.max(0,priority)});return run(s);
+   },JSON.stringify([key,context?.sourceEpoch,context?.sourceRevision]),layer,signal,async s=>{
+    started=true;historyTrace.end(queue,'ok',{queuePriority:Math.max(0,priority)});
+    if(import.meta.env.VITE_INCREMENTAL_CHARTS!=='1')return run(s);
+    // Acquire once per admitted transport, after coalescing. A cancelling
+    // consumer cannot release the reservation before the transport drains.
+    const wire=workerReadBudget.reserve(readLimits.encodedBytes,'encoded',layer);
+    const decoded=wire&&workerReadBudget.reserve(readLimits.decodedBytes,'decoded',layer);
+    if(!wire||!decoded){wire?.release();throw new ReadCapacityError('resident read');}
+    try{return await run(s);}finally{decoded.release();wire.release();}
    });
    return result.finally(()=>{if(!started)historyTrace.end(queue);})
     .then(value=>{historyTrace.end(request);return value;},error=>{historyTrace.end(request,signal.aborted?'cancelled':'failed');throw error;});
   }catch(error){historyTrace.end(queue,'failed');historyTrace.end(request,'failed');return Promise.reject(error);}
  }
- override diagnostics(){return this.coordinated?{...browserOwner.diagnostics(),...mapBudget.diagnostics()}:super.diagnostics();}
+ override diagnostics(){return this.coordinated?{...browserOwner.diagnostics(),...mapBudget.diagnostics(),residency:feedResidency()}:super.diagnostics();}
 }
 export const historyScheduler=new HistoryScheduler(2,undefined,sharedDemand);

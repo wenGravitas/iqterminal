@@ -74,7 +74,7 @@ export class CvdPlotModel {
    * host candles themselves and plotted on the supplied ordinal/execution axis.
    * The source-time derivation stays authoritative for time charts.
    */
-  deriveEvent(settings:CvdSettings,unit:'btc'|'usdt',candles:readonly Candle[],intervalMs:number,now:number,ends?:readonly number[],axes?:readonly number[],changedFrom=-Infinity){
+  deriveEvent(settings:CvdSettings,unit:'btc'|'usdt',candles:readonly Candle[],intervalMs:number,now:number,ends?:readonly number[],axes?:readonly number[],changedFrom=-Infinity,hostFrom?:number){
     if(!Number.isSafeInteger(intervalMs)||intervalMs<=0)return;
     const included=cvdIncluded(settings),length=Math.min(candles.length,5000),offset=candles.length-length;
     const configured=[{id:'total',name:'Total',markets:[...included],filtered:false},
@@ -82,8 +82,8 @@ export class CvdPlotModel {
       ...settings.groups.map(group=>({id:`group:${group.id}`,name:group.name,markets:group.markets,filtered:group.markets.some(id=>!included.includes(id as CvdSettings['sources'][number]))}))];
     const wanted=configured.filter(line=>line.id==='total'
       ||(line.id.startsWith('group:')?settings.mode==='aggregations':settings.mode==='venues'));
-    // Only the controller can attest that this is a source-only revision.
-    // The host arrays are replaced on axis, close or membership changes.
+    // A host suffix is attested by the merge revision. A source change uses
+    // actual close times, including every member of an equal-end run.
     const key=JSON.stringify([settings,unit,intervalMs]),prior=this.eventPrefix;
     const confirmed=Math.min(...included.map(id=>{
       const s=this.sources.get(id);
@@ -91,6 +91,17 @@ export class CvdPlotModel {
     }));
     let start=0,closed=0;
     if(ends&&ends.length===length&&prior&&prior.ends===ends&&prior.axes===axes&&prior.key===key&&
+       hostFrom!==undefined&&hostFrom>0&&hostFrom<=length&&
+       wanted.every(line=>(this.lines.get(line.id)?.points.length??0)>=hostFrom)){
+      start=Math.min(prior.closed,hostFrom);
+      if(confirmed!==prior.confirmed)
+        start=Math.min(start,cvdLowerBound(ends,Math.min(confirmed,prior.confirmed),t=>t));
+      closed=start;
+      for(let i=start;i<length;i++){
+        if(!Number.isFinite(ends[i])||i>0&&ends[i]!<ends[i-1]!){start=0;closed=0;break;}
+        if(i===closed&&candles[offset+i]!.closed)closed++;
+      }
+    }else if(ends&&ends.length===length&&prior&&prior.ends===ends&&prior.axes===axes&&prior.key===key&&
        Number.isFinite(changedFrom)&&wanted.every(line=>this.lines.get(line.id)?.points.length===length)){
       // An execution timestamp can map to multiple event candles. Include
       // the entire equal-end run and always revisit developing candles.
@@ -99,7 +110,7 @@ export class CvdPlotModel {
     }
     this.eventPrefix=undefined;
     if(!start){
-      this.lines.clear();
+      closed=0;this.lines.clear();
       for(const line of wanted)this.lines.set(line.id,{id:line.id,name:line.name,filtered:line.filtered,points:[]});
       if(ends&&ends.length===length){
         while(closed<length&&candles[offset+closed]!.closed)closed++;

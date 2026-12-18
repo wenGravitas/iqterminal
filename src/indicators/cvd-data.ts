@@ -1,3 +1,5 @@
+import {chartModelBudget,type ResidentReservation} from '../chart/resident-budget';
+import {acceptsSuffix,type DataChange} from '../chart/data-revision';
 import { ownPlotValue } from '../chart/line-style';
 import { candleAxisPosition, duration, instrumentOf, seriesAggregation, type Candle, type Series } from '../feed/protocol';
 import { aggregationKey, timeBucket } from '../aggregation/spec';
@@ -18,6 +20,11 @@ export class CvdDataController {
   private hostEnds: number[] = [];
   private hostAxes: number[] = [];
   private hostKey = '';
+  private timelineLease?:ResidentReservation;
+  private hostRevision = -1;
+  private hostDomain = -1;
+  private hostClosed:boolean[]=[];
+  readonly timelineWork={visited:0,rebases:0};
   private contextId = '';
   private contextRevision = 0;
   private desiredKey = '';
@@ -66,6 +73,7 @@ export class CvdDataController {
     const canRetainSourceHistory = contextChanged && !requestChanged
       && (!!nextSettings.nativeInstruments?.length||instrumentOf(previousSeries).base==='BTC'&&instrumentOf(series).base==='BTC');
     if (requestChanged || contextChanged && !canRetainSourceHistory) this.model.clear();
+    if(contextChanged||timeframeChanged){this.timelineLease?.release();this.timelineLease=undefined;this.hostRevision=-1;}
     if(timeframeChanged){this.hostKey='';this.hostAxes=[];}
     if(this.eventMode())this.refreshEventLines();
     else if (requestChanged || contextChanged || intervalChanged || groupsChanged || previousSettings.mode !== nextSettings.mode || previousSettings.units !== nextSettings.units) this.model.derive(this.settings, this.settings.units);
@@ -73,27 +81,45 @@ export class CvdDataController {
     this.syncSubscription();
   }
 
-  setHostCandles(candles: readonly Candle[]) {
+  setHostCandles(candles: readonly Candle[], change?:DataChange) {
     if (this.dead) return;
     const last = candles.at(-1), first = candles[0];
     const aggregation=seriesAggregation(this.series),aggregationId=aggregationKey(aggregation),eventMode=aggregation.kind==='trend-reversal',lastEnd=last?hostCandleEndMs(this.series,last):'';
     const key = `${candles.length}:${first?.t ?? ''}:${last?.t ?? ''}:${last?.aggregationId ?? last?.aggregationOrdinal ?? ''}:${last?.closed ?? ''}:${lastEnd}:${this.contextId}:${aggregationId}`;
-    // The panel mutates its candle array for forming-bar patches. CVD only
-    // consumes candle opens and close state, so ordinary OHLCV revisions do
-    // not need another bounded history projection.
-    if (candles === this.hostCandles && key === this.hostKey) return;
-    const previousLength = this.hostCandles.length;
-    const previousCandles = this.hostCandles.slice(-5_000);
+    if(eventMode&&change)this.timelineLease??=chartModelBudget.reserve(5000*64,'model','cvd-host');
+    const previousLength=this.hostTimes.length;
+    const suffix=this.timelineLease&&change&&eventMode&&aggregationId===this.hostAggregationKey&&this.hostKey!==''&&
+      acceptsSuffix(change,this.hostDomain,this.hostRevision,previousLength,candles.length);
+    this.hostRevision=change?.toRevision??-1;
+    this.hostDomain=change?.domain??-1;
+    if(suffix){
+      let first=candles.length;
+      for(let i=change.firstChangedIndex;i<candles.length;i++){
+        this.timelineWork.visited++;
+        const c=candles[i]!,end=hostCandleEndMs(this.series,c),axis=candleAxisPosition(c)*1000;
+        if(c.t!==this.hostTimes[i]||end!==this.hostEnds[i]||c.closed!==this.hostClosed[i]||axis!==this.hostAxes[i]){
+          first=Math.min(first,i);
+          this.hostTimes[i]=c.t;this.hostEnds[i]=end;this.hostAxes[i]=axis;this.hostClosed[i]=c.closed;
+        }
+      }
+      this.hostCandles=candles;this.hostKey=key;
+      if(first===candles.length)return;
+      this.refreshEventLines(-Infinity,first);
+      this.publishOutputs(true);this.syncHistoryViewport();return;
+    }
+    // A missed revision, rollover or domain change must rebase even when
+    // endpoints and array identity match. Time bars ignore OHLC-only patches.
+    if(candles===this.hostCandles&&key===this.hostKey&&!eventMode&&(!change||change.kind==='replace'))return;
+    this.timelineWork.rebases++;
     const nextCandles = candles.slice(-5_000);
+    this.timelineWork.visited+=nextCandles.length;
     const timesChanged = nextCandles.length !== this.hostTimes.length
       || nextCandles.some((candle, index) => candle.t !== this.hostTimes[index]);
     const nextEnds=nextCandles.map(candle=>hostCandleEndMs(this.series,candle));
     const nextAxes=nextCandles.map(candle=>eventMode?candleAxisPosition(candle)*1000:candle.t);
     const endsChanged=nextEnds.length!==this.hostEnds.length||nextEnds.some((time,index)=>time!==this.hostEnds[index]);
     const axesChanged=nextAxes.length!==this.hostAxes.length||nextAxes.some((axis,index)=>axis!==this.hostAxes[index]);
-    const closedChanged = previousCandles.length !== nextCandles.length
-      || nextCandles.some((candle, index) => previousCandles[index]?.t === candle.t
-        && previousCandles[index]?.closed !== candle.closed);
+    const closedChanged = nextCandles.some((candle,index)=>this.hostClosed[index]!==candle.closed);
     if (key === this.hostKey && !timesChanged && !endsChanged && !axesChanged && !closedChanged) {
       // Snapshots can replace the array without changing its timeline.
       this.hostCandles = candles;
@@ -101,6 +127,7 @@ export class CvdDataController {
     }
     this.hostCandles = candles;
     this.hostTimes = nextCandles.map(candle => candle.t);
+    this.hostClosed=nextCandles.map(c=>c.closed);
     this.hostEnds=nextEnds;this.hostAxes=nextAxes;
     this.hostKey = key;
     this.hostAggregationKey=aggregationId;
@@ -184,6 +211,8 @@ export class CvdDataController {
   dispose() {
     if (this.dead) return;
     this.dead = true;
+    this.timelineLease?.release();this.timelineLease=undefined;
+    this.hostTimes=[];this.hostEnds=[];this.hostAxes=[];this.hostCandles=[];this.hostClosed=[];
     this.release?.(); this.release = undefined; this.listeners.clear();this.recoveryListeners.clear();
     this.registry.releaseOwner(this.instanceId, 'Multi-Venue CVD was removed.');
     this.model.clear();
@@ -252,11 +281,11 @@ export class CvdDataController {
 
   private eventMode() { return seriesAggregation(this.series).kind === 'trend-reversal'; }
 
-  private refreshEventLines(changedFrom=-Infinity) {
+  private refreshEventLines(changedFrom=-Infinity,hostFrom?:number) {
     if (!this.eventMode()) return;
     const axes = this.hostAxes.length === Math.min(this.hostCandles.length, 5_000) ? this.hostAxes : undefined;
     this.model.deriveEvent(this.settings, effectiveCurrency(this.settings.units), this.hostCandles,
-      duration[this.series.interval], this.now(), this.hostEnds, axes, changedFrom);
+      duration[this.series.interval], this.now(), this.hostEnds, axes, changedFrom,hostFrom);
   }
 
   private publishOutputs(full: boolean, changedFrom = Infinity) {
