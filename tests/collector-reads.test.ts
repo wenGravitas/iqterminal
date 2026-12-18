@@ -1,4 +1,4 @@
-import {expect,test} from 'vitest';
+import {expect,test,vi} from 'vitest';
 import {collectorReads} from '../src/feed/collector-reads';
 
 const root='/market-data/v1/',native=root+'native-candles?interval=',oi=root+'raw-open-interest?from=1',
@@ -21,7 +21,7 @@ test('two native reads leave one FIFO study lane until a candle socket frees',as
  const h=harness(),init={signal:new AbortController().signal};
  const a=h.read(liq),b=h.read(net,init),c=h.read(oi),d=h.read(cvd);
  expect(h.paths().slice(2)).toEqual([liq]);
- const refusal=new Response(null,{status:503,headers:{'retry-after':'1'}});
+ const refusal=new Response(null,{status:503});
  h.calls[2].finish(refusal);
  expect(await a).toBe(refusal);
  expect(h.paths().slice(2)).toEqual([liq,net]);
@@ -64,4 +64,44 @@ test('local waiting is bounded and returns to normal proxy admission on overflow
  expect(h.paths().slice(2)).toEqual([net+'&id=0',net+'&id=17']);
  await h.close();await Promise.all(reads);
  expect(h.calls).toHaveLength(20);
+});
+
+test('capacity prevents a cascade across queued and new studies, then admits one recovery read',async()=>{
+ vi.useFakeTimers();
+ try{
+  const h=harness(),a=h.read(oi),b=h.read(net);
+  const refusal=new Response(null,{status:503,headers:{'Retry-After':'1'}});
+  h.calls[2].finish(refusal);
+  expect(await a).toBe(refusal);
+  const c=h.read(cvd),d=h.read(native+'15m');
+  h.finish(0);h.finish(1);h.finish(3);await d;
+  await vi.advanceTimersByTimeAsync(999);
+  expect(h.paths().slice(2)).toEqual([oi,native+'15m']);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(h.paths().slice(4)).toEqual([net]);
+  h.finish(4);await b;
+  expect(h.paths().slice(4)).toEqual([net,cvd]);
+  h.finish(5);await c;
+  expect(vi.getTimerCount()).toBe(0);
+ }finally{vi.useRealTimers();}
+});
+
+test('abort removes the cooldown timer and a later refusal extends the shared deadline',async()=>{
+ vi.useFakeTimers();
+ try{
+  const refuse=()=>new Response(null,{status:503,headers:{'Retry-After':'1'}});
+  const h=harness(),a=h.read(oi);
+  h.calls[2].finish(refuse());await a;
+  const controller=new AbortController(),b=h.read(net,{signal:controller.signal});
+  controller.abort();await expect(b).rejects.toBe(controller.signal.reason);
+  expect(vi.getTimerCount()).toBe(0);
+  const c=h.read(cvd),d=h.read(liq);
+  await vi.advanceTimersByTimeAsync(1000);
+  h.calls[3].finish(refuse());await c;
+  await vi.advanceTimersByTimeAsync(999);
+  expect(h.paths().slice(2)).toEqual([oi,cvd]);
+  await vi.advanceTimersByTimeAsync(1);
+  h.finish(4);await d;await h.close();
+  expect(vi.getTimerCount()).toBe(0);
+ }finally{vi.useRealTimers();}
 });

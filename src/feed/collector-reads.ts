@@ -1,13 +1,19 @@
-/** The staging proxy can send two native and two history reads concurrently.
- * The collector admits three HTTP queries. Keep candles independent and let
- * one study through while both native sockets are occupied. This is local to
- * a worker, so server refusals and existing Retry-After handling still matter. */
+/** Two native sockets and two history sockets can exceed the collector's
+ * three HTTP slots. Native reads stay independent. The four v1 studies
+ * share a worker-local cooldown after a collector capacity refusal.
+ * Each caller still owns its request deadline, retry count and response. */
 export function collectorReads(request:typeof fetch):typeof fetch {
  let native=0,studies=0;
+ let blockedUntil=0,probe=false,timer:ReturnType<typeof setTimeout>|undefined;
  const waiting=new Set<()=>void>();
+ const busy=()=>studies>0&&(native>=2||probe);
  function drain(){
+  if(timer!==undefined){clearTimeout(timer);timer=undefined;}
+  if(!waiting.size)return;
+  const delay=blockedUntil-performance.now();
+  if(delay>0){timer=setTimeout(drain,delay);return;}
   for(const start of waiting){
-   if(native>=2&&studies)break;
+   if(busy())break;
    start();
   }
  }
@@ -22,11 +28,10 @@ export function collectorReads(request:typeof fetch):typeof fetch {
    return request(input,init);
   const signal=init?.signal;
   signal?.throwIfAborted();
-  // Bound retained callbacks. Beyond the local queue use normal proxy
-  // admission. Keep the original URL, abort signal and deadline throughout.
-  if(native>=2&&studies&&waiting.size<16){
+  // Preserve the existing queue bound and normal proxy overflow admission.
+  if((busy()||blockedUntil>performance.now())&&waiting.size<16){
    await new Promise<void>((resolve,reject)=>{
-    const cancel=()=>{waiting.delete(start);reject(signal!.reason);};
+    const cancel=()=>{waiting.delete(start);reject(signal!.reason);drain();};
     const start=()=>{
      waiting.delete(start);
      signal?.removeEventListener('abort',cancel);
@@ -35,9 +40,19 @@ export function collectorReads(request:typeof fetch):typeof fetch {
     };
     waiting.add(start);
     signal?.addEventListener('abort',cancel,{once:true});
+    drain();
    });
   }else studies++;
-  try{signal?.throwIfAborted();return await request(input,init);}
-  finally{studies--;drain();}
+  try{
+   signal?.throwIfAborted();
+   const response=await request(input,init);
+   if(response.status===503&&response.headers?.get('retry-after')==='1'){
+    // A single real waiter tests recovery. Don't manufacture a retry or
+    // release the entire queue together when the server's second expires.
+    blockedUntil=performance.now()+1000;
+    probe=true;
+   }else if(response.ok&&performance.now()>=blockedUntil)probe=false;
+   return response;
+  }finally{studies--;drain();}
  };
 }

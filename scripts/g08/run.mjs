@@ -126,11 +126,15 @@ try {
   let phase='open', traffic=[],errors=[],timedOut=false;
   if(process.env.G08_TRACE==='1'){
     const reads=new WeakMap(),origin=performance.now();
+    // Per-run equality only. Never log query strings or headers.
+    const requestKeys=new Map();
     const ms=()=>Math.round(performance.now()-origin);
     ctx.on('request',r=>{
       const path=new URL(r.url()).pathname;
-      if(/^\/market-data\/v1\/(native-candles|raw-open-interest|net-positioning|cvd|liquidations)$/.test(path))
-        reads.set(r,{path,phase,start:ms(),...(path.endsWith('/native-candles')?{page:new URL(r.url()).searchParams.has('from'),interval:new URL(r.url()).searchParams.get('interval')}:{} )});
+      if(/^\/market-data\/v1\/(native-candles|raw-open-interest|net-positioning|cvd|liquidations)$/.test(path)){
+        if(!requestKeys.has(r.url()))requestKeys.set(r.url(),requestKeys.size+1);
+        reads.set(r,{path,key:requestKeys.get(r.url()),phase,start:ms(),...(path.endsWith('/native-candles')?{page:new URL(r.url()).searchParams.has('from'),interval:new URL(r.url()).searchParams.get('interval')}:{} )});
+      }
     });
     ctx.on('response',r=>{
       const read=reads.get(r.request());
@@ -145,6 +149,30 @@ try {
       const read=reads.get(r);
       if(read)log({read:{...read,end:ms(),failed:event==='requestfailed',failure:r.failure()?.errorText?.match(/^net::ERR_[A-Z_]+$/)?.[0]}});
     });
+  }
+  // Some worker response bodies are unavailable to Playwright after the
+  // application cancels them. Classify just the 503 copies in this probe.
+  if(process.env.G08_CAPACITY==='1'){
+    page.on('console',message=>{
+      const match=/^G08-refusal (raw-open-interest|net-positioning|cvd|liquidations) (history|query|proxy|other)$/.exec(message.text());
+      if(match)log({refusal:{route:match[1],kind:match[2]}});
+    });
+    page.on('worker',worker=>worker.evaluate(()=>{
+      const original=self.fetch.bind(self);
+      self.fetch=async(...args)=>{
+        const response=await original(...args);
+        if(response.status===503){
+          const route=/^\/market-data\/v1\/(raw-open-interest|net-positioning|cvd|liquidations)$/.exec(new URL(response.url).pathname)?.[1];
+          if(route)response.clone().json().then(data=>{
+            const kind=data?.code==='history_capacity'?'history':
+              data?.error==='Query capacity; retry'?'query':
+              data?.error==='Local proxy request capacity; retry'?'proxy':'other';
+            console.log('G08-refusal',route,kind);
+          }).catch(()=>{});
+        }
+        return response;
+      };
+    }).catch(()=>log({workerProbeUnavailable:true})));
   }
   const failures=[];
   ctx.on('response',r=>{
