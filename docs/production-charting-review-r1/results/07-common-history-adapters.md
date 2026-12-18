@@ -594,3 +594,25 @@ Candidate first displays took 902, 914, 955, 869 and 1,012 ms. Numerical compari
 Private HTTPS 8443 now serves the diagnostics build on port 4185 and the read-only `iq-g07-startup-api` on loopback 18898. Generation / source head moved from 1716 / 65,625 through 1717 / 65,626 at cutover to 1718 / 65,627 after browser checks. The month follower stayed up. The preceding frontend release and stopped `iq-g07-load-api` are rollback options.
 
 Three served monthly 1h first displays took 902, 924 and 909 ms, with 250, 204 and 174 ms on reopen. A 1920 × 800 monthly 15m view took 908 / 253 ms. The first week at 5m took 649 / 182 ms. All completed without page errors and with identical cold/reopen tile rasters and zero reopen downloads. These small headless samples do not establish a sub-second tail guarantee across devices, networks or publication boundaries. G07 remains open for broader reliability, coverage and chart-family acceptance.
+
+### 2026-12-18 · G07 Monthly OI map transfer
+
+Frontend `2423e025` (served `ae0a4702`) → `5c1a528d84ade456878261dd9f826569ff7f1cdf`. Server `9ce0094d` → `a64d0d541b6e0dd463d02117acc0cfa4c0b58815`. Fast-forwarded dev and main in both repositories. [Release, byte counts, timing samples, raster hashes and health](../../../artifacts/liquidation-heatmap-r2/g07-map-wire.json).
+
+**Decision.** Enable `LIQUIDATION_OI_WIRE=1` with `LIQUIDATION_OI_WARM=1` on the private read-only API. In the background it prepares one member at a time for the hourly 500 USDT overview tier, newest first, from packed base members of at least 64 KiB. Copies are limited to 32 MiB of compressed bodies in addition to the existing blob cache. Unavailable or larger encodings fall back to the existing representations. The worker opts in with `X-IQ-Heatmap-Codec: xor-columns-v1` on packed batches. Vary and representation-specific ETags distinguish responses. No producer, collection, model, quota, retention or historical storage changes.
+
+The server XORs the two financial fields against the last bit patterns for that layer and price bin, groups byte positions and gzips the result. The browser reverses the transform before the existing canonical SHA-256 and structural checks. All 24 served members reconstructed byte for byte against the original batch format. Coordinates, canonical storage and the blank December 16 interval are preserved.
+
+**Measurements.** Alternating headless Chromium sessions with fresh contexts on the same host, Binance BTCUSDT perpetual 1h, November 17 to December 17 UTC, 1360 × 800. Activation to complete indicator display includes UI actions. The first version showed local stalls up to 1,523 ms. The final reader reuses descriptor checks only for identical objects at the same position in its previously validated read-only snapshot. Sealed pages are still read and authenticated, the current head and cross-fragment consistency are checked and newly parsed descriptors get full validation. The reader also avoids reinserting unchanged objects into the hash index. Publication stalls remain possible.
+
+| Median or per-view total | Previous | Candidate |
+| --- | ---: | ---: |
+| 15 batch response bodies including framing | 25,883,747 B | 20,544,133 B |
+| Local first display, five pairs | 903 ms | 910 ms |
+| First display at emulated 50 Mbps and 25 ms latency, three pairs | 5,214 ms | 4,465 ms |
+| Local immediate reopen | 243 ms | 205 ms |
+| Local two-frame pan step | 33.3 ms | 33.2 ms |
+
+Response lengths exclude HTTP headers and TLS. The reduction is 20.6%. The local median increased by 7 ms. The emulated link saved 749 ms. All 120 local paired tile rasters matched. Warm reopens had matching rasters and zero tile downloads. These small samples cannot establish tail latency or performance on other devices. Both builds and typechecks passed. Each frontend flag combination passed 130 focused tests with the opt-in legacy smoke excluded. All 79 focused server tests passed. Coverage includes a shared byte vector, invalid layer and length, reduced source head and damaged sealed page. The reader bundle matched the server build.
+
+**Private staging.** HTTPS 8443 serves the diagnostic release on port 4180 with `iq-g07-wire-api` on loopback 18898. Monthly 1h cold/reopen pairs measured 938/268, 901/181 and 913/203 ms. The 1920 × 800 monthly 15m view measured 980/186 ms using the same overview tier. Each monthly load transferred 20,544,133 batch bytes. The first week at 5m measured 697/168 ms on the existing transport. No page errors occurred. The 24 direct HTTPS comparisons matched the trial hashes and lengths with and without negotiation. Generation and source head advanced from 1752 / 65,661 to 1753 / 65,662. The month follower stayed running. The previous frontend and stopped `iq-g07-startup-api` remain rollback options. G07 stays open for broader coverage, reliability and chart-family acceptance.
