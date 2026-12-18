@@ -43,16 +43,29 @@ function install(state) {
   requestAnimationFrame(frame);
 }
 
-function snapshot() {
-  return [...(window.__terminal?.panels.values()??[])].map(p=>{
+function snapshot(expectedCount) {
+  const panels=[...(window.__terminal?.panels.values()??[])].map(p=>{
     const v=p.liquidationMapView, native=p.status.nativeHistory;
+    let missingClosed,visibleClosed;
+    if(p.selection.type==='footprint'){
+      // Heavy uses continuous BTCUSDT on 5m and 1h. Count closed bar starts
+      // in the actual chart window, excluding any future right gutter.
+      const range=p.engine?.visibleTimeRange(),step={ '5m':300, '1h':3600 }[p.selection.interval];
+      if(range&&step){
+        const first=Math.ceil(range.from/step),end=Math.min(Math.ceil(range.to/step),Math.floor(Date.now()/1000/step));
+        visibleClosed=Math.max(0,end-first);
+        missingClosed=visibleClosed-p.footprintBars.filter(b=>b.time>=first*step&&b.time<end*step).length;
+      }
+    }
     return {visible:p.visible,interval:p.selection.interval,market:p.selection.market,bars:p.engine?.barCount,
-      ready:p.selection.type==='footprint' ? Boolean(p.footprintHasInitialView&&p.footprintBars.length&&v?.tileView?.complete&&v.primitive.tileDiagnostics().cells) : p.nativeCandleDataEpoch===p.selectionEpoch&&p.engine?.barCount>50&&native?.viewport?.state==='ready',
+      ready:p.selection.type==='footprint' ? Boolean(p.footprintHasInitialView&&visibleClosed&&missingClosed===0&&v?.tileView?.complete&&v.primitive.tileDiagnostics().cells) : p.nativeCandleDataEpoch===p.selectionEpoch&&p.engine?.barCount>50&&native?.viewport?.state==='ready',
       range:p.engine?.visibleRange(),draws:p.engine?.stats.draws,epoch:p.selectionEpoch,
       viewport:native?.viewport?.state,history:native?.state,loading:p.status.state,
+      visibleClosed,missingClosed,footprintError:p.footprintStatus.history?.error,
       initialView:p.footprintHasInitialView,pending:p.pendingHistoryView,footprintState:p.footprintStatus.state,footprint:p.footprintBars.length,map:v?.tileView?.complete,tiles:v?.primitive.tileDiagnostics().cells,
       studies:p.selection.indicators.map(i=>i.definitionId)};
   });
+  return expectedCount===undefined?panels:panels.length===expectedCount&&panels.every(p=>p.visible&&p.ready);
 }
 async function seed() {
   const browser=await chromium.launch({...options,headless:true,args:[]});
@@ -165,13 +178,7 @@ try {
   }
   async function ready(){
     try {
-      await page.waitForFunction(n=>{
-        const panels=[...(window.__terminal?.panels.values()??[])];
-        return panels.length===n&&panels.every(p=>p.visible&&(p.selection.type==='footprint'?
-          p.footprintHasInitialView&&p.footprintBars.length&&p.liquidationMapView?.tileView?.complete&&
-          p.liquidationMapView.primitive.tileDiagnostics().cells :
-          p.nativeCandleDataEpoch===p.selectionEpoch&&p.engine?.barCount>50&&p.status.nativeHistory?.viewport?.state==='ready'));
-      },groups.length,{timeout:12000});
+      await page.waitForFunction(snapshot,groups.length,{timeout:12000});
     } catch(e){if(e.name!=='TimeoutError')throw e;timedOut=true}
   }
   await page.goto(url,{waitUntil:'domcontentloaded'});

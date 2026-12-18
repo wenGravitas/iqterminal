@@ -262,3 +262,38 @@ test('saved footprint reads start before the delayed UI bundle and hand off one 
   await page.screenshot({path:capturePath('early-ui-saved-24h.png')});
  }finally{releaseMain();}
 });
+
+test('hourly footprint loads the wider zoom limit and keeps the five-minute window',async({page,context})=>{
+ const now=Date.now(),to=Math.floor(now/HOUR)*HOUR-HOUR,from=to-4382000;
+ await context.addInitScript(()=>{const id='chart-zoom',layout={grid:{root:{type:'branch',data:[{type:'leaf',data:{views:[id],activeView:id,id:'1'},size:1600}],size:1000},width:1600,height:1000,orientation:'HORIZONTAL'},panels:{[id]:{id,contentComponent:'candle',tabComponent:'compact-chart',title:'Candles',params:{venue:'binance',market:'perpetual',interval:'5m',type:'footprint',rowPrice:25,studies:[]},minimumHeight:140,minimumWidth:220}},activeGroup:'1'};localStorage.setItem('basis.layout.v1',JSON.stringify({version:5,layout}));});
+ await context.route('**/market-data/**',async route=>{
+  const u=new URL(route.request().url()),json=(body:unknown)=>route.fulfill({contentType:'application/json',body:JSON.stringify(body)});
+  const step=u.searchParams.get('interval')==='1h'?HOUR:300000,current=Math.floor(now/step)*step;
+  if(u.pathname.endsWith('/native-candles'))return json({source:'binance-native-kline',candles:Array.from({length:100},(_,i)=>({t:current-(99-i)*step,o:80000,h:80025,l:79975,c:80010,v:8,revision:1,closed:i<99}))});
+  if(u.pathname.endsWith('/footprint-current'))return json({version:1,state:'ready',source:'binance-usdm-aggtrade',market:'perpetual',tickSize:.1,watermark:1,cursor:1,coverage:{from:current,to:now,confirmedFrom:current,confirmedTo:now,gaps:[],complete:true},bars:[executionBar(current,step)],status:{state:'live',lastUpdate:now}});
+  if(u.pathname.endsWith('/footprints-batch'))return route.fulfill({status:405});
+  if(u.pathname.endsWith('/footprints')){
+   const a=Number(u.searchParams.get('from')),b=Number(u.searchParams.get('to'));
+   return json({version:1,feed:'binance:perpetual:BTCUSDT:aggregate-trade',state:'ready',tiles:Array.from({length:(b-a)/step},(_,i)=>({from:a+i*step,revision:1,bar:executionBar(a+i*step,step),coverage:{from:a+i*step,to:a+(i+1)*step,complete:true,gaps:[]}}))});
+  }
+  return json({version:1,cursor:0,watches:[],events:[]});
+ });
+ await page.goto('/');
+ const state=()=>page.evaluate(()=>{
+  const p=(window as any).__terminal?.panels.get('chart-zoom');
+  return p&&{ready:p.footprintHasInitialView,saved:p.selection.historyViewport,range:p.engine.visibleTimeRange(),times:p.footprintBars.map((b:any)=>b.time)};
+ });
+ await expect.poll(async()=> (await state())?.ready).toBe(true);
+ await page.evaluate(({from,to})=>{
+  const p=(window as any).__terminal.panels.get('chart-zoom');
+  p.selection.historyViewport={from,to};
+  p.interval.value='1h';p.interval.dispatchEvent(new Event('change'));
+ },{from,to});
+ await expect.poll(async()=> (await state())?.times).toContain((to-3*HOUR)/1000);
+ expect(await state()).toMatchObject({ready:true,saved:{from,to},range:{to:to/1000}});
+ await page.evaluate(()=>{
+  const p=(window as any).__terminal.panels.get('chart-zoom');
+  p.interval.value='5m';p.interval.dispatchEvent(new Event('change'));
+ });
+ await expect.poll(state).toMatchObject({ready:true,range:{from:from/1000,to:to/1000}});
+});

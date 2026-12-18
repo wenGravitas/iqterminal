@@ -105,6 +105,7 @@ function toFootprintBar(bar: FootprintBar): OpenAlgoFootprintBar {
 }
 
 interface ViewAnchor { eventAnchor?:{key:number;fromOffset:number;toOffset:number};fromTime: number; toTime: number;domain?:'time'|'event';context?:string }
+const MAX_BAR_SPACING = 320;
 const PRESENT_RIGHT_GUTTER_PX = 112;
 let drawingToolsRegistered = false;
 function isArchiveOrderWall(segment:OrderWallSegment){return segment.presentationKind!=='current-snapshot'&&typeof segment.archiveEntryId==='string'&&segment.archiveEntryId.length>0;}
@@ -292,7 +293,7 @@ export class OpenAlgoCandleChart {
       grid: { vertLines: false, horzLines: false, spacing: 90, vertColor: chartTheme(currentTheme()).grid, horzColor: chartTheme(currentTheme()).grid, lineWidth: 1 },
       // A seven-day five-minute overview needs 2,016 native candles. Keep the
       // normal spacing while allowing bounded history to fit compact viewports.
-      timeScale: { barSpacing: 7, minBarSpacing: .5, maxBarSpacing: 320, rightOffset: 5 },
+      timeScale: { barSpacing: 7, minBarSpacing: .5, maxBarSpacing: MAX_BAR_SPACING, rightOffset: 5 },
       navigation: {
         panEnabled: true,
         zoomEnabled: true,
@@ -1348,6 +1349,21 @@ export class OpenAlgoCandleChart {
     this.chart.setVisibleLogicalRange({from,to});
     const actual=this.visibleTimeRange(),tolerance=Math.max(1,(range.to-range.from)*1e-6)/1000;
     return Boolean(actual&&Math.abs(actual.from-range.from/1000)<=tolerance&&Math.abs(actual.to-range.to/1000)<=tolerance);
+  }
+  // At maximum zoom a coarser interval can only fit the saved window
+  // with extra history on the left. Keep the requested right edge anchored.
+  isFootprintZoomLimited(range:{from:number;to:number}) {
+    if(this.mode!=='footprint'||this.candleDomain.kind!=='time'||this.chart.dataLayer.length<2
+      ||!Number.isFinite(range.from)||!Number.isFinite(range.to)||range.from>=range.to)return false;
+    const scale=this.chart.timeScale;
+    if(Math.abs(scale.barSpacing-MAX_BAR_SPACING)>1e-8||!(scale.width>0))return false;
+    const actual=this.visibleTimeRange(),tolerance=Math.max(1,(range.to-range.from)*1e-6)/1000;
+    return Boolean(actual&&actual.from<range.from/1000-tolerance&&Math.abs(actual.to-range.to/1000)<=tolerance);
+  }
+  refreshFootprintViewport() {
+    // The same geometry may already have emitted demand while restore was pending.
+    this.lastFootprintViewportDemandKey='';
+    this.enqueueFootprintRefresh();
   }
   visibleTimeRange() {
     const range = this.chart.getVisibleLogicalRange();

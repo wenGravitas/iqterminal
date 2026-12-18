@@ -1118,6 +1118,8 @@ export class CandlePanel implements IContentRenderer {
       this.requestNativeCandleViewport(view.from,view.to);
       this.feed.requestFootprintViewport(this.params.api.id,view.from,view.to,this.pendingHistoryView?{...analysis,candidateFrom:view.from}:analysis);
       if(this.selection.type!=='footprint'||!this.footprintHasInitialView||this.pendingHistoryView)return;
+      // Keep the finer interval's saved window until the user moves away.
+      if(this.selection.historyViewport&&this.engine?.isFootprintZoomLimited(this.selection.historyViewport))return;
       const next=validHistoryViewport({from:Math.round(from/1000)*1000,to:Math.round(to/1000)*1000});
       if(!next||next.from===this.selection.historyViewport?.from&&next.to===this.selection.historyViewport?.to)return;
       this.selection={...this.selection,historyViewport:next};
@@ -5508,9 +5510,18 @@ export class CandlePanel implements IContentRenderer {
   }
 
   private restorePendingNativeHistoryView(){
-    if((this.selection.type==='candle'||supportsNativeFootprint(this.selection))&&this.pendingHistoryView&&this.candles.length&&this.engine?.restoreHistoryTimeRange(this.pendingHistoryView)){
-      this.pendingHistoryView=undefined;
-      if(this.selection.type==='footprint')this.footprintHasInitialView=true;
+    if(this.candles.length&&(this.selection.type==='candle'||supportsNativeFootprint(this.selection)))this.restorePendingHistoryView();
+  }
+
+  private restorePendingHistoryView(){
+    const view=this.pendingHistoryView,engine=this.engine;
+    if(!view||!engine)return;
+    const exact=engine.restoreHistoryTimeRange(view);
+    if(!exact&&!engine.isFootprintZoomLimited(view))return;
+    this.pendingHistoryView=undefined;
+    if(this.selection.type==='footprint'){
+      this.footprintHasInitialView=true;
+      if(!exact)engine.refreshFootprintViewport();
     }
   }
 
@@ -6273,7 +6284,7 @@ export class CandlePanel implements IContentRenderer {
 
   private focusFootprintOnce() {
     if (this.selection.type !== 'footprint' || this.footprintHasInitialView || !this.footprintBars.length) return;
-    if(this.pendingHistoryView){if(this.engine?.restoreHistoryTimeRange(this.pendingHistoryView)){this.pendingHistoryView=undefined;this.footprintHasInitialView=true;}return;}
+    if(this.pendingHistoryView){this.restorePendingHistoryView();return;}
     this.engine?.focusFootprintLatest();
     this.footprintHasInitialView = true;
   }
