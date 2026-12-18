@@ -1,0 +1,2417 @@
+{
+  "notes": "Diagnostic only. See 08-incremental-frontend-work.md and scripts/g08/README.md. Settle and live are cumulative. Eligible measures recorder readiness. First panel signals are sampled. No input percentile.",
+  "foreground": [
+    {
+      "scenario": "light",
+      "browser": "156.0.8078.129",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:30:04.471Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": true,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 7103,
+          "maxTaskMs": 641,
+          "maxRafGapMs": 717,
+          "jsHeapMiB": 14,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/aggregation/capabilities": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 14246,
+          "maxTaskMs": 641,
+          "maxRafGapMs": 717,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 2599,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 18,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 2290,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 14,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 474,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1080,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 1970,
+          "maxTaskMs": 105,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 15,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 1055,
+          "maxTaskMs": 124,
+          "maxRafGapMs": 150,
+          "jsHeapMiB": 18,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "market-spot",
+          "ms": 2239,
+          "maxTaskMs": 155,
+          "maxRafGapMs": 183,
+          "jsHeapMiB": 18,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v2/history/aggregation/capabilities": 1,
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "market-perpetual",
+          "ms": 916,
+          "maxTaskMs": 57,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v2/history/aggregation/capabilities": 1,
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "add",
+          "ms": 673,
+          "maxTaskMs": 57,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 17,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 2
+          },
+          "errors": []
+        },
+        {
+          "phase": "remove",
+          "ms": 688,
+          "maxTaskMs": 63,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 14,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "add",
+          "ms": 657,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "remove",
+          "ms": 637,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 20,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 2340,
+          "maxTaskMs": 290,
+          "maxRafGapMs": 317,
+          "jsHeapMiB": 19,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/aggregation/capabilities": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 12499,
+          "maxTaskMs": 290,
+          "maxRafGapMs": 317,
+          "jsHeapMiB": 13,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "candles": 7076,
+        "volume": 8148
+      }
+    },
+    {
+      "scenario": "typical",
+      "browser": "156.0.8078.129",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:31:06.467Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": true,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 13582,
+          "maxTaskMs": 1092,
+          "maxRafGapMs": 1417,
+          "jsHeapMiB": 15,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/cvd": 2,
+            "v1/raw-open-interest": 3,
+            "v2/history/footprint-current": 2,
+            "v1/net-positioning": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 20691,
+          "maxTaskMs": 1092,
+          "maxRafGapMs": 1417,
+          "jsHeapMiB": 46,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 4,
+            "v2/history/footprints-batch": 1,
+            "v1/cvd": 7,
+            "v1/net-positioning": 6
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 5583,
+          "maxTaskMs": 97,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 49,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/cvd": 7,
+            "v2/history/footprints-batch": 1,
+            "v1/liquidations": 4,
+            "v1/raw-open-interest": 1,
+            "v1/net-positioning": 2
+          },
+          "errors": [
+            [
+              "resident",
+              "/market-data/v1/cvd",
+              503
+            ]
+          ]
+        },
+        {
+          "phase": "backfill",
+          "ms": 1603,
+          "maxTaskMs": 81,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 50,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/native-candles": 1,
+            "v1/net-positioning": 1,
+            "v2/history/footprints-batch": 1,
+            "v1/liquidations": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 447,
+          "maxTaskMs": 86,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 35,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/cvd": 1,
+            "v1/liquidations": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 1915,
+          "maxTaskMs": 219,
+          "maxRafGapMs": 300,
+          "jsHeapMiB": 38,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 2,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 1,
+            "v1/cvd": 2,
+            "v1/net-positioning": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 1537,
+          "maxTaskMs": 252,
+          "maxRafGapMs": 333,
+          "jsHeapMiB": 53,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1001,
+          "requests": {
+            "v1/liquidations": 1,
+            "v1/native-candles": 2,
+            "v2/history/footprint-current": 1,
+            "v1/net-positioning": 1,
+            "v2/history/footprints-batch": 1,
+            "v1/cvd": 2,
+            "v1/raw-open-interest": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 3559,
+          "maxTaskMs": 422,
+          "maxRafGapMs": 550,
+          "jsHeapMiB": 68,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 3,
+            "v1/native-candles": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/cvd": 2,
+            "v1/raw-open-interest": 3,
+            "v2/history/footprint-current": 2,
+            "v1/net-positioning": 2,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 13702,
+          "maxTaskMs": 422,
+          "maxRafGapMs": 550,
+          "jsHeapMiB": 27,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/cvd": 13,
+            "v1/liquidations": 3,
+            "v1/net-positioning": 5,
+            "v2/history/footprints-batch": 1,
+            "v1/raw-open-interest": 1
+          },
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "candles": 13487,
+        "footprint": 13701,
+        "cvd": 14143,
+        "oi": 14245,
+        "net": 15056,
+        "liq": 15145
+      }
+    },
+    {
+      "scenario": "heavy",
+      "browser": "156.0.8078.129",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:32:14.685Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": true,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 10929,
+          "maxTaskMs": 622,
+          "maxRafGapMs": 667,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 2,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/liquidation-map/oi/manifest": 2,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 18101,
+          "maxTaskMs": 622,
+          "maxRafGapMs": 667,
+          "jsHeapMiB": 34,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 2,
+            "v2/liquidation-map/oi/edge": 2,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "profile",
+          "ms": 1659,
+          "maxTaskMs": 69,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 34,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/edge": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 5042,
+          "maxTaskMs": 97,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 40,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/history/footprints-batch": 13,
+            "v2/liquidation-map/oi/profile": 2,
+            "v2/history/footprints": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 869,
+          "maxTaskMs": 98,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 36,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 430,
+          "maxTaskMs": 72,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 42,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 12111,
+          "maxTaskMs": 79,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 47,
+          "eligible": 0,
+          "total": 1,
+          "firstPanelBars": 2,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints": 3,
+            "v2/liquidation-map/oi/manifest": 1,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 4,
+            "v2/liquidation-map/oi/edge": 3
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 329,
+          "maxTaskMs": 83,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 26,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 14,
+          "requests": {
+            "v2/history/aggregation/capabilities": 1,
+            "v2/liquidation-map/oi/profile": 2,
+            "v2/liquidation-map/oi/edge": 1,
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 3285,
+          "maxTaskMs": 380,
+          "maxRafGapMs": 450,
+          "jsHeapMiB": 49,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/history/footprints-batch": 2,
+            "v2/liquidation-map/oi/manifest": 1,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 13371,
+          "maxTaskMs": 380,
+          "maxRafGapMs": 450,
+          "jsHeapMiB": 52,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 3,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "footprint": 9047,
+        "map": 10877
+      }
+    },
+    {
+      "scenario": "four",
+      "browser": "156.0.8078.129",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:33:29.821Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": true,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 10140,
+          "maxTaskMs": 905,
+          "maxRafGapMs": 1033,
+          "jsHeapMiB": 17,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 4,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/liquidations": 3,
+            "v1/raw-open-interest": 3
+          },
+          "errors": [
+            [
+              "open",
+              "/market-data/v1/raw-open-interest",
+              503
+            ]
+          ]
+        },
+        {
+          "phase": "settle",
+          "ms": 17238,
+          "maxTaskMs": 905,
+          "maxRafGapMs": 1033,
+          "jsHeapMiB": 17,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 12
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 3288,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 19,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 4,
+            "v1/raw-open-interest": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 1240,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 21,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/native-candles": 1,
+            "v1/liquidations": 2
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 414,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 23,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1080,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 157,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 23,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 821,
+          "maxTaskMs": 58,
+          "maxRafGapMs": 83,
+          "jsHeapMiB": 23,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 3388,
+          "maxTaskMs": 364,
+          "maxRafGapMs": 450,
+          "jsHeapMiB": 34,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 4,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/liquidations": 3,
+            "v1/raw-open-interest": 3
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 13546,
+          "maxTaskMs": 364,
+          "maxRafGapMs": 450,
+          "jsHeapMiB": 28,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 14,
+            "v1/raw-open-interest": 1
+          },
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "candles": 9323
+      }
+    },
+    {
+      "scenario": "eight",
+      "browser": "156.0.8078.129",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:34:33.273Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": true,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 10245,
+          "maxTaskMs": 1207,
+          "maxRafGapMs": 1467,
+          "jsHeapMiB": 27,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 4,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/liquidations": 3,
+            "v1/raw-open-interest": 3,
+            "v2/history/footprint-current": 2,
+            "v1/net-positioning": 1,
+            "v2/history/footprints-batch": 1,
+            "v1/cvd": 2
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 17454,
+          "maxTaskMs": 1207,
+          "maxRafGapMs": 1467,
+          "jsHeapMiB": 49,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/cvd": 9,
+            "v1/liquidations": 4,
+            "v1/net-positioning": 1,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 3825,
+          "maxTaskMs": 62,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 43,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/cvd": 3,
+            "v1/raw-open-interest": 1,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 1559,
+          "maxTaskMs": 54,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 45,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/native-candles": 1,
+            "v1/cvd": 2,
+            "v1/net-positioning": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 430,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 52,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1080,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 323,
+          "maxTaskMs": 69,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 60,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/cvd": 2
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 344,
+          "maxTaskMs": 72,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 40,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 8758,
+          "maxTaskMs": 928,
+          "maxRafGapMs": 1150,
+          "jsHeapMiB": 62,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 4,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/liquidations": 2,
+            "v1/raw-open-interest": 3,
+            "v2/history/footprint-current": 2,
+            "v1/net-positioning": 1,
+            "v1/cvd": 2
+          },
+          "errors": [
+            [
+              "reload",
+              "/market-data/v1/net-positioning",
+              503
+            ]
+          ]
+        },
+        {
+          "phase": "live",
+          "ms": 18921,
+          "maxTaskMs": 928,
+          "maxRafGapMs": 1150,
+          "jsHeapMiB": 51,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v2/history/footprints-batch": 2,
+            "v1/liquidations": 5,
+            "v1/cvd": 11,
+            "v1/raw-open-interest": 1
+          },
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "candles": 10111
+      }
+    }
+  ],
+  "headless": [
+    {
+      "scenario": "light",
+      "browser": "149.0.7827.55",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:29:18.483Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": false,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 269,
+          "maxTaskMs": 114,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 13,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/aggregation/capabilities": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 7271,
+          "maxTaskMs": 114,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 15,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 1168,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 13,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 758,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 17,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 403,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 19,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1080,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 328,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 15,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 326,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "market-spot",
+          "ms": 344,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v2/history/aggregation/capabilities": 1,
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "market-perpetual",
+          "ms": 50,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v2/history/aggregation/capabilities": 1,
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "add",
+          "ms": 617,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 13,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 4
+          },
+          "errors": []
+        },
+        {
+          "phase": "remove",
+          "ms": 610,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 16,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "add",
+          "ms": 610,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 19,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 3
+          },
+          "errors": []
+        },
+        {
+          "phase": "remove",
+          "ms": 612,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 15,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 378,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 23,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/aggregation/capabilities": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 10381,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 18,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "candles": 320,
+        "volume": 320
+      }
+    },
+    {
+      "scenario": "typical",
+      "browser": "149.0.7827.55",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:29:43.872Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": false,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 739,
+          "maxTaskMs": 140,
+          "maxRafGapMs": 150,
+          "jsHeapMiB": 19,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 179,
+          "requests": {
+            "v1/native-candles": 2,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/cvd": 2,
+            "v1/raw-open-interest": 3,
+            "v2/history/footprint-current": 2,
+            "v1/net-positioning": 1,
+            "v1/liquidations": 2,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": [
+            [
+              "open",
+              "/market-data/v1/native-candles",
+              503
+            ]
+          ]
+        },
+        {
+          "phase": "settle",
+          "ms": 7746,
+          "maxTaskMs": 140,
+          "maxRafGapMs": 150,
+          "jsHeapMiB": 40,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/net-positioning": 6,
+            "v1/liquidations": 2,
+            "v1/cvd": 12,
+            "v1/native-candles": 1,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 1259,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 23,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/net-positioning": 1,
+            "v1/cvd": 2
+          },
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 1385,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 27,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/native-candles": 1,
+            "v1/net-positioning": 2,
+            "v1/liquidations": 1,
+            "v1/cvd": 2,
+            "v1/raw-open-interest": 1
+          },
+          "errors": [
+            [
+              "backfill",
+              "/market-data/v1/net-positioning",
+              503
+            ]
+          ]
+        },
+        {
+          "phase": "return",
+          "ms": 409,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 36,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/liquidations": 2,
+            "v1/net-positioning": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 265,
+          "maxTaskMs": 68,
+          "maxRafGapMs": 83,
+          "jsHeapMiB": 58,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 2,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 1,
+            "v1/liquidations": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 370,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 47,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 2,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 1,
+            "v1/liquidations": 2,
+            "v1/cvd": 1
+          },
+          "errors": [
+            [
+              "switch-5m",
+              "/market-data/v1/native-candles",
+              503
+            ]
+          ]
+        },
+        {
+          "phase": "reload",
+          "ms": 313,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 49,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/cvd": 2,
+            "v1/raw-open-interest": 3,
+            "v2/history/footprint-current": 2,
+            "v1/net-positioning": 2,
+            "v1/liquidations": 2,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 10317,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 28,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 1001,
+          "requests": {
+            "v1/liquidations": 4,
+            "v1/net-positioning": 6,
+            "v1/cvd": 16,
+            "v2/history/footprints-batch": 1,
+            "v1/raw-open-interest": 1
+          },
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "footprint": 323,
+        "cvd": 439,
+        "oi": 439,
+        "net": 523,
+        "candles": 723,
+        "liq": 1023
+      }
+    },
+    {
+      "scenario": "heavy",
+      "browser": "149.0.7827.55",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:30:07.240Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": false,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 448,
+          "maxTaskMs": 115,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 32,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 15,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/liquidation-map/oi/manifest": 2,
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 7452,
+          "maxTaskMs": 115,
+          "maxRafGapMs": 117,
+          "jsHeapMiB": 28,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 15,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 3,
+            "v2/liquidation-map/oi/edge": 3,
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "profile",
+          "ms": 935,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 26,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 15,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 1267,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 26,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 17,
+          "requests": {
+            "v2/history/footprints-batch": 13,
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/edge": 1,
+            "v2/history/footprints": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 758,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 27,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 32,
+          "requests": {
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 406,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 35,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 32,
+          "requests": {
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/edge": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 12014,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 24,
+          "eligible": 0,
+          "total": 1,
+          "firstPanelBars": 2,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints": 3,
+            "v2/liquidation-map/oi/manifest": 1,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 6,
+            "v2/liquidation-map/oi/edge": 5
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 21,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 0,
+          "jsHeapMiB": 24,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 14,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 228,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 40,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 32,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/history/footprints-batch": 3,
+            "v2/liquidation-map/oi/manifest": 1,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 10234,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 39,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 32,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 4,
+            "v2/liquidation-map/oi/edge": 4,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "footprint": 336,
+        "map": 515
+      }
+    },
+    {
+      "scenario": "four",
+      "browser": "149.0.7827.55",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:29:19.145Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": false,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 414,
+          "maxTaskMs": 192,
+          "maxRafGapMs": 217,
+          "jsHeapMiB": 19,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 4,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/liquidations": 2,
+            "v1/raw-open-interest": 3
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 7428,
+          "maxTaskMs": 192,
+          "maxRafGapMs": 217,
+          "jsHeapMiB": 23,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 19
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 1201,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 18,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 756,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 25,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 415,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 27,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1080,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 27,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 27,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 32,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 23,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 718,
+          "maxTaskMs": 59,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 31,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 4,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/liquidations": 3,
+            "v1/raw-open-interest": 3
+          },
+          "errors": [
+            [
+              "reload",
+              "/market-data/v1/raw-open-interest",
+              503
+            ]
+          ]
+        },
+        {
+          "phase": "live",
+          "ms": 10723,
+          "maxTaskMs": 59,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 23,
+          "eligible": 4,
+          "total": 4,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/liquidations": 18,
+            "v1/raw-open-interest": 1
+          },
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "candles": 415
+      }
+    },
+    {
+      "scenario": "eight",
+      "browser": "149.0.7827.55",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:29:41.853Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": false,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 623,
+          "maxTaskMs": 192,
+          "maxRafGapMs": 217,
+          "jsHeapMiB": 26,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 4,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/liquidations": 2,
+            "v1/raw-open-interest": 3,
+            "v2/history/footprint-current": 2,
+            "v1/net-positioning": 1,
+            "v1/cvd": 2
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 7634,
+          "maxTaskMs": 192,
+          "maxRafGapMs": 217,
+          "jsHeapMiB": 36,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v2/history/footprints-batch": 2,
+            "v1/liquidations": 5,
+            "v1/cvd": 9,
+            "v1/net-positioning": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 1174,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 36,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/cvd": 2
+          },
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 759,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 46,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/native-candles": 1,
+            "v1/cvd": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 405,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 49,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1080,
+          "requests": {
+            "v1/cvd": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 35,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 49,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 34,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 36,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 1441,
+          "maxTaskMs": 101,
+          "maxRafGapMs": 133,
+          "jsHeapMiB": 27,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1000,
+          "requests": {
+            "v1/native-candles": 4,
+            "v2/history/aggregation/capabilities": 1,
+            "v1/liquidations": 6,
+            "v1/raw-open-interest": 3,
+            "v2/history/footprint-current": 2,
+            "v1/net-positioning": 1,
+            "v1/cvd": 2,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": [
+            [
+              "reload",
+              "/market-data/v1/raw-open-interest",
+              503
+            ],
+            [
+              "reload",
+              "/market-data/v1/net-positioning",
+              503
+            ]
+          ]
+        },
+        {
+          "phase": "live",
+          "ms": 11455,
+          "maxTaskMs": 101,
+          "maxRafGapMs": 133,
+          "jsHeapMiB": 41,
+          "eligible": 8,
+          "total": 8,
+          "firstPanelBars": 1001,
+          "requests": {
+            "v1/cvd": 16,
+            "v1/liquidations": 1,
+            "v2/history/footprints-batch": 1,
+            "v1/raw-open-interest": 1
+          },
+          "errors": []
+        }
+      ],
+      "firstPanelSignalsMs": {
+        "candles": 454
+      }
+    }
+  ],
+  "paired": [
+    {
+      "scenario": "heavy",
+      "browser": "149.0.7827.55",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:37:28.686Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": false,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 1195,
+          "maxTaskMs": 325,
+          "maxRafGapMs": 350,
+          "jsHeapMiB": 32,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 25,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 3,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/liquidation-map/oi/manifest": 2,
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 8216,
+          "maxTaskMs": 325,
+          "maxRafGapMs": 350,
+          "jsHeapMiB": 31,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 25,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 3,
+            "v2/liquidation-map/oi/edge": 3,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "profile",
+          "ms": 1028,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 28,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 25,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/edge": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 1963,
+          "maxTaskMs": 57,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 31,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 25,
+          "requests": {
+            "v2/history/footprints-batch": 13,
+            "v2/history/footprints": 1,
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/edge": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 871,
+          "maxTaskMs": 110,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 32,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 39,
+          "requests": {
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 445,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 39,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 39,
+          "requests": {
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 12055,
+          "maxTaskMs": 66,
+          "maxRafGapMs": 83,
+          "jsHeapMiB": 34,
+          "eligible": 0,
+          "total": 1,
+          "firstPanelBars": 2,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints": 3,
+            "v2/liquidation-map/oi/manifest": 1,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 6,
+            "v2/liquidation-map/oi/edge": 5
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 266,
+          "maxTaskMs": 71,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 58,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 15,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 573,
+          "maxTaskMs": 94,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 56,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 39,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/history/footprints-batch": 3,
+            "v2/liquidation-map/oi/manifest": 1,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 10613,
+          "maxTaskMs": 94,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 30,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 39,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 4,
+            "v2/liquidation-map/oi/edge": 4,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        }
+      ],
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "firstAsset": [
+        "/assets/main-g96mYUeY.js",
+        94,
+        70,
+        586033
+      ],
+      "firstPanelSignalsMs": {
+        "footprint": 864,
+        "map": 1190
+      }
+    },
+    {
+      "scenario": "heavy",
+      "browser": "149.0.7827.55",
+      "release": "a5a51b28ab774451ff169931ffb1b718d23a466d-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+      "date": "2026-12-18T11:39:46.824Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": false,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 478,
+          "maxTaskMs": 125,
+          "maxRafGapMs": 133,
+          "jsHeapMiB": 30,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 3,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/liquidation-map/oi/manifest": 2,
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 7484,
+          "maxTaskMs": 125,
+          "maxRafGapMs": 133,
+          "jsHeapMiB": 28,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 15,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 3,
+            "v2/liquidation-map/oi/edge": 3,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "profile",
+          "ms": 914,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 24,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 15,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/edge": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 1177,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 26,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 16,
+          "requests": {
+            "v2/history/footprints-batch": 7
+          },
+          "errors": []
+        },
+        {
+          "phase": "backfill",
+          "ms": 761,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 23,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 31,
+          "requests": {
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "return",
+          "ms": 407,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 33,
+          "jsHeapMiB": 30,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 31,
+          "requests": {
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-1h",
+          "ms": 12013,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 25,
+          "eligible": 0,
+          "total": 1,
+          "firstPanelBars": 2,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints": 3,
+            "v2/liquidation-map/oi/manifest": 1,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 6,
+            "v2/liquidation-map/oi/edge": 5
+          },
+          "errors": []
+        },
+        {
+          "phase": "switch-5m",
+          "ms": 37,
+          "maxTaskMs": 0,
+          "maxRafGapMs": 17,
+          "jsHeapMiB": 25,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 15,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "reload",
+          "ms": 220,
+          "maxTaskMs": 51,
+          "maxRafGapMs": 50,
+          "jsHeapMiB": 39,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 32,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/history/footprints-batch": 1,
+            "v2/liquidation-map/oi/manifest": 1,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "live",
+          "ms": 10225,
+          "maxTaskMs": 99,
+          "maxRafGapMs": 83,
+          "jsHeapMiB": 47,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 32,
+          "requests": {
+            "v2/history/footprints-batch": 2,
+            "v2/liquidation-map/oi/profile": 4,
+            "v2/liquidation-map/oi/edge": 4,
+            "v2/liquidation-map/oi/batch": 1
+          },
+          "errors": []
+        }
+      ],
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "firstAsset": [
+        "/assets/main-B6flJa-G.js",
+        33,
+        23,
+        586023
+      ],
+      "firstPanelSignalsMs": {
+        "footprint": 344,
+        "map": 511
+      }
+    },
+    {
+      "scenario": "heavy",
+      "browser": "156.0.8078.129",
+      "release": "74e3ebc63df50d556e624ed10a4b1ca802b2e6d5-a64d0d541b6e0dd463d02117acc0cfa4c0b58815-diag",
+      "date": "2026-12-18T11:35:56.532Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": true,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 7752,
+          "maxTaskMs": 664,
+          "maxRafGapMs": 733,
+          "jsHeapMiB": 13,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 2,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/liquidation-map/oi/manifest": 2,
+            "v2/liquidation-map/oi/batch": 1,
+            "v2/liquidation-map/oi/profile": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 14911,
+          "maxTaskMs": 664,
+          "maxRafGapMs": 733,
+          "jsHeapMiB": 33,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 2,
+            "v2/liquidation-map/oi/edge": 2,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "profile",
+          "ms": 1533,
+          "maxTaskMs": 77,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 30,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/edge": 1,
+            "v2/liquidation-map/oi/batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 4710,
+          "maxTaskMs": 134,
+          "maxRafGapMs": 233,
+          "jsHeapMiB": 25,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/history/footprints-batch": 13,
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/edge": 1,
+            "v2/history/footprints": 1
+          },
+          "errors": []
+        }
+      ],
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "firstAsset": [
+        "/assets/main-g96mYUeY.js",
+        2556,
+        2343,
+        586033
+      ],
+      "firstPanelSignalsMs": {
+        "footprint": 6023,
+        "map": 7743
+      }
+    },
+    {
+      "scenario": "heavy",
+      "browser": "156.0.8078.129",
+      "release": "a5a51b28ab774451ff169931ffb1b718d23a466d-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+      "date": "2026-12-18T11:40:08.076Z",
+      "viewport": {
+        "width": 1800,
+        "height": 900
+      },
+      "pi": true,
+      "actions": [
+        {
+          "phase": "open",
+          "ms": 14436,
+          "maxTaskMs": 506,
+          "maxRafGapMs": 583,
+          "jsHeapMiB": 34,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v1/native-candles": 1,
+            "v2/history/footprint-current": 1,
+            "v2/history/footprints-batch": 3,
+            "v2/history/aggregation/capabilities": 1,
+            "v2/liquidation-map/oi/manifest": 2,
+            "v2/liquidation-map/oi/profile": 1,
+            "v2/liquidation-map/oi/batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "settle",
+          "ms": 21629,
+          "maxTaskMs": 506,
+          "maxRafGapMs": 583,
+          "jsHeapMiB": 32,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 3,
+            "v2/liquidation-map/oi/edge": 3,
+            "v2/history/footprints-batch": 1
+          },
+          "errors": []
+        },
+        {
+          "phase": "profile",
+          "ms": 1379,
+          "maxTaskMs": 51,
+          "maxRafGapMs": 67,
+          "jsHeapMiB": 30,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {},
+          "errors": []
+        },
+        {
+          "phase": "resident",
+          "ms": 5141,
+          "maxTaskMs": 94,
+          "maxRafGapMs": 100,
+          "jsHeapMiB": 35,
+          "eligible": 1,
+          "total": 1,
+          "firstPanelBars": 49,
+          "requests": {
+            "v2/liquidation-map/oi/profile": 2,
+            "v2/liquidation-map/oi/edge": 1,
+            "v2/history/footprints-batch": 13,
+            "v2/history/footprints": 1
+          },
+          "errors": []
+        }
+      ],
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "firstAsset": [
+        "/assets/main-B6flJa-G.js",
+        7195,
+        4735,
+        586023
+      ],
+      "firstPanelSignalsMs": {
+        "footprint": 12724,
+        "map": 14398
+      }
+    }
+  ]
+}

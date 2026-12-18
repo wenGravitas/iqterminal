@@ -2,6 +2,18 @@
 
 The architecture decision is fixed in [05](05-target-architecture.md): retain terminal/renderers and financial kernels, separate formation/projection ownership, maintain common products, isolate live delivery and unify demand/coverage/cost contracts. The goals below are bounded engineering goals for the model reading them. They are plans, not authorization to implement or operate services during this review.
 
+## Current execution order · 18 December 2026
+
+The user approved prioritising interactive performance while G07 remains open. Use the existing acceptance criteria with the following order. See [G08 measurements](results/08-incremental-frontend-work.md) and [recorder instructions](../../scripts/g08/README.md).
+
+1. **G08a, workspace baseline.** Collect cold opening, restore, indicator readiness, navigation and foreground stalls for light, typical, heavy, four and eight panels. Keep separate measurements by platform and cache state.
+2. **G08b, historical navigation.** Address superseded reads, unnecessary reacquisition and history gaps. Verify late corrections, cancellation, legacy fallback and shared consumers. Prioritise the unresolved hourly footprint restore and capacity rejections. Instrument startup delivery and decode before changing bundle boundaries.
+3. **G08c, switching.** Compare first selection and return with and without a peer retaining the same source. Track time to usable price history and each indicator separately. Preserve correction and freshness semantics.
+4. **G08d, incremental work.** Trace main-thread long tasks, changed versus visited rows, profile misses, redraws and total memory during sustained foreground use. Compare against full recomputation.
+5. **G07 closure, then G09–G12.** Continue independent financial and coverage validation as evidence becomes available. Recheck CVD archive overlap and production reliability before promotion. Preserve storage recovery, venue, load and launch gates.
+
+Working desktop targets are under 500 ms to visible candles, 1.5 s to typical and 3 s to heavy chart population, 150/750 ms to cached/uncached timeframe changes, 200 ms to reopen a loaded indicator, and 50 ms for cached navigation and loaded input p95. Target 60 fps where supported and zero redundant history reads. Use at least 100 independent observations for p95 qualification. Pi evidence remains optional. Never change the [protected liquidation map](../liquidation-heatmap-baseline.md) without specific authorization.
+
 ## Sequence, dependencies and gates
 
 | Goal | Deliverable / findings | Depends on | Parallel opportunity | Staging required to complete? | Separate operational approval needed |
