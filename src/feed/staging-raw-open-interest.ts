@@ -149,7 +149,7 @@ export class StagingRawOpenInterestService {
       const response=await readIndicatorPoll(()=>{
         this.stats.requests++;
         return this.request(`/market-data/v1/raw-open-interest?${params}`,{signal:controller.signal});
-      },controller.signal);
+      },controller.signal,'direct');
       if (controller.signal.aborted || this.dead || !this.enabled || this.fixtureSelected || !this.legacy().length) return;
       let body: unknown;
       try { body = await response.json(); } catch { throw new Error(`Raw open-interest HTTP ${response.status} returned invalid JSON`); }

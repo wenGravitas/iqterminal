@@ -215,7 +215,7 @@ export class StagingNetPositioningService {
     const response=await readIndicatorPoll(()=>{
       this.stats.requests++;
       return this.request(`/market-data/v1/net-positioning?${params}`,{signal});
-    },signal);
+    },signal,'direct');
     let body: unknown;
     try { body = await response.json(); } catch { throw new Error(`Net-positioning HTTP ${response.status} returned invalid JSON`); }
     if (!response.ok) throw new Error(isRecord(body) && typeof body.error === 'string' ? body.error : `Net-positioning HTTP ${response.status}`);

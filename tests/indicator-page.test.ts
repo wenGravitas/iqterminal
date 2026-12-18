@@ -28,7 +28,7 @@ it('replays a deferred poll once after the requested delay, retaining the second
  vi.useFakeTimers();
  try{
   const read=vi.fn(async()=>new Response('{}',{status:503,headers:{'Retry-After':'1'}}));
-  const pending=readIndicatorPoll(read,new AbortController().signal);
+  const pending=readIndicatorPoll(read,new AbortController().signal,'scheduled');
   await vi.advanceTimersByTimeAsync(999);
   expect(read).toHaveBeenCalledTimes(1);
   await vi.advanceTimersByTimeAsync(1);
@@ -41,18 +41,34 @@ it('replays a deferred poll once after the requested delay, retaining the second
 it('does not retry unqualified refusals or extend an aborted poll',async()=>{
  for(const seconds of ['', '0','90','1.5','tomorrow']){
   const read=vi.fn(async()=>new Response('{}',{status:503,headers:{'Retry-After':seconds}}));
-  expect((await readIndicatorPoll(read,new AbortController().signal)).status).toBe(503);
+  expect((await readIndicatorPoll(read,new AbortController().signal,'scheduled')).status).toBe(503);
   expect(read).toHaveBeenCalledTimes(1);
  }
  vi.useFakeTimers();
  try{
   const controller=new AbortController();
   const read=vi.fn(async()=>new Response('{}',{status:503,headers:{'Retry-After':'2'}}));
-  const pending=readIndicatorPoll(read,controller.signal);
+  const pending=readIndicatorPoll(read,controller.signal,'direct');
   await vi.advanceTimersByTimeAsync(500);
   controller.abort();
   await expect(pending).rejects.toMatchObject({name:'AbortError'});
   expect(read).toHaveBeenCalledTimes(1);
+  expect(vi.getTimerCount()).toBe(0);
+ }finally{vi.useRealTimers();}
+});
+
+it('bounds direct polling retries during repeated capacity refusals',async()=>{
+ vi.useFakeTimers();
+ try{
+  const read=vi.fn(async()=>new Response('{}',{status:503,headers:{'Retry-After':'1'}}));
+  const pending=readIndicatorPoll(read,new AbortController().signal,'direct');
+  for(const [index,delay]of [1000,2000,4000].entries()){
+   await vi.advanceTimersByTimeAsync(delay-1);
+   expect(read).toHaveBeenCalledTimes(index+1);
+   await vi.advanceTimersByTimeAsync(1);
+  }
+  expect((await pending).status).toBe(503);
+  expect(read).toHaveBeenCalledTimes(4);
   expect(vi.getTimerCount()).toBe(0);
  }finally{vi.useRealTimers();}
 });

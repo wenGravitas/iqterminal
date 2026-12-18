@@ -74,3 +74,37 @@ HTTPS 8443 served `8b8fc0cdd9e6c1cf6407b589f5a4c2fd5dc40c36-b4cee20ca521627d5ee1
 - Compared one closed bar ending at 1797595200000 ms, row price 25, for each BTCUSDT spot and perpetual combination on 5m and 1h. Sorted JSON tiles matched between both gateways and the final HTTPS response for all four. The new route returned ready for all four and retained the unresolved source discontinuity on perpetual 1h. Moving watermarks can differ between serial reads. This is sample parity only.
 - `node scripts/g08/run.mjs heavy full` on staging-host Chromium 149, 1800 × 900, recorded open 458 ms, hourly switch 293 ms (4/4 visible closed starts), return to 5m 102 ms (13/13), reload 220 ms. No phase timed out or reported a browser error or journal failure. A separate live round trip showed validated viewport history and retained the hourly earlier-correction warning. The original 4,382-second span returned on 5m.
 - G08 remains partial. One headless run is not a latency distribution. Historical source discontinuities, broader financial validation, held-open and multi-panel capacity, cancellation attribution and presented-frame evidence remain open. No Pi retest in this pass.
+
+## 18 December 2026 — G08c multi-chart indicator admission and recovery
+
+Frontend baseline `110f67285f444f60cdf0551a503049bc313f72e2` (served code `8b8fc0cd` on 4185). Change `7b737a8a1c7b9a23d974f2f79fffb538a6ae7edc`. Server checkout `b4cee20ca521627d5ee17bd95a43a38e40a964b5` unchanged. No server admission, routing, collector, financial computation, map calculation or display changes. Headless Chromium on the staging host only.
+
+### Observations and decision
+
+- Both baseline layouts hit collector query capacity on reload. Four panels saw HTTP 503 for raw OI. Eight saw 503 for raw OI and net positioning. The separate traced eight-panel control also captured a CVD capacity refusal. All requested a one-second delay. Three OI requests started within 1 ms on reload, two were cancelled and the surviving request was rejected. The first sampled OI segments appeared at 10,237 ms. No visible positioning bars were recorded through ten seconds of live observation after reload readiness.
+- `src/feed/staging-raw-open-interest.ts` collects subscription changes over 16 ms before dispatching the current venue union. Last release cancels pending and active reads. The ten-second refresh interval remains unchanged. This trades a small first-read delay for fewer cancelled reads. Native instrument subscriptions retain their separate path.
+- `src/history/indicator-page.ts`, `src/feed/staging-net-positioning.ts`, `src/feed/cvd-service.ts` and the OI poller replay a deferred v1 GET once for HTTP 503 with explicit Retry-After of 1–5 whole seconds. The same window, cursor, subscriber lifetime, signal and original deadline govern recovery. Persistent failure returns to existing stale/error handling. No extra retry for missing, invalid or longer delays. The historical page policy stays separate.
+- A local alternative shared the two native sockets with indicator polls. It still produced OI and positioning refusals and could block candles behind slower studies. Kept the original pools.
+- The local eight-panel candidate saw both OI and positioning refused on reload. Each replay returned 200. Both had visible signals at 1,644 ms. This is a pair of live samples with different market and cache states, not a latency guarantee.
+
+### Evidence
+
+- `scripts/g08/run.mjs` now samples each panel and optionally records request timings with `G08_TRACE=1`. See `scripts/g08/README.md`. A 503 may appear as a failed transfer when the rejected body is cancelled. Count the HTTP status separately from subsequent recovery. First segments and visible bars are sampled at 100 ms and do not certify complete history or a presented frame.
+- `node scripts/g08/recover.mjs` injected a single 503 per endpoint into an isolated local diagnostic browser, then used live reads. Identical URL replays for OI, positioning and CVD started at 1,005, 1,012 and 1,003 ms respectively. All three showed data at four seconds.
+- Typecheck/build, 253 focused Vitest cases and five workspace tests passed. Changed tests cover the retry bound, cancellation, replacement subscribers, venue union and original positioning observations in `tests/{indicator-page,net-positioning,raw-open-interest}.test.ts`. The resident OI conflict test advances its first fake clock by 16 ms and retains all data assertions.
+- Browser checks passed for the OI SMA and three map cases (compact hover, journal crossing and timeframe handoff). Two additional ordinary diagnostic tests failed identically on the candidate and a build from the unchanged baseline archive. CVD axis gutter timed out locating Aggregations and net positioning range saw zero bars in its fixture. These fixture tests remain open.
+
+### Private deployment and remaining bottleneck
+
+Merged to dev and main. HTTPS 8443 reported `7b737a8a1c7b9a23d974f2f79fffb538a6ae7edc-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag` on 4180. The backend SHA records the paired checkout only. Previous slot 4185 is the rollback reference. Reproduction used `G08_TRACE=1 node scripts/g08/run.mjs eight full` and the corresponding four-panel command with Chromium 149 at 1800 × 900.
+
+- Four panels opened in 412 ms and reloaded in 1,045 ms without HTTP errors or timeouts. First OI segments appeared at 225 ms after reload.
+- Eight panels opened in 522 ms. On reload one raw OI read was refused with Retry-After 1. Its replay started 1,000 ms after the response headers and succeeded. OI segments appeared at 1,431 ms and positioning bars at 447 ms. No phase timed out. Native readiness across all panels took 3,263 ms, slower than the 1,390 ms traced baseline.
+- Four native reads started within 1 ms. Response headers arrived 764, 1,535, 2,278 and 3,039 ms after their respective starts. Server `src/server.ts` serializes out-of-cache Binance REST reads, with a 300 ms minimum spacing, venue weight checks and cooldown. This pattern is consistent with serialized venue latency. The browser trace cannot assign every millisecond to an upstream component. No exchange safeguards were relaxed.
+- A second eight-panel run opened in 566 ms and reloaded in 3,503 ms. Positioning was refused twice, including the first retry. It stayed absent through the ten-second observation. This motivated the following amendment.
+
+### Repeated refusals
+
+The revised direct OI and positioning policy permits up to three retries with minimum delays of 1, 2 and 4 seconds when explicitly requested by HTTP 503 Retry-After (1–5 s). Longer advertised delays within that range take precedence. The same 12 s deadline still includes all waiting and transfer. CVD retains a single retry because it occupies a shared scheduler slot. Normal stale/error behavior applies on exhaustion.
+
+The revised local recovery probe refused OI and positioning twice each and CVD once. Positioning reissued the original window at 1,005 and 3,010 ms, OI at 1,005 and 3,008 ms and CVD at 1,002 ms. All showed data at five seconds. Typecheck/build and 254 focused tests passed, including repeated refusal, timer cleanup and positioning recovery.

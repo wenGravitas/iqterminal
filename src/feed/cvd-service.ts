@@ -64,7 +64,7 @@ export class CvdService {
       const value=await historyScheduler.read(url,'cvd',abort.signal,async signal=>{
         const timeoutMs=since===0?60_000:25_000;
         const deadline=AbortSignal.any([signal,AbortSignal.timeout(timeoutMs)]);
-        const response=await readIndicatorPoll(()=>this.request(url,{signal:deadline}),deadline);
+        const response=await readIndicatorPoll(()=>this.request(url,{signal:deadline}),deadline,'scheduled');
         const text=await response.text();let data:any;
         if(!response.ok){
           try{data=JSON.parse(text);}catch{}
