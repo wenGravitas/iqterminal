@@ -25,6 +25,25 @@ async function fixture(page: import('@playwright/test').Page) {
   return worker;
 }
 
+test('main chart indicator list fits its widest name and aligns the controls', async ({ page }) => {
+  await page.goto('/?fixture=1');
+  const panel = page.locator('.candle-panel').first();
+  await addIndicator(panel, 'Daily VWAP');
+  await addIndicator(panel, 'Liquidation Map');
+  const rows = panel.locator('.chart-top-overlays .active-indicator');
+  await expect(rows).toHaveCount(2);
+  const layout = await rows.evaluateAll(elements => elements.map(row => {
+    const name = document.createRange();
+    name.selectNodeContents(row.querySelector('.active-indicator-copy span')!);
+    const left = row.querySelector('.active-indicator-actions')!.getBoundingClientRect().left;
+    return { left, gap: left - name.getBoundingClientRect().right };
+  }));
+  expect(layout[0].left).toBe(layout[1].left);
+  const gap = Math.min(...layout.map(row => row.gap));
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThanOrEqual(10);
+});
+
 test('unified catalogue, independent scripts and native ownership through hide, remove and reload', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror',e => errors.push(e.message));
   const worker = await fixture(page); await page.getByRole('combobox',{name:'Theme',exact:true}).selectOption('dark'); const panel = page.locator('.candle-panel').first();

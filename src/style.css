@@ -338,7 +338,7 @@ dialog.footprint-settings-dialog{width:min(420px,calc(100vw - 24px))}
 
 /* Stack the readout and list: wrapping on narrow panes never overlaps controls. */
 .chart-top-overlays { position:absolute; z-index:4; top:0; left:6px; width:calc(100% - 88px); pointer-events:none; }
-.chart-top-overlays .active-indicators { position:static; width:min(430px,100%); margin-top:0; pointer-events:auto; }
+.chart-top-overlays .active-indicators { position:static; width:max-content; max-width:min(430px,100%); margin-top:0; pointer-events:auto; }
 .chart-stage { container-type:size; }
 .active-indicator-rows { max-height:min(180px,30vh,max(32px,calc(100cqh - 135px))); }
 .chart-stage:has(.active-indicators:not([hidden])) .heatmap-readout { bottom:26px; }
