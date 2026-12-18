@@ -221,3 +221,29 @@ test('timeframe changes hold stream-only candles until history settles and prese
   expect(await closes()).toEqual(interval==='1h'?[101,104]:[104]);
  }
 });
+
+test('estimated OI scaling preserves original overrides and persists fixed and rolling separately',async({page})=>{
+ await page.goto('/?fixture=1');
+ const panel=page.locator('.candle-panel').first();
+ await addIndicator(panel,'Liquidation Map');
+ const open=()=>panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Liquidation Map settings'});
+ const style=()=>dialog.getByRole('tab',{name:'Style',exact:true}).click();
+ const scaling=dialog.getByLabel('Heatmap scaling',{exact:true});
+ const ok=()=>dialog.getByRole('button',{name:'OK',exact:true}).click();
+ await open();
+ await dialog.getByLabel('Model type',{exact:true}).selectOption('estimated-oi');
+ await style();
+ await expect(scaling).toHaveValue('adaptive');
+ await scaling.selectOption('fixed');
+ await expect(dialog.getByRole("textbox",{name:/^Colour maximum \(/})).toBeVisible();
+ await ok();
+ await open();await style();
+ await expect(scaling).toHaveValue('fixed');
+ await scaling.selectOption('rolling');await ok();
+ await open();await style();
+ await expect(scaling).toHaveValue('rolling');
+ await scaling.selectOption('adaptive');
+ await expect(dialog.getByLabel('Fixed colour maximum (0 = automatic)',{exact:true})).toBeVisible();
+ await ok();
+});

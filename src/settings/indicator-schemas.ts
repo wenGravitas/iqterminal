@@ -131,10 +131,17 @@ export const liquidationMapFields: readonly ChartSettingField[] = [
   number('priceWidth', 'Price grouping (native quote)', 'Inputs', 'data', 1, 10000),
   number('resolution', 'Time grouping', 'Inputs', 'data', 10000, 3600000, { integer: true,advanced:true,presentation:{type:'duration',scale:.001,unit:'s'} }),
   number('lookback', 'Lookback', 'Inputs', 'data', 60000, 7 * 86400000,{presentation:{type:'duration',scale:1/3600000,unit:'h'},visible:values=>values.model!=='estimated-oi'}),
+  field('scaling','Heatmap scaling','select','Style','render',{
+    visible:v=>v.model==='estimated-oi',
+    options:[{value:'adaptive',label:'Adaptive (Original)'},{value:'fixed',label:'Fixed'},{value:'rolling',label:'Rolling 24h · loaded data'}],
+    tooltip:'Adaptive keeps the original display. Fixed uses an absolute colour maximum and minimum exposure. Rolling uses the strongest loaded level in the trailing 24 hours and hides levels below 10% of it. History may be partial. New data can change the reference.'
+  }),
+  number('fixedQuote','Colour maximum (native quote)','Style','render',1,1e12,{presentation:{type:'amount'},visible:v=>v.model==='estimated-oi'&&v.scaling==='fixed'&&v.units!=='BTC'}),
+  number('fixedBtc','Colour maximum (BTC)','Style','render',.000001,1e9,{presentation:{type:'amount'},visible:v=>v.model==='estimated-oi'&&v.scaling==='fixed'&&v.units==='BTC'}),
   number('minimum', 'Minimum exposure', 'Style', 'render', 0, 1e9,{presentation:{type:'amount'}}),
   number('opacity', 'Opacity', 'Style', 'render', .05, 1, {presentation:opacity()}),
   number('intensity', 'Intensity', 'Style', 'render', .1, 10),
-  number('fixedMaximum', 'Fixed colour maximum (0 = automatic)', 'Style', 'render', 0, 1e12,{presentation:{type:'amount'}}),
+  number('fixedMaximum', 'Fixed colour maximum (0 = automatic)', 'Style', 'render', 0, 1e12,{presentation:{type:'amount'},visible:v=>v.model!=='estimated-oi'||v.scaling==='adaptive'}),
   bool('profile', 'Right-side latest stock profile'), bool('profileCrosshair', 'Profile follows crosshair'),
   bool('labels', 'Cell labels', 'Text'), select('units', 'Exposure units', 'Text', 'render', ['BTC', 'native-quote']),
 ];

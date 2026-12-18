@@ -1,3 +1,4 @@
+import { ReferenceScale } from './reference-scale';
 import {chartCacheBudget} from '../chart/resident-budget';
 import {traceSync} from '../history/trace';
 import {historyTrace,newTraceContext,currentTraceSpan,withTraceSpan} from '../history/trace';
@@ -15,6 +16,7 @@ export class HeatmapTileRenderer {
  private readonly traceOwner=`tile-renderer-${++rendererSequence}`;
  private prepared=new Map<string,Prepared>();private bytes=0;
  private rasters=new Map<string,Raster>();private rasterBytes=0;
+ private reference?:ReferenceScale;
  private peak?:{key:string;amount:number;scale:string;tiles:Map<string,{from:number;to:number;amount:number}>};
  private filter(settings:MapSettings,quote:string,data:HeatmapViewData){
   return JSON.stringify([settings.model,settings.priceWidth,settings.venues,settings.longs,settings.shorts,settings.observed,settings.estimated,settings.leverage,settings.includeUnknownLeverage,settings.units,quote,data.manifest.scenarioCatalog]);
@@ -82,7 +84,12 @@ export class HeatmapTileRenderer {
    }
    ctx.clip();
   }
-  settings=this.visibleScale(rc,data,settings,quote);
+  if(settings.model==='estimated-oi'&&(settings.scaling==='fixed'||settings.scaling==='rolling')){
+   this.reference??=new ReferenceScale();
+   settings=this.reference.resolve(data,settings,quote,this.filter(settings,quote,data));
+  }else{
+   settings=this.visibleScale(rc,data,settings,quote);
+  }
   // Dense overview paths otherwise evict each other's numerical projections on
   // every frame. Cache their raster once; financial inspection still uses the
   // original exact numerical runs. Labels/detail retain the path renderer.
@@ -188,11 +195,12 @@ export class HeatmapTileRenderer {
  private clearRasters(){for(const r of this.rasters.values()){r.canvas.width=1;r.canvas.height=1;}this.rasters.clear();this.rasterBytes=0;}
  // A hidden map may keep only raster surfaces and the matching scale key.
  park(){
+  this.reference=undefined;
   this.prepared.clear();this.bytes=0;
   if(historyTrace.enabled)historyTrace.budget(this.traceOwner,'model-arrays',0);
   this.metrics.cells=0;
   return this.rasters.size>0;
  }
  diagnostics(){return{...this.metrics,projectionBytes:this.bytes,rasterBytes:this.rasterBytes};}
- clear(){this.peak=undefined;this.allowance?.release();this.allowance=undefined;historyTrace.release(this.traceOwner);this.prepared.clear();this.bytes=0;this.clearRasters();}
+ clear(){this.reference=undefined;this.peak=undefined;this.allowance?.release();this.allowance=undefined;historyTrace.release(this.traceOwner);this.prepared.clear();this.bytes=0;this.clearRasters();}
 }

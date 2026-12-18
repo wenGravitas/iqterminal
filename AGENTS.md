@@ -6,6 +6,8 @@ Preserve the current Liquidation Map calculation and display. Obtain explicit us
 
 Read [the pinned baseline](docs/liquidation-heatmap-baseline.md) before work that could affect the map. Keep reaction research separate and read-only against existing inputs. Never move or replace the baseline tag.
 
+Adaptive (Original) is the protected reference display, including legacy manual overrides. Keep it as the default. Fixed and Rolling are opt-in presentation modes for Estimated OI only. Never feed their thresholds back into levels, profiles, tooltips or history. Read [the scaling record](docs/liquidation-heatmap-scaling.md) and run `node scripts/check-map-scaling.mjs` for authorized display work.
+
 Follow /home/daz/.codex/AGENTS.md for Sol routing (Low reasoning for workers/subagents) and bounded Astra adviser escalation. Do not alter model configuration or substitute a different model silently.
 
 Work within the current requested scope and preserve the existing native-DOM terminal architecture. Trading Foundation signing remains testnet-only; real venue acceptance and production trading require their separately documented authorization and validation.

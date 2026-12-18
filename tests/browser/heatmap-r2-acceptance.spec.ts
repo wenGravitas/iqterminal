@@ -50,6 +50,24 @@ test('OI real history, cached navigation and workspace reopening',async({page})=
  const initialRequests=requests.length;
  let navigation:any,visual:any,warm:any;
  if(!error){
+  if(process.env.IQ_HEATMAP_SCALING==='1'){
+   const baseline=await capture(),startCount=requests.length;
+   for(const mode of ['fixed','rolling','adaptive']){
+    await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();
+    const settings=panel.getByRole('dialog',{name:'Liquidation Map settings'});
+    await settings.getByRole('tab',{name:'Style',exact:true}).click();
+    await settings.getByLabel('Heatmap scaling',{exact:true}).selectOption(mode);
+    await settings.getByRole('button',{name:'OK',exact:true}).click();
+    await page.waitForTimeout(200);
+    const current=await capture();
+    expect(current.manifest).toEqual(baseline.manifest);
+    expect(current.requested).toEqual(baseline.requested);
+    expect(current.diagnostics.cells).toBeGreaterThan(0);
+    if(mode==='adaptive')expect(current.diagnostics.cells).toBe(baseline.diagnostics.cells);
+    expect(requests.length).toBe(startCount);
+    console.log('Scale',mode,current.diagnostics.cells,'cells, zero additional history requests');
+   }
+  }
   const before=await capture(),count=requests.length;
   const frameIntervals=await navigationFrames(page,fixed.range);await page.waitForTimeout(200);navigation={requests:requests.length-count,frameIntervals,before,after:await capture()};
   await panel.getByRole('button',{name:'Liquidation Map settings',exact:true}).click();const settings=panel.getByRole('dialog',{name:'Liquidation Map settings'});await settings.getByRole('tab',{name:'Style',exact:true}).click();const visualStart=Date.now(),visualRequests=requests.length;await settings.getByLabel('Opacity',{exact:true}).fill('35');await settings.getByRole('button',{name:'OK',exact:true}).click();await page.waitForTimeout(200);visual={elapsedMs:Date.now()-visualStart,requests:requests.length-visualRequests};
