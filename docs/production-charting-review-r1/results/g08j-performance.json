@@ -1,0 +1,224 @@
+{
+  "baseline": "aeac83338859d903f00f053abffcb25ef0c1062a",
+  "manifest": {
+    "releaseId": "7814ebdab04ca6396943eb11f6cc68dfd303cda7-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+    "builtAt": "2026-12-18T17:28:10.990Z",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "runs": {
+    "control": {
+      "open": {
+        "elapsedMs": 928,
+        "ready": 8,
+        "timeout": false
+      },
+      "reload": {
+        "elapsedMs": 1421,
+        "ready": 8,
+        "timeout": false
+      },
+      "live": {
+        "elapsedMs": 11431,
+        "ready": 8,
+        "timeout": false
+      },
+      "panMs": 324,
+      "version": "149.0.7827.55",
+      "pan": 324,
+      "issues": [],
+      "observations": {
+        "settle": {
+          "firstMs": {
+            "liquidations": 508,
+            "raw-open-interest": 470,
+            "net-positioning": 608,
+            "cvd": 1608
+          },
+          "heapMB": 44,
+          "maxTaskMs": 190,
+          "gapMs": 217
+        },
+        "live": {
+          "firstMs": {
+            "liquidations": 533,
+            "raw-open-interest": 938,
+            "net-positioning": 841,
+            "cvd": 938
+          },
+          "heapMB": 41,
+          "maxTaskMs": 96,
+          "gapMs": 117
+        }
+      },
+      "refusals": [],
+      "probeUnavailable": false,
+      "retries": [],
+      "requests": 68,
+      "failedReads": 9
+    },
+    "local-eight": {
+      "open": {
+        "elapsedMs": 943,
+        "ready": 8,
+        "timeout": false
+      },
+      "reload": {
+        "elapsedMs": 1398,
+        "ready": 8,
+        "timeout": false
+      },
+      "live": {
+        "elapsedMs": 11405,
+        "ready": 8,
+        "timeout": false
+      },
+      "panMs": 298,
+      "version": "149.0.7827.55",
+      "pan": 298,
+      "issues": [],
+      "observations": {
+        "settle": {
+          "firstMs": {
+            "liquidations": 485,
+            "raw-open-interest": 485,
+            "net-positioning": 623,
+            "cvd": 485
+          },
+          "heapMB": 43,
+          "maxTaskMs": 183,
+          "gapMs": 217
+        },
+        "live": {
+          "firstMs": {
+            "liquidations": 332,
+            "raw-open-interest": 646,
+            "net-positioning": 646,
+            "cvd": 647
+          },
+          "heapMB": 47,
+          "maxTaskMs": 91,
+          "gapMs": 117
+        }
+      },
+      "refusals": [],
+      "probeUnavailable": false,
+      "retries": [],
+      "requests": 70,
+      "failedReads": 8
+    },
+    "servedlight": {
+      "open": {
+        "elapsedMs": 274,
+        "ready": 1,
+        "timeout": false
+      },
+      "reload": {
+        "elapsedMs": 427,
+        "ready": 1,
+        "timeout": false
+      },
+      "live": {
+        "elapsedMs": 10432,
+        "ready": 1,
+        "timeout": false
+      },
+      "panMs": 352
+    },
+    "servedeight": {
+      "open": {
+        "elapsedMs": 455,
+        "ready": 8,
+        "timeout": false
+      },
+      "reload": {
+        "elapsedMs": 1436,
+        "ready": 8,
+        "timeout": false
+      },
+      "live": {
+        "elapsedMs": 11446,
+        "ready": 8,
+        "timeout": false
+      },
+      "panMs": 308,
+      "version": "149.0.7827.55",
+      "pan": 308,
+      "issues": [],
+      "observations": {
+        "settle": {
+          "firstMs": {
+            "liquidations": 536,
+            "raw-open-interest": 536,
+            "net-positioning": 712,
+            "cvd": 1016
+          },
+          "heapMB": 44,
+          "maxTaskMs": 185,
+          "gapMs": 200
+        },
+        "live": {
+          "firstMs": {
+            "liquidations": 641,
+            "raw-open-interest": 941,
+            "net-positioning": 855,
+            "cvd": 941
+          },
+          "heapMB": 51,
+          "maxTaskMs": 100,
+          "gapMs": 133
+        }
+      },
+      "refusals": [],
+      "probeUnavailable": false,
+      "retries": [],
+      "requests": 67,
+      "failedReads": 9
+    }
+  },
+  "firstOvernightSample": {
+    "at": "2026-12-18T17:29:30.759Z",
+    "result": {
+      "version": "149.0.7827.55",
+      "pan": 307,
+      "issues": [],
+      "observations": {
+        "settle": {
+          "firstMs": {
+            "liquidations": 628,
+            "raw-open-interest": 523,
+            "net-positioning": 524,
+            "cvd": 524
+          },
+          "heapMB": 32,
+          "maxTaskMs": 183,
+          "gapMs": 217
+        },
+        "live": {
+          "firstMs": {
+            "liquidations": 430,
+            "raw-open-interest": 730,
+            "net-positioning": 730,
+            "cvd": 834
+          },
+          "heapMB": 40,
+          "maxTaskMs": 93,
+          "gapMs": 117
+        }
+      },
+      "refusals": [],
+      "probeUnavailable": false,
+      "retries": [],
+      "requests": 70,
+      "failedReads": 9
+    }
+  }
+}

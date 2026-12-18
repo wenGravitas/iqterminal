@@ -355,3 +355,30 @@ Final-build foreground Pi restoration and loaded input remain unverified. No for
 - For one additional served eight-panel run a temporary Playwright worker probe classified a clone of failed market responses by matching known error strings. It made no additional requests. The sole 503 occurred on raw OI during reload and matched `Query capacity; retry`. At the recorded server revision, `src/server.ts` returns this response on a refused HTTP query admission. This identifies the repeat failure only. The initial two responses remain unclassified. All eight native price panels reached live readiness on the repeat.
 
 **Next investigation** Trace which overlapping requests occupy server query slots during restore and reload. Check whether identical indicator work is shared, whether cancelled work releases capacity promptly and whether refused panels recover. Keep current-data reservations intact. Separately repeat foreground workspace restoration when the Pi is available and profile the remaining Dockview construction cost.
+
+## G08j · Shared collector backoff and unattended monitoring · 18 December 2026
+
+**Private staging deployed. Overnight observations pending. G08 remains open.** Frontend dev/main base `aeac83338859d903f00f053abffcb25ef0c1062a` with G08i deployed. Merged and pushed `feature/g08j-query-pressure` at `7814ebdab04ca6396943eb11f6cc68dfd303cda7`. Private HTTPS 8443 now serves port 4180. Previous release `2881eb6f` on 4185 remains available for rollback. Server unchanged at `b4cee20ca521627d5ee17bd95a43a38e40a964b5`. See [release and browser measurements](g08j-performance.json).
+
+### Diagnosis and implementation
+
+The G08i trace had raw OI and positioning 503s five milliseconds apart. One repeat confirmed collector query admission. The server refuses HTTP work at three active operations and allows up to four for stream or health work. Two native sockets plus a study can still encounter other active work. A worker cannot see every caller. In G08i a rejected study immediately released the next queued request while the original consumer waited to retry.
+
+`src/feed/collector-reads.ts` now shares a one-second pause across the four existing v1 study GET routes when the collector returns HTTP 503 with Retry-After 1. One waiting study goes first after the delay. Another qualifying refusal extends it. A successful response after the pause restores normal scheduling. The last cancelled waiter removes the timer. Existing deadlines, cancellation, FIFO ordering, the 16-waiter bound and overflow bypass remain. Cancellations cannot prove that the server has already stopped work. The original service owns retries. No new requests, market connections, changes to live stream priority, backend limits, data, maps or historical storage.
+
+This targets repeated refusals. It cannot prevent the first rejection, coordinate different browsers, or distinguish every source of a one-second 503. It can delay other studies under pressure. No added pause on the ordinary success path. The collector guard does not change request identity or combine different windows.
+
+### Validation
+
+- Vitest passed 2,792 with release flags and 2,791 with default flags, one expected failure each and five/six skipped respectively. Seven collector tests include controlled-clock recovery, repeated refusals, cancellation, overflow and bypass. Typecheck and production build passed with a chunk-size warning.
+- Twelve staging-mode Chromium checks, eight G08 script tests and eight pinned map canvas comparisons passed. In a separate controlled local browser run the proxy returned genuine staging data after synthetic refusals. CVD retried at 1,432 ms and OI and positioning at about 2,440 and 4,463 ms. All three rendered. These values include shared queue waits.
+
+- Served one/eight-panel open measured 274/455 ms, reload 427/1,436 ms and pan 352/308 ms. The eight-panel run observed liquidation, OI, positioning and CVD content at 536/536/712/1,016 ms on open and 641/941/855/941 ms on reload. Nine monitored requests ended with Chromium ERR_ABORTED, eight after HTTP 200 headers. No observed 503 or phase timeout. Neither the single G08i control nor the local G08j comparison saw refusals either. These samples do not establish a lower natural refusal rate. The served map test again matched 7,540 fixed, 952 rolling and 1,208 adaptive cells on the pinned 145-bar window, without extra history reads.
+
+### Overnight run
+
+Use the [runner instructions](../../../scripts/g08/README.md) to reproduce. `scripts/g08/run.mjs` now records request equality within a session without publishing URLs and can classify worker 503 copies in a diagnostic browser. `scripts/g08/overnight.mjs` launches a fresh headless eight-chart session every 30 minutes. Each exercises open, settle, navigation, backfill, interval changes, reload and live follow-up using the verified private release. The planned 26 samples span 12½ hours. This is intermittent monitoring. It excludes continuous heap, foreground display and Pi acceptance.
+
+The user service `iqterminal-g08j-20261218.service` uses a standalone script copy and installed Playwright on the staging host. It cannot invoke an AI model or change deployments. No restart, 13-hour runtime cap, 3 GiB memory cap, one browser scenario at a time and 50 GiB free-space floor. Release drift, sustained errors and missed intervals stop the run. Stop manually with `systemctl --user stop iqterminal-g08j-20261218.service`. The output directory is `~/.local/state/iqterminal/g08j-20261218/report/`. Read `morning.md` first and inspect `samples.json` for missing study markers, refusal classifications, matching URL recovery and maximum task times. Neither browser health nor indicator visibility alone proves complete source coverage.
+
+Started 18:29:30 CET on 18 December. Last sample scheduled for 06:59:30 CET on 19 December, subject to the stop conditions. The first run completed with all readiness marks, 307 ms pan, zero HTTP 503s and no page errors. First reload marks for liquidation/OI/positioning/CVD were 430/730/730/834 ms. The remainder is pending. No unattended code changes or follow-on goals.
