@@ -22,6 +22,8 @@ export class LiquidationsView implements Drawable {
  visible=true;private dead=false;private settings=liquidationSettings(undefined);private pane:HTMLElement;private anchor:SeriesApi;private histogram:LiquidationHistogram;private markers=new LiquidationMarkers();private batch?:LiquidationBatch;
  private legend=document.createElement('div');private status=document.createElement('div');private tooltip=document.createElement('div');private tooltipHost:HTMLElement;private venueButtons=new Map<'bybit'|'binance',HTMLButtonElement>();private release?:()=>void;private listeners:(()=>void)[]=[];private timer?:ReturnType<typeof setTimeout>;private hostKey='';private owner=`liquidations-pane-${crypto.randomUUID()}`;private tooltipDwell=new TooltipDwell();private abort=new AbortController();private hoverPointerType?:string;private pointerDown=false;private blockedUntilMove=false;
  private paneControlHome?:HTMLElement;
+ private requested?:{from:number;to:number};
+ private appliedSettings?:LiquidationSettings;
  constructor(private chart:Chart,private feed:FeedClient,private scheduler:Scheduler,private series:Series,private change:(s:LiquidationSettings)=>void,private notifications?:Notifications){
   const index=chart.panes().length;this.anchor=chart.addSeries('line',{paneIndex:index,priceScaleId:'right',style:{visible:false}});this.pane=chart.panes()[index]!.element;this.pane.dataset.liquidations='true';this.anchor.priceScale().setOptions({marginTop:.34,marginBottom:.1,minMove:0,minPrecision:2});
   this.histogram=new LiquidationHistogram(()=>this.range());chart.addPrimitive(this.histogram,index);chart.addPrimitive(this.markers,{anchor:'primary-pane'});
@@ -79,25 +81,60 @@ export class LiquidationsView implements Drawable {
   if(coverage.includes('Incomplete history / connection gaps'))notes.push('Some reports may be missing.');
   if(batch.truncated)notes.push('Some earlier reports may be missing.');
   if(this.settings.markers&&!compatible)notes.push('Price markers are unavailable for this market.');
-  if(!notes.length&&!batch.events.length&&!batch.bars.length)notes.push('No reports in this range.');
+  if(!notes.length&&!batch.bars.some(b=>b.endTime>from&&b.time<(elapsed?.to??from))&&!batch.events.some(e=>e.timeMs>=from&&e.timeMs<(elapsed?.to??from)))notes.push('No reports in this range.');
   return notes.join(' ');
  }
  configure(value:unknown,series:Series){if(this.series.venue!==series.venue||this.series.market!==series.market||this.series.interval!==series.interval)this.cancelTooltip();this.series=series;this.settings=liquidationSettings(value);const index=this.paneIndex();if(Math.abs(this.chart.paneWeight(index)-this.settings.paneWeight)>.001)this.chart.setPaneWeight(index,this.settings.paneWeight);this.anchor.priceScale().setPriceFormatter(v=>`${compactSize(v)} ${this.settings.units}`);this.anchor.priceScale().setAutoScale(true);
-  if(!this.release)this.release=this.feed.subscribeLiquidations(this.owner,this.request(),batch=>{if(this.dead)return;this.batch=batch;if(this.notifications)deliverLiquidationAlerts(batch,{...this.settings,tiers:[]},this.notifications,this.owner);this.scheduler.invalidate(this);});else this.feed.updateLiquidations(this.owner,this.request());this.scheduler.invalidate(this);
+  const request=this.request();this.requested=request;
+  if(!this.release)this.release=this.feed.subscribeLiquidations(this.owner,request,batch=>{if(this.dead)return;this.batch=batch;if(this.notifications)deliverLiquidationAlerts(batch,{...this.settings,tiers:[]},this.notifications,this.owner);this.scheduler.invalidate(this);});else this.feed.updateLiquidations(this.owner,request);this.scheduler.invalidate(this);
  }
  setHostCandles(candles:readonly Candle[]){const key=`${candles.length}:${candles[0]?.t}:${candles.at(-1)?.t}`;if(key===this.hostKey)return;this.hostKey=key;this.anchor.setData(candles.map(c=>({time:c.t/1000,open:0,high:0,low:0,close:0,volume:0})));this.viewport();}
- private viewport(){if(!this.timeframeVisible)return;clearTimeout(this.timer);this.timer=setTimeout(()=>{if(this.dead)return;this.feed.updateLiquidations(this.owner,this.request());this.scheduler.invalidate(this);},150);this.scheduler.invalidate(this);}
+ private viewport(){
+  if(!this.timeframeVisible)return;
+  clearTimeout(this.timer);
+  this.timer=setTimeout(()=>{
+   if(this.dead||!this.timeframeVisible)return;
+   const next=this.request(),previous=this.requested;
+   // Keep the wider histogram resident on zoom. Top markers, unlike bars,
+   // must be selected afresh for a narrower window.
+   const covered=previous&&!this.settings.markers&&next.timeAggregation&&this.batch&&!this.batch.truncated&&
+    next.from>=previous.from&&next.to<=previous.to;
+   if(!covered){
+    this.requested=next;
+    this.feed.updateLiquidations(this.owner,next);
+   }
+   this.scheduler.invalidate(this);
+  },150);
+ }
  setTimeframeVisible(value:boolean){if(value===this.timeframeVisible)return;if(!value)this.previousCollapsed=this.chart.paneCollapsed(this.paneIndex());this.timeframeVisible=value;this.histogram.enabled=value;this.markers.enabled=value&&this.settings.markers;this.legend.hidden=!value||!this.settings.legend;this.status.hidden=!value;this.chart.setPaneCollapsed(this.paneIndex(),value?this.previousCollapsed:true);this.chart.invalidate(mask=>{for(let index=0;index<this.chart.panes().length;index++)mask.invalidatePane(index,{level:InvalidationLevel.Full,autoScale:false});});}
  setVisible(value:boolean){this.visible=value;if(!value)this.cancelTooltip();if(value)this.viewport();}
  openSettings() { this.onSettings?.(); }
  private quality(){if(!this.batch)return 'Loading recorded liquidation history';const now=Date.now(),elapsed=liquidationElapsedRange(this.range(),now),from=elapsed?.from??now;return liquidationCoverageText(this.batch.coverage,this.settings.venues,from,elapsed?.to??from,this.batch.truncated);}
  draw(){if(this.dead||!this.visible)return;const s=this.settings,info=instrumentOf(this.series),compatible=info.base==='BTC'&&info.quote==='USDT';
+  // Pan and zoom already move both primitives. Heartbeats may deliver
+  // identical values in fresh arrays, without a histogram change.
+  const bars=this.batch?.bars??[],previous=this.histogram.bars;
+  const settingsChanged=this.appliedSettings!==s;
+  const changed=settingsChanged||bars.length!==previous.length||bars.some((b,i)=>{
+   const a=previous[i];
+   return a.time!==b.time||a.endTime!==b.endTime||a.count!==b.count||
+    a.longs.binance!==b.longs.binance||a.longs.bybit!==b.longs.bybit||
+    a.shorts.binance!==b.shorts.binance||a.shorts.bybit!==b.shorts.bybit;
+  });
+  this.appliedSettings=s;
+  const coverageChanged=this.histogram.coverage!==this.batch?.coverage;
   this.histogram.coverage=this.batch?.coverage;this.histogram.venues=s.venues;
-  this.histogram.update(this.batch?.bars??[],duration[this.series.interval]);this.markers.update(this.batch?.events??[],s,compatible);
+  if(changed)this.histogram.update(bars,duration[this.series.interval]);
+  if(settingsChanged||s.markers)this.markers.update(this.batch?.events??[],s,compatible);
   this.legend.hidden=!s.legend;for(const [venue,control]of this.venueButtons)control.setAttribute('aria-pressed',String(s.venues.includes(venue)));
-  this.status.textContent=this.conciseStatus(compatible);this.status.hidden=!this.status.textContent;this.status.title=this.status.textContent;
+  const status=this.conciseStatus(compatible);
+  if(this.status.textContent!==status){this.status.textContent=status;this.status.title=status;}
+  this.status.hidden=!status;
   const plot=this.chart.plotRect(this.paneIndex());if(plot){for(const control of this.venueButtons.values())control.dataset.compact=String(plot.width<400);if(this.legend.dataset.paneHeader!=='true'){this.legend.style.right=`${Math.max(6,this.pane.clientWidth-plot.left-plot.width+PANE_HEADER_ACTION_SPACE)}px`;this.legend.style.maxWidth=`${paneHeaderSlots(plot.width,plot.width<400?50:140).optionsWidth}px`;}}
-  this.chart.invalidate(mask=>{mask.invalidatePane(this.paneIndex(),{level:InvalidationLevel.Full,autoScale:true});if(s.markers)mask.invalidatePane(this.chart.primaryPaneIndex(),{level:InvalidationLevel.Full,autoScale:false});});
+  if(changed||coverageChanged)this.chart.invalidate(mask=>{
+   mask.invalidatePane(this.paneIndex(),{level:changed?InvalidationLevel.Full:InvalidationLevel.Light,autoScale:changed});
+   if(changed&&s.markers)mask.invalidatePane(this.chart.primaryPaneIndex(),{level:InvalidationLevel.Full,autoScale:false});
+  });
  }
  diagnostics(){return {settings:this.settings,paneIndex:this.paneIndex(),batch:this.batch,draws:this.histogram.draws,bars:this.histogram.bars.length,painted:this.histogram.painted,histogramDrawMs:this.histogram.lastDrawMs,markers:this.markers.geometry.length};}
  dispose(){this.tooltipDwell.dispose();this.dead=true;this.abort.abort();clearTimeout(this.timer);this.release?.();this.listeners.forEach(r=>r());this.scheduler.remove(this);this.chart.removePrimitive(this.histogram);this.chart.removePrimitive(this.markers);this.legend.remove();this.status.remove();this.tooltip.remove();const index=this.paneIndex();if(index>=0)this.chart.removePane(index);anchorTimeAxisToPrimary(this.chart);this.notifications?.release(this.owner);}

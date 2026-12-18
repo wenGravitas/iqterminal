@@ -1,11 +1,16 @@
+import {timeBucket} from '../aggregation/spec';
 import {indicatorPage} from '../history/indicator-page';
 import {liquidationBars,selectedLiquidation,type LiquidationBar} from '../liquidations/engine';
 import type {LiquidationEvent,LiquidationHistory,StoredLiquidation} from '../liquidations/model';
 import type {LiquidationRequest} from '../liquidations/protocol';
 
-export function chartKey(r:LiquidationRequest){
+function seriesKey(r:LiquidationRequest){
  const s=r.settings;
- return JSON.stringify([r.from,r.to,r.intervalMs,r.timeAggregation,s.units,s.minimum,s.side,s.venues]);
+ return JSON.stringify([r.intervalMs,r.timeAggregation,s.units,s.minimum,s.side,s.venues]);
+}
+
+export function chartKey(r:LiquidationRequest){
+ return JSON.stringify([r.from,r.to,seriesKey(r)]);
 }
 
 /** One pinned, paged snapshot followed by durable cursor updates. Keep only the
@@ -20,7 +25,19 @@ export class LiquidationChartHistory {
  private pages=0;
  markers:LiquidationEvent[]=[];
  complete=false;
- constructor(readonly request:LiquidationRequest){this.key=chartKey(request);}
+ constructor(readonly request:LiquidationRequest,readonly loadedFrom=request.from){this.key=chartKey(request);}
+ overlaps(r:LiquidationRequest){
+  return this.complete&&this.loadedFrom<r.to&&r.from<this.request.to&&seriesKey(this.request)===seriesKey(r);
+ }
+ covers(r:LiquidationRequest){
+  if(!this.overlaps(r))return false;
+  if(this.key===chartKey(r))return true;
+  // A subset can change the top 500 markers. Re-read when exact ranking
+  // is needed, or either boundary cuts an already aggregated bucket.
+  if(r.settings.markers||r.from<this.loadedFrom||r.to>this.request.to)return false;
+  const aligned=(t:number)=>Number.isSafeInteger(t)&&t>=0&&(r.timeAggregation?timeBucket(r.timeAggregation,t).from===t:t%r.intervalMs===0);
+  return aligned(r.from)&&aligned(r.to);
+ }
  get bars(){return [...this.buckets.values()].sort((a,b)=>a.time-b.time);}
  private add(events:LiquidationEvent[]){
   const r=this.request,s=r.settings;

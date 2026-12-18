@@ -70,3 +70,58 @@ describe('pinned liquidation charts',()=>{
   }
  });
 });
+
+describe('liquidation chart navigation',()=>{
+ const minute=60000,end=Math.floor(at/minute)*minute;
+ const r={...request(),kind:'chart' as const,from:end-10*minute,to:end+minute};
+ it('keeps verified overlapping bars through a paged pan and applies each live cursor once',async()=>{
+  vi.useFakeTimers();
+  const {t,sockets,coverage}=transport(),batches:any[]=[];
+  const old=event(end-5*minute-at),earlier=event(end-11*minute-at),live=event(0);
+  let finish!:()=>void;
+  const gate=new Promise<void>(resolve=>{finish=resolve;});
+  let pages=0;
+  t.fetch=vi.fn(async input=>{
+   const p=new URL(String(input),'http://fixture').searchParams,from=Number(p.get('from')),to=Number(p.get('to'));
+   const reply=(records:any[],next:string|null=null)=>Response.json({version:1,head:2,coverage,from,to,records,next});
+   if(from===r.from)return reply([{cursor:2,event:old}]);
+   if(from===r.from-2*minute){
+    pages++;
+    if(!p.has('after'))return reply([{cursor:1,event:earlier}],'more');
+    await gate;return reply([{cursor:2,event:old}]);
+   }
+   return reply([]);
+  }) as typeof fetch;
+  const service=new LiquidationService(batch=>batches.push(structuredClone(batch)),true,t);
+  const ack=()=>{const b=batches.at(-1);service.ack('chart',b.generation,b.batchId);};
+  try{
+   service.subscribe('chart',r);ack();await vi.advanceTimersByTimeAsync(30);ack();
+   expect(batches.at(-1).bars).toEqual(liquidationBars([old],r.settings,minute));
+   service.update('chart',{...r,from:r.from-2*minute});ack();
+   await vi.advanceTimersByTimeAsync(30);expect(pages).toBe(2);
+   expect(batches.at(-1).bars).toEqual(liquidationBars([old],r.settings,minute));
+   sockets[0]!.message({type:'liquidations',records:[{cursor:3,event:live}],cursor:3,initialHead:2,coverage});
+   ack();expect(batches.at(-1).bars).toEqual(liquidationBars([old,live],r.settings,minute));
+   finish();await vi.advanceTimersByTimeAsync(30);ack();
+   expect(batches.at(-1).bars).toEqual(liquidationBars([earlier,old,live],r.settings,minute));
+   expect(batches.at(-1).truncated).toBe(false);
+   const count=vi.mocked(t.fetch).mock.calls.length;
+   service.update('chart',r);ack();
+   expect(vi.mocked(t.fetch)).toHaveBeenCalledTimes(count);
+   expect(batches.at(-1).bars).toEqual(liquidationBars([old,live],r.settings,minute));
+   service.update('chart',{...r,settings:{...r.settings,units:'BTC'}});
+   expect(batches.at(-1).bars).toEqual(liquidationBars([live],{...r.settings,units:'BTC'},minute));
+  }finally{finish();service.dispose();}
+ });
+ it('requires matching filters and whole intervals for reuse and reranks markers on zoom',()=>{
+  const chart=new LiquidationChartHistory(r);
+  chart.append({version:1,head:1,next:null,records:[],coverage:liveCoverage(at),from:r.from,to:r.to},r.from,r.to);
+  const zoom={...r,from:r.from+minute};
+  expect(chart.covers(zoom)).toBe(true);
+  expect(chart.covers({...zoom,from:zoom.from+1})).toBe(false);
+  expect(chart.covers({...zoom,settings:{...r.settings,markers:true}})).toBe(false);
+  expect(chart.overlaps({...zoom,intervalMs:minute*5})).toBe(false);
+  expect(chart.overlaps({...zoom,settings:{...r.settings,venues:['binance']}})).toBe(false);
+  expect(chart.overlaps({...zoom,from:r.to,to:r.to+minute})).toBe(false);
+ });
+});
