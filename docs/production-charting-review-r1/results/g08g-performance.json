@@ -1,0 +1,1790 @@
+{
+  "base": "dd8ffd62b2f453e3ba245a365bb7539235de7431",
+  "candidate": "61ae3477b3856ba3bf242af4fb02f853360969d2",
+  "profileTimingMsMedianP95Max": [
+    [
+      0.45211100000000215,
+      0.6615830000000074,
+      2.2984989999999925
+    ],
+    [
+      0.2942429999999945,
+      0.32239900000001853,
+      0.44002600000001735
+    ]
+  ],
+  "before": {
+    "piReturns": {
+      "light": {
+        "elapsed": [
+          271,
+          232,
+          391,
+          303,
+          230
+        ],
+        "beforeGC": [
+          11534060,
+          15053460,
+          14767972,
+          16398804,
+          14439000
+        ],
+        "afterGC": [
+          11398440,
+          11725684,
+          11876164,
+          12200652,
+          12310324
+        ],
+        "backing": [
+          3079433,
+          3079433,
+          3079468,
+          3079433,
+          3079433
+        ],
+        "candleSubscriptions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "modelBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      },
+      "four": {
+        "elapsed": [
+          599,
+          629,
+          635,
+          603,
+          558
+        ],
+        "beforeGC": [
+          56520536,
+          37138272,
+          34584768,
+          37986012,
+          38220004
+        ],
+        "afterGC": [
+          24241376,
+          25234232,
+          25521752,
+          25596072,
+          25641108
+        ],
+        "backing": [
+          3079568,
+          3079592,
+          3079592,
+          3079568,
+          3079568
+        ],
+        "candleSubscriptions": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "modelBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      },
+      "eight": {
+        "elapsed": [
+          1053,
+          1057,
+          1203,
+          1298,
+          1032
+        ],
+        "beforeGC": [
+          81404372,
+          56950688,
+          67118192,
+          67437568,
+          67941212
+        ],
+        "afterGC": [
+          40823204,
+          41164948,
+          41250616,
+          41434068,
+          41565356
+        ],
+        "backing": [
+          3079633,
+          3079752,
+          3079684,
+          3079717,
+          3079717
+        ],
+        "candleSubscriptions": [
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "modelBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      }
+    },
+    "hostReturns": {
+      "light": {
+        "elapsed": [
+          76,
+          70,
+          66,
+          50,
+          51
+        ],
+        "beforeGC": [
+          19095068,
+          11782456,
+          11905384,
+          12238296,
+          12333976
+        ],
+        "afterGC": [
+          11394280,
+          11716860,
+          11839876,
+          12163700,
+          12270564
+        ],
+        "backing": [
+          3082930,
+          3082930,
+          3082930,
+          3082930,
+          3082930
+        ],
+        "candleSubscriptions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "modelBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      },
+      "four": {
+        "elapsed": [
+          113,
+          211,
+          169,
+          122,
+          117
+        ],
+        "beforeGC": [
+          42307576,
+          32938748,
+          29827696,
+          33923532,
+          38789308
+        ],
+        "afterGC": [
+          24203108,
+          25186032,
+          25454860,
+          25529872,
+          25555164
+        ],
+        "backing": [
+          3082997,
+          3083065,
+          3083065,
+          3083065,
+          3083065
+        ],
+        "candleSubscriptions": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "modelBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      },
+      "eight": {
+        "elapsed": [
+          218,
+          204,
+          278,
+          197,
+          203
+        ],
+        "beforeGC": [
+          77147512,
+          57006528,
+          68644756,
+          67807892,
+          68687140
+        ],
+        "afterGC": [
+          40770780,
+          41083412,
+          41175808,
+          41403736,
+          41500240
+        ],
+        "backing": [
+          3083181,
+          3083181,
+          3083181,
+          3083214,
+          3083181
+        ],
+        "candleSubscriptions": [
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "modelBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      }
+    },
+    "host100": {
+      "browser": "149.0.7827.55",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "presses": null,
+      "displayLinkedMs": null,
+      "pointerdownMs": {
+        "n": 100,
+        "p95": 1.387,
+        "max": 3.226,
+        "sum": 74.344
+      },
+      "eventTimingMs": null,
+      "minorGC": {
+        "n": 3,
+        "p95": null,
+        "max": 2.746,
+        "sum": 3.681
+      },
+      "longTasks": [],
+      "scheduler": {
+        "frames": 204,
+        "draws": 225,
+        "budgetYields": 0,
+        "lastMs": 0.8999996185302734,
+        "maxMs": 8.399999618530273,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "rafMs": {
+        "n": 568,
+        "p95": 16.700000000000728,
+        "max": 16.80000000000109,
+        "sum": 9466.205999999996
+      }
+    },
+    "pi100": {
+      "browser": "156.0.8078.129",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "presses": null,
+      "displayLinkedMs": null,
+      "pointerdownMs": {
+        "n": 100,
+        "p95": 4.957,
+        "max": 34.706,
+        "sum": 328.6319999999999
+      },
+      "eventTimingMs": null,
+      "minorGC": {
+        "n": 3,
+        "p95": null,
+        "max": 2.826,
+        "sum": 7.5169999999999995
+      },
+      "longTasks": [
+        78,
+        53,
+        82,
+        67,
+        50,
+        53,
+        58
+      ],
+      "scheduler": {
+        "frames": 213,
+        "draws": 215,
+        "budgetYields": 11,
+        "lastMs": 2.699999999254942,
+        "maxMs": 33,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "rafMs": {
+        "n": 947,
+        "p95": 16.799999999999272,
+        "max": 116.69999999999891,
+        "sum": 16432.68000000006
+      }
+    },
+    "pi150": {
+      "browser": "156.0.8078.129",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "presses": 150,
+      "displayLinkedMs": {
+        "n": 75,
+        "p95": null,
+        "max": 52.501,
+        "sum": 2548.595
+      },
+      "pointerdownMs": {
+        "n": 150,
+        "p95": 4.399,
+        "max": 7.836,
+        "sum": 385.05300000000017
+      },
+      "eventTimingMs": null,
+      "minorGC": {
+        "n": 3,
+        "p95": null,
+        "max": 7.854,
+        "sum": 15.229
+      },
+      "longTasks": [
+        55
+      ],
+      "scheduler": {
+        "frames": 311,
+        "draws": 316,
+        "budgetYields": 9,
+        "lastMs": 2.5,
+        "maxMs": 43.69999999925494,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "rafMs": {
+        "n": 1413,
+        "p95": 16.799999999999272,
+        "max": 50,
+        "sum": 24065.668000000143
+      }
+    },
+    "pi300": {
+      "browser": "156.0.8078.129",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "presses": 300,
+      "displayLinkedMs": {
+        "n": 127,
+        "p95": 46.927,
+        "max": 53.748,
+        "sum": 4326.108
+      },
+      "pointerdownMs": {
+        "n": 300,
+        "p95": 4.54,
+        "max": 8.962,
+        "sum": 823.3910000000005
+      },
+      "eventTimingMs": {
+        "n": 300,
+        "p95": 39.393,
+        "max": 53.748,
+        "sum": 6854.033
+      },
+      "minorGC": {
+        "n": 7,
+        "p95": null,
+        "max": 7.566,
+        "sum": 22.097
+      },
+      "longTasks": [
+        51,
+        54
+      ],
+      "scheduler": {
+        "frames": 610,
+        "draws": 614,
+        "budgetYields": 8,
+        "lastMs": 1.9000000022351742,
+        "maxMs": 29.099999997764826,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "rafMs": {
+        "n": 2748,
+        "p95": 16.799999999995634,
+        "max": 66.60000000000582,
+        "sum": 46231.37199999851
+      }
+    }
+  },
+  "after": {
+    "piReturns": {
+      "light": {
+        "elapsed": [
+          267,
+          296,
+          230,
+          246,
+          202
+        ],
+        "beforeGC": [
+          17215360,
+          14935776,
+          14824408,
+          14603084,
+          14629048
+        ],
+        "afterGC": [
+          11385336,
+          11658312,
+          11804872,
+          12137228,
+          12261412
+        ],
+        "backing": [
+          3084901,
+          3084918,
+          3084918,
+          3084918,
+          3084918
+        ],
+        "candleSubscriptions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "modelBytes": [
+          2560000,
+          2560000,
+          2560000,
+          2560000,
+          2560000
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      },
+      "four": {
+        "elapsed": [
+          662,
+          618,
+          646,
+          591,
+          695
+        ],
+        "beforeGC": [
+          49337604,
+          36039756,
+          36339768,
+          36474496,
+          36363796
+        ],
+        "afterGC": [
+          24126504,
+          25116068,
+          25400696,
+          25480748,
+          25597988
+        ],
+        "backing": [
+          3085077,
+          3085053,
+          3085077,
+          3085077,
+          3085112
+        ],
+        "candleSubscriptions": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "modelBytes": [
+          10240000,
+          10240000,
+          10240000,
+          10240000,
+          10240000
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      },
+      "eight": {
+        "elapsed": [
+          1418,
+          1074,
+          1239,
+          1176,
+          1079
+        ],
+        "beforeGC": [
+          74068736,
+          61079260,
+          62191428,
+          62171456,
+          62241684
+        ],
+        "afterGC": [
+          40656640,
+          40945860,
+          41060040,
+          41261660,
+          41387584
+        ],
+        "backing": [
+          3085119,
+          3085169,
+          3085169,
+          3085202,
+          3085202
+        ],
+        "candleSubscriptions": [
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "modelBytes": [
+          20480000,
+          20480000,
+          20480000,
+          20480000,
+          20480000
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      }
+    },
+    "hostReturns": {
+      "light": {
+        "elapsed": [
+          54,
+          52,
+          93,
+          54,
+          51
+        ],
+        "beforeGC": [
+          19412372,
+          11710920,
+          11852128,
+          12177172,
+          12286680
+        ],
+        "afterGC": [
+          11372208,
+          11645468,
+          11787396,
+          12102512,
+          12223484
+        ],
+        "backing": [
+          3088415,
+          3088415,
+          3088415,
+          3088415,
+          3088415
+        ],
+        "candleSubscriptions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "modelBytes": [
+          2560000,
+          2560000,
+          2560000,
+          2560000,
+          2560000
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      },
+      "four": {
+        "elapsed": [
+          122,
+          129,
+          112,
+          118,
+          123
+        ],
+        "beforeGC": [
+          51144656,
+          30814812,
+          30891932,
+          30684996,
+          31410320
+        ],
+        "afterGC": [
+          24090012,
+          25078460,
+          25326988,
+          25406824,
+          25490964
+        ],
+        "backing": [
+          3088550,
+          3088550,
+          3088550,
+          3088550,
+          3088550
+        ],
+        "candleSubscriptions": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "modelBytes": [
+          10240000,
+          10240000,
+          10240000,
+          10240000,
+          10240000
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      },
+      "eight": {
+        "elapsed": [
+          207,
+          215,
+          189,
+          196,
+          211
+        ],
+        "beforeGC": [
+          68515040,
+          69207740,
+          65859048,
+          64634428,
+          65897520
+        ],
+        "afterGC": [
+          40578032,
+          40898548,
+          40985928,
+          41235928,
+          41317908
+        ],
+        "backing": [
+          3088666,
+          3088666,
+          3088699,
+          3088701,
+          3088666
+        ],
+        "candleSubscriptions": [
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "modelBytes": [
+          20480000,
+          20480000,
+          20480000,
+          20480000,
+          20480000
+        ],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "history": []
+      }
+    },
+    "host100": {
+      "browser": "149.0.7827.55",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "presses": null,
+      "displayLinkedMs": null,
+      "pointerdownMs": {
+        "n": 100,
+        "p95": 1.99,
+        "max": 10.597,
+        "sum": 100.63999999999999
+      },
+      "eventTimingMs": null,
+      "minorGC": {
+        "n": 1,
+        "p95": null,
+        "max": 6.438,
+        "sum": 6.438
+      },
+      "longTasks": [
+        85
+      ],
+      "scheduler": {
+        "frames": 204,
+        "draws": 225,
+        "budgetYields": 0,
+        "lastMs": 0.8999996185302734,
+        "maxMs": 7.799999237060547,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "rafMs": {
+        "n": 576,
+        "p95": 16.799999999999272,
+        "max": 66.69999999999982,
+        "sum": 9649.699999999986
+      }
+    },
+    "pi100": {
+      "browser": "156.0.8078.129",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "presses": null,
+      "displayLinkedMs": null,
+      "pointerdownMs": {
+        "n": 100,
+        "p95": 5.152,
+        "max": 12.349,
+        "sum": 300.78600000000006
+      },
+      "eventTimingMs": null,
+      "minorGC": null,
+      "longTasks": [],
+      "scheduler": {
+        "frames": 211,
+        "draws": 214,
+        "budgetYields": 9,
+        "lastMs": 2.5,
+        "maxMs": 34.599999997764826,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "rafMs": {
+        "n": 972,
+        "p95": 16.799999999999272,
+        "max": 66.79999999999927,
+        "sum": 16582.60000000011
+      }
+    },
+    "pi150": {
+      "browser": "156.0.8078.129",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "presses": 150,
+      "displayLinkedMs": {
+        "n": 64,
+        "p95": null,
+        "max": 52.341,
+        "sum": 2197.358999999999
+      },
+      "pointerdownMs": {
+        "n": 150,
+        "p95": 4.446,
+        "max": 8.673,
+        "sum": 422.37600000000026
+      },
+      "eventTimingMs": null,
+      "minorGC": {
+        "n": 1,
+        "p95": null,
+        "max": 5.849,
+        "sum": 5.849
+      },
+      "longTasks": [
+        71,
+        56
+      ],
+      "scheduler": {
+        "frames": 311,
+        "draws": 317,
+        "budgetYields": 8,
+        "lastMs": 1.199999999254942,
+        "maxMs": 15.5,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "rafMs": {
+        "n": 1419,
+        "p95": 16.799999999999272,
+        "max": 83.29999999999927,
+        "sum": 24198.972000000114
+      }
+    },
+    "pi300": {
+      "browser": "156.0.8078.129",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "presses": 300,
+      "displayLinkedMs": {
+        "n": 123,
+        "p95": 41.885,
+        "max": 50.144,
+        "sum": 4137.0599999999995
+      },
+      "pointerdownMs": {
+        "n": 300,
+        "p95": 3.759,
+        "max": 8.584,
+        "sum": 770.9210000000006
+      },
+      "eventTimingMs": {
+        "n": 300,
+        "p95": 39.467,
+        "max": 50.144,
+        "sum": 6572.933999999999
+      },
+      "minorGC": {
+        "n": 1,
+        "p95": null,
+        "max": 3.944,
+        "sum": 3.944
+      },
+      "longTasks": [],
+      "scheduler": {
+        "frames": 618,
+        "draws": 623,
+        "budgetYields": 8,
+        "lastMs": 1.800000000745058,
+        "maxMs": 13.900000002235174,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "rafMs": {
+        "n": 2714,
+        "p95": 16.799999999999272,
+        "max": 50,
+        "sum": 45714.78399999877
+      }
+    }
+  },
+  "servedlight": {
+    "release": "61ae3477b3856ba3bf242af4fb02f853360969d2-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+    "browser": "149.0.7827.55",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+    "sampleMs": {
+      "open": 250,
+      "settle": 7266,
+      "resident": 1173,
+      "backfill": 1092,
+      "return": 405,
+      "switch-1h": 376,
+      "switch-5m": 324,
+      "market-spot": 859,
+      "market-perpetual": 43,
+      "reload": 393,
+      "live": 10402
+    },
+    "timeouts": [],
+    "errors": [],
+    "httpErrors": [],
+    "browserFailures": [
+      [
+        "backfill",
+        "/market-data/v1/native-candles"
+      ],
+      [
+        "add",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "add",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "add",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "add",
+        "/market-data/v1/liquidations"
+      ]
+    ],
+    "panReadyMs": [
+      326
+    ],
+    "backfill": [
+      {
+        "first": 1797284100000,
+        "rows": 1080,
+        "loaded": 110,
+        "requested": 110,
+        "pages": [
+          {
+            "received": 1000,
+            "bytes": 145857,
+            "failed": false,
+            "queueMs": 2.5999984741210938
+          }
+        ]
+      }
+    ]
+  },
+  "pilight": {
+    "release": "61ae3477b3856ba3bf242af4fb02f853360969d2-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+    "browser": "156.0.8078.129",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+    "sampleMs": {
+      "open": 5891,
+      "settle": 13047,
+      "resident": 2258,
+      "backfill": 2002,
+      "return": 411,
+      "switch-1h": 2116,
+      "switch-5m": 776,
+      "market-spot": 1392,
+      "market-perpetual": 890,
+      "reload": 2213,
+      "live": 12324
+    },
+    "timeouts": [],
+    "errors": [],
+    "httpErrors": [],
+    "browserFailures": [
+      [
+        "add",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "add",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "add",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "add",
+        "/market-data/v1/liquidations"
+      ]
+    ],
+    "panReadyMs": [
+      1192
+    ],
+    "backfill": [
+      {
+        "first": 1797284400000,
+        "rows": 1080,
+        "loaded": 110,
+        "requested": 110,
+        "pages": [
+          {
+            "received": 1000,
+            "bytes": 145858,
+            "failed": false,
+            "queueMs": 2
+          }
+        ]
+      }
+    ]
+  },
+  "servedeight": {
+    "release": "61ae3477b3856ba3bf242af4fb02f853360969d2-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+    "browser": "149.0.7827.55",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+    "sampleMs": {
+      "open": 480,
+      "settle": 7492,
+      "resident": 1160,
+      "backfill": 1074,
+      "return": 409,
+      "switch-1h": 30,
+      "switch-5m": 35,
+      "reload": 1410,
+      "live": 11421
+    },
+    "timeouts": [],
+    "errors": [],
+    "httpErrors": [],
+    "browserFailures": [
+      [
+        "open",
+        "/market-data/v1/net-positioning"
+      ],
+      [
+        "settle",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "settle",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "backfill",
+        "/market-data/v1/native-candles"
+      ],
+      [
+        "reload",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "reload",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "reload",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "reload",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "reload",
+        "/market-data/v1/liquidations"
+      ]
+    ],
+    "panReadyMs": [
+      308
+    ],
+    "backfill": [
+      {
+        "first": 1797284100000,
+        "rows": 1080,
+        "loaded": 110,
+        "requested": 110,
+        "pages": [
+          {
+            "received": 1000,
+            "bytes": 145857,
+            "failed": false,
+            "queueMs": 1.1000003814697266
+          }
+        ]
+      }
+    ]
+  },
+  "pieight": {
+    "release": "61ae3477b3856ba3bf242af4fb02f853360969d2-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+    "browser": "156.0.8078.129",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+    "sampleMs": {
+      "open": 5855,
+      "settle": 13187,
+      "resident": 2750,
+      "backfill": 1616,
+      "return": 420,
+      "switch-1h": 186,
+      "switch-5m": 132,
+      "reload": 5619,
+      "live": 15792
+    },
+    "timeouts": [],
+    "errors": [
+      [
+        [
+          "open",
+          "/market-data/v1/raw-open-interest",
+          503
+        ]
+      ]
+    ],
+    "httpErrors": [
+      503
+    ],
+    "browserFailures": [
+      [
+        "open",
+        "/market-data/v1/raw-open-interest"
+      ],
+      [
+        "open",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "open",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "open",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "settle",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "settle",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "settle",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "reload",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "live",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "live",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "live",
+        "/market-data/v1/liquidations"
+      ],
+      [
+        "live",
+        "/market-data/v1/liquidations"
+      ]
+    ],
+    "panReadyMs": [
+      736
+    ],
+    "backfill": [
+      {
+        "first": 1797284400000,
+        "rows": 1080,
+        "loaded": 110,
+        "requested": 110,
+        "pages": [
+          {
+            "received": 1000,
+            "bytes": 145858,
+            "failed": false,
+            "queueMs": 0.8999999985098839
+          }
+        ]
+      }
+    ]
+  },
+  "hostSoak20": {
+    "elapsed": [
+      191,
+      199,
+      217,
+      201,
+      235,
+      206,
+      196,
+      196,
+      196,
+      192,
+      186,
+      191,
+      205,
+      207,
+      196,
+      181,
+      192,
+      184,
+      180,
+      225
+    ],
+    "mountMs": [
+      62.79999923706055,
+      64.70000076293945,
+      65.39999961853027,
+      66.89999961853027,
+      61.400001525878906,
+      69.29999923706055,
+      64.60000038146973,
+      65.5,
+      66.39999961853027,
+      67.29999923706055,
+      61,
+      68.10000038146973,
+      68.5,
+      65.70000076293945,
+      65.10000038146973,
+      57.599998474121094,
+      60.5,
+      61.10000038146973,
+      59.400001525878906,
+      82.19999885559082
+    ],
+    "afterGC": [
+      40592788,
+      40895744,
+      40985988,
+      41239492,
+      41320508,
+      41243776,
+      41286448,
+      41419448,
+      41501788,
+      41567684,
+      41698936,
+      41711152,
+      41807028,
+      41853444,
+      41930748,
+      42001196,
+      42007556,
+      42009512,
+      42067056,
+      42091616
+    ],
+    "backing": [
+      3088671,
+      3088671,
+      3088671,
+      3088706,
+      3088671,
+      3085179,
+      3085028,
+      3085061,
+      3085061,
+      3085061,
+      3085028,
+      3085061,
+      3085061,
+      3085028,
+      3085061,
+      3085028,
+      3085061,
+      3085028,
+      3085028,
+      3085028
+    ],
+    "subscriptionCounts": [
+      8
+    ],
+    "modelBytes": [
+      20480000
+    ]
+  },
+  "hostSoak60": {
+    "elapsed": [
+      192,
+      216,
+      222,
+      210,
+      211,
+      188,
+      188,
+      261,
+      194,
+      211,
+      201,
+      211,
+      234,
+      200,
+      206,
+      208,
+      224,
+      192,
+      272,
+      210,
+      191,
+      187,
+      216,
+      194,
+      199,
+      249,
+      241,
+      181,
+      185,
+      189,
+      184,
+      189,
+      188,
+      183,
+      187,
+      184,
+      191,
+      191,
+      181,
+      184,
+      179,
+      182,
+      179,
+      197,
+      180,
+      178,
+      183,
+      181,
+      318,
+      218,
+      193,
+      189,
+      186,
+      186,
+      184,
+      198,
+      202,
+      183,
+      197,
+      183
+    ],
+    "mountMs": [
+      61.400001525878906,
+      74.5,
+      71,
+      68.5999984741211,
+      68.5999984741211,
+      61.29999923706055,
+      61.29999923706055,
+      62.80000114440918,
+      60.10000038146973,
+      63.60000038146973,
+      65.89999961853027,
+      60.30000114440918,
+      73.5,
+      61.20000076293945,
+      65.70000076293945,
+      78.70000076293945,
+      73.29999923706055,
+      61.5,
+      62.10000038146973,
+      69.5,
+      63.70000076293945,
+      59.19999885559082,
+      72.79999923706055,
+      61,
+      72.60000038146973,
+      66.20000076293945,
+      89.19999885559082,
+      57.10000038146973,
+      58.20000076293945,
+      60.599998474121094,
+      61.79999923706055,
+      62.29999923706055,
+      57.79999923706055,
+      57.10000038146973,
+      60.60000038146973,
+      57.79999923706055,
+      61.5,
+      64.79999923706055,
+      55.79999923706055,
+      59.19999885559082,
+      57.39999961853027,
+      59.900001525878906,
+      55.099998474121094,
+      71.5,
+      55,
+      57.10000038146973,
+      67,
+      56.30000114440918,
+      63.900001525878906,
+      62.20000076293945,
+      67.29999923706055,
+      65.20000076293945,
+      56,
+      58.5,
+      61,
+      61.69999885559082,
+      61.19999885559082,
+      55.89999961853027,
+      60.10000038146973,
+      60.60000038146973
+    ],
+    "afterGC": [
+      40578256,
+      40911716,
+      40985972,
+      41226208,
+      41319908,
+      41242324,
+      41285844,
+      41417896,
+      41500704,
+      41578952,
+      41699340,
+      41710840,
+      41806436,
+      41855904,
+      41941880,
+      42001632,
+      42007280,
+      42006336,
+      42068940,
+      42097200,
+      42224232,
+      42287284,
+      42285656,
+      42306816,
+      42346172,
+      42355704,
+      42371352,
+      42379868,
+      42392612,
+      42402916,
+      42548732,
+      42765756,
+      42827116,
+      42861620,
+      42920432,
+      42943588,
+      42954804,
+      42957068,
+      42976720,
+      42997172,
+      43024272,
+      43029876,
+      43040668,
+      43061204,
+      43088776,
+      43167388,
+      43192052,
+      43223644,
+      43235552,
+      43236860,
+      43164856,
+      43345096,
+      43421156,
+      43419308,
+      43436480,
+      43461596,
+      43527948,
+      43581820,
+      43582736,
+      43605264
+    ],
+    "backing": [
+      3088671,
+      3088706,
+      3088671,
+      3088671,
+      3088704,
+      3085179,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085061,
+      3085063,
+      3085028,
+      3085063,
+      3085028,
+      3085063,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085061,
+      3085028,
+      3085061,
+      3085028,
+      3085061,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085028,
+      3085061,
+      3085028,
+      3085028,
+      3085061,
+      3085028,
+      3085028,
+      3085061,
+      3085028
+    ],
+    "subscriptionCounts": [
+      8
+    ],
+    "modelBytes": [
+      20480000
+    ]
+  },
+  "fixtureHeapSnapshots": {
+    "2": {
+      "dom": {
+        "documents": 2,
+        "nodes": 8293,
+        "jsEventListeners": 2765
+      },
+      "countAndSelfBytes": {
+        "synthetic": [
+          32,
+          0
+        ],
+        "native": [
+          150498,
+          12900589
+        ],
+        "string": [
+          53097,
+          955324
+        ],
+        "object shape": [
+          12791,
+          790220
+        ],
+        "code": [
+          77051,
+          6619972
+        ],
+        "array": [
+          44378,
+          7988424
+        ],
+        "number": [
+          1070515,
+          12514404
+        ],
+        "symbol": [
+          78,
+          352
+        ],
+        "object": [
+          261720,
+          8063704
+        ],
+        "closure": [
+          22925,
+          653380
+        ],
+        "concatenated string": [
+          4970,
+          99400
+        ],
+        "regexp": [
+          17,
+          408
+        ],
+        "bigint": [
+          7,
+          72
+        ]
+      }
+    },
+    "20": {
+      "dom": {
+        "documents": 2,
+        "nodes": 8316,
+        "jsEventListeners": 2765
+      },
+      "countAndSelfBytes": {
+        "synthetic": [
+          32,
+          0
+        ],
+        "native": [
+          153135,
+          13026596
+        ],
+        "string": [
+          52528,
+          942484
+        ],
+        "object shape": [
+          12852,
+          793272
+        ],
+        "code": [
+          78559,
+          7784968
+        ],
+        "array": [
+          44388,
+          7989004
+        ],
+        "number": [
+          1070232,
+          12513912
+        ],
+        "symbol": [
+          78,
+          352
+        ],
+        "object": [
+          261750,
+          8064404
+        ],
+        "closure": [
+          22917,
+          653156
+        ],
+        "concatenated string": [
+          4841,
+          96820
+        ],
+        "regexp": [
+          17,
+          408
+        ],
+        "bigint": [
+          7,
+          72
+        ]
+      }
+    },
+    "40": {
+      "dom": {
+        "documents": 2,
+        "nodes": 8293,
+        "jsEventListeners": 2765
+      },
+      "countAndSelfBytes": {
+        "synthetic": [
+          32,
+          0
+        ],
+        "native": [
+          155257,
+          13111326
+        ],
+        "string": [
+          52530,
+          942560
+        ],
+        "object shape": [
+          12852,
+          793272
+        ],
+        "code": [
+          80770,
+          8604768
+        ],
+        "array": [
+          44388,
+          7989352
+        ],
+        "number": [
+          1070234,
+          12513936
+        ],
+        "symbol": [
+          78,
+          352
+        ],
+        "object": [
+          261750,
+          8064404
+        ],
+        "closure": [
+          22917,
+          653156
+        ],
+        "concatenated string": [
+          4916,
+          98320
+        ],
+        "regexp": [
+          17,
+          408
+        ],
+        "bigint": [
+          7,
+          72
+        ]
+      }
+    }
+  }
+}

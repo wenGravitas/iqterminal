@@ -28,6 +28,10 @@ try{
  cdp.on('Tracing.dataCollected',({value})=>{
   for(const e of value){
    if(e.name==="EventLatency")latency.push(e);
+   if(e.name==="EventTiming"&&e.ph==="b"&&e.args?.data?.type==="pointerdown"&&Number.isFinite(e.args.data.duration)){
+    if(!events.has("EventTiming-pointerdown"))events.set("EventTiming-pointerdown",[]);
+    events.get("EventTiming-pointerdown").push(e.args.data.duration);
+   }
    if(e.ph!=='X'||!Number.isFinite(e.dur)||!(/EventLatency|InputLatency::|MinorGC|MajorGC|EventDispatch/.test(e.name)))continue;
    const key=e.name+'-'+(e.args?.data?.type??'');
    if(!events.has(key))events.set(key,[]);
@@ -36,7 +40,7 @@ try{
  });
  await cdp.send('Tracing.start',{categories:'latencyInfo,benchmark,devtools.timeline,v8',transferMode:'ReportEvents'});
  await page.mouse.move(x,y);
- for(let i=0;i<150;i++){
+ for(let i=0;i<300;i++){
   await page.mouse.down();await page.mouse.move(x+(i%2?0:15),y,{steps:2});await page.mouse.up();
   await page.waitForTimeout(45);
  }

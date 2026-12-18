@@ -8,7 +8,7 @@ The follow-up on feature/g08-cvd reuses the closed event CVD prefix only on iden
 
 With VITE_INCREMENTAL_CHARTS=1 and VITE_SHARED_DEMAND=1 and again with defaults, 89 focused Vitest files yielded 725 passes and one opt-in skip per run. Typecheck and Vite build passed with a chunk-size warning. Chromium passed 14 fixture checks covering formation, aggregation worker, both VWAP paths, profile, CVD, shared demand and maps. Three intercepted map checks initially failed because the worker requires staging data mode. All three passed on local Vite with VITE_DATA_MODE=staging and VITE_LIQUIDATION_HEATMAP_TILES=0. No production source was substituted.
 
-## Open gates
+## Earlier open gates (superseded by G08g below)
 
 The ledger covers two retained caches only. Large profile misses are synchronous. Structural and host-close changes can still rebuild. Broader revision propagation, allocation, foreground 1/4/8-panel navigation, request counts and presented-frame percentiles remain unqualified. Pi measurements are optional per user direction. Disable VITE_INCREMENTAL_CHARTS at build time for legacy calculation paths.
 
@@ -207,3 +207,71 @@ Private HTTPS 8443 reported `514f02f5503d2d838d2e830870a9ddcf8e418bf6-b4cee20ca5
 | G08f eight, repeat | 1,435 | 444 | 534 | 0 | 296 |
 
 No recorded HTTP errors or phase timeouts in these three deployed runs, including the ten-second live phases. Each eight-step drag validated 110/110 slots with one history page. The four-chart layout omits positioning. Study samples use the existing 100 ms probe and indicate first observed data, without certifying completeness or frame presentation. The clean control shows why these runs cannot establish a universal speedup or eliminate intermittent contention. G08 remains partial, including the rollover investigation and outstanding foreground and hardware qualification.
+
+## G08g on 18 December 2026
+
+**Implemented and deployed. Performance qualification remains open.** See [the recorded samples](g08g-performance.json). No G09 work or backend deployment is included.
+
+### Sources and release
+
+- Started from aligned frontend dev/main `dd8ffd62b2f453e3ba245a365bb7539235de7431`. Implemented on `feature/g08g-revisions` at `61ae3477b3856ba3bf242af4fb02f853360969d2`. Pushed the feature branch and fast-forwarded dev and main together. The results branch contains only measurement tooling and records.
+- Verified private HTTPS port 8443 against release `61ae3477b3856ba3bf242af4fb02f853360969d2-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag` on loopback 4185. Same server revision, shared demand, incremental charts and diagnostics enabled. Rollback target is the preceding frontend `514f02f5503d2d838d2e830870a9ddcf8e418bf6` with that server on 4181. Disabling VITE_INCREMENTAL_CHARTS on a clean rebuild selects full host snapshots and legacy profile invalidation/key behaviour. Compact profile geometry requires release rollback to revert.
+- No changes to historical storage, collector cadence, backend, pinned map calculation, display or staging map flags. Both map source directories match the respective `liq-heatmap-baseline-2026-12-18` tags.
+
+### Changed work and costs
+
+- `src/panel.ts`, `src/chart/{data-revision,cvd-model}.ts` and `src/indicators/cvd-data.ts` carry the sorted merge's source revision, domain, first changed member and retention information. Event mapping revisits one of 4,999 rows for a moving close, two for close plus append and 410 of 5,000 for an interior repair in the differential test. Missed generations, structural changes and refusal rebase from bounded data. Equal ends, confirmation boundaries and actual UTC times remain distinct from chart coordinates.
+- `src/indicators/daily-vwap.ts` and `src/chart/{openalgo,daily-vwap}.ts` repair a single historical time bar through the affected UTC session and retain later sessions. Wick-touch dependencies still replay when necessary. Drawing and autoscale start near the visible range. Rollover can use full data. Event VWAP retains its own summaries.
+- `src/chart/fixed-range-volume-profile.ts` retains Float64 estimated volume and the first peak on ties. The four-entry managed cache checks intersecting repairs explicitly. The compact maximum uses 812,508 backing bytes plus an allowance of 512 bytes. A local Node diagnostic with 5,000 bars spanning rows 1–100,000, step 1 and a rounded 900-pixel projection measured median 0.45 ms to bin and 0.29 ms to project, over 100 repetitions after ten warmups. This excludes canvas submission. No new scheduler or unfinished values.
+- `src/chart/resident-budget.ts`, `src/history/budget.ts` and `src/feed/{history-json,history-scheduler,native-candle-presentation-cache,worker}.ts` allocate disjoint limits under one 448 MiB estimate per terminal and dedicated worker. Cache/raster 128, prefix models 64, running reads and optional pages 128, transfer 64 and numerical maps 64 MiB. Shared requests reserve once through drain. Idle leases evict first. Model refusal falls back to full calculation. These limits cover tracked allocations only. Short-lived computation, uninstrumented models, Path2D and native/GPU allocations have no calibrated upper bound. Unknown native bytes remain null.
+- `src/feed/{client,native-candle-history,protocol,staging-service}.ts` allow an abortable wait for the remaining part of the first 350 ms at eligible native live boundaries before a missing-last-slot read. No synthetic close or coverage credit. A saved range can re-anchor once after the price gutter settles, guarded against navigation and selection changes. Map panels are excluded.
+
+### Validation
+
+- Default Vitest passed 2,783 with one expected failure and six skips. The flagged focused run passed 1,185 with one expected failure and three skips. Typecheck and production build passed with a bundle size warning. Six G08 script checks passed. Added or extended tests in `tests/{cvd,daily-vwap,fixed-range-volume-profile,native-candle-history,native-candle-projection,resident-budget}.test.ts`.
+- All 15 selected ordinary Chromium and seven local staging-mode checks passed. Covered VWAP, profiles, event CVD, workspaces, TPO, walls, liquidations, hidden OI dependencies, map interactions, footprint history and native reload. Fixed stale test controls and explicit saved-range reopening in `tests/browser/{tpo,native-candle-history,heatmap-r1-acceptance,heatmap-r2-acceptance}.spec.ts`. Initial TPO and saved-range checks failed before those fixes. Staging-mode checks with intercepted responses are separate from live receipts.
+- Opt-in local map builds with genuine staging tiles used fixed Binance perpetual 5m windows. Conservative R1 with BTC rendered 13,619 cells over 24 h. An earlier inherited quote-currency selection returned no projected cells. R2 rendered 4,696 cells over that day but **failed complete coverage**. Recorded gaps [1797575010000,1797575047047) and [1797578910000,1797578945579) total 72,626 ms. No data filled or rewritten.
+- Compared R2 separately over [1797531600000,1797574800000), generation 2362. Both builds showed 145 bars, the same time and price bounds, 1,208 cells and 830,676 raster bytes. Zero tile requests on navigation, style edit and warm reopening. Cold/warm samples were 147/123 ms before and 187/84 ms after. In the 1366 × 768 screenshots all left-panel differences were within rows 383–404 at the changing live price line and label. The unrelated right-hand live chart and clock also differed. This is a fixed-window parity check, not a 24 h coverage pass.
+
+### Foreground interaction and repeated disposal
+
+The Pi 5 ran Chromium 156.0.8078.129, HDMI-1 1920 × 1080, viewport 1800 × 900, ANGLE Vulkan SwiftShader. Only the owned browser on i3 workspace 9 was accepted. `scripts/g08/{fixture-browser,interaction,presentation,retained}.mjs` use explicit loopback fixtures, 5,000 bars and Daily VWAP per visible panel. See the script README and `presentation.test.mjs`. The control and candidate were built with identical diagnostic flags. No history requests during the fixture pan and zoom.
+
+| Pi 5, eight visible charts | Control | G08g |
+| --- | ---: | ---: |
+| Synthetic presses | 300 | 300 |
+| Chromium display-linked press pairs | 127 | 123 |
+| Input to display-linked frame p95 ms | 46.93 | 41.89 |
+| Pointerdown EventTiming p95 ms, all 300 | 39.39 | 39.47 |
+| RAF interval p95 ms | 16.8 | 16.8 |
+| Long tasks in this run | 51 and 54 ms | none |
+| Max scheduler pass ms | 29.1 | 13.9 |
+
+**Loaded press target met on this fixture.** Counted process-local Chromium EventLatency MOUSE_PRESSED pairs with both surface and display trace identifiers. No durations imputed for unlinked presses. This is browser presentation feedback, without measuring physical scanout or every movement in a drag. A preliminary 150-press run had only 75 and 64 linked frames. The first longer candidate connection ended without a receipt and was repeated. Handler duration, GC, callback spacing and presentation are separate in the JSON. Scheduler passes can still exceed the 8 ms soft budget. The sample does not establish a general speedup.
+
+| All charts back with 5,000 bars, five switches | Control range ms | G08g range ms | G08g tracked model bytes |
+| --- | ---: | ---: | ---: |
+| Pi 1 | 230–391 | 202–296 | 2,560,000 |
+| Pi 4 | 558–635 | 591–695 | 10,240,000 |
+| Pi 8 | 1,032–1,298 | 1,074–1,418 | 20,480,000 |
+| Host headless 1 | 50–76 | 51–93 | 2,560,000 |
+| Host headless 4 | 113–211 | 112–129 | 10,240,000 |
+| Host headless 8 | 197–278 | 189–215 | 20,480,000 |
+
+**Pi 4 and 8 failed the 500 ms workspace gate** on both builds. This measures reconstructing all charts after destroying them. No claim about first paint or preset latency. Every switch to empty removed all panels. Subscription counts on return stayed at 1, 4 and 8 respectively and charged bytes stayed fixed. Eight-chart Pi post-GC JS grew from 40,656,640 to 41,387,584 bytes across five candidate returns. This short run supports stable reservations and subscriptions but cannot certify a heap plateau. The staging host was headless i5-13500 Chromium 149.0.7827.55 SwiftShader. No connected desktop display and X280 offline. Neither foreground hardware result is available.
+
+### Deployed diagnostics
+
+Fresh headless HTTPS runs of `scripts/g08/run.mjs` with G08_TRACE=1 and G08_PAN=1 reached 110/110 slots after eight rapid history steps in 326 ms for one chart and 308 ms for eight. One decoded native page each. Resident navigation issued zero native pages. Eight-chart resident activity included two CVD reads. Reload readiness was 393 and 1,410 ms respectively. Neither run had HTTP 4xx/5xx, phase timeouts or reported application errors. Chromium reported some failed transfers including native responses with HTTP 200 where the worker confirmed successful decode. Browser failure records are retained separately. Live data, caches and connection conditions varied. These are diagnostic samples.
+
+The Pi finished both foreground HTTPS runs and returned to its original workspace. One/eight cold open measured 5,891/5,855 ms, reload 2,213/5,619 ms and history drag 1,192/736 ms. Both reached 110/110 requested slots and decoded a single 1,000-row native page. The eight-chart open recorded a 1,074 ms task and one raw OI HTTP 503. The next OI request started 993 ms after that failed response ended and returned 200. No phase timed out. The status alone cannot identify the rejecting component. Two proxy capacity tests passed. No collector limits were changed. The previous release's incomplete foreground run lost focus at reload and was excluded.
+
+### Longer disposal check
+
+A separate 60-return headless fixture with eight charts held exactly eight candle subscriptions and 20,480,000 reserved model bytes on every return. All charts reached 5,000 bars in 178–318 ms. Backing storage ranged from 3,085,028 to 3,088,706 bytes. Post-GC JS rose from 40,578,256 to 43,605,264 bytes, so a flat total heap cannot be inferred. The recorded 20-return pilot and the 60-return repeat are independent.
+
+For diagnosis a separate 40-return run sampled CDP HeapProfiler snapshots and Memory.getDOMCounters at returns 2, 20 and 40. Only counts and self sizes were retained for the report. At 2 and 40 Chromium reported two documents, 8,293 DOM nodes and 2,765 event listeners. Object self bytes increased by 700 and were identical at 20 and 40. The largest growing category was V8 code, up 1,984,796 bytes, followed by native self sizes including browser performance entries. These findings support stable application objects in the fixture. They cannot establish a bounded GPU footprint.
+
+### Decision
+
+Retain the deployed revision and the enabled rollback options. The measured Pi input result and structural tests pass. Do not mark the full G08 performance gate passed. Foreground X280 and desktop receipts are unavailable. Four/eight panel rebuilds on Pi, live startup tasks, intermittent OI refusal and native memory calibration remain open. The next performance investigation should separate synchronous chart construction, fixture delivery, data installation and first paint on the slower platform. Keep the 5,000-bar readiness condition and the existing disposal guarantees. The recorded R2 gaps are a separate source-coverage issue.

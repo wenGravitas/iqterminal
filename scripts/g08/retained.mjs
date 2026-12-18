@@ -3,9 +3,10 @@ import {fixtureBrowser} from './fixture-browser.mjs';
 import assert from 'node:assert/strict';
 import {workspace} from './workspace.mjs';
 
+const soak=process.env.G08_SOAK==='1';
 const browser=await fixtureBrowser();
 try{
- for(const name of ['light','four','eight']){
+ for(const name of soak?["eight"]:["light","four","eight"]){
   const page=await browser.newPage({viewport:{width:1800,height:900}});
   const size=Object.keys(workspace(name).layout.panels).length;
   const cdp=await page.context().newCDPSession(page);
@@ -48,13 +49,13 @@ try{
   const history=reads.slice(start);
   assert.deepEqual(history,[]);
   const samples=[];
-  for(let i=0;i<5;i++){
+  for(let i=0;i<(soak?60:5);i++){
    const before=await page.evaluate(n=>{
     const t=window.__terminal,w=t.workspaces;
     if(n===0){window.original=w.active.id;w.create('G08 empty',false);window.empty=w.active.id;}
     else w.switchTo(window.empty);
     if(t.panels.size!==0)throw Error('Outgoing chart retained');
-    const start=performance.now();w.switchTo(window.original);return start;
+    const start=performance.now();w.switchTo(window.original);window.mount=performance.now()-start;return start;
    },i);
    await ready();
    const elapsed=await page.evaluate(start=>Math.round(performance.now()-start),before);
@@ -65,7 +66,7 @@ try{
    const retained=await cdp.send('Runtime.getHeapUsage');
    const result=await page.evaluate(()=>{
     const s=window.__terminal.stats();
-    return {subscriptions:s.feedProtocol.subscriptions,models:s.panels[0].residency?.models,
+    return {mountMs:window.mount,subscriptions:s.feedProtocol.subscriptions,models:s.panels[0].residency?.models,
       bars:s.panels.map(p=>p.bars)};
    });
    samples.push({elapsed,beforeGC:allocated.usedSize,afterGC:retained.usedSize,backing:retained.backingStorageSize,...result});
