@@ -12,14 +12,14 @@ interface LoadedRange {from:number;to:number;head:number;asOf:number}
 interface LoadResult {truncated:boolean;head:number;asOf:number}
 interface Client {pendingChart?:LiquidationChartHistory;chart?:LiquidationChartHistory;id:string;request:LiquidationRequest;generation:number;flight?:number;dirty:boolean;detector:LiquidationBurstDetector;burstKey:string;alerts:LiquidationBatch['alerts'];burstAlerts:LiquidationBatch['burstAlerts'];truncated:boolean;historyEpoch:number;abort:AbortController}
 export interface LiquidationTransport {fetch:typeof fetch;socket:(url:string)=>WebSocket;now:()=>number;url:()=>string}
-const defaultTransport:LiquidationTransport={fetch:(...args)=>fetch(...args),socket:url=>new WebSocket(url),now:Date.now,url:()=>`${location.protocol==='https:'?'wss':'ws'}://${location.host}/market-data/v1/liquidations/stream`};
+export const defaultLiquidationTransport:LiquidationTransport={fetch:(...args)=>fetch(...args),socket:url=>new WebSocket(url),now:Date.now,url:()=>`${location.protocol==='https:'?'wss':'ws'}://${location.host}/market-data/v1/liquidations/stream`};
 const emptyCoverage=():LiquidationCoverage=>({sources:[],retentionDays:7,head:0,semantics:'reported-events-only'});
 export class LiquidationService {
  private clients=new Map<string,Client>();readonly cache=new LiquidationCache();private coverage=emptyCoverage();private socket?:WebSocket;
  private generation=0;private batch=0;private revision=0;private cursor=0;private epoch=0;private cacheEpoch=0;private state:LiquidationBatch['state']='loading';private message='Loading recorded liquidations';
  private loaded:LoadedRange[]=[];private requests=new Map<string,Promise<LoadResult>>();private retry?:ReturnType<typeof setTimeout>;private timer?:ReturnType<typeof setInterval>;private abort=new AbortController();private online=true;private lastHeartbeat=0;private transportReady=false;private reconnects=0;private fixture=false;private started=false;
  readonly metrics={rejected:0,reconnects:0,historyPages:0,stalePackets:0,batches:0};
- constructor(private emit:(event:LiquidationBatch)=>void,private recorded:boolean,private transport:LiquidationTransport=defaultTransport){}
+ constructor(private emit:(event:LiquidationBatch)=>void,private recorded:boolean,private transport:LiquidationTransport=defaultLiquidationTransport){}
  setFixture(value:boolean){this.fixture=value;}
  subscribe(id:string,request:LiquidationRequest){this.unsubscribe(id);if(this.clients.size>=16)return;
   const normalized=this.request(request),client:Client={id,request:normalized,generation:++this.generation,dirty:true,detector:new LiquidationBurstDetector(),burstKey:this.detectorKey(normalized),alerts:[],burstAlerts:[],truncated:false,historyEpoch:0,abort:new AbortController()};this.clients.set(id,client);

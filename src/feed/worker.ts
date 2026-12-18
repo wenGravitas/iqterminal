@@ -19,7 +19,8 @@ import {LighterDepthRoute} from './lighter-depth-route';
 import { CatalogueService } from './catalogue';
 import {packMap} from '../liquidation-map/wire';
 import {LiquidationMapService} from './liquidation-map-service';
-import { LiquidationService } from './liquidation-service';
+import { collectorReads } from './collector-reads';
+import { LiquidationService, defaultLiquidationTransport } from './liquidation-service';
 import { BybitExecutionService } from './bybit-service';
 import { CvdService } from './cvd-service';
 import {NativeCvdSourcePool} from './native-cvd-source';
@@ -85,6 +86,7 @@ const createNativeFootprints=()=>new NativeFootprintService({current:saved=>fixt
 nativeFootprints=createNativeFootprints();
 lighterDepthRoute=new LighterDepthRoute(catalogue,event=>scope.postMessage(event),(resolve,publish)=>new LighterDepthService(resolve,publish,lighterStream));
 const stagingMode = import.meta.env.VITE_DATA_MODE === 'staging';
+const collectorRequest=stagingMode?collectorReads((...args)=>fetch(...args)):undefined;
 const emitDirect = (e: Event) => scope.postMessage(stagingMode && e.type === 'status' ? { ...e, status: { ...e.status, message: `Direct venue · ${e.status.message}` } } : e);
 let tpoService: TpoService;
 let candleAggregations:AggregationMarketService|undefined;
@@ -139,12 +141,12 @@ const efforts = new RemoteEffortService(e=>scope.postMessage(e),stagingMode);
 const bybitExecutions = new BybitExecutionService();
 tickers = new TickerService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e => scope.postMessage(e),Date.now,saved=>fixture?undefined:lighterExecutions.get(saved));
 const tradeBubbles = new TradeBubbleService({perpetual:footprint,spot:spotFootprint}, e => scope.postMessage(e));
-const liquidations = new LiquidationService(e=>scope.postMessage(e),stagingMode);
+const liquidations = new LiquidationService(e=>scope.postMessage(e),stagingMode,collectorRequest?{...defaultLiquidationTransport,fetch:collectorRequest}:undefined);
 const cvdMode=cvdHistoryMode(stagingMode,import.meta.env.VITE_CVD_TIERED_HISTORY);
 const cvdHistory = new CvdHistoryOwner(cvdMode==='binance:perpetual'?{persistedSource:cvdMode}:cvdMode==='all');
 const nativeCvdSources=new NativeCvdSourcePool({current:saved=>fixture?null:lighterExecutions.current(saved),get:saved=>fixture?undefined:lighterExecutions.get(saved),refresh:()=>{if(!fixture)catalogue.load('lighter:all',true);}});
 const tieredCvd = new TieredCvdService(cvdHistory,e=>scope.postMessage(e),Date.now,()=>performance.now(),nativeCvdSources);
-const cvd = new CvdService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e=>scope.postMessage(e), stagingMode,undefined,Date.now,nativeCvdSources);
+const cvd = new CvdService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e=>scope.postMessage(e), stagingMode,collectorRequest,Date.now,nativeCvdSources);
 if(cvdMode==='binance:perpetual'){cvd.peer=tieredCvd;tieredCvd.peer=cvd;}
 const tradeSize = new TSizeService(event=>scope.postMessage(event),{now:Date.now,read:readTSizePage,native:(instrument,series)=>{
   if(fixture)return undefined;
@@ -154,7 +156,7 @@ const tradeSize = new TSizeService(event=>scope.postMessage(event),{now:Date.now
   return undefined;
 }});
 let comparison = new ComparisonService(e=>scope.postMessage(e));
-const staging = stagingMode ? new StagingFeedService(e => {const rest=stagingHistoryReader?stagingHistoryReader.consume(e):e;if(rest)marketEvent(rest,false);}) : undefined;
+const staging = stagingMode ? new StagingFeedService(e => {const rest=stagingHistoryReader?stagingHistoryReader.consume(e):e;if(rest)marketEvent(rest,false);},collectorRequest) : undefined;
 stagingHistoryReader=staging?new AggregationNativeReader(c=>staging.command(c)):undefined;
 const stagingHeatmap = stagingMode ? new StagingHeatmapService(e=>scope.postMessage(e)) : undefined;
 const directOrderWalls = new DirectOrderWallsService(depth, emitDirect);
@@ -164,8 +166,8 @@ const orderWallRoutes = new Map<string, 'archive' | 'staging' | 'direct'>();
 const orderWallRequests = new Map<string, OrderWallRequest>();
 const stagingDepthMatrix = stagingHeatmap ? new StagingDepthMatrixService(stagingHeatmap, e=>scope.postMessage(e)) : undefined;
 const depthMatrixFixtures = new DepthMatrixFixtureService(e=>scope.postMessage(e));
-const stagingNetPositioning = new StagingNetPositioningService(e => scope.postMessage(e), stagingMode);
-const stagingRawOpenInterest = new StagingRawOpenInterestService(e => scope.postMessage(e), stagingMode,undefined,Date.now,{provider:{current:saved=>fixture?null:lighterExecutions.current(saved),refresh:()=>{if(!fixture)catalogue.load('lighter:all',true);}},stream:lighterStream});
+const stagingNetPositioning = new StagingNetPositioningService(e => scope.postMessage(e), stagingMode,collectorRequest);
+const stagingRawOpenInterest = new StagingRawOpenInterestService(e => scope.postMessage(e), stagingMode,collectorRequest,Date.now,{provider:{current:saved=>fixture?null:lighterExecutions.current(saved),refresh:()=>{if(!fixture)catalogue.load('lighter:all',true);}},stream:lighterStream});
 const historicalRawOpenInterest = new StagingOpenInterestHistory(e=>scope.postMessage(e),stagingMode&&import.meta.env.VITE_OI_HISTORY==='1');
 const rawOiSubscribers=new Map<string,import('./raw-open-interest').RawOpenInterestVenue[]>();
 
