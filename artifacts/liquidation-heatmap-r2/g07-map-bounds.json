@@ -1,0 +1,602 @@
+{
+  "before": [
+    {
+      "side": "start",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": true,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 7,
+          "cells": 1597,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 6,
+          "projections": 10,
+          "geometryBuilds": 10,
+          "rasterBuilds": 10,
+          "projectionBytes": 0,
+          "rasterBytes": 6138804
+        },
+        "latest": 1083.999999999851,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 1196,
+          "height": 682
+        },
+        "spacing": 7.000000000009305,
+        "profile": 1797583995262
+      },
+      "errors": []
+    },
+    {
+      "side": "left",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": true,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 33,
+          "cells": 947,
+          "lastMs": 0,
+          "maxMs": 6,
+          "projections": 112,
+          "geometryBuilds": 92,
+          "rasterBuilds": 92,
+          "projectionBytes": 35904,
+          "rasterBytes": 4912136
+        },
+        "latest": 753.9999999998504,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 1196,
+          "height": 682
+        },
+        "spacing": 7.000000000009305,
+        "profile": 1797583995262
+      },
+      "errors": []
+    },
+    {
+      "side": "right",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": true,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 59,
+          "cells": 1751,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 6,
+          "projections": 222,
+          "geometryBuilds": 180,
+          "rasterBuilds": 180,
+          "projectionBytes": 0,
+          "rasterBytes": 6138804
+        },
+        "latest": 1213.999999999851,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 1196,
+          "height": 682
+        },
+        "spacing": 7.000000000009305,
+        "profile": 1797583995262
+      },
+      "errors": []
+    }
+  ],
+  "desktop": [
+    {
+      "side": "start",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": false,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 6,
+          "cells": 1597,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 6.100000381469727,
+          "projections": 10,
+          "geometryBuilds": 10,
+          "rasterBuilds": 10,
+          "projectionBytes": 0,
+          "rasterBytes": 6138804
+        },
+        "latest": 1083.999999999851,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 1196,
+          "height": 682
+        },
+        "spacing": 7.000000000009305,
+        "profile": 1797584165535
+      },
+      "errors": []
+    },
+    {
+      "side": "left",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": false,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 33,
+          "cells": 947,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 6.100000381469727,
+          "projections": 104,
+          "geometryBuilds": 84,
+          "rasterBuilds": 84,
+          "projectionBytes": 35904,
+          "rasterBytes": 4912136
+        },
+        "latest": 753.9999999998504,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 1196,
+          "height": 682
+        },
+        "spacing": 7.000000000009305,
+        "profile": 1797584165535
+      },
+      "errors": []
+    },
+    {
+      "side": "right",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": false,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 59,
+          "cells": 1639,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 6.100000381469727,
+          "projections": 212,
+          "geometryBuilds": 176,
+          "rasterBuilds": 176,
+          "projectionBytes": 0,
+          "rasterBytes": 6138804
+        },
+        "latest": 1213.999999999851,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 1196,
+          "height": 682
+        },
+        "spacing": 7.000000000009305,
+        "profile": 1797584165535
+      },
+      "errors": []
+    }
+  ],
+  "narrow": [
+    {
+      "side": "start",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": false,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 2,
+          "cells": 322,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 6.299999237060547,
+          "projections": 6,
+          "geometryBuilds": 6,
+          "rasterBuilds": 6,
+          "projectionBytes": 0,
+          "rasterBytes": 2930028
+        },
+        "latest": 523.99999999972,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 636,
+          "height": 542
+        },
+        "spacing": 7.000000000017498,
+        "profile": 1797584165535
+      },
+      "errors": []
+    },
+    {
+      "side": "left",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": false,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 28,
+          "cells": 200,
+          "lastMs": 0,
+          "maxMs": 6.299999237060547,
+          "projections": 72,
+          "geometryBuilds": 54,
+          "rasterBuilds": 54,
+          "projectionBytes": 12640,
+          "rasterBytes": 2925684
+        },
+        "latest": 313.99999999972033,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 636,
+          "height": 542
+        },
+        "spacing": 7.000000000017498,
+        "profile": 1797584165535
+      },
+      "errors": []
+    },
+    {
+      "side": "right",
+      "state": {
+        "settings": {
+          "palette": "heat",
+          "heatmap": true,
+          "projected": false,
+          "projectionBars": 6,
+          "cumulative": true,
+          "poc": true,
+          "hover": true,
+          "leverageStrip": true,
+          "stackedProfile": true,
+          "model": "estimated-oi",
+          "venues": [
+            "binance"
+          ],
+          "longs": true,
+          "shorts": true,
+          "observed": false,
+          "estimated": true,
+          "leverage": [
+            5,
+            10,
+            25,
+            50,
+            75,
+            100
+          ],
+          "includeUnknownLeverage": true,
+          "priceWidth": 50,
+          "resolution": 300000,
+          "lookback": 14400000,
+          "minimum": 0,
+          "opacity": 0.85,
+          "intensity": 1,
+          "fixedMaximum": 0,
+          "profile": true,
+          "profileCrosshair": false,
+          "units": "native-quote",
+          "labels": false
+        },
+        "complete": true,
+        "render": {
+          "draws": 56,
+          "cells": 947,
+          "lastMs": 0.10000038146972656,
+          "maxMs": 6.299999237060547,
+          "projections": 152,
+          "geometryBuilds": 116,
+          "rasterBuilds": 116,
+          "projectionBytes": 0,
+          "rasterBytes": 3905256
+        },
+        "latest": 613.99999999972,
+        "plot": {
+          "left": 0,
+          "top": 0,
+          "width": 636,
+          "height": 542
+        },
+        "spacing": 7.000000000017498,
+        "profile": 1797584165535
+      },
+      "errors": []
+    }
+  ]
+}
