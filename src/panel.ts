@@ -759,13 +759,13 @@ export class CandlePanel implements IContentRenderer {
     this.element.append(this.toolbarWrap, this.executionHistoryControls.element, this.depthNotice, this.chartWorkspace, this.chartFooter, this.picker, this.placementControls.dialog, this.chartSettingsDialog, this.templatesDialog);
   }
 
-  private sidebarButton(label: string, title: string, iconName: string, extraClass = '') {
+  private sidebarButton(label: string, title: string, iconName: string | null, extraClass = '') {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `drawing-sidebar-button${extraClass ? ` ${extraClass}` : ''}`;
     button.setAttribute('aria-label', label);
     button.title = title;
-    button.append(drawingSidebarIcon(iconName));
+    if (iconName) button.append(drawingSidebarIcon(iconName));
     return button;
   }
 
@@ -824,15 +824,11 @@ export class CandlePanel implements IContentRenderer {
       flyout.append(heading);
       for (const id of group.tools) {
         const name = drawingToolName(id);
-        const option = this.sidebarButton(`Use ${name} tool`, `Use ${name}`, id, 'drawing-sidebar-flyout-tool');
+        const option = this.sidebarButton(`Use ${name} tool`, `Use ${name}`, null, 'drawing-sidebar-flyout-tool');
         option.dataset.drawingTool = id;
         option.dataset.toolName = name;
         option.dataset.drawingGroup = group.id;
         option.setAttribute('aria-pressed', 'false');
-        const text = document.createElement('span');
-        text.className = 'drawing-sidebar-flyout-label';
-        text.textContent = name;
-        option.append(text);
         this.rememberDrawingToolButton(id, option);
         flyout.append(option);
       }
@@ -1081,7 +1077,10 @@ export class CandlePanel implements IContentRenderer {
       this.params.api.updateParameters(this.selection); this.save();
     }, options);
     if(import.meta.env.VITE_DATA_MODE==='staging'){const watch=this.watchButton=document.createElement('button');watch.textContent='Watch level';watch.title='Select two zone boundaries for Binance BTCUSDT USD-M perpetual';watch.addEventListener('click',()=>this.beginWatchZone(bounds=>window.dispatchEvent(new CustomEvent('iqterminal-watch-zone',{detail:bounds}))),options);this.toolbar.append(watch);this.toolbarResizeObserver?.observe(watch);}
-    this.engine = new OpenAlgoCandleChart(this.chart, this.scheduler, 'canvas2d', params.api.id, this.selection);
+    const deferEmptyPaint = import.meta.env.VITE_INCREMENTAL_CHARTS === '1' &&
+      this.selection.type === 'candle' && seriesAggregation(this.selection).kind === 'time' && !this.selection.studies.length &&
+      this.selection.indicators.every(item => item.definitionId === DAILY_VWAP_ID);
+    this.engine = new OpenAlgoCandleChart(this.chart, this.scheduler, 'canvas2d', params.api.id, this.selection, deferEmptyPaint);
     this.chartActions = new ChartActionMenu(this.engine.chart, this.chart);
     if (this.alerts) this.alertsBridge = new AlertsChartBridge(this.alerts, this.engine.chart, this.chart, this.chartActions, () => ({ instrument: alertInstrumentFromSeries(this.selection), series: this.selection, price: String(this.candles.at(-1)?.c ?? ''), tickSize: String(this.engine?.series.priceScale().options.minMove || '0.01') }), () => this.params.api.isActive, params.api.id, time => { this.params.api.setActive(); if (time) this.focusAlert(time); });
     this.marketNotice.className='chart-market-notice';this.marketNotice.setAttribute('role','status');this.marketNotice.hidden=!this.marketIntervalNotice;this.chart.append(this.marketNotice);
@@ -1533,6 +1532,14 @@ export class CandlePanel implements IContentRenderer {
     const flyout = this.drawingFlyouts.get(group);
     const trigger = this.drawingFlyoutButtons.get(group);
     if (!flyout || !trigger) return;
+    // Keep tool identity and accessibility available from construction.
+    // The hidden menu needs its visual content only when opened.
+    for (const option of flyout.querySelectorAll<HTMLButtonElement>('.drawing-sidebar-flyout-tool:empty')) {
+      const text = document.createElement('span');
+      text.className = 'drawing-sidebar-flyout-label';
+      text.textContent = option.dataset.toolName!;
+      option.append(drawingSidebarIcon(option.dataset.drawingTool!), text);
+    }
     flyout.hidden = false;
     this.openDrawingFlyoutGroup = group;
     trigger.setAttribute('aria-expanded', 'true');

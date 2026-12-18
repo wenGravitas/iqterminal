@@ -259,11 +259,13 @@ export class OpenAlgoCandleChart {
   };
   private readonly viewSubscriptions: (() => void)[] = [];
   private resizeSubscription?: () => void;
+  private awaitingInitialSize: boolean;
   private footprintTotalsFitQueued = false;
 
   private readonly persistentWallRendering:boolean;
 
-  constructor(private readonly container: HTMLElement, private readonly scheduler: Scheduler, renderer: RendererChoice = 'canvas2d', panelId = 'chart', initialSeries?: CanonicalSeries) {
+  constructor(private readonly container: HTMLElement, private readonly scheduler: Scheduler, renderer: RendererChoice = 'canvas2d', panelId = 'chart', initialSeries?: CanonicalSeries, private readonly deferEmptyPaint = false) {
+    this.awaitingInitialSize = deferEmptyPaint;
     this.persistentWallRendering=renderer==='canvas2d';
     this.chart = createChart(container, {
       raf: {
@@ -314,10 +316,13 @@ export class OpenAlgoCandleChart {
     // may not run until the next frame, so consume this chart's queued resize
     // work after refreshing the viewport-dependent footprint slice.
     this.resizeSubscription = this.chart.on('resize', () => {
+      this.awaitingInitialSize = false;
       if (this.mode === 'footprint' || this.footprintTotalsPanes.size) this.enqueueFootprintRefresh();
       this.queueFootprintTotalsFit();
       this.syncNetPositioningViewport();
-      this.scheduler.flush(this);
+      // Until the first paint there is no visible bitmap to restore.
+      // Keep that work on the existing RAF so queued data can join it.
+      if (!this.deferEmptyPaint || this.stats.draws || this.barCount) this.scheduler.flush(this);
     });
     // The native drawing tier shares this chart's renderer and RAF scheduler.
     if (!drawingToolsRegistered) { registerBuiltinDrawingTools(); drawingToolsRegistered = true; }
@@ -1611,6 +1616,7 @@ export class OpenAlgoCandleChart {
     if (this.drawingPreviews.size || this.rectangleDragPreview.active) throw new Error('Finish or cancel the current drawing before capture.');
     // The installed engine listens to pointerleave on its public container. Clear
     // cursor/hover ink, then consume this chart's queued paint before copying it.
+    this.awaitingInitialSize = false;
     this.container.dispatchEvent(new PointerEvent('pointerleave'));
     this.chart.invalidate(mask => mask.invalidateGlobal(InvalidationLevel.Full));
     this.scheduler.invalidate(this); this.scheduler.flush(this);
@@ -1618,6 +1624,15 @@ export class OpenAlgoCandleChart {
   }
   draw() {
     if (!this.visible || document.hidden || this.disposed) return;
+    // Dockview attaches a new chart before ResizeObserver delivers its size.
+    // Keep callbacks queued for one more frame even if sizing is delayed.
+    if (this.awaitingInitialSize) {
+      this.awaitingInitialSize = false;
+      if (!this.barCount && this.mode === 'candle') {
+        this.scheduler.invalidate(this);
+        return;
+      }
+    }
     for (const view of this.footprintTotalsPanes.values()) this.fitFootprintTotalsPane(view);
     this.applyFootprintAnalysisSummaries();
     const visibleCallbacks = [...this.visibleCallbacks.values()];

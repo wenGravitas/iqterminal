@@ -82,3 +82,28 @@ test('toolbar overflow and main pane controls follow a resized restored workspac
  await page.setViewportSize({width:540,height:720});
  await expect(cue).toBeVisible();
 });
+
+test('restored charts paint while awaiting a snapshot and recover on delivery',async({page})=>{
+ await ready(page);
+ await page.evaluate(()=>{
+  const t=(window as any).__terminal,w=t.workspaces,id=w.active.id;
+  w.create('Empty',false);
+  const worker:Worker=t.feed.worker, receive=worker.onmessage!;
+  const pending:MessageEvent[]=[];
+  worker.onmessage=event=>{
+   if(event.data.type==='snapshot'||event.data.type==='patch')pending.push(event);
+   else receive.call(worker,event);
+  };
+  (window as any).releaseCandles=()=>{
+   worker.onmessage=receive;
+   for(const event of pending)receive.call(worker,event);
+  };
+  w.switchTo(id);
+ });
+ await page.waitForFunction(()=>{
+  const panels=[...(window as any).__terminal.panels.values()];
+  return panels.length>0&&panels.every(p=>p.engine.barCount===0&&p.engine.stats.draws>0);
+ });
+ await page.evaluate(()=>(window as any).releaseCandles());
+ await page.waitForFunction(()=>[...(window as any).__terminal.panels.values()].every(p=>p.engine.barCount===5000));
+});

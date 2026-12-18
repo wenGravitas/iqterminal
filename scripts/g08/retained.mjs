@@ -9,7 +9,21 @@ function instrumentReturns(){
  const panel=window.__terminal.panels.values().next().value;
  const engine=Object.getPrototypeOf(panel.engine);
  const drawn=new WeakSet();
- window.__terminal.feed.worker.addEventListener('message',({data})=>{
+ const worker=window.__terminal.feed.worker;
+ const dispatch=worker.onmessage;
+ worker.onmessage=function(event){
+  const {data}=event;
+  if(window.returnTimes&&data.type==='snapshot'&&data.fixtureSentAt){
+   const start=performance.timeOrigin+window.returnStart;
+   (window.returnTimes.worker??=[]).push({
+    received:data.fixtureReceivedAt-start,sent:data.fixtureSentAt-start,
+    dispatched:performance.now()-window.returnStart
+   });
+   delete data.fixtureSentAt;delete data.fixtureReceivedAt;
+  }
+  return dispatch.call(this,event);
+ };
+ worker.addEventListener('message',({data})=>{
   const times=window.returnTimes;
   if(!times||data.type!=='snapshot')return;
   const at=performance.now()-window.returnStart;
@@ -24,16 +38,20 @@ function instrumentReturns(){
    const times=window.returnTimes;
    if(!times||!accept(this,args))return original.apply(this,args);
    const start=performance.now();
+   const draws=stage==='emptyDraw'?this.stats.draws:0;
    const result=original.apply(this,args);
    const end=performance.now();
    const entry=times[stage]??={first:start-window.returnStart,calls:0,total:0};
    entry.calls++;entry.total+=end-start;entry.last=end-window.returnStart;
+   if(stage==='emptyDraw')entry.paints=(entry.paints??0)+this.stats.draws-draws;
    if(stage==='draw'&&!drawn.has(this)){
     drawn.add(this);entry.distinct=(entry.distinct??0)+1;entry.lastFirstDraw=entry.last;
    }
    return result;
   };
  }
+ observe(Object.getPrototypeOf(panel),'init','init',()=>true);
+ observe(engine,'draw','emptyDraw',chart=>chart.barCount===0&&chart.visible);
  observe(engine,'setSnapshot','install',(_,args)=>args[0].length===5000);
  observe(engine,'draw','draw',chart=>chart.barCount===5000&&chart.visible);
  observe(Object.getPrototypeOf(panel),'syncPaneLayoutControls','controls',()=>true);

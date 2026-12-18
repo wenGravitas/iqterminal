@@ -29,6 +29,7 @@ test('drawing sidebar groups tools, cycles anchor snapping, and fits a narrow ch
 
   expect(await sidebar.locator('.drawing-sidebar-group[data-drawing-group="positions"]').evaluate(group => group.nextElementSibling?.matches('.drawing-sidebar-group[data-drawing-group="text"]'))).toBe(true);
   expect(await panel.locator('.drawing-sidebar-direct-tool')).toHaveCount(0);
+  await expect(panel.locator('.drawing-sidebar-flyout-tool svg')).toHaveCount(0);
   const toolIds = await panel.locator('[data-drawing-tool]').evaluateAll(buttons => [...new Set(buttons.map(button => (button as HTMLElement).dataset.drawingTool))].filter(Boolean).sort());
   expect(toolIds).toEqual(['arrow', 'brush', 'callout', 'date-range', 'fib-retracement', 'fixed-range-volume-profile', 'horizontal-line', 'horizontal-ray', 'long-position', 'path', 'price-range', 'rectangle', 'short-position', 'text', 'trend-line']);
   expect(await panel.evaluate(element => element.querySelectorAll('.chart-toolbar .drawing-sidebar-button').length)).toBe(0);
@@ -39,6 +40,8 @@ test('drawing sidebar groups tools, cycles anchor snapping, and fits a narrow ch
   await textTrigger.click();
   await expect(textFlyout).toBeVisible();
   await expect(textFlyout.locator('.drawing-sidebar-flyout-tool')).toHaveCount(2);
+  await expect(textFlyout.locator('.drawing-sidebar-flyout-tool svg')).toHaveCount(2);
+  await expect(lineFlyout.locator('.drawing-sidebar-flyout-tool svg')).toHaveCount(0);
   await expect(textFlyout.getByRole('button', { name: 'Use Text tool', exact: true })).toBeVisible();
   await expect(textFlyout.getByRole('button', { name: 'Use Callout tool', exact: true })).toBeVisible();
   await expect(textFlyout.locator('.drawing-sidebar-flyout-tool').first()).toBeFocused();

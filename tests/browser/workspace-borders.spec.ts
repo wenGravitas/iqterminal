@@ -180,6 +180,14 @@ test('registered order book, monitoring and trade-history widgets share saved bo
   const { installDepthFixture } = await import('./depth-fixture');
   await installDepthFixture(page);
   for (const [widget,side] of [['depth','right'],['watches','left'],['trade-history','bottom']] as const) {
+    // Trade History already opens in the bottom border. Moving that tab
+    // into the same group again can collapse it before the reload check.
+    if (widget === 'trade-history') {
+      await page.evaluate(() => (window as any).__terminal.widgetRegistry.find((w:any)=>w.id==='trade-history').create());
+      await expect(page.getByRole('button',{name:'Collapse bottom border',exact:true})).toBeVisible();
+      expect(await page.evaluate(() => (window as any).__terminal.dock.toJSON().edgeGroups.bottom.group.views)).toContain('hyperliquid-trade-history');
+      continue;
+    }
     await page.evaluate(widget => { const t=(window as any).__terminal; t.widgetRegistry.find((w:any)=>w.id===widget).create(); const p=t.dock.activePanel; const tab=p.group.element.querySelectorAll('.dv-tab')[p.group.panels.indexOf(p)]; tab.setAttribute('data-border-test-target','true'); },widget);
     await page.locator('[data-border-test-target]').click({button:'right'});
     await page.getByText(`Move to ${side} border`,{exact:true}).click();

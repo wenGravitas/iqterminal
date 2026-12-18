@@ -35,6 +35,12 @@ async function useDarkTheme(page: Page) {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 }
 
+async function ensureObjectTree(panel: Locator) {
+  const tree = panel.locator('.chart-objects-panel');
+  if (!await tree.isVisible()) await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await expect(tree).toBeVisible();
+}
+
 async function selectDrawingTool(panel: Locator, toolId: string) {
   const sidebar = panel.locator('.drawing-sidebar');
   if (!toolId) {
@@ -158,7 +164,7 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   await useDarkTheme(page);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const exposedTools = await panel.locator('[data-drawing-tool]').evaluateAll(buttons => [...new Set(buttons.map(button => (button as HTMLElement).dataset.drawingTool))].filter(Boolean).sort());
@@ -287,8 +293,8 @@ test('native drawing placement, IQ settings, templates and instrument scope use 
   await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   await settings.locator('[data-setting-path="props.iqterminalAnalysisInterval"]').selectOption('4h');
   await settings.getByRole('tab', { name: 'Visibility', exact: true }).click();
-  await settings.getByLabel('minutes minimum', { exact: true }).selectOption('1');
-  await settings.getByLabel('minutes maximum', { exact: true }).selectOption('15');
+  await settings.getByLabel('minutes minimum', { exact: true }).fill('1');
+  await settings.getByLabel('minutes maximum', { exact: true }).fill('15');
   await settings.getByLabel('Hours', { exact: true }).uncheck();
   await settings.getByRole('tab', { name: 'Style', exact: true }).click();
   const lineColor = settings.locator('[data-setting-path="style.color"]');
@@ -687,7 +693,7 @@ test('every exposed native drawing tool completes its required anchors', async (
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const magnet = panel.locator('.drawing-sidebar-snap');
@@ -848,7 +854,7 @@ test('text templates use an included label as native text content and preserve o
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const stage = panel.locator('.chart-stage');
@@ -950,7 +956,7 @@ test('Callout placement, native text templates, history, and saved coordinates',
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   await useDarkTheme(page);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const sidebar = panel.locator('.drawing-sidebar');
@@ -1116,7 +1122,7 @@ test('template storage corruption stays intact while the session catalog remains
   await page.reload();
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   await placeHorizontalLine(page, panel, 5);
   await panel.getByRole('button', { name: 'Templates', exact: true }).click();
   const templates = panel.getByRole('dialog', { name: 'Drawing settings templates' });
@@ -1143,7 +1149,7 @@ test('drawing document write failure keeps session drawings and leaves the separ
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   await placeHorizontalLine(page, panel, 6);
   await expect.poll(async () => (await drawingState(page, panel)).drawings.length).toBe(1);
   await expect.poll(() => warnings.some(message => message.includes('[drawings] write failed') && message.includes('drawing quota denied'))).toBe(true);
@@ -1163,7 +1169,7 @@ test('corrupt drawing document stays untouched while another valid local catalog
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   await placeHorizontalLine(page, panel, 4);
   await panel.getByRole('button', { name: 'Templates', exact: true }).click();
   const templates = panel.getByRole('dialog', { name: 'Drawing settings templates' });
@@ -1218,7 +1224,7 @@ test('Footprint and Heatmap appear once in IQ Objects and accept a drawing overl
     self.WebSocket = new Proxy(Base, { construct(target, args) { return String(args[0]).includes('@aggTrade') ? new Socket() : Reflect.construct(target, args); } }) as any;
   });
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   await addIndicator(panel, 'Footprint');
   await addIndicator(panel, 'Order-book Heatmap');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal.stats().panels[0].footprint.bars)).toBeGreaterThan(0);
@@ -1259,7 +1265,7 @@ test('Level Watch Objects visibility, instrument guard and picking disarm drawin
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   const panelId = await panel.getAttribute('data-panel-id');
   if (!panelId) throw new Error('Candle panel id is missing');
   const watchButton = panel.getByRole('button', { name: 'Watch level', exact: true });
@@ -1296,7 +1302,7 @@ test('horizontal and vertical measures in Positions support placement, history a
   await page.goto('/?fixture=1&fixtureTime=now');
   await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
   const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
   const panelId = (await panel.getAttribute('data-panel-id'))!;
   for (const [index, tool] of ['date-range', 'price-range'].entries()) {
     await selectDrawingTool(panel, tool);
@@ -1335,7 +1341,7 @@ for (const dpr of [1, 2]) test.describe(`collapsed measure picking at DPR ${dpr}
     await page.goto('/?fixture=1&fixtureTime=now');
     await expect.poll(() => page.evaluate(() => (window as any).__terminal?.stats().panels[0]?.bars)).toBe(5000);
     const panel = page.locator('.candle-panel').first();
-  await panel.getByRole('button', { name: 'Open Object Tree', exact: true }).click();
+  await ensureObjectTree(panel);
     const panelId = (await panel.getAttribute('data-panel-id'))!;
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const targets = await page.evaluate(id => {
