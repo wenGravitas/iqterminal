@@ -159,9 +159,10 @@ test('live candle ticks keep the tooltip open until pointer exit or navigation',
   on(event:string,listener:()=>void){events.set(event,listener);return ()=>events.delete(event);},
   subscribeCrosshairMove(listener:typeof move){move=listener;return ()=>{};}
  };
- vi.stubGlobal('document',{createElement:()=>({style:{},setAttribute(){},remove(){}})});
+ vi.stubGlobal('document',Object.assign(new EventTarget(),{createElement:()=>({style:{},setAttribute(){},remove(){}})}));
+ vi.stubGlobal('window',new EventTarget());
  try{
-  const view=new LiquidationMapView({append(){}} as any,chart as any,{clearChartStatus(){}} as any,{} as any,()=>{},'test');
+  const view=new LiquidationMapView(Object.assign(new EventTarget(),{append(){}}) as any,chart as any,{clearChartStatus(){}} as any,{} as any,()=>{},'test');
   try{
    const tooltip=view['tooltip'];
    tooltip.hidden=false;

@@ -24,7 +24,10 @@ test('Liquidation Map persists settings, hides the primitive, and disposes its v
 });
 test('compact hover distinguishes historical stock from the latest profile', async({page})=>{
  await page.goto('/?fixture=1');await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.diagnostics().bars>20);
- const panel=page.locator('.candle-panel').first();await addIndicator(panel,'Footprint Totals');await addIndicator(panel,'Liquidation Map');
+ const panel=page.locator('.candle-panel').first();
+ const tree=panel.locator('.chart-objects-panel').getByRole('button',{name:'Close Object Tree',exact:true});
+ if(await tree.isVisible())await tree.click();
+ await addIndicator(panel,'Footprint Totals');await addIndicator(panel,'Liquidation Map');
  const target=await page.evaluate(()=>{
   const p=[...(window as any).__terminal.panels.values()][0] as any,v=p.liquidationMapView,c=p.engine.chart;
   clearTimeout(v.timer);v.subscription?.dispose();v.subscription=undefined;
@@ -33,19 +36,41 @@ test('compact hover distinguishes historical stock from the latest profile', asy
   const cell={freshUntil:Date.now()+120000,low:Math.floor(price/100)*100,high:Math.floor(price/100)*100+100,quantity:2,side:'long',venue:'hyperliquid',kind:'observed',scenario:'fixture',leverage:null,quote:'USD',nativePrice:price,modelVersion:'fixture-only',riskVersion:'fixture-only'};
   v.settings={...v.settings,minimum:0,profile:true,profileCrosshair:false};v.primitive.settings=v.settings;
   v.primitive.columns=[{at:old,availableAt:old,revision:1,cells:[cell],quality:['fixture-only']},{at:latest,availableAt:latest,revision:2,cells:[{...cell,quantity:3,leverage:25},{...cell,quantity:1,leverage:10}],quality:['fixture-only']}];v.primitive.update();
-  return{profileX:plot.left+plot.width-10,mapX:plot.left+plot.width*.5,y:plot.top+scale.priceToY(price)};
+  // Leave the floating add-alert control at the right edge clear.
+  return{profileX:plot.left+plot.width-30,mapX:plot.left+plot.width*.5,y:plot.top+scale.priceToY(price)};
  });
  const box=(await panel.locator('.chart-stage').boundingBox())!;
  await page.mouse.move(box.x+target.profileX,box.y+target.y);
  const profile=panel.locator('.liquidation-map-tooltip');
+ await page.waitForTimeout(200);
+ expect(await profile.isVisible()).toBe(false);
  await expect(profile).toBeVisible();
  await expect(profile.locator('div > *')).toHaveText(['Hyperliquid','4 BTC','10×','1','25×','3']);
  await expect(profile).toHaveClass(/net-positioning-tooltip/);
+ await expect(profile).toHaveCSS('pointer-events','none');
  const bounds=await profile.boundingBox();const plot=await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0] as any;return p.engine.chart.plotRect(p.engine.chart.primaryPaneIndex());});
  expect(bounds!.y).toBeGreaterThanOrEqual(box.y+plot.top);expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(box.y+plot.top+plot.height);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(box.x+plot.left+plot.width);
  await page.screenshot({path:'/tmp/iq-liquidation-map-tooltip.png'});
  await page.mouse.move(box.x+target.mapX,box.y+target.y);
+ await expect(profile).toBeHidden();
+ await expect(profile).toBeVisible();
  await expect(profile).toHaveText('Hyperliquid2 BTC');
+ const settings=panel.getByRole('button',{name:'Liquidation Map settings',exact:true});
+ await settings.hover();
+ await expect(profile).toBeHidden();
+ await page.waitForTimeout(550);
+ expect(await profile.isVisible()).toBe(false);
+ // A pending hover must also be cancelled when entering another indicator.
+ await page.mouse.move(box.x+target.profileX,box.y+target.y);
+ const totals=panel.getByRole('button',{name:'Footprint Totals settings',exact:true});
+ await totals.hover();
+ await page.waitForTimeout(550);
+ expect(await profile.isVisible()).toBe(false);
+ await totals.click();
+ await expect(panel.getByRole('dialog',{name:'Footprint Totals settings'})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await settings.click();
+ await expect(panel.getByRole('dialog',{name:'Liquidation Map settings'})).toBeVisible();
 });
 
 test('Liquidation Map exposure snapshots project onto custom-time candles',async({page})=>{

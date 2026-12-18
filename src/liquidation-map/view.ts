@@ -1,3 +1,4 @@
+import { TooltipDwell } from '../tooltip-dwell';
 import {heatmapCoverage} from './tile-coverage';
 import {materializedHeatmapEnabled} from './feature';
 import {displayTileWidth,heatmapColumnAt} from './tile-projection';
@@ -19,6 +20,9 @@ export class LiquidationMapView {
     private status = document.createElement('div');
     private tooltip = document.createElement('div');
     private tooltipKey='';
+    private readonly dwell = new TooltipDwell();
+    private readonly hoverEvents = new AbortController();
+    private hoverBlocked = true;
     private pointer?: {x:number;y:number};
     private settings = mapSettings(undefined);
     private series: Series;
@@ -33,32 +37,64 @@ export class LiquidationMapView {
         ...(['pan','zoom'] as const).map(event=>chart.on(event,()=>this.viewport())),
         chart.on('data:update',()=>this.viewport(true)),
         chart.subscribeCrosshairMove(e=>{
+            if (this.hoverBlocked) { this.cancelTooltip(); return; }
             this.pointer=e.point?{x:e.point.x,y:e.point.y}:undefined;
             this.inspectPointer();
         }));
+        // Observe controls before their own handlers stop bubbling. Never
+        // consume an event or capture the pointer on behalf of the tooltip.
+        const options = {capture:true, passive:true, signal:this.hoverEvents.signal};
+        const block = () => {
+            this.hoverBlocked = true;
+            this.cancelTooltip();
+        };
+        const track = (event: PointerEvent) => {
+            if (event.buttons || event.pointerType === 'touch' ||
+                event.target instanceof Element && event.target.closest(
+                    'button,input,select,textarea,dialog,.active-indicators,.pane-indicator-layer,.drawing-sidebar'
+                )) block();
+            else if (event.type === 'pointermove') this.hoverBlocked = false;
+        };
+        host.addEventListener('pointerover', track, options);
+        host.addEventListener('pointermove', track, options);
+        for (const event of ['pointerdown','pointercancel','wheel'] as const) host.addEventListener(event, block, options);
+        host.addEventListener('pointerleave', block, {signal:options.signal});
+        document.addEventListener('visibilitychange', block, options);
+        window.addEventListener('blur', block, options);
+    }
+    private cancelTooltip() {
+        this.dwell.clear();
+        this.pointer = undefined;
+        this.tooltip.hidden = true;
     }
     private inspectPointer() {
         const point=this.pointer,chart=this.chart;
-        if(!point){this.tooltip.hidden=true;return;}
-        if (!this.shown||!this.settings.hover){this.tooltip.hidden=true;return;}
+        if (!point || this.dead || this.hoverBlocked || document.hidden || !this.shown || !this.settings.hover) return this.cancelTooltip();
         const plot = chart.plotRect(chart.primaryPaneIndex());
-        if (!plot || !chart.dataLayer.length) {this.tooltip.hidden=true;return;}
-        if(point.x<plot.left||point.x>plot.left+plot.width||point.y<plot.top||point.y>plot.top+plot.height){this.tooltip.hidden=true;return;}
-        const at = chart.dataLayer.indexToTimeFloat(chart.timeScale.xToIndex(point.x-plot.left))*1000;
+        if (!plot || !chart.dataLayer.length || point.x < plot.left || point.x > plot.left + plot.width ||
+            point.y < plot.top || point.y > plot.top + plot.height) return this.cancelTooltip();
+        const index = chart.timeScale.xToIndex(point.x - plot.left);
+        const at = chart.dataLayer.indexToTimeFloat(index)*1000;
         const inspectProfile = this.settings.profile && point.x >= plot.left + plot.width - profileWidth(this.settings,plot.width);
         const inspectionAt = inspectProfile && !this.settings.profileCrosshair ? Infinity : at;
         const price = chart.panes()[chart.primaryPaneIndex()]!.yToPrice(point.y - plot.top);
         const widthPerRow = this.primitive.displayPriceWidth;
         const low = Math.floor(price / widthPerRow) * widthPerRow;
+        if (this.settings.profileCrosshair && this.primitive.profileTime!==at) {
+            this.primitive.profileTime = at;
+            this.primitive.update();
+        }
+        const target = inspectProfile ? 'profile' : Math.round(index);
+        if (!this.dwell.request(`${target}:${low}:${widthPerRow}`, () => this.inspectPointer())) {
+            this.tooltip.hidden = true;
+            return;
+        }
         const column = inspectionAt === Infinity
             ? freshProfile(this.primitive.profile ?? mapColumnAt(this.primitive.columns, Infinity))
             : this.tileView
                 ? heatmapColumnAt(this.tileView, at, this.settings, this.primitive.quote, low, low + widthPerRow)
                 : mapColumnAt(this.primitive.columns, inspectionAt);
-        if (this.settings.profileCrosshair && this.primitive.profileTime!==at) {
-            this.primitive.profileTime = at;
-            this.primitive.update();
-        } if (!column || !inspectProfile && mapColumnEnd(column,undefined,this.primitive.settings.resolution) < at) {
+        if (!column || !inspectProfile && mapColumnEnd(column,undefined,this.primitive.settings.resolution) < at) {
             this.tooltip.hidden = true;
             return;
         }
@@ -96,7 +132,7 @@ export class LiquidationMapView {
             this.primitive.profileTime=null;
             this.subscription?.dispose();this.subscription=undefined;this.primitive.columns=[];this.primitive.profile=undefined;this.primitive.tileView=undefined;this.tileView=undefined;this.payload=undefined;
         }
-        this.settings=next;this.tooltipKey='';this.tooltip.hidden=true;this.series=series;
+        this.settings=next;this.tooltipKey='';this.cancelTooltip();this.series=series;
         if (unsupported || series.market === 'spot' || info.base !== 'BTC') {
             this.subscription?.dispose();
             this.subscription = undefined;
@@ -123,7 +159,7 @@ export class LiquidationMapView {
     private placeStatus() {
         const plot=this.chart.plotRect(this.chart.primaryPaneIndex());if(!plot)return;
         this.status.style.left=`${plot.left+6}px`;this.status.style.top=`${plot.top+Math.max(0,plot.height-18)}px`;
-        this.status.style.maxWidth=`${Math.max(0,plot.width-12)}px`;this.tooltip.hidden=true;
+        this.status.style.maxWidth=`${Math.max(0,plot.width-12)}px`;this.cancelTooltip();
     }
     private viewport(dataUpdate=false) {
         // Live candles do not end a hover. Recheck the same screen point
@@ -199,12 +235,12 @@ export class LiquidationMapView {
     }
     setVisible(value: boolean) { if (this.shown === value)
         return; this.shown = value; this.primitive.visible = value; this.status.hidden = !value || !this.status.textContent; if (!value) {
-        this.tooltip.hidden = true;this.feed.clearChartStatus('liquidation-map:'+this.owner);this.feed.clearChartStatus('liquidation-map-current:'+this.owner);
+        this.cancelTooltip();this.feed.clearChartStatus('liquidation-map:'+this.owner);this.feed.clearChartStatus('liquidation-map-current:'+this.owner);
     }
     else
         this.viewport(); this.primitive.update(); }
     openSettings() { this.onSettings?.(); }
     diagnostics() { return { ...this.primitive.metrics, tileRendering:this.tileView?this.primitive.tileDiagnostics():undefined, columns: this.primitive.columns.length, sources: this.payload?.sources, acquisition:this.tileView?.metrics??this.payload?.acquisition,prepared:this.tileView?{complete:this.tileView.complete,from:this.tileView.requested.from,to:this.tileView.requested.to,through:this.tileView.manifest.through,tiles:this.tileView.tiles.length,generation:this.tileView.manifest.generation}:undefined }; }
-    dispose() { this.dead = true;this.feed.clearChartStatus('liquidation-map:'+this.owner);this.feed.clearChartStatus('liquidation-map-current:'+this.owner); clearTimeout(this.timer); this.subscription?.dispose(); for (const release of this.releases)
+    dispose() { this.dead = true;this.hoverEvents.abort();this.dwell.dispose();this.feed.clearChartStatus('liquidation-map:'+this.owner);this.feed.clearChartStatus('liquidation-map-current:'+this.owner); clearTimeout(this.timer); this.subscription?.dispose(); for (const release of this.releases)
         release(); this.chart.removePrimitive(this.primitive);  this.status.remove(); this.tooltip.remove(); }
 }
