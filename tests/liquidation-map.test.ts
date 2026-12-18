@@ -6,7 +6,7 @@ test('map and profile average alternative scenario stock rather than summing it'
 test('native quote valuation excludes a different quote, base view retains explicit source price', () => { const c = { at: 1, availableAt: 1, revision: 1, quality: [], cells: [cell, { ...cell, kind: 'observed' as const, venue: 'hyperliquid' as const, quote: 'USD', leverage: null }] }; expect(selectedCells(c, mapSettings({ units: 'native-quote' }), 'USDT')).toHaveLength(1); expect(selectedCells(c, mapSettings(undefined), 'USDT')).toHaveLength(2); });
 test('empty source and leverage selections persist without reverting to defaults', () => { expect(mapSettings({ venues: [], leverage: [] })).toMatchObject({ venues: [], leverage: [] }); });
 import { vi } from 'vitest';
-import { LiquidationMapPrimitive,spectrum } from '../src/liquidation-map/chart';
+import { LiquidationMapPrimitive,profileWidth,spectrum } from '../src/liquidation-map/chart';
 test('prepared tile inspection retains its exact price band below two screen pixels',()=>{
  const p=new LiquidationMapPrimitive();p.settings=mapSettings({priceWidth:25,profile:false});
  p.tileView={tiles:[],manifest:{scenarioCatalog:[]}} as any;
@@ -83,7 +83,7 @@ test('offscreen price outlier cannot flatten visible auto heatmap or profile',()
  const colours:string[]=[];let colour='';const widths:number[]=[];
  const ctx={save(){},restore(){},beginPath(){},rect(){},clip(){},translate(){},fill(){colours.push(colour);},fillText(){},fillRect(_x:number,_y:number,w:number){widths.push(w);},set fillStyle(v:string){colour=v;},get fillStyle(){return colour;}} as any;
  const rc={dpr:1,plotWidth:500,plotHeight:500,theme:{axisText:'#aaa'},timeScale:{visibleRange:()=>({from:0,to:20}),barSpacing:10,indexToX:(i:number)=>i*10},dataLayer:{length:21,indexToTimeFloat:(i:number)=>now/1000+i*60,timeToIndexFloat:(t:number)=>(t-now/1000)/60},priceScale:{priceRange:()=>({min:0,max:1000}),priceToY:(price:number)=>(1000-price)/2}} as any;
- p.draw(ctx,rc);expect(colours).toContain(spectrum(1));expect(widths).toEqual([100,1,100]);
+ p.draw(ctx,rc);expect(colours).toContain(spectrum(1));expect(widths).toEqual([50,1,50]);
  }finally{globalThis.Path2D=previous;}
 });
 
@@ -122,10 +122,17 @@ test('panning clips history at the last candle and keeps the profile in a separa
  for(const shift of [0,275,350]){
   pan=shift;rect.mockClear();fillRect.mockClear();p.draw(ctx,rc);
   expect(rect.mock.calls[0]).toEqual([0,0,Math.min(500,205+shift)*2,1000]);
-  expect(fillRect.mock.calls[0]).toEqual([800,0,200,1000]);
-  expect(fillRect.mock.calls[1]).toEqual([800,0,2,1000]);
-  expect(fillRect.mock.calls[2][0]).toBe(800);
+  expect(fillRect.mock.calls[0]).toEqual([900,0,100,1000]);
+  expect(fillRect.mock.calls[1]).toEqual([900,0,2,1000]);
+  expect(fillRect.mock.calls[2][0]).toBe(900);
  }
  p.settings.profile=false;fillRect.mockClear();p.draw(ctx,rc);
  expect(fillRect).not.toHaveBeenCalled();
+});
+
+test('profile drawing and hover use the same narrow width across chart sizes',()=>{
+ expect(profileWidth(estimatedOiPreset(),1200)).toBeCloseTo(84);
+ expect(profileWidth(estimatedOiPreset(),640)).toBeCloseTo(44.8);
+ expect(profileWidth(mapSettings(undefined),1200)).toBe(50);
+ expect(profileWidth(mapSettings(undefined),400)).toBe(40);
 });

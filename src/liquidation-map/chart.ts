@@ -64,7 +64,7 @@ export function stockProfile(column:MapColumn,settings:MapSettings,quote:string,
     return {rows:ordered,totals,poc,longCurve,shortCurve,total:long+short};
 }
 export function profileWidth(s:MapSettings,width:number){
-    return s.model==='estimated-oi'&&s.palette==='heat'?width*.14:Math.min(100,width*.2);
+    return s.model==='estimated-oi'&&s.palette==='heat'?width*.07:Math.min(50,width*.1);
 }
 const HEAT_LAYERS=new Map<number|null,string>([[5,'#562b89'],[10,'#823fb8'],[25,'#b363ec'],[50,'#df79e8'],[75,'#fe806d'],[100,'#ffa433']]);
 const compact=new Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:3});
@@ -231,7 +231,13 @@ export class LiquidationMapPrimitive implements IPrimitive {
                 ctx.globalAlpha=.45;
                 ctx.fillRect(left,0,Math.max(1,Math.round(d)),rc.plotHeight*d);
                 ctx.globalAlpha=.85;
-                ctx.fillText(`${new Date(profileColumn.availableAt).toISOString().slice(11,19)} · ${s.units==='BTC'?'BTC':this.quote}`,rc.plotWidth*d,12*d);
+                const time=new Date(profileColumn.availableAt).toISOString().slice(11,19);
+                const unit=s.units==='BTC'?'BTC':this.quote;
+                const textWidth=Math.max(1,(span-6)*d),textRight=(rc.plotWidth-3)*d;
+                if(span<88){
+                    ctx.fillText(time,textRight,11*d,textWidth);
+                    ctx.fillText(unit,textRight,22*d,textWidth);
+                }else ctx.fillText(`${time} · ${unit}`,textRight,12*d,textWidth);
                 ctx.globalAlpha=s.opacity;
                 for(const row of stock.rows){if(row.total<s.minimum)continue;const y=rc.priceScale.priceToY(row.price+displayWidth),bottom=rc.priceScale.priceToY(row.price);let offset=0;
                     for(const [leverage,amount] of [...row.layers].sort((a,b)=>(a[0]??0)-(b[0]??0))){const width=span*amount/Math.max(row.total,s.fixedMaximum||max);ctx.fillStyle=s.stackedProfile?(colours.get(leverage)??rc.theme.axisText):exposurePalette(s.palette)[Math.min(127,Math.floor(row.total/max*127))];ctx.fillRect((rc.plotWidth-offset-width)*d,y*d,width*d,Math.max(1,bottom-y-1)*d);offset+=width;}
@@ -240,10 +246,16 @@ export class LiquidationMapPrimitive implements IPrimitive {
                     ctx.globalAlpha=.9;ctx.lineWidth=d;
                     for(const [curve,colour] of [[stock.longCurve,'#58a65c'],[stock.shortCurve,'#ad5858']] as const){ctx.strokeStyle=colour;ctx.beginPath();curve.forEach((point,index)=>{const x=(rc.plotWidth-span*point.amount/Math.max(stock.total,1e-12))*d,y=rc.priceScale.priceToY(point.price+displayWidth/2)*d;if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();}
                 }
-                if(s.poc&&stock.poc&&stock.poc.total>=s.minimum){const y=rc.priceScale.priceToY(stock.poc.price+displayWidth/2)*d;ctx.globalAlpha=.85;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([4*d,3*d]);ctx.beginPath();ctx.moveTo((rc.plotWidth-span)*d,y);ctx.lineTo(rc.plotWidth*d,y);ctx.stroke();ctx.setLineDash([]);const text=`POC ${(stock.poc.price+(heat?displayWidth/2:0)).toLocaleString()} · ${format(stock.poc.total)}`,x=(rc.plotWidth-4)*d;
-                    const width=Math.min(ctx.measureText(text).width,Math.max(1,(span-8)*d));
-                    ctx.fillStyle=rc.theme.background;ctx.fillRect(x-width-2*d,y-13*d,width+4*d,13*d);
-                    ctx.fillStyle=rc.theme.axisText;ctx.fillText(text,x,y-3*d,width);
+                if(s.poc&&stock.poc&&stock.poc.total>=s.minimum){const y=rc.priceScale.priceToY(stock.poc.price+displayWidth/2)*d;ctx.globalAlpha=.85;ctx.strokeStyle=rc.theme.axisText;ctx.setLineDash([4*d,3*d]);ctx.beginPath();ctx.moveTo((rc.plotWidth-span)*d,y);ctx.lineTo(rc.plotWidth*d,y);ctx.stroke();ctx.setLineDash([]);
+                    const price=(stock.poc.price+(heat?displayWidth/2:0)).toLocaleString();
+                    const amount=format(stock.poc.total);
+                    const lines=span<85?[`POC ${price}`,amount]:[`POC ${price} · ${amount}`];
+                    const height=(lines.length*11+2)*d;
+                    const top=Math.max(0,Math.min(rc.plotHeight*d-height,y<height?y:y-height));
+                    const width=Math.min(textWidth,Math.max(...lines.map(line=>ctx.measureText(line).width)));
+                    ctx.fillStyle=rc.theme.background;ctx.fillRect(textRight-width-2*d,top,width+4*d,height);
+                    ctx.fillStyle=rc.theme.axisText;
+                    lines.forEach((line,i)=>ctx.fillText(line,textRight,top+(10+11*i)*d,textWidth));
                 }
             }
             if(s.leverageStrip){
