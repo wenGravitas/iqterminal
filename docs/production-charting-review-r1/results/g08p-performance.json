@@ -1,0 +1,863 @@
+{
+  "manifest": {
+    "builtAt": "2026-12-19T07:47:36.226Z",
+    "releaseId": "c93b91b24738abb17f4eed2b7f1f987eef9676d9-6384453ccdcbb63dffb5c7a707b5a1f806d154c5-diag",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "previous": "327adc25f9d237e1aa9fe00db11f60f061f49027-6384453ccdcbb63dffb5c7a707b5a1f806d154c5-diag",
+  "environment": {
+    "machine": "Intel Core i5-13500",
+    "node": "22.23.4",
+    "chromium": "149.0.7827.55",
+    "viewport": [
+      1800,
+      900
+    ],
+    "renderer": "headless SwiftShader"
+  },
+  "recoveryMs": {
+    "before": [
+      2722,
+      2813,
+      2884
+    ],
+    "after": [
+      1858,
+      1834,
+      1845
+    ]
+  },
+  "nativeMs": {
+    "served1": {
+      "open": [
+        {
+          "interval": "5m",
+          "start": 0,
+          "end": 279,
+          "queue": 0.4,
+          "collector": 270.94,
+          "proxyToHeaders": 274.9,
+          "status": 200
+        },
+        {
+          "interval": "15m",
+          "start": 0,
+          "end": 578,
+          "queue": 0.3,
+          "collector": 565.48,
+          "proxyToHeaders": 574.3,
+          "status": 200
+        },
+        {
+          "interval": "1h",
+          "start": 1,
+          "end": 888,
+          "queue": 273.6,
+          "collector": 601.92,
+          "proxyToHeaders": 882.8,
+          "status": 200
+        },
+        {
+          "interval": "1m",
+          "start": 1,
+          "end": 1182,
+          "queue": 573.4,
+          "collector": 598.99,
+          "proxyToHeaders": 1175.8,
+          "status": 200
+        }
+      ],
+      "reload": [
+        {
+          "interval": "5m",
+          "start": 0,
+          "end": 279,
+          "queue": 0.2,
+          "collector": 272.91,
+          "proxyToHeaders": 275.4,
+          "status": 200
+        },
+        {
+          "interval": "15m",
+          "start": 1,
+          "end": 815,
+          "queue": 0.3,
+          "collector": 807.62,
+          "proxyToHeaders": 810.5,
+          "status": 200
+        },
+        {
+          "interval": "1h",
+          "start": 1,
+          "end": 1078,
+          "queue": 274.5,
+          "collector": 795.56,
+          "proxyToHeaders": 1072.5,
+          "status": 200
+        },
+        {
+          "interval": "1m",
+          "start": 1,
+          "end": 1376,
+          "queue": 809.8,
+          "collector": 558.12,
+          "proxyToHeaders": 1370.5,
+          "status": 200
+        }
+      ]
+    },
+    "served2": {
+      "open": [
+        {
+          "interval": "5m",
+          "start": 0,
+          "end": 10,
+          "queue": 0.4,
+          "collector": 0.76,
+          "proxyToHeaders": 4.1,
+          "status": 200
+        },
+        {
+          "interval": "15m",
+          "start": 0,
+          "end": 15,
+          "queue": 0.2,
+          "collector": 0.75,
+          "proxyToHeaders": 4.2,
+          "status": 200
+        },
+        {
+          "interval": "1h",
+          "start": 0,
+          "end": 18,
+          "queue": 3.2,
+          "collector": 0.76,
+          "proxyToHeaders": 6.1,
+          "status": 200
+        },
+        {
+          "interval": "1m",
+          "start": 0,
+          "end": 284,
+          "queue": 3.6,
+          "collector": 270.72,
+          "proxyToHeaders": 276.4,
+          "status": 200
+        }
+      ],
+      "reload": [
+        {
+          "interval": "5m",
+          "start": 0,
+          "end": 272,
+          "queue": 0.2,
+          "collector": 262.59,
+          "proxyToHeaders": 265.4,
+          "status": 200
+        },
+        {
+          "interval": "15m",
+          "start": 0,
+          "end": 1066,
+          "queue": 0.3,
+          "collector": 1056.25,
+          "proxyToHeaders": 1059.6,
+          "status": 200
+        },
+        {
+          "interval": "1m",
+          "start": 1,
+          "end": 1329,
+          "queue": 264.8,
+          "collector": 1051.21,
+          "proxyToHeaders": 1322.3,
+          "status": 200
+        },
+        {
+          "interval": "1h",
+          "start": 1,
+          "end": 1635,
+          "queue": 1059.2,
+          "collector": 564.81,
+          "proxyToHeaders": 1627.1,
+          "status": 200
+        }
+      ]
+    }
+  },
+  "browserMs": {
+    "served1": {
+      "date": "2026-12-19T07:48:06.788Z",
+      "open": {
+        "ready": 1323,
+        "lastCandles": 1317,
+        "liquidations": 449,
+        "raw-open-interest": 449,
+        "net-positioning": 623,
+        "cvd": 450,
+        "both": 710,
+        "cvdReads": [
+          [
+            "spot",
+            86,
+            109,
+            112,
+            200
+          ],
+          [
+            "perpetual",
+            579,
+            666,
+            669,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            274.9
+          ],
+          [
+            "15m",
+            574.3
+          ],
+          [
+            "1h",
+            882.8
+          ],
+          [
+            "1m",
+            1175.8
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1584,
+        "lastCandles": 1633,
+        "liquidations": 633,
+        "raw-open-interest": 633,
+        "net-positioning": 433,
+        "cvd": 333,
+        "both": 633,
+        "cvdReads": [
+          [
+            "spot",
+            178,
+            204,
+            206,
+            200
+          ],
+          [
+            "perpetual",
+            575,
+            604,
+            606,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            275.4
+          ],
+          [
+            "15m",
+            810.5
+          ],
+          [
+            "1h",
+            1072.5
+          ],
+          [
+            "1m",
+            1370.5
+          ]
+        ]
+      },
+      "pan": 325,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 10
+    },
+    "served2": {
+      "date": "2026-12-19T07:48:31.522Z",
+      "open": {
+        "ready": 598,
+        "lastCandles": 573,
+        "liquidations": 628,
+        "raw-open-interest": 573,
+        "net-positioning": 628,
+        "cvd": 573,
+        "both": 573,
+        "cvdReads": [
+          [
+            "spot",
+            137,
+            151,
+            154,
+            200
+          ],
+          [
+            "perpetual",
+            350,
+            378,
+            381,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.1
+          ],
+          [
+            "15m",
+            4.2
+          ],
+          [
+            "1h",
+            6.1
+          ],
+          [
+            "1m",
+            276.4
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1858,
+        "lastCandles": 1850,
+        "liquidations": 443,
+        "raw-open-interest": 540,
+        "net-positioning": 443,
+        "cvd": 344,
+        "both": 540,
+        "cvdReads": [
+          [
+            "spot",
+            183,
+            197,
+            201,
+            200
+          ],
+          [
+            "perpetual",
+            437,
+            460,
+            464,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            265.4
+          ],
+          [
+            "15m",
+            1059.6
+          ],
+          [
+            "1m",
+            1322.3
+          ],
+          [
+            "1h",
+            1627.1
+          ]
+        ]
+      },
+      "pan": 292,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 9
+    }
+  },
+  "fixture": {
+    "pi": {
+      "light": {
+        "version": "156.0.8078.149",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "history": [],
+        "errors": [],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "subscriptions": {
+          "candles": 1,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "modelBytes": 2560000,
+        "samples": [
+          {
+            "elapsed": 345,
+            "mountMs": 121.40000000037253,
+            "beforeGC": 20214564,
+            "afterGC": 11435200,
+            "backing": 3088476,
+            "bars": [
+              5000
+            ],
+            "firstInstall": 196.90000000037253,
+            "lastInstall": 239.2000000011176
+          },
+          {
+            "elapsed": 223,
+            "mountMs": 50.80000000074506,
+            "beforeGC": 11948808,
+            "afterGC": 11712956,
+            "backing": 3088476,
+            "bars": [
+              5000
+            ],
+            "firstInstall": 84,
+            "lastInstall": 128.19999999925494
+          },
+          {
+            "elapsed": 268,
+            "mountMs": 58.90000000037253,
+            "beforeGC": 13810232,
+            "afterGC": 11873136,
+            "backing": 3088476,
+            "bars": [
+              5000
+            ],
+            "firstInstall": 100.09999999962747,
+            "lastInstall": 123.30000000074506
+          },
+          {
+            "elapsed": 176,
+            "mountMs": 41.30000000074506,
+            "beforeGC": 12467372,
+            "afterGC": 12236272,
+            "backing": 3088476,
+            "bars": [
+              5000
+            ],
+            "firstInstall": 78.5,
+            "lastInstall": 97.59999999962747
+          },
+          {
+            "elapsed": 167,
+            "mountMs": 55.5,
+            "beforeGC": 12598880,
+            "afterGC": 12357456,
+            "backing": 3088476,
+            "bars": [
+              5000
+            ],
+            "firstInstall": 84,
+            "lastInstall": 100.70000000111759
+          }
+        ]
+      },
+      "four": {
+        "version": "156.0.8078.149",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "history": [],
+        "errors": [],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "subscriptions": {
+          "candles": 4,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "modelBytes": 10240000,
+        "samples": [
+          {
+            "elapsed": 794,
+            "mountMs": 318.30000000074506,
+            "beforeGC": 48807516,
+            "afterGC": 24298340,
+            "backing": 3088641,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 479,
+            "lastInstall": 639.3000000007451
+          },
+          {
+            "elapsed": 741,
+            "mountMs": 296.5,
+            "beforeGC": 28842168,
+            "afterGC": 25287020,
+            "backing": 3088641,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 372.3999999985099,
+            "lastInstall": 597.5
+          },
+          {
+            "elapsed": 655,
+            "mountMs": 169.19999999925494,
+            "beforeGC": 28487020,
+            "afterGC": 25551156,
+            "backing": 3088641,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 273.59999999962747,
+            "lastInstall": 492.59999999962747
+          },
+          {
+            "elapsed": 666,
+            "mountMs": 153.19999999925494,
+            "beforeGC": 27113860,
+            "afterGC": 25614296,
+            "backing": 3088641,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 252,
+            "lastInstall": 512
+          },
+          {
+            "elapsed": 401,
+            "mountMs": 115.59999999962747,
+            "beforeGC": 27151332,
+            "afterGC": 25712060,
+            "backing": 3088617,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 196,
+            "lastInstall": 287.59999999962747
+          }
+        ]
+      },
+      "eight": {
+        "version": "156.0.8078.149",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "history": [],
+        "errors": [],
+        "motion": {
+          "rafMax": 0,
+          "longTasks": [],
+          "commands": {}
+        },
+        "subscriptions": {
+          "candles": 8,
+          "cvd": 0,
+          "netPositioning": 0,
+          "rawOpenInterest": 0,
+          "depth": 0,
+          "footprint": 0
+        },
+        "modelBytes": 20480000,
+        "samples": [
+          {
+            "elapsed": 1296,
+            "mountMs": 441.1000000014901,
+            "beforeGC": 77000048,
+            "afterGC": 40937448,
+            "backing": 3088700,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 717.8000000007451,
+            "lastInstall": 1157.1000000014901
+          },
+          {
+            "elapsed": 1450,
+            "mountMs": 503.59999999962747,
+            "beforeGC": 57340584,
+            "afterGC": 41225840,
+            "backing": 3088757,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 827.3000000007451,
+            "lastInstall": 1232.5999999996275
+          },
+          {
+            "elapsed": 1052,
+            "mountMs": 373.30000000074506,
+            "beforeGC": 41363344,
+            "afterGC": 41297356,
+            "backing": 3088733,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 562.8000000007451,
+            "lastInstall": 810.5999999996275
+          },
+          {
+            "elapsed": 1255,
+            "mountMs": 446.80000000074506,
+            "beforeGC": 57553968,
+            "afterGC": 41452112,
+            "backing": 3088733,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 699.3000000007451,
+            "lastInstall": 1101.6000000014901
+          },
+          {
+            "elapsed": 1398,
+            "mountMs": 332.5,
+            "beforeGC": 57596508,
+            "afterGC": 41561828,
+            "backing": 3088757,
+            "bars": [
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000,
+              5000
+            ],
+            "firstInstall": 644.5,
+            "lastInstall": 1173.5999999996275
+          }
+        ]
+      }
+    },
+    "piInput": {
+      "pi": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "version": "156.0.8078.149",
+      "presses": 900,
+      "linkedByBlock": [
+        46,
+        46,
+        45
+      ],
+      "presented": {
+        "n": 137,
+        "p95": 51.539,
+        "max": 58.135,
+        "sum": 4581.561999999998
+      },
+      "commands": {},
+      "longTasks": [
+        51,
+        63,
+        74,
+        67,
+        56,
+        52
+      ],
+      "raf": {
+        "n": 10697,
+        "p95": 16.800000000000182,
+        "max": 100,
+        "sum": 183525.9999999971
+      },
+      "scheduler": {
+        "frames": 1812,
+        "draws": 1823,
+        "budgetYields": 7,
+        "lastMs": 2,
+        "maxMs": 23.90000000037253,
+        "budgetMs": 8,
+        "dirty": 0,
+        "drawing": 0
+      },
+      "events": {
+        "EventDispatch-pointerout": {
+          "n": 1801,
+          "p95": 0.278,
+          "max": 2.99,
+          "sum": 184.63900000000032
+        },
+        "EventDispatch-pointerleave": {
+          "n": 1,
+          "p95": null,
+          "max": 0.702,
+          "sum": 0.702
+        },
+        "EventDispatch-pointerover": {
+          "n": 1801,
+          "p95": 0.213,
+          "max": 3.282,
+          "sum": 136.4299999999999
+        },
+        "EventDispatch-pointerenter": {
+          "n": 1,
+          "p95": null,
+          "max": 0.027,
+          "sum": 0.027
+        },
+        "EventDispatch-mouseout": {
+          "n": 1801,
+          "p95": 0.023,
+          "max": 1.452,
+          "sum": 17.33199999999991
+        },
+        "EventDispatch-mouseover": {
+          "n": 1801,
+          "p95": 0.016,
+          "max": 1.159,
+          "sum": 14.588999999999956
+        },
+        "EventDispatch-pointermove": {
+          "n": 1803,
+          "p95": 3.046,
+          "max": 7.987,
+          "sum": 2381.074000000005
+        },
+        "EventDispatch-mousemove": {
+          "n": 1803,
+          "p95": 0.505,
+          "max": 4.569,
+          "sum": 377.3090000000004
+        },
+        "EventDispatch-pointerdown": {
+          "n": 900,
+          "p95": 8.08,
+          "max": 33.074,
+          "sum": 3386.0069999999955
+        },
+        "EventDispatch-mousedown": {
+          "n": 900,
+          "p95": 0.268,
+          "max": 20.172,
+          "sum": 108.14100000000015
+        },
+        "EventDispatch-focus": {
+          "n": 1,
+          "p95": null,
+          "max": 0.457,
+          "sum": 0.457
+        },
+        "EventDispatch-focusin": {
+          "n": 1,
+          "p95": null,
+          "max": 0.18,
+          "sum": 0.18
+        },
+        "EventDispatch-DOMFocusIn": {
+          "n": 1,
+          "p95": null,
+          "max": 0.006,
+          "sum": 0.006
+        },
+        "EventDispatch-gotpointercapture": {
+          "n": 900,
+          "p95": 0.031,
+          "max": 0.264,
+          "sum": 9.041999999999987
+        },
+        "EventDispatch-pointerup": {
+          "n": 900,
+          "p95": 1.768,
+          "max": 6.446,
+          "sum": 702.6769999999992
+        },
+        "EventDispatch-mouseup": {
+          "n": 900,
+          "p95": 0.184,
+          "max": 0.986,
+          "sum": 57.36399999999995
+        },
+        "EventDispatch-lostpointercapture": {
+          "n": 900,
+          "p95": 0.423,
+          "max": 4.394,
+          "sum": 159.00200000000018
+        },
+        "EventDispatch-click": {
+          "n": 900,
+          "p95": 0.834,
+          "max": 4.776,
+          "sum": 332.60900000000026
+        },
+        "EventDispatch-DOMActivate": {
+          "n": 900,
+          "p95": 0.024,
+          "max": 3.232,
+          "sum": 11.566999999999986
+        },
+        "MinorGC-": {
+          "n": 73,
+          "p95": null,
+          "max": 5.168,
+          "sum": 100.49699999999999
+        },
+        "MajorGC-": {
+          "n": 8,
+          "p95": null,
+          "max": 36.175,
+          "sum": 129.231
+        },
+        "EventTiming-pointerdown": {
+          "n": 900,
+          "p95": 36.865,
+          "max": 101.518,
+          "sum": 19342.923999999985
+        }
+      }
+    }
+  }
+}

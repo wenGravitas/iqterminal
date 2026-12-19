@@ -591,3 +591,25 @@ Headless display-linked input p95 was 29.31 ms (274 of 300 presses). Foreground 
 `scripts/g08/interaction.mjs` now supports up to three independent trace blocks. The extended Pi attempt lost foreground focus between blocks and was discarded. Workspace 3 was active on exit. During this attempt Pi temperature reached 82.9°C with `get_throttled=0x80008`. Recheck host conditions before comparing further runs.
 
 The Pi fails the four- and eight-chart warm-return gate. At eight charts the median first installation already starts after the 500 ms deadline. A separate local CPU profile showed Dockview layout and geometry reads during restore. Reproducing the bottleneck on the target device requires a stable foreground session. The X280 was offline and this host has no foreground desktop display. The user requested that unavailable hardware be recorded as outstanding. No claim of G08 qualification.
+
+## G08p · Native bootstrap recovery and cooled Pi retest · 19 December 2026
+
+**G08 is incomplete.** [Measurements and release manifest](g08p-performance.json). Frontend parent `41824626`, implementation `c93b91b2`, unchanged server `6384453`. Private diagnostics 8443 → 4181. Rollback is the G08o pair on 4180. No new service, restart, data migration, financial change or Liquidation Map edit.
+
+### First native bootstrap failure
+
+The G08o native recovery took 2,644 ms. That capture did not retain the Retry-After header, so its eligibility is unknown. Both the history gateway and collector advertise one second on admission refusal. `src/feed/staging-service.ts` now allows the first failed native bootstrap to retry on the existing refresh tick at least one second after an HTTP 503 with exactly that header. The previous first delay was at least two seconds. Repeated failures retain exponential backoff. Other status codes, header values, older history pages and footprint requests retain their paths. No extra timer, fallback data or new success-path requests. `scripts/g08/run.mjs` records whether a 503 carried the one-second header.
+
+- `tests/staging-service.test.ts` checks the eligibility matrix, shared retry, repeated failure, no premature snapshot and cancellation on last release. `tests/browser/native-reload.spec.ts` injects one local 503, checks identical URL recovery and verifies 1,000 candles with the expected closed value.
+- Three controlled Chromium runs per release measured request-to-retry at 2,722 / 2,813 / 2,884 ms before and 1,858 / 1,834 / 1,845 ms after. Median improvement was 968 ms. These are isolated failure measurements.
+- Typecheck and production build passed. Vitest passed 2,803 default and 2,804 flagged cases, one expected failure each and six/five skips. Eight runner tests, 24 Chromium checks and eight pinned canvas comparisons passed. Served map counts matched 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests during scale changes.
+- Two fresh served eight-panel runs using G08o flags passed without refusals. With the setup delay, first CVD took 450/333 ms open/reload, both models 710/633 ms, all panels 1,323/1,584 ms and pan 325 ms. With immediate setup these were 573/344, 573/540, 598/1,858 and 292 ms. Neither live run exercised the retry. This pair does not establish a sustained sub-500 ms first-content median.
+
+### Foreground retest and blockers
+
+The user enabled the external fan. Pi 5 Chromium 156 SwiftShader, 1800×900, foreground i3 workspace 9, verified return to workspace 3. G08p and clean G08o fixture builds matched byte for byte. During the extended input test temperatures sampled 68.6–69.2°C and the run ended at 64.2°C. Status was `0x80000` at checks. The separate return test ended at 63.7°C.
+
+- Fixed eight-panel interaction, three 300-press blocks. 46, 46 and 45 display-linked pairs, 137 of 900 total. Linked p95 **51.539 ms** and max 58.135 ms. The <50 ms target failed. All-press pointerdown EventTiming p95 was 36.865 ms, RAF interval p95 16.8 ms. Six long tasks lasted 51–74 ms. No history commands during input. The linked subset is sparse and does not establish physical display latency.
+- Five 5,000-bar workspace returns per layout gave medians of **223 / 666 / 1,296 ms** for one/four/eight charts. All checks for subscriptions, reservations, retained bars and resident motion passed. Four and eight charts failed the warm-return budget. Cooling coincided with lower medians but host load was uncontrolled.
+- Eight-chart median synchronous mount took 441.1 ms. The first 5,000-bar installation began at 699.3 ms and the last ended at 1,157.1 ms. Even eliminating installation time alone cannot meet this sample's deadline. Next isolate Dockview layout, chart construction and dispatch on a controlled foreground target before changing workspace lifetime or retention.
+- Foreground comparison remains blocked by the offline X280 and unavailable desktop session. Per user direction those gates remain outstanding. Headless results cannot replace them. The Pi failures remain independent of missing hardware.
