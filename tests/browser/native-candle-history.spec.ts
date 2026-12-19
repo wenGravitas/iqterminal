@@ -21,7 +21,7 @@ for(const interval of ['5m','15m'])test(`saved ${interval} wall view one candle 
   }
   return json({version:1,cursor:0,watches:[],events:[]});
  });
-  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await reopenRange(page,from,to);
   await expect.poll(()=>page.evaluate(id=>(window as any).__terminal?.panels.get(id)?.engine.visibleTimeRange(),id)).toEqual({from:from/1000,to:to/1000});
   const emit=async(t:number,closed:boolean)=>page.workers()[0].evaluate(({t,closed,interval})=>{for(const socket of (globalThis as any).__stagingNativeFixture.sockets)if(socket.command?.interval===interval)socket.onmessage?.({data:JSON.stringify({type:'native-candle',source:'binance-native-kline',interval,candle:{t,o:80000,h:80050,l:79990,c:80010,v:8,revision:Date.now(),closed}})});},{t,closed,interval});
   await emit(current-step,true);await expect.poll(()=>page.evaluate(({id,current,step})=>(window as any).__terminal.panels.get(id).candles.some((c:any)=>c.t===current-step),{id,current,step})).toBe(true);
@@ -52,7 +52,7 @@ test('native30hpricecontext paints before bootstrap and retains current volume a
   return json({version:1,cursor:0,watches:[],events:[]});
  });
  try{
-  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await reopenRange(page,from,to);
   // This assertion concerns in-flight sharing. Let the real panel join before
   // fulfilling the preload; a completed preload instead requires fresh cache validation.
   await page.waitForFunction(id=>(window as any).__terminal?.feed.current.has(id),id);
@@ -73,7 +73,7 @@ test('native30hpricecontext paints before bootstrap and retains current volume a
   expect(after.history).toHaveLength(360);expect(after.history.every((c:any)=>c.c===80040&&c.quoteVolume===160080)).toBe(true);expect(after.last.v).toBe(8);
   expect(after.view).toEqual({from:from/1000,to:to/1000});expect(after.status.state).toBe('live');expect(after.status.nativeHistory.viewport).toMatchObject({state:'ready',loadedSlots:360});
   expect(requests.filter(u=>u.includes('from='))).toHaveLength(1);
-  await expect(page.locator('.candle-panel').first()).toContainText('Native prices loaded · 360/360 closed bars');
+  await expect(page.locator('.candle-panel').first()).toContainText('Candle history loaded · 360/360 closed bars');
  }finally{releaseHistory();release();}
 });
 // Initial application startup intentionally clears saved history. Exercise a
@@ -146,10 +146,14 @@ test('warm native prices paint independently while their revision validation wai
 test('bootstrap-owned history seeds warm prices even when independent native history pages fail',async({page,context})=>{
  test.setTimeout(45000);await installHealthyStagingWorker(context);
  const current=Math.floor(Date.now()/STEP)*STEP,to=current-2*HOUR,from=to-30*HOUR;await saved(context,from,to);
+ // Do not seed an unrelated live-edge cache entry from the startup panel.
+ let restored!:()=>void;
+ const restoreGate=new Promise<void>(resolve=>restored=resolve);
  let warm=false,release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
  await context.route('**/market-data/**',async route=>{
   const u=new URL(route.request().url()),json=(body:unknown)=>route.fulfill({contentType:'application/json',body:JSON.stringify(body)});
   if(u.pathname.endsWith('/native-candles')){
+   await restoreGate;
    if(warm)await gate;
    if(u.searchParams.has('from'))return route.fulfill({status:503,body:'independent history page unavailable'});
    const price=warm?80045:80040;
@@ -158,7 +162,8 @@ test('bootstrap-owned history seeds warm prices even when independent native his
   return json({version:1,cursor:0,watches:[],events:[]});
  });
  try{
-  await page.goto('/',{waitUntil:'domcontentloaded'});await expect.poll(()=>page.evaluate(id=>(window as any).__terminal?.panels.get(id)?.status.nativeHistory?.viewport,id)).toMatchObject({state:'ready',loadedSlots:360});
+  await reopenRange(page,from,to);restored();
+  await expect.poll(()=>page.evaluate(id=>(window as any).__terminal?.panels.get(id)?.status.nativeHistory?.viewport,id)).toMatchObject({state:'ready',loadedSlots:360});
   await page.evaluate(()=>(window as any).__terminal.feed.send({type:'diagnostics'}));await expect.poll(()=>page.evaluate(()=>(window as any).__terminal.feed.diagnostics.staging?.nativePresentation?.rows)).toBe(360);
   const params=await page.evaluate(({id,from,to})=>{const t=(window as any).__terminal,p=t.panels.get(id),params={...p.selection,historyViewport:{from,to}};t.dock.removePanel(t.dock.getPanel(id));return params;},{id,from,to});
   await page.waitForFunction(id=>!(window as any).__terminal.panels.has(id),id);warm=true;
@@ -169,5 +174,5 @@ test('bootstrap-owned history seeds warm prices even when independent native his
   release();await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).status.nativeHistory.viewport,id)).toMatchObject({state:'ready',loadedSlots:360});
   await expect.poll(()=>page.evaluate(({id,from})=>(window as any).__terminal.panels.get(id).candles.find((c:any)=>c.t===from),{id,from})).toMatchObject({c:80045,quoteVolume:160090,revision:2});
   await expect.poll(()=>page.evaluate(id=>(window as any).__terminal.panels.get(id).status.state,id)).toBe('live');
- }finally{release();}
+ }finally{restored();release();}
 });
