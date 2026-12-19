@@ -403,7 +403,7 @@ export class CandlePanel implements IContentRenderer {
   private indicatorHintRootReleases = new Map<HTMLElement, () => void>();
   private statusNode = document.createElement('div');
   private statusText = document.createElement('span');
-  private marketPicker!: ChartMarketPicker;
+  private marketPicker?: ChartMarketPicker;
   private marketIntervalNotice = "";
   private marketNotice=document.createElement('span');
   private marketButton = document.createElement('button');
@@ -433,6 +433,7 @@ export class CandlePanel implements IContentRenderer {
   private initialLayoutFrame?: number;
   private paneIndicatorLayoutFrame?: number;
   private batchingInitialHeaders = false;
+  private batchingInitialControls = false;
   private indicatorErrorRow?: HTMLParagraphElement;
   private drawSelect = document.createElement('button');
   private drawSnap = document.createElement('button');
@@ -491,7 +492,7 @@ export class CandlePanel implements IContentRenderer {
   private executionLatestRunLast?:number;private executionComponent?:ExecutionComponent;private executionKeys?:Set<number>;private executionFollowing=true;private executionSelection=new ExecutionComponentSelection();private executionRendering=false;
   private readonly syncCompositionScalesOnFrame = () => {this.syncVolumeCompositionBands();this.updateOpenInterestHistoryViewport();};
   private internalCompositionRemovals = new Set<string>();
-  private placementControls!: CompositionPlacementControls;
+  private placementControls?: CompositionPlacementControls;
   private indicatorErrors = new Map<string, string>();
   private footprintGeneration = 0;
   private footprintSubscriptionKey = '';
@@ -670,7 +671,6 @@ export class CandlePanel implements IContentRenderer {
     this.statusNode.setAttribute('role', 'status');
     this.metadata.className = 'instrument-meta';
     this.marketButton.setAttribute('aria-label', 'Chart market'); this.marketButton.className = 'chart-market-button';
-    this.marketPicker = new ChartMarketPicker(this.element, this.feed);
     const releaseCatalogue=observeCatalogue(()=>{if(!this.dead&&this.selection)this.updateInstrumentMetadata();});
     this.abort.signal.addEventListener('abort',releaseCatalogue,{once:true});
     for (const [value, info] of Object.entries(instruments)) this.instrument.add(new Option(info.label, value));
@@ -705,8 +705,6 @@ export class CandlePanel implements IContentRenderer {
     this.retry.setAttribute('aria-label', 'Retry market data');
     this.heatmapControls = new HeatmapControls();
     this.orderWallsControls = new OrderWallsControls(() => this.retryOrderWallsHistory(), this.abort.signal);
-    this.placementControls = new CompositionPlacementControls((instanceId, targetId, together, heightPercent, lowerBand) =>
-      this.compositionPlacement.move(instanceId, targetId, together, heightPercent, lowerBand));
     this.tradingOverlayButton.type = 'button'; this.tradingOverlayButton.className = 'hl-chart-toggle';
     this.tradingOverlayButton.textContent = 'Trade lines'; this.tradingOverlayButton.title = 'Show Hyperliquid BTC position and order levels';
     this.tradingOverlayButton.setAttribute('aria-pressed', 'false'); this.tradingOverlayButton.hidden = true;
@@ -758,7 +756,7 @@ export class CandlePanel implements IContentRenderer {
     this.chartFrame.append(this.chart);
     this.chartWorkspace.append(this.drawingSidebar, this.chartFrame, this.objectsPanel, this.chartSidebar, this.drawingSidebarMenuLayer);
     this.executionHistoryControls=new ExecutionHistoryControls({earlier:()=>this.navigateExecutionRange(-1),later:()=>this.navigateExecutionRange(1),load:()=>this.loadEarlierExecutionCandles(),retry:()=>this.retryExecutionHistory(),focusLatest:()=>this.latest.focus()},this.abort.signal);
-    this.element.append(this.toolbarWrap, this.executionHistoryControls.element, this.depthNotice, this.chartWorkspace, this.chartFooter, this.picker, this.placementControls.dialog, this.chartSettingsDialog, this.templatesDialog);
+    this.element.append(this.toolbarWrap, this.executionHistoryControls.element, this.depthNotice, this.chartWorkspace, this.chartFooter, this.picker, this.chartSettingsDialog, this.templatesDialog);
   }
 
   private sidebarButton(label: string, title: string, iconName: string | null, extraClass = '') {
@@ -875,6 +873,7 @@ export class CandlePanel implements IContentRenderer {
     // have their sizes before we lay out the initially detached contents.
     const deferLayout = deferEmptyPaint && !this.element.isConnected;
     if (deferLayout) this.element.style.display = 'none';
+    this.batchingInitialControls = deferLayout;
     this.pendingHistoryView = restoredHistoryViewport(this.selection);
     this.nativeStartupView.reset(Boolean(this.pendingHistoryView));
     if (this.tradingController) {
@@ -947,12 +946,15 @@ export class CandlePanel implements IContentRenderer {
     }, { ...options, capture: true });
     this.objectsTreeResize.addEventListener('pointerdown', event => this.objectTreeResizeStart(event), options);
     this.objectsTreeResize.addEventListener('keydown', event => this.objectTreeResizeKeydown(event), options);
-    this.marketButton.addEventListener('click', () => this.marketPicker.open(this.selection, market => {
-      this.marketIntervalNotice='';
-      const choice=aggregationSelection(seriesForListing(market,this.selection.interval),seriesAggregation(this.selection),this.aggregationCapability);
-      if('unavailable' in choice){this.marketIntervalNotice=choice.unavailable;this.updateInstrumentMetadata();return;}
-      this.interval.value=choice.series.interval;this.select(choice.series);
-    }), options);
+    this.marketButton.addEventListener('click', () => {
+      this.marketPicker ??= new ChartMarketPicker(this.element, this.feed);
+      this.marketPicker.open(this.selection, market => {
+        this.marketIntervalNotice='';
+        const choice=aggregationSelection(seriesForListing(market,this.selection.interval),seriesAggregation(this.selection),this.aggregationCapability);
+        if('unavailable' in choice){this.marketIntervalNotice=choice.unavailable;this.updateInstrumentMetadata();return;}
+        this.interval.value=choice.series.interval;this.select(choice.series);
+      });
+    }, options);
     this.interval.addEventListener('change', () => this.select(), options);
     this.tradingOverlayButton.addEventListener('click', () => {
       if (this.tradingOverlayButton.hidden) return;
@@ -1303,6 +1305,10 @@ export class CandlePanel implements IContentRenderer {
     });
     this.visibility();
     this.batchingInitialHeaders = false;
+    if (this.batchingInitialControls) {
+      this.batchingInitialControls = false;
+      this.renderDrawingObjects();
+    }
     this.timer = setInterval(() => {
       if (this.visible && !document.hidden) {
         this.applyAlertTime(); this.engine?.tickCandleTimer();
@@ -1915,6 +1921,9 @@ export class CandlePanel implements IContentRenderer {
       this.objectTreeCatalog = reconciled.catalog;
       this.persistObjectTree();
     }
+    // Keep catalog reconciliation synchronous, but build rows only once
+    // after the initial drawing and indicator providers have registered.
+    if (this.batchingInitialControls) return;
     this.renderObjectTree([...drawings, ...indicators]);
     this.renderFolderSidebar();
     this.renderObjectInventory(inventory);
@@ -2841,7 +2850,9 @@ export class CandlePanel implements IContentRenderer {
 
   private updateFootprintControls() {
     this.syncAggregationCapability();
-    this.intervalSelector?.sync();
+    // Construction already synced the restored selection. Capability
+    // notifications refresh availability independently, even during init.
+    if (!this.batchingInitialControls) this.intervalSelector?.sync();
     this.chart.setAttribute('aria-label', `${instrumentLabel(this.selection)} ${this.selection.type === 'footprint' ? 'Footprint' : 'candlestick'} chart`);
     this.metadata.dataset.mode = this.selection.type;
     if (this.selection.type === 'footprint') this.updateFootprintMetadata(); else this.updateInstrumentMetadata();
@@ -3724,6 +3735,11 @@ export class CandlePanel implements IContentRenderer {
       plot.producerInstanceId === instance.instanceId && plot.paneId !== PRICE_PANE_ID));
     const currentPaneId = instance.placement === 'overlay' ? PRICE_PANE_ID
       : instance.paneId ?? ([CVD_ID, OPEN_INTEREST_ID].includes(instance.definitionId) ? compositionPaneId(instance.instanceId) : undefined);
+    if (!this.placementControls) {
+      this.placementControls = new CompositionPlacementControls((instanceId, targetId, together, heightPercent, lowerBand) =>
+        this.compositionPlacement.move(instanceId, targetId, together, heightPercent, lowerBand));
+      this.element.append(this.placementControls.dialog);
+    }
     this.placementControls.open(instance.instanceId, choices, currentPaneId, currentHeight, currentLowerBottomBand);
   }
 
@@ -6726,7 +6742,7 @@ export class CandlePanel implements IContentRenderer {
     this.toolbarResizeObserver?.disconnect();
     this.chartFooterObserver?.disconnect();
     this.feed.clearChartStatus(this.params.api.id);
-    this.abort.abort(); this.marketPicker.dispose();
+    this.abort.abort(); this.marketPicker?.dispose(); this.placementControls?.dispose();
     if (this.initialLayoutFrame !== undefined) cancelAnimationFrame(this.initialLayoutFrame);
     if (this.paneIndicatorLayoutFrame !== undefined) cancelAnimationFrame(this.paneIndicatorLayoutFrame);
     if (this.picker.open) this.picker.close();

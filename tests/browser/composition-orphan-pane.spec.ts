@@ -59,10 +59,12 @@ test('managed pane cleanup trace reports every remaining occupant before provide
   await add.getByLabel('Indicator output').selectOption({ index: 0 });
   await add.getByRole('button', { name: 'Add SMA', exact: true }).click();
 
+  await expect(panel.locator('dialog[aria-label="Move indicator"]')).toHaveCount(0);
   await movePair(page, panel, '@new');
   await movePair(page, panel, '@price');
   await movePair(page, panel, '@new');
   await movePair(page, panel, '@new');
+  await expect(panel.locator('dialog[aria-label="Move indicator"]')).toHaveCount(1);
   const beforeSmaRemoval = await paneState(page, panelId);
   await panel.getByRole('button', { name: 'Remove SMA 20 · Volume', exact: true }).click();
   const beforeProviderRemoval = await paneState(page, panelId);

@@ -118,6 +118,7 @@ test('Binance perpetual to Hyperliquid retains native CVD and OI history and rec
   expect(before.oiData.retainedObservations).toBe(60);
   const starts = { cvd: before.cvdData.subscriptionStarts, oi: before.oiData.subscriptionStarts };
 
+  await expect(panel.locator('.chart-market-picker')).toHaveCount(0);
   await chooseChartMarket(panel, 'Hyperliquid · BTC Perp');
   await expect.poll(() => page.evaluate(id => {
     const current = (window as any).__terminal.panels.get(id);
@@ -152,6 +153,7 @@ test('Binance perpetual to Hyperliquid retains native CVD and OI history and rec
   expect(spot.sma.ref.contextId).toBe('binance:spot:BTCUSDT');
 
   await chooseChartMarket(panel, 'Hyperliquid · BTC Perp');
+  await expect(panel.locator('.chart-market-picker')).toHaveCount(1);
   await expect.poll(() => page.evaluate(id => {
     const current = (window as any).__terminal.panels.get(id);
     return { venue: current.selection.venue, market: current.selection.market, bars: current.candles.length };
