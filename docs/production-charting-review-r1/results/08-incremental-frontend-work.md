@@ -422,3 +422,43 @@ All 16 runs passed the overnight readiness checks. Open OI returned one 503 per 
 Private staging now serves `2bed4c0f8903c42a7bb8a8db481a822c87f1efa8-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag` via 8443 → 4181. The previous G08j bundle remains on 4180 for rollback. The manifest matched the active release. Served single/eight-chart open measured 253/891 ms, reload 452/1,418 ms and pan 296/302 ms. The eight-chart check observed CVD at 710 ms on open and 340 ms on reload, both markets at 1,610 and 537 ms. One successful snapshot per market on each navigation. No HTTP or page errors or phase timeouts. Chromium recorded six and eleven aborted reads respectively. The served map matched 7,540 fixed, 952 rolling and 1,208 adaptive cells on the pinned window without additional history requests.
 
 Next isolate collector refresh cost from browser work with captured watermark and coverage parity. On the served open, spot started at 92 ms but headers arrived at 660 ms. A faster client alone cannot meet 500 ms on that sample. Keep tracking liquidation reload latency and both CVD sources alongside the first visible segment.
+
+## G08l · Recorded CVD repair and period connectors · 19 December 2026
+
+[Timing and release receipts](g08l-performance.json) cover the private frontend release and separate read-only collector comparisons. **G08 remains open.** Collector timings alone cannot certify chart latency.
+
+### CVD display
+
+Frontend branch `feature/g08l-cvd-periods` started at `0a345c32`. Merged and pushed `ebd6c322f5435d17f59b690662d4e13a3a6a0a16` to dev and main. The initial private 8443 release on port 4185 paired it with server source baseline `b4cee20ca521627d5ee17bd95a43a38e40a964b5`. The integrated release below supersedes it.
+
+`src/indicators/cvd-view.ts` draws a dotted connector between adjacent periods. This distinguishes a reset from signed trading flow. The previous endpoint, next opening amount, coverage, calculation, hover boundaries and numeric outputs stay independent. Nulls, missing time steps and recorded gaps break connectors. `src/chart/cvd-model.ts` carries real event sample ends for gap checks on ordinal axes. Updated `docs/cvd.md` and `docs/cvd-tiered-charts.md`.
+
+- Vitest with release flags passed 2,796 with one expected failure and five skips. Typecheck, production build and staging build passed with the existing bundle size warning. Nine CVD browser tests, one delayed startup test and twelve chart regressions passed in Chromium. The new `tests/browser/cvd.spec.ts` case checked actual canvas pixels, samples and hover across a reset and repeated on the served build.
+- Eight pinned map comparisons passed. The served fixed/rolling/adaptive checks retained 7,540/952/1,208 cells without extra history requests.
+
+### Server validation
+
+`feature/g08l-cvd-refresh` at `6384453ccdcbb63dffb5c7a707b5a1f806d154c5` adds optional Binance v1 repair reuse. See server `docs/cvd-repair.md` for preconditions, fallback, operator checks and rollback. `src/cvd-api.ts`, `src/cvd-repair.ts` and `src/server.ts` preserve the 60-second full repair decision, individual signed base/quote sums, FINAL, the captured ID and existing revision model. Stable full UTC days can be reused after two identity checks, leaving both edge dates to re-read. A new process still needs its initial seven-day read. No historical writes, changes to retention, tiered CVD, Bybit, subscription cadence or map data.
+
+- Fixed-head trials used the same live execution tables, four simulated evaluation times per market spaced 60.5 seconds apart, alternating query order. Each pair checked all exact decimal strings and the complete 10,080-minute response. The first call read the full range. The median of three subsequent comparisons fell from 220 to 43 ms for spot and 594 to 110 ms for perpetual.
+- Server `ops/compare-cvd-refresh.ts` then compared successive actual checkpoints a minute apart with a fresh process for each market. The spot repeat measured 217 → 50 ms and perpetual 398 → 67 ms, including both metadata checks. Each repeat aggregated 1,440 edge minutes. All decimal rows, coverage, bucket values, revisions and watermarks matched. These are small serial comparisons on the staging x64 host with supplied live status. They exclude browser transport, queueing and drawing.
+- `tests/cvd-repair.test.ts` covers proof bounds, corrections and revision deltas, concurrent part changes, missing metadata, misplaced data, ahead-of-checkpoint IDs, day rollover, coverage changes, late incremental updates and read failure. All ten focused CVD tests passed. Typecheck and production build passed.
+
+### Approved private rollout
+
+Server dev/main and both remotes aligned at `6384453ccdcbb63dffb5c7a707b5a1f806d154c5`. The complete server suite passed 2,304 with ten skips. The read-only comparison CLI also typechecked separately. The user explicitly approved two sequential private collector restarts with continuity checks.
+
+Each staging image retains its prior service base. Baseline rebuilds matched both running server bundles byte for byte. Applied only the CVD change to spot `8a13e9d` and perpetual `370518de`, enabled `IQ_CVD_REUSE_CLOSED_DAYS=1`, and retained the stopped containers and their images. See JSON for bundle hashes, rollback names, timestamps and execution ID ranges. These are private image overlays. A future Compose recreation needs the matching image and flag. No schema, retention or historical data changes.
+
+- Spot stopped at 06:23:51 UTC and returned live at 06:23:56. All 136 execution IDs across the stop were present exactly once. Checked again through 676 IDs after the first repeat repair. No reported gap.
+- The first perpetual preflight found a busy query proxy and stopped before the switch. After the queue drained, perpetual stopped at 06:25:31 UTC and returned live at 06:25:57. All 324 execution IDs across the stop were present exactly once and the subsequent check covered 1,193. No reported gap.
+- Pre/post checks matched 10,077 closed minutes on each market, excluding the moving edge and most recent two minutes. Both first post-switch reads used a full calculation. The next served refresh took 108 ms for spot and 117 ms for perpetual. Independent full projections at the same timestamps and IDs matched every bucket, unit, status, watermark and coverage field. This check excluded process-local revisions. The paired isolated comparisons above also checked revisions.
+- The integrated private web release on 8443 → 4180 pairs `ebd6c322` with `6384453`. Previous port 4185 retains the visual release. The connector browser test and all three served map counts passed again. The light workspace opened in 271 ms, reloaded in 444 ms and panned in 312 ms.
+
+### Remaining latency
+
+Four served eight-panel runs started 85 seconds apart. Median first CVD content was 536 ms on open and 331 ms on reload. Both Binance models held points alongside rendered segments at 884 and 676.5 ms respectively. Median pan readiness was 301 ms. The first open encountered one OI 503, recovered on the same URL after 1,253 ms. No CVD HTTP failures. The previous loopback rounds and this served series differ in load and serving path. These small samples cannot establish a browser improvement from collector timings alone.
+
+Spot snapshot responses completed 137–155 ms after navigation, well before the sampled first draw. Perpetual reads started 279–1,479 ms after navigation. Next trace study admission, panel construction and rendering after response delivery. Avoid increasing collector concurrency without checking capacity refusals. The 500 ms median first-content target remains open. No new Pi or laptop measurements.
+
+One live readiness check remains unresolved. Run four reached ready on all eight charts at reload. At the final sample both 1m panels still had 1,000 bars and reported live with ready history, but the viewport reported loading. There was no timeout or HTTP failure. The run ended there, so subsequent recovery in that run is unknown. A separate 22.5-second observation sampled both panels every 150 ms across the next minute rollover. Both remained ready and advanced to 1,001 bars at 06:33:00.484 UTC. This did not reproduce the earlier condition.

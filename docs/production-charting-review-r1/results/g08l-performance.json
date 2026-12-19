@@ -1,0 +1,1038 @@
+{
+  "manifest": {
+    "builtAt": "2026-12-19T06:26:29.739Z",
+    "releaseId": "ebd6c322f5435d17f59b690662d4e13a3a6a0a16-6384453ccdcbb63dffb5c7a707b5a1f806d154c5-diag",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "serverCandidate": "6384453ccdcbb63dffb5c7a707b5a1f806d154c5",
+  "units": "ms, UTC epoch where absolute",
+  "fixedHeadColumns": [
+    "read kind",
+    "result rows",
+    "ms"
+  ],
+  "fixedHead": [
+    {
+      "market": "spot",
+      "head": 4174445059,
+      "time": 1797660547287,
+      "minutes": 10080,
+      "raw": 10080,
+      "baseline": {
+        "ms": 353,
+        "reads": [
+          [
+            "full",
+            10080,
+            340
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 285,
+        "reads": [
+          [
+            "proof",
+            29,
+            8
+          ],
+          [
+            "full",
+            10080,
+            258
+          ],
+          [
+            "proof",
+            29,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "market": "spot",
+      "head": 4174445059,
+      "time": 1797660607787,
+      "minutes": 10080,
+      "raw": 10080,
+      "baseline": {
+        "ms": 222,
+        "reads": [
+          [
+            "full",
+            10080,
+            214
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 43,
+        "reads": [
+          [
+            "proof",
+            29,
+            7
+          ],
+          [
+            "edges",
+            1440,
+            26
+          ],
+          [
+            "proof",
+            29,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "market": "spot",
+      "head": 4174445059,
+      "time": 1797660668287,
+      "minutes": 10080,
+      "raw": 10080,
+      "baseline": {
+        "ms": 220,
+        "reads": [
+          [
+            "full",
+            10080,
+            216
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 81,
+        "reads": [
+          [
+            "proof",
+            29,
+            11
+          ],
+          [
+            "edges",
+            1440,
+            62
+          ],
+          [
+            "proof",
+            29,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "market": "spot",
+      "head": 4174445059,
+      "time": 1797660728787,
+      "minutes": 10080,
+      "raw": 10080,
+      "baseline": {
+        "ms": 192,
+        "reads": [
+          [
+            "full",
+            10080,
+            188
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 42,
+        "reads": [
+          [
+            "proof",
+            29,
+            6
+          ],
+          [
+            "edges",
+            1440,
+            28
+          ],
+          [
+            "proof",
+            29,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "market": "perpetual",
+      "head": 3639282215,
+      "time": 1797660554359,
+      "minutes": 10080,
+      "raw": 10080,
+      "baseline": {
+        "ms": 592,
+        "reads": [
+          [
+            "full",
+            10080,
+            585
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 382,
+        "reads": [
+          [
+            "proof",
+            33,
+            7
+          ],
+          [
+            "full",
+            10080,
+            357
+          ],
+          [
+            "proof",
+            33,
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "market": "perpetual",
+      "head": 3639282215,
+      "time": 1797660614859,
+      "minutes": 10080,
+      "raw": 10080,
+      "baseline": {
+        "ms": 494,
+        "reads": [
+          [
+            "full",
+            10080,
+            488
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 110,
+        "reads": [
+          [
+            "proof",
+            33,
+            16
+          ],
+          [
+            "edges",
+            1440,
+            69
+          ],
+          [
+            "proof",
+            33,
+            23
+          ]
+        ]
+      }
+    },
+    {
+      "market": "perpetual",
+      "head": 3639282215,
+      "time": 1797660675359,
+      "minutes": 10080,
+      "raw": 10080,
+      "baseline": {
+        "ms": 799,
+        "reads": [
+          [
+            "full",
+            10080,
+            791
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 59,
+        "reads": [
+          [
+            "proof",
+            33,
+            7
+          ],
+          [
+            "edges",
+            1440,
+            44
+          ],
+          [
+            "proof",
+            33,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "market": "perpetual",
+      "head": 3639282215,
+      "time": 1797660735859,
+      "minutes": 10080,
+      "raw": 10080,
+      "baseline": {
+        "ms": 594,
+        "reads": [
+          [
+            "full",
+            10080,
+            587
+          ]
+        ]
+      },
+      "candidate": {
+        "ms": 111,
+        "reads": [
+          [
+            "proof",
+            33,
+            14
+          ],
+          [
+            "edges",
+            1440,
+            88
+          ],
+          [
+            "proof",
+            33,
+            7
+          ]
+        ]
+      }
+    }
+  ],
+  "successiveCheckpoints": [
+    {
+      "market": "spot",
+      "now": 1797660938114,
+      "head": 4174447983,
+      "minutes": 10080,
+      "decimalRows": 10080,
+      "baseline": {
+        "ms": 249,
+        "reads": [
+          {
+            "kind": "full",
+            "ms": 236,
+            "rows": 10080
+          }
+        ]
+      },
+      "candidate": {
+        "ms": 233,
+        "reads": [
+          {
+            "kind": "proof",
+            "ms": 8,
+            "rows": 29
+          },
+          {
+            "kind": "full",
+            "ms": 203,
+            "rows": 10080
+          },
+          {
+            "kind": "proof",
+            "ms": 7,
+            "rows": 29
+          }
+        ]
+      }
+    },
+    {
+      "market": "spot",
+      "now": 1797660998755,
+      "head": 4174448362,
+      "minutes": 10080,
+      "decimalRows": 10080,
+      "baseline": {
+        "ms": 217,
+        "reads": [
+          {
+            "kind": "full",
+            "ms": 207,
+            "rows": 10080
+          }
+        ]
+      },
+      "candidate": {
+        "ms": 50,
+        "reads": [
+          {
+            "kind": "proof",
+            "ms": 8,
+            "rows": 29
+          },
+          {
+            "kind": "edges",
+            "ms": 32,
+            "rows": 1440
+          },
+          {
+            "kind": "proof",
+            "ms": 7,
+            "rows": 29
+          }
+        ]
+      }
+    },
+    {
+      "market": "perpetual",
+      "now": 1797660999231,
+      "head": 3639287372,
+      "minutes": 10080,
+      "decimalRows": 10080,
+      "baseline": {
+        "ms": 492,
+        "reads": [
+          {
+            "kind": "full",
+            "ms": 480,
+            "rows": 10080
+          }
+        ]
+      },
+      "candidate": {
+        "ms": 437,
+        "reads": [
+          {
+            "kind": "proof",
+            "ms": 9,
+            "rows": 33
+          },
+          {
+            "kind": "full",
+            "ms": 408,
+            "rows": 10080
+          },
+          {
+            "kind": "proof",
+            "ms": 8,
+            "rows": 33
+          }
+        ]
+      }
+    },
+    {
+      "market": "perpetual",
+      "now": 1797661060316,
+      "head": 3639288296,
+      "minutes": 10080,
+      "decimalRows": 10080,
+      "baseline": {
+        "ms": 398,
+        "reads": [
+          {
+            "kind": "full",
+            "ms": 388,
+            "rows": 10080
+          }
+        ]
+      },
+      "candidate": {
+        "ms": 67,
+        "reads": [
+          {
+            "kind": "proof",
+            "ms": 7,
+            "rows": 33
+          },
+          {
+            "kind": "edges",
+            "ms": 46,
+            "rows": 1440
+          },
+          {
+            "kind": "proof",
+            "ms": 9,
+            "rows": 33
+          }
+        ]
+      }
+    }
+  ],
+  "visualRelease": {
+    "builtAt": "2026-12-19T06:15:18.100Z",
+    "releaseId": "ebd6c322f5435d17f59b690662d4e13a3a6a0a16-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "continuityColumns": [
+    "rows",
+    "distinct IDs",
+    "first",
+    "last"
+  ],
+  "deployments": {
+    "spot-server": {
+      "container": "iqterminal-spot-server",
+      "previousContainer": "iqterminal-spot-server-g08l-rollback-9e087a4b0803",
+      "revision": "6384453ccdcbb63dffb5c7a707b5a1f806d154c5",
+      "sha": "f40854004afdee2e645025cbf48894eaeafd6561fb5c31f7bf00078dfcd9945a",
+      "stop": "2026-12-19T06:23:51.759676+00:00",
+      "start": "2026-12-19T06:23:53.114400+00:00",
+      "live": "2026-12-19T06:23:56.705577+00:00",
+      "healthy": "2026-12-19T06:24:09.345878+00:00",
+      "continuity": [
+        136,
+        136,
+        4174452706,
+        4174452841
+      ],
+      "closed": 10077,
+      "preMs": 271,
+      "coldMs": 281,
+      "base": "8a13e9da93b895f8f6dc94cb8cd44d09485d2b73",
+      "priorBundleSha256": "b7d6261d5d82e3be682885ad896515faa0b442a9340f3c15da82971a5a9a914f",
+      "firstServedRepair": {
+        "market": "spot",
+        "at": 1797661512443,
+        "watermark": 4174453381,
+        "ms": 108,
+        "fullMs": 427,
+        "status": "live",
+        "buckets": 10080,
+        "revision": 2,
+        "continuous": 676,
+        "gaps": 0
+      }
+    },
+    "server": {
+      "container": "iqterminal-server",
+      "previousContainer": "iqterminal-server-g08l-rollback-5c2e52412237",
+      "revision": "6384453ccdcbb63dffb5c7a707b5a1f806d154c5",
+      "sha": "36f8356509d173cf2de7d604445b9ac7e25153a368ab623d18eafd6af5cf2b59",
+      "stop": "2026-12-19T06:25:31.701757+00:00",
+      "start": "2026-12-19T06:25:52.543345+00:00",
+      "live": "2026-12-19T06:25:57.615622+00:00",
+      "healthy": "2026-12-19T06:26:08.276881+00:00",
+      "continuity": [
+        324,
+        324,
+        3639295990,
+        3639296313
+      ],
+      "closed": 10077,
+      "preMs": 885,
+      "coldMs": 471,
+      "base": "370518de3d6c10ce8119bd4ea7665f83e4d07dbb",
+      "priorBundleSha256": "1e0b997d4fdfc75e94eedb95a94645e62cca6b3d9a59a56f423c2a824558e4d4",
+      "firstServedRepair": {
+        "market": "perpetual",
+        "at": 1797661631413,
+        "watermark": 3639297182,
+        "ms": 117,
+        "fullMs": 372,
+        "status": "live",
+        "buckets": 10080,
+        "revision": 2,
+        "continuous": 1193,
+        "gaps": 0
+      }
+    }
+  },
+  "cvdReads": [
+    "market",
+    "start",
+    "headers",
+    "end",
+    "HTTP status"
+  ],
+  "nativeUpstream": [
+    "interval",
+    "duration"
+  ],
+  "browser": {
+    "servedlight": {
+      "date": "2026-12-19T06:26:53.680Z",
+      "open": {
+        "ready": 271,
+        "lastCandles": 345,
+        "cvdReads": [],
+        "nativeUpstream": [
+          [
+            "5m",
+            3.6
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 444,
+        "lastCandles": 520,
+        "cvdReads": [],
+        "nativeUpstream": [
+          [
+            "5m",
+            286.9
+          ]
+        ]
+      },
+      "pan": 312,
+      "aborted": 7
+    },
+    "eight1": {
+      "date": "2026-12-19T06:27:22.667Z",
+      "open": {
+        "ready": 1863,
+        "lastCandles": 1912,
+        "liquidations": 512,
+        "raw-open-interest": 1612,
+        "net-positioning": 1542,
+        "cvd": 436,
+        "both": 1612,
+        "cvdReads": [
+          [
+            "spot",
+            92,
+            152,
+            154,
+            200
+          ],
+          [
+            "perpetual",
+            1479,
+            1506,
+            1510,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.3
+          ],
+          [
+            "15m",
+            6.6
+          ],
+          [
+            "1h",
+            1464.4
+          ],
+          [
+            "1m",
+            1728.2
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1381,
+        "lastCandles": 1428,
+        "liquidations": 432,
+        "raw-open-interest": 528,
+        "net-positioning": 432,
+        "cvd": 329,
+        "both": 728,
+        "cvdReads": [
+          [
+            "spot",
+            173,
+            191,
+            195,
+            200
+          ],
+          [
+            "perpetual",
+            576,
+            603,
+            606,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            266.8
+          ],
+          [
+            "15m",
+            567.4
+          ],
+          [
+            "1h",
+            871.7
+          ],
+          [
+            "1m",
+            1166.4
+          ]
+        ]
+      },
+      "pan": 328,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "successAfterMs": 1253
+        }
+      ],
+      "aborted": 6
+    },
+    "eight2": {
+      "date": "2026-12-19T06:28:48.136Z",
+      "open": {
+        "ready": 2228,
+        "lastCandles": 2225,
+        "liquidations": 628,
+        "raw-open-interest": 822,
+        "net-positioning": 1028,
+        "cvd": 543,
+        "both": 1130,
+        "cvdReads": [
+          [
+            "spot",
+            121,
+            153,
+            155,
+            200
+          ],
+          [
+            "perpetual",
+            990,
+            1076,
+            1078,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "15m",
+            4.7
+          ],
+          [
+            "5m",
+            4.8
+          ],
+          [
+            "1h",
+            1804.9
+          ],
+          [
+            "1m",
+            2066.2
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1396,
+        "lastCandles": 1427,
+        "liquidations": 536,
+        "raw-open-interest": 627,
+        "net-positioning": 536,
+        "cvd": 333,
+        "both": 627,
+        "cvdReads": [
+          [
+            "spot",
+            181,
+            207,
+            209,
+            200
+          ],
+          [
+            "perpetual",
+            527,
+            553,
+            556,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            268.2
+          ],
+          [
+            "15m",
+            567.6
+          ],
+          [
+            "1h",
+            880.6
+          ],
+          [
+            "1m",
+            1169.7
+          ]
+        ]
+      },
+      "pan": 301,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 7
+    },
+    "eight3": {
+      "date": "2026-12-19T06:30:13.002Z",
+      "open": {
+        "ready": 570,
+        "lastCandles": 559,
+        "liquidations": 625,
+        "raw-open-interest": 559,
+        "net-positioning": 625,
+        "cvd": 559,
+        "both": 559,
+        "cvdReads": [
+          [
+            "spot",
+            106,
+            133,
+            137,
+            200
+          ],
+          [
+            "perpetual",
+            279,
+            488,
+            490,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            5.3
+          ],
+          [
+            "15m",
+            5.6
+          ],
+          [
+            "1h",
+            7.2
+          ],
+          [
+            "1m",
+            271.9
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1579,
+        "lastCandles": 1626,
+        "liquidations": 626,
+        "raw-open-interest": 626,
+        "net-positioning": 332,
+        "cvd": 332,
+        "both": 726,
+        "cvdReads": [
+          [
+            "spot",
+            173,
+            190,
+            194,
+            200
+          ],
+          [
+            "perpetual",
+            586,
+            614,
+            615,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            264.3
+          ],
+          [
+            "15m",
+            809.9
+          ],
+          [
+            "1h",
+            1081.7
+          ],
+          [
+            "1m",
+            1371.1
+          ]
+        ]
+      },
+      "pan": 285,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 10
+    },
+    "eight4": {
+      "date": "2026-12-19T06:31:38.244Z",
+      "open": {
+        "ready": 541,
+        "lastCandles": 529,
+        "liquidations": 638,
+        "raw-open-interest": 509,
+        "net-positioning": 823,
+        "cvd": 529,
+        "both": 638,
+        "cvdReads": [
+          [
+            "spot",
+            110,
+            138,
+            141,
+            200
+          ],
+          [
+            "perpetual",
+            359,
+            586,
+            588,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.7
+          ],
+          [
+            "15m",
+            5.1
+          ],
+          [
+            "1h",
+            6.8
+          ],
+          [
+            "1m",
+            275.4
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1367,
+        "lastCandles": 1428,
+        "liquidations": 529,
+        "raw-open-interest": 529,
+        "net-positioning": 429,
+        "cvd": 330,
+        "both": 529,
+        "cvdReads": [
+          [
+            "spot",
+            173,
+            192,
+            195,
+            200
+          ],
+          [
+            "perpetual",
+            465,
+            488,
+            490,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            269.2
+          ],
+          [
+            "1h",
+            582.4
+          ],
+          [
+            "1m",
+            887.9
+          ],
+          [
+            "15m",
+            1168.3
+          ]
+        ]
+      },
+      "pan": 301,
+      "issues": [
+        "live readiness"
+      ],
+      "refusals": [],
+      "retries": [],
+      "aborted": 7
+    }
+  },
+  "boundaryCheck": {
+    "columns": [
+      "bars",
+      "viewport",
+      "history",
+      "feed",
+      "lastCandleMs"
+    ],
+    "changes": [
+      [
+        "2026-12-19T06:32:52.051Z",
+        [
+          [
+            1000,
+            "ready",
+            "ready",
+            "live",
+            1797661920000
+          ],
+          [
+            1000,
+            "ready",
+            "ready",
+            "live",
+            1797661920000
+          ]
+        ]
+      ],
+      [
+        "2026-12-19T06:33:00.484Z",
+        [
+          [
+            1001,
+            "ready",
+            "ready",
+            "live",
+            1797661980000
+          ],
+          [
+            1001,
+            "ready",
+            "ready",
+            "live",
+            1797661980000
+          ]
+        ]
+      ]
+    ]
+  }
+}
