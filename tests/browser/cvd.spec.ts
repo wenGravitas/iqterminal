@@ -214,7 +214,7 @@ test('CVD global currency, crosshair, incomplete coverage and corrected history 
   await expect(panel.locator('.pane-indicator-host .cvd-controls .cvd-legend')).toContainText('USDT');expect(await subscribeCount(page)).toBe(subscriptions);
   await panel.getByRole('button',{name:'Multi-Venue CVD settings',exact:true}).click();
   const dialog=panel.getByRole('dialog',{name:'Multi-Venue CVD settings'});
-  await expect(dialog.getByLabel('CVD display unit',{exact:true})).toBeDisabled();await expect(dialog).toContainText('Global currency setting');
+  await expect(dialog.getByLabel('CVD display unit',{exact:true})).toBeDisabled();await expect(dialog.getByLabel('CVD display unit',{exact:true})).toHaveAttribute('title',/global currency override/i);
   await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
   const before=await state(page);
   await page.evaluate(()=>{
@@ -229,7 +229,7 @@ test('CVD global currency, crosshair, incomplete coverage and corrected history 
   // Expose exactly the injected interval in the host viewport without changing CVD origin.
   await page.evaluate(()=>{
     const p=[...(window as any).__terminal.panels.values()][0],day=Math.floor(Date.now()/86400000)*86400000;
-    const candles=Array.from({length:5},(_,i)=>({t:day+i*60000,o:100,h:110,l:90,c:100,v:1,closed:true}));
+    const candles=Array.from({length:5},(_,i)=>({t:day+i*60000,o:100,h:110,l:90,c:100,v:1,revision:1,closed:true}));
     p.engine.setSnapshot(candles,false);p.cvdView.setHostCandles(candles);p.engine.resetView();
   });
   const card=panel.locator('.chart-stage .cvd-tooltip'),dot=panel.locator('.chart-stage .cvd-hover-dot');
@@ -284,7 +284,7 @@ test('CVD hover dot follows minute segments inside five-minute bars and hides at
       const buckets=Array.from({length:11},(_,index)=>({time:from+index*60_000,base:start+index*step,quote:(start+index*step)*(1000+index),revision:200}));
       terminal.feed.send({type:'cvd-fixture',source,payload:{version:1,source:source+':BTCUSDT',stepMs:60_000,from,to,revision:200,snapshot:true,watermark:700,baseUnit:'BTC',quoteUnit:'USDT',buckets,coverage:{from,to,gaps:[]},status:'live',asOf:to}});
     }
-    const panel=[...terminal.panels.values()][0],candles=Array.from({length:5},(_,index)=>({t:from+index*300_000,o:100,h:110,l:90,c:100,v:1,closed:true}));
+    const panel=[...terminal.panels.values()][0],candles=Array.from({length:5},(_,index)=>({t:from+index*300_000,o:100,h:110,l:90,c:100,v:1,revision:1,closed:true}));
     panel.engine.setSnapshot(candles,false);panel.cvdView.setHostCandles(candles);panel.engine.chart.timeScale.setVisibleLogicalRange({from:0,to:candles.length-1});panel.engine.resetView();
   },{from});
   await page.waitForTimeout(100);
@@ -345,7 +345,10 @@ test('CVD hover dot follows minute segments inside five-minute bars and hides at
   },{from});
   await expect.poll(()=>page.evaluate(({from})=>{
     const view=[...(window as any).__terminal.panels.values()][0].cvdView,points=view.model.lines.get('binance:spot')?.points??[];
-    return points.find((point:any)=>point.time===from+4*60_000)?.value===null&&points.find((point:any)=>point.time===from+6*60_000)?.value===null;
+    // Only Perpetual has the fourth close. Neither source has the sixth,
+    // so the union timeline omits that timestamp between two real samples.
+    const at=(minute:number)=>points.find((point:any)=>point.time===from+minute*60_000);
+    return at(4)?.value===null&&Number.isFinite(at(5)?.value)&&at(6)===undefined&&Number.isFinite(at(7)?.value);
   },{from})).toBe(true);
   for(const minute of [3,5]){
     const noSegment=await page.evaluate(({from,minute})=>{

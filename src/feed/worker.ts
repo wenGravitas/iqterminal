@@ -290,6 +290,10 @@ scope.onmessage=(event:MessageEvent<Command>)=>{
     }
     cvdHistory.command(c,e=>scope.postMessage(e));return;
   }
+  if(c.type==='cvd-prime-spot'){
+    if(stagingMode&&!fixture&&cvdMode==='off')cvd.primeSpot(c.id);
+    return;
+  }
   if(c.type==='cvd-subscribe'){
     const selected=!fixture&&usesTieredCvd(cvdMode,c.request);
     if(selected!==tieredCvd.owns(c.id))(selected?cvd:tieredCvd).unsubscribe(c.id);

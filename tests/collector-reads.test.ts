@@ -105,3 +105,20 @@ test('abort removes the cooldown timer and a later refusal extends the shared de
   expect(vi.getTimerCount()).toBe(0);
  }finally{vi.useRealTimers();}
 });
+
+test('spot and perpetual may overlap under native pressure with a single shared capacity probe',async()=>{
+ vi.useFakeTimers();
+ try{
+  const h=harness(),spot=root+'cvd?market=spot&since=0';
+  const a=h.read(spot),b=h.read(net),c=h.read(spot);
+  expect(h.paths().slice(2)).toEqual([spot,net]);
+  h.calls[2].finish(new Response(null,{status:503,headers:{'Retry-After':'1'}}));
+  await a;h.finish(3);await b;
+  const d=h.read(oi);
+  await vi.advanceTimersByTimeAsync(999);expect(h.calls).toHaveLength(4);
+  await vi.advanceTimersByTimeAsync(1);expect(h.paths().slice(2)).toEqual([spot,net,spot]);
+  h.finish(4);await c;await vi.advanceTimersByTimeAsync(1);
+  expect(h.paths().at(-1)).toBe(oi);
+  await h.close();await d;
+ }finally{vi.useRealTimers();}
+});

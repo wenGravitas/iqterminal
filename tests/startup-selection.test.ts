@@ -1,6 +1,6 @@
-import {test,expect} from 'vitest';
+import {test,expect,vi} from 'vitest';
 import {startupLayout,startupSelection} from '../src/feed/startup-selection';
-import {restoreFeedPlan} from '../src/feed/restore-bootstrap';
+import {startVisibleChartFeeds,restoreFeedPlan} from '../src/feed/restore-bootstrap';
 import {config} from '../src/panel';
 import {nativeInstance,FOOTPRINT_ID,FOOTPRINT_TOTALS_ID,ORDER_WALLS_ID} from '../src/indicators/model';
 import {newWorkspace,WORKSPACE_KEY} from '../src/workspaces/model';
@@ -31,4 +31,28 @@ test('startup layout follows registry active/fallback order without writing or a
  b.layout={} as any;values.set(WORKSPACE_KEY,JSON.stringify({version:1,revision:2,activeId:b.id,workspaces:[a,b]}));expect(startupLayout(storage)).toEqual(a.layout);
  values.set(WORKSPACE_KEY,'{invalid');values.set('basis.layout.v1',JSON.stringify({version:5,layout:a.layout}));expect(startupLayout(storage)).toEqual(a.layout);
  expect(startupLayout({getItem:()=>{throw Error('blocked storage');}})).toBeNull();
+});
+
+test('only visible restored Binance spot CVD joins the shared startup read',()=>{
+ vi.stubEnv('VITE_SHARED_DEMAND','1');
+ try{
+  const item=nativeInstance('native.multi-venue-cvd',{sources:['binance:spot','binance:perpetual']});
+  const run=(indicator:any,preload=true)=>{
+   const saved=layout({...base,type:'candle',indicators:[indicator]});
+   const send=vi.fn(),feed={subscribe:()=>()=>{},send} as any;
+   const release=startVisibleChartFeeds(feed,saved,startupSelection,preload);
+   release();release();
+   return send.mock.calls.map(([command])=>command);
+  };
+  const commands=run(item);
+  expect(commands.map(c=>c.type)).toEqual(['cvd-prime-spot','cvd-unsubscribe']);
+  expect(commands[0].id).toBe(commands[1].id);
+  expect(run(item,false)).toEqual([]);
+  expect(run({...item,visible:false})).toEqual([]);
+  expect(run({...item,settingsVersion:99})).toEqual([]);
+  expect(run({...item,settings:{sources:['binance:perpetual']}})).toEqual([]);
+  expect(run({...item,timeframes:{version:2,groups:{hours:{enabled:false}}}})).toEqual([]);
+  vi.stubEnv('VITE_SHARED_DEMAND','0');
+  expect(run(item)).toEqual([]);
+ }finally{vi.unstubAllEnvs();}
 });

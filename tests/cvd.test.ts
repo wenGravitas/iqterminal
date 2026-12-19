@@ -312,3 +312,48 @@ it('replays the entire equal-end event suffix on a source correction',()=>{
  reference.deriveEvent(settings,'btc',candles,M,day+3*M,ends,axes);
  expect(plot.lines).toEqual(reference.lines);
 });
+
+describe('restored spot CVD',()=>{
+ it('hands off the same signed quantities and coverage without another read or client',async()=>{
+  vi.useFakeTimers();
+  async function snapshot(prime:boolean){
+   const events:any[]=[],read=vi.fn(async()=>new Response(JSON.stringify(payload([100,-40,20]))));
+   const service=new CvdService({},event=>events.push(event),true,read,()=>day+3*M);
+   try{
+    if(prime){
+     service.primeSpot('restore');service.primeSpot('other');
+     await vi.advanceTimersByTimeAsync(20);
+     expect(service.clientCount).toBe(0);expect(events).toHaveLength(0);
+     expect(service.diagnostics().sources[0]?.buckets).toBe(3);
+    }
+    for(let i=0;i<8;i++)service.subscribe(String(i),request({sources:[source]}));
+    service.unsubscribe('restore');
+    await vi.advanceTimersByTimeAsync(20);
+    expect(service.clientCount).toBe(8);expect(events).toHaveLength(8);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(events[0].series[0].points).toHaveLength(3);
+    return events.map(event=>event.series);
+   }finally{service.dispose();}
+  }
+  expect(await snapshot(true)).toEqual(await snapshot(false));
+ });
+ it('cancels abandoned reads but keeps an in-flight read for a real panel',async()=>{
+  vi.useFakeTimers();
+  const signals:AbortSignal[]=[];
+  const service=new CvdService({},()=>{},true,(_,init)=>new Promise((_,reject)=>{
+   const signal=init!.signal!;signals.push(signal);
+   signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+  }),()=>day+3*M);
+  try{
+   service.primeSpot('old');await vi.advanceTimersByTimeAsync(1);
+   service.unsubscribe('old');expect(signals[0]?.aborted).toBe(true);
+   await vi.advanceTimersByTimeAsync(1);
+   service.primeSpot('new');await vi.advanceTimersByTimeAsync(1);
+   service.subscribe('panel',request({sources:[source]}));service.unsubscribe('new');
+   await vi.advanceTimersByTimeAsync(20);
+   expect(signals).toHaveLength(2);expect(signals[1]?.aborted).toBe(false);
+   service.unsubscribe('panel');expect(signals[1]?.aborted).toBe(true);
+   expect(service.diagnostics().sources).toEqual([]);
+  }finally{service.dispose();await vi.advanceTimersByTimeAsync(1);}
+ });
+});

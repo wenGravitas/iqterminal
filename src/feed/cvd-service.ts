@@ -22,10 +22,23 @@ export class CvdService {
   activeCvdSources(){return this.sources.keys();}
   private occupied(){return new Set([...this.sources.keys(),...(this.peer?.activeCvdSources()??[])]);}
   setFixture(value:boolean){this.fixture=value;}
+  // The startup lease holds only the recorded source. No calculation, client
+  // slot, live poll timer or UI batch is created until the panel subscribes.
+  private spotLease?:string;
+  primeSpot(id:string){
+    if(!this.recorded||this.fixture||!this.online||this.clients.size||this.sources.size||this.peer||this.native?.activeSources)return;
+    const state:Source={rows:new Map(),revision:0,busy:false,next:0,recent:new Set()};
+    this.spotLease=id;
+    this.sources.set('binance:spot',state);
+    void this.poll('binance:spot',state);
+  }
   subscribe(id:string,request:CvdRequest) {
+    // A speculative source must never displace another real source.
+    if(this.spotLease&&!request.sources.includes('binance:spot'))this.spotLease=undefined;
     this.unsubscribe(id);if(this.clients.size+(this.peer?.clientCount??0)>=8)return;
     const client:Client={id,request:{...request,sources:compatibleCvdSources(request.sources),nativeInstruments:nativeCvdInstruments(request.nativeInstruments)},generation:++this.generation,calculations:new Map(),pending:new Map(),native:new Map(),lastRetry:-Infinity};
     this.clients.set(id,client);
+    this.spotLease=undefined;
     for(const source of client.request.sources){
       client.calculations.set(source,new CvdCalculation(request));
       let state=this.sources.get(source);
@@ -40,7 +53,17 @@ export class CvdService {
     for(const instrument of client.request.nativeInstruments??[])this.bindNative(client,instrument);
     this.start();this.flush();
   }
-  unsubscribe(id:string){const c=this.clients.get(id);this.clients.delete(id);for(const release of c?.native.values()??[])release();for(const [source,state]of this.sources)if(![...this.clients.values()].some(c=>c.request.sources.includes(source))){state.abort?.abort();state.release?.();this.sources.delete(source);}if(!this.clients.size&&this.timer){clearInterval(this.timer);this.timer=undefined;}}
+  unsubscribe(id:string){
+    if(this.spotLease===id)this.spotLease=undefined;
+    const c=this.clients.get(id);this.clients.delete(id);
+    for(const release of c?.native.values()??[])release();
+    for(const [source,state]of this.sources){
+      if(this.spotLease&&source==='binance:spot')continue;
+      if([...this.clients.values()].some(c=>c.request.sources.includes(source)))continue;
+      state.abort?.abort();state.release?.();this.sources.delete(source);
+    }
+    if(!this.clients.size&&this.timer){clearInterval(this.timer);this.timer=undefined;}
+  }
   private bindNative(c:Client,instrument:Listing){
     const source=instrument.id as CvdDisplaySource;
     if(this.fixture||!this.native||!this.native.hasSource(source)&&this.occupied().size+this.native.activeSources>=3){c.pending.set(source,{source,instrument:{...instrument},points:[],snapshot:true,removeBefore:0,coverage:{from:0,to:0,gaps:[]},status:'unavailable',message:this.fixture?'Native CVD is not provided by the selected fixture.':'Native CVD source unavailable or at capacity; close another source, then Retry.',asOf:0});return;}
@@ -152,5 +175,5 @@ export class CvdService {
     });
   }
   diagnostics(){return {clients:this.clients.size,sources:[...this.sources].map(([source,s])=>({source,buckets:s.rows.size,revision:s.payload?.revision,status:s.payload?.status})),fixture:this.fixture};}
-  dispose(){for(const id of [...this.clients.keys()])this.unsubscribe(id);}
+  dispose(){if(this.spotLease)this.unsubscribe(this.spotLease);for(const id of [...this.clients.keys()])this.unsubscribe(id);}
 }

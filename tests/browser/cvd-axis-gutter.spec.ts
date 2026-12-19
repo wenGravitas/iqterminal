@@ -41,7 +41,7 @@ async function setCvdUnits(panel: import('@playwright/test').Locator, page: Page
     .getByRole('button', { name: 'Multi-Venue CVD settings', exact: true }).click();
   const settings = panel.getByRole('dialog', { name: 'Multi-Venue CVD settings' });
   await settings.getByLabel('CVD display unit', { exact: true }).selectOption(unit);
-  await settings.getByRole('button', { name: 'Apply', exact: true }).click();
+  await settings.getByRole('button', { name: 'OK', exact: true }).click();
   await expect.poll(() => page.evaluate(() => ([...(window as any).__terminal.panels.values()][0].cvdView?.settings.units))).toBe(unit);
 }
 
@@ -86,7 +86,7 @@ test('standalone CVD keeps chart plots flush left while managed CVD/Open Interes
   expect(layout.cvdPlotLeft).toBeLessThan(8);
   expect(layout.panes.flatMap((pane: { left: string[] }) => pane.left)).toEqual([]);
 
-  const cvd = panel.locator('[data-cvd="true"]');
+  const cvd = panel.locator('.pane-indicator-host .cvd-controls');
   await cvd.getByRole('button', { name: 'Aggregations', exact: true }).click();
   await expect.poll(() => page.evaluate(() => ([...(window as any).__terminal.panels.values()][0].cvdView?.settings.mode))).toBe('aggregations');
   await setCvdUnits(panel, page, 'usdt');

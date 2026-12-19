@@ -33,6 +33,8 @@ function install(state) {
       mark('cachedPreview',p.reloadInset?.isConnected&&!p.reloadInset.hidden);
       mark('candles',p.engine?.barCount>50&&p.status.nativeHistory?.viewport?.state==='ready');
       mark('cvd',p.cvdView?.primitive.segments);
+      const sources=p.cvdView?.model.sources;
+      mark('cvdBoth',p.cvdView?.primitive.segments&&sources?.get('binance:spot')?.points.length&&sources.get('binance:perpetual')?.points.length);
       mark('oi',[...(p.openInterestView?.primitives.values()??[])].some(v=>v.segments));
       mark('net',p.engine?.netPositioningDiagnostics().some(v=>v.visibleBarsDrawn));
       mark('liq',p.liquidationsView?.histogram.painted);
@@ -224,6 +226,20 @@ try {
       .map(e=>[new URL(e.name).pathname,Math.round(e.startTime),Math.round(e.duration),e.transferSize])
       .sort((a,b)=>b[3]-a[3]).slice(0,8))});
     if(process.env.G08_TRACE==='1'){
+      if(['settle','live'].includes(phase)){
+        const origin=await page.evaluate(()=>performance.timeOrigin);
+        for(const worker of page.workers()){
+          const cvd=await worker.evaluate(origin=>performance.getEntriesByType('resource')
+            .filter(r=>new URL(r.name).pathname==='/market-data/v1/cvd'&&new URL(r.name).searchParams.get('since')==='0')
+            .map(r=>{
+              const p=new URL(r.name).searchParams;
+              const time=t=>Math.round(performance.timeOrigin-origin+t);
+              return {market:p.get('market'),venue:p.get('venue')??'binance',start:time(r.startTime),
+                headers:time(r.responseStart),end:time(r.responseEnd),bytes:r.decodedBodySize,status:r.responseStatus};
+            }),origin);
+          if(cvd.length)log({cvd,at:phase});
+        }
+      }
       if(['backfill','return','live'].includes(phase)){
         await page.evaluate(()=>{const f=window.__terminal.feed;window.previousFeedDiagnostics=f.diagnostics;f.send({type:'diagnostics'});});
         await page.waitForFunction(()=>window.__terminal.feed.diagnostics!==window.previousFeedDiagnostics,undefined,{timeout:3000});

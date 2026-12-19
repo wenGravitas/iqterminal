@@ -30,10 +30,12 @@ export function startupSelection(value:unknown):RestoreFeedSelection {
     ||!item.settings||typeof item.settings!=='object'||Array.isArray(item.settings)||ids.has(item.instanceId))continue;
    try{if(JSON.stringify(item).length>12000)continue;}catch{continue;}
    ids.add(item.instanceId);
-   const known=['native.footprint','native.footprint-totals','native.order-walls'].includes(item.definitionId);
+   const known=['native.footprint','native.footprint-totals','native.order-walls','native.multi-venue-cvd'].includes(item.definitionId);
    if(!known||singletons.has(item.definitionId))continue;singletons.add(item.definitionId);
    const source=item.source&&typeof item.source==='object'&&typeof item.source.kind==='string'?item.source.kind:'chart';
    if(source!=='chart')continue;
+   if(item.definitionId==='native.multi-venue-cvd'&&item.settingsVersion===1)
+    indicators.push({definitionId:item.definitionId,visible:item.visible!==false,settings:item.settings,timeframes:item.timeframes});
    if(item.definitionId==='native.footprint'&&item.settingsVersion===1){
     rowPrice=validFootprintRowPrice(item.settings.rowPrice)?canonicalFootprintRowPrice(item.settings.rowPrice):FOOTPRINT_DEFAULT_ROW_PRICE;
     footprint=item.visible!==false;

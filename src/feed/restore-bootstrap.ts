@@ -1,8 +1,17 @@
 import type {SerializedDockview} from 'dockview-core';
 import type {FeedClient} from './client';
-import {supportsDepth,duration,keyOf,footprintKeyOf,type Series} from './protocol';
-export interface RestoreFeedSelection extends Series {type:'candle'|'footprint';rowPrice:number;historyViewport?:{from:number;to:number};indicators:Array<{definitionId:string;visible:boolean;settings:unknown}>}
+import {supportsDepth,seriesAggregation,duration,keyOf,footprintKeyOf,type Series} from './protocol';
+export interface RestoreFeedSelection extends Series {type:'candle'|'footprint';rowPrice:number;historyViewport?:{from:number;to:number};indicators:Array<{definitionId:string;visible:boolean;settings:unknown;timeframes?:import('../settings/timeframe-visibility').TimeframeVisibility}>}
 import {orderWallMarket,orderWallsSettings} from './order-walls';
+import {timeframeAllowed} from '../settings/timeframe-visibility';
+
+function wantsSpotCvd(s:RestoreFeedSelection){
+ const item=s.indicators.find(i=>i.definitionId==='native.multi-venue-cvd');
+ if(!item?.visible||!supportsDepth(s)||!timeframeAllowed(item.timeframes,seriesAggregation(s)))return false;
+ const settings=item.settings as {sources?:unknown;nativeInstruments?:unknown}|undefined;
+ return Array.isArray(settings?.sources)&&settings.sources.includes('binance:spot')&&
+  (!settings.nativeInstruments||Array.isArray(settings.nativeInstruments)&&!settings.nativeInstruments.length);
+}
 let restoreSequence=0;
 /** A candle chart owns an absolute history range when its restored Top Levels
  * history is visible. A leftover footprint-only range does not move plain candles. */
@@ -24,13 +33,15 @@ export function latestOnStartupLayout(layout:SerializedDockview):SerializedDockv
 }
 /** Join the same worker groups before synchronous chart construction. Temporary
  * consumers hold the cursor until the real visible panels have subscribed. */
-export function startVisibleChartFeeds(feed:Pick<FeedClient,'subscribe'|'subscribeFootprint'|'subscribeOrderWalls'>&Partial<Pick<FeedClient,'requestFootprintViewport'|'requestCandleViewport'>>,layout:SerializedDockview,normalize:(value:unknown)=>RestoreFeedSelection,preloadHistory=false){
+export function startVisibleChartFeeds(feed:Pick<FeedClient,'subscribe'|'subscribeFootprint'|'subscribeOrderWalls'>&Partial<Pick<FeedClient,'send'|'requestFootprintViewport'|'requestCandleViewport'>>,layout:SerializedDockview,normalize:(value:unknown)=>RestoreFeedSelection,preloadHistory=false){
  const scope=`restore-${++restoreSequence}`;
+ let primeSpot=false;
  const visible=new Set<string>(),releases:Array<()=>void>=[];
  const visit=(node:any)=>{if(node?.type==='leaf'){const id=node.data?.activeView??node.data?.views?.[0];if(typeof id==='string')visible.add(id);}else for(const child of node?.data??[])visit(child);};visit(layout.grid.root);for(const edge of Object.values(layout.edgeGroups??{})){if(edge?.visible&&!edge.collapsed&&edge.group)visit({type:'leaf',data:edge.group});}
  try{for(const id of [...visible].slice(0,8)){
   const panel=layout.panels[id];if(panel?.contentComponent!=='candle')continue;
   const selection=normalize(panel.params);if(selection.venue!=='binance')continue;
+  if(preloadHistory&&wantsSpotCvd(selection))primeSpot=true;
   const nativeToken=`${scope}:native:${id}`;
   releases.push(feed.subscribe(nativeToken,selection,()=>{}));
   // Saved wall charts need native OHLC context before panel construction too.
@@ -48,7 +59,13 @@ export function startVisibleChartFeeds(feed:Pick<FeedClient,'subscribe'|'subscri
    const historical=saved&&saved.to<now-step?{from:Math.max(0,Math.floor(saved.from/step)*step-step),to:Math.min(now,Math.ceil(saved.to/step)*step+step),followLive:false}:undefined;
    releases.push(feed.subscribeOrderWalls(`${scope}:walls:${id}`,{market:orderWallMarket(selection),...(historical??{from:now-60000,to:now+60000,followLive:true,currentOnly:true}),settings},()=>{}));
   }}
- }}catch(error){for(const release of releases.reverse())release();throw error;}
+ }
+ if(primeSpot&&feed.send&&import.meta.env.VITE_SHARED_DEMAND==='1'){
+  const id=scope+':cvd-spot';
+  feed.send({type:'cvd-prime-spot',id});
+  releases.push(()=>feed.send!({type:'cvd-unsubscribe',id}));
+ }
+ }catch(error){for(const release of releases.reverse())release();throw error;}
  let released=false;return()=>{if(released)return;released=true;for(const release of releases.reverse())release();};
 }
 
@@ -57,7 +74,7 @@ export function restoreFeedPlan(layout:SerializedDockview,normalize:(value:unkno
  const keys:string[]=[];
  const visit=(node:any)=>{if(node?.type==='leaf'){
   const id=node.data?.activeView??node.data?.views?.[0],panel=layout.panels[id];if(panel?.contentComponent!=='candle')return;
-  const s=normalize(panel.params);if(s.venue!=='binance')return;keys.push(keyOf(s));
+  const s=normalize(panel.params);if(s.venue!=='binance')return;keys.push(keyOf(s));if(wantsSpotCvd(s))keys.push('cvd:spot');
   if(supportsDepth(s)&&(s.type==='footprint'||s.indicators.some(i=>i.definitionId==='native.footprint-totals'&&i.visible)))keys.push(footprintKeyOf(s,s.rowPrice)+':'+JSON.stringify(s.historyViewport??null));
   const wall=s.indicators.find(i=>i.definitionId==='native.order-walls'&&i.visible);if(wall&&supportsDepth(s))keys.push('walls:'+JSON.stringify([s.market,orderWallsSettings(wall.settings),restoredHistoryViewport(s)??null]));
  }else for(const child of node?.data??[])visit(child);};visit(layout.grid.root);for(const edge of Object.values(layout.edgeGroups??{})){if(edge?.visible&&!edge.collapsed&&edge.group)visit({type:'leaf',data:edge.group});}return keys.sort().join('|');
