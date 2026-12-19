@@ -382,3 +382,43 @@ Use the [runner instructions](../../../scripts/g08/README.md) to reproduce. `scr
 The user service `iqterminal-g08j-20261218.service` uses a standalone script copy and installed Playwright on the staging host. It cannot invoke an AI model or change deployments. No restart, 13-hour runtime cap, 3 GiB memory cap, one browser scenario at a time and 50 GiB free-space floor. Release drift, sustained errors and missed intervals stop the run. Stop manually with `systemctl --user stop iqterminal-g08j-20261218.service`. The output directory is `~/.local/state/iqterminal/g08j-20261218/report/`. Read `morning.md` first and inspect `samples.json` for missing study markers, refusal classifications, matching URL recovery and maximum task times. Neither browser health nor indicator visibility alone proves complete source coverage.
 
 Started 18:29:30 CET on 18 December. Last sample scheduled for 06:59:30 CET on 19 December, subject to the stop conditions. The first run completed with all readiness marks, 307 ms pan, zero HTTP 503s and no page errors. First reload marks for liquidation/OI/positioning/CVD were 430/730/730/834 ms. The remainder is pending. No unattended code changes or follow-on goals.
+
+## G08k · Restored spot CVD · 19 December 2026
+
+**G08 stays open.** Median first CVD content in the paired long-interval trials reached 533.5 ms, still above the 500 ms target. Both markets took longer. Review [the run receipts](g08k-performance.json) before treating first content as a measure of completeness.
+
+### G08j overnight control
+
+The unmodified G08j release completed 26 of 26 half-hourly attempts before deployment. All had readiness observations and 21 had no HTTP or page errors. Five 503 responses recovered on the same URL, one native candle request, one OI and three positioning requests. The final live positioning retry completed after 1,109 ms. No worker probe failures. Median CVD first content was 1,024 ms on open and 548 ms on reload. Median pan readiness was 319 ms. These are control observations only.
+
+### Implementation and scope
+
+Frontend base `e5fa661fe6a4c40d8a0a480083c36a329ca97327`. Merged and pushed `feature/g08k-cvd-startup` at `2bed4c0f8903c42a7bb8a8db481a822c87f1efa8` to dev and main. Server unchanged at `b4cee20ca521627d5ee17bd95a43a38e40a964b5`. The control used the G08j staging bundle at `7814ebdab04ca6396943eb11f6cc68dfd303cda7`.
+
+- In `src/feed/`, startup-selection and restore-bootstrap identify visible, timeframe-eligible saved Binance BTC charts with explicit Binance spot CVD and no additional native instruments. One temporary worker command via protocol and worker starts the recorded spot read on shared-demand staging with tiered CVD off. Direct and fixture feeds do not prime.
+- cvd-service reuses the pending read or validated snapshot when the real panel subscribes. There is no temporary client, extra timer, chart calculation, emitted preview or persisted financial cache. Cancellation releases an unclaimed source. A conflicting first subscription takes priority.
+- collector-reads permits a spot CVD request alongside one other study while multiple native reads are pending. The gateway directs spot to a separate collector. Existing shared refusal cooldown, recovery probe, deadline, overflow and cancellation behaviour remain. No changes to historical storage, signed volume arithmetic, anchor resets, market subscriptions or protected map behaviour.
+- `scripts/g08/run.mjs` records navigation-relative worker resource timing for initial CVD snapshots when tracing. First CVD is a 100 ms sample of nonzero drawn segments. Both requires segments and points in both Binance models. Neither checks every rendered point or certifies coverage. Snapshot requests may fail and retry.
+
+### Paired results
+
+Headless Chromium 149.0.7827.55 on the staging x64 host, 1800 × 900. Run `G08_LOCAL=1 G08_TRACE=1 G08_CAPACITY=1 G08_PAN=1 node scripts/g08/run.mjs eight full` against each build behind the same private loopback static proxy and live upstreams. Every run used a fresh profile then reload. No foreground Pi measurement. Times below are medians in ms, G08j → G08k.
+
+| Trial | First CVD open | Both open | First CVD reload | Both reload | All panels ready open | All panels ready reload |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 102 s apart | 1,271 → 533.5 | 2,324.5 → 1,375.5 | 535.5 → 307 | 535.5 → 678.5 | 658.5 → 550.5 | 1,615.5 → 1,879.5 |
+| Closely spaced | 539 → 560 | 610.5 → 587 | 741 → 284 | 830 → 580 | 561 → 713.5 | 1,523 → 1,408 |
+
+Each row includes four runs per build. The first round used the precompressed control and ordinary uncompressed local candidate. The second used release compression on both. Local candidate metadata was a proxy stub. Both rounds used the same candidate source and shared-demand flags. The second round favoured warmer caches, with one control still observing slow full reads. The server refreshes seven days of signed executions periodically and on coverage changes. Browser timings do not establish which server query ran. These are small, variable samples.
+
+All 16 runs passed the overnight readiness checks. Open OI returned one 503 per build. Candidate reload also had a perpetual CVD 503. Each recovered on the same URL within 1,192 ms. Combined median reload liquidation content moved from 429 to 537.5 ms. On the slowest candidate reload all four native requests started together with upstream durations of 759, 1,511, 2,308 and 3,068 ms. The candidate improves first CVD most when initial reads are slow. No general acceleration of warm studies or reduction in refusals is established.
+
+### Validation and release
+
+- Vitest with release flags passed 2,796 with one expected failure and five skips. Defaults passed 2,795 with one expected failure and six skips. Eight G08 runner tests, typecheck, production build and staging build passed. Existing bundle size warning remains.
+- Unit coverage in `tests/{cvd,startup-selection,collector-reads}.test.ts` checks signed base and quote equivalence, coverage, eight clients, in-flight transfer and abort, eligibility and shared 503 recovery. Controlled Chromium refusals recovered CVD at 1,049 ms and OI and positioning by 4,092 ms.
+- The previous browser suite failed three scenarios on both builds. Updated `tests/browser/cvd-axis-gutter.spec.ts` and `cvd.spec.ts` for current controls and override tooltip, required candle revisions and the distinction between an absent timestamp and a null venue sample. All eight CVD cases then passed on both. New `cvd-startup.spec.ts` held spot pending, verified candle and perpetual progress, checked signed quantities and continued polling at revision 1 with one initial snapshot per market. Twelve chart regression tests and eight protected map canvas comparisons passed.
+
+Private staging now serves `2bed4c0f8903c42a7bb8a8db481a822c87f1efa8-b4cee20ca521627d5ee17bd95a43a38e40a964b5-diag` via 8443 → 4181. The previous G08j bundle remains on 4180 for rollback. The manifest matched the active release. Served single/eight-chart open measured 253/891 ms, reload 452/1,418 ms and pan 296/302 ms. The eight-chart check observed CVD at 710 ms on open and 340 ms on reload, both markets at 1,610 and 537 ms. One successful snapshot per market on each navigation. No HTTP or page errors or phase timeouts. Chromium recorded six and eleven aborted reads respectively. The served map matched 7,540 fixed, 952 rolling and 1,208 adaptive cells on the pinned window without additional history requests.
+
+Next isolate collector refresh cost from browser work with captured watermark and coverage parity. On the served open, spot started at 92 ms but headers arrived at 660 ms. A faster client alone cannot meet 500 ms on that sample. Keep tracking liquidation reload latency and both CVD sources alongside the first visible segment.
