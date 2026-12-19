@@ -35,3 +35,11 @@ test('does not silently pass gaps, timeouts, missing studies or release drift',(
  assert.deepEqual(result.issues,['open readiness','missing pan','settle timeout','live missing raw-open-interest']);
  assert.match(report([{at:'now',error:'timeout'}],'pinned','Stopped'),/Completed 0 of 1/);
 });
+
+test('recognizes collector refusal evidence even when the worker probe misses native bootstrap',()=>{
+ const rows=run(),path='/market-data/v1/native-candles';
+ rows[2].errors.push(['open',path,503],['open',path,503]);
+ rows.push({failure:{phase:'open',path},capacity:true},{failure:{phase:'open',path},unreadable:true});
+ const result=summarize(rows,'pinned');
+ assert.deepEqual(result.refusals.map(r=>r.kind),['query','unknown']);
+});

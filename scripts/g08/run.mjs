@@ -145,9 +145,9 @@ try {
       if(!read)return;
       Object.assign(read,{headers:ms(),status:r.status()});
       if(r.status()===503)read.retryAfterOneSecond=r.headers()['retry-after']==='1';
-      if(read.interval){
+      if(r.headers()['server-timing']){
         const timing=r.headers()['server-timing']??'';
-        for(const [,key,value] of timing.matchAll(/(?:^|,\s*)(total|upstream|serialize|nativeQueue);dur=([\d.]+)/g))read[key+'Ms']=Number(value);
+        for(const [,key,value] of timing.matchAll(/(?:^|,\s*)(total|upstream|serialize|nativeQueue|admission|chartAdmission);dur=([\d.]+)/g))read[key+'Ms']=Number(value);
       }
     });
     for(const event of ['requestfailed','requestfinished'])ctx.on(event,r=>{
@@ -159,7 +159,7 @@ try {
   // application cancels them. Classify just the 503 copies in this probe.
   if(process.env.G08_CAPACITY==='1'){
     page.on('console',message=>{
-      const match=/^G08-refusal (raw-open-interest|net-positioning|cvd|liquidations) (history|query|proxy|other)$/.exec(message.text());
+      const match=/^G08-refusal (native-candles|raw-open-interest|net-positioning|cvd|liquidations) (history|query|proxy|other)$/.exec(message.text());
       if(match)log({refusal:{route:match[1],kind:match[2]}});
     });
     page.on('worker',worker=>worker.evaluate(()=>{
@@ -167,7 +167,7 @@ try {
       self.fetch=async(...args)=>{
         const response=await original(...args);
         if(response.status===503){
-          const route=/^\/market-data\/v1\/(raw-open-interest|net-positioning|cvd|liquidations)$/.exec(new URL(response.url).pathname)?.[1];
+          const route=/^\/market-data\/v1\/(native-candles|raw-open-interest|net-positioning|cvd|liquidations)$/.exec(new URL(response.url).pathname)?.[1];
           if(route)response.clone().json().then(data=>{
             const kind=data?.code==='history_capacity'?'history':
               data?.error==='Query capacity; retry'?'query':

@@ -36,10 +36,10 @@ export function summarize(rows,release){
  const generation=r=>r.phase==='reload'||r.phase==='live';
  const reads=rows.filter(x=>x.read).map(x=>x.read);
  const classified=rows.filter(x=>x.refusal).map(x=>x.refusal);
- for(const {failure} of rows.filter(x=>x.failure)){
+ for(const {failure,capacity} of rows.filter(x=>x.failure)){
   const route=short(failure.path);
   const index=classified.findIndex(x=>x.route===route);
-  result.refusals.push({route,phase:failure.phase,kind:index<0?'unknown':classified.splice(index,1)[0].kind});
+  result.refusals.push({route,phase:failure.phase,kind:index<0?(capacity===true?'query':'unknown'):classified.splice(index,1)[0].kind});
  }
  // Work from completed reads for URL matches. An aborted request or a
  // changed polling window is never proof of same-URL recovery.
