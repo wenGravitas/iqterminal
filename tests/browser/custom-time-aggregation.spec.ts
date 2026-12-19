@@ -11,8 +11,10 @@ test('custom time intervals drive chart candles, visibility, reload and calendar
  await page.waitForFunction(()=>{const p=[...(window as any).__terminal.panels.values()][0];return p.candles.length>100&&p.candles.every((c:any)=>c.aggregationEndMs-c.t===420000&&c.t%420000===0);});
  expect(await page.evaluate(()=>{const p=[...(window as any).__terminal.panels.values()][0];p.engine.tickCandleTimer();return {carrier:p.selection.interval,spec:p.selection.aggregation,clock:p.engine.candleTimerDiagnostics().intervalSeconds};})).toEqual({carrier:'1m',spec:{version:1,kind:'time',period:7,unit:'minute'},clock:420});
  const subscriptions=await page.evaluate(()=>{const t=(window as any).__terminal,p=[...t.panels.values()][0];const before=t.feed.protocolDiagnostics().commandTypes['footprint-subscribe']??0;p.addNativeIndicator('native.footprint-totals');return before;});
- await expect(panel.locator('[data-definition-id="native.footprint-totals"]').first()).toContainText('Not available on 7m');
- expect(await page.evaluate(()=>(window as any).__terminal.feed.protocolDiagnostics().commandTypes['footprint-subscribe']??0)).toBe(subscriptions);
+ // Custom time aggregates now support Totals on the selected interval.
+ await expect(panel.locator('.active-indicator[data-definition-id="native.footprint-totals"] .active-indicator-warning')).toBeHidden();
+ await expect.poll(()=>page.evaluate(()=>[...(window as any).__terminal.panels.values()][0].engine.footprintTotalsDiagnostics().length)).toBe(1);
+ expect(await page.evaluate(()=>(window as any).__terminal.feed.protocolDiagnostics().commandTypes['footprint-subscribe']??0)).toBe(subscriptions+1);
  await page.reload();await page.waitForFunction(()=>[...(window as any).__terminal?.panels.values()??[]][0]?.candles.length>100);
  await expect(panel.getByRole('button',{name:'Choose interval',exact:true})).toHaveText('7m ▾');
  await selectChartInterval(panel,'45m');await page.waitForFunction(()=>{const p=[...(window as any).__terminal.panels.values()][0];return p.candles.length>30&&p.candles.every((c:any)=>c.aggregationEndMs-c.t===2700000);});
