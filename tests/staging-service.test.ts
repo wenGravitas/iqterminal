@@ -716,3 +716,42 @@ test('a burst of overlapping moves validates the first and final footprint windo
     expect(view.error).toBeUndefined();
   } finally { service.dispose(); }
 });
+
+test.each([
+ [503,'1',1000],[503,'2',2000],[503,undefined,2000],[502,'1',2000],
+] as const)('native bootstrap HTTP %i with Retry-After %s uses the first eligible refresh and preserves repeated backoff',async(status,retryAfter,delay)=>{
+ vi.useFakeTimers();
+ const events:Event[]=[],candles=[{t:600000,o:84000,h:84100,l:83900,c:84050,v:12,revision:1,closed:true}];
+ let attempt=0;
+ const request=vi.fn(async(_url:RequestInfo|URL)=>++attempt<3?
+  new Response('busy',{status,headers:retryAfter?{'Retry-After':retryAfter}:{}}):
+  Response.json({source:'binance-native-kline',candles}));
+ const service=new StagingFeedService(e=>events.push(e),request,Date.now,()=>new Socket() as any);
+ try{
+  service.command({type:'subscribe',id:'a',series});
+  service.command({type:'subscribe',id:'b',series});
+  await vi.advanceTimersByTimeAsync(delay-1);
+  expect(request).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(request).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(3999);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(events.some(e=>e.type==='snapshot')).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(request).toHaveBeenCalledTimes(3);
+  expect(new Set(request.mock.calls.map(([url])=>url)).size).toBe(1);
+  expect(events.find(e=>e.type==='snapshot')).toMatchObject({ids:['a','b'],candles});
+ }finally{service.dispose();}
+});
+test('native capacity retry is dropped when its last consumer leaves',async()=>{
+ vi.useFakeTimers();
+ const request=vi.fn(async()=>new Response('busy',{status:503,headers:{'Retry-After':'1'}}));
+ const service=new StagingFeedService(()=>{},request,Date.now,()=>new Socket() as any);
+ try{
+  service.command({type:'subscribe',id:'a',series});
+  await vi.advanceTimersByTimeAsync(500);
+  service.command({type:'unsubscribe',id:'a'});
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(request).toHaveBeenCalledTimes(1);
+ }finally{service.dispose();}
+});

@@ -353,6 +353,7 @@ export class StagingFeedService {
     if (g.busy || !this.online || this.dead || this.now() < (g.native?.retryAt??g.retryAt)) return;
     g.busy = true; const bootstrapRetry = g.bootstrapRetry === true;
     const nativeSequence=g.native?.sequence??0,nativeRequestedAt=this.now();
+    let firstCapacityRetry=false;
     const nativeReadVersion=g.native?{stream:nativeSequence,request:++g.native.readOrder}:undefined;
     const abort = new AbortController(); g.abort = abort;
     // A full retained candle history can take about 45s to transfer through the
@@ -368,6 +369,10 @@ export class StagingFeedService {
         : this.usePrepared ? `/v2/history/footprint-current?interval=${g.series.interval}&rowPrice=${g.rowPrice}${marketQuery}${bootstrapRetry?'&retry=1':''}`
         : `/v1/footprints?from=${from}&to=${to}&interval=${g.series.interval}&rowPrice=${g.rowPrice}${marketQuery}`;
       const response = await this.request(`/market-data${path}`, { signal: abort.signal });
+      // The gateway and collector signal temporary admission pressure with
+      // 503 + Retry-After: 1. Only the first native bootstrap failure may
+      // use that shorter delay. The existing refresh loop owns the retry.
+      firstCapacityRetry=g.native?.failures===0&&response.status===503&&response.headers?.get('retry-after')==='1';
       const data = await readStagingJson(response,'Staging history');
       if (this.groups.get(g.key) !== g || this.dead || !this.online || abort.signal.aborted) return;
       // Only the request that carried Retry may acknowledge it. A normal poll
@@ -443,7 +448,8 @@ export class StagingFeedService {
       if (this.groups.get(g.key) !== g || this.dead || (abort.signal.aborted&&!timedOut)) return;
       if(g.native){
         if(!this.online)return;
-        g.native.failures=Math.min(10,g.native.failures+1);g.native.retryAt=this.now()+Math.min(30000,1000*2**g.native.failures);
+        g.native.failures=Math.min(10,g.native.failures+1);
+        g.native.retryAt=this.now()+(firstCapacityRetry?1000:Math.min(30000,1000*2**g.native.failures));
         g.native.error=error instanceof Error?error.message:'request failed';this.nativeStatus(g);return;
       }
       g.failures = Math.min(10, g.failures + 1); g.retryAt = this.now() + Math.min(30000, 1000 * 2 ** g.failures);

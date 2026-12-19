@@ -144,6 +144,7 @@ try {
       const read=reads.get(r.request());
       if(!read)return;
       Object.assign(read,{headers:ms(),status:r.status()});
+      if(r.status()===503)read.retryAfterOneSecond=r.headers()['retry-after']==='1';
       if(read.interval){
         const timing=r.headers()['server-timing']??'';
         for(const [,key,value] of timing.matchAll(/(?:^|,\s*)(total|upstream|serialize|nativeQueue);dur=([\d.]+)/g))read[key+'Ms']=Number(value);
