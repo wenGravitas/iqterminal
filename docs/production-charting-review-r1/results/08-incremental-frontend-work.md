@@ -462,3 +462,57 @@ Four served eight-panel runs started 85 seconds apart. Median first CVD content 
 Spot snapshot responses completed 137–155 ms after navigation, well before the sampled first draw. Perpetual reads started 279–1,479 ms after navigation. Next trace study admission, panel construction and rendering after response delivery. Avoid increasing collector concurrency without checking capacity refusals. The 500 ms median first-content target remains open. No new Pi or laptop measurements.
 
 One live readiness check remains unresolved. Run four reached ready on all eight charts at reload. At the final sample both 1m panels still had 1,000 bars and reported live with ready history, but the viewport reported loading. There was no timeout or HTTP failure. The run ended there, so subsequent recovery in that run is unknown. A separate 22.5-second observation sampled both panels every 150 ms across the next minute rollover. Both remained ready and advanced to 1,001 bars at 06:33:00.484 UTC. This did not reproduce the earlier condition.
+
+## G08m · CVD first draw and minute rollover diagnostics · 19 December 2026
+
+[Measurements and release manifest](g08m-performance.json). Frontend parent `097de8dd`, implementation `0f856726`, unchanged server `6384453`. Private diagnostics 8443 → 4181. Rollback is the G08l pair on 4180. No collector restart or change to subscriptions, storage, market calculations, period connectors or Liquidation Map in G08m.
+
+### What changed
+
+- In `src/chart/cvd-model.ts`, seek to the first changed timestamp once per source and advance through the sorted points. Full snapshots still rebuild the timeline. Carry stays inside the same anchor period. `src/feed/cvd.ts` prepares total and group membership once per projection, including event charts. Exact decimal addition, member order and missing-source semantics stay intact.
+- In `src/feed/{worker,cvd-wire,client}.ts`, the incremental staging worker transfers large fixed-shape v1 snapshots in fresh Float64 buffers. Each point uses four numbers and four flags in a fifth slot. All series must qualify. Exact text, additional fields, native instruments, small batches under 256 points, deltas and denied transfer reservations retain the original clone path. The client restores the existing event shape before dispatch.
+- Added suffix and wire tests in `tests/{cvd,cvd-wire}.test.ts` and an opt-in observation in `scripts/g08/{run.mjs,README.md}`. The two Vitest runs passed 2,798 default and 2,799 with release flags, with one expected failure each and six/five skips. Typecheck and production build passed, as did eight G08 runner tests, 22 Chromium tests (nine CVD, one CVD startup and twelve chart regressions) and eight pinned canvas comparisons.
+
+### Controlled measurements
+
+On the staging host (i5-13500, Node 22.23.4), alternating old/new code with three warmups and twenty timed samples per variant gave the following medians.
+
+| Operation | G08l | G08m |
+| --- | ---: | ---: |
+| Clone or pack, transfer via structuredClone and unpack one 10,080-point snapshot | 6.204 ms | 0.427 ms |
+| Update and derive after spot, then again after perpetual, 10,080 points each | 10.946 ms | 6.106 ms |
+
+The first test excludes worker scheduling. The second uses daily BTC venue lines. Synthetic minutes 1–10,080 from 7 December UTC use base quantities `(23*n + 47*sourceIndex) % 257 - 128` and quote ×1024. All 32 old/new line comparisons matched across one/two sources, aligned/staggered missing rows, numeric/decimal text, venues/overlapping groups and BTC/USDT.
+
+Four alternating loopback pairs used fresh Chromium 149 profiles at 1800×900, headless SwiftShader. The b runs used the prior release. The c runs used precompressed candidate assets with local stub metadata. Temporary worker and animation frame probes ran in both. The standard first-content sample polls for CVD segments about every 100 ms. “Both” also requires points in both Binance models. Neither proves presentation time or full financial coverage.
+
+| Median ms | b open | c open | b reload | c reload |
+| --- | ---: | ---: | ---: | ---: |
+| Worker subscription sent | 261.5 | 277 | 118 | 119.5 |
+| First frame observing derived total | 412 | 400 | 278.5 | 306.5 |
+| First frame observing segments | 595 | 548 | 312 | 323.5 |
+| Standard first CVD content | 602 | 530 | 333.5 | 338.5 |
+| Both | 626 | 589.5 | 736 | 884.5 |
+| Eight panels ready | 611.5 | 568 | 1,620 | 1,879 |
+
+The faster isolated operations did not produce a consistent reload improvement. A control CVD retry and a candidate OI retry both recovered. One startup trace saw spot HTTP finish at 160 ms, subscription at 282 ms and segments at 508 ms. Panel construction and the wait from model readiness to rendering remain significant. These small live samples cannot attribute the full difference to the changes.
+
+### Private staging
+
+With the standard runner and `G08_CAPACITY=1 G08_PAN=1 G08_TRACE=1`, the light workspace opened in 264 ms, reloaded in 425 ms and panned in 295 ms. Three serial fresh-profile eight-panel runs without the temporary probes gave these medians.
+
+| Median ms | Open | Reload |
+| --- | ---: | ---: |
+| First CVD content | 533 | 339 |
+| Both | 710 | 654 |
+| Eight panels ready | 1,181 | 1,834 |
+
+Median pan readiness was 289 ms. No capacity refusals, retries or readiness issues were recorded by the standard eight-panel checks. All twelve initial CVD reads returned HTTP 200. Open spot responses finished at 115–183 ms and perpetual requests started at 400–685 ms. The initial 1m native candle upstream times were 1,520.4, 275.2 and 1,032.6 ms. Treat that variability separately from CVD rendering.
+
+The additional `G08_BOUNDARY=1` run is excluded from those medians. A viewport can report loading when the local minute has advanced and one final closed candle is still awaiting stream confirmation. The existing native history code allows up to 350 ms from the boundary before issuing the fallback read under those conditions. Existing fake-clock tests cover confirmation, timeout, cancellation and older gaps. No readiness flags or gap handling changed.
+
+Both 1m panels reproduced the G08l symptom twice on 19 December UTC. At 06:53:00.109 the viewport showed loading, at .262 it was ready and by .516 bar 1,001 was present. At 06:54:00.144 it showed loading, at .294 it was ready and by .649 bar 1,002 was present. History stayed ready and both feeds stayed live at every observation. No 1m HTTP read was recorded during the live phase. The measured 153 and 150 ms between samples are approximate. These recoveries are consistent with the live-edge grace period. They cannot establish what happened after the earlier G08l capture ended.
+
+The served Liquidation Map check matched 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero additional history requests on scale changes.
+
+**G08 remains open.** Median first CVD content still exceeds 500 ms. Profile workspace construction and initial pane layout between subscription, derivation and first visible segments next. Track both markets and native price readiness independently. No new Pi or X280 measurements.
