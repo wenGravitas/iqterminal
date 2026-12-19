@@ -549,3 +549,45 @@ All runs passed readiness checks. Three candidate reads received query-capacity 
 The standard runner with `G08_CAPACITY=1 G08_PAN=1 G08_TRACE=1` recorded 300/676/311 ms for light open/reload/pan. Three fresh eight-panel runs measured first CVD at 488, 476 and 417 ms on open. Median first content was **476 ms open and 332 ms reload**. Both Binance models held points alongside visible segments after a median 713/534 ms, with a worst open of 1,814 ms. Median all-panel readiness was 524/1,418 ms. Pan readiness was 310, 379 and 796 ms. No readiness failures. Net positioning recovered from a reload 503 after 1,424 ms and raw OI recovered from an open 503 after 1,333 ms. The served Liquidation Map check matched 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests on scale changes.
 
 **G08 stays open.** The three served opens met the 500 ms first-content target on this host. Neither full-source latency nor pan stability is settled. No new Pi or X280 measurements. Next isolate native candle request queue time, cache hits and collector admission during reload with matched cache conditions. Keep the existing venue rate and query limits, and check cancellation before increasing concurrency.
+
+## G08o · Native request queuing and foreground qualification · 19 December 2026
+
+**G08 remains open.** [Measurements and release manifest](g08o-performance.json). Frontend parent `7bea351d`, implementation `327adc25`, unchanged server `6384453`. Private diagnostics 8443 → 4180. Rollback is the G08n pair on 4185. The shipped changes measure the existing behaviour. No new collector concurrency, restart, cache policy, financial logic or Liquidation Map changes.
+
+### Native admission experiment
+
+`scripts/staging-static-server.mjs` now times native proxy entry to socket assignment in Server-Timing. This is included in upstream time, which ends at response headers. Collector total time includes venue waits. A fast collector response suggests cache reuse but does not prove a hit. `scripts/g08/run.mjs` records the new timing and optionally waits six seconds after the setup browser exits to reduce cache warming. See `scripts/g08/README.md` for flags. Added a proxy test using three simultaneous requests and two sockets.
+
+Tested a disposable incremental worker change that admitted one latest native read per Binance market at a time, keeping historical pages independent. The worker counted queued demand for study admission. Ten focused tests passed including cancellation and failure release. The eight-chart loopback runs used the same proxy, precompressed assets, fresh headless profiles and four native intervals. The b control used G08n and c used candidate assets with a placeholder manifest. Order was b1 c1 c2 b2 with the six-second wait, then c3 b3 b4 c4 with ordinary setup. The first request start to last response completion includes client queuing.
+
+| Native span in ms | Control | Serial candidate |
+| --- | --- | --- |
+| Open after setup delay | 1,918 / 1,170 | 1,178 / 1,173 |
+| Open immediately after setup | 56 / 274 | 812 / 579 |
+| Median of four reloads | 1,504 | 1,521 |
+| Worst reload | 2,093 | 2,601 |
+
+All 64 native bootstrap responses returned 200. No study refusals in either variant. Peak measured proxy wait fell from 1,273 ms to 0.7 ms. The candidate shifted waiting to the worker and could hold a cached interval behind a slow read. The immediate runs had different collector durations and uncontrolled cache state. There was no repeatable end-to-end benefit to justify that risk. Removed the experimental scheduler before release. The collector still serializes venue REST work and enforces the existing rate gate. Do not infer queue occupancy or exact cache state from response time alone.
+
+### Private staging and verification
+
+With `G08_TRACE=1 G08_CAPACITY=1 G08_PAN=1`, first CVD samples were 449/328 ms open/reload after the setup delay and 468/350 ms with immediate setup. Both sources took 2,018/533 and 468/739 ms. A perpetual CVD query encountered a 503 in the first run and recovered in 1,123 ms. In the second reload, the 1m bootstrap and a separate 1m page both returned 503. The bootstrap retry succeeded 2,644 ms later. The page had no same-URL success. Both 1m charts reached 1,000 bars and ready viewports by the final sample. We cannot assign these two native refusals to a particular admission layer from the available headers.
+
+All-panel open/reload took 1,555/1,404 ms and 486/3,477 ms. Pan took 311 and 289 ms. The two served traces verify the timing fields and expose substantial variability. Typecheck and production build passed. Vitest passed 2,798 default and 2,799 release-flag cases, one expected failure each and six/five skips. All 24 runner/proxy checks, 23 Chromium regressions and eight pinned map comparisons passed. Served map counts were 7,540 fixed, 952 rolling and 1,208 adaptive with no extra history requests on scale changes.
+
+### Fixed fixture qualification
+
+1800×900, SwiftShader, time candles with Daily VWAP, 5,000 bars on each panel. The diagnostic fixture bundle used in the trial was byte-identical to the clean build after removing worker serialization. Each median covers five returns. Trials closed the original panels, returned to the saved workspace, checked exact bar counts, stable active subscriptions and model reservations and saw no history requests on resident motion.
+
+| Host | One chart | Four charts | Eight charts | Eight-chart mount | First installation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Headless i5-13500 Chromium 149 | 44 ms | 120 ms | 148 ms | 47.5 ms | 78.2 ms |
+| Foreground Pi 5 Chromium 156 | 319 ms | 761 ms | 1,346 ms | 482.1 ms | 816.6 ms |
+
+In a separate 60-return headless soak, all eight charts returned in 117–322 ms. Eight candle subscriptions and 20,480,000 reserved model bytes remained constant. Post-GC JS heap grew from 40,882,576 to 43,583,612 bytes. Backing storage was 3,092,224 then 3,088,607 bytes. A long-term JS heap plateau remains unverified.
+
+Headless display-linked input p95 was 29.31 ms (274 of 300 presses). Foreground Pi on workspace 9 yielded 60 linked samples from 300 presses, below the required 100. Its all-press pointerdown EventTiming p95 was 41.72 ms, RAF interval p95 16.8 ms and longest recorded task 60 ms. These measurements cannot qualify presented input latency. The original workspace 3 was restored.
+
+`scripts/g08/interaction.mjs` now supports up to three independent trace blocks. The extended Pi attempt lost foreground focus between blocks and was discarded. Workspace 3 was active on exit. During this attempt Pi temperature reached 82.9°C with `get_throttled=0x80008`. Recheck host conditions before comparing further runs.
+
+The Pi fails the four- and eight-chart warm-return gate. At eight charts the median first installation already starts after the 500 ms deadline. A separate local CPU profile showed Dockview layout and geometry reads during restore. Reproducing the bottleneck on the target device requires a stable foreground session. The X280 was offline and this host has no foreground desktop display. The user requested that unavailable hardware be recorded as outstanding. No claim of G08 qualification.
