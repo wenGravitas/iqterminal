@@ -19,3 +19,19 @@ The v1 native endpoint in server revision `708d4577` sets closed from the local 
 **Alternatives** — A key change alone isolates requests but leaves the original false finality possible. Always issuing another REST call adds queue pressure and still lacks an exchange final flag. Requiring a retained native stream proof for all history would change source authority and is outside this trial.
 
 No database migration or historical repair. Validate with the observed mismatch, synthetic dispatch and boundary clocks, exact and differing stream values, controlled staging rollover, client history tests and protected map checks. Roll back by restoring the previous image as the sole writer under continuity checks.
+
+## Revised decision after one-minute controls
+
+**Do not rely on two seconds.** [Observed responses](g08v-evidence.json) supersede the time-only part of the proposal. Using the unchanged collector on private HTTPS, compare each 1m candle at rollover, around +3.5 s and +6.8 s. The last two controls also captured the collector's final native stream event for that minute. All early REST observations claimed closed.
+
+| Boundary UTC | First REST BTC | Second REST BTC | +3.5 s BTC | +6.8 s BTC | Stream final BTC |
+|---|---:|---:|---:|---:|---:|
+| 09:43 | 77.679 | 82.324 | 83.522 | 83.522 | Unmeasured |
+| 09:44 | 63.048 | 62.554 | 62.554 | 63.097 | 63.097 |
+| 09:45 | 50.829 | 50.829 | 55.028 | 63.045 | 63.045 |
+
+At 09:45 the +3.5 s read reported a low and close of 46962.3 while the stream and +6.8 s response both reported 46960. The +3.5 s response took 264.58 ms in the collector, inconsistent with a simple local two-second cache hit. Upstream staleness duration is unknown. A larger fixed delay would still be a heuristic. The frontend's existing stream merge compares revisions for closed candles, so a later REST receipt timestamp can prevent a genuine final stream event from correcting such a value. Chart impact was not directly measured.
+
+**Recommended pending decision** — separate reads at rollover, keep a disputed latest REST row provisional and require agreement with the final Binance native stream event whenever present. When no final event is available, require a subsequent row in the same native response before claiming the previous tail is closed, otherwise show partial coverage. Keep the existing authoritative closed stream row when REST disagrees. Verify both arrival orders, missed stream updates, retries and corrections. Do not lengthen the cache lifetime or rewrite OHLCV history. No finality changes are merged. Leave sharing disabled pending resolution.
+
+Reproduce with `node --use-system-ca scripts/g08/native-rollover.mjs 1m` on approved private staging. The recorded 09:45 run exited 1 as expected on conflict. It reads four snapshots and one bounded final stream observation. Earlier observations used a temporary equivalent probe, with no stream at 09:43 and a separate stream read at 09:44.

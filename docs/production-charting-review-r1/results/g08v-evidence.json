@@ -1,0 +1,522 @@
+{
+  "frontend": "0c69806492eac035f42b88ba1e6e66cbf04eb1ad-708d4577d79f1635fa4f97551836de920e12ab46-diag",
+  "collectorBundle": "6362bc1076236bf4063933a830f1dca9d88db2ebfc439f57db09555a7f81b3e1",
+  "controlRollovers": [
+    {
+      "boundary": 1797673380000,
+      "observations": [
+        {
+          "sent": -132,
+          "received": 202,
+          "bar": {
+            "t": 1797673320000,
+            "o": 47037,
+            "h": 47037.1,
+            "l": 47013.1,
+            "c": 47013.1,
+            "v": 77.679,
+            "quoteVolume": 3652899.0128,
+            "revision": 1797673380185,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.07,
+            "totalMs": 274.17,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 277.1
+          }
+        },
+        {
+          "sent": 34,
+          "received": 504,
+          "bar": {
+            "t": 1797673320000,
+            "o": 47037,
+            "h": 47037.1,
+            "l": 47013,
+            "c": 47013.1,
+            "v": 82.324,
+            "quoteVolume": 3871274.8158,
+            "revision": 1797673380480,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.02,
+            "serializeMs": 3.78,
+            "totalMs": 436.52,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 444.6
+          }
+        },
+        {
+          "sent": 3502,
+          "received": 3918,
+          "bar": {
+            "t": 1797673320000,
+            "o": 47037,
+            "h": 47037.1,
+            "l": 47013,
+            "c": 47013,
+            "v": 83.522,
+            "quoteVolume": 3927596.3988,
+            "revision": 1797673383899,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 3.73,
+            "totalMs": 399.15,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 405.6
+          }
+        },
+        {
+          "sent": 6800,
+          "received": 7101,
+          "bar": {
+            "t": 1797673320000,
+            "o": 47037,
+            "h": 47037.1,
+            "l": 47013,
+            "c": 47013,
+            "v": 83.522,
+            "quoteVolume": 3927596.3988,
+            "revision": 1797673387078,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.03,
+            "serializeMs": 3.91,
+            "totalMs": 277.55,
+            "nativeQueueMs": 0.4,
+            "upstreamMs": 286.6
+          }
+        }
+      ],
+      "diff": [
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        []
+      ],
+      "interval": "1m"
+    },
+    {
+      "boundary": 1797673440000,
+      "interval": "1m",
+      "observations": [
+        {
+          "sent": -152,
+          "received": 167,
+          "bar": {
+            "t": 1797673380000,
+            "o": 47013.1,
+            "h": 47013.1,
+            "l": 46973,
+            "c": 46979.1,
+            "v": 63.048,
+            "quoteVolume": 2963161.234,
+            "revision": 1797673440156,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.73,
+            "totalMs": 273.17,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 275.8
+          }
+        },
+        {
+          "sent": 36,
+          "received": 452,
+          "bar": {
+            "t": 1797673380000,
+            "o": 47013.1,
+            "h": 47013.1,
+            "l": 46973,
+            "c": 46977,
+            "v": 62.554,
+            "quoteVolume": 2939954.4298,
+            "revision": 1797673440446,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.03,
+            "totalMs": 379.57,
+            "nativeQueueMs": 1,
+            "upstreamMs": 383.4
+          }
+        },
+        {
+          "sent": 3503,
+          "received": 3775,
+          "bar": {
+            "t": 1797673380000,
+            "o": 47013.1,
+            "h": 47013.1,
+            "l": 46973,
+            "c": 46977,
+            "v": 62.554,
+            "quoteVolume": 2939954.4298,
+            "revision": 1797673443769,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.73,
+            "totalMs": 265.07,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 267.8
+          }
+        },
+        {
+          "sent": 6802,
+          "received": 7073,
+          "bar": {
+            "t": 1797673380000,
+            "o": 47013.1,
+            "h": 47013.1,
+            "l": 46973,
+            "c": 46979,
+            "v": 63.097,
+            "quoteVolume": 2965463.205,
+            "revision": 1797673447067,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.9,
+            "totalMs": 264.67,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 267.2
+          }
+        }
+      ],
+      "diff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        []
+      ],
+      "stable": false,
+      "crossed": true,
+      "conflict": true,
+      "streamFinal": {
+        "t": 1797673380000,
+        "o": 47013.1,
+        "h": 47013.1,
+        "l": 46973,
+        "c": 46979,
+        "v": 63.097,
+        "quoteVolume": 2965463.205,
+        "closed": true,
+        "revision": 1797673440210
+      },
+      "streamDiff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        []
+      ]
+    },
+    {
+      "boundary": 1797673500000,
+      "interval": "1m",
+      "observations": [
+        {
+          "sent": -173,
+          "received": 159,
+          "bar": {
+            "t": 1797673440000,
+            "o": 46979.1,
+            "h": 46995,
+            "l": 46963,
+            "c": 46963.6,
+            "v": 50.829,
+            "quoteVolume": 2387962.5946,
+            "revision": 1797673500148,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.71,
+            "totalMs": 270.16,
+            "nativeQueueMs": 0.4,
+            "upstreamMs": 273.5
+          }
+        },
+        {
+          "sent": 36,
+          "received": 451,
+          "bar": {
+            "t": 1797673440000,
+            "o": 46979.1,
+            "h": 46995,
+            "l": 46963,
+            "c": 46963.6,
+            "v": 50.829,
+            "quoteVolume": 2387962.5946,
+            "revision": 1797673500443,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.75,
+            "totalMs": 392.27,
+            "nativeQueueMs": 0.4,
+            "upstreamMs": 395.4
+          }
+        },
+        {
+          "sent": 3503,
+          "received": 3774,
+          "bar": {
+            "t": 1797673440000,
+            "o": 46979.1,
+            "h": 46995,
+            "l": 46962.3,
+            "c": 46962.3,
+            "v": 55.028,
+            "quoteVolume": 2585159.371,
+            "revision": 1797673503769,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.72,
+            "totalMs": 264.58,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 267.3
+          }
+        },
+        {
+          "sent": 6802,
+          "received": 7078,
+          "bar": {
+            "t": 1797673440000,
+            "o": 46979.1,
+            "h": 46995,
+            "l": 46960,
+            "c": 46960,
+            "v": 63.045,
+            "quoteVolume": 2961652.0266,
+            "revision": 1797673507071,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.65,
+            "totalMs": 268.78,
+            "nativeQueueMs": 0.1,
+            "upstreamMs": 271.6
+          }
+        }
+      ],
+      "diff": [
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        []
+      ],
+      "streamFinal": {
+        "t": 1797673440000,
+        "o": 46979.1,
+        "h": 46995,
+        "l": 46960,
+        "c": 46960,
+        "v": 63.045,
+        "quoteVolume": 2961652.0266,
+        "closed": true,
+        "revision": 1797673500102
+      },
+      "streamDiff": [
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        []
+      ],
+      "stable": false,
+      "crossed": true,
+      "conflict": true
+    }
+  ],
+  "later5m": {
+    "t": 1797672900000,
+    "o": 46978.2,
+    "h": 47087.9,
+    "l": 46975.5,
+    "c": 47041.4,
+    "v": 435.402,
+    "quoteVolume": 20475994.7761,
+    "revision": 1797673222896,
+    "closed": true
+  },
+  "burst": {
+    "exact": false,
+    "closed": 999,
+    "reads": [
+      {
+        "interval": "5m",
+        "status": 200,
+        "start": 0,
+        "end": 561,
+        "admissionMs": 0.01,
+        "serializeMs": 1.59,
+        "totalMs": 517.1,
+        "nativeQueueMs": 0.1,
+        "upstreamMs": 520.4
+      },
+      {
+        "interval": "5m",
+        "status": 200,
+        "start": 24,
+        "end": 836,
+        "admissionMs": 0.01,
+        "serializeMs": 3.93,
+        "totalMs": 789.13,
+        "nativeQueueMs": 0.1,
+        "upstreamMs": 793.1
+      },
+      {
+        "interval": "1m",
+        "status": 200,
+        "start": 85,
+        "end": 1132,
+        "admissionMs": 0.01,
+        "serializeMs": 0.76,
+        "totalMs": 572.85,
+        "nativeQueueMs": 442.2,
+        "upstreamMs": 1017.6
+      },
+      {
+        "interval": "5m",
+        "status": 200,
+        "start": 1132,
+        "end": 1140,
+        "admissionMs": 0.01,
+        "serializeMs": 0.98,
+        "totalMs": 1,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 3.6
+      }
+    ]
+  },
+  "loopback": [
+    {
+      "hits": 3,
+      "sample": [
+        [
+          "5m",
+          82,
+          ", nativeRead;desc=venue, venueQueue;dur=0.11, venuePace;dur=1.97, venueFetch;dur=78.29, venueDecode;dur=1.00"
+        ],
+        [
+          "5m",
+          366,
+          ", nativeRead;desc=venue, venueQueue;dur=81.30, venuePace;dur=221.00, venueFetch;dur=62.06, venueDecode;dur=0.44"
+        ],
+        [
+          "1m",
+          665,
+          ", nativeRead;desc=venue, venueQueue;dur=364.77, venuePace;dur=236.91, venueFetch;dur=62.64, venueDecode;dur=0.33"
+        ],
+        [
+          "5m",
+          665,
+          ", nativeRead;desc=cache"
+        ]
+      ]
+    },
+    {
+      "hits": 2,
+      "sample": [
+        [
+          "5m",
+          75,
+          ", nativeRead;desc=venue, venueQueue;dur=0.04, venuePace;dur=0.73, venueFetch;dur=72.35, venueDecode;dur=1.13"
+        ],
+        [
+          "5m",
+          75,
+          ", nativeRead;desc=shared, nativeJoin;dur=74.35"
+        ],
+        [
+          "1m",
+          363,
+          ", nativeRead;desc=venue, venueQueue;dur=74.22, venuePace;dur=227.04, venueFetch;dur=61.52, venueDecode;dur=0.24"
+        ],
+        [
+          "5m",
+          363,
+          ", nativeRead;desc=cache"
+        ]
+      ]
+    }
+  ]
+}
