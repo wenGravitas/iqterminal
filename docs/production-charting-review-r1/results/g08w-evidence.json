@@ -1,0 +1,1309 @@
+{
+  "frontend": {
+    "releaseId": "07afbabde5925bc3d8223855781a3988c1684f49-91c2a3bb16d50cf8b8267708686573ac3dbb1454-diag",
+    "builtAt": "2026-12-19T10:08:22.680Z",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "perpetual": {
+    "container": "iqterminal-server",
+    "previousContainer": "iqterminal-server-g08w-rollback-c237abdb3f41",
+    "revision": "91c2a3bb16d50cf8b8267708686573ac3dbb1454",
+    "sha": "38993e5fcd450011fde461eb0c777db3222af80475cd62c20ecd63adb59b6ff2",
+    "preMs": 26,
+    "stop": "2026-12-19T10:08:15.642453+00:00",
+    "start": "2026-12-19T10:08:36.368471+00:00",
+    "live": "2026-12-19T10:08:40.927418+00:00",
+    "healthy": "2026-12-19T10:08:51.564676+00:00",
+    "continuity": [
+      159,
+      159,
+      3639541976,
+      3639542134
+    ],
+    "coldMs": 648,
+    "closed": 10078,
+    "after": "2026-12-19T10:11:14.747893+00:00",
+    "extendedIds": [
+      1673,
+      1673,
+      3639541976,
+      3639543648
+    ],
+    "warmCvdMs": 94,
+    "health": "live",
+    "lagMs": 1346,
+    "overflows": 0,
+    "restartCount": 0,
+    "image": "sha256:5236f2b3201ca9fc8cb4ebcb2c7aa3cfb6c7a22c3245fb32908e23d99f1b6d4a",
+    "rollbackImage": "sha256:ac096600a6a2601f16b8db4ccb8d8c906470ea97f0583ed32e51f43ecf33602e",
+    "waitEnabled": true,
+    "shareEnabled": true
+  },
+  "burst": {
+    "exact": true,
+    "closed": 999,
+    "reads": [
+      {
+        "interval": "5m",
+        "status": 200,
+        "start": 0,
+        "end": 331,
+        "admissionMs": 0.03,
+        "serializeMs": 0.66,
+        "totalMs": 272.72,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 1.16,
+        "venueFetchMs": 267.61,
+        "venueDecodeMs": 2.44,
+        "nativeQueueMs": 0.3,
+        "upstreamMs": 275.9,
+        "nativeRead": "venue"
+      },
+      {
+        "interval": "5m",
+        "status": 200,
+        "start": 31,
+        "end": 335,
+        "admissionMs": 0.01,
+        "serializeMs": 0.65,
+        "totalMs": 271.42,
+        "nativeJoinMs": 269.81,
+        "nativeQueueMs": 0.3,
+        "upstreamMs": 274.3,
+        "nativeRead": "shared"
+      },
+      {
+        "interval": "1m",
+        "status": 200,
+        "start": 92,
+        "end": 633,
+        "admissionMs": 0.02,
+        "serializeMs": 0.83,
+        "totalMs": 305.3,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 25.53,
+        "venueFetchMs": 274.31,
+        "venueDecodeMs": 4.1,
+        "nativeQueueMs": 215.8,
+        "upstreamMs": 523.3,
+        "nativeRead": "venue"
+      },
+      {
+        "interval": "5m",
+        "status": 200,
+        "start": 633,
+        "end": 642,
+        "admissionMs": 0.02,
+        "serializeMs": 0.89,
+        "totalMs": 1.01,
+        "nativeQueueMs": 0.1,
+        "upstreamMs": 3.7,
+        "nativeRead": "cache"
+      }
+    ]
+  },
+  "rollovers": {
+    "before1m": {
+      "boundary": 1797674460000,
+      "interval": "1m",
+      "observations": [
+        {
+          "sent": -168,
+          "received": 637,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 47015.9,
+            "c": 47024.1,
+            "v": 74.713,
+            "quoteVolume": 3513781.9071,
+            "revision": 1797674460626,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.06,
+            "totalMs": 761.66,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 764.3
+          }
+        },
+        {
+          "sent": 36,
+          "received": 905,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 47015.1,
+            "c": 47015.2,
+            "v": 77.728,
+            "quoteVolume": 3655542.8679,
+            "revision": 1797674460899,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.24,
+            "totalMs": 853.51,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 856.2
+          }
+        },
+        {
+          "sent": 3502,
+          "received": 4265,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 47014,
+            "c": 47014,
+            "v": 78.292,
+            "quoteVolume": 3682059.3439,
+            "revision": 1797674464260,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.02,
+            "serializeMs": 0.73,
+            "totalMs": 756.41,
+            "nativeQueueMs": 0.1,
+            "upstreamMs": 759.3
+          }
+        },
+        {
+          "sent": 6802,
+          "received": 7323,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 47014,
+            "c": 47014,
+            "v": 78.292,
+            "quoteVolume": 3682059.3439,
+            "revision": 1797674467317,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.72,
+            "totalMs": 513.82,
+            "nativeQueueMs": 0.1,
+            "upstreamMs": 516.2
+          }
+        },
+        {
+          "sent": 10502,
+          "received": 10789,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 47014,
+            "c": 47014,
+            "v": 78.292,
+            "quoteVolume": 3682059.3439,
+            "revision": 1797674470782,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.75,
+            "totalMs": 262.72,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 272.1
+          }
+        }
+      ],
+      "diff": [
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        [],
+        []
+      ],
+      "streamFinal": {
+        "t": 1797674400000,
+        "o": 47056.5,
+        "h": 47056.5,
+        "l": 47014,
+        "c": 47014,
+        "v": 78.292,
+        "quoteVolume": 3682059.3439,
+        "closed": true,
+        "revision": 1797674460045
+      },
+      "streamDiff": [
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "l",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        [],
+        []
+      ],
+      "stable": true,
+      "crossed": true,
+      "conflict": true
+    },
+    "before5m": {
+      "boundary": 1797674700000,
+      "interval": "5m",
+      "observations": [
+        {
+          "sent": -74,
+          "received": 256,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 46985.5,
+            "c": 47004.9,
+            "v": 247.121,
+            "quoteVolume": 11617411.2175,
+            "revision": 1797674700238,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.02,
+            "serializeMs": 1.12,
+            "totalMs": 274.08,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 276.8
+          }
+        },
+        {
+          "sent": 35,
+          "received": 574,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 46985.5,
+            "c": 47004.9,
+            "v": 247.121,
+            "quoteVolume": 11617411.2175,
+            "revision": 1797674700547,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 3.9,
+            "totalMs": 501.85,
+            "nativeQueueMs": 0.4,
+            "upstreamMs": 510.9
+          }
+        },
+        {
+          "sent": 3502,
+          "received": 3804,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 46985.5,
+            "c": 47004.9,
+            "v": 247.121,
+            "quoteVolume": 11617411.2175,
+            "revision": 1797674703797,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.06,
+            "totalMs": 294.8,
+            "nativeQueueMs": 0.1,
+            "upstreamMs": 297.6
+          }
+        },
+        {
+          "sent": 6802,
+          "received": 7083,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 46985.5,
+            "c": 47005,
+            "v": 247.817,
+            "quoteVolume": 11650126.6921,
+            "revision": 1797674707077,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.73,
+            "totalMs": 267.44,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 276.2
+          }
+        },
+        {
+          "sent": 10502,
+          "received": 10810,
+          "bar": {
+            "t": 1797674400000,
+            "o": 47056.5,
+            "h": 47056.5,
+            "l": 46985.5,
+            "c": 47005,
+            "v": 247.817,
+            "quoteVolume": 11650126.6921,
+            "revision": 1797674710786,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 4.06,
+            "totalMs": 278.49,
+            "nativeQueueMs": 0.1,
+            "upstreamMs": 287.1
+          }
+        }
+      ],
+      "diff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        []
+      ],
+      "streamFinal": {
+        "t": 1797674400000,
+        "o": 47056.5,
+        "h": 47056.5,
+        "l": 46985.5,
+        "c": 47005,
+        "v": 247.817,
+        "quoteVolume": 11650126.6921,
+        "closed": true,
+        "revision": 1797674700412
+      },
+      "streamDiff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        []
+      ],
+      "stable": true,
+      "crossed": true,
+      "conflict": true
+    },
+    "after1m": {
+      "boundary": 1797675060000,
+      "interval": "1m",
+      "observations": [
+        {
+          "sent": -128,
+          "received": 217,
+          "bar": {
+            "t": 1797675000000,
+            "o": 46998.7,
+            "h": 47020.1,
+            "l": 46993.1,
+            "c": 47015.9,
+            "v": 47.21,
+            "quoteVolume": 2219251.3661,
+            "revision": 1797675060195,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.22,
+            "totalMs": 273.91,
+            "venueQueueMs": 0,
+            "venuePaceMs": 1.09,
+            "venueFetchMs": 266.25,
+            "venueDecodeMs": 4.49,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 277.5,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 34,
+          "received": 516,
+          "bar": {
+            "t": 1797675000000,
+            "o": 46998.7,
+            "h": 47020.1,
+            "l": 46993.1,
+            "c": 47015.9,
+            "v": 47.11,
+            "quoteVolume": 2214549.7761,
+            "revision": 1797675060494,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 2.48,
+            "totalMs": 451.29,
+            "venueQueueMs": 148.93,
+            "venuePaceMs": 29.43,
+            "venueFetchMs": 262.12,
+            "venueDecodeMs": 7.32,
+            "nativeQueueMs": 0.4,
+            "upstreamMs": 456.7,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 3500,
+          "received": 3775,
+          "bar": {
+            "t": 1797675000000,
+            "o": 46998.7,
+            "h": 47020.1,
+            "l": 46993.1,
+            "c": 47016,
+            "v": 47.252,
+            "quoteVolume": 2221226.0344,
+            "revision": 1797675063764,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.68,
+            "totalMs": 264.7,
+            "venueQueueMs": 0,
+            "venuePaceMs": 0.9,
+            "venueFetchMs": 258.4,
+            "venueDecodeMs": 3.1,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 268.6,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 6800,
+          "received": 7082,
+          "bar": {
+            "t": 1797675000000,
+            "o": 46998.7,
+            "h": 47020.1,
+            "l": 46993.1,
+            "c": 47016,
+            "v": 47.294,
+            "quoteVolume": 2223200.7064,
+            "revision": 1797675067067,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.02,
+            "serializeMs": 1.43,
+            "totalMs": 267.94,
+            "venueQueueMs": 0.01,
+            "venuePaceMs": 1.08,
+            "venueFetchMs": 261.58,
+            "venueDecodeMs": 3.29,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 273.4,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 10500,
+          "received": 11038,
+          "bar": {
+            "t": 1797675000000,
+            "o": 46998.7,
+            "h": 47020.1,
+            "l": 46993.1,
+            "c": 47016,
+            "v": 47.294,
+            "quoteVolume": 2223200.7064,
+            "revision": 1797675071032,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.04,
+            "serializeMs": 0.66,
+            "totalMs": 507.56,
+            "venueQueueMs": 0.01,
+            "venuePaceMs": 1.26,
+            "venueFetchMs": 260.34,
+            "venueDecodeMs": 244.78,
+            "nativeQueueMs": 0.6,
+            "upstreamMs": 511.5,
+            "nativeRead": "venue"
+          }
+        }
+      ],
+      "diff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        []
+      ],
+      "streamFinal": {
+        "t": 1797675000000,
+        "o": 46998.7,
+        "h": 47020.1,
+        "l": 46993.1,
+        "c": 47016,
+        "v": 47.294,
+        "quoteVolume": 2223200.7064,
+        "closed": true,
+        "revision": 1797675060010
+      },
+      "streamDiff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        []
+      ],
+      "stable": true,
+      "crossed": true,
+      "conflict": false
+    },
+    "after5m": {
+      "boundary": 1797675000000,
+      "interval": "5m",
+      "observations": [
+        {
+          "sent": -124,
+          "received": 208,
+          "bar": {
+            "t": 1797674700000,
+            "o": 47004.9,
+            "h": 47028.6,
+            "l": 46986.1,
+            "c": 46998.8,
+            "v": 365.36,
+            "quoteVolume": 17173865.5217,
+            "revision": 1797675000197,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.7,
+            "totalMs": 269.55,
+            "venueQueueMs": 0,
+            "venuePaceMs": 1.12,
+            "venueFetchMs": 265.17,
+            "venueDecodeMs": 2.11,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 272.8,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 35,
+          "received": 497,
+          "bar": {
+            "t": 1797674700000,
+            "o": 47004.9,
+            "h": 47028.6,
+            "l": 46986.1,
+            "c": 46998.8,
+            "v": 365.196,
+            "quoteVolume": 17166157.7301,
+            "revision": 1797675000491,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.02,
+            "serializeMs": 1.08,
+            "totalMs": 448.45,
+            "venueQueueMs": 152.76,
+            "venuePaceMs": 32.23,
+            "venueFetchMs": 259.65,
+            "venueDecodeMs": 2.28,
+            "nativeQueueMs": 0.4,
+            "upstreamMs": 451.8,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 3503,
+          "received": 3774,
+          "bar": {
+            "t": 1797674700000,
+            "o": 47004.9,
+            "h": 47028.6,
+            "l": 46986.1,
+            "c": 46998.8,
+            "v": 365.92,
+            "quoteVolume": 17200184.8013,
+            "revision": 1797675003769,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.02,
+            "serializeMs": 0.71,
+            "totalMs": 264.6,
+            "venueQueueMs": 0.01,
+            "venuePaceMs": 1.11,
+            "venueFetchMs": 260.33,
+            "venueDecodeMs": 2.14,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 267.3,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 6802,
+          "received": 7075,
+          "bar": {
+            "t": 1797674700000,
+            "o": 47004.9,
+            "h": 47028.6,
+            "l": 46986.1,
+            "c": 46998.8,
+            "v": 365.92,
+            "quoteVolume": 17200184.8013,
+            "revision": 1797675007068,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.67,
+            "totalMs": 265.18,
+            "venueQueueMs": 0,
+            "venuePaceMs": 1.13,
+            "venueFetchMs": 261.21,
+            "venueDecodeMs": 1.75,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 267.6,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 10502,
+          "received": 10806,
+          "bar": {
+            "t": 1797674700000,
+            "o": 47004.9,
+            "h": 47028.6,
+            "l": 46986.1,
+            "c": 46998.8,
+            "v": 365.92,
+            "quoteVolume": 17200184.8013,
+            "revision": 1797675010783,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.03,
+            "serializeMs": 3.13,
+            "totalMs": 276.51,
+            "venueQueueMs": 0.01,
+            "venuePaceMs": 1.14,
+            "venueFetchMs": 260.75,
+            "venueDecodeMs": 9.36,
+            "nativeQueueMs": 0.1,
+            "upstreamMs": 284.6,
+            "nativeRead": "venue"
+          }
+        }
+      ],
+      "diff": [
+        [
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        [],
+        []
+      ],
+      "streamFinal": {
+        "t": 1797674700000,
+        "o": 47004.9,
+        "h": 47028.6,
+        "l": 46986.1,
+        "c": 46998.8,
+        "v": 365.92,
+        "quoteVolume": 17200184.8013,
+        "closed": true,
+        "revision": 1797675000012
+      },
+      "streamDiff": [
+        [
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        [],
+        []
+      ],
+      "stable": true,
+      "crossed": true,
+      "conflict": false
+    }
+  },
+  "browser": {
+    "split": {
+      "header": {
+        "name": "eight",
+        "release": "07afbabde5925bc3d8223855781a3988c1684f49-91c2a3bb16d50cf8b8267708686573ac3dbb1454-diag",
+        "pi": false,
+        "version": "149.0.7827.55",
+        "viewport": {
+          "width": 1800,
+          "height": 900
+        },
+        "date": "2026-12-19T10:09:31.434Z"
+      },
+      "ready": {
+        "open": 571,
+        "reload": 1380
+      },
+      "issues": [],
+      "refusals": [],
+      "pan": 382,
+      "native": {
+        "first": 1797351000000,
+        "rows": 1080,
+        "loaded": 110,
+        "requested": 110,
+        "pages": [
+          {
+            "received": 1000,
+            "bytes": 145899,
+            "failed": false,
+            "queueMs": 0.7000007629394531
+          },
+          {
+            "received": 1000,
+            "bytes": 145899,
+            "failed": false,
+            "queueMs": 0.09999847412109375
+          }
+        ]
+      },
+      "timings": [
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 2,
+          "phase": "open",
+          "start": 394,
+          "page": false,
+          "startSlot": null,
+          "interval": "15m",
+          "headers": 403,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 1.19,
+          "totalMs": 1.22,
+          "nativeQueueMs": 0.3,
+          "upstreamMs": 4.3,
+          "nativeRead": "cache",
+          "end": 404,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 4,
+          "phase": "open",
+          "start": 395,
+          "page": false,
+          "startSlot": null,
+          "interval": "1m",
+          "headers": 412,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 1.08,
+          "totalMs": 1.14,
+          "nativeQueueMs": 4,
+          "upstreamMs": 7,
+          "nativeRead": "cache",
+          "end": 413,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 3,
+          "phase": "open",
+          "start": 395,
+          "page": false,
+          "startSlot": null,
+          "interval": "1h",
+          "headers": 413,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 0.85,
+          "totalMs": 0.89,
+          "nativeQueueMs": 7,
+          "upstreamMs": 10.3,
+          "nativeRead": "cache",
+          "end": 413,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 1,
+          "phase": "open",
+          "start": 394,
+          "page": false,
+          "startSlot": null,
+          "interval": "5m",
+          "headers": 673,
+          "status": 200,
+          "admissionMs": 0.03,
+          "serializeMs": 0.75,
+          "totalMs": 266.13,
+          "venueQueueMs": 0.01,
+          "venuePaceMs": 1.65,
+          "venueFetchMs": 260.7,
+          "venueDecodeMs": 2.48,
+          "nativeQueueMs": 0.4,
+          "upstreamMs": 270.4,
+          "nativeRead": "venue",
+          "end": 677,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 33,
+          "phase": "backfill",
+          "start": 9462,
+          "page": true,
+          "startSlot": "1797286200000",
+          "interval": "5m",
+          "headers": 9792,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 1.04,
+          "totalMs": 325.05,
+          "venueQueueMs": 0,
+          "venuePaceMs": 1.13,
+          "venueFetchMs": 312.77,
+          "venueDecodeMs": 8.91,
+          "nativeQueueMs": 0.3,
+          "upstreamMs": 328.1,
+          "nativeRead": "venue",
+          "end": 9795,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 33,
+          "phase": "backfill",
+          "start": 9810,
+          "page": true,
+          "startSlot": "1797286200000",
+          "interval": "5m",
+          "headers": 9818,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 1.59,
+          "totalMs": 1.66,
+          "nativeQueueMs": 0.2,
+          "upstreamMs": 5.4,
+          "nativeRead": "cache",
+          "end": 9820,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 1,
+          "phase": "reload",
+          "start": 11282,
+          "page": false,
+          "startSlot": null,
+          "interval": "5m",
+          "headers": 11552,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 0.67,
+          "totalMs": 262.25,
+          "venueQueueMs": 0,
+          "venuePaceMs": 1.26,
+          "venueFetchMs": 257.81,
+          "venueDecodeMs": 2.06,
+          "nativeQueueMs": 0.1,
+          "upstreamMs": 264.9,
+          "nativeRead": "venue",
+          "end": 11552,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 2,
+          "phase": "reload",
+          "start": 11283,
+          "page": false,
+          "startSlot": null,
+          "interval": "15m",
+          "headers": 11855,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 1.04,
+          "totalMs": 566.26,
+          "venueQueueMs": 260.99,
+          "venuePaceMs": 40.4,
+          "venueFetchMs": 260.53,
+          "venueDecodeMs": 2.86,
+          "nativeQueueMs": 0.2,
+          "upstreamMs": 569,
+          "nativeRead": "venue",
+          "end": 11856,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 3,
+          "phase": "reload",
+          "start": 11283,
+          "page": false,
+          "startSlot": null,
+          "interval": "1h",
+          "headers": 12161,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 1.93,
+          "totalMs": 604.75,
+          "venueQueueMs": 299.93,
+          "venuePaceMs": 36.1,
+          "venueFetchMs": 260.99,
+          "venueDecodeMs": 5.06,
+          "nativeQueueMs": 264.5,
+          "upstreamMs": 873,
+          "nativeRead": "venue",
+          "end": 12162,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 4,
+          "phase": "reload",
+          "start": 11283,
+          "page": false,
+          "startSlot": null,
+          "interval": "1m",
+          "headers": 12457,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 1.21,
+          "totalMs": 595.59,
+          "venueQueueMs": 297.83,
+          "venuePaceMs": 34.03,
+          "venueFetchMs": 259.6,
+          "venueDecodeMs": 2.5,
+          "nativeQueueMs": 568.6,
+          "upstreamMs": 1167.5,
+          "nativeRead": "venue",
+          "end": 12459,
+          "failed": false
+        }
+      ]
+    },
+    "rapid": {
+      "header": {
+        "name": "eight",
+        "release": "07afbabde5925bc3d8223855781a3988c1684f49-91c2a3bb16d50cf8b8267708686573ac3dbb1454-diag",
+        "pi": false,
+        "version": "149.0.7827.55",
+        "viewport": {
+          "width": 1800,
+          "height": 900
+        },
+        "date": "2026-12-19T10:10:19.266Z"
+      },
+      "ready": {
+        "open": 613,
+        "reload": 1394
+      },
+      "issues": [],
+      "refusals": [],
+      "pan": 293,
+      "native": {
+        "first": 1797351300000,
+        "rows": 1080,
+        "loaded": 110,
+        "requested": 110,
+        "pages": [
+          {
+            "received": 1000,
+            "bytes": 145885,
+            "failed": false,
+            "queueMs": 0.39999961853027344
+          }
+        ]
+      },
+      "timings": [
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 1,
+          "phase": "open",
+          "start": 439,
+          "page": false,
+          "interval": "5m",
+          "headers": 451,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 0.8,
+          "totalMs": 0.84,
+          "nativeQueueMs": 0.5,
+          "upstreamMs": 5.2,
+          "nativeRead": "cache",
+          "end": 453,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 2,
+          "phase": "open",
+          "start": 439,
+          "page": false,
+          "interval": "15m",
+          "headers": 452,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 0.92,
+          "totalMs": 0.96,
+          "nativeQueueMs": 0.3,
+          "upstreamMs": 5.3,
+          "nativeRead": "cache",
+          "end": 453,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 4,
+          "phase": "open",
+          "start": 440,
+          "page": false,
+          "interval": "1m",
+          "headers": 460,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 0.84,
+          "totalMs": 0.87,
+          "nativeQueueMs": 4.9,
+          "upstreamMs": 8.2,
+          "nativeRead": "cache",
+          "end": 462,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 3,
+          "phase": "open",
+          "start": 440,
+          "page": false,
+          "interval": "1h",
+          "headers": 719,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 1.08,
+          "totalMs": 266.72,
+          "venueQueueMs": 0.01,
+          "venuePaceMs": 1.79,
+          "venueFetchMs": 260.83,
+          "venueDecodeMs": 2.51,
+          "nativeQueueMs": 4.2,
+          "upstreamMs": 273.7,
+          "nativeRead": "venue",
+          "end": 720,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 32,
+          "phase": "backfill",
+          "start": 9277,
+          "page": true,
+          "interval": "5m",
+          "headers": 9554,
+          "status": 200,
+          "admissionMs": 0.03,
+          "serializeMs": 1.28,
+          "totalMs": 270.37,
+          "venueQueueMs": 0.01,
+          "venuePaceMs": 1.19,
+          "venueFetchMs": 264.58,
+          "venueDecodeMs": 2.85,
+          "nativeQueueMs": 0.4,
+          "upstreamMs": 274.8,
+          "nativeRead": "venue",
+          "end": 9557,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 1,
+          "phase": "reload",
+          "start": 10962,
+          "page": false,
+          "interval": "5m",
+          "headers": 11240,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 0.85,
+          "totalMs": 265.63,
+          "venueQueueMs": 0,
+          "venuePaceMs": 1.27,
+          "venueFetchMs": 259.48,
+          "venueDecodeMs": 3.54,
+          "nativeQueueMs": 0.2,
+          "upstreamMs": 268.1,
+          "nativeRead": "venue",
+          "end": 11240,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 2,
+          "phase": "reload",
+          "start": 10962,
+          "page": false,
+          "interval": "15m",
+          "headers": 11535,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 0.77,
+          "totalMs": 563.82,
+          "venueQueueMs": 264.04,
+          "venuePaceMs": 36.97,
+          "venueFetchMs": 259.72,
+          "venueDecodeMs": 1.86,
+          "nativeQueueMs": 0.2,
+          "upstreamMs": 566.7,
+          "nativeRead": "venue",
+          "end": 11536,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 4,
+          "phase": "reload",
+          "start": 10962,
+          "page": false,
+          "interval": "1m",
+          "headers": 11855,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 3.86,
+          "totalMs": 612.61,
+          "venueQueueMs": 294.73,
+          "venuePaceMs": 38.56,
+          "venueFetchMs": 260.63,
+          "venueDecodeMs": 12.95,
+          "nativeQueueMs": 267.5,
+          "upstreamMs": 884.3,
+          "nativeRead": "venue",
+          "end": 11857,
+          "failed": false
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 3,
+          "phase": "reload",
+          "start": 10962,
+          "page": false,
+          "interval": "1h",
+          "headers": 12151,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 2.24,
+          "totalMs": 610.32,
+          "venueQueueMs": 307.82,
+          "venuePaceMs": 26.36,
+          "venueFetchMs": 263.68,
+          "venueDecodeMs": 9.37,
+          "nativeQueueMs": 566.4,
+          "upstreamMs": 1181.8,
+          "nativeRead": "venue",
+          "end": 12152,
+          "failed": false
+        }
+      ]
+    }
+  },
+  "mapCells": {
+    "fixed": 7540,
+    "rolling": 952,
+    "adaptive": 1208,
+    "extraHistoryRequestsPerMode": 0
+  }
+}

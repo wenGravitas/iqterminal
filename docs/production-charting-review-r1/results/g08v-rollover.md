@@ -1,6 +1,6 @@
 # G08v decision request — native Binance REST candle finality
 
-Initial status is pending approval. This is separate from permission to restart the private collector.
+Approved and deployed on private Binance perpetual staging in G08w. See the [implementation record](08-incremental-frontend-work.md#g08w-native-candle-finality-and-shared-reads-19-december-2026) and [acceptance evidence](g08w-evidence.json). The following notes describe the pre-deployment decision.
 
 On 19 December 2026 near 09:40 UTC, two overlapping five-minute GETs on the unchanged private perpetual G08t collector returned different values for the same 09:35 UTC bucket (1797672900000). Both claimed it was closed. The comparison stopped on the mismatch. A later independent read at 09:40:22 gave another volume. The exact upstream capture instants are unknown.
 
