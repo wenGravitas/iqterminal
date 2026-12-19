@@ -1,0 +1,1486 @@
+{
+  "paired-out": [
+    {
+      "port": 4173,
+      "version": "156.0.8078.149",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 27.5,
+          "installTotal": 107.0,
+          "ready": 713,
+          "mount": 236.2,
+          "firstInstall": 374.6,
+          "lastInstall": 600.2,
+          "lastFirstDraw": 692.2,
+          "drawn": 8,
+          "heap": 40873228
+        },
+        {
+          "vwapTotal": 22.3,
+          "installTotal": 84.4,
+          "ready": 688,
+          "mount": 213.9,
+          "firstInstall": 385.3,
+          "lastInstall": 559.9,
+          "lastFirstDraw": 695.3,
+          "drawn": 8,
+          "heap": 41177200
+        },
+        {
+          "vwapTotal": 20.4,
+          "installTotal": 98.3,
+          "ready": 924,
+          "mount": 239.3,
+          "firstInstall": 464.9,
+          "lastInstall": 709.1,
+          "lastFirstDraw": 891.8,
+          "drawn": 8,
+          "heap": 41231712
+        },
+        {
+          "vwapTotal": 19.0,
+          "installTotal": 85.1,
+          "ready": 706,
+          "mount": 201.3,
+          "firstInstall": 404.5,
+          "lastInstall": 589.3,
+          "lastFirstDraw": 680.3,
+          "drawn": 8,
+          "heap": 41366764
+        },
+        {
+          "vwapTotal": 14.2,
+          "installTotal": 111.4,
+          "ready": 772,
+          "mount": 204.9,
+          "firstInstall": 382.8,
+          "lastInstall": 608.1,
+          "lastFirstDraw": 754.1,
+          "drawn": 8,
+          "heap": 41539208
+        }
+      ]
+    },
+    {
+      "port": 4174,
+      "version": "156.0.8078.149",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 28.1,
+          "installTotal": 113.8,
+          "ready": 710,
+          "mount": 216.6,
+          "firstInstall": 353.6,
+          "lastInstall": 589.1,
+          "lastFirstDraw": 686.2,
+          "drawn": 8,
+          "heap": 41350480
+        },
+        {
+          "vwapTotal": 40.9,
+          "installTotal": 131.3,
+          "ready": 891,
+          "mount": 210.4,
+          "firstInstall": 469.7,
+          "lastInstall": 770.9,
+          "lastFirstDraw": 865.5,
+          "drawn": 8,
+          "heap": 41652152
+        },
+        {
+          "vwapTotal": 12.8,
+          "installTotal": 68,
+          "ready": 670,
+          "mount": 211.5,
+          "firstInstall": 385.9,
+          "lastInstall": 567.1,
+          "lastFirstDraw": 647.2,
+          "drawn": 8,
+          "heap": 41714716
+        },
+        {
+          "vwapTotal": 11,
+          "installTotal": 73.8,
+          "ready": 701,
+          "mount": 202.9,
+          "firstInstall": 416.2,
+          "lastInstall": 587.6,
+          "lastFirstDraw": 679.8,
+          "drawn": 8,
+          "heap": 41858088
+        },
+        {
+          "vwapTotal": 10.8,
+          "installTotal": 60.6,
+          "ready": 655,
+          "mount": 197.8,
+          "firstInstall": 373.9,
+          "lastInstall": 544.8,
+          "lastFirstDraw": 662.4,
+          "drawn": 8,
+          "heap": 41999152
+        }
+      ]
+    },
+    {
+      "port": 4174,
+      "version": "156.0.8078.149",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 24.2,
+          "installTotal": 118.8,
+          "ready": 760,
+          "mount": 247.8,
+          "firstInstall": 408.3,
+          "lastInstall": 648.7,
+          "lastFirstDraw": 737.8,
+          "drawn": 8,
+          "heap": 41357636
+        },
+        {
+          "vwapTotal": 39.9,
+          "installTotal": 112.7,
+          "ready": 855,
+          "mount": 228.6,
+          "firstInstall": 413.6,
+          "lastInstall": 658.8,
+          "lastFirstDraw": 830.5,
+          "drawn": 8,
+          "heap": 41646424
+        },
+        {
+          "vwapTotal": 14.8,
+          "installTotal": 84,
+          "ready": 781,
+          "mount": 237.6,
+          "firstInstall": 425.9,
+          "lastInstall": 629.2,
+          "lastFirstDraw": 734.1,
+          "drawn": 8,
+          "heap": 41740228
+        },
+        {
+          "vwapTotal": 11,
+          "installTotal": 65.2,
+          "ready": 692,
+          "mount": 213.7,
+          "firstInstall": 397,
+          "lastInstall": 576.8,
+          "lastFirstDraw": 660.5,
+          "drawn": 8,
+          "heap": 41844436
+        },
+        {
+          "vwapTotal": 19.4,
+          "installTotal": 76.8,
+          "ready": 749,
+          "mount": 230.9,
+          "firstInstall": 414,
+          "lastInstall": 602.4,
+          "lastFirstDraw": 756.2,
+          "drawn": 8,
+          "heap": 42009820
+        }
+      ]
+    },
+    {
+      "port": 4173,
+      "version": "156.0.8078.149",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 16.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 44.0,
+          "installTotal": 159.0,
+          "ready": 913,
+          "mount": 244.6,
+          "firstInstall": 433.1,
+          "lastInstall": 788.4,
+          "lastFirstDraw": 891.2,
+          "drawn": 8,
+          "heap": 40885272
+        },
+        {
+          "vwapTotal": 28.6,
+          "installTotal": 79.1,
+          "ready": 703,
+          "mount": 221.4,
+          "firstInstall": 398,
+          "lastInstall": 578,
+          "lastFirstDraw": 715.2,
+          "drawn": 8,
+          "heap": 41171268
+        },
+        {
+          "vwapTotal": 53.1,
+          "installTotal": 165.8,
+          "ready": 933,
+          "mount": 211,
+          "firstInstall": 370.2,
+          "lastInstall": 786.3,
+          "lastFirstDraw": 909.6,
+          "drawn": 8,
+          "heap": 41230144
+        },
+        {
+          "vwapTotal": 32.8,
+          "installTotal": 116.4,
+          "ready": 748,
+          "mount": 214.3,
+          "firstInstall": 410.3,
+          "lastInstall": 635.3,
+          "lastFirstDraw": 721,
+          "drawn": 8,
+          "heap": 41407888
+        },
+        {
+          "vwapTotal": 24.5,
+          "installTotal": 86.9,
+          "ready": 698,
+          "mount": 208.5,
+          "firstInstall": 394.2,
+          "lastInstall": 586.8,
+          "lastFirstDraw": 671.3,
+          "drawn": 8,
+          "heap": 41547648
+        }
+      ]
+    }
+  ],
+  "localpair": [
+    {
+      "port": 4173,
+      "version": "149.0.7827.55",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 21.7,
+          "installTotal": 43.3,
+          "ready": 191,
+          "mount": 63.3,
+          "firstInstall": 88.3,
+          "lastInstall": 149.8,
+          "lastFirstDraw": 158.4,
+          "drawn": 8,
+          "heap": 40885068
+        },
+        {
+          "vwapTotal": 9.3,
+          "installTotal": 30.4,
+          "ready": 158,
+          "mount": 45.9,
+          "firstInstall": 71.4,
+          "lastInstall": 124,
+          "lastFirstDraw": 131.9,
+          "drawn": 8,
+          "heap": 41156316
+        },
+        {
+          "vwapTotal": 5.6,
+          "installTotal": 21.2,
+          "ready": 141,
+          "mount": 40.8,
+          "firstInstall": 69.4,
+          "lastInstall": 104.5,
+          "lastFirstDraw": 112.1,
+          "drawn": 8,
+          "heap": 41193732
+        },
+        {
+          "vwapTotal": 5.2,
+          "installTotal": 23.8,
+          "ready": 140,
+          "mount": 38.4,
+          "firstInstall": 69.2,
+          "lastInstall": 104,
+          "lastFirstDraw": 111.9,
+          "drawn": 8,
+          "heap": 41331548
+        },
+        {
+          "vwapTotal": 8.8,
+          "installTotal": 26.9,
+          "ready": 139,
+          "mount": 37.6,
+          "firstInstall": 67,
+          "lastInstall": 105.5,
+          "lastFirstDraw": 113.3,
+          "drawn": 8,
+          "heap": 41471168
+        }
+      ]
+    },
+    {
+      "port": 4174,
+      "version": "149.0.7827.55",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 8.8,
+          "installTotal": 31.6,
+          "ready": 142,
+          "mount": 42.4,
+          "firstInstall": 64.3,
+          "lastInstall": 108.7,
+          "lastFirstDraw": 116.2,
+          "drawn": 8,
+          "heap": 41362588
+        },
+        {
+          "vwapTotal": 13.3,
+          "installTotal": 32.3,
+          "ready": 146,
+          "mount": 37.8,
+          "firstInstall": 63.4,
+          "lastInstall": 112.8,
+          "lastFirstDraw": 120.8,
+          "drawn": 8,
+          "heap": 41635088
+        },
+        {
+          "vwapTotal": 7.3,
+          "installTotal": 26.1,
+          "ready": 140,
+          "mount": 37.8,
+          "firstInstall": 69.5,
+          "lastInstall": 106.4,
+          "lastFirstDraw": 114.5,
+          "drawn": 8,
+          "heap": 41674996
+        },
+        {
+          "vwapTotal": 6.9,
+          "installTotal": 25.1,
+          "ready": 136,
+          "mount": 38.6,
+          "firstInstall": 67.1,
+          "lastInstall": 102.9,
+          "lastFirstDraw": 110.6,
+          "drawn": 8,
+          "heap": 41814540
+        },
+        {
+          "vwapTotal": 7.1,
+          "installTotal": 24.8,
+          "ready": 137,
+          "mount": 38.2,
+          "firstInstall": 70,
+          "lastInstall": 104.1,
+          "lastFirstDraw": 111.6,
+          "drawn": 8,
+          "heap": 41952312
+        }
+      ]
+    },
+    {
+      "port": 4174,
+      "version": "149.0.7827.55",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 8.4,
+          "installTotal": 30.0,
+          "ready": 142,
+          "mount": 44.2,
+          "firstInstall": 64.5,
+          "lastInstall": 107.6,
+          "lastFirstDraw": 115.7,
+          "drawn": 8,
+          "heap": 41365176
+        },
+        {
+          "vwapTotal": 12.7,
+          "installTotal": 32.0,
+          "ready": 145,
+          "mount": 39,
+          "firstInstall": 64.8,
+          "lastInstall": 113.4,
+          "lastFirstDraw": 120.8,
+          "drawn": 8,
+          "heap": 41641416
+        },
+        {
+          "vwapTotal": 6.5,
+          "installTotal": 24.2,
+          "ready": 132,
+          "mount": 39.1,
+          "firstInstall": 67.1,
+          "lastInstall": 100.8,
+          "lastFirstDraw": 108.8,
+          "drawn": 8,
+          "heap": 41673408
+        },
+        {
+          "vwapTotal": 6.1,
+          "installTotal": 23.6,
+          "ready": 135,
+          "mount": 39,
+          "firstInstall": 68.5,
+          "lastInstall": 101.8,
+          "lastFirstDraw": 109.7,
+          "drawn": 8,
+          "heap": 41815304
+        },
+        {
+          "vwapTotal": 7.7,
+          "installTotal": 36.9,
+          "ready": 155,
+          "mount": 45.2,
+          "firstInstall": 71.9,
+          "lastInstall": 122.8,
+          "lastFirstDraw": 130.8,
+          "drawn": 8,
+          "heap": 41956804
+        }
+      ]
+    },
+    {
+      "port": 4173,
+      "version": "149.0.7827.55",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 17.5,
+          "installTotal": 36.1,
+          "ready": 141,
+          "mount": 40.9,
+          "firstInstall": 60.4,
+          "lastInstall": 109,
+          "lastFirstDraw": 116.6,
+          "drawn": 8,
+          "heap": 40886228
+        },
+        {
+          "vwapTotal": 8.8,
+          "installTotal": 27.7,
+          "ready": 151,
+          "mount": 41.9,
+          "firstInstall": 76.4,
+          "lastInstall": 120.1,
+          "lastFirstDraw": 127.5,
+          "drawn": 8,
+          "heap": 41152752
+        },
+        {
+          "vwapTotal": 4.4,
+          "installTotal": 28.3,
+          "ready": 138,
+          "mount": 42.8,
+          "firstInstall": 67.5,
+          "lastInstall": 106.9,
+          "lastFirstDraw": 114.6,
+          "drawn": 8,
+          "heap": 41194896
+        },
+        {
+          "vwapTotal": 5.3,
+          "installTotal": 23.3,
+          "ready": 134,
+          "mount": 37.5,
+          "firstInstall": 68.1,
+          "lastInstall": 101.8,
+          "lastFirstDraw": 109.6,
+          "drawn": 8,
+          "heap": 41320828
+        },
+        {
+          "vwapTotal": 7.0,
+          "installTotal": 26.2,
+          "ready": 158,
+          "mount": 43,
+          "firstInstall": 85.1,
+          "lastInstall": 123.5,
+          "lastFirstDraw": 131.9,
+          "drawn": 8,
+          "heap": 41468780
+        }
+      ]
+    }
+  ],
+  "soak": [
+    {
+      "port": null,
+      "version": "149.0.7827.55",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "history": [],
+      "errors": [],
+      "subscriptions": {
+        "candles": 8,
+        "cvd": 0,
+        "netPositioning": 0,
+        "rawOpenInterest": 0,
+        "depth": 0,
+        "footprint": 0
+      },
+      "modelBytes": 20480000,
+      "samples": [
+        {
+          "vwapTotal": 8.3,
+          "installTotal": 32.7,
+          "ready": 145,
+          "mount": 47,
+          "firstInstall": 68.1,
+          "lastInstall": 112.1,
+          "lastFirstDraw": 120.8,
+          "drawn": 8,
+          "heap": 41351204
+        },
+        {
+          "vwapTotal": 7.2,
+          "installTotal": 33.4,
+          "ready": 167,
+          "mount": 55.4,
+          "firstInstall": 82.7,
+          "lastInstall": 132.6,
+          "lastFirstDraw": 159.1,
+          "drawn": 8,
+          "heap": 41634748
+        },
+        {
+          "vwapTotal": 8.4,
+          "installTotal": 29.1,
+          "ready": 142,
+          "mount": 37.3,
+          "firstInstall": 67.8,
+          "lastInstall": 108.6,
+          "lastFirstDraw": 116.5,
+          "drawn": 8,
+          "heap": 41672420
+        },
+        {
+          "vwapTotal": 6.3,
+          "installTotal": 23.7,
+          "ready": 144,
+          "mount": 46.9,
+          "firstInstall": 77.8,
+          "lastInstall": 111.2,
+          "lastFirstDraw": 118.6,
+          "drawn": 8,
+          "heap": 41814440
+        },
+        {
+          "vwapTotal": 7.0,
+          "installTotal": 25.5,
+          "ready": 143,
+          "mount": 39.5,
+          "firstInstall": 72.9,
+          "lastInstall": 109.1,
+          "lastFirstDraw": 117.5,
+          "drawn": 8,
+          "heap": 41950920
+        },
+        {
+          "vwapTotal": 7,
+          "installTotal": 24.8,
+          "ready": 135,
+          "mount": 39.5,
+          "firstInstall": 69,
+          "lastInstall": 103.4,
+          "lastFirstDraw": 110.8,
+          "drawn": 8,
+          "heap": 41890264
+        },
+        {
+          "vwapTotal": 8.0,
+          "installTotal": 25.6,
+          "ready": 140,
+          "mount": 37.4,
+          "firstInstall": 69.9,
+          "lastInstall": 105.8,
+          "lastFirstDraw": 114,
+          "drawn": 8,
+          "heap": 41902408
+        },
+        {
+          "vwapTotal": 7.6,
+          "installTotal": 25.7,
+          "ready": 173,
+          "mount": 44,
+          "firstInstall": 74.7,
+          "lastInstall": 109.8,
+          "lastFirstDraw": 117.4,
+          "drawn": 8,
+          "heap": 42013304
+        },
+        {
+          "vwapTotal": 6.9,
+          "installTotal": 23.1,
+          "ready": 127,
+          "mount": 36.2,
+          "firstInstall": 63.2,
+          "lastInstall": 95.8,
+          "lastFirstDraw": 103.2,
+          "drawn": 8,
+          "heap": 42107924
+        },
+        {
+          "vwapTotal": 7.5,
+          "installTotal": 25.3,
+          "ready": 132,
+          "mount": 38.4,
+          "firstInstall": 66.1,
+          "lastInstall": 100.6,
+          "lastFirstDraw": 108,
+          "drawn": 8,
+          "heap": 42149112
+        },
+        {
+          "vwapTotal": 8.9,
+          "installTotal": 26.7,
+          "ready": 141,
+          "mount": 44.4,
+          "firstInstall": 70.6,
+          "lastInstall": 108.3,
+          "lastFirstDraw": 116.1,
+          "drawn": 8,
+          "heap": 42221744
+        },
+        {
+          "vwapTotal": 7.5,
+          "installTotal": 24.6,
+          "ready": 134,
+          "mount": 39.2,
+          "firstInstall": 69.5,
+          "lastInstall": 103.6,
+          "lastFirstDraw": 110.6,
+          "drawn": 8,
+          "heap": 42249864
+        },
+        {
+          "vwapTotal": 7.2,
+          "installTotal": 24.4,
+          "ready": 132,
+          "mount": 35.4,
+          "firstInstall": 64.3,
+          "lastInstall": 98,
+          "lastFirstDraw": 106.2,
+          "drawn": 8,
+          "heap": 42378676
+        },
+        {
+          "vwapTotal": 7.2,
+          "installTotal": 25.9,
+          "ready": 160,
+          "mount": 56.4,
+          "firstInstall": 87.6,
+          "lastInstall": 123.5,
+          "lastFirstDraw": 131.3,
+          "drawn": 8,
+          "heap": 42385628
+        },
+        {
+          "vwapTotal": 9.5,
+          "installTotal": 32.3,
+          "ready": 158,
+          "mount": 43.5,
+          "firstInstall": 78.4,
+          "lastInstall": 125.7,
+          "lastFirstDraw": 133.5,
+          "drawn": 8,
+          "heap": 42504588
+        },
+        {
+          "vwapTotal": 7.5,
+          "installTotal": 25.9,
+          "ready": 136,
+          "mount": 36.8,
+          "firstInstall": 66.9,
+          "lastInstall": 103.1,
+          "lastFirstDraw": 111,
+          "drawn": 8,
+          "heap": 42572484
+        },
+        {
+          "vwapTotal": 6.7,
+          "installTotal": 23.5,
+          "ready": 144,
+          "mount": 42.7,
+          "firstInstall": 71.8,
+          "lastInstall": 104.3,
+          "lastFirstDraw": 112.9,
+          "drawn": 8,
+          "heap": 42594936
+        },
+        {
+          "vwapTotal": 7.7,
+          "installTotal": 27.2,
+          "ready": 139,
+          "mount": 39.6,
+          "firstInstall": 67.5,
+          "lastInstall": 105,
+          "lastFirstDraw": 113.9,
+          "drawn": 8,
+          "heap": 42605536
+        },
+        {
+          "vwapTotal": 7.6,
+          "installTotal": 25.2,
+          "ready": 133,
+          "mount": 36.2,
+          "firstInstall": 67.9,
+          "lastInstall": 102.7,
+          "lastFirstDraw": 110,
+          "drawn": 8,
+          "heap": 42653584
+        },
+        {
+          "vwapTotal": 7.9,
+          "installTotal": 26.8,
+          "ready": 138,
+          "mount": 36,
+          "firstInstall": 66,
+          "lastInstall": 103.8,
+          "lastFirstDraw": 112.8,
+          "drawn": 8,
+          "heap": 42669748
+        },
+        {
+          "vwapTotal": 7.6,
+          "installTotal": 24.3,
+          "ready": 131,
+          "mount": 38,
+          "firstInstall": 66.3,
+          "lastInstall": 99.6,
+          "lastFirstDraw": 106.8,
+          "drawn": 8,
+          "heap": 42776512
+        },
+        {
+          "vwapTotal": 7.0,
+          "installTotal": 24.5,
+          "ready": 132,
+          "mount": 40.9,
+          "firstInstall": 67.3,
+          "lastInstall": 101.3,
+          "lastFirstDraw": 108.5,
+          "drawn": 8,
+          "heap": 42830852
+        },
+        {
+          "vwapTotal": 8.4,
+          "installTotal": 27.1,
+          "ready": 146,
+          "mount": 36.3,
+          "firstInstall": 63.7,
+          "lastInstall": 100.9,
+          "lastFirstDraw": 108.9,
+          "drawn": 8,
+          "heap": 42836080
+        },
+        {
+          "vwapTotal": 8.7,
+          "installTotal": 30.9,
+          "ready": 139,
+          "mount": 41.7,
+          "firstInstall": 64.7,
+          "lastInstall": 106.7,
+          "lastFirstDraw": 114.6,
+          "drawn": 8,
+          "heap": 42847072
+        },
+        {
+          "vwapTotal": 9.6,
+          "installTotal": 39.7,
+          "ready": 170,
+          "mount": 46.6,
+          "firstInstall": 79.1,
+          "lastInstall": 135.6,
+          "lastFirstDraw": 143.9,
+          "drawn": 8,
+          "heap": 42934396
+        },
+        {
+          "vwapTotal": 7.0,
+          "installTotal": 25.6,
+          "ready": 158,
+          "mount": 52.9,
+          "firstInstall": 88.2,
+          "lastInstall": 123.1,
+          "lastFirstDraw": 130.9,
+          "drawn": 8,
+          "heap": 42944272
+        },
+        {
+          "vwapTotal": 8.3,
+          "installTotal": 25.8,
+          "ready": 138,
+          "mount": 38.2,
+          "firstInstall": 67.2,
+          "lastInstall": 103.6,
+          "lastFirstDraw": 111.5,
+          "drawn": 8,
+          "heap": 42960716
+        },
+        {
+          "vwapTotal": 7.3,
+          "installTotal": 25.9,
+          "ready": 147,
+          "mount": 37.6,
+          "firstInstall": 66.2,
+          "lastInstall": 102.2,
+          "lastFirstDraw": 112.4,
+          "drawn": 8,
+          "heap": 42970728
+        },
+        {
+          "vwapTotal": 8.4,
+          "installTotal": 28.8,
+          "ready": 141,
+          "mount": 44.5,
+          "firstInstall": 70.1,
+          "lastInstall": 108.9,
+          "lastFirstDraw": 116.8,
+          "drawn": 8,
+          "heap": 42978716
+        },
+        {
+          "vwapTotal": 7.1,
+          "installTotal": 29.9,
+          "ready": 139,
+          "mount": 43.8,
+          "firstInstall": 68.2,
+          "lastInstall": 107.7,
+          "lastFirstDraw": 115,
+          "drawn": 8,
+          "heap": 43009804
+        },
+        {
+          "vwapTotal": 7.9,
+          "installTotal": 26.2,
+          "ready": 141,
+          "mount": 38.6,
+          "firstInstall": 70.1,
+          "lastInstall": 106.6,
+          "lastFirstDraw": 115.3,
+          "drawn": 8,
+          "heap": 43109140
+        },
+        {
+          "vwapTotal": 8.3,
+          "installTotal": 27.8,
+          "ready": 151,
+          "mount": 42.4,
+          "firstInstall": 71.6,
+          "lastInstall": 110.8,
+          "lastFirstDraw": 141.8,
+          "drawn": 8,
+          "heap": 43368156
+        },
+        {
+          "vwapTotal": 8.0,
+          "installTotal": 26.2,
+          "ready": 139,
+          "mount": 39.7,
+          "firstInstall": 70.8,
+          "lastInstall": 106,
+          "lastFirstDraw": 113.9,
+          "drawn": 8,
+          "heap": 43433016
+        },
+        {
+          "vwapTotal": 8.6,
+          "installTotal": 28.9,
+          "ready": 147,
+          "mount": 41.1,
+          "firstInstall": 69.4,
+          "lastInstall": 109.2,
+          "lastFirstDraw": 116.8,
+          "drawn": 8,
+          "heap": 43458700
+        },
+        {
+          "vwapTotal": 7.3,
+          "installTotal": 25.7,
+          "ready": 158,
+          "mount": 51.8,
+          "firstInstall": 82.4,
+          "lastInstall": 117.7,
+          "lastFirstDraw": 125.7,
+          "drawn": 8,
+          "heap": 43529724
+        },
+        {
+          "vwapTotal": 7.3,
+          "installTotal": 31.1,
+          "ready": 150,
+          "mount": 53.3,
+          "firstInstall": 76.9,
+          "lastInstall": 117.7,
+          "lastFirstDraw": 125,
+          "drawn": 8,
+          "heap": 43547292
+        },
+        {
+          "vwapTotal": 7.4,
+          "installTotal": 24.3,
+          "ready": 147,
+          "mount": 40.5,
+          "firstInstall": 81.6,
+          "lastInstall": 114.6,
+          "lastFirstDraw": 121.6,
+          "drawn": 8,
+          "heap": 43570928
+        },
+        {
+          "vwapTotal": 7.6,
+          "installTotal": 25.4,
+          "ready": 135,
+          "mount": 41.3,
+          "firstInstall": 69,
+          "lastInstall": 103.7,
+          "lastFirstDraw": 111,
+          "drawn": 8,
+          "heap": 43578236
+        },
+        {
+          "vwapTotal": 8.1,
+          "installTotal": 26.3,
+          "ready": 150,
+          "mount": 49.4,
+          "firstInstall": 81.4,
+          "lastInstall": 118.2,
+          "lastFirstDraw": 125.5,
+          "drawn": 8,
+          "heap": 43582016
+        },
+        {
+          "vwapTotal": 8.1,
+          "installTotal": 28,
+          "ready": 138,
+          "mount": 34.5,
+          "firstInstall": 67.4,
+          "lastInstall": 104.9,
+          "lastFirstDraw": 112.3,
+          "drawn": 8,
+          "heap": 43583848
+        },
+        {
+          "vwapTotal": 10.3,
+          "installTotal": 43.0,
+          "ready": 211,
+          "mount": 43.1,
+          "firstInstall": 88.2,
+          "lastInstall": 160.9,
+          "lastFirstDraw": 170.4,
+          "drawn": 8,
+          "heap": 43611376
+        },
+        {
+          "vwapTotal": 7.9,
+          "installTotal": 25.2,
+          "ready": 137,
+          "mount": 39.8,
+          "firstInstall": 70.1,
+          "lastInstall": 104.5,
+          "lastFirstDraw": 111.8,
+          "drawn": 8,
+          "heap": 43630284
+        },
+        {
+          "vwapTotal": 8.1,
+          "installTotal": 26.4,
+          "ready": 135,
+          "mount": 37.7,
+          "firstInstall": 66.4,
+          "lastInstall": 102.6,
+          "lastFirstDraw": 110.5,
+          "drawn": 8,
+          "heap": 43608008
+        },
+        {
+          "vwapTotal": 7.2,
+          "installTotal": 26.0,
+          "ready": 132,
+          "mount": 36.9,
+          "firstInstall": 64.4,
+          "lastInstall": 100.2,
+          "lastFirstDraw": 107.6,
+          "drawn": 8,
+          "heap": 43651612
+        },
+        {
+          "vwapTotal": 7.8,
+          "installTotal": 25.1,
+          "ready": 133,
+          "mount": 37,
+          "firstInstall": 68.4,
+          "lastInstall": 102.9,
+          "lastFirstDraw": 110.1,
+          "drawn": 8,
+          "heap": 43672720
+        },
+        {
+          "vwapTotal": 8,
+          "installTotal": 26.5,
+          "ready": 147,
+          "mount": 48,
+          "firstInstall": 77.6,
+          "lastInstall": 114,
+          "lastFirstDraw": 122,
+          "drawn": 8,
+          "heap": 43686240
+        },
+        {
+          "vwapTotal": 9.9,
+          "installTotal": 30,
+          "ready": 160,
+          "mount": 48.8,
+          "firstInstall": 82.5,
+          "lastInstall": 124.6,
+          "lastFirstDraw": 133.2,
+          "drawn": 8,
+          "heap": 43713328
+        },
+        {
+          "vwapTotal": 8.5,
+          "installTotal": 27.3,
+          "ready": 163,
+          "mount": 40.8,
+          "firstInstall": 83,
+          "lastInstall": 120.4,
+          "lastFirstDraw": 127.7,
+          "drawn": 8,
+          "heap": 43742880
+        },
+        {
+          "vwapTotal": 7.8,
+          "installTotal": 25.8,
+          "ready": 142,
+          "mount": 44.1,
+          "firstInstall": 74.4,
+          "lastInstall": 109.9,
+          "lastFirstDraw": 117.5,
+          "drawn": 8,
+          "heap": 43768040
+        },
+        {
+          "vwapTotal": 8.0,
+          "installTotal": 27.5,
+          "ready": 143,
+          "mount": 37.4,
+          "firstInstall": 68.3,
+          "lastInstall": 106.9,
+          "lastFirstDraw": 115.8,
+          "drawn": 8,
+          "heap": 43764608
+        },
+        {
+          "vwapTotal": 7.7,
+          "installTotal": 23.9,
+          "ready": 151,
+          "mount": 40,
+          "firstInstall": 74.4,
+          "lastInstall": 107.6,
+          "lastFirstDraw": 114.7,
+          "drawn": 8,
+          "heap": 43814564
+        },
+        {
+          "vwapTotal": 6.7,
+          "installTotal": 34.3,
+          "ready": 152,
+          "mount": 42.4,
+          "firstInstall": 69.5,
+          "lastInstall": 115.9,
+          "lastFirstDraw": 126.3,
+          "drawn": 8,
+          "heap": 43872412
+        },
+        {
+          "vwapTotal": 9.6,
+          "installTotal": 28.2,
+          "ready": 144,
+          "mount": 40.9,
+          "firstInstall": 72.2,
+          "lastInstall": 110.6,
+          "lastFirstDraw": 118.8,
+          "drawn": 8,
+          "heap": 43898132
+        },
+        {
+          "vwapTotal": 8.0,
+          "installTotal": 28.6,
+          "ready": 141,
+          "mount": 40.5,
+          "firstInstall": 68.8,
+          "lastInstall": 107.9,
+          "lastFirstDraw": 115.2,
+          "drawn": 8,
+          "heap": 43899328
+        },
+        {
+          "vwapTotal": 7.5,
+          "installTotal": 25.6,
+          "ready": 148,
+          "mount": 45.2,
+          "firstInstall": 77.2,
+          "lastInstall": 112.7,
+          "lastFirstDraw": 120.7,
+          "drawn": 8,
+          "heap": 43898060
+        },
+        {
+          "vwapTotal": 8.4,
+          "installTotal": 30.0,
+          "ready": 162,
+          "mount": 40.6,
+          "firstInstall": 87.5,
+          "lastInstall": 129.3,
+          "lastFirstDraw": 136.9,
+          "drawn": 8,
+          "heap": 43903116
+        },
+        {
+          "vwapTotal": 9.4,
+          "installTotal": 28.8,
+          "ready": 182,
+          "mount": 71.1,
+          "firstInstall": 104.7,
+          "lastInstall": 145.9,
+          "lastFirstDraw": 159.4,
+          "drawn": 8,
+          "heap": 44017220
+        },
+        {
+          "vwapTotal": 7.2,
+          "installTotal": 25.4,
+          "ready": 131,
+          "mount": 35.7,
+          "firstInstall": 64.1,
+          "lastInstall": 99.7,
+          "lastFirstDraw": 106.7,
+          "drawn": 8,
+          "heap": 44032400
+        },
+        {
+          "vwapTotal": 7.6,
+          "installTotal": 26.4,
+          "ready": 143,
+          "mount": 44.7,
+          "firstInstall": 75.3,
+          "lastInstall": 111.4,
+          "lastFirstDraw": 119.1,
+          "drawn": 8,
+          "heap": 44037144
+        },
+        {
+          "vwapTotal": 6.9,
+          "installTotal": 28.0,
+          "ready": 138,
+          "mount": 37.1,
+          "firstInstall": 68.5,
+          "lastInstall": 107.2,
+          "lastFirstDraw": 114.2,
+          "drawn": 8,
+          "heap": 44059680
+        }
+      ]
+    }
+  ],
+  "manifest": {
+    "builtAt": "2026-12-19T08:18:26.928Z",
+    "releaseId": "918a573fd2abc81a55442c220d49fa3201a87812-6384453ccdcbb63dffb5c7a707b5a1f806d154c5-diag",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "stagingMs": {
+    "served1": {
+      "date": "2026-12-19T08:18:58.769Z",
+      "open": {
+        "ready": 1423,
+        "lastCandles": 1433,
+        "liquidations": 465,
+        "raw-open-interest": 537,
+        "net-positioning": 537,
+        "cvd": 465,
+        "both": 733,
+        "cvdReads": [
+          [
+            "spot",
+            112,
+            139,
+            141,
+            200
+          ],
+          [
+            "perpetual",
+            503,
+            639,
+            643,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            276.7
+          ],
+          [
+            "15m",
+            567
+          ],
+          [
+            "1m",
+            870.9
+          ],
+          [
+            "1h",
+            1170.3
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1381,
+        "lastCandles": 1427,
+        "liquidations": 630,
+        "raw-open-interest": 630,
+        "net-positioning": 428,
+        "cvd": 338,
+        "both": 727,
+        "cvdReads": [
+          [
+            "spot",
+            168,
+            193,
+            197,
+            200
+          ],
+          [
+            "perpetual",
+            593,
+            620,
+            622,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            276.5
+          ],
+          [
+            "15m",
+            565.9
+          ],
+          [
+            "1h",
+            866.4
+          ],
+          [
+            "1m",
+            1174.4
+          ]
+        ]
+      },
+      "pan": 305,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 6
+    },
+    "served2": {
+      "date": "2026-12-19T08:19:23.574Z",
+      "open": {
+        "ready": 684,
+        "lastCandles": 675,
+        "liquidations": 736,
+        "raw-open-interest": 625,
+        "net-positioning": 675,
+        "cvd": 625,
+        "both": 625,
+        "cvdReads": [
+          [
+            "spot",
+            152,
+            181,
+            183,
+            200
+          ],
+          [
+            "perpetual",
+            421,
+            474,
+            477,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            5.2
+          ],
+          [
+            "1h",
+            7.5
+          ],
+          [
+            "1m",
+            11
+          ],
+          [
+            "15m",
+            272.9
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1380,
+        "lastCandles": 1428,
+        "liquidations": 630,
+        "raw-open-interest": 1827,
+        "net-positioning": 545,
+        "cvd": 328,
+        "both": 1827,
+        "cvdReads": [
+          [
+            "spot",
+            179,
+            205,
+            208,
+            200
+          ],
+          [
+            "perpetual",
+            1585,
+            1678,
+            1682,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            269.1
+          ],
+          [
+            "15m",
+            566.5
+          ],
+          [
+            "1h",
+            874.1
+          ],
+          [
+            "1m",
+            1164.4
+          ]
+        ]
+      },
+      "pan": 310,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "raw-open-interest",
+          "phase": "reload",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "raw-open-interest",
+          "phase": "reload",
+          "successAfterMs": 1154
+        }
+      ],
+      "aborted": 8
+    }
+  }
+}

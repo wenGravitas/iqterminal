@@ -648,3 +648,39 @@ A separate 60-return headless candidate soak measured 123–163 ms with a median
 `tests/browser/workspaces.spec.ts` now disposes a panel during same-task restore, withholds snapshots and verifies the surviving panel has a visible toolbar, a sized plot and an empty draw before releasing data. Both Vitest configurations passed (2,803 default, 2,804 flagged, one expected failure each and six/five skips). Typecheck, production build, eight G08 script tests, eight pinned map comparisons, 24 staging-mode Chromium checks and 16 fixture workspace/tab checks passed.
 
 Private release 8443 → 4185. Rollback is the G08p pair on 4181. Two eight-panel runs with G08o flags passed without capacity refusals, retries or readiness issues. With delayed setup, first CVD content took 421/328 ms open/reload, both models 810/728 ms, all panels 1,287/1,364 ms and pan 314 ms. Immediate setup measured 458/350, 531/1,035, 649/1,389 and 292 ms respectively. The live layout mixes eligible and ineligible panels and includes variable upstream times. These runs check deployment and cannot isolate a CVD speedup. The served Liquidation Map reproduced 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests during scale changes.
+
+## G08r · Daily VWAP replay on workspace return · 19 December 2026
+
+**G08 stays open.** [Measurements and release manifest](g08r-performance.json). Frontend parent `140830ac`, change `918a573f`, server unchanged at `6384453`.
+
+### Decision
+
+Five instrumented foreground Pi returns on a disposable control build put the first worker post at 24–39 ms and its main-thread handler at 380–448 ms. The third trace included about 51 ms of layout and 28 ms of major GC between workspace mount and first installation. Batching toolbar geometry reads in a shared observer did not bring the first installation forward (386.45 → 393.75 ms in a separate paired trial). Discarded that prototype.
+
+In `src/indicators/daily-vwap.ts`, store copied candle fields alongside the corresponding accumulated state. Compare fields directly and compact surviving naked levels in order in a private working array. Copy the levels before processing the provisional wick so a correction can restore them. This avoids separate input arrays and a filter allocation per candle. The shared candle-based calculator uses this representation in both flag modes. The execution-backed source, thresholds, weighted arithmetic, UTC resets, worker, chart scheduling, subscriptions and Liquidation Map are unchanged.
+
+### Paired results
+
+Same fixture and flags as G08q. Run `G08_PAIRED=1 node scripts/g08/retained.mjs` with control on loopback 4173 and candidate on 4174. ABBA, five eight-chart returns per block, 5,000 candles with Daily VWAP per chart. Pi 5 8 GB Chromium 156 foreground on workspace 9, restored workspace 1 (57.6–60.4 °C endpoints). Headless i5-13500 Chromium 149. Both 1800×900 SwiftShader. Median milliseconds across ten returns per build.
+
+| Metric | Pi control | Pi candidate | Headless control | Headless candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Mount | 214.1 | 215.15 | 41.4 | 39.0 |
+| First installation starts | 396.1 | 410.95 | 69.3 | 67.1 |
+| Total Daily VWAP work | 26.0 | 17.1 | 7.9 | 7.5 |
+| Total installation work including VWAP | 102.65 | 80.4 | 27.3 | 28.05 |
+| Last installation ends | 604.15 | 595.75 | 107.95 | 107 |
+| Last first populated draw submitted | 718.1 | 710.15 | 115.6 | 115.1 |
+| All models ready | 730.5 | 729.5 | 141 | 141 |
+
+Installation and VWAP totals are nested. The Pi readiness block medians were 713, 701, 760 and 748 ms. The calculator improvement does not establish an overall readiness improvement. Headless installation work rose 0.75 ms. The probe observes JS submission and separately polls readiness. Neither measures physical presentation. A 60-return headless candidate soak measured 127–211 ms (median 142.5). Eight candle subscriptions and 20,480,000 reserved model bytes remained constant. Post-GC JS heap rose from 41,351,204 to 44,059,680 bytes, insufficient evidence of a plateau.
+
+### Validation
+
+`tests/daily-vwap.test.ts` covers multiple levels disappearing and reappearing, earlier result stability and append after a corrected wick. A separate local comparison against the parent matched all 240 steps across three price sources and 60, 300, 3,600 and 43,200 second intervals. Compared points, levels, developing time split and work counters after snapshot, repairs, wick changes, append, gap, invalid input, truncation and reset.
+
+Both Vitest configurations passed (2,804 default, 2,805 flagged, one expected failure each and six/five skips). Typecheck and production build passed with a chunk size warning. Eight G08 runner tests, eight pinned canvas comparisons, 24 staging-mode Chromium checks and 18 fixture browser checks passed, including both Daily VWAP cases.
+
+Private staging 8443 → 4180, rollback G08q on 4185. Two eight-panel runs with G08o flags reported no readiness issues. With delayed setup, first CVD content took 465/338 ms open/reload, both models 733/727 ms, all panels 1,423/1,381 ms and pan 305 ms. Immediate setup measured 625/328, 625/1,827, 684/1,380 and 310 ms respectively. The second reload saw one raw open interest query refusal and successful retry after 1,154 ms. Its perpetual CVD request started at 1,585 ms. Panel readiness can precede both CVD models. Six/eight aborted requests were recorded across phases. These variable live runs do not isolate replay savings. Served Liquidation Map validation reproduced 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests during scale changes.
+
+The 500 ms Pi return target, previous Pi input miss and unavailable foreground X280 and desktop measurements remain open. Next isolate the browser's first resize and paint across the eight chart canvases before changing workspace restoration. Monitor query refusals separately from client work.
