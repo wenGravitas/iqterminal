@@ -684,3 +684,41 @@ Both Vitest configurations passed (2,804 default, 2,805 flagged, one expected fa
 Private staging 8443 → 4180, rollback G08q on 4185. Two eight-panel runs with G08o flags reported no readiness issues. With delayed setup, first CVD content took 465/338 ms open/reload, both models 733/727 ms, all panels 1,423/1,381 ms and pan 305 ms. Immediate setup measured 625/328, 625/1,827, 684/1,380 and 310 ms respectively. The second reload saw one raw open interest query refusal and successful retry after 1,154 ms. Its perpetual CVD request started at 1,585 ms. Panel readiness can precede both CVD models. Six/eight aborted requests were recorded across phases. These variable live runs do not isolate replay savings. Served Liquidation Map validation reproduced 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests during scale changes.
 
 The 500 ms Pi return target, previous Pi input miss and unavailable foreground X280 and desktop measurements remain open. Next isolate the browser's first resize and paint across the eight chart canvases before changing workspace restoration. Monitor query refusals separately from client work.
+
+## G08s · Workspace control initialization · 19 December 2026
+
+**G08 stays open.** [Measurements and release manifest](g08s-performance.json). Frontend parent `b3e43eab`, test corrections `64ab5e7c`, implementation `c20ef798`, unchanged server `6384453`.
+
+### Decision
+
+In a disposable headless probe, wrapping ResizeObserver and canvas size setters before navigation showed 16 width and 16 height assignments across eight panels before the first installation in the sampled return. The chart-stage callbacks took about 0.7 ms combined. This excludes browser layout and compositing. No change to canvas sizing or the renderer. The same probe counted 24 footprint-control calls and 40 drawing-object renders across the return. The closed market and placement dialogs contained 31 and 32 descendants per chart.
+
+- In `src/panel.ts`, create each of these dialogs on demand, reuse it and dispose it with the panel. Market discovery still starts on open. The market, selection and pane choices come from the current panel.
+- Only during synchronous initialization of detached incremental time-candle panels with no scripts and no indicators other than Daily VWAP, reuse the interval selector's initial synchronization and populate tree rows once after provider registration. Capability notifications still refresh independently. Catalog reconciliation and persistence remain synchronous.
+- The standalone dialog trial advanced median first installation on Pi from 430.5 to 402.35 ms but overall readiness moved from 773 to 804 ms. Tested the combined change separately. No financial, worker, subscription, persisted format or Liquidation Map changes.
+
+### Paired results
+
+G08r fixture, flags and machines. Eight visible panels with Daily VWAP and 5,000 candles each. Run `G08_PAIRED=1 node scripts/g08/retained.mjs` with control on loopback 4173 and candidate on 4174. Five returns per block. Pi 5 8 GB Chromium 156 foreground 1800×900 SwiftShader on workspace 9, restored workspace 1. ABBA then BAAB using the same bundles and a temporary copy of the runner with the port order reversed. Endpoints 59.3 → 62.6 and 58.7 → 62.0 °C. Headless i5-13500 Chromium 149 SwiftShader ABBA. Median ms, 20 Pi and 10 local returns per build.
+
+| Metric | Pi control | Pi candidate | Headless control | Headless candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Mount | 221.9 | 206.45 | 39.7 | 36.05 |
+| First installation starts | 400.5 | 362.9 | 68.3 | 64.8 |
+| Last installation ends | 612.5 | 593.05 | 104.55 | 104.4 |
+| Last first populated draw submitted | 727.45 | 712.15 | 112.05 | 112.0 |
+| All models ready | 743.5 | 722 | 135.5 | 136 |
+
+Pi readiness block medians were 767, 792, 705, 752 then 719, 750, 696, 692. The first order alone regressed by 10 ms. Installation work itself rose from 95.35 to 100.9 ms pooled. The consistent benefit across machines was earlier setup. Readiness is noisy and last draw measures JS submission. A separate 60-return headless candidate soak measured 120–204 ms (median 129.5), stable eight candle subscriptions and 20,480,000 reserved model bytes. Post-GC JS heap rose from 41,295,188 to 43,946,508 bytes. A long-term plateau remains unproven.
+
+### Validation
+
+Typecheck and production build passed with a chunk size warning. Both Vitest configurations passed (2,804 default, 2,805 flagged, one expected failure each and six/five skips). Eight G08 runner tests, eight pinned map comparisons and 24 staging-mode Chromium checks passed.
+
+All 32 unique fixture browser cases passed across preview and Vite development server. Initial preview had 28 passes and four failures. Two tests imported TypeScript modules and needed the dev server. Two stale assertions also failed on the parent. Updated `custom-time-aggregation.spec.ts` to check a supported 7m Totals pane and exactly one added subscription per the compatibility audit, and `object-tree.spec.ts` to check current drawing action labels from the journal bridge. Both passed on parent and candidate previews. All 12 dev-server cases passed including the imports. Extended `composition-market-switch.spec.ts` and `composition-orphan-pane.spec.ts` to check no dialog before use and one after repeated operations.
+
+Private staging 8443 → 4181, rollback G08r on 4180. Both eight-panel runs finished without unresolved readiness errors. With delayed setup, first CVD content took 418/340 ms open/reload, both models 1,115/533 ms, all panels 1,912/1,390 ms and pan 301 ms. Immediate setup measured 570/328, 570/1,730, 600/2,388 and 300 ms respectively. Eight requests aborted across phases per run. These are live observations with variable upstream timings.
+
+The second reload returned HTTP 503 with one-second retry instructions for raw open interest and 1m native candles. The native response recorded 775.6 ms queue time and 776.2 ms upstream time. Successful retries followed after 1,060 and 1,366 ms respectively. The second CVD market request began at 1,590 ms. Investigate overlapping reload reads and backend admission next, preserving recovery and capacity limits. Served Liquidation Map validation reproduced 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests during scale changes.
+
+The 500 ms Pi return target, previous Pi input miss and unavailable foreground X280 and desktop measurements remain open.
