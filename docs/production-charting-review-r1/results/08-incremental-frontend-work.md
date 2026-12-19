@@ -853,3 +853,29 @@ Stop began at 10:08:15.642 UTC. Live by 10:08:40.927 and healthy by 10:08:51.564
 Rechecked 1,673 consecutive execution IDs (3639541976–3639543648 inclusive) with no duplicates, gap changes, queue overflows or automatic restarts. Eight-panel headless Chromium on private HTTPS reached 110/110 for split and rapid pans in 382/293 ms, with 571/613 ms opens and 1380/1394 ms reloads. No phase errors, timeouts or 503s. First split backfill used the venue and the second was a confirmed cache hit.
 
 **G08 stays open.** No new foreground Pi, X280 or desktop qualification. Four distinct cold native intervals still serialize. Next measure how much of first useful display depends on waiting for all four and test independent panel readiness before considering any exchange pacing change. Spot did not restart or receive the collector overlay. The finality checks cover the recent native stream window. No retroactive certification of older history.
+
+### G08x restore the focused chart first, 19 December 2026
+
+**Finding.** Charts already become usable independently. On G08w the fourth group in the eight-panel layout waited for three unrelated Binance intervals because native restores followed grid traversal order. The all-panel readiness condition in the runner did not gate the UI.
+
+From aligned frontend `0849d4cf`, implementation `5b9036e3` in `src/feed/restore-bootstrap.ts` moves the active tab of the saved active group to the front of the existing eight-view admission list. Other views keep their relative order. No change to layout, hidden tabs, number of reads, retries, visibility gates, price calculations or finality. A missing or out-of-budget group leaves ordering alone. No server changes, exchange pacing changes or collector restarts. Backend remained `91c2a3bb`.
+
+**Reproduction.** Added optional group selection and active panel reporting to `scripts/g08/run.mjs` and documented it in `scripts/g08/README.md`. Run `G08_ACTIVE_GROUP=4 G08_SETTLE_SEED=1 G08_TRACE=1 G08_CAPACITY=1 G08_PAN=1 node scripts/g08/run.mjs eight quick`. Compared previous (b, G08w) and new (c) diagnostic builds via loopback port 15883 with `G08_LOCAL=1`, in order b1 c1 c2 b2 b3 c3 c4 b4. Chromium 149 headless with SwiftShader, 1800 × 900 on the staging host. [Run evidence](g08x-startup.json) includes the private release and timing receipts. Both loopback builds carry a generic local release label, so use the variant key to identify the build.
+
+All eight trials confirmed the requested panel `chart-perf-3` was active. Each made four distinct venue reads for eight panels. No cache hits, 503s, timeouts or phase errors. Each timeframe is shared by two panels. Candle times sample more than 50 installed bars and a ready viewport every 100 ms. The workspace metric is independently polled. Neither measures presentation to a display.
+
+| Median ms, four runs per build | Previous | Focused first |
+|---|---:|---:|
+| Selected 1m | 1325 | 590.5 |
+| 5m | 531.5 | 792.5 |
+| 15m | 720 | 1064 |
+| 1h | 1072.5 | 1320.5 |
+| All panels ready | 1326.5 | 1314.5 |
+
+The selected chart was last in all controls and joint first in all candidates. Prioritisation trades latency between panels. There is no demonstrated overall speedup. Candidate c1 took 3415 ms overall, including 1000 ms through venue headers and 248 ms for the first body and decode. Its selected panel took 1411 ms. Retained all observations. These live windows are small, with uncontrolled upstream variability.
+
+**Validation.** `tests/restore-bootstrap.test.ts` covers nested groups, hidden tabs, unchanged layout and cleanup, missing focus and the admission cap. `tests/browser/native-reload.spec.ts` holds a 5m request open, verifies the selected 1m panel is ready, checks worker subscription order and verifies one read per timeframe. 139 focused tests, 11 runner checks, typecheck, production build with chunk size warning and 20 Chromium regressions passed. Flagged frontend suite passed 2,818 tests with one expected failure and five skips.
+
+**Private staging.** Deployed frontend only to port 4181, with G08w retained on 4180. HTTPS group 4 reached the selected 1m chart in 536 ms and all panels in 2280 ms. The last 1h read spent 1003 ms fetching headers and 252 ms receiving and decoding its body. The default first group reached 5m in 421/530 ms on open/reload and all panels in 1292/1625 ms. Rapid pan took 308 ms with 110/110 slots. No 503s, timeouts or phase errors. Fixed-range map acceptance passed in 6.0 seconds with unchanged fixed, rolling and adaptive counts (7540/952/1208), no additional history requests per mode. The perpetual collector remained healthy with zero automatic restarts.
+
+**G08 stays open.** No new foreground hardware runs. The previous Pi return/input misses and outstanding desktop and X280 checks remain. For overall latency, measure the duration of receiving the venue response body separately from parsing and check the contribution of slow requests to the serial queue. Preserve candle finality, current queue bounds and rate controls.
