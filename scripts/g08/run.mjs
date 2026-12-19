@@ -1,4 +1,5 @@
 // Explicit private staging diagnostics. Run from the frontend root.
+import {readTiming} from './read-timing.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -147,7 +148,7 @@ try {
       if(r.status()===503)read.retryAfterOneSecond=r.headers()['retry-after']==='1';
       if(r.headers()['server-timing']){
         const timing=r.headers()['server-timing']??'';
-        for(const [,key,value] of timing.matchAll(/(?:^|,\s*)(total|upstream|serialize|nativeQueue|admission|chartAdmission);dur=([\d.]+)/g))read[key+'Ms']=Number(value);
+        Object.assign(read,readTiming(timing));
       }
     });
     for(const event of ['requestfailed','requestfinished'])ctx.on(event,r=>{
