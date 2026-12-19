@@ -1,3 +1,4 @@
+import {transferCvd} from './cvd-wire';
 import {transferSnapshot} from './candle-wire';
 import {transferBudget} from '../chart/resident-budget';
 import {setHistoryTransferBudget} from './history-json';
@@ -154,7 +155,11 @@ const cvdMode=cvdHistoryMode(stagingMode,import.meta.env.VITE_CVD_TIERED_HISTORY
 const cvdHistory = new CvdHistoryOwner(cvdMode==='binance:perpetual'?{persistedSource:cvdMode}:cvdMode==='all');
 const nativeCvdSources=new NativeCvdSourcePool({current:saved=>fixture?null:lighterExecutions.current(saved),get:saved=>fixture?undefined:lighterExecutions.get(saved),refresh:()=>{if(!fixture)catalogue.load('lighter:all',true);}});
 const tieredCvd = new TieredCvdService(cvdHistory,e=>scope.postMessage(e),Date.now,()=>performance.now(),nativeCvdSources);
-const cvd = new CvdService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e=>scope.postMessage(e), stagingMode,collectorRequest,Date.now,nativeCvdSources);
+const cvd = new CvdService({perpetual:footprint,spot:spotFootprint,'bybit:perpetual':bybitExecutions}, e=>{
+  if(import.meta.env.VITE_INCREMENTAL_CHARTS==='1'&&stagingMode&&!fixture&&
+    transferCvd(e,transferBudget,(packet,buffers)=>scope.postMessage(packet,buffers)))return;
+  scope.postMessage(e);
+}, stagingMode,collectorRequest,Date.now,nativeCvdSources);
 if(cvdMode==='binance:perpetual'){cvd.peer=tieredCvd;tieredCvd.peer=cvd;}
 const tradeSize = new TSizeService(event=>scope.postMessage(event),{now:Date.now,read:readTSizePage,native:(instrument,series)=>{
   if(fixture)return undefined;

@@ -1,4 +1,4 @@
-import { cvdAnchorAt, cvdValues, cvdIncluded, cvdUnit, cvdDisplaySourceLabel, CVD_STEP, type CvdPoint,type CvdSeries,type CvdSettings } from '../feed/cvd';
+import { cvdAnchorAt, cvdTotalsPlan, cvdIncluded, cvdUnit, cvdDisplaySourceLabel, CVD_STEP, type CvdPoint,type CvdSeries,type CvdSettings } from '../feed/cvd';
 import type { Candle } from '../feed/protocol';
 import {cvdAdd} from '../feed/cvd-exact-decimal';
 export interface CvdLinePoint {time:number;sampleEnd?:number;axis?:number;period:number;value:number|null;partial:boolean}
@@ -48,19 +48,31 @@ export class CvdPlotModel {
       line.points.splice(cvdLowerBound(line.points,this.first,p=>p.time));
     }
     const start=cvdLowerBound(this.times,this.first,t=>t);this.work.pointsDerived+=this.times.length-start;
+    if(start===this.times.length){this.first=Infinity;return;}
+    const totals=cvdTotalsPlan(included,settings.mode==='aggregations'?settings.groups:[]);
+    const values=new Map<string,{value:number;text?:string;observed:boolean;partial:boolean}>();
+    // Seek once at the dirty boundary and walk each sorted series alongside
+    // the timeline. Uneven grids still carry only the latest eligible point.
+    const cursors=included.map(id=>{
+      const series=this.sources.get(id),points=series?.points??[];
+      return {id,series,points,at:cvdLowerBound(points,this.times[start]!,p=>p.time)-1,
+        line:settings.mode==='venues'?this.lines.get(id):undefined};
+    });
     for(let index=start;index<this.times.length;index++){
       const time=this.times[index]!,period=cvdAnchorAt(time-1,settings);
-      const values=new Map<string,{value:number;text?:string;observed:boolean;partial:boolean}>();
-      for(const source of included){
-        const points=this.sources.get(source)?.points??[];let at=cvdLowerBound(points,time,p=>p.time);
-        if(points[at]?.time!==time)at--;
-        const p=points[at];if(!denomination||!p||p.period!==period||!p.available)continue;
+      values.clear();
+      let stale=false;
+      for(const cursor of cursors){
+        const {id,series,points,line}=cursor;
+        stale||=!series||series.status!=='live'&&time>series.coverage.to;
+        while(cursor.at+1<points.length&&points[cursor.at+1]!.time<=time)cursor.at++;
+        const p=points[cursor.at];if(!denomination||!p||p.period!==period||!p.available)continue;
         const text=unit==='btc'?p.baseText:p.quoteText,observed=(p.observed||text!==undefined&&p.available)&&p.time===time;
-        values.set(source,{value:unit==='btc'?p.base:p.quote,text,observed,partial:p.partial});
-        if(settings.mode==='venues')this.lines.get(source)?.points.push({time,period,value:observed?(unit==='btc'?p.base:p.quote):null,partial:p.partial});
+        const value=unit==='btc'?p.base:p.quote;
+        values.set(id,{value,text,observed,partial:p.partial});
+        line?.points.push({time,period,value:observed?value:null,partial:p.partial});
       }
-      const result=cvdValues(included,values,settings.groups);
-      const stale=included.some(id=>{const source=this.sources.get(id);return !source||source.status!=='live'&&time>source.coverage.to;});
+      const result=totals(values);
       this.lines.get('total')!.points.push({time,period,value:result.total.value,partial:result.total.partial||stale});
       if(settings.mode==='aggregations')for(const group of result.groups){
         const line=this.lines.get(group.id)!;line.name=group.name;line.filtered=group.filtered;
@@ -118,6 +130,7 @@ export class CvdPlotModel {
       }
     }else for(const line of wanted)this.lines.get(line.id)!.points.length=start;
     this.work.calculationPasses++;this.work.pointsDerived+=length-start;
+    const totals=cvdTotalsPlan(included,settings.mode==='aggregations'?settings.groups:[]);
     for(let index=start;index<length;index++){
       const candle=candles[offset+index]!,end=ends?.length===length?ends[index]!:candle.aggregationEndMs??candle.t+intervalMs;
       const samples=new Map<string,{value:number;text?:string;period:number;partial:boolean;stale:boolean}>();let stale=false;
@@ -127,12 +140,12 @@ export class CvdPlotModel {
         if(series?.status==='stale')stale=true;
       }
       const values=new Map([...samples].map(([id,sample])=>[id,{value:sample.value,text:sample.text,period:sample.period,observed:true,partial:sample.partial}]));
-      const groups=settings.mode==='aggregations'?cvdValues(included,values,settings.groups):undefined;
+      const result=totals(values);
       const period=cvdAnchorAt((candle.closed?end:Math.min(end,now))-1,settings),axis=axes?.[index]??candle.t;
       for(const line of wanted){
         let value:number|null=null,partial=false;
-        if(line.id==='total'){const total=cvdValues(included,values,[]).total;value=total.value;partial=total.partial;}
-        else if(line.id.startsWith('group:')){const group=groups?.groups.find(candidate=>`group:${candidate.id}`===line.id);if(group){value=group.value;partial=group.partial;}else partial=true;}
+        if(line.id==='total'){const total=result.total;value=total.value;partial=total.partial;}
+        else if(line.id.startsWith('group:')){const group=result.groups.find(candidate=>`group:${candidate.id}`===line.id);if(group){value=group.value;partial=group.partial;}else partial=true;}
         else{const sample=samples.get(line.id);if(sample){value=sample.value;partial=sample.partial;}else partial=true;}
         this.lines.get(line.id)!.points.push({time:candle.t,sampleEnd:candle.closed?end:Math.min(end,now),axis,period,value,partial:partial||stale});
       }

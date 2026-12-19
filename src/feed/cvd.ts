@@ -142,13 +142,31 @@ export class CvdCalculation {
   }
   snapshot(){return this.points;}
 }
-/** Visibility never enters membership; overlapping named groups do not enter the total calculation. */
-export function cvdValues(sources:readonly string[], values:ReadonlyMap<string,{value:number;text?:string;observed:boolean;partial:boolean}>, groups:readonly CvdGroup[]){
-  const included=[...new Set(sources)], sum=(ids:readonly string[])=>{
+type CvdValues=ReadonlyMap<string,{value:number;text?:string;observed:boolean;partial:boolean}>;
+/** Resolve membership once per projection. Never count overlapping members
+ * twice or use line visibility to decide which sources contribute. */
+export function cvdTotalsPlan(sources:readonly string[],groups:readonly CvdGroup[]){
+  const included=new Set(sources);
+  const plans=groups.map(g=>({
+    id:g.id,name:g.name,filtered:g.markets.some(id=>!included.has(id)),
+    members:new Set(g.markets.filter(id=>included.has(id))),
+  }));
+  function sum(ids:ReadonlySet<string>,values:CvdValues){
     let value=0,text='0',exact=true,available=false,partial=false;
-    for(const id of [...new Set(ids)]){const p=values.get(id);if(p){value+=p.value;if(p.text!==undefined)text=cvdAdd(text,p.text);else exact=false;available=true;partial||=p.partial||!p.observed;}else partial=true;}
+    for(const id of ids){
+      const p=values.get(id);
+      if(!p){partial=true;continue;}
+      value+=p.value;
+      if(p.text!==undefined)text=cvdAdd(text,p.text);else exact=false;
+      available=true;partial||=p.partial||!p.observed;
+    }
     return {value:available?(exact?Number(text):value):null,partial};
-  };
-  return {total:sum(included),groups:groups.map(g=>({id:g.id,name:g.name,filtered:g.markets.some(id=>!included.includes(id as CvdSource)),...sum(g.markets.filter(id=>included.includes(id as CvdSource)))}))};
+  }
+  return (values:CvdValues)=>({total:sum(included,values),groups:plans.map(g=>({
+    id:g.id,name:g.name,filtered:g.filtered,...sum(g.members,values)
+  }))});
+}
+export function cvdValues(sources:readonly string[],values:CvdValues,groups:readonly CvdGroup[]){
+  return cvdTotalsPlan(sources,groups)(values);
 }
 export const cvdDefaultColor=(id:string)=>id==='binance:spot'?'#c39b58':id==='binance:perpetual'?'#719aca': ['#a68bc2','#72ac9a','#cc8972','#c1a5b9','#a4b575','#b5a16f'][[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,0)%6]!;

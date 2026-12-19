@@ -357,3 +357,23 @@ describe('restored spot CVD',()=>{
   }finally{service.dispose();await vi.advanceTimersByTimeAsync(1);}
  });
 });
+
+it('seeks before a dirty suffix on uneven venue grids without carrying values across UTC resets',()=>{
+ const plot=new CvdPlotModel(),settings=cvdSettings({sources:[source,'binance:perpetual'],anchor:'daily'});
+ const make=(id:'binance:spot'|'binance:perpetual',data:number[][],snapshot=true)=>({
+  source:id,snapshot,removeBefore:day-2*M,status:'live' as const,message:'',asOf:day+4*M,
+  coverage:{from:day-2*M,to:day+4*M,gaps:[]},
+  points:data.map(([i,base])=>({time:day+i*M,period:i>0?day:day-86400000,base,quote:base*100,available:true,observed:true,partial:false,reset:i===1}))});
+ plot.update(make(source,[[0,90],[2,5],[4,9]]));
+ plot.update(make('binance:perpetual',[[0,20],[1,-10],[3,-5]]));
+ plot.derive(settings,'btc');
+ const total=()=>plot.lines.get('total')!.points.map(p=>[p.value,p.partial]);
+ expect(total()).toEqual([[110,false],[-10,true],[-5,true],[0,true],[4,true]]);
+ expect(plot.lines.get(source)!.points.map(p=>p.value)).toEqual([90,5,null,9]);
+ const work=plot.work.pointsDerived;
+ plot.update(make('binance:perpetual',[[3,2]],false));plot.derive(settings,'btc');
+ expect(plot.work.pointsDerived-work).toBe(2);
+ expect(total()).toEqual([[110,false],[-10,true],[-5,true],[7,true],[11,true]]);
+ plot.derive(settings,'usdt');
+ expect(total().at(-1)).toEqual([1100,true]);
+});

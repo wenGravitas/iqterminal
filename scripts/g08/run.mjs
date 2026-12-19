@@ -374,7 +374,23 @@ try {
     await ready();
     await report();
     phase='live';
-    await page.waitForTimeout(10000);
+    if(name==='eight'&&process.env.G08_BOUNDARY==='1'){
+      const observations=await page.evaluate(async()=>{
+        const changes=[],until=performance.now()+70000;
+        let prior='';
+        do{
+          const panels=[...window.__terminal.panels].filter(([,p])=>p.selection.interval==='1m').map(([id,p])=>({
+            id,bars:p.engine.barCount,viewport:p.status.nativeHistory?.viewport?.state,
+            history:p.status.nativeHistory?.state,feed:p.status.state,lastOpen:p.candles.at(-1)?.t
+          }));
+          const signature=JSON.stringify(panels);
+          if(signature!==prior){changes.push({at:Date.now(),panels});prior=signature;}
+          await new Promise(resolve=>setTimeout(resolve,50));
+        }while(performance.now()<until);
+        return {changes,end:Date.now()};
+      });
+      log({observations});
+    }else await page.waitForTimeout(10000);
     await report();
   }
   await Promise.all(failures);
