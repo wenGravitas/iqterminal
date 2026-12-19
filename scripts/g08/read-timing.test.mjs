@@ -14,3 +14,10 @@ test('a shared read, hit and older collector do not fabricate venue times',()=>{
   assert.deepEqual(readTiming('nativeRead;desc=cache'),{nativeRead:'cache'});
   assert.deepEqual(readTiming('chartAdmission;dur=200, nativeRead;desc=unknown'),{chartAdmissionMs:200});
 });
+
+test('native transfer and parse split preserves the original aggregate and explicit overlap',()=>{
+  assert.deepEqual(readTiming('nativeRead;desc=venue, venueOverlap;desc=body, venueDecode;dur=250.72, venueBody;dur=249.61, venueParse;dur=1.11'),{
+    nativeRead:'venue',venueOverlap:true,venueDecodeMs:250.72,venueBodyMs:249.61,venueParseMs:1.11
+  });
+  assert.deepEqual(readTiming('nativeRead;desc=venue, venueDecode;dur=7.20'),{nativeRead:'venue',venueDecodeMs:7.2});
+});
