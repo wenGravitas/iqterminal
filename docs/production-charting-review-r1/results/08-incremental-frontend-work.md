@@ -784,3 +784,30 @@ Compared four eight-panel Chromium opens and four reloads per version via loopba
 Live windows and caches differed. No measured trial admission reached 1 ms in those eight navigations. The observations do not establish a causal speedup. Two additional private HTTPS pairs reached readiness in 1306/1381 and 604/1384 ms. One CVD request waited 3.12 ms and returned 200. All twelve trial navigations passed readiness without a 503. Four simultaneous HTTPS reads (1m and 5m candles, perpetual CVD and observed OI) returned 200 with a maximum wait of 7.29 ms on 5m. The protected map browser test passed in 6.7 s with zero additional history requests on mode changes.
 
 Pan readiness took 838/303/295/308 ms via loopback and 657/314 ms over HTTPS. The slowest two coincided with one and two aborted 5m page requests respectively after HTTP 200 headers, with server totals of 802 and 273/275 ms and admission of only 0.02 ms each. Trace page cancellation against viewport changes and tile coverage next, before changing concurrency. Keep the bounded trial enabled on private perpetual only. G08 remains open for the Pi return and input misses and outstanding foreground X280 and desktop measurements.
+
+### G08u consecutive left-edge history reads, 19 December 2026
+
+**Correction to G08t.** Chromium reported aborted requests after HTTP 200 headers, but worker diagnostics recorded successful decodes of 1,000 candles each for t0 and both served1 pages. The chart reached the exact 110-slot target. Browser transport flags alone cannot establish discarded work. The reproducible delay came when a second drag step followed a completed read. A new padded start bypassed the perpetual collector's two-second, exact-key cache.
+
+Frontend `0c69806492eac035f42b88ba1e6e66cbf04eb1ad` changes `src/feed/native-candle-history.ts` and its unit tests. For overlapping leftward edge drags inside the previous page, keep its start for at most one second after a dense, closed prefix arrives. Repeat reads do not extend the deadline. No retained OHLC, additional requests, wider displayed ranges or inferred coverage. Every reply still passes normal identity, ordering, revision and closed-row checks. Archive reads are excluded. Explicit retry and disconnect clear the deadline.
+
+**Reproduction.** See `scripts/g08/README.md` and the opt-in split drag in `scripts/g08/run.mjs`. [Browser evidence](g08u-pan.json) includes the private staging host's headless Chromium 149 measurements, 1800 × 900 with SwiftShader. Alternated previous G08t control build (b) and candidate (c) through loopback port 15883, eight panels, tracing and capacity diagnostics, two 40-bar movements. A temporary runner waited up to two seconds for the first 40 bars. The committed diagnostic fails explicitly if this deadline is missed. All six reached 110/110 with two page reads, no timeouts or 503s.
+
+| Median ms across three runs each | Control | Candidate |
+|---|---:|---:|
+| First page, browser | 291 | 283 |
+| Second page, collector | 270.60 | 1.17 |
+| Second page, browser | 287 | 7 |
+| Whole split pan | 623 | 347 |
+| Open ready | 690 | 558 |
+| Reload ready | 1382 | 2982 |
+
+Control second reads changed the page start by 40 slots each time. All three candidate pairs retained identical starts. The timing is consistent with cache reuse. It does not directly count venue calls. Whole pan times were 590/1105/623 versus 821/347/344 ms. Live venue and host load varied, including concurrent validation during part of the trial. The first candidate lost time on the first read. Reload was also slower in two trials, with up to 2,012 ms collector total and 2,015 ms proxy queue on different unpaged native requests. The optimisation applies only to paged reads. No general startup improvement established.
+
+Validation passed 58 focused tests, typecheck, production build, full Vitest (2,811 passed, one expected failure, five skipped), and 14 Chromium regressions covering native history, reload, capacity recovery, map loading, gestures and restored workspaces.
+
+**Private staging.** Deployed frontend only on port 4185 with the previous release retained on 4181. Manifest references server `708d4577`. The active perpetual collector remains the G08t overlay, healthy with zero restarts. Fixed-range map acceptance passed in 6.2 seconds with 7,540 fixed, 952 rolling and 1,208 adaptive cells and zero extra history requests per mode. No map changes.
+
+On served HTTPS the split drag took 337 ms, including 7 ms for the second page (0.77 ms collector). The ordinary eight-step rapid drag took 287 ms with one page. Both reached the correct 110/110 viewport, no 503s or timeouts. Open/reload took 554/1409 and 663/1867 ms respectively. These small headless samples do not qualify foreground latency.
+
+**G08 stays open.** Next separate the collector's serial Binance wait and venue fetch time on native bootstrap misses before considering any concurrency change. The previous Pi warm return (722 ms) and linked input p95 (51.539 ms) still miss their budgets. No new foreground measurements on Pi, X280 or desktop.

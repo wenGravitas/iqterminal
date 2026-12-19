@@ -1,0 +1,1200 @@
+{
+  "b1": {
+    "name": "eight",
+    "release": "g07-mapv2-private",
+    "pi": false,
+    "version": "149.0.7827.55",
+    "viewport": {
+      "width": 1800,
+      "height": 900
+    },
+    "date": "2026-12-19T09:04:19.656Z",
+    "reloadNative": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 1,
+        "phase": "reload",
+        "start": 11178,
+        "startSlot": null,
+        "page": false,
+        "interval": "5m",
+        "headers": 11447,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.73,
+        "totalMs": 264.15,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 267,
+        "end": 11447,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 2,
+        "phase": "reload",
+        "start": 11179,
+        "startSlot": null,
+        "page": false,
+        "interval": "15m",
+        "headers": 11753,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.1,
+        "totalMs": 565.77,
+        "nativeQueueMs": 0.3,
+        "upstreamMs": 571,
+        "end": 11754,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 3,
+        "phase": "reload",
+        "start": 11179,
+        "startSlot": null,
+        "page": false,
+        "interval": "1h",
+        "headers": 12067,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 2.61,
+        "totalMs": 611.39,
+        "nativeQueueMs": 266.6,
+        "upstreamMs": 884.4,
+        "end": 12068,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 4,
+        "phase": "reload",
+        "start": 11179,
+        "startSlot": null,
+        "page": false,
+        "interval": "1m",
+        "headers": 12349,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 1.09,
+        "totalMs": 593.88,
+        "nativeQueueMs": 570.9,
+        "upstreamMs": 1167.8,
+        "end": 12349,
+        "failed": false
+      }
+    ],
+    "pageReads": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 31,
+        "phase": "backfill",
+        "start": 9180,
+        "startSlot": "1797282300000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9461,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 1.08,
+        "totalMs": 276.34,
+        "nativeQueueMs": 0.6,
+        "upstreamMs": 279.8,
+        "end": 9466,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 33,
+        "phase": "backfill",
+        "start": 9480,
+        "startSlot": "1797270300000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9749,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 1.14,
+        "totalMs": 264.94,
+        "nativeQueueMs": 0.5,
+        "upstreamMs": 268.2,
+        "end": 9751,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "native": {
+      "first": 1797347100000,
+      "rows": 1080,
+      "loaded": 110,
+      "requested": 110,
+      "pages": [
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.40000152587890625
+        },
+        {
+          "received": 1000,
+          "bytes": 145888,
+          "failed": false,
+          "queueMs": 0.1999988555908203
+        }
+      ]
+    },
+    "panReadyMs": 590,
+    "issues": [],
+    "refusals": [],
+    "ready": {
+      "open": 586,
+      "reload": 1375
+    }
+  },
+  "c1": {
+    "name": "eight",
+    "release": "g07-mapv2-private",
+    "pi": false,
+    "version": "149.0.7827.55",
+    "viewport": {
+      "width": 1800,
+      "height": 900
+    },
+    "date": "2026-12-19T09:04:54.719Z",
+    "reloadNative": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 1,
+        "phase": "reload",
+        "start": 11390,
+        "startSlot": null,
+        "page": false,
+        "interval": "5m",
+        "headers": 12651,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 2.51,
+        "totalMs": 1254.74,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 1258.6,
+        "end": 12655,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 2,
+        "phase": "reload",
+        "start": 11390,
+        "startSlot": null,
+        "page": false,
+        "interval": "15m",
+        "headers": 13406,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.12,
+        "totalMs": 2011.94,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 2014.8,
+        "end": 13407,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 3,
+        "phase": "reload",
+        "start": 11391,
+        "startSlot": null,
+        "page": false,
+        "interval": "1h",
+        "headers": 14653,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.83,
+        "totalMs": 2000.41,
+        "nativeQueueMs": 1258.5,
+        "upstreamMs": 3261.7,
+        "end": 14654,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 4,
+        "phase": "reload",
+        "start": 11391,
+        "startSlot": null,
+        "page": false,
+        "interval": "1m",
+        "headers": 14918,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.32,
+        "totalMs": 1508.4,
+        "nativeQueueMs": 2014.6,
+        "upstreamMs": 3526.2,
+        "end": 14919,
+        "failed": false
+      }
+    ],
+    "pageReads": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 31,
+        "phase": "backfill",
+        "start": 9087,
+        "startSlot": "1797282300000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9852,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 0.72,
+        "totalMs": 754.79,
+        "nativeQueueMs": 0.9,
+        "upstreamMs": 763.7,
+        "end": 9854,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 31,
+        "phase": "backfill",
+        "start": 9864,
+        "startSlot": "1797282300000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9869,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.77,
+        "totalMs": 0.8,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 3.7,
+        "end": 9871,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "native": {
+      "first": 1797347100000,
+      "rows": 1081,
+      "loaded": 110,
+      "requested": 110,
+      "pages": [
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 1.6000003814697266
+        },
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.20000076293945312
+        }
+      ]
+    },
+    "panReadyMs": 821,
+    "issues": [],
+    "refusals": [],
+    "ready": {
+      "open": 558,
+      "reload": 3767
+    }
+  },
+  "b2": {
+    "name": "eight",
+    "release": "g07-mapv2-private",
+    "pi": false,
+    "version": "149.0.7827.55",
+    "viewport": {
+      "width": 1800,
+      "height": 900
+    },
+    "date": "2026-12-19T09:05:22.225Z",
+    "reloadNative": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 1,
+        "phase": "reload",
+        "start": 11966,
+        "startSlot": null,
+        "page": false,
+        "interval": "5m",
+        "headers": 12478,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.73,
+        "totalMs": 508.25,
+        "nativeQueueMs": 0.1,
+        "upstreamMs": 510.9,
+        "end": 12478,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 2,
+        "phase": "reload",
+        "start": 11966,
+        "startSlot": null,
+        "page": false,
+        "interval": "15m",
+        "headers": 12744,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.49,
+        "totalMs": 773.17,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 776.5,
+        "end": 12745,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 3,
+        "phase": "reload",
+        "start": 11966,
+        "startSlot": null,
+        "page": false,
+        "interval": "1h",
+        "headers": 13285,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.74,
+        "totalMs": 805.2,
+        "nativeQueueMs": 510.2,
+        "upstreamMs": 1317.7,
+        "end": 13286,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 4,
+        "phase": "reload",
+        "start": 11966,
+        "startSlot": null,
+        "page": false,
+        "interval": "1m",
+        "headers": 13566,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 3.77,
+        "totalMs": 812.56,
+        "nativeQueueMs": 776.3,
+        "upstreamMs": 1595.7,
+        "end": 13566,
+        "failed": false
+      }
+    ],
+    "pageReads": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 31,
+        "phase": "backfill",
+        "start": 9461,
+        "startSlot": "1797282600000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9987,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.71,
+        "totalMs": 521.44,
+        "nativeQueueMs": 0.5,
+        "upstreamMs": 524.7,
+        "end": 9989,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 32,
+        "phase": "backfill",
+        "start": 10010,
+        "startSlot": "1797270600000",
+        "page": true,
+        "interval": "5m",
+        "headers": 10539,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 2.77,
+        "totalMs": 519.95,
+        "nativeQueueMs": 0.3,
+        "upstreamMs": 526.2,
+        "end": 10544,
+        "failed": false
+      }
+    ],
+    "native": {
+      "first": 1797347400000,
+      "rows": 1080,
+      "loaded": 110,
+      "requested": 110,
+      "pages": [
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.2999992370605469
+        },
+        {
+          "received": 1000,
+          "bytes": 145890,
+          "failed": false,
+          "queueMs": 0.10000038146972656
+        }
+      ]
+    },
+    "panReadyMs": 1105,
+    "issues": [],
+    "refusals": [],
+    "ready": {
+      "open": 885,
+      "reload": 1810
+    }
+  },
+  "c2": {
+    "name": "eight",
+    "release": "g07-mapv2-private",
+    "pi": false,
+    "version": "149.0.7827.55",
+    "viewport": {
+      "width": 1800,
+      "height": 900
+    },
+    "date": "2026-12-19T09:05:49.778Z",
+    "reloadNative": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 1,
+        "phase": "reload",
+        "start": 11003,
+        "startSlot": null,
+        "page": false,
+        "interval": "5m",
+        "headers": 11513,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.72,
+        "totalMs": 505.86,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 508.5,
+        "end": 11513,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 2,
+        "phase": "reload",
+        "start": 11003,
+        "startSlot": null,
+        "page": false,
+        "interval": "15m",
+        "headers": 12780,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 3.73,
+        "totalMs": 1762.84,
+        "nativeQueueMs": 0.3,
+        "upstreamMs": 1773.2,
+        "end": 12782,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 3,
+        "phase": "reload",
+        "start": 11004,
+        "startSlot": null,
+        "page": false,
+        "interval": "1h",
+        "headers": 13296,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.07,
+        "totalMs": 1770.58,
+        "nativeQueueMs": 507.9,
+        "upstreamMs": 2290.5,
+        "end": 13297,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 4,
+        "phase": "reload",
+        "start": 11004,
+        "startSlot": null,
+        "page": false,
+        "interval": "1m",
+        "headers": 13794,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.72,
+        "totalMs": 1012.24,
+        "nativeQueueMs": 1772.9,
+        "upstreamMs": 2787.3,
+        "end": 13794,
+        "failed": false
+      }
+    ],
+    "pageReads": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 31,
+        "phase": "backfill",
+        "start": 9287,
+        "startSlot": "1797282600000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9566,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 1.09,
+        "totalMs": 272.61,
+        "nativeQueueMs": 1,
+        "upstreamMs": 276.8,
+        "end": 9570,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 31,
+        "phase": "backfill",
+        "start": 9588,
+        "startSlot": "1797282600000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9598,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 1.26,
+        "totalMs": 1.31,
+        "nativeQueueMs": 0.3,
+        "upstreamMs": 10.2,
+        "end": 9601,
+        "failed": false
+      }
+    ],
+    "native": {
+      "first": 1797347400000,
+      "rows": 1080,
+      "loaded": 110,
+      "requested": 110,
+      "pages": [
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.7000007629394531
+        },
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.39999961853027344
+        }
+      ]
+    },
+    "panReadyMs": 347,
+    "issues": [],
+    "refusals": [],
+    "ready": {
+      "open": 669,
+      "reload": 2982
+    }
+  },
+  "b3": {
+    "name": "eight",
+    "release": "g07-mapv2-private",
+    "pi": false,
+    "version": "149.0.7827.55",
+    "viewport": {
+      "width": 1800,
+      "height": 900
+    },
+    "date": "2026-12-19T09:06:16.532Z",
+    "reloadNative": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 1,
+        "phase": "reload",
+        "start": 11391,
+        "startSlot": null,
+        "page": false,
+        "interval": "5m",
+        "headers": 11678,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.72,
+        "totalMs": 276.55,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 284.8,
+        "end": 11681,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 2,
+        "phase": "reload",
+        "start": 11391,
+        "startSlot": null,
+        "page": false,
+        "interval": "15m",
+        "headers": 11959,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.8,
+        "totalMs": 563.63,
+        "nativeQueueMs": 0.3,
+        "upstreamMs": 566.6,
+        "end": 11960,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 3,
+        "phase": "reload",
+        "start": 11392,
+        "startSlot": null,
+        "page": false,
+        "interval": "1h",
+        "headers": 12259,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.75,
+        "totalMs": 578.85,
+        "nativeQueueMs": 284.2,
+        "upstreamMs": 865.8,
+        "end": 12259,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 4,
+        "phase": "reload",
+        "start": 11392,
+        "startSlot": null,
+        "page": false,
+        "interval": "1m",
+        "headers": 12561,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.99,
+        "totalMs": 598.35,
+        "nativeQueueMs": 566,
+        "upstreamMs": 1167.3,
+        "end": 12562,
+        "failed": false
+      }
+    ],
+    "pageReads": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 31,
+        "phase": "backfill",
+        "start": 9311,
+        "startSlot": "1797282600000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9595,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 1.42,
+        "totalMs": 274.36,
+        "nativeQueueMs": 0.5,
+        "upstreamMs": 279.7,
+        "end": 9602,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 32,
+        "phase": "backfill",
+        "start": 9627,
+        "startSlot": "1797270600000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9909,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.89,
+        "totalMs": 270.6,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 277.5,
+        "end": 9914,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "native": {
+      "first": 1797347400000,
+      "rows": 1080,
+      "loaded": 110,
+      "requested": 110,
+      "pages": [
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.2999992370605469
+        },
+        {
+          "received": 1000,
+          "bytes": 145890,
+          "failed": false,
+          "queueMs": 0.1999988555908203
+        }
+      ]
+    },
+    "panReadyMs": 623,
+    "issues": [],
+    "refusals": [],
+    "ready": {
+      "open": 690,
+      "reload": 1382
+    }
+  },
+  "c3": {
+    "name": "eight",
+    "release": "g07-mapv2-private",
+    "pi": false,
+    "version": "149.0.7827.55",
+    "viewport": {
+      "width": 1800,
+      "height": 900
+    },
+    "date": "2026-12-19T09:06:42.072Z",
+    "reloadNative": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 1,
+        "phase": "reload",
+        "start": 10890,
+        "startSlot": null,
+        "page": false,
+        "interval": "5m",
+        "headers": 11167,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 1.17,
+        "totalMs": 267.42,
+        "nativeQueueMs": 0.1,
+        "upstreamMs": 276.1,
+        "end": 11167,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 2,
+        "phase": "reload",
+        "start": 10890,
+        "startSlot": null,
+        "page": false,
+        "interval": "15m",
+        "headers": 11468,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.72,
+        "totalMs": 566,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 568,
+        "end": 11468,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 3,
+        "phase": "reload",
+        "start": 10890,
+        "startSlot": null,
+        "page": false,
+        "interval": "1h",
+        "headers": 11769,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 2.18,
+        "totalMs": 596.41,
+        "nativeQueueMs": 274.7,
+        "upstreamMs": 874.9,
+        "end": 11770,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 4,
+        "phase": "reload",
+        "start": 10890,
+        "startSlot": null,
+        "page": false,
+        "interval": "1m",
+        "headers": 12314,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.79,
+        "totalMs": 846.62,
+        "nativeQueueMs": 567.3,
+        "upstreamMs": 1421.1,
+        "end": 12314,
+        "failed": false
+      }
+    ],
+    "pageReads": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 30,
+        "phase": "backfill",
+        "start": 9114,
+        "startSlot": "1797282600000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9395,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 1.04,
+        "totalMs": 276.36,
+        "nativeQueueMs": 0.6,
+        "upstreamMs": 279.9,
+        "end": 9397,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 30,
+        "phase": "backfill",
+        "start": 9409,
+        "startSlot": "1797282600000",
+        "page": true,
+        "interval": "5m",
+        "headers": 9414,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.13,
+        "totalMs": 1.17,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 3.9,
+        "end": 9416,
+        "failed": false
+      }
+    ],
+    "native": {
+      "first": 1797347400000,
+      "rows": 1080,
+      "loaded": 110,
+      "requested": 110,
+      "pages": [
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 1.6000003814697266
+        },
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.2999992370605469
+        }
+      ]
+    },
+    "panReadyMs": 344,
+    "issues": [],
+    "refusals": [],
+    "ready": {
+      "open": 497,
+      "reload": 1679
+    }
+  },
+  "split": {
+    "name": "eight",
+    "release": "0c69806492eac035f42b88ba1e6e66cbf04eb1ad-708d4577d79f1635fa4f97551836de920e12ab46-diag",
+    "pi": false,
+    "version": "149.0.7827.55",
+    "viewport": {
+      "width": 1800,
+      "height": 900
+    },
+    "date": "2026-12-19T09:07:36.445Z",
+    "reloadNative": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 1,
+        "phase": "reload",
+        "start": 10826,
+        "page": false,
+        "startSlot": null,
+        "interval": "5m",
+        "headers": 11109,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.47,
+        "totalMs": 271.57,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 276.2,
+        "end": 11112,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 2,
+        "phase": "reload",
+        "start": 10826,
+        "page": false,
+        "startSlot": null,
+        "interval": "15m",
+        "headers": 11415,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 2.98,
+        "totalMs": 575.77,
+        "nativeQueueMs": 0.3,
+        "upstreamMs": 580.7,
+        "end": 11418,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 4,
+        "phase": "reload",
+        "start": 10827,
+        "page": false,
+        "startSlot": null,
+        "interval": "1m",
+        "headers": 11707,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 2.06,
+        "totalMs": 592.91,
+        "nativeQueueMs": 275.8,
+        "upstreamMs": 873.8,
+        "end": 11708,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 3,
+        "phase": "reload",
+        "start": 10826,
+        "page": false,
+        "startSlot": null,
+        "interval": "1h",
+        "headers": 12022,
+        "status": 200,
+        "admissionMs": 0.04,
+        "serializeMs": 3.21,
+        "totalMs": 599.63,
+        "nativeQueueMs": 580.9,
+        "upstreamMs": 1187.7,
+        "end": 12023,
+        "failed": false
+      }
+    ],
+    "pageReads": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 30,
+        "phase": "backfill",
+        "start": 9047,
+        "page": true,
+        "startSlot": "1797282600000",
+        "interval": "5m",
+        "headers": 9329,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.78,
+        "totalMs": 276.12,
+        "nativeQueueMs": 0.4,
+        "upstreamMs": 280.5,
+        "end": 9332,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 30,
+        "phase": "backfill",
+        "start": 9345,
+        "page": true,
+        "startSlot": "1797282600000",
+        "interval": "5m",
+        "headers": 9350,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.75,
+        "totalMs": 0.77,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 3.4,
+        "end": 9352,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      }
+    ],
+    "native": {
+      "first": 1797347400000,
+      "rows": 1080,
+      "loaded": 110,
+      "requested": 110,
+      "pages": [
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.5
+        },
+        {
+          "received": 1000,
+          "bytes": 145909,
+          "failed": false,
+          "queueMs": 0.10000038146972656
+        }
+      ]
+    },
+    "panReadyMs": 337,
+    "issues": [],
+    "refusals": [],
+    "ready": {
+      "open": 554,
+      "reload": 1409
+    }
+  },
+  "rapid": {
+    "name": "eight",
+    "release": "0c69806492eac035f42b88ba1e6e66cbf04eb1ad-708d4577d79f1635fa4f97551836de920e12ab46-diag",
+    "pi": false,
+    "version": "149.0.7827.55",
+    "viewport": {
+      "width": 1800,
+      "height": 900
+    },
+    "date": "2026-12-19T09:08:00.225Z",
+    "reloadNative": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 1,
+        "phase": "reload",
+        "start": 10902,
+        "page": false,
+        "interval": "5m",
+        "headers": 11173,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.16,
+        "totalMs": 267.24,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 269.7,
+        "end": 11173,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 2,
+        "phase": "reload",
+        "start": 10902,
+        "page": false,
+        "interval": "15m",
+        "headers": 11481,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 1.08,
+        "totalMs": 574.65,
+        "nativeQueueMs": 0.2,
+        "upstreamMs": 577.4,
+        "end": 11481,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 3,
+        "phase": "reload",
+        "start": 10902,
+        "page": false,
+        "interval": "1h",
+        "headers": 12264,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.92,
+        "totalMs": 1088.05,
+        "nativeQueueMs": 268.3,
+        "upstreamMs": 1358.8,
+        "end": 12264,
+        "failed": false
+      },
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 4,
+        "phase": "reload",
+        "start": 10902,
+        "page": false,
+        "interval": "1m",
+        "headers": 12527,
+        "status": 200,
+        "admissionMs": 0.01,
+        "serializeMs": 0.98,
+        "totalMs": 1043.81,
+        "nativeQueueMs": 576.2,
+        "upstreamMs": 1622.1,
+        "end": 12528,
+        "failed": false
+      }
+    ],
+    "pageReads": [
+      {
+        "path": "/market-data/v1/native-candles",
+        "key": 31,
+        "phase": "backfill",
+        "start": 9169,
+        "page": true,
+        "interval": "5m",
+        "headers": 9445,
+        "status": 200,
+        "admissionMs": 0.02,
+        "serializeMs": 0.77,
+        "totalMs": 271.79,
+        "nativeQueueMs": 0.4,
+        "upstreamMs": 274.5,
+        "end": 9449,
+        "failed": false
+      }
+    ],
+    "native": {
+      "first": 1797347400000,
+      "rows": 1080,
+      "loaded": 110,
+      "requested": 110,
+      "pages": [
+        {
+          "received": 1000,
+          "bytes": 145898,
+          "failed": false,
+          "queueMs": 0.3000011444091797
+        }
+      ]
+    },
+    "panReadyMs": 287,
+    "issues": [],
+    "refusals": [],
+    "ready": {
+      "open": 663,
+      "reload": 1867
+    }
+  },
+  "deployment": {
+    "releaseId": "0c69806492eac035f42b88ba1e6e66cbf04eb1ad-708d4577d79f1635fa4f97551836de920e12ab46-diag",
+    "builtAt": "2026-12-19T09:07:03.510Z",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    },
+    "image": "sha256:63a192b8f0ee402bd89a89805b12b3d2cf14680d2f85b1f7f37e25bfd1ef662e"
+  },
+  "mapCells": {
+    "fixed": 7540,
+    "rolling": 952,
+    "adaptive": 1208,
+    "extraHistoryRequestsPerMode": 0
+  }
+}
