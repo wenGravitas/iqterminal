@@ -879,3 +879,27 @@ The selected chart was last in all controls and joint first in all candidates. P
 **Private staging.** Deployed frontend only to port 4181, with G08w retained on 4180. HTTPS group 4 reached the selected 1m chart in 536 ms and all panels in 2280 ms. The last 1h read spent 1003 ms fetching headers and 252 ms receiving and decoding its body. The default first group reached 5m in 421/530 ms on open/reload and all panels in 1292/1625 ms. Rapid pan took 308 ms with 110/110 slots. No 503s, timeouts or phase errors. Fixed-range map acceptance passed in 6.0 seconds with unchanged fixed, rolling and adaptive counts (7540/952/1208), no additional history requests per mode. The perpetual collector remained healthy with zero automatic restarts.
 
 **G08 stays open.** No new foreground hardware runs. The previous Pi return/input misses and outstanding desktop and X280 checks remain. For overall latency, measure the duration of receiving the venue response body separately from parsing and check the contribution of slow requests to the serial queue. Preserve candle finality, current queue bounds and rate controls.
+
+## G08y · Native candle response overlap · 2026-12-19
+
+**Scope.** Server `a722b680` on `91c2a3bb`, runner `69dbfffd` on `74354990`. [Measurements and release hashes](g08y-evidence.json). No frontend application, Liquidation Map, aggregation, candle finality, retention or subscription changes.
+
+**Control.** Private HTTPS diagnostic frontend `5b9036e3`, G08w perpetual collector. With `G08_ACTIVE_GROUP=4 G08_SETTLE_SEED=1 G08_TRACE=1 G08_CAPACITY=1 G08_PAN=1 node scripts/g08/run.mjs eight full`, the selected 1m chart had candles in 508 ms, all eight panels were ready in 1351 ms and pan took 318 ms. Reload after interactions selected 5m and took 1581 ms overall. The 1h response spent 246.88 ms after headers and the following 1m request waited 532.40 ms in the queue. Four venue reads each on open and reload. Zero phase errors or timeouts. The runner samples data readiness. It does not measure frame presentation.
+
+**Design.** The collector defaults to serial REST. With `IQ_NATIVE_BODY_OVERLAP=1`, only native candle requests can release the FIFO after successful headers with a positive integer minute weight inside the existing thresholds. At most two bodies can be outstanding, with eight total pending requests, a monotonic 300 ms minimum between starts, the existing timeout and rate cooldowns. Recovery, depth, metadata and open interest drain prior bodies and run exclusively. A body or JSON failure rejects its own read and frees its slot. Diagnostics split delivery including text decoding from JSON parsing and mark actual overlapping starts. No speculative requests or additional cache.
+
+**Replay.** Ran `node_modules/.bin/tsx ops/benchmark-binance-rest.ts` on the staging host over loopback with Node 22.23.4, Intel i5-13500. Two lanes requested four pages of 1000 synthetic rows. All 48 returned arrays matched the fixture. The delays approximate G08x observations. Each row gives the elapsed milliseconds until the last page returned in each trial, in execution order.
+
+| Response pattern | Serial | Enabled | Enabled | Serial |
+|---|---:|---:|---:|---:|
+| Normal | 1169 | 1169 | 1166 | 1169 |
+| Several delayed bodies | 3275 | 2321 | 2325 | 3283 |
+| Only final request slow | 2160 | 2157 | 2161 | 2160 |
+
+The clustered case saved 956 ms on average (29%). Normal responses fit the pacing interval and a final stall has no following request to advance. These synthetic samples cannot establish a typical live benefit.
+
+**Validation.** Server typecheck and production build passed. Full suite passed 2329 with 10 skips and zero failures. The 30 focused tests include an aborted-stream check added after the full run started. Standalone benchmark typecheck passed. Frontend typecheck, isolated production build (existing chunk size warning), 12 G08 runner checks and 10 Chromium native history and reload regressions with controlled responses passed. Both code changes fast-forwarded and pushed to dev and main.
+
+**Private staging pending.** Rebuilt the G08w bundle on its 370518de base byte-for-byte, then overlaid only server.ts, native-candle-reads.ts and binance-rest.ts. The resulting image passed an offline read-only syntax check. The running G08w collector passed preflight including 20 contiguous unique executions and a live CVD snapshot. G08y remains disabled. No collector was restarted. Separate approval requested for the private perpetual collector only. Retain the old image and container, verify continuous execution IDs and unchanged closed CVD minutes across restart, check native rollover, map equivalence, real overlap and chart timings. Spot and public deployment are outside this trial.
+
+**G08 stays open.** No new foreground measurements. Prior Pi input and return misses and outstanding X280 and desktop checks remain.

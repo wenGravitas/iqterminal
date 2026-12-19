@@ -1,0 +1,370 @@
+{
+  "date": "2026-12-19",
+  "server": "a722b68052748606ab5b40eab13696a0b675c50a",
+  "runner": "69dbfffdfaef47840ba6ce990a887bacaf104926",
+  "frontend": "5b9036e310a018e86a98f79c5671d088c32fec57",
+  "previousImage": "sha256:5236f2b3201ca9fc8cb4ebcb2c7aa3cfb6c7a22c3245fb32908e23d99f1b6d4a",
+  "previousBundle": "38993e5fcd450011fde461eb0c777db3222af80475cd62c20ecd63adb59b6ff2",
+  "candidateImage": "sha256:4b4ff038a3a7326b1940820394c816cff24ec60bbd5aa330cd4ef070f9da4917",
+  "candidateBundle": "eafe7250fafe38bae1e9e6e8923cb2b6a8740381a658d4a7f72d964ceeb2fae5",
+  "control": {
+    "errors": 0,
+    "timeouts": 0,
+    "panMs": [
+      318
+    ],
+    "events": [
+      {
+        "phase": "open",
+        "allMs": 1351,
+        "candlesMs": {
+          "chart-perf-3.candles": 508,
+          "chart-perf-7.candles": 508,
+          "candles": 708,
+          "chart-perf-4.candles": 708,
+          "chart-perf-1.candles": 1008,
+          "chart-perf-5.candles": 1008,
+          "chart-perf-2.candles": 1320,
+          "chart-perf-6.candles": 1320
+        },
+        "panels": [
+          "5m",
+          "15m",
+          "1h",
+          "1m",
+          "5m",
+          "15m",
+          "1h",
+          "1m"
+        ],
+        "nativeRequests": 4
+      },
+      {
+        "phase": "reload",
+        "allMs": 1581,
+        "candlesMs": {
+          "candles": 527,
+          "chart-perf-4.candles": 527,
+          "chart-perf-1.candles": 830,
+          "chart-perf-5.candles": 830,
+          "chart-perf-2.candles": 1327,
+          "chart-perf-6.candles": 1327
+        },
+        "panels": [
+          "5m",
+          "15m",
+          "1h",
+          "1m",
+          "5m",
+          "15m",
+          "1h",
+          "1m"
+        ],
+        "nativeRequests": 4
+      }
+    ],
+    "native": [
+      {
+        "phase": "open",
+        "interval": "1m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0.44,
+        "venueFetchMs": 271.52,
+        "venueDecodeMs": 2.75,
+        "nativeRead": "venue"
+      },
+      {
+        "phase": "open",
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 274.56,
+        "venuePaceMs": 25.9,
+        "venueFetchMs": 260.14,
+        "venueDecodeMs": 2,
+        "nativeRead": "venue"
+      },
+      {
+        "phase": "open",
+        "interval": "15m",
+        "status": 200,
+        "venueQueueMs": 283.6,
+        "venuePaceMs": 38.47,
+        "venueFetchMs": 259.68,
+        "venueDecodeMs": 2.66,
+        "nativeRead": "venue"
+      },
+      {
+        "phase": "open",
+        "interval": "1h",
+        "status": 200,
+        "venueQueueMs": 297.57,
+        "venuePaceMs": 38.27,
+        "venueFetchMs": 273.51,
+        "venueDecodeMs": 6.02,
+        "nativeRead": "venue"
+      },
+      {
+        "phase": "backfill",
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 1.13,
+        "venueFetchMs": 259.19,
+        "venueDecodeMs": 5.37,
+        "nativeRead": "venue"
+      },
+      {
+        "phase": "reload",
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0.85,
+        "venueFetchMs": 259.89,
+        "venueDecodeMs": 3.1,
+        "nativeRead": "venue"
+      },
+      {
+        "phase": "reload",
+        "interval": "15m",
+        "status": 200,
+        "venueQueueMs": 263.77,
+        "venuePaceMs": 37.28,
+        "venueFetchMs": 266.51,
+        "venueDecodeMs": 2.9,
+        "nativeRead": "venue"
+      },
+      {
+        "phase": "reload",
+        "interval": "1h",
+        "status": 200,
+        "venueQueueMs": 302.31,
+        "venuePaceMs": 29.76,
+        "venueFetchMs": 260.96,
+        "venueDecodeMs": 246.88,
+        "nativeRead": "venue"
+      },
+      {
+        "phase": "reload",
+        "interval": "1m",
+        "status": 200,
+        "venueQueueMs": 532.4,
+        "venuePaceMs": 1.33,
+        "venueFetchMs": 260.06,
+        "venueDecodeMs": 3.51,
+        "nativeRead": "venue"
+      }
+    ]
+  },
+  "loopback": {
+    "machine": "Intel Core i5-13500",
+    "node": "22.23.4",
+    "units": "ms",
+    "runs": [
+      {
+        "scenario": "normal",
+        "enabled": false,
+        "ends": [
+          292,
+          567,
+          867,
+          1169
+        ],
+        "total": 1169,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "normal",
+        "enabled": true,
+        "ends": [
+          274,
+          568,
+          867,
+          1169
+        ],
+        "total": 1169,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "normal",
+        "enabled": true,
+        "ends": [
+          272,
+          568,
+          867,
+          1166
+        ],
+        "total": 1166,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "normal",
+        "enabled": false,
+        "ends": [
+          270,
+          567,
+          868,
+          1169
+        ],
+        "total": 1169,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "slowBodies",
+        "enabled": false,
+        "ends": [
+          1250,
+          2004,
+          2759,
+          3275
+        ],
+        "total": 3275,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "slowBodies",
+        "enabled": true,
+        "ends": [
+          1250,
+          1752,
+          2261,
+          2321
+        ],
+        "total": 2321,
+        "overlap": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "scenario": "slowBodies",
+        "enabled": true,
+        "ends": [
+          1251,
+          1754,
+          2263,
+          2325
+        ],
+        "total": 2325,
+        "overlap": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "scenario": "slowBodies",
+        "enabled": false,
+        "ends": [
+          1252,
+          2009,
+          2767,
+          3283
+        ],
+        "total": 3283,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "lastSlow",
+        "enabled": false,
+        "ends": [
+          276,
+          565,
+          863,
+          2160
+        ],
+        "total": 2160,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "lastSlow",
+        "enabled": true,
+        "ends": [
+          275,
+          563,
+          864,
+          2157
+        ],
+        "total": 2157,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "lastSlow",
+        "enabled": true,
+        "ends": [
+          275,
+          563,
+          864,
+          2161
+        ],
+        "total": 2161,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scenario": "lastSlow",
+        "enabled": false,
+        "ends": [
+          275,
+          564,
+          864,
+          2160
+        ],
+        "total": 2160,
+        "overlap": [
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    ]
+  }
+}
