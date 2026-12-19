@@ -26,8 +26,9 @@ render values. The model adds source/group totals using decimal text before
 final numeric conversion; cancellation of large opposing values does not erase
 small residual totals. Known empty intervals remain distinct from missing data.
 Native numeric outputs retain their existing schema IDs and timestamp domain.
-Rendering and hover connectivity use the declared time grid, preserving gaps
-and reset boundaries for 5m/hourly/daily points. The native DOM controls, theme,
+Rendering and hover use the declared time grid and preserve gaps
+for 5m/hourly/daily points. A dotted connector joins adjacent periods visually.
+Hover and numeric sampling retain the reset boundary. The native DOM controls, theme,
 chart scheduler and GPU context budget are unchanged.
 
 ## Scheduling and lifecycle

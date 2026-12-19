@@ -412,3 +412,33 @@ test('switching chart tabs retains CVD data and subscription while hidden painti
   }
   expect(await dataState(page)).toMatchObject({subscribed:true,sourceCount:2,subscriptionStarts:initial.subscriptionStarts,subscriptionStops:initial.subscriptionStops});
 });
+
+test('CVD draws the reset connector without interpolating across periods or bridging a gap',async({page})=>{
+ await setup(page);
+ await expect.poll(async()=>(await state(page)).segments).toBeGreaterThan(0);
+ const result=await page.evaluate(()=>{
+  const view=[...(window as any).__terminal.panels.values()][0].cvdView;
+  const minute=60000,day=86400000,midnight=Date.UTC(2026,11,14);
+  const ctx=document.createElement('canvas').getContext('2d')!;
+  const source='binance:spot',model=new view.model.constructor();
+  const settings={...view.settings,anchor:'daily',mode:'venues',sources:[source],hidden:['total']};
+  const points=[70,80,10,6].map((base,i)=>({time:midnight+(i-1)*minute,base,quote:base*100,period:i<2?midnight-day:midnight,observed:true,available:true,partial:false}));
+  const coverage={from:midnight-day,to:midnight+2*minute,gaps:[] as {from:number;to:number}[]};
+  model.update({source,points,snapshot:true,coverage,status:'live'});model.derive(settings,'btc');
+  const line=model.lines.get(source);
+  const primitive=new view.primitive.constructor(model,()=>settings,()=>({from:midnight-day,to:midnight+day}),()=>'white',()=>{});
+  const rc={plotWidth:300,plotHeight:150,dpr:1,theme:{axisText:'white'},priceScale:{priceToY:(v:number)=>v},
+   timeScale:{indexToX:(v:number)=>v},dataLayer:{timeToIndexFloat:(t:number)=>80+(t-midnight/1000)}};
+  function draw(){
+   ctx.clearRect(0,0,300,150);primitive.draw(ctx,rc);
+   return {segments:primitive.segments,ink:ctx.getImageData(105,35,10,20).data.some(v=>v>0)};
+  }
+  const adjacent=draw(),values=line.points.map((p:any)=>p.value);
+  const hover=view.lineSampleAtPointer(line,midnight+minute/2,110);
+  coverage.gaps.push({from:midnight,to:midnight+minute});
+  const gap=draw();coverage.gaps.length=0;
+  line.points.splice(2,1);const missing=draw();
+  return {adjacent,values,gap,missing,hover:!!hover};
+ });
+ expect(result).toEqual({adjacent:{segments:3,ink:true},values:[70,80,10,6],gap:{segments:2,ink:false},missing:{segments:1,ink:false},hover:false});
+});

@@ -29,6 +29,14 @@ class CvdLines implements IPrimitive {
     }
     return min===max?{min:-1,max:1}:{min,max};
   }
+  private resetGap(id:string,settings:CvdSettings,from:number,to:number){
+    const members=settings.groups.find(g=>g.id===id||'group:'+g.id===id)?.markets;
+    for(const [source,series] of this.model.sources){
+      if(id!=='total'&&id!==source&&!members?.some(m=>m===source))continue;
+      if(series.coverage.gaps.some(g=>g.from<to&&g.to>from))return true;
+    }
+    return false;
+  }
   draw(ctx:CanvasRenderingContext2D,rc:PrimitiveRenderContext){
     const settings=this.settings(),range=this.range();this.segments=0;this.draws++;
     const gutterWidth=cvdLabelGutterWidth(rc.plotWidth),strokeWidth=rc.plotWidth-gutterWidth;
@@ -47,10 +55,16 @@ class CvdLines implements IPrimitive {
         const p=line.points[index]!,coordinate=p.axis??p.time;if(coordinate>range.to+(line.stepMs??CVD_STEP))break;
         if(p.value==null){previous=undefined;continue;}
         const previousCoordinate=previous?(previous.axis??previous.time):undefined;
-        if(previous&&previous.value!=null&&previous.period===p.period&&(p.axis!==undefined||coordinate-(previousCoordinate??coordinate)<=(line.stepMs??CVD_STEP))){
+        if(previous&&previous.value!=null&&(p.axis!==undefined||coordinate-(previousCoordinate??coordinate)<=(line.stepMs??CVD_STEP))){
+          // A reset joins two real samples visually. Hover and numeric
+          // consumers still stop at the boundary, with no synthetic delta.
+          const reset=previous.period!==p.period;
+          if(reset&&this.resetGap(line.id,settings,previous.sampleEnd??previous.time,p.sampleEnd??p.time)){
+            previous=p;continue;
+          }
           const x1=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat((previousCoordinate??previous.time)/1000)),x2=rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(coordinate/1000));
           const y1=rc.priceScale.priceToY(previous.value),y2=rc.priceScale.priceToY(p.value);
-          if([x1,x2,y1,y2].every(Number.isFinite)){ctx.setLineDash(p.partial||previous.partial?[3,3]:completeDash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();this.segments++;}
+          if([x1,x2,y1,y2].every(Number.isFinite)){ctx.setLineDash(reset?[2,2]:p.partial||previous.partial?[3,3]:completeDash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();this.segments++;}
         }
         previous=p;
       }

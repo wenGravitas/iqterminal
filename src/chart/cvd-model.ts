@@ -1,7 +1,7 @@
 import { cvdAnchorAt, cvdValues, cvdIncluded, cvdUnit, cvdDisplaySourceLabel, CVD_STEP, type CvdPoint,type CvdSeries,type CvdSettings } from '../feed/cvd';
 import type { Candle } from '../feed/protocol';
 import {cvdAdd} from '../feed/cvd-exact-decimal';
-export interface CvdLinePoint {time:number;axis?:number;period:number;value:number|null;partial:boolean}
+export interface CvdLinePoint {time:number;sampleEnd?:number;axis?:number;period:number;value:number|null;partial:boolean}
 export interface CvdLine {id:string;name:string;points:CvdLinePoint[];filtered:boolean;stepMs?:number}
 export interface CvdNumericProjection {
   plotKey:string;title:string;unit:string;sourceScope:string;values:(number|null)[];
@@ -134,7 +134,7 @@ export class CvdPlotModel {
         if(line.id==='total'){const total=cvdValues(included,values,[]).total;value=total.value;partial=total.partial;}
         else if(line.id.startsWith('group:')){const group=groups?.groups.find(candidate=>`group:${candidate.id}`===line.id);if(group){value=group.value;partial=group.partial;}else partial=true;}
         else{const sample=samples.get(line.id);if(sample){value=sample.value;partial=sample.partial;}else partial=true;}
-        this.lines.get(line.id)!.points.push({time:candle.t,axis,period,value,partial:partial||stale});
+        this.lines.get(line.id)!.points.push({time:candle.t,sampleEnd:candle.closed?end:Math.min(end,now),axis,period,value,partial:partial||stale});
       }
     }
     if(ends&&closed)this.eventPrefix={ends,axes,key,closed,confirmed};
