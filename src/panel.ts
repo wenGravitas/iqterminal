@@ -431,6 +431,7 @@ export class CandlePanel implements IContentRenderer {
   private primaryPaneOriginalWeight?: number;
   private primaryPaneOtherOriginalWeights = new Map<HTMLElement, number>();
   private paneIndicatorLayoutFrame?: number;
+  private batchingInitialHeaders = false;
   private indicatorErrorRow?: HTMLParagraphElement;
   private drawSelect = document.createElement('button');
   private drawSnap = document.createElement('button');
@@ -1276,11 +1277,20 @@ export class CandlePanel implements IContentRenderer {
     });
     if ('journalRestored' in this.selection) showRestoredNotice(this.chartFooter, ['These settings were restored from a local journal capture. Current history and indicator results may differ. Open the original journal screenshot for the visual record.']);
     this.register(params.api.id, this);
+    // subscribe() already schedules a pane layout. During synchronous restore
+    // the dock is still sizing siblings, so let that frame measure the final
+    // pane geometry once. Keep subscriptions and indicator creation immediate.
+    this.batchingInitialHeaders = import.meta.env.VITE_INCREMENTAL_CHARTS === '1' &&
+      this.selection.type === 'candle' && seriesAggregation(this.selection).kind === 'time' &&
+      !this.selection.studies.length && this.selection.indicators.length > 0 &&
+      this.selection.indicators.every(({definitionId}) =>
+        [CVD_ID, OPEN_INTEREST_ID, LIQUIDATIONS_ID, DAILY_VWAP_ID, ...NET_POSITIONING_IDS].includes(definitionId));
     this.subscribe();
     queueMicrotask(() => {
       if (!this.dead) this.params.api.setTitle(`${'journalRestored' in this.selection ? 'Restored settings · ' : ''}${instrumentLabel(this.selection)} · ${aggregationLabel(seriesAggregation(this.selection))}`);
     });
     this.visibility();
+    this.batchingInitialHeaders = false;
     this.timer = setInterval(() => {
       if (this.visible && !document.hidden) {
         this.applyAlertTime(); this.engine?.tickCandleTimer();
@@ -5195,6 +5205,7 @@ export class CandlePanel implements IContentRenderer {
 
   private renderActiveIndicators() {
     if (!this.selection || this.dead) return;
+    if (this.batchingInitialHeaders && this.paneIndicatorLayoutFrame !== undefined) return;
     this.compositionWork.activeIndicatorRenders++;
     this.syncIndicatorValueGrids();
     this.fitPrimaryPaneCollapseWeight();

@@ -39,12 +39,19 @@ test('restored CVD hands a pending spot read to the panel without delaying candl
   const point=panel?.cvdView?.model.sources.get(source)?.points.at(-1);
   return {ready:panel?.candles.length>50,base:point?.base,quote:point?.quote};
  },{id,source});
+ const header=page.locator(`.pane-indicator-host .active-indicator[data-definition-id="${CVD_ID}"]`);
+ const controls=page.locator('.pane-indicator-host .cvd-controls');
  try{
   await page.goto('/');
+  // The restored pane must finish layout independently of the gated source.
+  await expect(header).toBeVisible();
+  await expect(controls).toBeVisible();
   await expect.poll(()=>latest('binance:perpetual')).toEqual({ready:true,base:8,quote:640000});
   expect(await page.evaluate(()=>(window as any).__startupCommands.filter((c:string)=>['cvd-prime-spot','cvd-subscribe'].includes(c)))).toEqual(['cvd-prime-spot','cvd-subscribe']);
  }finally{release();}
  await expect.poll(()=>latest('binance:spot')).toEqual({ready:true,base:8,quote:640000});
+ await expect(header).toHaveCount(1);
+ await expect(controls).toBeVisible();
  await expect.poll(()=>reads.includes('spot:1')).toBe(true);
  expect(reads.filter(r=>r.endsWith(':0')).sort()).toEqual(['perpetual:0','spot:0']);
 });
