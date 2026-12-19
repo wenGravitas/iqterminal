@@ -1,0 +1,1096 @@
+{
+  "manifest": {
+    "releaseId": "c20ef79882994000489d150dedf5180107476d86-6384453ccdcbb63dffb5c7a707b5a1f806d154c5-diag",
+    "builtAt": "2026-12-19T08:32:22.835Z",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "receipts": {
+    "b0": {
+      "date": "2026-12-19T08:37:08.675Z",
+      "version": "149.0.7827.55",
+      "pan": 309,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 549,
+        "liquidations": 547,
+        "raw-open-interest": 547,
+        "net-positioning": 690,
+        "cvd": 499,
+        "both": 728,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            8,
+            null,
+            true
+          ],
+          [
+            9,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            5.7
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            5.7
+          ],
+          [
+            "1h",
+            200,
+            4.9,
+            8.2
+          ],
+          [
+            "1m",
+            200,
+            5.1,
+            276.3
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1401,
+        "liquidations": 541,
+        "raw-open-interest": 541,
+        "net-positioning": 437,
+        "cvd": 335,
+        "both": 541,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            36,
+            null,
+            true
+          ],
+          [
+            37,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            264.5
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            570
+          ],
+          [
+            "1h",
+            200,
+            263.9,
+            895.8
+          ],
+          [
+            "1m",
+            200,
+            569.6,
+            1176.4
+          ]
+        ]
+      }
+    },
+    "c0": {
+      "date": "2026-12-19T08:37:58.249Z",
+      "version": "149.0.7827.55",
+      "pan": 293,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "successAfterMs": 1448
+        }
+      ],
+      "open": {
+        "ready": 3020,
+        "liquidations": 423,
+        "raw-open-interest": 1922,
+        "net-positioning": 1922,
+        "cvd": 423,
+        "both": 1922,
+        "subscribeOrReleaseCommands": 1,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            9,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            5.4
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            1342.5
+          ],
+          [
+            "1h",
+            200,
+            4.9,
+            1611
+          ],
+          [
+            "1m",
+            200,
+            1376,
+            2888.4
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1583,
+        "liquidations": 833,
+        "raw-open-interest": 833,
+        "net-positioning": 431,
+        "cvd": 331,
+        "both": 833,
+        "subscribeOrReleaseCommands": 1,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            37,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            516.4
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            780.8
+          ],
+          [
+            "1h",
+            200,
+            516.1,
+            1081.1
+          ],
+          [
+            "1m",
+            200,
+            780.4,
+            1378.9
+          ]
+        ]
+      }
+    },
+    "c1": {
+      "date": "2026-12-19T08:38:34.397Z",
+      "version": "149.0.7827.55",
+      "pan": 555,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 502,
+        "liquidations": 530,
+        "raw-open-interest": 530,
+        "net-positioning": 917,
+        "cvd": 469,
+        "both": 617,
+        "subscribeOrReleaseCommands": 1,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            9,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.4,
+            4.5
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            4.5
+          ],
+          [
+            "1h",
+            200,
+            3.8,
+            6.7
+          ],
+          [
+            "1m",
+            200,
+            4,
+            267.7
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 3304,
+        "liquidations": 630,
+        "raw-open-interest": 630,
+        "net-positioning": 430,
+        "cvd": 330,
+        "both": 831,
+        "subscribeOrReleaseCommands": 1,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            36,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            1263.8
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            1527.1
+          ],
+          [
+            "1h",
+            200,
+            1263.3,
+            1824.2
+          ],
+          [
+            "1m",
+            200,
+            1526.7,
+            3103.3
+          ]
+        ]
+      }
+    },
+    "b1": {
+      "date": "2026-12-19T08:39:01.122Z",
+      "version": "149.0.7827.55",
+      "pan": 576,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "raw-open-interest",
+          "phase": "reload",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "raw-open-interest",
+          "phase": "reload",
+          "successAfterMs": 1058
+        }
+      ],
+      "open": {
+        "ready": 535,
+        "liquidations": 608,
+        "raw-open-interest": 500,
+        "net-positioning": 527,
+        "cvd": 500,
+        "both": 500,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            8,
+            null,
+            true
+          ],
+          [
+            9,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            4.6
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            5
+          ],
+          [
+            "1h",
+            200,
+            4.1,
+            7
+          ],
+          [
+            "1m",
+            200,
+            4.6,
+            275.4
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1898,
+        "liquidations": 635,
+        "raw-open-interest": 1737,
+        "net-positioning": 635,
+        "cvd": 336,
+        "both": 1638,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            37,
+            null,
+            true
+          ],
+          [
+            38,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            283.6
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            1098.1
+          ],
+          [
+            "1h",
+            200,
+            282.2,
+            1364.9
+          ],
+          [
+            "1m",
+            200,
+            1097.5,
+            1668.5
+          ]
+        ]
+      }
+    },
+    "b2": {
+      "date": "2026-12-19T08:39:32.382Z",
+      "version": "149.0.7827.55",
+      "pan": 310,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "net-positioning",
+          "phase": "open",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "net-positioning",
+          "phase": "open",
+          "successAfterMs": 1169
+        }
+      ],
+      "open": {
+        "ready": 1298,
+        "liquidations": 522,
+        "raw-open-interest": 431,
+        "net-positioning": 1608,
+        "cvd": 431,
+        "both": 1508,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            8,
+            503,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.6,
+            285.1
+          ],
+          [
+            "15m",
+            200,
+            0.4,
+            573.6
+          ],
+          [
+            "1h",
+            200,
+            283.9,
+            880.5
+          ],
+          [
+            "1m",
+            200,
+            572.9,
+            1172.6
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 2345,
+        "liquidations": 534,
+        "raw-open-interest": 534,
+        "net-positioning": 431,
+        "cvd": 337,
+        "both": 731,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            34,
+            null,
+            true
+          ],
+          [
+            35,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.1,
+            760.8
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            1042.8
+          ],
+          [
+            "1h",
+            200,
+            760.1,
+            1337.8
+          ],
+          [
+            "1m",
+            200,
+            1042.7,
+            2127.6
+          ]
+        ]
+      }
+    },
+    "c2": {
+      "date": "2026-12-19T08:40:04.816Z",
+      "version": "149.0.7827.55",
+      "pan": 565,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "kind": "query"
+        },
+        {
+          "route": "raw-open-interest",
+          "phase": "reload",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "successAfterMs": 1390
+        },
+        {
+          "route": "raw-open-interest",
+          "phase": "reload",
+          "successAfterMs": 1315
+        }
+      ],
+      "open": {
+        "ready": 1638,
+        "liquidations": 1609,
+        "raw-open-interest": 2401,
+        "net-positioning": 2450,
+        "cvd": 1487,
+        "both": 1849,
+        "subscribeOrReleaseCommands": 1,
+        "collectorAdmissionMs": [],
+        "positioningReads": [],
+        "requests": 0,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.6,
+            288.2
+          ],
+          [
+            "15m",
+            200,
+            0.4,
+            610.4
+          ],
+          [
+            "1h",
+            200,
+            276.9,
+            876.1
+          ],
+          [
+            "1m",
+            200,
+            598.3,
+            1165.7
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1832,
+        "liquidations": 2065,
+        "raw-open-interest": 2527,
+        "net-positioning": 1063,
+        "cvd": 831,
+        "both": 2448,
+        "subscribeOrReleaseCommands": 1,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            37,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            283.9
+          ],
+          [
+            "15m",
+            200,
+            0.4,
+            573.8
+          ],
+          [
+            "1h",
+            200,
+            281.5,
+            889.3
+          ],
+          [
+            "1m",
+            200,
+            572.5,
+            1202.1
+          ]
+        ]
+      }
+    },
+    "c3": {
+      "date": "2026-12-19T08:40:37.809Z",
+      "version": "149.0.7827.55",
+      "pan": 301,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "successAfterMs": 1189
+        }
+      ],
+      "open": {
+        "ready": 1568,
+        "liquidations": 462,
+        "raw-open-interest": 1555,
+        "net-positioning": 1555,
+        "cvd": 462,
+        "both": 1555,
+        "subscribeOrReleaseCommands": 1,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            9,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            280.1
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            571
+          ],
+          [
+            "1h",
+            200,
+            280,
+            1112.2
+          ],
+          [
+            "1m",
+            200,
+            571,
+            1374.2
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1880,
+        "liquidations": 630,
+        "raw-open-interest": 630,
+        "net-positioning": 530,
+        "cvd": 363,
+        "both": 833,
+        "subscribeOrReleaseCommands": 1,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            36,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            770.1
+          ],
+          [
+            "15m",
+            200,
+            0.4,
+            1032.6
+          ],
+          [
+            "1h",
+            200,
+            768.2,
+            1328.9
+          ],
+          [
+            "1m",
+            200,
+            1032.1,
+            1632.9
+          ]
+        ]
+      }
+    },
+    "b3": {
+      "date": "2026-12-19T08:41:10.891Z",
+      "version": "149.0.7827.55",
+      "pan": 293,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "cvd",
+          "phase": "reload",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "cvd",
+          "phase": "reload",
+          "successAfterMs": 1169
+        }
+      ],
+      "open": {
+        "ready": 1319,
+        "liquidations": 526,
+        "raw-open-interest": 490,
+        "net-positioning": 1034,
+        "cvd": 490,
+        "both": 1132,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            9,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            277.3
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            572.7
+          ],
+          [
+            "1h",
+            200,
+            276.8,
+            893.7
+          ],
+          [
+            "1m",
+            200,
+            572.2,
+            1171.9
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 2265,
+        "liquidations": 638,
+        "raw-open-interest": 638,
+        "net-positioning": 538,
+        "cvd": 356,
+        "both": 1838,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [],
+        "positioningReads": [
+          [
+            36,
+            null,
+            true
+          ],
+          [
+            37,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.1,
+            271.7
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            568.6
+          ],
+          [
+            "1h",
+            200,
+            271.3,
+            868.7
+          ],
+          [
+            "1m",
+            200,
+            568.5,
+            2028.4
+          ]
+        ]
+      }
+    },
+    "preflight": {
+      "date": "2026-12-19T08:44:28.855Z",
+      "version": "149.0.7827.55",
+      "pan": 292,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 1414,
+        "liquidations": 709,
+        "raw-open-interest": 1109,
+        "net-positioning": 1109,
+        "cvd": 519,
+        "both": 1210,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ],
+          [
+            "net-positioning",
+            200,
+            0
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ]
+        ],
+        "positioningReads": [
+          [
+            7,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            308.5
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            571.7
+          ],
+          [
+            "1h",
+            200,
+            307.7,
+            872.5
+          ],
+          [
+            "1m",
+            200,
+            571.1,
+            1171.4
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1413,
+        "liquidations": 628,
+        "raw-open-interest": 628,
+        "net-positioning": 628,
+        "cvd": 332,
+        "both": 728,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ],
+          [
+            "net-positioning",
+            200,
+            0
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ]
+        ],
+        "positioningReads": [
+          [
+            34,
+            null,
+            true
+          ],
+          [
+            35,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            271.3
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            571.6
+          ],
+          [
+            "1h",
+            200,
+            270.9,
+            867.1
+          ],
+          [
+            "1m",
+            200,
+            571,
+            1178.2
+          ]
+        ]
+      }
+    }
+  }
+}

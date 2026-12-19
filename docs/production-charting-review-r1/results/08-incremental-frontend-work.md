@@ -722,3 +722,43 @@ Private staging 8443 → 4181, rollback G08r on 4180. Both eight-panel runs fini
 The second reload returned HTTP 503 with one-second retry instructions for raw open interest and 1m native candles. The native response recorded 775.6 ms queue time and 776.2 ms upstream time. Successful retries followed after 1,060 and 1,366 ms respectively. The second CVD market request began at 1,590 ms. Investigate overlapping reload reads and backend admission next, preserving recovery and capacity limits. Served Liquidation Map validation reproduced 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests during scale changes.
 
 The 500 ms Pi return target, previous Pi input miss and unavailable foreground X280 and desktop measurements remain open.
+
+## G08t · Collector admission during restore · 19 December 2026
+
+**G08 stays open.** [Trial receipts and current private release](g08t-performance.json). Frontend parent `e5d06732`, diagnostics `2c4652b2`, server parent `6384453`. Rechecked the active G08s frontend (`c20ef798` on 4181), gateway base `8a13e9d` on 18911 and perpetual collector base `370518de` with the G08l CVD overlay. The manifest identifies paired source revisions. It does not imply a full server rebuild.
+
+### Diagnosis
+
+The previous G08s second reload captured `capacity:true` directly from both HTTP 503 bodies. Both were collector query refusals, including the 1m read previously summarized as unknown. The native proxy wait of 775.6 ms is included in 776.2 ms upstream time. It is not evidence that Binance took 776 ms for the rejected request. The collector admits HTTP only while fewer than three slots are occupied, including stream or health work. Replay can use the fourth slot. Exact occupants at the time of those refusals are unknown. `scripts/g08/{run.mjs,overnight.mjs,overnight.test.mjs,README.md}` now include native refusal classification, direct response evidence and admission timings when present.
+
+### Rejected frontend trial
+
+A local instrumented worker command trace saw positioning subscribe, unsubscribe, subscribe on each eight-panel open and reload. The candidate kept the last token in a microtask, flushing before any viewport command. It avoided transient subscription work but also changed ordering relative to other studies. The full comparison does **not** justify shipping that change. Restored `src/feed/client.ts` and the candidate-only tests. No new frontend runtime deployed.
+
+Loopback staging proxy on 15883, precompressed G08s production assets versus the disposable client change, same private upstreams. Chromium headless, fresh profiles, eight panels, G08s full pan, capacity and trace flags. A temporary Worker.postMessage probe logged positioning command types and relative times. Trials b0 c0 c1 b1 used immediate setup and b2 c2 c3 b3 waited six seconds after setup. b is control, c is candidate. The placeholder local manifest was not deployed. Each row pools four opens and four reloads per variant.
+
+| Metric | Control | Candidate |
+| --- | ---: | ---: |
+| Positioning subscribe or release commands | 24 | 8 |
+| Positioning requests dispatched during open/reload | 14 | 7 |
+| Cancelled positioning requests in those phases | 6 | 0 |
+| Collector query refusals across studies | 3 | 4 |
+| Median first positioning content, ms | 586.5 | 990 |
+| Median first raw OI content, ms | 537.5 | 1,194 |
+| Median readiness, ms | 1,360 | 1,735 |
+
+All seven refused reads later returned 200 on the same URL within the same navigation after 1,058–1,448 ms. All eight runs met the runner readiness checks. Counts exclude positioning polls dispatched after readiness. Variable cache warmth, venue latency, host load and small samples preclude attribution of the timing regression to command ordering alone. Candidate validation passed typecheck, production build, 2,806/2,807 Vitest tests default/flagged, 25 browser checks and eight pinned map comparisons. Nine G08 script tests passed after reverting the trial.
+
+### Server candidate
+
+In `src/query-admission.ts` and `src/server.ts`, opt in with `IQ_CHART_QUERY_WAIT=1`. Up to two native candle, net positioning, raw OI or CVD GET requests can wait up to 200 ms before executing. The queue holds no query slots. Releases promote in arrival order only when the original admission check passes. Disconnects remove waiters. Expiry or overflow returns the existing 503 and one-second retry instruction. No changes to the HTTP ceiling, replay reserve, heatmap limits, venue cadence, financial calculations or storage. The default remains immediate refusal.
+
+Six focused `tests/query-admission.test.ts` cases passed. In a separate local HTTP harness, occupy three HTTP slots plus one replay, issue one candle and one OI GET, release one HTTP slot after 45 ms and replay 20 ms later. No query began while replay still occupied the third slot. Immediate mode returned two 503s. With waiting enabled, both returned 200 after 73/86 ms including 12 ms of simulated query work each. Peak active count during those queries was three and all slots drained. This synthetic check cannot establish a staging speedup.
+
+Private staging preflight with the revised diagnostic runner against the unchanged G08s deployment took 1,414/1,413 ms to readiness on open/reload and 292 ms for pan. First CVD content arrived after 519/332 ms and both markets after 1,210/728 ms. No HTTP 503 or readiness issues were reported in this run. Contention remains intermittent.
+
+Server revision `708d4577d79f1635fa4f97551836de920e12ab46`. Server typecheck and build passed. A local rebuild of the G08l perpetual overlay matched the active bundle byte for byte (`36f8356509d173cf2de7d604445b9ac7e25153a368ab623d18eafd6af5cf2b59`). Replacing only the admission and server modules yielded syntax-checked candidate `6362bc1076236bf4063933a830f1dca9d88db2ebfc439f57db09555a7f81b3e1`.
+
+The full server suite passed 2,308, skipped 10 and failed zero. Both repositories' dev and main branches include the passing changes. The locally built perpetual image `iqterminal-g08t-server:708d4577-370518de` (`sha256:ac096600a6a2601f16b8db4ccb8d8c906470ea97f0583ed32e51f43ecf33602e`) passed a network-disabled, read-only Node syntax check. The unchanged running image `sha256:e9c897f37eae60bdd39190bd1110f9b3dbec7d64393a87a0b352f7c7823592ab` was healthy with zero restarts.
+
+**Operational boundary.** Approval requested for one private perpetual collector trial. No collector was restarted and waiting is not active. After approval, recheck health and image identity, retain rollback, verify contiguous execution IDs and unchanged closed CVD minutes across the switch, then repeat paired startup and reload observations including admission wait and retries. The prior Pi return and input misses and missing foreground X280 and desktop receipts remain open.
