@@ -516,3 +516,36 @@ Both 1m panels reproduced the G08l symptom twice on 19 December UTC. At 06:53:00
 The served Liquidation Map check matched 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero additional history requests on scale changes.
 
 **G08 remains open.** Median first CVD content still exceeds 500 ms. Profile workspace construction and initial pane layout between subscription, derivation and first visible segments next. Track both markets and native price readiness independently. No new Pi or X280 measurements.
+
+## G08n · Initial indicator header layout · 19 December 2026
+
+[Measurements and release manifest](g08n-performance.json). Frontend parent `a0700ffe`, implementation `ac152ea6`, unchanged server `6384453`. Private diagnostics 8443 → 4185. Rollback is the G08m pair on 4181. No collector restarts or changes to stored data, subscriptions, financial calculations or the Liquidation Map.
+
+### Scope and validation
+
+The control Chromium CPU profile attributed about 129 ms to synchronous workspace restore, including repeated pane geometry reads while Dockview was still attaching panels. In `src/panel.ts`, reuse the layout frame already scheduled by subscribe during synchronous chart initialization. The guard applies only to incremental time candles without studies whose indicators consist entirely of CVD, raw OI, liquidations, daily VWAP or net positioning. Panels with a Liquidation Map and script studies retain their existing path. Subsequent header changes remain synchronous. Indicator creation and feed subscriptions proceed immediately.
+
+`tests/browser/cvd-startup.spec.ts` holds back spot history while checking for the CVD header, controls, candle history and perpetual values. After releasing spot it checks for one header, visible controls, expected values and no duplicate snapshot reads. All 23 Chromium checks passed including CVD, pane layout, workspace restore and history regressions. Vitest passed 2,798 default and 2,799 release-flag tests with one expected failure each and six/five skips. Typecheck, production build, eight runner tests and eight pinned map comparisons passed.
+
+### Six loopback pairs
+
+Fresh profiles on the i5-13500, headless Chromium 149, SwiftShader, 1800×900. Both variants used compressed assets behind the same local proxy with live staging data. The b control used G08m and c used candidate assets with stub release metadata. Test order was b1 c1 c2 b2 b3 c3 with about 28 seconds between starts, then c4 b4 b5 c5 c6 b6 at 35 seconds. At the first animation frame observing panels the active indicator render counters summed to 26 for every control open/reload and seven for every candidate. These counters cover work before that sample, excluding later layout.
+
+| Median ms | Control open | Candidate open | Control reload | Candidate reload |
+| --- | ---: | ---: | ---: | ---: |
+| CVD subscription | 285.5 | 270.5 | 115 | 114 |
+| First frame observing CVD segments | 489.5 | 444.5 | 302 | 278 |
+| Standard first CVD sample | 483 | 457.5 | 332 | 276.5 |
+| Both Binance models with segments | 699 | 624 | 778 | 681 |
+| All panels ready | 516.5 | 695.5 | 1,381 | 2,309 |
+| Slowest initial native response upstream | 271.35 | 572.35 | 1,169.7 | 1,975.4 |
+
+Median pan readiness was 308 vs 322.5 ms. The frame probe and standard 100 ms sampler run independently. Neither proves presentation time or full source coverage. First CVD improved in this sample, while whole-workspace readiness regressed. Native reads start before dock construction in `src/main.ts`. On reload the difference in median slowest native upstream time alone was 805.7 ms. The server serializes Binance REST calls behind a shared rate gate and uses a two-second native response cache. Live cache state and venue timing were uncontrolled.
+
+All runs passed readiness checks. Three candidate reads received query-capacity 503s, one each for CVD, net positioning and raw OI. Each recovered on the same URL after 1,041, 1,512 and 1,192 ms respectively. Each overlapped outstanding native requests in the browser. No control refusals or second-round refusals. The browser does not observe collector slot occupancy. These results cannot isolate the cause of the refusals or establish a general workspace speedup.
+
+### Private staging
+
+The standard runner with `G08_CAPACITY=1 G08_PAN=1 G08_TRACE=1` recorded 300/676/311 ms for light open/reload/pan. Three fresh eight-panel runs measured first CVD at 488, 476 and 417 ms on open. Median first content was **476 ms open and 332 ms reload**. Both Binance models held points alongside visible segments after a median 713/534 ms, with a worst open of 1,814 ms. Median all-panel readiness was 524/1,418 ms. Pan readiness was 310, 379 and 796 ms. No readiness failures. Net positioning recovered from a reload 503 after 1,424 ms and raw OI recovered from an open 503 after 1,333 ms. The served Liquidation Map check matched 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests on scale changes.
+
+**G08 stays open.** The three served opens met the 500 ms first-content target on this host. Neither full-source latency nor pan stability is settled. No new Pi or X280 measurements. Next isolate native candle request queue time, cache hits and collector admission during reload with matched cache conditions. Keep the existing venue rate and query limits, and check cancellation before increasing concurrency.

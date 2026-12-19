@@ -1,0 +1,1910 @@
+{
+  "manifest": {
+    "builtAt": "2026-12-19T07:26:28.915Z",
+    "releaseId": "ac152ea6af6ddbcfc552339b0db7c55032e45f08-6384453ccdcbb63dffb5c7a707b5a1f806d154c5-diag",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "previous": "0f856726ad780ad064eab974c73e5428d7d7f0ac-6384453ccdcbb63dffb5c7a707b5a1f806d154c5-diag",
+  "environment": {
+    "machine": "Intel Core i5-13500",
+    "node": "22.23.4",
+    "chromium": "149.0.7827.55",
+    "viewport": [
+      1800,
+      900
+    ],
+    "renderer": "headless SwiftShader"
+  },
+  "browserMs": {
+    "b1": {
+      "date": "2026-12-19T07:18:46.712Z",
+      "open": {
+        "ready": 702,
+        "lastCandles": 689,
+        "liquidations": 840,
+        "raw-open-interest": 840,
+        "net-positioning": 1050,
+        "cvd": 748,
+        "both": 1051,
+        "cvdReads": [
+          [
+            "spot",
+            116,
+            177,
+            179,
+            200
+          ],
+          [
+            "perpetual",
+            720,
+            936,
+            938,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            5.2
+          ],
+          [
+            "15m",
+            5.5
+          ],
+          [
+            "1h",
+            8.6
+          ],
+          [
+            "1m",
+            276.1
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 302,
+          "cvd-ack": 610,
+          "derived": 626,
+          "segments": 707
+        }
+      },
+      "reload": {
+        "ready": 1380,
+        "lastCandles": 1427,
+        "liquidations": 530,
+        "raw-open-interest": 729,
+        "net-positioning": 530,
+        "cvd": 530,
+        "both": 729,
+        "cvdReads": [
+          [
+            "spot",
+            171,
+            183,
+            185,
+            200
+          ],
+          [
+            "perpetual",
+            642,
+            678,
+            681,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            270.2
+          ],
+          [
+            "15m",
+            575.9
+          ],
+          [
+            "1h",
+            866.2
+          ],
+          [
+            "1m",
+            1172.3
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 113,
+          "cvd-ack": 430,
+          "derived": 453,
+          "segments": 480
+        }
+      },
+      "pan": 308,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 10
+    },
+    "b2": {
+      "date": "2026-12-19T07:20:10.201Z",
+      "open": {
+        "ready": 507,
+        "lastCandles": 520,
+        "liquidations": 649,
+        "raw-open-interest": 649,
+        "net-positioning": 837,
+        "cvd": 481,
+        "both": 779,
+        "cvdReads": [
+          [
+            "spot",
+            96,
+            121,
+            123,
+            200
+          ],
+          [
+            "perpetual",
+            526,
+            638,
+            642,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            5.9
+          ],
+          [
+            "15m",
+            6.7
+          ],
+          [
+            "1h",
+            10.3
+          ],
+          [
+            "1m",
+            273
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 293,
+          "cvd-ack": 404,
+          "derived": 414,
+          "segments": 491
+        }
+      },
+      "reload": {
+        "ready": 2512,
+        "lastCandles": 2534,
+        "liquidations": 634,
+        "raw-open-interest": 734,
+        "net-positioning": 634,
+        "cvd": 334,
+        "both": 834,
+        "cvdReads": [
+          [
+            "spot",
+            184,
+            213,
+            215,
+            200
+          ],
+          [
+            "perpetual",
+            619,
+            749,
+            752,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            775.3
+          ],
+          [
+            "15m",
+            1521.7
+          ],
+          [
+            "1h",
+            2028.8
+          ],
+          [
+            "1m",
+            2296.5
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 125,
+          "cvd-ack": 288,
+          "derived": 291,
+          "segments": 306
+        }
+      },
+      "pan": 544,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 14
+    },
+    "b3": {
+      "date": "2026-12-19T07:20:38.361Z",
+      "open": {
+        "ready": 501,
+        "lastCandles": 485,
+        "liquidations": 485,
+        "raw-open-interest": 485,
+        "net-positioning": 807,
+        "cvd": 485,
+        "both": 485,
+        "cvdReads": [
+          [
+            "spot",
+            73,
+            95,
+            98,
+            200
+          ],
+          [
+            "perpetual",
+            358,
+            400,
+            402,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            5.5
+          ],
+          [
+            "15m",
+            5.7
+          ],
+          [
+            "1h",
+            7.8
+          ],
+          [
+            "1m",
+            8.1
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 263,
+          "cvd-ack": 385,
+          "derived": 392,
+          "segments": 488
+        }
+      },
+      "reload": {
+        "ready": 1373,
+        "lastCandles": 1429,
+        "liquidations": 536,
+        "raw-open-interest": 536,
+        "net-positioning": 430,
+        "cvd": 270,
+        "both": 536,
+        "cvdReads": [
+          [
+            "spot",
+            174,
+            186,
+            188,
+            200
+          ],
+          [
+            "perpetual",
+            468,
+            496,
+            497,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            264.9
+          ],
+          [
+            "15m",
+            565.8
+          ],
+          [
+            "1h",
+            876.4
+          ],
+          [
+            "1m",
+            1167.1
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 117,
+          "cvd-ack": 241,
+          "derived": 248,
+          "segments": 271
+        }
+      },
+      "pan": 308,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 7
+    },
+    "b4": {
+      "date": "2026-12-19T07:23:23.208Z",
+      "open": {
+        "ready": 742,
+        "lastCandles": 708,
+        "liquidations": 748,
+        "raw-open-interest": 707,
+        "net-positioning": 1031,
+        "cvd": 708,
+        "both": 748,
+        "cvdReads": [
+          [
+            "spot",
+            126,
+            152,
+            154,
+            200
+          ],
+          [
+            "perpetual",
+            554,
+            643,
+            646,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            6.5
+          ],
+          [
+            "15m",
+            6.6
+          ],
+          [
+            "1h",
+            9
+          ],
+          [
+            "1m",
+            287.3
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 489,
+          "cvd-ack": 613,
+          "derived": 619,
+          "segments": 727
+        }
+      },
+      "reload": {
+        "ready": 1373,
+        "lastCandles": 1427,
+        "liquidations": 728,
+        "raw-open-interest": 827,
+        "net-positioning": 527,
+        "cvd": 330,
+        "both": 827,
+        "cvdReads": [
+          [
+            "spot",
+            169,
+            193,
+            196,
+            200
+          ],
+          [
+            "perpetual",
+            710,
+            737,
+            740,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            267.6
+          ],
+          [
+            "15m",
+            568.1
+          ],
+          [
+            "1h",
+            864.7
+          ],
+          [
+            "1m",
+            1163.9
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 110,
+          "cvd-ack": 280,
+          "derived": 285,
+          "segments": 298
+        }
+      },
+      "pan": 297,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 12
+    },
+    "b5": {
+      "date": "2026-12-19T07:23:57.939Z",
+      "open": {
+        "ready": 526,
+        "lastCandles": 531,
+        "liquidations": 531,
+        "raw-open-interest": 531,
+        "net-positioning": 727,
+        "cvd": 481,
+        "both": 650,
+        "cvdReads": [
+          [
+            "spot",
+            97,
+            170,
+            172,
+            200
+          ],
+          [
+            "perpetual",
+            454,
+            610,
+            613,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            5.6
+          ],
+          [
+            "15m",
+            5.6
+          ],
+          [
+            "1h",
+            8.3
+          ],
+          [
+            "1m",
+            269.7
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 278,
+          "cvd-ack": 391,
+          "derived": 400,
+          "segments": 451
+        }
+      },
+      "reload": {
+        "ready": 1451,
+        "lastCandles": 1434,
+        "liquidations": 529,
+        "raw-open-interest": 529,
+        "net-positioning": 529,
+        "cvd": 359,
+        "both": 628,
+        "cvdReads": [
+          [
+            "spot",
+            202,
+            231,
+            234,
+            200
+          ],
+          [
+            "perpetual",
+            499,
+            546,
+            548,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            277
+          ],
+          [
+            "15m",
+            593.6
+          ],
+          [
+            "1h",
+            892.2
+          ],
+          [
+            "1m",
+            1210.5
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 136,
+          "cvd-ack": 302,
+          "derived": 305,
+          "segments": 340
+        }
+      },
+      "pan": 323,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 8
+    },
+    "b6": {
+      "date": "2026-12-19T07:25:43.044Z",
+      "open": {
+        "ready": 499,
+        "lastCandles": 535,
+        "liquidations": 535,
+        "raw-open-interest": 535,
+        "net-positioning": 720,
+        "cvd": 451,
+        "both": 535,
+        "cvdReads": [
+          [
+            "spot",
+            80,
+            104,
+            107,
+            200
+          ],
+          [
+            "perpetual",
+            440,
+            483,
+            487,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.8
+          ],
+          [
+            "15m",
+            4.9
+          ],
+          [
+            "1h",
+            7.6
+          ],
+          [
+            "1m",
+            268.3
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 265,
+          "cvd-ack": 370,
+          "derived": 376,
+          "segments": 425
+        }
+      },
+      "reload": {
+        "ready": 1382,
+        "lastCandles": 1429,
+        "liquidations": 732,
+        "raw-open-interest": 832,
+        "net-positioning": 429,
+        "cvd": 268,
+        "both": 832,
+        "cvdReads": [
+          [
+            "spot",
+            170,
+            183,
+            186,
+            200
+          ],
+          [
+            "perpetual",
+            707,
+            790,
+            792,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            269
+          ],
+          [
+            "15m",
+            566.8
+          ],
+          [
+            "1h",
+            865
+          ],
+          [
+            "1m",
+            1164.8
+          ]
+        ],
+        "initialHeaderPasses": [
+          3,
+          3,
+          3,
+          3,
+          5,
+          3,
+          3,
+          3
+        ],
+        "probeMs": {
+          "cvd-subscribe": 113,
+          "cvd-ack": 241,
+          "derived": 245,
+          "segments": 268
+        }
+      },
+      "pan": 300,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 14
+    },
+    "c1": {
+      "date": "2026-12-19T07:19:13.376Z",
+      "open": {
+        "ready": 509,
+        "lastCandles": 514,
+        "liquidations": 514,
+        "raw-open-interest": 514,
+        "net-positioning": 711,
+        "cvd": 464,
+        "both": 514,
+        "cvdReads": [
+          [
+            "spot",
+            89,
+            113,
+            115,
+            200
+          ],
+          [
+            "perpetual",
+            393,
+            434,
+            437,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.8
+          ],
+          [
+            "15m",
+            4.6
+          ],
+          [
+            "1h",
+            6.9
+          ],
+          [
+            "1m",
+            270.1
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 264,
+          "cvd-ack": 375,
+          "derived": 381,
+          "segments": 436
+        }
+      },
+      "reload": {
+        "ready": 2736,
+        "lastCandles": 2734,
+        "liquidations": 437,
+        "raw-open-interest": 437,
+        "net-positioning": 326,
+        "cvd": 270,
+        "both": 625,
+        "cvdReads": [
+          [
+            "spot",
+            164,
+            174,
+            178,
+            200
+          ],
+          [
+            "perpetual",
+            415,
+            548,
+            550,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            760.1
+          ],
+          [
+            "15m",
+            1511.8
+          ],
+          [
+            "1h",
+            2019.6
+          ],
+          [
+            "1m",
+            2535
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 106,
+          "cvd-ack": 239,
+          "derived": 244,
+          "segments": 271
+        }
+      },
+      "pan": 803,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "cvd",
+          "phase": "reload",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "cvd",
+          "phase": "reload",
+          "successAfterMs": 1041
+        }
+      ],
+      "aborted": 10
+    },
+    "c2": {
+      "date": "2026-12-19T07:19:42.155Z",
+      "open": {
+        "ready": 694,
+        "lastCandles": 714,
+        "liquidations": 518,
+        "raw-open-interest": 615,
+        "net-positioning": 817,
+        "cvd": 425,
+        "both": 615,
+        "cvdReads": [
+          [
+            "spot",
+            80,
+            102,
+            105,
+            200
+          ],
+          [
+            "perpetual",
+            484,
+            535,
+            537,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.4
+          ],
+          [
+            "15m",
+            5
+          ],
+          [
+            "1h",
+            271.2
+          ],
+          [
+            "1m",
+            573.9
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 242,
+          "cvd-ack": 340,
+          "derived": 346,
+          "segments": 414
+        }
+      },
+      "reload": {
+        "ready": 2297,
+        "lastCandles": 2336,
+        "liquidations": 1636,
+        "raw-open-interest": 1636,
+        "net-positioning": 1936,
+        "cvd": 472,
+        "both": 1836,
+        "cvdReads": [
+          [
+            "spot",
+            372,
+            396,
+            398,
+            200
+          ],
+          [
+            "perpetual",
+            1589,
+            1715,
+            1717,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            755.9
+          ],
+          [
+            "15m",
+            1036.6
+          ],
+          [
+            "1h",
+            1342.1
+          ],
+          [
+            "1m",
+            1867.7
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 312,
+          "cvd-ack": 447,
+          "derived": 449,
+          "segments": 473
+        }
+      },
+      "pan": 322,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "net-positioning",
+          "phase": "reload",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "net-positioning",
+          "phase": "reload",
+          "successAfterMs": 1512
+        }
+      ],
+      "aborted": 7
+    },
+    "c3": {
+      "date": "2026-12-19T07:21:05.089Z",
+      "open": {
+        "ready": 1237,
+        "lastCandles": 1235,
+        "liquidations": 542,
+        "raw-open-interest": 1733,
+        "net-positioning": 633,
+        "cvd": 451,
+        "both": 633,
+        "cvdReads": [
+          [
+            "spot",
+            120,
+            151,
+            154,
+            200
+          ],
+          [
+            "perpetual",
+            474,
+            521,
+            524,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            3.9
+          ],
+          [
+            "15m",
+            4.2
+          ],
+          [
+            "1h",
+            270.8
+          ],
+          [
+            "1m",
+            1074.1
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 281,
+          "cvd-ack": 383,
+          "derived": 390,
+          "segments": 436
+        }
+      },
+      "reload": {
+        "ready": 1363,
+        "lastCandles": 1430,
+        "liquidations": 428,
+        "raw-open-interest": 428,
+        "net-positioning": 332,
+        "cvd": 272,
+        "both": 528,
+        "cvdReads": [
+          [
+            "spot",
+            165,
+            177,
+            180,
+            200
+          ],
+          [
+            "perpetual",
+            373,
+            453,
+            455,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            265.6
+          ],
+          [
+            "15m",
+            569.4
+          ],
+          [
+            "1h",
+            870
+          ],
+          [
+            "1m",
+            1165.8
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 108,
+          "cvd-ack": 241,
+          "derived": 245,
+          "segments": 272
+        }
+      },
+      "pan": 323,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "successAfterMs": 1192
+        }
+      ],
+      "aborted": 7
+    },
+    "c4": {
+      "date": "2026-12-19T07:22:48.400Z",
+      "open": {
+        "ready": 697,
+        "lastCandles": 710,
+        "liquidations": 447,
+        "raw-open-interest": 510,
+        "net-positioning": 710,
+        "cvd": 447,
+        "both": 710,
+        "cvdReads": [
+          [
+            "spot",
+            89,
+            161,
+            163,
+            200
+          ],
+          [
+            "perpetual",
+            362,
+            618,
+            621,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.7
+          ],
+          [
+            "15m",
+            5.2
+          ],
+          [
+            "1h",
+            273.4
+          ],
+          [
+            "1m",
+            570.8
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 261,
+          "cvd-ack": 367,
+          "derived": 373,
+          "segments": 453
+        }
+      },
+      "reload": {
+        "ready": 2321,
+        "lastCandles": 2329,
+        "liquidations": 634,
+        "raw-open-interest": 634,
+        "net-positioning": 333,
+        "cvd": 281,
+        "both": 635,
+        "cvdReads": [
+          [
+            "spot",
+            173,
+            184,
+            187,
+            200
+          ],
+          [
+            "perpetual",
+            550,
+            574,
+            577,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            273.6
+          ],
+          [
+            "15m",
+            568.8
+          ],
+          [
+            "1h",
+            1360.9
+          ],
+          [
+            "1m",
+            2115.8
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 112,
+          "cvd-ack": 247,
+          "derived": 253,
+          "segments": 282
+        }
+      },
+      "pan": 309,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 6
+    },
+    "c5": {
+      "date": "2026-12-19T07:24:32.688Z",
+      "open": {
+        "ready": 538,
+        "lastCandles": 536,
+        "liquidations": 536,
+        "raw-open-interest": 520,
+        "net-positioning": 520,
+        "cvd": 520,
+        "both": 520,
+        "cvdReads": [
+          [
+            "spot",
+            104,
+            130,
+            132,
+            200
+          ],
+          [
+            "perpetual",
+            298,
+            349,
+            351,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.2
+          ],
+          [
+            "15m",
+            4.9
+          ],
+          [
+            "1h",
+            6.7
+          ],
+          [
+            "1m",
+            269.9
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 277,
+          "cvd-ack": 420,
+          "derived": 427,
+          "segments": 523
+        }
+      },
+      "reload": {
+        "ready": 1838,
+        "lastCandles": 1835,
+        "liquidations": 636,
+        "raw-open-interest": 636,
+        "net-positioning": 436,
+        "cvd": 272,
+        "both": 727,
+        "cvdReads": [
+          [
+            "spot",
+            177,
+            200,
+            202,
+            200
+          ],
+          [
+            "perpetual",
+            609,
+            645,
+            647,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            270.9
+          ],
+          [
+            "15m",
+            809.8
+          ],
+          [
+            "1h",
+            1073.4
+          ],
+          [
+            "1m",
+            1622.7
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 116,
+          "cvd-ack": 246,
+          "derived": 249,
+          "segments": 274
+        }
+      },
+      "pan": 809,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 11
+    },
+    "c6": {
+      "date": "2026-12-19T07:25:08.253Z",
+      "open": {
+        "ready": 919,
+        "lastCandles": 924,
+        "liquidations": 535,
+        "raw-open-interest": 535,
+        "net-positioning": 725,
+        "cvd": 489,
+        "both": 725,
+        "cvdReads": [
+          [
+            "spot",
+            119,
+            201,
+            203,
+            200
+          ],
+          [
+            "perpetual",
+            428,
+            657,
+            660,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            5.3
+          ],
+          [
+            "15m",
+            5.9
+          ],
+          [
+            "1h",
+            7.4
+          ],
+          [
+            "1m",
+            768.1
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 304,
+          "cvd-ack": 407,
+          "derived": 413,
+          "segments": 466
+        }
+      },
+      "reload": {
+        "ready": 2323,
+        "lastCandles": 2339,
+        "liquidations": 839,
+        "raw-open-interest": 939,
+        "net-positioning": 539,
+        "cvd": 305,
+        "both": 1042,
+        "cvdReads": [
+          [
+            "spot",
+            196,
+            208,
+            211,
+            200
+          ],
+          [
+            "perpetual",
+            898,
+            1001,
+            1004,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            270.1
+          ],
+          [
+            "15m",
+            812.6
+          ],
+          [
+            "1h",
+            1568.3
+          ],
+          [
+            "1m",
+            2083.1
+          ]
+        ],
+        "initialHeaderPasses": [
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0
+        ],
+        "probeMs": {
+          "cvd-subscribe": 130,
+          "cvd-ack": 278,
+          "derived": 281,
+          "segments": 307
+        }
+      },
+      "pan": 308,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 11
+    },
+    "servedlight": {
+      "date": "2026-12-19T07:26:53.500Z",
+      "open": {
+        "ready": 300,
+        "lastCandles": 331,
+        "cvdReads": [],
+        "nativeUpstream": [
+          [
+            "5m",
+            2.9
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 676,
+        "lastCandles": 723,
+        "cvdReads": [],
+        "nativeUpstream": [
+          [
+            "5m",
+            525.5
+          ]
+        ]
+      },
+      "pan": 311,
+      "aborted": 5
+    },
+    "served1": {
+      "date": "2026-12-19T07:27:19.705Z",
+      "open": {
+        "ready": 524,
+        "lastCandles": 525,
+        "liquidations": 525,
+        "raw-open-interest": 488,
+        "net-positioning": 713,
+        "cvd": 488,
+        "both": 713,
+        "cvdReads": [
+          [
+            "spot",
+            85,
+            150,
+            152,
+            200
+          ],
+          [
+            "perpetual",
+            345,
+            604,
+            606,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            6.1
+          ],
+          [
+            "15m",
+            4.7
+          ],
+          [
+            "1m",
+            6.8
+          ],
+          [
+            "1h",
+            272.3
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1886,
+        "lastCandles": 1936,
+        "liquidations": 1438,
+        "raw-open-interest": 1438,
+        "net-positioning": 1736,
+        "cvd": 308,
+        "both": 1438,
+        "cvdReads": [
+          [
+            "spot",
+            187,
+            219,
+            223,
+            200
+          ],
+          [
+            "perpetual",
+            1387,
+            1413,
+            1417,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            273.6
+          ],
+          [
+            "15m",
+            1070.6
+          ],
+          [
+            "1h",
+            1341.9
+          ],
+          [
+            "1m",
+            1646.8
+          ]
+        ]
+      },
+      "pan": 310,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "net-positioning",
+          "phase": "reload",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "net-positioning",
+          "phase": "reload",
+          "successAfterMs": 1424
+        }
+      ],
+      "aborted": 9
+    },
+    "served2": {
+      "date": "2026-12-19T07:27:44.120Z",
+      "open": {
+        "ready": 518,
+        "lastCandles": 550,
+        "liquidations": 550,
+        "raw-open-interest": 550,
+        "net-positioning": 736,
+        "cvd": 476,
+        "both": 550,
+        "cvdReads": [
+          [
+            "spot",
+            129,
+            156,
+            160,
+            200
+          ],
+          [
+            "perpetual",
+            430,
+            497,
+            499,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            5
+          ],
+          [
+            "15m",
+            4.9
+          ],
+          [
+            "1h",
+            7.9
+          ],
+          [
+            "1m",
+            271.2
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1418,
+        "lastCandles": 1434,
+        "liquidations": 534,
+        "raw-open-interest": 534,
+        "net-positioning": 434,
+        "cvd": 334,
+        "both": 534,
+        "cvdReads": [
+          [
+            "spot",
+            186,
+            216,
+            219,
+            200
+          ],
+          [
+            "perpetual",
+            464,
+            496,
+            498,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            267.3
+          ],
+          [
+            "15m",
+            567.8
+          ],
+          [
+            "1h",
+            874.8
+          ],
+          [
+            "1m",
+            1169.2
+          ]
+        ]
+      },
+      "pan": 379,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "aborted": 9
+    },
+    "served3": {
+      "date": "2026-12-19T07:28:08.092Z",
+      "open": {
+        "ready": 954,
+        "lastCandles": 1014,
+        "liquidations": 520,
+        "raw-open-interest": 1914,
+        "net-positioning": 1714,
+        "cvd": 417,
+        "both": 1814,
+        "cvdReads": [
+          [
+            "spot",
+            85,
+            113,
+            117,
+            200
+          ],
+          [
+            "perpetual",
+            1673,
+            1754,
+            1761,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            4.6
+          ],
+          [
+            "15m",
+            4.8
+          ],
+          [
+            "1h",
+            497.2
+          ],
+          [
+            "1m",
+            799.7
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1397,
+        "lastCandles": 1432,
+        "liquidations": 433,
+        "raw-open-interest": 532,
+        "net-positioning": 434,
+        "cvd": 332,
+        "both": 532,
+        "cvdReads": [
+          [
+            "spot",
+            182,
+            195,
+            200,
+            200
+          ],
+          [
+            "perpetual",
+            429,
+            459,
+            462,
+            200
+          ]
+        ],
+        "nativeUpstream": [
+          [
+            "5m",
+            275
+          ],
+          [
+            "15m",
+            569.1
+          ],
+          [
+            "1h",
+            880.7
+          ],
+          [
+            "1m",
+            1167.5
+          ]
+        ]
+      },
+      "pan": 796,
+      "issues": [],
+      "refusals": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "kind": "query"
+        }
+      ],
+      "retries": [
+        {
+          "route": "raw-open-interest",
+          "phase": "open",
+          "successAfterMs": 1333
+        }
+      ],
+      "aborted": 8
+    }
+  }
+}
