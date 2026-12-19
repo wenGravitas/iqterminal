@@ -68,3 +68,27 @@ test.each([
  const {feed}=source(),s=selection({historyViewport:{from:3600000,to:7200000},...patch});
  startVisibleChartFeeds(feed,layout({a:{contentComponent:'candle',params:s}},['a']),x=>x as any,true)();expect(feed.requestCandleViewport).not.toHaveBeenCalled();
 });
+
+test('restore starts the focused visible tab first without moving layout or subscribing hidden tabs',()=>{
+ const {feed,released}=source();
+ const panels=Object.fromEntries(['first','second','hidden','focus'].map(id=>[id,{contentComponent:'candle',params:selection({type:'candle'})}]));
+ const leaf=(id:string,views:string[])=>({type:'leaf',data:{id,views,activeView:views.at(-1)}});
+ const saved={panels,activeGroup:'3',grid:{root:{type:'branch',data:[
+  leaf('1',['first']),{type:'branch',data:[leaf('2',['second']),leaf('3',['hidden','focus'])]}
+ ]}}} as any;
+ const original=structuredClone(saved);
+ const release=startVisibleChartFeeds(feed,saved,s=>s as any,true);
+ expect(feed.subscribe.mock.calls.map(([id]:string[])=>id.split(':').at(-1))).toEqual(['focus','first','second']);
+ expect(saved).toEqual(original);
+ release();release();
+ expect(released).toHaveLength(3);
+});
+
+test.each([undefined,'missing','9'])('focus %s keeps the eight-view bound and original order',activeGroup=>{
+ const {feed}=source();
+ const ids=Array.from({length:9},(_,i)=>String(i+1));
+ const panels=Object.fromEntries(ids.map(id=>[id,{contentComponent:'candle',params:selection({type:'candle'})}]));
+ const data=ids.map(id=>({type:'leaf',data:{id,views:[id]}}));
+ startVisibleChartFeeds(feed,{panels,activeGroup,grid:{root:{type:'branch',data}}} as any,s=>s as any)();
+ expect(feed.subscribe.mock.calls.map(([token]:string[])=>token.split(':').at(-1))).toEqual(ids.slice(0,8));
+});

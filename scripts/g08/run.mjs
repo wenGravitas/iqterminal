@@ -98,7 +98,11 @@ async function seed() {
     return {layout:workspace(name,selections),volume};
   } finally {await browser.close()}
 }
+const activeGroup=process.env.G08_ACTIVE_GROUP;
+if(activeGroup&&(!/^[1-8]$/.test(activeGroup)||Number(activeGroup)>groups.length))
+  throw Error('G08_ACTIVE_GROUP must identify a visible group in this scenario');
 const state=await seed();
+if(activeGroup)state.layout.layout.activeGroup=activeGroup;
 // Let bootstrap reads from the setup browser drain before cold trials.
 if(process.env.G08_SETTLE_SEED==='1')await new Promise(resolve=>setTimeout(resolve,6000));
 for (const [i,ids] of groups.entries()){
@@ -255,6 +259,10 @@ try {
           pages:pages.map(r=>({received:r.receivedBars,bytes:r.decodedBytes,failed:!!r.error,queueMs:r.queueMs}))};
       });
       log({native,at:phase});
+    }
+    if(activeGroup&&(phase==='open'||phase==='reload')){
+      const active=await page.evaluate(()=>window.__terminal.dock.activePanel?.id);
+      log({phase,requestedGroup:activeGroup,active});
     }
     log({phase,panels,stats,counts,errors,timedOut});
     timedOut=false;

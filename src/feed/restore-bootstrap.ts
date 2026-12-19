@@ -37,8 +37,26 @@ export function startVisibleChartFeeds(feed:Pick<FeedClient,'subscribe'|'subscri
  const scope=`restore-${++restoreSequence}`;
  let primeSpot=false;
  const visible=new Set<string>(),releases:Array<()=>void>=[];
- const visit=(node:any)=>{if(node?.type==='leaf'){const id=node.data?.activeView??node.data?.views?.[0];if(typeof id==='string')visible.add(id);}else for(const child of node?.data??[])visit(child);};visit(layout.grid.root);for(const edge of Object.values(layout.edgeGroups??{})){if(edge?.visible&&!edge.collapsed&&edge.group)visit({type:'leaf',data:edge.group});}
- try{for(const id of [...visible].slice(0,8)){
+ let focused:string|undefined;
+ const visit=(node:any)=>{
+  if(node?.type==='leaf'){
+   const id=node.data?.activeView??node.data?.views?.[0];
+   if(typeof id==='string'){
+    visible.add(id);
+    if(layout.activeGroup&&node.data.id===layout.activeGroup)focused=id;
+   }
+  }else for(const child of node?.data??[])visit(child);
+ };
+ visit(layout.grid.root);
+ for(const edge of Object.values(layout.edgeGroups??{})){
+  if(edge?.visible&&!edge.collapsed&&edge.group)visit({type:'leaf',data:edge.group});
+ }
+ // Binance serializes cold interval reads. Move only the focused view
+ // within the existing admission set and keep all other views in order.
+ const admitted=[...visible].slice(0,8);
+ const index=focused===undefined?-1:admitted.indexOf(focused);
+ if(index>0)admitted.unshift(...admitted.splice(index,1));
+ try{for(const id of admitted){
   const panel=layout.panels[id];if(panel?.contentComponent!=='candle')continue;
   const selection=normalize(panel.params);if(selection.venue!=='binance')continue;
   if(preloadHistory&&wantsSpotCvd(selection))primeSpot=true;

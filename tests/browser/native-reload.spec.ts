@@ -105,3 +105,42 @@ test('native final corrects a later REST receipt on the previous candle without 
  await expect.poll(previous).toMatchObject(final);
  expect(reads).toBe(before);
 });
+
+test('focused chart restores before a stalled sibling with one native read per timeframe',async({page,context})=>{
+ await installHealthyStagingWorker(context,false);
+ await context.addInitScript(()=>{
+  const panels=Object.fromEntries(['5m','1m'].map(interval=>['chart-'+interval,{
+   id:'chart-'+interval,contentComponent:'candle',tabComponent:'compact-chart',title:interval,
+   params:{venue:'binance',market:'perpetual',interval,type:'candle',studies:[],indicators:[]}
+  }]));
+  const data=Object.keys(panels).map((id,i)=>({type:'leaf',size:800,data:{views:[id],activeView:id,id:String(i+1)}}));
+  const layout={grid:{root:{type:'branch',data,size:1000},width:1600,height:1000,orientation:'HORIZONTAL'},panels,activeGroup:'2'};
+  localStorage.setItem('basis.layout.v1',JSON.stringify({version:5,layout}));
+ });
+ const reads:string[]=[];
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>release=resolve);
+ await context.route('**/market-data/**',async route=>{
+  const u=new URL(route.request().url());
+  if(!u.pathname.endsWith('/native-candles'))return route.fulfill({json:{version:1,watches:[],events:[],cursor:0}});
+  const interval=u.searchParams.get('interval')!;
+  reads.push(interval);
+  if(interval==='5m')await gate;
+  const step=interval==='5m'?300000:60000,end=Math.floor(Date.now()/step)*step;
+  const candles=Array.from({length:1000},(_,i)=>({t:end-(999-i)*step,o:80000,h:80050,l:79990,c:80020,v:2,revision:1,closed:i<999}));
+  await route.fulfill({json:{source:'binance-native-kline',candles}});
+ });
+ const state=()=>page.evaluate(()=>{
+  const t=(window as any).__terminal;
+  return [t?.dock.activePanel?.id,...['1m','5m'].map(id=>t?.panels.get('chart-'+id)?.status.nativeHistory?.state)];
+ });
+ try{
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await expect.poll(state).toEqual(['chart-1m','ready','loading']);
+  await expect.poll(()=>page.workers()[0].evaluate(()=>
+   (globalThis as any).__stagingNativeFixture.sockets.map((s:any)=>s.command?.interval).filter(Boolean)
+  )).toEqual(['1m','5m']);
+ }finally{release();}
+ await expect.poll(state).toEqual(['chart-1m','ready','ready']);
+ expect(reads.sort()).toEqual(['1m','5m']);
+});
