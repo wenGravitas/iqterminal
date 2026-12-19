@@ -366,5 +366,1131 @@
         ]
       }
     ]
+  },
+  "trial": {
+    "container": "iqterminal-server",
+    "previousContainer": "iqterminal-server-g08y-rollback-f631d520cfb0",
+    "revision": "a722b68052748606ab5b40eab13696a0b675c50a",
+    "sha": "eafe7250fafe38bae1e9e6e8923cb2b6a8740381a658d4a7f72d964ceeb2fae5",
+    "preMs": 23,
+    "stop": "2026-12-19T18:01:59.197264+00:00",
+    "start": "2026-12-19T18:02:00.538388+00:00",
+    "live": "2026-12-19T18:02:05.092074+00:00",
+    "healthy": "2026-12-19T18:02:15.718374+00:00",
+    "continuity": [
+      317,
+      317,
+      3639966851,
+      3639967167
+    ],
+    "coldMs": 583,
+    "closed": 10077,
+    "after": "2026-12-19T18:05:16.247596+00:00",
+    "extendedIds": [
+      3832,
+      3832,
+      3639966851,
+      3639970682
+    ],
+    "warmCvdMs": 84,
+    "health": "live",
+    "lagMs": 694,
+    "overflows": 0,
+    "restartCount": 0,
+    "image": "sha256:4b4ff038a3a7326b1940820394c816cff24ec60bbd5aa330cd4ef070f9da4917",
+    "rollbackImage": "sha256:5236f2b3201ca9fc8cb4ebcb2c7aa3cfb6c7a22c3245fb32908e23d99f1b6d4a",
+    "waitEnabled": true,
+    "shareEnabled": true,
+    "overlapEnabled": true
+  },
+  "map": {
+    "fixed": 7540,
+    "rolling": 952,
+    "adaptive": 1208
+  },
+  "rollovers": [
+    {
+      "boundary": 1797703440000,
+      "interval": "1m",
+      "observations": [
+        {
+          "sent": -121,
+          "received": 216,
+          "bar": {
+            "t": 1797703380000,
+            "o": 46729.4,
+            "h": 46757.2,
+            "l": 46718.4,
+            "c": 46757.2,
+            "v": 93.225,
+            "quoteVolume": 4356531.7153,
+            "revision": 1797703440197,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.1,
+            "totalMs": 274.18,
+            "venueQueueMs": 0.01,
+            "venuePaceMs": 0,
+            "venueFetchMs": 269.79,
+            "venueDecodeMs": 2.54,
+            "venueBodyMs": 1.25,
+            "venueParseMs": 1.29,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 277.7,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 35,
+          "received": 504,
+          "bar": {
+            "t": 1797703380000,
+            "o": 46729.4,
+            "h": 46753.5,
+            "l": 46718.4,
+            "c": 46753.5,
+            "v": 91.694,
+            "quoteVolume": 4284949.5554,
+            "revision": 1797703440498,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.02,
+            "serializeMs": 0.68,
+            "totalMs": 439.05,
+            "venueQueueMs": 134.35,
+            "venuePaceMs": 31.06,
+            "venueFetchMs": 270.83,
+            "venueDecodeMs": 1.83,
+            "venueBodyMs": 1.03,
+            "venueParseMs": 0.8,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 442.1,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 3503,
+          "received": 3791,
+          "bar": {
+            "t": 1797703380000,
+            "o": 46729.4,
+            "h": 46757.2,
+            "l": 46718.4,
+            "c": 46749.3,
+            "v": 96.357,
+            "quoteVolume": 4502968.349,
+            "revision": 1797703443786,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.05,
+            "serializeMs": 0.69,
+            "totalMs": 279.31,
+            "venueQueueMs": 0.02,
+            "venuePaceMs": 0,
+            "venueFetchMs": 276.36,
+            "venueDecodeMs": 1.85,
+            "venueBodyMs": 0.91,
+            "venueParseMs": 0.94,
+            "nativeQueueMs": 0.5,
+            "upstreamMs": 283.7,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 6803,
+          "received": 7565,
+          "bar": {
+            "t": 1797703380000,
+            "o": 46729.4,
+            "h": 46757.2,
+            "l": 46718.4,
+            "c": 46749.4,
+            "v": 97.073,
+            "quoteVolume": 4536440.9064,
+            "revision": 1797703447557,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.02,
+            "serializeMs": 1.2,
+            "totalMs": 754.91,
+            "venueQueueMs": 0.01,
+            "venuePaceMs": 0,
+            "venueFetchMs": 258.57,
+            "venueDecodeMs": 494.35,
+            "venueBodyMs": 492.48,
+            "venueParseMs": 1.87,
+            "nativeQueueMs": 0.1,
+            "upstreamMs": 758,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 10503,
+          "received": 11066,
+          "bar": {
+            "t": 1797703380000,
+            "o": 46729.4,
+            "h": 46757.2,
+            "l": 46718.4,
+            "c": 46749.4,
+            "v": 97.073,
+            "quoteVolume": 4536440.9064,
+            "revision": 1797703451058,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 0.72,
+            "totalMs": 531.24,
+            "venueQueueMs": 0,
+            "venuePaceMs": 0,
+            "venueFetchMs": 271.09,
+            "venueDecodeMs": 259.03,
+            "venueBodyMs": 258.16,
+            "venueParseMs": 0.87,
+            "nativeQueueMs": 0.1,
+            "upstreamMs": 534.1,
+            "nativeRead": "venue"
+          }
+        }
+      ],
+      "diff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "h",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        []
+      ],
+      "streamFinal": {
+        "t": 1797703380000,
+        "o": 46729.4,
+        "h": 46757.2,
+        "l": 46718.4,
+        "c": 46749.4,
+        "v": 97.073,
+        "quoteVolume": 4536440.9064,
+        "closed": true,
+        "revision": 1797703440002
+      },
+      "streamDiff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "h",
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        []
+      ],
+      "stable": true,
+      "crossed": true,
+      "conflict": false
+    },
+    {
+      "boundary": 1797703500000,
+      "interval": "5m",
+      "observations": [
+        {
+          "sent": -100,
+          "received": 247,
+          "bar": {
+            "t": 1797703200000,
+            "o": 46822.8,
+            "h": 46836.9,
+            "l": 46702.9,
+            "c": 46733.7,
+            "v": 721.666,
+            "quoteVolume": 33742858.1102,
+            "revision": 1797703500235,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 1.09,
+            "totalMs": 285.29,
+            "venueQueueMs": 0,
+            "venuePaceMs": 0,
+            "venueFetchMs": 280.73,
+            "venueDecodeMs": 2.76,
+            "venueBodyMs": 1.35,
+            "venueParseMs": 1.4,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 288.4,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 35,
+          "received": 542,
+          "bar": {
+            "t": 1797703200000,
+            "o": 46822.8,
+            "h": 46836.9,
+            "l": 46702.9,
+            "c": 46733.7,
+            "v": 719.935,
+            "quoteVolume": 33661962.098,
+            "revision": 1797703500522,
+            "closed": false
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 3.65,
+            "totalMs": 484.55,
+            "venueQueueMs": 189.69,
+            "venuePaceMs": 20.36,
+            "venueFetchMs": 261.24,
+            "venueDecodeMs": 8.04,
+            "venueBodyMs": 4.53,
+            "venueParseMs": 3.52,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 491.8,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 3503,
+          "received": 4263,
+          "bar": {
+            "t": 1797703200000,
+            "o": 46822.8,
+            "h": 46836.9,
+            "l": 46702.9,
+            "c": 46739.1,
+            "v": 727.186,
+            "quoteVolume": 34000832.5114,
+            "revision": 1797703504258,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.04,
+            "serializeMs": 1.07,
+            "totalMs": 753.2,
+            "venueQueueMs": 0.02,
+            "venuePaceMs": 0,
+            "venueFetchMs": 266.61,
+            "venueDecodeMs": 484.98,
+            "venueBodyMs": 483.82,
+            "venueParseMs": 1.16,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 756.2,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 6802,
+          "received": 7129,
+          "bar": {
+            "t": 1797703200000,
+            "o": 46822.8,
+            "h": 46836.9,
+            "l": 46702.9,
+            "c": 46739.1,
+            "v": 727.186,
+            "quoteVolume": 34000832.5114,
+            "revision": 1797703507104,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.01,
+            "serializeMs": 3.18,
+            "totalMs": 276.65,
+            "venueQueueMs": 0,
+            "venuePaceMs": 0,
+            "venueFetchMs": 261.21,
+            "venueDecodeMs": 10.11,
+            "venueBodyMs": 6.05,
+            "venueParseMs": 4.06,
+            "nativeQueueMs": 0.2,
+            "upstreamMs": 312.3,
+            "nativeRead": "venue"
+          }
+        },
+        {
+          "sent": 10500,
+          "received": 10806,
+          "bar": {
+            "t": 1797703200000,
+            "o": 46822.8,
+            "h": 46836.9,
+            "l": 46702.9,
+            "c": 46739.1,
+            "v": 727.186,
+            "quoteVolume": 34000832.5114,
+            "revision": 1797703510794,
+            "closed": true
+          },
+          "timing": {
+            "admissionMs": 0.04,
+            "serializeMs": 1.08,
+            "totalMs": 263.98,
+            "venueQueueMs": 0.02,
+            "venuePaceMs": 0,
+            "venueFetchMs": 259.94,
+            "venueDecodeMs": 2.41,
+            "venueBodyMs": 1.23,
+            "venueParseMs": 1.18,
+            "nativeQueueMs": 0.3,
+            "upstreamMs": 267.6,
+            "nativeRead": "venue"
+          }
+        }
+      ],
+      "diff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        [],
+        []
+      ],
+      "streamFinal": {
+        "t": 1797703200000,
+        "o": 46822.8,
+        "h": 46836.9,
+        "l": 46702.9,
+        "c": 46739.1,
+        "v": 727.186,
+        "quoteVolume": 34000832.5114,
+        "closed": true,
+        "revision": 1797703500009
+      },
+      "streamDiff": [
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [
+          "c",
+          "v",
+          "quoteVolume"
+        ],
+        [],
+        [],
+        []
+      ],
+      "stable": true,
+      "crossed": true,
+      "conflict": false
+    }
+  ],
+  "candidate": {
+    "httpErrors": 0,
+    "aborts": 5,
+    "errors": 0,
+    "timeouts": 0,
+    "panMs": [
+      318
+    ],
+    "events": [
+      {
+        "phase": "open",
+        "allMs": 1322,
+        "candlesMs": {
+          "chart-perf-3.candles": 567,
+          "chart-perf-7.candles": 567,
+          "candles": 730,
+          "chart-perf-4.candles": 730,
+          "chart-perf-1.candles": 1030,
+          "chart-perf-5.candles": 1030
+        },
+        "readyBars": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "panels": [
+          "5m",
+          "15m",
+          "1h",
+          "1m",
+          "5m",
+          "15m",
+          "1h",
+          "1m"
+        ],
+        "nativeRequests": 4
+      },
+      {
+        "phase": "reload",
+        "allMs": 1365,
+        "candlesMs": {
+          "chart-perf-2.candles": 529,
+          "chart-perf-6.candles": 530,
+          "chart-perf-1.candles": 828,
+          "chart-perf-5.candles": 828,
+          "chart-perf-3.candles": 1128,
+          "chart-perf-7.candles": 1128
+        },
+        "readyBars": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "panels": [
+          "5m",
+          "15m",
+          "1h",
+          "1m",
+          "5m",
+          "15m",
+          "1h",
+          "1m"
+        ],
+        "nativeRequests": 4
+      }
+    ],
+    "native": [
+      {
+        "phase": "open",
+        "start": 394,
+        "page": false,
+        "interval": "1m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0.01,
+        "venueFetchMs": 272.46,
+        "venueDecodeMs": 3.23,
+        "venueBodyMs": 2.03,
+        "venueParseMs": 1.2,
+        "nativeQueueMs": 0.3,
+        "nativeRead": "venue",
+        "end": 678,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 395,
+        "page": false,
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 271.28,
+        "venuePaceMs": 35.4,
+        "venueFetchMs": 268.58,
+        "venueDecodeMs": 2.63,
+        "venueBodyMs": 1.39,
+        "venueParseMs": 1.24,
+        "nativeQueueMs": 0.3,
+        "nativeRead": "venue",
+        "end": 981,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 395,
+        "page": false,
+        "interval": "15m",
+        "status": 200,
+        "venueQueueMs": 295.59,
+        "venuePaceMs": 32.22,
+        "venueFetchMs": 273.49,
+        "venueDecodeMs": 3.34,
+        "venueBodyMs": 1.94,
+        "venueParseMs": 1.4,
+        "nativeQueueMs": 280,
+        "nativeRead": "venue",
+        "end": 1286,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 395,
+        "page": false,
+        "interval": "1h",
+        "status": 200,
+        "venueQueueMs": 298.73,
+        "venuePaceMs": 27,
+        "venueFetchMs": 260.15,
+        "venueDecodeMs": 2.5,
+        "venueBodyMs": 1.53,
+        "venueParseMs": 0.97,
+        "nativeQueueMs": 582.7,
+        "nativeRead": "venue",
+        "end": 1574,
+        "failed": false
+      },
+      {
+        "phase": "backfill",
+        "start": 9829,
+        "page": true,
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0.01,
+        "venueFetchMs": 274.53,
+        "venueDecodeMs": 4.64,
+        "venueBodyMs": 2.77,
+        "venueParseMs": 1.87,
+        "nativeQueueMs": 0.5,
+        "nativeRead": "venue",
+        "end": 10125,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "phase": "reload",
+        "start": 11567,
+        "page": false,
+        "interval": "1h",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0,
+        "venueFetchMs": 261.37,
+        "venueDecodeMs": 8.49,
+        "venueBodyMs": 4.71,
+        "venueParseMs": 3.77,
+        "nativeQueueMs": 0.1,
+        "nativeRead": "venue",
+        "end": 11861,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 11567,
+        "page": false,
+        "interval": "15m",
+        "status": 200,
+        "venueQueueMs": 261.23,
+        "venuePaceMs": 38.93,
+        "venueFetchMs": 280.45,
+        "venueDecodeMs": 3.74,
+        "venueBodyMs": 2.27,
+        "venueParseMs": 1.47,
+        "nativeQueueMs": 0.2,
+        "nativeRead": "venue",
+        "end": 12171,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 11567,
+        "page": false,
+        "interval": "1m",
+        "status": 200,
+        "venueQueueMs": 296.75,
+        "venuePaceMs": 20.36,
+        "venueFetchMs": 261.02,
+        "venueDecodeMs": 2.39,
+        "venueBodyMs": 1.19,
+        "venueParseMs": 1.2,
+        "nativeQueueMs": 281.9,
+        "nativeRead": "venue",
+        "end": 12441,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 11567,
+        "page": false,
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 273.18,
+        "venuePaceMs": 39.02,
+        "venueFetchMs": 259.92,
+        "venueDecodeMs": 5.59,
+        "venueBodyMs": 3.08,
+        "venueParseMs": 2.5,
+        "nativeQueueMs": 588.6,
+        "nativeRead": "venue",
+        "end": 12745,
+        "failed": false
+      }
+    ]
+  },
+  "split": {
+    "httpErrors": 0,
+    "aborts": 9,
+    "errors": 0,
+    "timeouts": 0,
+    "panMs": [
+      355
+    ],
+    "events": [
+      {
+        "phase": "open",
+        "allMs": 554,
+        "candlesMs": {
+          "chart-perf-1.candles": 481,
+          "chart-perf-2.candles": 481,
+          "chart-perf-3.candles": 481,
+          "chart-perf-5.candles": 481,
+          "chart-perf-6.candles": 481,
+          "chart-perf-7.candles": 481,
+          "candles": 523,
+          "chart-perf-4.candles": 523
+        },
+        "readyBars": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "panels": [
+          "5m",
+          "15m",
+          "1h",
+          "1m",
+          "5m",
+          "15m",
+          "1h",
+          "1m"
+        ],
+        "nativeRequests": 4
+      },
+      {
+        "phase": "reload",
+        "allMs": 1416,
+        "candlesMs": {
+          "candles": 728,
+          "chart-perf-4.candles": 728,
+          "chart-perf-1.candles": 835,
+          "chart-perf-5.candles": 835,
+          "chart-perf-2.candles": 1128,
+          "chart-perf-6.candles": 1128
+        },
+        "readyBars": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "panels": [
+          "5m",
+          "15m",
+          "1h",
+          "1m",
+          "5m",
+          "15m",
+          "1h",
+          "1m"
+        ],
+        "nativeRequests": 4
+      }
+    ],
+    "native": [
+      {
+        "phase": "open",
+        "start": 395,
+        "page": false,
+        "interval": "15m",
+        "status": 200,
+        "nativeQueueMs": 0.2,
+        "nativeRead": "cache",
+        "end": 406,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 396,
+        "page": false,
+        "interval": "1m",
+        "status": 200,
+        "nativeQueueMs": 4.2,
+        "nativeRead": "cache",
+        "end": 410,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 396,
+        "page": false,
+        "interval": "1h",
+        "status": 200,
+        "nativeQueueMs": 7.6,
+        "nativeRead": "cache",
+        "end": 414,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 395,
+        "page": false,
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0,
+        "venueFetchMs": 270.52,
+        "venueDecodeMs": 4.48,
+        "venueBodyMs": 1.63,
+        "venueParseMs": 2.85,
+        "nativeQueueMs": 0.3,
+        "nativeRead": "venue",
+        "end": 691,
+        "failed": false
+      },
+      {
+        "phase": "settle",
+        "start": 4802,
+        "page": true,
+        "interval": "1m",
+        "end": 4980,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "phase": "backfill",
+        "start": 9065,
+        "page": true,
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0,
+        "venueFetchMs": 262.58,
+        "venueDecodeMs": 26.52,
+        "venueBodyMs": 23.54,
+        "venueParseMs": 2.97,
+        "nativeQueueMs": 0.3,
+        "nativeRead": "venue",
+        "end": 9368,
+        "failed": false
+      },
+      {
+        "phase": "backfill",
+        "start": 9382,
+        "page": true,
+        "interval": "5m",
+        "status": 200,
+        "nativeQueueMs": 0.1,
+        "nativeRead": "cache",
+        "end": 9388,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "phase": "reload",
+        "start": 10876,
+        "page": false,
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0.01,
+        "venueFetchMs": 262.92,
+        "venueDecodeMs": 226.43,
+        "venueBodyMs": 224.79,
+        "venueParseMs": 1.64,
+        "nativeQueueMs": 0.2,
+        "nativeRead": "venue",
+        "end": 11378,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 10876,
+        "page": false,
+        "interval": "15m",
+        "status": 200,
+        "venueQueueMs": 262.28,
+        "venuePaceMs": 37.5,
+        "venueFetchMs": 274.58,
+        "venueDecodeMs": 2.91,
+        "venueBodyMs": 1.35,
+        "venueParseMs": 1.56,
+        "nativeQueueMs": 0.2,
+        "nativeRead": "venue",
+        "venueOverlap": true,
+        "end": 11467,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 10877,
+        "page": false,
+        "interval": "1h",
+        "status": 200,
+        "venueQueueMs": 81.27,
+        "venuePaceMs": 28.85,
+        "venueFetchMs": 263.72,
+        "venueDecodeMs": 10.01,
+        "venueBodyMs": 7.94,
+        "venueParseMs": 2.07,
+        "nativeQueueMs": 493.4,
+        "nativeRead": "venue",
+        "end": 11764,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 10877,
+        "page": false,
+        "interval": "1m",
+        "status": 200,
+        "venueQueueMs": 284.19,
+        "venuePaceMs": 37.02,
+        "venueFetchMs": 278.14,
+        "venueDecodeMs": 8.88,
+        "venueBodyMs": 6.86,
+        "venueParseMs": 2.02,
+        "nativeQueueMs": 582.8,
+        "nativeRead": "venue",
+        "end": 12075,
+        "failed": false
+      }
+    ]
+  },
+  "rapid": {
+    "httpErrors": 0,
+    "aborts": 12,
+    "errors": 0,
+    "timeouts": 0,
+    "panMs": [
+      327
+    ],
+    "events": [
+      {
+        "phase": "open",
+        "allMs": 465,
+        "candlesMs": {
+          "candles": 442,
+          "chart-perf-1.candles": 442,
+          "chart-perf-2.candles": 442,
+          "chart-perf-3.candles": 442,
+          "chart-perf-4.candles": 442,
+          "chart-perf-5.candles": 442,
+          "chart-perf-6.candles": 442,
+          "chart-perf-7.candles": 442
+        },
+        "readyBars": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "panels": [
+          "5m",
+          "15m",
+          "1h",
+          "1m",
+          "5m",
+          "15m",
+          "1h",
+          "1m"
+        ],
+        "nativeRequests": 4
+      },
+      {
+        "phase": "reload",
+        "allMs": 1922,
+        "candlesMs": {
+          "chart-perf-1.candles": 1039,
+          "chart-perf-5.candles": 1039,
+          "chart-perf-2.candles": 1135,
+          "chart-perf-6.candles": 1135,
+          "candles": 1635,
+          "chart-perf-4.candles": 1635
+        },
+        "readyBars": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "panels": [
+          "5m",
+          "15m",
+          "1h",
+          "1m",
+          "5m",
+          "15m",
+          "1h",
+          "1m"
+        ],
+        "nativeRequests": 4
+      }
+    ],
+    "native": [
+      {
+        "phase": "open",
+        "start": 369,
+        "page": false,
+        "interval": "5m",
+        "status": 200,
+        "nativeQueueMs": 0.2,
+        "nativeRead": "cache",
+        "end": 375,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 370,
+        "page": false,
+        "interval": "15m",
+        "status": 200,
+        "nativeQueueMs": 0.2,
+        "nativeRead": "cache",
+        "end": 376,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 370,
+        "page": false,
+        "interval": "1h",
+        "status": 200,
+        "nativeQueueMs": 2.5,
+        "nativeRead": "cache",
+        "end": 380,
+        "failed": false
+      },
+      {
+        "phase": "open",
+        "start": 370,
+        "page": false,
+        "interval": "1m",
+        "status": 200,
+        "nativeQueueMs": 3,
+        "nativeRead": "cache",
+        "end": 381,
+        "failed": false
+      },
+      {
+        "phase": "backfill",
+        "start": 9041,
+        "page": true,
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0.01,
+        "venueFetchMs": 270.58,
+        "venueDecodeMs": 7.79,
+        "venueBodyMs": 3.94,
+        "venueParseMs": 3.84,
+        "nativeQueueMs": 0.3,
+        "nativeRead": "venue",
+        "end": 9350,
+        "failed": true,
+        "failure": "net::ERR_ABORTED"
+      },
+      {
+        "phase": "reload",
+        "start": 10807,
+        "page": false,
+        "interval": "15m",
+        "status": 200,
+        "venueQueueMs": 0.01,
+        "venuePaceMs": 0,
+        "venueFetchMs": 259.9,
+        "venueDecodeMs": 495.88,
+        "venueBodyMs": 493.17,
+        "venueParseMs": 2.72,
+        "nativeQueueMs": 0.2,
+        "nativeRead": "venue",
+        "end": 11580,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 10807,
+        "page": false,
+        "interval": "1h",
+        "status": 200,
+        "venueQueueMs": 259.41,
+        "venuePaceMs": 41.2,
+        "venueFetchMs": 278.73,
+        "venueDecodeMs": 261.65,
+        "venueBodyMs": 259.11,
+        "venueParseMs": 2.53,
+        "nativeQueueMs": 0.3,
+        "nativeRead": "venue",
+        "venueOverlap": true,
+        "end": 11661,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 10807,
+        "page": false,
+        "interval": "5m",
+        "status": 200,
+        "venueQueueMs": 325.96,
+        "venuePaceMs": 48.82,
+        "venueFetchMs": 272.58,
+        "venueDecodeMs": 2.26,
+        "venueBodyMs": 1.11,
+        "venueParseMs": 1.15,
+        "nativeQueueMs": 768.3,
+        "nativeRead": "venue",
+        "end": 12235,
+        "failed": false
+      },
+      {
+        "phase": "reload",
+        "start": 10808,
+        "page": false,
+        "interval": "1m",
+        "status": 200,
+        "venueQueueMs": 567.85,
+        "venuePaceMs": 27.48,
+        "venueFetchMs": 260.59,
+        "venueDecodeMs": 2.79,
+        "venueBodyMs": 1.36,
+        "venueParseMs": 1.43,
+        "nativeQueueMs": 847.5,
+        "nativeRead": "venue",
+        "end": 12523,
+        "failed": false
+      }
+    ]
   }
 }

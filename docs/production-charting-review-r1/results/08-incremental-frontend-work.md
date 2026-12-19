@@ -900,6 +900,21 @@ The clustered case saved 956 ms on average (29%). Normal responses fit the pacin
 
 **Validation.** Server typecheck and production build passed. Full suite passed 2329 with 10 skips and zero failures. The 30 focused tests include an aborted-stream check added after the full run started. Standalone benchmark typecheck passed. Frontend typecheck, isolated production build (existing chunk size warning), 12 G08 runner checks and 10 Chromium native history and reload regressions with controlled responses passed. Both code changes fast-forwarded and pushed to dev and main.
 
-**Private staging pending.** Rebuilt the G08w bundle on its 370518de base byte-for-byte, then overlaid only server.ts, native-candle-reads.ts and binance-rest.ts. The resulting image passed an offline read-only syntax check. The running G08w collector passed preflight including 20 contiguous unique executions and a live CVD snapshot. G08y remains disabled. No collector was restarted. Separate approval requested for the private perpetual collector only. Retain the old image and container, verify continuous execution IDs and unchanged closed CVD minutes across restart, check native rollover, map equivalence, real overlap and chart timings. Spot and public deployment are outside this trial.
+**Release.** Reproduced the G08w bundle byte-for-byte on the 370518de base. Overlaid only server.ts, native-candle-reads.ts and binance-rest.ts. The new image passed the offline read-only syntax check.
 
-**G08 stays open.** No new foreground measurements. Prior Pi input and return misses and outstanding X280 and desktop checks remain.
+**Approved private trial.** Only the private perpetual collector restarted. It returned live in 5.9 s. The first continuity check found 317 unique sequential executions and identical base and quote values across 10,077 closed CVD minutes. Spot retained its original container and start time. The previous perpetual container remains stopped and available for rollback. G08y is enabled here only, with the previous CVD, admission and sharing flags retained.
+
+| Eight-chart Chromium run | Venue reads on open | Open ms | Reload ms | Pan ms |
+|---|---:|---:|---:|---:|
+| G08w control, selected 1m | 4 | 1351 | 1581 | 318 |
+| G08y, selected 1m | 4 | 1322 | 1365 | 318 |
+| G08y, split drag | 1 | 554 | 1416 | 355 |
+| G08y, rapid drag | 0 | 465 | 1922 | 327 |
+
+The selected 1m candles appeared in 567 ms versus 508 ms in the control. On split reload, 5m delivery took 224.79 ms and parsing 1.64 ms. The 15m read started while that body was outstanding. On rapid reload the 1h request overlapped the 493.17 ms 15m body. Delivery of 1h itself took 259.11 ms. The last two reads waited 768 and 848 ms at the native gateway before collector admission. Overlap worked twice, but a slower reload remains in the sample. Cache state, focus after interaction and live response times varied. These observations do not establish an overall speedup.
+
+All three runs reached eight ready panels with 1000 bars per panel on open and reload and 110/110 pan slots. No HTTP errors, timeouts or phase errors. Browser cancellations included four native page reads during settle and backfill. The fixed-range map test reproduced 7540/952/1208 cells for fixed/rolling/adaptive with zero additional history requests per mode. No frontend or map changes.
+
+**Financial checks.** Both 1m and 5m probes crossed their boundaries on venue reads. Both late snapshots (+6.8 and +10.5 seconds) matched final stream OHLC and base and quote volumes. No earlier closed observation conflicted. Extended restart verification found 3832 distinct and consecutive IDs, 3639966851 through 3639970682, with no overflow or automatic restart. The collector was live with 694 ms ingestion lag at that check.
+
+**G08 stays open.** Pi 5 and X280 were offline on Tailscale, with no foreground desktop available here. The prior Pi return and input misses still need a foreground retest. Keep the two-request limit and measure gateway wait separately from collector pacing on subsequent cold restores.
