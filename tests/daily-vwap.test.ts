@@ -212,3 +212,22 @@ it('point repairs stop accumulating at UTC midnight and propagate naked wick cor
  }
  expect(model.repair(bars[0]!,2,5000,'close',60)).toBe(false);
 });
+
+it('restores several prior levels after a provisional wick changes without mutating earlier results', () => {
+  const step = 43200;
+  const rows = [100,100,120,120,140,140,160].map((price,i) => bar(day+i*step,price,1));
+  const calc = new DailyVwapCalculation();
+  calc.update(rows,'close',step);
+  const original = calc.nakedGaps;
+  for (const [low,expected] of [
+    [120,[100]], [100,[]], [160,[100,120,140]], [140,[100,120]],
+  ] as const) {
+    const tail = {...rows.at(-1)!,low};
+    expect(calc.patchLast(tail,rows.length,'close',step)).toBe(true);
+    expect(calc.nakedGaps.map(level => level.value)).toEqual(expected);
+    expect(original.map(level => level.value)).toEqual([100,120,140]);
+  }
+  const next = bar(day+7*step,180,1);
+  expect(calc.patchLast(next,rows.length+1,'close',step)).toBe(true);
+  expect(calc.nakedGaps.map(level => level.value)).toEqual([100,120]);
+});

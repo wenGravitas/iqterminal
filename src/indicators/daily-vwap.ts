@@ -26,6 +26,7 @@ export interface VwapTimeSplit {
   abovePercent: number; belowPercent: number; partial: boolean;
 }
 interface State {
+  time: number; high: number; low: number; close: number; volume: number;
   day: number; weight: number; mean: number; m2: number; partial: boolean;
   aboveSeconds: number; belowSeconds: number; neutralSeconds: number;
 }
@@ -41,7 +42,7 @@ function candleSide(close: number, vwap: number): 'above' | 'below' | 'neutral' 
  * candle is weighted only for time that has elapsed, never for its future interval.
  */
 export class DailyVwapCalculation {
-  private inputs: number[][] = [];
+  // Keep the copied candle inputs with their prefix state for repair and comparison.
   private states: State[] = [];
   readonly points: VwapPoint[] = [];
   nakedGaps: NakedVwapGap[] = [];
@@ -56,19 +57,20 @@ export class DailyVwapCalculation {
     this.intervalValue = intervalSeconds;
     let first = 0;
     if (key === this.key) {
-      while (first < bars.length && first < this.inputs.length) {
+      while (first < bars.length && first < this.states.length) {
         this.work.visited++;
-        const b = bars[first]!, input = this.inputs[first]!;
-        if (![b.time,b.high,b.low,b.close,b.volume ?? 0].every((value,index) => value === input[index])) break;
+        const b = bars[first]!, input = this.states[first]!;
+        if (b.time !== input.time || b.high !== input.high || b.low !== input.low ||
+            b.close !== input.close || (b.volume ?? 0) !== input.volume) break;
         first++;
       }
       // The old trailing candle had unknown completion time. Once a successor arrives, replay
       // it with its full observed candle duration before extending the running time counters.
-      if (first === this.inputs.length && bars.length > this.inputs.length && first > 0) first--;
+      if (first === this.states.length && bars.length > this.states.length && first > 0) first--;
     }
     // A shortened series has a new trailing candle with unknown duration.
-    if (first === bars.length && first < this.inputs.length && first > 0) first--;
-    const changed = first !== bars.length || first !== this.inputs.length;
+    if (first === bars.length && first < this.states.length && first > 0) first--;
+    const changed = first !== bars.length || first !== this.states.length;
     this.key = key;
     if (changed) {
       this.replay(bars, first, 0);
@@ -79,12 +81,12 @@ export class DailyVwapCalculation {
   /** Only the chart patch owner can attest that the prefix has not changed.
    * Insertions, repairs, rollover and configuration changes use update(). */
   patchLast(bar: Bar, count: number, source: DailyVwapSettings['source'], intervalSeconds: number) {
-    const n = this.inputs.length, last = this.inputs.at(-1);
+    const n = this.states.length, last = this.states.at(-1);
     if (!last || this.key !== `${source}:${intervalSeconds}`) return false;
-    const append = count === n + 1 && bar.time > last[0]!;
-    if (!append && !(count === n && bar.time === last[0])) return false;
-    const [time,high,low,close,volume] = last;
-    const tail = append ? [{time:time!,open:close!,high:high!,low:low!,close:close!,volume:volume!},bar] : [bar];
+    const append = count === n + 1 && bar.time > last.time;
+    if (!append && !(count === n && bar.time === last.time)) return false;
+    const {time,high,low,close,volume} = last;
+    const tail = append ? [{time,open:close,high,low,close,volume},bar] : [bar];
     this.replay(tail, n - 1, n - 1);
     this.updateNakedGaps(n - 1);
     return true;
@@ -93,11 +95,11 @@ export class DailyVwapCalculation {
    * deviation and time counters. Naked levels can outlive a session, so replay
    * their independent wick checks through the latest bar. */
   repair(bar:Bar,index:number,count:number,source:DailyVwapSettings['source'],intervalSeconds:number){
-    if(count!==this.inputs.length||this.inputs[index]?.[0]!==bar.time||this.key!==`${source}:${intervalSeconds}`)return false;
+    if(count!==this.states.length||this.states[index]?.time!==bar.time||this.key!==`${source}:${intervalSeconds}`)return false;
     const day=this.points[index]!.day,range=[bar];
     for(let i=index+1;i<count&&this.points[i]!.day===day;i++){
-      const [time,high,low,close,volume]=this.inputs[i]!;
-      range.push({time:time!,open:close!,high:high!,low:low!,close:close!,volume:volume!});
+      const {time,high,low,close,volume}=this.states[i]!;
+      range.push({time,open:close,high,low,close,volume});
     }
     this.replay(range,index,index,count);
     this.updateNakedGaps(0);
@@ -105,32 +107,37 @@ export class DailyVwapCalculation {
   }
   private replay(bars: readonly Bar[], first: number, offset: number, retained=offset+bars.length) {
     const source = this.sourceValue, intervalSeconds = this.intervalValue;
-    this.inputs.length = retained; this.states.length = retained; this.points.length = retained;
+    this.states.length = retained; this.points.length = retained;
     let previous = this.states[first-1];
     for (let index = first; index < offset + bars.length; index++) {
       this.work.replayed++;
       const bar = bars[index - offset]!, day = Math.floor(bar.time / VWAP_DAY_SECONDS) * VWAP_DAY_SECONDS;
-      const gap = index > 0 && bar.time !== this.inputs[index - 1]![0]! + intervalSeconds;
-      let state: State = previous?.day === day ? { ...previous } : {
-        day, weight: 0, mean: 0, m2: 0, partial: bar.time !== day, aboveSeconds: 0, belowSeconds: 0, neutralSeconds: 0,
+      const gap = !!previous && bar.time !== previous.time + intervalSeconds;
+      const prefix = previous?.day === day ? previous : undefined;
+      const volume = bar.volume ?? 0;
+      const state: State = {
+        time: bar.time, high: bar.high, low: bar.low, close: bar.close, volume, day,
+        weight: prefix?.weight ?? 0, mean: prefix?.mean ?? 0, m2: prefix?.m2 ?? 0,
+        partial: prefix ? prefix.partial || gap : bar.time !== day,
+        aboveSeconds: prefix?.aboveSeconds ?? 0, belowSeconds: prefix?.belowSeconds ?? 0,
+        neutralSeconds: prefix?.neutralSeconds ?? 0,
       };
       const price = source === 'close' ? bar.close : source === 'hl2' ? (bar.high + bar.low) / 2 : (bar.high + bar.low + bar.close) / 3;
-      const volume = bar.volume ?? 0;
-      if (gap && previous?.day === day) state.partial = true;
-      if (![price,volume].every(Number.isFinite) || price <= 0 || volume < 0) state.partial = true;
+      const valid = Number.isFinite(price) && price > 0 && Number.isFinite(volume) && volume >= 0;
+      if (!valid) state.partial = true;
       else if (volume > 0) {
         const weight = state.weight + volume, delta = price - state.mean;
         const mean = state.mean + volume / weight * delta;
         state.m2 += volume * delta * (price - mean); state.mean = mean; state.weight = weight;
       }
       const value = state.weight > 0 ? state.mean : null;
-      this.inputs[index]=[bar.time,bar.high,bar.low,bar.close,volume]; this.states[index]=state;
+      this.states[index]=state;
       this.points[index]={ time: bar.time, day, value,
         deviation: state.weight > 0 ? Math.sqrt(Math.max(0,state.m2 / state.weight)) : 0,
         partial: state.partial, breakBefore: !previous || previous.day !== day || gap };
       // Earlier candles are known closed once a later candle is present. Count only the bar's
       // own interval (capped at UTC midnight), never the missing time between loaded candles.
-      if (index < retained - 1 && value !== null && Number.isFinite(bar.time) && Number.isFinite(price) && price > 0 && Number.isFinite(volume) && volume >= 0) {
+      if (index < retained - 1 && value !== null && Number.isFinite(bar.time) && valid) {
         const observed = Math.max(0, Math.min(intervalSeconds, day + VWAP_DAY_SECONDS - bar.time));
         const side = candleSide(bar.close, value);
         if (side === 'above') state.aboveSeconds += observed;
@@ -143,15 +150,14 @@ export class DailyVwapCalculation {
   }
   /** Latest UTC session's observed time split. `nowSeconds` keeps the current candle partial and is not cached. */
   developingTimeSplit(nowSeconds: number): VwapTimeSplit | null {
-    const point = this.points.at(-1), state = this.states.at(-1), input = this.inputs.at(-1);
-    if (!point || !state || !input || point.value === null) return null;
+    const point = this.points.at(-1), state = this.states.at(-1);
+    if (!point || !state || point.value === null) return null;
     let aboveSeconds = state.aboveSeconds, belowSeconds = state.belowSeconds, neutralSeconds = state.neutralSeconds;
-    const barTime = input[0]!, close = input[3]!;
+    const {time: barTime, high, low, close, volume} = state;
     const available = Math.max(0, Math.min(this.intervalSeconds(), point.day + VWAP_DAY_SECONDS - barTime));
     const elapsed = Number.isFinite(nowSeconds) ? Math.max(0, Math.min(available, nowSeconds - barTime)) : 0;
-    const [time, high, low, , volume] = input;
-    const price = this.sourceValue === 'close' ? close : this.sourceValue === 'hl2' ? (high! + low!) / 2 : (high! + low! + close) / 3;
-    const side = Number.isFinite(time) && Number.isFinite(price) && price > 0 && Number.isFinite(volume) && volume! >= 0 ? candleSide(close, point.value) : null;
+    const price = this.sourceValue === 'close' ? close : this.sourceValue === 'hl2' ? (high + low) / 2 : (high + low + close) / 3;
+    const side = Number.isFinite(barTime) && Number.isFinite(price) && price > 0 && Number.isFinite(volume) && volume >= 0 ? candleSide(close, point.value) : null;
     if (side === 'above') aboveSeconds += elapsed;
     else if (side === 'below') belowSeconds += elapsed;
     else if (side === 'neutral') neutralSeconds += elapsed;
@@ -167,21 +173,27 @@ export class DailyVwapCalculation {
   private updateNakedGaps(start: number) {
     // Restore the levels just before the former last wick. Replacing a
     // provisional wick can make a level visible again.
-    let active = start > 0 ? this.beforeLast : [];
+    let active = start > 0 ? this.beforeLast.slice() : [];
     if (!start) this.beforeLast = [];
-    for (let index = Math.max(start, 1); index < this.inputs.length; index++) {
+    for (let index = Math.max(start, 1); index < this.states.length; index++) {
       this.work.gapBars++;
-      if (index === this.inputs.length - 1) this.beforeLast = active;
-      const [time,high,low] = this.inputs[index]! as [number,number,number,number,number];
+      // Only the provisional wick needs an independent rollback copy.
+      if (index === this.states.length - 1) this.beforeLast = active.slice();
+      const {time,high,low} = this.states[index]!;
       const previous = this.points[index - 1]!, point = this.points[index]!;
       if (time !== previous.time + this.intervalValue || !Number.isFinite(high) || !Number.isFinite(low) || high < low) {
         active = [];
         continue;
       }
       if (point.day !== previous.day && !previous.partial && previous.value !== null) {
-        active = [...active,{ time: previous.time, availableAt: time, value: previous.value }];
+        active.push({ time: previous.time, availableAt: time, value: previous.value });
       }
-      active = active.filter(level => low > level.value || high < level.value);
+      let kept = 0;
+      for (let i = 0; i < active.length; i++) {
+        const level = active[i]!;
+        if (low > level.value || high < level.value) active[kept++] = level;
+      }
+      if (kept !== active.length) active.length = kept;
     }
     this.nakedGaps = active;
   }
