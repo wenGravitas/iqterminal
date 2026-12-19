@@ -613,3 +613,38 @@ The user enabled the external fan. Pi 5 Chromium 156 SwiftShader, 1800×900, for
 - Five 5,000-bar workspace returns per layout gave medians of **223 / 666 / 1,296 ms** for one/four/eight charts. All checks for subscriptions, reservations, retained bars and resident motion passed. Four and eight charts failed the warm-return budget. Cooling coincided with lower medians but host load was uncontrolled.
 - Eight-chart median synchronous mount took 441.1 ms. The first 5,000-bar installation began at 699.3 ms and the last ended at 1,157.1 ms. Even eliminating installation time alone cannot meet this sample's deadline. Next isolate Dockview layout, chart construction and dispatch on a controlled foreground target before changing workspace lifetime or retention.
 - Foreground comparison remains blocked by the offline X280 and unavailable desktop session. Per user direction those gates remain outstanding. Headless results cannot replace them. The Pi failures remain independent of missing hardware.
+
+## G08q · Restore candle panels after dock positioning · 19 December 2026
+
+**G08 stays open.** [Measurements and release manifest](g08q-performance.json). Frontend parent `b53f6528`, change `adf7b1c9`, unchanged server `6384453`. No changes to the worker, financial models, data, subscriptions or Liquidation Map.
+
+### Decision
+
+A foreground Pi CPU profile during an eight-chart return attributed about 45 ms to geometry reads while Dockview measured the floating overlay host, and 49 ms to position reads in frame callbacks. The cost includes pending browser layout. The independent panel renderer was preparing the contents before Dockview had positioned the slots.
+
+In `src/panel.ts` a detached incremental time-candle panel with no scripts and either no indicators or only Daily VWAP stays out of layout through initialization. A microtask queues its reveal after Dockview schedules overlay positioning, in time for the frame paint. Feed work starts immediately. Disposal before the microtask skips registration and disposal before the frame cancels it. Already attached panels, footprint, event bars and charts with other indicators keep the original behaviour. Disable incremental charts to restore the previous path.
+
+- Revealing in the microtask alone reduced Pi mount time from 250 to 220 ms but delayed readiness from 712.5 to 736.5 ms. Rejected.
+- A preliminary first-frame reveal improved readiness from 722 to 676 ms. Moving the layout guard late in initialization then measured 714.5 to 728.5 ms. Kept the early guard with frame cancellation and tested again in paired blocks. Exploratory runs were separate browser launches with six or ten returns per build. Host load varied.
+
+### Paired results
+
+`G08_PAIRED=1 node scripts/g08/retained.mjs` now supports matched fixture builds on loopback ports 4173 (control) and 4174 (candidate). See `scripts/g08/README.md`. A temporary copy of the same probe selected these ports for the Pi run. The checked-in version also asserts a populated draw on every chart. One browser per host, fresh page per block, five returns each in control/candidate/candidate/control order. All 40 samples had eight populated draws, eight candle subscriptions, 5,000 bars per chart and no history requests on resident motion. Both hosts used 1800×900 SwiftShader. The Pi 5 ran foreground Chromium 156 on workspace 9 and returned to workspace 3. Temperature was 55.4°C before and 59.8°C after the paired test. The i5-13500 ran headless Chromium 149.
+
+| Median ms | Pi before | Pi after | i5 before | i5 after |
+| --- | ---: | ---: | ---: | ---: |
+| Synchronous mount | 242.8 | 204.2 | 48.85 | 43.1 |
+| First snapshot installation begins | 420.25 | 381.9 | 74.3 | 73.7 |
+| Last installation ends | 610.5 | 577.8 | 117.4 | 114.3 |
+| Last chart submits its first populated draw | 746.85 | 691.85 | 125.75 | 129.75 |
+| All models ready | 740.5 | 719.5 | 150 | 148 |
+
+Pi readiness block medians were 751, 695, 756 and 701 ms. The pooled readiness improvement was modest and individual blocks overlapped. The headless last draw regressed by 4 ms. Ready polling and first draws are independent. Neither measures physical presentation. These ten returns per build do not qualify a p95. The Pi still exceeds the 500 ms gate before all snapshots finish installing. Next profile the gap between mount and first installation and the repeated installation/draw work. The previous Pi input failure and missing desktop/X280 receipts remain open.
+
+A separate 60-return headless candidate soak measured 123–163 ms with a median of 132 ms. Eight candle subscriptions and 20,480,000 reserved model bytes remained constant. Post-GC JS heap grew from 40,885,376 to 43,591,628 bytes. The sample does not establish a long-term heap plateau.
+
+### Validation
+
+`tests/browser/workspaces.spec.ts` now disposes a panel during same-task restore, withholds snapshots and verifies the surviving panel has a visible toolbar, a sized plot and an empty draw before releasing data. Both Vitest configurations passed (2,803 default, 2,804 flagged, one expected failure each and six/five skips). Typecheck, production build, eight G08 script tests, eight pinned map comparisons, 24 staging-mode Chromium checks and 16 fixture workspace/tab checks passed.
+
+Private release 8443 → 4185. Rollback is the G08p pair on 4181. Two eight-panel runs with G08o flags passed without capacity refusals, retries or readiness issues. With delayed setup, first CVD content took 421/328 ms open/reload, both models 810/728 ms, all panels 1,287/1,364 ms and pan 314 ms. Immediate setup measured 458/350, 531/1,035, 649/1,389 and 292 ms respectively. The live layout mixes eligible and ineligible panels and includes variable upstream times. These runs check deployment and cannot isolate a CVD speedup. The served Liquidation Map reproduced 7,540 fixed, 952 rolling and 1,208 adaptive cells with zero extra history requests during scale changes.
