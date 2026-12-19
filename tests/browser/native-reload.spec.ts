@@ -79,3 +79,29 @@ test('native capacity refusal retries the same bootstrap and restores the chart'
  expect(delay).toBeGreaterThanOrEqual(990);
  console.log('Native capacity retry ms',Math.round(delay));
 });
+
+test('native final corrects a later REST receipt on the previous candle without reloading history',async({page,context})=>{
+ await installHealthyStagingWorker(context,false);
+ const id='chart-final',step=3600000,end=Math.floor(Date.now()/step)*step;
+ await restoreChart(context,id);
+ const final={t:end-step,o:46979.1,h:46995,l:46960,c:46960,v:63.045,quoteVolume:2961652.0266,closed:true,revision:end+102};
+ const stale={...final,l:46962.3,c:46962.3,v:55.028,quoteVolume:2585159.371,revision:end+3769};
+ let reads=0;
+ await context.route('**/market-data/**',route=>{
+  if(!new URL(route.request().url()).pathname.endsWith('/native-candles'))
+   return route.fulfill({json:{version:1,watches:[],events:[],cursor:0}});
+  reads++;
+  const candles=Array.from({length:1000},(_,i)=>({...stale,t:end-(999-i)*step,closed:i<999}));
+  return route.fulfill({json:{source:'binance-native-kline',candles}});
+ });
+ const previous=()=>page.evaluate(({id,t})=>(window as any).__terminal?.panels.get(id)?.candles.find((c:any)=>c.t===t),{id,t:final.t});
+ await page.goto('/');
+ await expect.poll(previous).toMatchObject(stale);
+ const before=reads;
+ await page.workers()[0].evaluate(candle=>{
+  const socket=(globalThis as any).__stagingNativeFixture.sockets.find((s:any)=>s.readyState===1&&s.command?.interval==='1h');
+  socket.onmessage({data:JSON.stringify({type:'native-candle',source:'binance-native-kline',interval:'1h',candle})});
+ },final);
+ await expect.poll(previous).toMatchObject(final);
+ expect(reads).toBe(before);
+});

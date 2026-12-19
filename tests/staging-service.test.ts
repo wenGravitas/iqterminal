@@ -755,3 +755,29 @@ test('native capacity retry is dropped when its last consumer leaves',async()=>{
   expect(request).toHaveBeenCalledTimes(1);
  }finally{service.dispose();}
 });
+
+test.each(['rest-first','stream-first','stream-then-retry'] as const)('native final wins a disputed recent REST close, %s',async order=>{
+ vi.useFakeTimers();
+ const events:Event[]=[],sockets:Socket[]=[];
+ const end=1797673500000;
+ const settled={t:end-60000,o:46979.1,h:46995,l:46960,c:46960,v:63.045,quoteVolume:2961652.0266,closed:true,revision:end+102};
+ const stale={...settled,l:46962.3,c:46962.3,v:55.028,quoteVolume:2585159.371,revision:end+3769};
+ let count=0;
+ const service=new StagingFeedService(e=>events.push(e),async()=>{
+  if(++count===1&&order==='stream-then-retry')throw Error('offline');
+  return new Response(JSON.stringify({source:'binance-native-kline',candles:[stale]}));
+ },()=>end+4000,()=>{const socket=new Socket();sockets.push(socket);return socket as any;});
+ try{
+  service.command({type:'subscribe',id:'native',series});
+  if(order!=='stream-first')await vi.advanceTimersByTimeAsync(1);
+  const send=(candle:typeof settled)=>sockets[0]!.receive({type:'native-candle',source:'binance-native-kline',interval:'1m',candle});
+  send(settled);
+  if(order==='stream-then-retry')service.command({type:'retry',id:'native'});
+  await vi.advanceTimersByTimeAsync(1);
+  send({...stale,revision:end+50});
+  send({...stale,closed:false});
+  expect(events.filter(e=>e.type==='snapshot'||e.type==='patch').at(-1)).toMatchObject({candles:[settled]});
+  expect(count).toBe(order==='stream-then-retry'?2:1);
+  expect(sockets).toHaveLength(1);
+ }finally{service.dispose();}
+});

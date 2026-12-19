@@ -11,6 +11,12 @@ import { footprintTicksForPrice } from './protocol';
 import { duration, instrumentKey, instrumentOf, footprintAnalysisSourceKey, footprintKeyOf, keyOf, marketOf, validCandle, type Candle, type Command, type Event, type FootprintAnalysisSummary, type FootprintBar, type FootprintStatus, type Series } from './protocol';
 import { DEFAULT_DELTA_FLIP_LOOKBACK, MAX_DELTA_FLIP_LOOKBACK, MAX_FOOTPRINT_ANALYSIS_SUMMARIES, durableFootprintAnalysisSummary, withoutLiveFootprintPreview } from '../chart/footprint-delta-flips';
 
+// The previous interval may still be settling at the REST source. Exchange
+// event time and local HTTP receipt time are not interchangeable revisions.
+function recentFinal(t:number,step:number,at:number,revision:number) {
+  return revision>=t+step-1 && at<t+2*step;
+}
+
 type Envelope = Extract<Event, { type: 'footprint-status' | 'footprint-snapshot' | 'footprint-patch' }>;
 interface ExecutionProof {
  socketStarts:number;disconnects:number;errors:number;resets:number;appliedBatches:number;appliedExecutions:number;
@@ -31,7 +37,7 @@ async function readStagingJson(response:Response,label:string){
 interface Group {
   unresolvedSourceCorrections?:boolean;
   executionProof?:ExecutionProof;pendingExecutionAck?:number;
-  native?: { readOrder:number;history?:NativeCandleHistory;ready:boolean; error?:string; retryAt:number; failures:number; sequence:number; receivedAt?:number; sourceState?:string; versions:Map<number,{sequence:number;revision:number}> };
+  native?: { readOrder:number;history?:NativeCandleHistory;ready:boolean; error?:string; retryAt:number; failures:number; sequence:number; receivedAt?:number; sourceState?:string; versions:Map<number,{sequence:number;revision:number;closed:boolean}> };
   preparedTimes:Set<number>;views:Map<string,View>;
   key: string; series: Series; rowPrice?: number; ids: Set<string>; generation: number;
   abort?: AbortController; busy: boolean; inFlight?: number; pending?: Envelope;
@@ -224,9 +230,11 @@ export class StagingFeedService {
             const native=g.native!,version=native.versions.get(c.t);
             // REST revisions are receipt times; compare exchange revisions only
             // with other native events, and never reopen a finalized candle.
-            if ((version && version.revision > c.revision) || (old?.closed && (!c.closed || old.revision > c.revision))) return;
+            if (version && version.revision > c.revision) return;
+            if (old?.closed && (!c.closed || (old.revision > c.revision &&
+              !recentFinal(c.t,duration[g.series.interval],receivedAt,c.revision)))) return;
             const initial=!g.candles.length;
-            native.versions.set(c.t,{sequence:++native.sequence,revision:c.revision});
+            native.versions.set(c.t,{sequence:++native.sequence,revision:c.revision,closed:c.closed===true});
             const map = new Map(g.candles.map(b => [b.t, b])); map.set(c.t, c); this.retainNative(g,map);
             native.receivedAt=receivedAt;g.lastUpdate=receivedAt;g.failures=0;g.retryAt=0;
             this.emit({ type: initial?'snapshot':'patch', key: g.key, ids: [...g.ids], candles: initial?g.candles:[c],nativeVersion:{stream:native.sequence},...(initial?{merge:true}:{}) }); if(c.closed===true)native.history?.confirmClosed([c]);this.nativeStatus(g); return;
@@ -335,7 +343,8 @@ export class StagingFeedService {
       // Presentation cannot replace any bar already owned by the native group.
       if(version.request===0&&current)continue;
       if(current?.closed&&!candle.closed)continue;
-      if(stream&&(stream.sequence>version.stream||!candle.closed||candle.t+duration[g.series.interval]>at)){
+      if(stream&&(stream.sequence>version.stream||!candle.closed||
+        (stream.closed&&recentFinal(candle.t,duration[g.series.interval],at,stream.revision))||candle.t+duration[g.series.interval]>at)){
         if(current?.closed)covered.push(candle.t);continue;
       }
       accepted.push(candle);covered.push(candle.t);
@@ -392,7 +401,8 @@ export class StagingFeedService {
           // history observed before this request, but cannot replace a stream
           // update received in flight or a live/forming bar with ambiguous order.
           if(old?.closed&&!c.closed)continue;
-          if(version&&(version.sequence>nativeSequence||!c.closed||c.t+duration[g.series.interval]>nativeRequestedAt))continue;
+          if(version&&(version.sequence>nativeSequence||!c.closed||
+            (version.closed&&recentFinal(c.t,duration[g.series.interval],nativeRequestedAt,version.revision))||c.t+duration[g.series.interval]>nativeRequestedAt))continue;
           map.set(c.t,c);if(c.closed===true)confirmed.push(c);
           if(!old||['o','h','l','c','v','closed','quoteVolume'].some(field=>(old as any)[field]!==(c as any)[field]))changes.push(c);
         }

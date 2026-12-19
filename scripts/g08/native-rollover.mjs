@@ -1,4 +1,4 @@
-// Four read-only GETs against private staging, one fixed interval, no retries.
+// Five read-only GETs against private staging, one fixed interval, no retries.
 import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
 import {readTiming} from './read-timing.mjs';
@@ -46,11 +46,11 @@ async function confirm(){
   });
 }
 
-const [observations,streamFinal]=await Promise.all([Promise.all([-175,35,3500,6800].map(read)),confirm()]);
+const [observations,streamFinal]=await Promise.all([Promise.all([-175,35,3500,6800,10500].map(read)),confirm()]);
 const final=observations.at(-1).bar;
 const diff=observations.map(({bar})=>fields.filter(k=>bar[k]!==final[k]));
-const late=observations.slice(2);
-const stable=late.every(x=>x.bar.closed)&&!diff[2].length&&late[1].sent-late[0].received>2000;
+const late=observations.slice(-2);
+const stable=late.every(x=>x.bar.closed)&&!diff.at(-2).length&&late[1].sent-late[0].received>2000;
 const crossed=observations[0].sent<0&&observations[0].received>=0;
 const streamDiff=streamFinal&&observations.map(({bar})=>fields.filter(k=>bar[k]!==streamFinal[k]));
 const conflict=observations.some(({bar},i)=>bar.closed&&(diff[i].length||streamDiff?.[i].length));
