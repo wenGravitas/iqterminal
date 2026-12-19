@@ -212,11 +212,12 @@ export function createStagingStaticServer({ staticRoot, releaseFile, routes, ups
         url.searchParams.has('originId') && !url.searchParams.has('retry')) {
       return sharedPage(request,response,route,proxyPath,incoming,agent);
     }
+    let nativeQueueMs;
     const upstreamRequest = http.request(proxyPath, { method: request.method, headers: incoming, agent }, upstreamResponse => {
       const responseHeaders = safeHeaders(upstreamResponse.headers);
       const existingServerTiming = responseHeaders['server-timing'];
       const serverTiming = Array.isArray(existingServerTiming) ? existingServerTiming.join(', ') : existingServerTiming;
-      responseHeaders['server-timing'] = [serverTiming, `upstream;dur=${Math.max(0, performance.now() - started).toFixed(1)}`]
+      responseHeaders['server-timing'] = [serverTiming, nativeQueueMs, `upstream;dur=${Math.max(0, performance.now() - started).toFixed(1)}`]
         .filter(Boolean).join(', ');
       if (!responseHeaders['cache-control']) responseHeaders['cache-control'] = 'no-store';
       response.writeHead(upstreamResponse.statusCode ?? 502, responseHeaders);
@@ -227,6 +228,9 @@ export function createStagingStaticServer({ staticRoot, releaseFile, routes, ups
       upstreamResponse.on('aborted', () => logProxy({ route: route.path, upstream: route.upstream, method: request.method,
         status: upstreamResponse.statusCode ?? 502, elapsedMs: Math.round(performance.now() - started), responseBytes, complete: false }));
       upstreamResponse.pipe(response);
+    });
+    if (route.pool === 'native') upstreamRequest.once('socket', () => {
+      nativeQueueMs = `nativeQueue;dur=${(performance.now() - started).toFixed(1)}`;
     });
     upstreamRequest.setTimeout(route.timeoutMs, () => upstreamRequest.destroy(new Error('Upstream inactivity timeout')));
     let requestBytes = 0, bodyTooLarge = false;

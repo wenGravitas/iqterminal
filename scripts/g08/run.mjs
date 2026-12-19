@@ -98,6 +98,8 @@ async function seed() {
   } finally {await browser.close()}
 }
 const state=await seed();
+// Let bootstrap reads from the setup browser drain before cold trials.
+if(process.env.G08_SETTLE_SEED==='1')await new Promise(resolve=>setTimeout(resolve,6000));
 for (const [i,ids] of groups.entries()){
   const indicators=state.layout.layout.panels['chart-perf-'+i].params.indicators;
   for (const id of ids){
@@ -144,7 +146,7 @@ try {
       Object.assign(read,{headers:ms(),status:r.status()});
       if(read.interval){
         const timing=r.headers()['server-timing']??'';
-        for(const [,key,value] of timing.matchAll(/(?:^|,\s*)(total|upstream|serialize);dur=([\d.]+)/g))read[key+'Ms']=Number(value);
+        for(const [,key,value] of timing.matchAll(/(?:^|,\s*)(total|upstream|serialize|nativeQueue);dur=([\d.]+)/g))read[key+'Ms']=Number(value);
       }
     });
     for(const event of ['requestfailed','requestfinished'])ctx.on(event,r=>{

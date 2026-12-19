@@ -12,6 +12,7 @@ import { createStagingStaticServer, matchStagingRoute, stagingUpstreams } from '
 import stagingProxyRoutes from './staging-proxy-routes.json' with { type: 'json' };
 
 const routes = [
+  { path: '/market-data/v1/native-candles', upstream: 'current', pool: 'native', timeoutMs: 1000 },
   { path: '/market-data/v2/liquidation-map', upstream: 'wallHistory', pool: 'heatmap', timeoutMs: 1000 },
   { path: '/market-data/v1/stream', upstream: 'current', pool: 'none', timeoutMs: 1000, websocket: true },
   { path: '/market-data/v1/health', upstream: 'current', pool: 'current', timeoutMs: 1000 },
@@ -45,6 +46,11 @@ async function fixture(maxProxyBodyBytes,localAccountHandler,sharedDemand=false)
     liveRequests++;
     origins.push(request.headers.origin);
     const url = new URL(request.url ?? '/', 'http://upstream');
+    if (url.pathname === '/v1/native-candles') {
+      response.writeHead(200, {'server-timing':'total;dur=1'});
+      setTimeout(()=>response.end('{}'),60);
+      return;
+    }
     if (url.pathname === '/v1/health') {
       response.writeHead(429, { 'content-type': 'application/json', 'retry-after': '3', 'cache-control': 'no-store', 'server-timing': 'gateway;dur=4' });
       response.end(JSON.stringify({ retryable: true, path: url.pathname, query: url.search })); return;
@@ -112,6 +118,7 @@ test('same-origin API proxy rewrites only the prefix, preserves retry status, an
   const health = await fetch(`${f.base}/market-data/v1/health?scope=live`);
   assert.equal(health.status, 429); assert.equal(health.headers.get('retry-after'), '3');
   assert.match(health.headers.get('server-timing'), /gateway;dur=4/);
+  assert.doesNotMatch(health.headers.get('server-timing'), /nativeQueue/);
   assert.match(health.headers.get('server-timing'), /upstream;dur=/);
   assert.deepEqual(await health.json(), { retryable: true, path: '/v1/health', query: '?scope=live' });
   const wall = await fetch(`${f.base}/market-data/v2/history/walls?from=1&to=2`);
@@ -289,4 +296,19 @@ test('derived upgrades use the aggregation gateway while raw streams keep their 
  assert.equal(route.websocket,true);
  assert.equal(route.pool,'none');
  assert.equal(matchStagingRoute('/market-data/v1/stream',stagingProxyRoutes).upstream,'current');
+});
+
+test('native timing separates socket assignment from upstream headers without dropping server metrics', async t => {
+  const f = await fixture();
+  t.after(async () => { await close(f.server); await close(f.live); await close(f.wall); rmSync(f.root, { recursive:true, force:true }); });
+  const delays = await Promise.all(['1m','5m','1h'].map(async interval => {
+    const response = await fetch(f.base + '/market-data/v1/native-candles?interval=' + interval);
+    assert.equal(await response.text(), '{}');
+    const timing = response.headers.get('server-timing');
+    assert.match(timing, /total;dur=1/);
+    const queue = Number(/nativeQueue;dur=([\d.]+)/.exec(timing)?.[1]);
+    assert.ok(queue >= 0 && queue <= Number(/upstream;dur=([\d.]+)/.exec(timing)?.[1]));
+    return queue;
+  }));
+  assert.ok(Math.max(...delays) >= 30);
 });

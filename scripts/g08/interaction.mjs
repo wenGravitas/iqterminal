@@ -38,16 +38,30 @@ try{
    if(events.get(key).length<5000)events.get(key).push(e.dur/1000);
   }
  });
- await cdp.send('Tracing.start',{categories:'latencyInfo,benchmark,devtools.timeline,v8',transferMode:'ReportEvents'});
- await page.mouse.move(x,y);
- for(let i=0;i<300;i++){
-  await page.mouse.down();await page.mouse.move(x+(i%2?0:15),y,{steps:2});await page.mouse.up();
-  await page.waitForTimeout(45);
+ // Bound the trace buffer per block. Chromium can reuse IDs across traces,
+ // so only aggregate independently paired durations.
+ const blocks=Number(process.env.G08_INPUT_BLOCKS??1);
+ assert.ok(Number.isInteger(blocks)&&blocks>=1&&blocks<=3);
+ const values=[],linkedByBlock=[];
+ let presses=0;
+ for(let block=0;block<blocks;block++){
+  await browser.verify();
+  latency.length=0;
+  await cdp.send('Tracing.start',{categories:'latencyInfo,benchmark,devtools.timeline,v8',transferMode:'ReportEvents'});
+  await page.mouse.move(x,y);
+  for(let i=0;i<300;i++){
+   await page.mouse.down();await page.mouse.move(x+(i%2?0:15),y,{steps:2});await page.mouse.up();
+   await page.waitForTimeout(45);
+  }
+  await page.waitForTimeout(150);
+  const done=new Promise(resolve=>cdp.once('Tracing.tracingComplete',resolve));
+  await cdp.send('Tracing.end');const trace=await done;
+  assert.ok(!trace.dataLossOccurred);
+  const paired=presentedPresses(latency);
+  presses+=paired.presses;
+  values.push(...paired.values);
+  linkedByBlock.push(paired.values.length);
  }
- await page.waitForTimeout(150);
- const done=new Promise(resolve=>cdp.once('Tracing.tracingComplete',resolve));
- await cdp.send('Tracing.end');const trace=await done;
- assert.ok(!trace.dataLossOccurred);
  const metrics=await page.evaluate(()=>{
   const t=window.__terminal,stats=t.stats();
   const frames=window.g08Frames;delete window.g08Frames;
@@ -58,7 +72,6 @@ try{
   return {n:rows.length,p95:rows.length>=100?rows[Math.ceil(rows.length*.95)-1]:null,max:rows.at(-1),sum:rows.reduce((s,n)=>s+n,0)};
  };
  await browser.verify();
- const {presses,values}=presentedPresses(latency);
-  console.log(JSON.stringify({pi:browser.pi,renderer:browser.renderer,version:browser.version(),presses,presented:summarize(values),...metrics,raf:summarize(metrics.raf),
+  console.log(JSON.stringify({pi:browser.pi,renderer:browser.renderer,version:browser.version(),presses,linkedByBlock,presented:summarize(values),...metrics,raf:summarize(metrics.raf),
   events:Object.fromEntries([...events].map(([key,rows])=>[key,summarize(rows)]))}));
 }finally{await browser.close();}
