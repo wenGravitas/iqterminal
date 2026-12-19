@@ -1,0 +1,1393 @@
+{
+  "frontendManifest": {
+    "releaseId": "c20ef79882994000489d150dedf5180107476d86-6384453ccdcbb63dffb5c7a707b5a1f806d154c5-diag",
+    "builtAt": "2026-12-19T08:32:22.835Z",
+    "configuration": {
+      "incrementalCharts": true,
+      "sharedDemand": true,
+      "dataMode": "staging",
+      "historyTiles": true,
+      "diagnostics": true,
+      "minify": true,
+      "apiRouteCount": 29,
+      "apiRoutesSha256": "54e4710fce5b4e5b4ee95ccfb4196a08dfc953e90e4fdc71bf0323e04e4b0f45"
+    }
+  },
+  "perpetual": {
+    "container": "iqterminal-server",
+    "previousContainer": "iqterminal-server-g08t-rollback-80895c7ba14a",
+    "revision": "708d4577d79f1635fa4f97551836de920e12ab46",
+    "sha": "6362bc1076236bf4063933a830f1dca9d88db2ebfc439f57db09555a7f81b3e1",
+    "preMs": 22,
+    "stop": "2026-12-19T08:56:11.276791+00:00",
+    "start": "2026-12-19T08:56:32.343259+00:00",
+    "live": "2026-12-19T08:56:36.917045+00:00",
+    "healthy": "2026-12-19T08:56:48.051861+00:00",
+    "continuity": [
+      853,
+      853,
+      3639487853,
+      3639488705
+    ],
+    "coldMs": 427,
+    "closed": 10078,
+    "after": "2026-12-19T08:59:50.350431+00:00",
+    "extendedIds": [
+      4222,
+      4222,
+      3639487853,
+      3639492074
+    ],
+    "warmCvdMs": 23,
+    "health": "live",
+    "lagMs": 1039,
+    "overflows": 0,
+    "restartCount": 0,
+    "image": "sha256:ac096600a6a2601f16b8db4ccb8d8c906470ea97f0583ed32e51f43ecf33602e",
+    "rollbackImage": "sha256:e9c897f37eae60bdd39190bd1110f9b3dbec7d64393a87a0b352f7c7823592ab",
+    "waitEnabled": true
+  },
+  "receipts": {
+    "t0": {
+      "waits": [],
+      "date": "2026-12-19T08:56:57.780Z",
+      "version": "149.0.7827.55",
+      "pan": 838,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 480,
+        "liquidations": 508,
+        "raw-open-interest": 443,
+        "net-positioning": 615,
+        "cvd": 443,
+        "both": 443,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [
+          [
+            "native-candles",
+            200,
+            0.03
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.02
+          ],
+          [
+            "cvd",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "net-positioning",
+            200,
+            0.01
+          ]
+        ],
+        "positioningReads": [
+          [
+            8,
+            null,
+            true
+          ],
+          [
+            10,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            5.6
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            5.9
+          ],
+          [
+            "1h",
+            200,
+            5,
+            8.8
+          ],
+          [
+            "1m",
+            200,
+            5.4,
+            274.9
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1851,
+        "liquidations": 438,
+        "raw-open-interest": 534,
+        "net-positioning": 438,
+        "cvd": 340,
+        "both": 534,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "net-positioning",
+            200,
+            0.02
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.03
+          ],
+          [
+            "cvd",
+            200,
+            0.04
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "cvd",
+            200,
+            0.04
+          ],
+          [
+            "native-candles",
+            200,
+            0.05
+          ]
+        ],
+        "positioningReads": [
+          [
+            37,
+            null,
+            true
+          ],
+          [
+            38,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.1,
+            770.7
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            1040.3
+          ],
+          [
+            "1h",
+            200,
+            770.2,
+            1340.3
+          ],
+          [
+            "1m",
+            200,
+            1040.7,
+            1639.2
+          ]
+        ]
+      },
+      "backfill5m": [
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 30,
+          "phase": "backfill",
+          "start": 9009,
+          "page": true,
+          "interval": "5m",
+          "headers": 9823,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 3.35,
+          "totalMs": 802.13,
+          "nativeQueueMs": 0.6,
+          "upstreamMs": 810.4,
+          "end": 9829,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    "t1": {
+      "waits": [],
+      "date": "2026-12-19T08:57:23.250Z",
+      "version": "149.0.7827.55",
+      "pan": 303,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 680,
+        "liquidations": 535,
+        "raw-open-interest": 443,
+        "net-positioning": 618,
+        "cvd": 443,
+        "both": 443,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.02
+          ],
+          [
+            "cvd",
+            200,
+            0.01
+          ],
+          [
+            "net-positioning",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ]
+        ],
+        "positioningReads": [
+          [
+            8,
+            null,
+            true
+          ],
+          [
+            10,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.3,
+            4.4
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            4.5
+          ],
+          [
+            "1h",
+            200,
+            3.9,
+            7.6
+          ],
+          [
+            "1m",
+            200,
+            4.1,
+            544.1
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1389,
+        "liquidations": 530,
+        "raw-open-interest": 530,
+        "net-positioning": 530,
+        "cvd": 333,
+        "both": 634,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "net-positioning",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.03
+          ]
+        ],
+        "positioningReads": [
+          [
+            37,
+            null,
+            true
+          ],
+          [
+            38,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            271.3
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            570.1
+          ],
+          [
+            "1h",
+            200,
+            271.1,
+            868.9
+          ],
+          [
+            "1m",
+            200,
+            569.8,
+            1177.2
+          ]
+        ]
+      },
+      "backfill5m": [
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 31,
+          "phase": "backfill",
+          "start": 9168,
+          "page": true,
+          "interval": "5m",
+          "headers": 9453,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 0.72,
+          "totalMs": 278.37,
+          "nativeQueueMs": 1.5,
+          "upstreamMs": 283.3,
+          "end": 9455,
+          "failed": false
+        }
+      ]
+    },
+    "t2": {
+      "waits": [],
+      "date": "2026-12-19T08:57:53.885Z",
+      "version": "149.0.7827.55",
+      "pan": 295,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 1294,
+        "liquidations": 411,
+        "raw-open-interest": 1007,
+        "net-positioning": 1007,
+        "cvd": 411,
+        "both": 1110,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0
+          ],
+          [
+            "net-positioning",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.04
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ]
+        ],
+        "positioningReads": [
+          [
+            8,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.4,
+            275.3
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            580.9
+          ],
+          [
+            "1h",
+            200,
+            274.6,
+            870.1
+          ],
+          [
+            "1m",
+            200,
+            580.3,
+            1175.3
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1569,
+        "liquidations": 530,
+        "raw-open-interest": 530,
+        "net-positioning": 430,
+        "cvd": 255,
+        "both": 630,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "net-positioning",
+            200,
+            0.01
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.02
+          ],
+          [
+            "cvd",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0.03
+          ]
+        ],
+        "positioningReads": [
+          [
+            36,
+            null,
+            true
+          ],
+          [
+            37,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.1,
+            515.5
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            793.7
+          ],
+          [
+            "1h",
+            200,
+            515.1,
+            1076.6
+          ],
+          [
+            "1m",
+            200,
+            794.4,
+            1372.1
+          ]
+        ]
+      },
+      "backfill5m": [
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 30,
+          "phase": "backfill",
+          "start": 9751,
+          "page": true,
+          "interval": "5m",
+          "headers": 10026,
+          "status": 200,
+          "admissionMs": 0.03,
+          "serializeMs": 0.73,
+          "totalMs": 267.54,
+          "nativeQueueMs": 1.1,
+          "upstreamMs": 272.4,
+          "end": 10027,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    "t3": {
+      "waits": [],
+      "date": "2026-12-19T08:58:25.310Z",
+      "version": "149.0.7827.55",
+      "pan": 308,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 1316,
+        "liquidations": 529,
+        "raw-open-interest": 452,
+        "net-positioning": 735,
+        "cvd": 452,
+        "both": 735,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "net-positioning",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ]
+        ],
+        "positioningReads": [
+          [
+            9,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.5,
+            277.1
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            575.1
+          ],
+          [
+            "1h",
+            200,
+            276.3,
+            875.4
+          ],
+          [
+            "1m",
+            200,
+            574.1,
+            1166.1
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1399,
+        "liquidations": 632,
+        "raw-open-interest": 632,
+        "net-positioning": 527,
+        "cvd": 338,
+        "both": 732,
+        "subscribeOrReleaseCommands": 3,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "net-positioning",
+            200,
+            0.01
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ]
+        ],
+        "positioningReads": [
+          [
+            35,
+            null,
+            true
+          ],
+          [
+            36,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            266.2
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            576.6
+          ],
+          [
+            "1h",
+            200,
+            265.2,
+            868.1
+          ],
+          [
+            "1m",
+            200,
+            576,
+            1195.7
+          ]
+        ]
+      },
+      "backfill5m": [
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 31,
+          "phase": "backfill",
+          "start": 9793,
+          "page": true,
+          "interval": "5m",
+          "headers": 10073,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 0.91,
+          "totalMs": 274.79,
+          "nativeQueueMs": 0.5,
+          "upstreamMs": 278.3,
+          "end": 10076,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    "served1": {
+      "waits": [
+        [
+          "open",
+          "cvd",
+          200,
+          3.12,
+          false
+        ]
+      ],
+      "date": "2026-12-19T08:58:56.056Z",
+      "version": "149.0.7827.55",
+      "pan": 657,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 1306,
+        "liquidations": 528,
+        "raw-open-interest": 451,
+        "net-positioning": 629,
+        "cvd": 451,
+        "both": 727,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "net-positioning",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            3.12
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.04
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ]
+        ],
+        "positioningReads": [
+          [
+            9,
+            200,
+            false
+          ]
+        ],
+        "requests": 1,
+        "aborts": 0,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.4,
+            273.3
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            571.7
+          ],
+          [
+            "1h",
+            200,
+            272.5,
+            879.1
+          ],
+          [
+            "1m",
+            200,
+            571.8,
+            1168.4
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1381,
+        "liquidations": 442,
+        "raw-open-interest": 442,
+        "net-positioning": 336,
+        "cvd": 336,
+        "both": 442,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "net-positioning",
+            200,
+            0.01
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.03
+          ]
+        ],
+        "positioningReads": [
+          [
+            37,
+            null,
+            true
+          ],
+          [
+            38,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.2,
+            269.1
+          ],
+          [
+            "15m",
+            200,
+            0.3,
+            573
+          ],
+          [
+            "1h",
+            200,
+            268.6,
+            885.2
+          ],
+          [
+            "1m",
+            200,
+            573,
+            1170.6
+          ]
+        ]
+      },
+      "backfill5m": [
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 30,
+          "phase": "backfill",
+          "start": 9828,
+          "page": true,
+          "interval": "5m",
+          "headers": 10150,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 3.38,
+          "totalMs": 273.4,
+          "nativeQueueMs": 0.2,
+          "upstreamMs": 278.1,
+          "end": 10152,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 31,
+          "phase": "backfill",
+          "start": 10173,
+          "page": true,
+          "interval": "5m",
+          "headers": 10462,
+          "status": 200,
+          "admissionMs": 0.02,
+          "serializeMs": 3.78,
+          "totalMs": 274.82,
+          "nativeQueueMs": 0.1,
+          "upstreamMs": 282.5,
+          "end": 10466,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    "served2": {
+      "waits": [],
+      "date": "2026-12-19T08:59:20.956Z",
+      "version": "149.0.7827.55",
+      "pan": 314,
+      "issues": [],
+      "refusals": [],
+      "retries": [],
+      "open": {
+        "ready": 604,
+        "liquidations": 565,
+        "raw-open-interest": 565,
+        "net-positioning": 624,
+        "cvd": 565,
+        "both": 565,
+        "collectorAdmissionMs": [
+          [
+            "native-candles",
+            200,
+            0.03
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.02
+          ],
+          [
+            "cvd",
+            200,
+            0.03
+          ],
+          [
+            "net-positioning",
+            200,
+            0.02
+          ]
+        ],
+        "positioningReads": [
+          [
+            8,
+            null,
+            true
+          ],
+          [
+            10,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.6,
+            7.8
+          ],
+          [
+            "15m",
+            200,
+            0.5,
+            7.6
+          ],
+          [
+            "1h",
+            200,
+            6.7,
+            10.9
+          ],
+          [
+            "1m",
+            200,
+            6.9,
+            280.5
+          ]
+        ]
+      },
+      "reload": {
+        "ready": 1384,
+        "liquidations": 630,
+        "raw-open-interest": 630,
+        "net-positioning": 530,
+        "cvd": 332,
+        "both": 630,
+        "collectorAdmissionMs": [
+          [
+            "cvd",
+            200,
+            0
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "net-positioning",
+            200,
+            0.31
+          ],
+          [
+            "raw-open-interest",
+            200,
+            0.01
+          ],
+          [
+            "cvd",
+            200,
+            0.02
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ],
+          [
+            "native-candles",
+            200,
+            0.01
+          ]
+        ],
+        "positioningReads": [
+          [
+            37,
+            null,
+            true
+          ],
+          [
+            38,
+            200,
+            false
+          ]
+        ],
+        "requests": 2,
+        "aborts": 1,
+        "nativeMs": [
+          [
+            "5m",
+            200,
+            0.1,
+            272
+          ],
+          [
+            "15m",
+            200,
+            0.2,
+            571.7
+          ],
+          [
+            "1m",
+            200,
+            271.9,
+            874.6
+          ],
+          [
+            "1h",
+            200,
+            571.6,
+            1180
+          ]
+        ]
+      },
+      "backfill5m": [
+        {
+          "path": "/market-data/v1/native-candles",
+          "key": 31,
+          "phase": "backfill",
+          "start": 9107,
+          "page": true,
+          "interval": "5m",
+          "headers": 9390,
+          "status": 200,
+          "admissionMs": 0.01,
+          "serializeMs": 1.13,
+          "totalMs": 274.27,
+          "nativeQueueMs": 0.3,
+          "upstreamMs": 278.6,
+          "end": 9398,
+          "failed": true,
+          "failure": "net::ERR_ABORTED"
+        }
+      ]
+    }
+  },
+  "concurrentReads": [
+    {
+      "route": "native-candles",
+      "status": 200,
+      "admissionMs": 0.02,
+      "elapsedMs": 317,
+      "rows": 1000
+    },
+    {
+      "route": "native-candles",
+      "status": 200,
+      "admissionMs": 7.29,
+      "elapsedMs": 580,
+      "rows": 1000
+    },
+    {
+      "route": "cvd",
+      "status": 200,
+      "admissionMs": 0.01,
+      "elapsedMs": 50,
+      "rows": 10080
+    },
+    {
+      "route": "raw-open-interest",
+      "status": 200,
+      "admissionMs": 0.01,
+      "elapsedMs": 33
+    }
+  ],
+  "mapAcceptance": {
+    "passed": 1,
+    "seconds": 6.7,
+    "cells": {
+      "fixed": 7540,
+      "rolling": 952,
+      "adaptive": 1208
+    },
+    "extraHistoryRequestsPerMode": 0
+  }
+}

@@ -761,4 +761,26 @@ Server revision `708d4577d79f1635fa4f97551836de920e12ab46`. Server typecheck and
 
 The full server suite passed 2,308, skipped 10 and failed zero. Both repositories' dev and main branches include the passing changes. The locally built perpetual image `iqterminal-g08t-server:708d4577-370518de` (`sha256:ac096600a6a2601f16b8db4ccb8d8c906470ea97f0583ed32e51f43ecf33602e`) passed a network-disabled, read-only Node syntax check. The unchanged running image `sha256:e9c897f37eae60bdd39190bd1110f9b3dbec7d64393a87a0b352f7c7823592ab` was healthy with zero restarts.
 
-**Operational boundary.** Approval requested for one private perpetual collector trial. No collector was restarted and waiting is not active. After approval, recheck health and image identity, retain rollback, verify contiguous execution IDs and unchanged closed CVD minutes across the switch, then repeat paired startup and reload observations including admission wait and retries. The prior Pi return and input misses and missing foreground X280 and desktop receipts remain open.
+**Before the trial** — Approval requested for one private perpetual collector trial. No collector was restarted and waiting is not active. After approval, recheck health and image identity, retain rollback, verify contiguous execution IDs and unchanged closed CVD minutes across the switch, then repeat paired startup and reload observations including admission wait and retries. The prior Pi return and input misses and missing foreground X280 and desktop receipts remain open.
+
+### G08t approved private trial, 19 December 2026
+
+[Deployment and browser evidence](g08t-trial.json) records the unchanged frontend manifest and the separately deployed perpetual overlay. After approval, switched only the private Binance perpetual collector to the candidate image above with `IQ_CHART_QUERY_WAIT=1` and `IQ_CVD_REUSE_CLOSED_DAYS=1`. Verified the running bundle digest. Preserve the image and both flags if recreating with Compose. For rollback stop the replacement first, restore retained container `iqterminal-server-g08t-rollback-80895c7ba14a` as the sole writer and repeat continuity checks. Spot, historical storage and public services were unchanged.
+
+Stop began at 08:56:11.277 UTC. Live collection resumed by 08:56:36.917 and health passed by 08:56:48.052. All 853 execution IDs across the switch were distinct and consecutive. The follow-up verified all 4,222 IDs from 3639487853 through 3639492074 inclusive with unchanged gap records, no queue overflow and zero restarts. Base and quote CVD matched for 10,078 shared minutes excluding the latest two. Snapshot latency was 22 ms before, 427 ms cold and 23 ms warm.
+
+Compared four eight-panel Chromium opens and four reloads per version via loopback, two immediate pairs and two pairs six seconds after seeding. Times are medians in milliseconds.
+
+| Observation | Previous control | Trial |
+|---|---:|---:|
+| Open ready | 923.5 | 987 |
+| Reload ready | 2081.5 | 1484 |
+| Pooled ready | 1360 | 1352.5 |
+| Both CVD markets | 931.5 | 632 |
+| Native request span | 1178 | 1181.5 |
+| HTTP 503 count | 3 | 0 |
+| Cancelled positioning reads | 6 | 6 |
+
+Live windows and caches differed. No measured trial admission reached 1 ms in those eight navigations. The observations do not establish a causal speedup. Two additional private HTTPS pairs reached readiness in 1306/1381 and 604/1384 ms. One CVD request waited 3.12 ms and returned 200. All twelve trial navigations passed readiness without a 503. Four simultaneous HTTPS reads (1m and 5m candles, perpetual CVD and observed OI) returned 200 with a maximum wait of 7.29 ms on 5m. The protected map browser test passed in 6.7 s with zero additional history requests on mode changes.
+
+Pan readiness took 838/303/295/308 ms via loopback and 657/314 ms over HTTPS. The slowest two coincided with one and two aborted 5m page requests respectively after HTTP 200 headers, with server totals of 802 and 273/275 ms and admission of only 0.02 ms each. Trace page cancellation against viewport changes and tile coverage next, before changing concurrency. Keep the bounded trial enabled on private perpetual only. G08 remains open for the Pi return and input misses and outstanding foreground X280 and desktop measurements.
