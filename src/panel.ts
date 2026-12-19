@@ -430,6 +430,7 @@ export class CandlePanel implements IContentRenderer {
   private primaryPaneCollapsed = false;
   private primaryPaneOriginalWeight?: number;
   private primaryPaneOtherOriginalWeights = new Map<HTMLElement, number>();
+  private initialLayoutFrame?: number;
   private paneIndicatorLayoutFrame?: number;
   private batchingInitialHeaders = false;
   private indicatorErrorRow?: HTMLParagraphElement;
@@ -866,6 +867,14 @@ export class CandlePanel implements IContentRenderer {
     this.params = params;
     this.element.dataset.panelId = params.api.id;
     this.selection = config(params.params, true);
+    const deferEmptyPaint = import.meta.env.VITE_INCREMENTAL_CHARTS === '1' &&
+      this.selection.type === 'candle' && seriesAggregation(this.selection).kind === 'time' && !this.selection.studies.length &&
+      this.selection.indicators.every(item => item.definitionId === DAILY_VWAP_ID);
+    // Dockview measures the grid synchronously and positions its overlays
+    // in the first frame. Queue after those callbacks so all sibling slots
+    // have their sizes before we lay out the initially detached contents.
+    const deferLayout = deferEmptyPaint && !this.element.isConnected;
+    if (deferLayout) this.element.style.display = 'none';
     this.pendingHistoryView = restoredHistoryViewport(this.selection);
     this.nativeStartupView.reset(Boolean(this.pendingHistoryView));
     if (this.tradingController) {
@@ -1078,9 +1087,6 @@ export class CandlePanel implements IContentRenderer {
       this.params.api.updateParameters(this.selection); this.save();
     }, options);
     if(import.meta.env.VITE_DATA_MODE==='staging'){const watch=this.watchButton=document.createElement('button');watch.textContent='Watch level';watch.title='Select two zone boundaries for Binance BTCUSDT USD-M perpetual';watch.addEventListener('click',()=>this.beginWatchZone(bounds=>window.dispatchEvent(new CustomEvent('iqterminal-watch-zone',{detail:bounds}))),options);this.toolbar.append(watch);this.toolbarResizeObserver?.observe(watch);}
-    const deferEmptyPaint = import.meta.env.VITE_INCREMENTAL_CHARTS === '1' &&
-      this.selection.type === 'candle' && seriesAggregation(this.selection).kind === 'time' && !this.selection.studies.length &&
-      this.selection.indicators.every(item => item.definitionId === DAILY_VWAP_ID);
     this.engine = new OpenAlgoCandleChart(this.chart, this.scheduler, 'canvas2d', params.api.id, this.selection, deferEmptyPaint);
     this.chartActions = new ChartActionMenu(this.engine.chart, this.chart);
     if (this.alerts) this.alertsBridge = new AlertsChartBridge(this.alerts, this.engine.chart, this.chart, this.chartActions, () => ({ instrument: alertInstrumentFromSeries(this.selection), series: this.selection, price: String(this.candles.at(-1)?.c ?? ''), tickSize: String(this.engine?.series.priceScale().options.minMove || '0.01') }), () => this.params.api.isActive, params.api.id, time => { this.params.api.setActive(); if (time) this.focusAlert(time); });
@@ -1287,6 +1293,12 @@ export class CandlePanel implements IContentRenderer {
         [CVD_ID, OPEN_INTEREST_ID, LIQUIDATIONS_ID, DAILY_VWAP_ID, ...NET_POSITIONING_IDS].includes(definitionId));
     this.subscribe();
     queueMicrotask(() => {
+      if (deferLayout && !this.dead) {
+        this.initialLayoutFrame = requestAnimationFrame(() => {
+          this.initialLayoutFrame = undefined;
+          this.element.style.removeProperty('display');
+        });
+      }
       if (!this.dead) this.params.api.setTitle(`${'journalRestored' in this.selection ? 'Restored settings · ' : ''}${instrumentLabel(this.selection)} · ${aggregationLabel(seriesAggregation(this.selection))}`);
     });
     this.visibility();
@@ -6715,6 +6727,7 @@ export class CandlePanel implements IContentRenderer {
     this.chartFooterObserver?.disconnect();
     this.feed.clearChartStatus(this.params.api.id);
     this.abort.abort(); this.marketPicker.dispose();
+    if (this.initialLayoutFrame !== undefined) cancelAnimationFrame(this.initialLayoutFrame);
     if (this.paneIndicatorLayoutFrame !== undefined) cancelAnimationFrame(this.paneIndicatorLayoutFrame);
     if (this.picker.open) this.picker.close();
     if (this.chartSettingsDialog.open) this.chartSettingsDialog.close();

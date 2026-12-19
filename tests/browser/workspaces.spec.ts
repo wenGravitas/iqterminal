@@ -98,12 +98,22 @@ test('restored charts paint while awaiting a snapshot and recover on delivery',a
    worker.onmessage=receive;
    for(const event of pending)receive.call(worker,event);
   };
+  // Dispose one restored panel in the same task as its initial layout.
+  const empty=w.active.id;
+  w.switchTo(id);
+  w.switchTo(empty);
   w.switchTo(id);
  });
+ // A slow worker must not be needed to reveal the panel or size its plot.
  await page.waitForFunction(()=>{
   const panels=[...(window as any).__terminal.panels.values()];
-  return panels.length>0&&panels.every(p=>p.engine.barCount===0&&p.engine.stats.draws>0);
+  return panels.length>0&&panels.every(p=>{
+   const plot=p.engine.chart.plotRect(p.engine.chart.primaryPaneIndex());
+   return p.engine.barCount===0&&p.engine.stats.draws>0&&p.element.style.display!=='none'
+    &&p.element.clientWidth>0&&plot?.width>0&&plot.height>0;
+  });
  });
+ await expect(page.locator('.candle-panel .chart-toolbar').first()).toBeVisible();
  await page.evaluate(()=>(window as any).releaseCandles());
  await page.waitForFunction(()=>[...(window as any).__terminal.panels.values()].every(p=>p.engine.barCount===5000));
 });

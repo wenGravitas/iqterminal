@@ -60,9 +60,14 @@ function instrumentReturns(){
 }
 
 const soak=process.env.G08_SOAK==='1';
+const paired=process.env.G08_PAIRED==='1';
+assert.ok(!(soak&&paired),'Run paired and soak tests separately');
+const cases=paired
+ ? [4173,4174,4174,4173].map(port=>({port,name:'eight'}))
+ : (soak?['eight']:['light','four','eight']).map(name=>({port:4173,name}));
 const browser=await fixtureBrowser();
 try{
- for(const name of soak?["eight"]:["light","four","eight"]){
+ for(const {port,name} of cases){
   const page=await browser.newPage({viewport:{width:1800,height:900}});
   const size=Object.keys(workspace(name).layout.panels).length;
   const cdp=await page.context().newCDPSession(page);
@@ -73,7 +78,7 @@ try{
    if(path.startsWith('/market-data/'))reads.push(path);
   });
   await page.addInitScript(layout=>localStorage.setItem('basis.layout.v1',JSON.stringify(layout)),workspace(name));
-  await page.goto('http://127.0.0.1:4173/?fixture=1');
+  await page.goto(`http://127.0.0.1:${port}/?fixture=1`);
   const ready=()=>page.waitForFunction(count=>{
    const t=window.__terminal;
    return t?.fixture&&t.panels.size===count&&[...t.panels.values()].every(p=>p.visible&&p.engine.barCount===5000);
@@ -129,8 +134,9 @@ try{
    samples.push({elapsed,beforeGC:allocated.usedSize,afterGC:retained.usedSize,backing:retained.backingStorageSize,...result});
   }
   await browser.verify();
-  console.log(JSON.stringify({pi:browser.pi,renderer:browser.renderer,name,browser:browser.version(),motion,history,samples,errors}));
+  console.log(JSON.stringify({...(paired?{port}:{}),pi:browser.pi,renderer:browser.renderer,name,browser:browser.version(),motion,history,samples,errors}));
   for(const s of samples){
+   if(paired)assert.equal(s.stages.draw?.distinct,size);
    assert.equal(s.subscriptions.candles,size);
    assert.deepEqual(s.subscriptions,samples[0].subscriptions);
    assert.equal(s.models?.used,samples[0].models?.used);
