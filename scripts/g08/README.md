@@ -28,6 +28,8 @@ For a controlled recovery check, serve the staging diagnostics build with the us
 
 For reloads, `cachedPreview` is the first 100 ms sample with a connected, visible cached candle inset. It is isolated from chart data, can be missed on fast requests and does not satisfy readiness. Native read traces set `page` for historical requests containing a from parameter.
 
+To measure a drag that continues after a page arrives, run `G08_SPLIT_PAN=1 G08_PAN=1 G08_CAPACITY=1 G08_TRACE=1 node scripts/g08/run.mjs eight full`. This replaces the rapid drag with two 40-bar moves. The first must deliver its 40 bars within two seconds after the initial 35 ms pause. Compare the two backfill reads' `startSlot` (UTC milliseconds), `totalMs` and end minus start. Check worker page counts and final viewport readiness separately from Chromium transport status.
+
 For a rapid history drag, run `G08_PAN=1 G08_TRACE=1 node scripts/g08/run.mjs light full` or substitute `eight`. On non-heavy full runs this moves the first 5m panel eight times by ten bars, 35 ms apart. The first passing browser sample reports `panReadyMs` from the start of the sequence, including gesture time. It requires the earliest candle and requested start to move back exactly 80 bars and all 110 slots to be ready. A 12 s timeout fails this check. Phase totals also include settling waits.
 
 Trace mode samples worker diagnostics after backfill, return and live. Compare page decoding and coverage with response headers, numeric Server-Timing durations and browser failure events. Chromium can report an aborted transfer after a successful worker decode. Worker pages are recent shared samples, without a one-to-one browser request correlation. Tracing adds overhead.

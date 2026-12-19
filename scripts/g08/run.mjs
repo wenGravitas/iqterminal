@@ -137,7 +137,7 @@ try {
       const path=new URL(r.url()).pathname;
       if(/^\/market-data\/v1\/(native-candles|raw-open-interest|net-positioning|cvd|liquidations)$/.test(path)){
         if(!requestKeys.has(r.url()))requestKeys.set(r.url(),requestKeys.size+1);
-        reads.set(r,{path,key:requestKeys.get(r.url()),phase,start:ms(),...(path.endsWith('/native-candles')?{page:new URL(r.url()).searchParams.has('from'),interval:new URL(r.url()).searchParams.get('interval')}:{} )});
+        reads.set(r,{path,key:requestKeys.get(r.url()),phase,start:ms(),...(path.endsWith('/native-candles')?{page:new URL(r.url()).searchParams.has('from'),...(process.env.G08_SPLIT_PAN==='1'?{startSlot:new URL(r.url()).searchParams.get('from')}:{}),interval:new URL(r.url()).searchParams.get('interval')}:{} )});
       }
     });
     ctx.on('response',r=>{
@@ -311,17 +311,25 @@ try {
   if(mode==='full'){
     await step('backfill',async()=>{
       if(process.env.G08_PAN==='1'&&name!=='heavy'){
-        const pan=await page.evaluate(async()=>{
+        const pan=await page.evaluate(async split=>{
           const began=performance.now();
           const p=window.__terminal.panels.get('chart-perf-0'),engine=p.engine;
           const start=p.candles[0].t,step=300000;
-          for(let offset=10;offset<=80;offset+=10){
+          const stride=split?40:10;
+          for(let offset=stride;offset<=80;offset+=stride){
             const index=(start-p.candles[0].t)/step;
             engine.chart.setVisibleLogicalRange({from:index-offset,to:index-offset+110});
             await new Promise(resolve=>setTimeout(resolve,35));
+            if(split&&offset===40){
+              const until=performance.now()+2000;
+              while(p.candles[0]?.t!==start-40*step){
+                if(performance.now()>=until)throw Error('First split pan did not deliver 40 bars');
+                await new Promise(resolve=>setTimeout(resolve,10));
+              }
+            }
           }
           return {began,expected:start-80*step};
-        });
+        },process.env.G08_SPLIT_PAN==='1');
         try{
           const measured=await page.waitForFunction(({began,expected})=>{
             const p=window.__terminal.panels.get('chart-perf-0'),v=p.status.nativeHistory?.viewport;

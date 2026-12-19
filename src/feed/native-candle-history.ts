@@ -14,7 +14,7 @@ export interface NativeCandleViewProgress {
  archive?:{state:'observed'|'unavailable';loadedSlots:number};
  unloaded:Array<{from:number;to:number;reason:'not-returned'|'capacity'}>;unloadedTruncated:boolean;
 }
-interface View {pageStart?:number;archiveWork?:Promise<void>;archive?:{state:'observed'|'unavailable';loadedSlots:number};leases:Array<()=>void>;trace:string;cached?:NativeCandleViewProgress;from:number;to:number;loadFrom:number;key:string;known:Set<number>;received:Set<number>;presented:Set<number>;abort:AbortController;busy:boolean;error?:string;attempted:boolean}
+interface View {anchorUntil?:number;pageStart?:number;archiveWork?:Promise<void>;archive?:{state:'observed'|'unavailable';loadedSlots:number};leases:Array<()=>void>;trace:string;cached?:NativeCandleViewProgress;from:number;to:number;loadFrom:number;key:string;known:Set<number>;received:Set<number>;presented:Set<number>;abort:AbortController;busy:boolean;error?:string;attempted:boolean}
 interface Page {candles:Candle[];version:NativeCandleVersion;at:number}
 /** Exact native OHLC only, via the existing collector API. An optional bounded
  * presentation cache is independently revalidated; chart retention stays5000.
@@ -51,14 +51,19 @@ export class NativeCandleHistory {
   // Echoed presentation rows still need native confirmation after a drag.
   if((edgePan||liveEdge)&&old)for(const t of old.presented)if(known.delete(t))presented.add(t);
   let pageStart:number|undefined;
-  const handoff=edgePan&&!this.options.archiveEnabled&&old?.busy&&old.pageStart!==undefined&&
+  const fits=edgePan&&!this.options.archiveEnabled&&old?.pageStart!==undefined&&
    old.from<to&&old.to>from&&from>=old.pageStart&&to<=old.pageStart+1000*step;
-  if(handoff)pageStart=old.pageStart;
+  const handoff=fits&&old.busy;
+  // A second drag step can arrive just after the first transport drained.
+  // Keep the collector cache key, never the OHLC or the old coverage proof.
+  const reuse=fits&&!old.busy&&!old.error&&from<old.from&&to<=old.to&&
+   known.size>0&&old.anchorUntil!==undefined&&performance.now()<old.anchorUntil;
+  if(handoff||reuse)pageStart=old.pageStart;
   else if(edgePan&&!this.options.archiveEnabled&&known.size&&to-from<=744*step&&from>256*step)
    pageStart=from-256*step;
   if(!handoff)old?.abort.abort();
   for(const release of old?.leases??[])release();
-  const view:View={pageStart,leases:[],trace:historyViewId(),from,to,loadFrom,key,known,received:new Set(),presented,abort:new AbortController(),busy:false,attempted:false};
+  const view:View={pageStart,anchorUntil:handoff||reuse?old.anchorUntil:undefined,leases:[],trace:historyViewId(),from,to,loadFrom,key,known,received:new Set(),presented,abort:new AbortController(),busy:false,attempted:false};
   this.views.set(id,view);
   for(let end=to;end>loadFrom;){const start=Math.max(loadFrom,end-1000*step),release=this.options.presentation?.retain(this.presentationKey(start,end));if(release)view.leases.push(release);end=start;}
   const native=this.options.nativeBars?.()??[];
@@ -98,7 +103,7 @@ export class NativeCandleHistory {
   }
   if(changed)this.options.changed();
  }
- retry(id:string){const v=this.views.get(id);if(!v||v.busy)return false;v.error=undefined;v.attempted=false;v.pageStart=undefined;void this.load(id,v);return true;}
+ retry(id:string){const v=this.views.get(id);if(!v||v.busy)return false;v.error=undefined;v.attempted=false;v.pageStart=undefined;v.anchorUntil=undefined;void this.load(id,v);return true;}
  /** Archive observations use request zero: they never acknowledge current slots.
   * The incumbent native read still revalidates them and wins any correction. */
  private async presentArchive(id:string,v:View,from:number,to:number){
@@ -167,6 +172,13 @@ export class NativeCandleHistory {
     })();
     const page=await pendingPage;
     if(this.dead||this.views.get(id)!==v||v.abort.signal.aborted)return;
+    if(v.pageStart!==undefined){
+     // Only anchor a dense, closed prefix. Never extend the deadline on
+     // subsequent reads, or reuse a sparse response for further left pans.
+     const count=(to-pageStart)/step;
+     const dense=page.candles.length>=count&&page.candles[count-1].t===to-step&&page.candles.every((bar,i)=>i>=count||bar.closed);
+     v.anchorUntil=dense?(v.anchorUntil??performance.now()+1000):undefined;
+    }
     const closed=page.candles.filter(c=>c.t>=from&&c.t<to&&c.closed),key=this.presentationKey(from,to);
     // A sparse native reply revises only observed slots. Preserve other archive
     // presentation bytes without acknowledging them or extending their idle TTL.
@@ -183,7 +195,7 @@ export class NativeCandleHistory {
  }
  setOnline(online:boolean){
   if(this.online===online)return;this.online=online;
-  for(const [id,v]of this.views){v.abort.abort();const next={...v,archiveWork:undefined,cached:undefined,known:new Set(v.known),received:new Set(v.received),presented:new Set(v.presented),abort:new AbortController(),busy:false,error:undefined};this.views.set(id,next);if(online)void this.load(id,next);}
+  for(const [id,v]of this.views){v.abort.abort();const next={...v,anchorUntil:undefined,archiveWork:undefined,cached:undefined,known:new Set(v.known),received:new Set(v.received),presented:new Set(v.presented),abort:new AbortController(),busy:false,error:undefined};this.views.set(id,next);if(online)void this.load(id,next);}
   this.options.changed();
  }
  release(id:string){const view=this.views.get(id);view?.abort.abort();for(const release of view?.leases??[])release();this.views.delete(id);}

@@ -347,3 +347,36 @@ test.each(['closed','timeout','release','older'] as const)('live boundary grace 
   else expect(h.history.progress('a')).toMatchObject({state:'ready',loadedSlots:3});
  }finally{h.history.dispose();vi.useRealTimers();}
 });
+
+test('a continuing edge drag reuses the completed page URL but applies only fresh missing rows',async()=>{
+ const h=harness();
+ try{
+  h.history.viewport('a',from-40*step,from+70*step,resident,true);
+  await vi.waitFor(()=>expect(h.history.progress('a')?.state).toBe('ready'));
+  h.history.viewport('a',from-80*step,from+30*step,rows(from-40*step,150).map(c=>c.t),true);
+  await vi.waitFor(()=>expect(h.history.progress('a')?.state).toBe('ready'));
+  expect(h.urls).toEqual([h.urls[0],h.urls[0]]);
+  expect(h.applied[1]).toEqual({id:'a',bars:rows(from-80*step,40),version:{stream:0,request:2}});
+  expect(h.history.diagnostics().retainedOHLC).toBe(0);
+ }finally{h.history.dispose();}
+});
+
+test.each(['sparse','forming','expired','offline','ordinary'] as const)('completed edge page is not reused after %s',async reason=>{
+ const h=harness(async url=>{
+  const data=rows(Number(new URL(String(url),'http://test').searchParams.get('from')),1000);
+  if(reason==='sparse')data.shift();
+  if(reason==='forming')data[0].closed=false;
+  return reply(data);
+ });
+ const clock=vi.spyOn(performance,'now').mockReturnValue(100);
+ try{
+  h.history.viewport('a',from-40*step,from+70*step,resident,true);
+  await vi.waitFor(()=>expect(h.history.progress('a')?.state).toBe('ready'));
+  if(reason==='expired')clock.mockReturnValue(1100);
+  if(reason==='offline'){h.history.setOnline(false);h.history.setOnline(true);}
+  h.history.viewport('a',from-80*step,from+30*step,rows(from-40*step,150).map(c=>c.t),reason!=='ordinary');
+  await vi.waitFor(()=>expect(h.history.progress('a')?.state).toBe('ready'));
+  expect(h.urls).toHaveLength(2);
+  expect(h.urls[1]).not.toBe(h.urls[0]);
+ }finally{clock.mockRestore();h.history.dispose();}
+});
